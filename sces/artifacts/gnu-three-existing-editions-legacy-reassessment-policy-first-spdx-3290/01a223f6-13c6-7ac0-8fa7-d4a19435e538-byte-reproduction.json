@@ -1,0 +1,102 @@
+{
+  "execution": "01a223f6-13c6-7ac0-8fa7-d4a19435e538",
+  "method": {
+    "path": "sces/artifacts/gnu-three-existing-editions-legacy/executed-comparison.js",
+    "sha256": "b87cdabb5335f0207d84a9a2a7dbe9c0b827dcbc0da737aea2e2e44d3c055c29"
+  },
+  "native_call": "call_4a304a4dba58459e980112a7f82ee4a4",
+  "native_script_sha256": "b87cdabb5335f0207d84a9a2a7dbe9c0b827dcbc0da737aea2e2e44d3c055c29",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-e4dceb90-0d5e-49ab-83a4-56552a0be41a",
+    "gnu-gpl-2-0-fsf-publisher-reference": "exec-5b932fd5-a265-47ed-b9a1-71f586ab60d6",
+    "gpl-2-0-spdx-3290-text": "exec-ce7b07b8-cd7f-4cdf-b15c-a8664a72a417",
+    "gpl-2-0-spdx-3290-xml": "exec-81b5247b-ab9b-4f41-9796-a7a15771542c",
+    "gpl-2-0-plus-spdx-3290-text": "exec-2bd8adf7-2af6-4374-b779-dd154c4eb10b",
+    "gpl-2-0-plus-spdx-3290-xml": "exec-a98cf397-0cc5-40b8-ab68-566ae7fad025",
+    "gnu-gpl-3-0-fsf-publisher-reference": "exec-1feb7dfb-d558-47da-af63-64386e59d1ae",
+    "gpl-3-0-spdx-3290-text": "exec-f36b0dda-56a6-46fc-b722-25f289af0208",
+    "gpl-3-0-spdx-3290-xml": "exec-a411d262-f78a-4590-8e38-bf9eb5988b7a",
+    "gpl-3-0-plus-spdx-3290-text": "exec-b1238b20-b3b2-4e2a-9085-3923377695a7",
+    "gpl-3-0-plus-spdx-3290-xml": "exec-2d4028d7-8c20-4730-b42b-828d5056e439",
+    "gnu-lgpl-2-1-fsf-publisher-reference": "exec-d53ec474-6ab2-42b2-aebc-428656d35889",
+    "lgpl-2-1-spdx-3290-text": "exec-e0f40416-78d0-4ec8-91bf-12ece179acb6",
+    "lgpl-2-1-spdx-3290-xml": "exec-acfe0f42-b2f7-4f63-9009-6c0a70137955",
+    "lgpl-2-1-plus-spdx-3290-text": "exec-86b597ff-2d10-452a-bde5-ee7e4d493acb",
+    "lgpl-2-1-plus-spdx-3290-xml": "exec-11b9bea9-64e1-47b4-96f3-cddede966a02"
+  },
+  "replay": {
+    "GPL-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        2458,
+        2458
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-2.0+": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        2458,
+        2458
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-3.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        5208,
+        5208
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-3.0+": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        5208,
+        5208
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LGPL-2.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3991,
+        3991
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LGPL-2.1+": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3991,
+        3991
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

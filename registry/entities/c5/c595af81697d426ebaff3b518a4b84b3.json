@@ -2,7 +2,9 @@
   "aliases": [],
   "candidate_ids": [
     "4eb4881a3774484a9635b2068389fe46",
-    "ccba234243cb4500801a487e76bd8ec0"
+    "ccba234243cb4500801a487e76bd8ec0",
+    "2f7a27aa365347bdad0ea9bd8b1e8407",
+    "f83a677777b24f81a8bcfeadd8a869f3"
   ],
   "crosswalks": [
     {
@@ -34,6 +36,38 @@
         "authority": "free-software-foundation",
         "edition": "gnu-lgpl-2.1",
         "revision": "sha256:20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+        "upstream-release": "3.29.0"
+      }
+    },
+    {
+      "claim": {
+        "id": "lgpl-2-1-spdx-3290-bounded-notice-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "LGPL-2.1",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "catalog-wording": "only",
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "edition": "gnu-lgpl-2.1",
+        "upstream-release": "3.29.0"
+      }
+    },
+    {
+      "claim": {
+        "id": "lgpl-2-1-plus-spdx-3290-bounded-notice-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "LGPL-2.1+",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "catalog-wording": "or-later",
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "edition": "gnu-lgpl-2.1",
         "upstream-release": "3.29.0"
       }
     }
