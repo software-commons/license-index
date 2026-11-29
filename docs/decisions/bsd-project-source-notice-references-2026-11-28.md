@@ -5,11 +5,11 @@ The original Dante bytes, Deusty wording and scoped PicoEFI notice retain their 
 
 ## Reference classifications
 
-| Subject ID | Index reference name | Index edition | Reference revision | Index state |
-| --- | --- | --- | --- | --- |
-| `4b585f0a2eec4a2d960fb139237500c1` | Dante notice issued by Inferno Nettverk A/S | `bsd-inferno-nettverk-documentary-notice` | `sha256:ae84312a44051b0f535735351e408b88635acdae98c43f836efa54330ac588d2` | `active` |
-| `b119a4c666ea4088b8c17c592fd3b4bc` | Deusty notice in the pinned CocoaHTTPServer license | `bsd-source-code-documentary-notice` | `sha256:b41d37dda88e5499f07552d9d7cd6fbd1cdc21f9def21cd8a94981eace2a1ecf` | `active` |
-| `f5eb1d5da8a24163ab2d3e466859a41f` | Source notice in the pinned PicoEFI license | `bsd-source-code-no-disclaimer-documentary-notice` | `sha256:6c9f956b69757821cbc3dfe33d84707dcc00c405c7da921b0e6ad268f1f6672a` | `active` |
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Index instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `4b585f0a2eec4a2d960fb139237500c1` | Dante notice issued by Inferno Nettverk A/S | `bsd-inferno-nettverk-documentary-notice` | `sha256:ae84312a44051b0f535735351e408b88635acdae98c43f836efa54330ac588d2` | `active` | `license` |
+| `b119a4c666ea4088b8c17c592fd3b4bc` | Deusty notice in the pinned CocoaHTTPServer license | `bsd-source-code-documentary-notice` | `sha256:b41d37dda88e5499f07552d9d7cd6fbd1cdc21f9def21cd8a94981eace2a1ecf` | `active` | `license` |
+| `f5eb1d5da8a24163ab2d3e466859a41f` | Source notice in the pinned PicoEFI license | `bsd-source-code-no-disclaimer-documentary-notice` | `sha256:6c9f956b69757821cbc3dfe33d84707dcc00c405c7da921b0e6ad268f1f6672a` | `active` | `license` |
 
 ## Publisher references
 

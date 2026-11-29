@@ -5,12 +5,12 @@ The FreeBSD and NetBSD classifications retain the named historical specimens. SP
 
 ## Reference classifications
 
-| Subject ID | Index reference name | Index edition | Reference revision | Index state |
-| --- | --- | --- | --- | --- |
-| `c57ad91ec1d6495d982e52995028ec98` | BSD 2-Clause FreeBSD notice in the pinned 2012 project documentation | `bsd-2-clause-freebsd-documentary-notice` | `sha256:d3dd4a1cef3d6a5bf1aee96ac3226deb8fd636be521f9b232c357588609e633e` | `historical` |
-| `edb33587271947298062eba4902fa6d6` | BSD 2-Clause NetBSD 2008 Foundation specimen | `bsd-2-clause-netbsd-documentary-notice` | `sha256:456d40f0dcd546c1d4f7af889bd524878ef3658b101d6e2e524f24187184b97a` | `historical` |
-| `fbe2109725744033a8962ff56a266ec3` | NTT first-lines notice in the pinned Kerberos NOTICE | `bsd-2-clause-first-lines-documentary-notice` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | `active` |
-| `29dacc6376d5432195a95701ecc4ce8b` | Audacious two-clause notice in the 4.5 COPYING file | `bsd-2-clause-pkgconf-disclaimer-documentary-notice` | `sha256:28c3edcf52bb76415b712289591b51dd628fbe464ee12fe29de2dae5b975e5b5` | `active` |
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Index instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `c57ad91ec1d6495d982e52995028ec98` | BSD 2-Clause FreeBSD notice in the pinned 2012 project documentation | `bsd-2-clause-freebsd-documentary-notice` | `sha256:d3dd4a1cef3d6a5bf1aee96ac3226deb8fd636be521f9b232c357588609e633e` | `historical` | `license` |
+| `edb33587271947298062eba4902fa6d6` | BSD 2-Clause NetBSD 2008 Foundation specimen | `bsd-2-clause-netbsd-documentary-notice` | `sha256:456d40f0dcd546c1d4f7af889bd524878ef3658b101d6e2e524f24187184b97a` | `historical` | `license` |
+| `fbe2109725744033a8962ff56a266ec3` | NTT first-lines notice in the pinned Kerberos NOTICE | `bsd-2-clause-first-lines-documentary-notice` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | `active` | `license` |
+| `29dacc6376d5432195a95701ecc4ce8b` | Audacious two-clause notice in the 4.5 COPYING file | `bsd-2-clause-pkgconf-disclaimer-documentary-notice` | `sha256:28c3edcf52bb76415b712289591b51dd628fbe464ee12fe29de2dae5b975e5b5` | `active` | `license` |
 
 ## Publisher references
 
