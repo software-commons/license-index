@@ -1,6 +1,6 @@
 # Research status
 
-Stage 1 investigation is complete for all 840 candidates in the frozen discovery census. The [completion record](../research/campaigns/stage1/README.md) links the frozen ledger and independent audit.
+The [Stage 1 investigation ledger](../research/campaigns/stage1/README.md) covers all 840 candidates in the frozen discovery census and records the scope of the repository and workspace checks.
 
 The discovery census cutoff is 2026-11-25. The SCES qualification cutoff is 2026-11-28T13:06:50Z (UTC). The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the generated data, XML source, archive digest and summary manifests. The [coverage snapshot](../registry/coverage/current.json) separates the catalog, text, installation, research and qualification measures.
 
