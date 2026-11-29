@@ -15,4 +15,4 @@
 
 [Research receipts](../../sces/artifacts/manpages-historical-notices/research-receipts.jsonl) Â· [Independent review receipts](../../sces/artifacts/manpages-historical-notices/independent-review-receipts.jsonl)
 
-The [earlier coverage snapshot](../../registry/coverage/snapshots/2026-11-28-aswf-man-pages-history.json) records the submission returned for changes in PR #35. The five revision-1 dispositions identify their independently reviewed successors.
+The [earlier coverage snapshot](https://github.com/software-commons/license-index/blob/45aec6090d9dcf8255c0e6fd28eaeb02ec2d41a6/registry/coverage/snapshots/2026-11-28-aswf-man-pages-history.json) records the submission returned for changes in PR #35. The five revision-1 dispositions identify their independently reviewed successors.
