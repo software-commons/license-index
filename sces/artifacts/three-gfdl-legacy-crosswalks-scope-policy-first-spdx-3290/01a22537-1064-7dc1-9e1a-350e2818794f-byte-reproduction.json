@@ -1,0 +1,66 @@
+{
+  "execution": "01a22537-1064-7dc1-9e1a-350e2818794f",
+  "method": {
+    "path": "sces/artifacts/three-gfdl-legacy-crosswalks/executed-comparison.js",
+    "sha256": "6ff72a0c6021af09fa9b8a9539ef85389fb3c12d2b3d98ba660e968ca0d649aa"
+  },
+  "native_call": "call_c3aaa43478554e15a261b63b68652343",
+  "native_script_sha256": "6ff72a0c6021af09fa9b8a9539ef85389fb3c12d2b3d98ba660e968ca0d649aa",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-01d2be0b-4962-4113-b710-04e9a6b3b3cd",
+    "gfdl-1-1-applied-notice-reference": "exec-0c0258a5-5916-4fc7-914c-da1973d6ce26",
+    "gfdl-1-1-spdx-3290-text": "exec-280f6752-5e2f-46f4-972c-757434f3fa41",
+    "gfdl-1-1-spdx-3290-xml": "exec-6c4aa6c9-8913-490f-91ae-6734e8c72061",
+    "gfdl-1-1-only-spdx-3290-text": "exec-4e48e8c2-1103-429c-967c-04c085dfe52c",
+    "gfdl-1-2-applied-notice-reference": "exec-740e3667-d9e5-4611-a992-87aa1066d0e5",
+    "gfdl-1-2-spdx-3290-text": "exec-aee8cc4e-834c-4ad2-83fc-b830db626ca4",
+    "gfdl-1-2-spdx-3290-xml": "exec-9038c1da-d4e7-4045-8755-1bc7aa3c33da",
+    "gfdl-1-2-only-spdx-3290-text": "exec-d8f88a50-564c-4dea-ae2b-1d762c480b9c",
+    "gfdl-1-3-applied-notice-reference": "exec-02baa0b5-253a-4bef-a7b6-c92f8aa412e0",
+    "gfdl-1-3-spdx-3290-text": "exec-795a2d74-0e35-429c-83f3-e5df9568008b",
+    "gfdl-1-3-spdx-3290-xml": "exec-e952eaa7-a51c-4298-ab7a-e15193a9383c",
+    "gfdl-1-3-only-spdx-3290-text": "exec-b5366efb-e062-4bae-b617-a4401f24e552"
+  },
+  "replay": {
+    "GFDL-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "exactEdition": true,
+      "correctReleaseRecord": true,
+      "acceptedCatalogTextMatches": true,
+      "tokenCounts": [
+        2949,
+        2956
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GFDL-1.2": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "exactEdition": true,
+      "correctReleaseRecord": true,
+      "acceptedCatalogTextMatches": true,
+      "tokenCounts": [
+        3322,
+        3329
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GFDL-1.3": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "exactEdition": true,
+      "correctReleaseRecord": true,
+      "acceptedCatalogTextMatches": true,
+      "tokenCounts": [
+        3748,
+        3748
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

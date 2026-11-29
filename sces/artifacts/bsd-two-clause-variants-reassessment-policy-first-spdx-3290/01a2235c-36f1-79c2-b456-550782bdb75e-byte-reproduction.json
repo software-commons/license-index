@@ -1,0 +1,75 @@
+{
+  "execution": "01a2235c-36f1-79c2-b456-550782bdb75e",
+  "method": {
+    "path": "sces/artifacts/bsd-two-clause-variants/executed-comparison.js",
+    "sha256": "8ed6bc69cf5ddf7be4dbe79c5420b52c5c410b0e197305e465510d98efda39c6"
+  },
+  "native_call": "call_fde08596734745eca4602cb94c2e1636",
+  "native_script_sha256": "8ed6bc69cf5ddf7be4dbe79c5420b52c5c410b0e197305e465510d98efda39c6",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-9525a183-8a39-4001-940a-eb642bebaf91",
+    "bsd-2-clause-freebsd-applied-notice-reference": "exec-78a1e097-3c73-49a8-8758-5137060ce9b1",
+    "bsd-2-clause-freebsd-spdx-3290-text": "exec-f2ca29fc-bf1b-49a4-adb5-34f786963c68",
+    "bsd-2-clause-freebsd-spdx-3290-detail": "exec-8062e6a0-c03a-4746-8572-2116c0b5187b",
+    "bsd-2-clause-netbsd-applied-notice-reference": "exec-82eeac1f-4da5-48a4-8f32-67d005669c62",
+    "bsd-2-clause-netbsd-spdx-3290-text": "exec-e1d83b47-c11c-4831-bd3b-c4123080d5a8",
+    "bsd-2-clause-netbsd-spdx-3290-detail": "exec-1c102a3f-0876-4fea-9440-5d3a093542de",
+    "bsd-2-clause-first-lines-applied-notice-reference": "exec-37cc5264-afa8-4709-89b4-b12859ea19cd",
+    "bsd-2-clause-first-lines-spdx-3290-text": "exec-f8561d41-cb41-420c-b983-c43906bad57d",
+    "bsd-2-clause-first-lines-spdx-3290-detail": "exec-ace1afca-a51d-4254-b276-b3c507fdfe23",
+    "bsd-2-clause-pkgconf-disclaimer-applied-notice-reference": "exec-5b26197a-11a3-4dcc-9d72-f9fb2e45ad6e",
+    "bsd-2-clause-pkgconf-disclaimer-spdx-3290-text": "exec-1d75cd0f-99d9-42da-add1-ea4913419be2",
+    "bsd-2-clause-pkgconf-disclaimer-spdx-3290-detail": "exec-7f9d9fee-a310-473f-823d-d56eaa54b98a"
+  },
+  "replay": {
+    "BSD-2-Clause-FreeBSD": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        223,
+        223
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-2-Clause-NetBSD": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        206,
+        206
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-2-Clause-first-lines": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        198,
+        198
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-2-Clause-pkgconf-disclaimer": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        103,
+        103
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
