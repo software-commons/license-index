@@ -1,0 +1,181 @@
+{
+  "execution": "01a22535-be5e-79a1-815c-a5bf157218ce",
+  "phase": "independent",
+  "events_sha256": "322dfde1ebee7d65bb02703f2a345dc11c9d4993f2fb05f3963d8719bb83e04a",
+  "session_sha256": "d8fd864f9ee5b8774e09db6f2280140cf402733b94e38049ad7191fb2bdea588",
+  "source_manifest_sha256": "2e0269b302eb807a531b5b98302a1f52f066745048a7e68235c674f600d96c6f",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, Codex Research Protocol, task brief template, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the fresh inspection receipts, apply all six checks to each dependency, reproduce the comparison, and test whether adjacent text or variant wording changes the scoped conclusions."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-183ee789-315d-45b8-a8d7-0dd23b1e5052",
+      "acquisition_id": "0534d56b20194ac0aae9cc5ebbadc1a8"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-af4f69d3-cc41-449c-99e2-ce24feafb0bf",
+      "acquisition_id": "3e1c1ad514d8475ca9e3dd58c8cb56af"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-81e03245-08e0-4cfc-ae69-1b89ce7acad0",
+      "acquisition_id": "59c8ec81f27b4467a1f2ac6e56839206"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-65d417f3-4688-4449-aadc-680b8f774565",
+      "acquisition_id": "447c7a604aeb43078e5c3b6e05c5f1cf"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-608d75fc-a94c-45cd-bfd4-efca3b001512",
+      "acquisition_id": "0360393b0a5541068f7c71351c6da067"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-dad36ffe-416a-4b6c-a7a8-fcc851d47253",
+      "acquisition_id": "be646b5f8cb244fdb2605fbaea754c22"
+    },
+    {
+      "alias": "bsd-inferno-nettverk-applied-notice-reference",
+      "url": "https://www.inet.no/dante/LICENSE",
+      "bytes": 2191,
+      "source_sha256": "ae84312a44051b0f535735351e408b88635acdae98c43f836efa54330ac588d2",
+      "native_ordinal": 49,
+      "native_event": "exec-956c7f5c-5127-4d5e-b759-05f53aef66f6",
+      "acquisition_id": "5f630ed5a4b74e19a15de61258165f4c"
+    },
+    {
+      "alias": "bsd-inferno-nettverk-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Inferno-Nettverk.txt",
+      "bytes": 2084,
+      "source_sha256": "b8c63e40314b8f741bb6ca46eb36a22125e93777089ccc38ee325cb2e8df48f4",
+      "native_ordinal": 53,
+      "native_event": "exec-60bc9444-03fb-4dbd-b90b-2602fcd57ddc",
+      "acquisition_id": "246e880ec1e44fbc8d522b1c49e6fbdc"
+    },
+    {
+      "alias": "bsd-inferno-nettverk-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Inferno-Nettverk.json",
+      "bytes": 8770,
+      "source_sha256": "43a509c6bdca788591c442a0cf8f5e05b5e2dbacafbc31d4f4b3ddb6e0543307",
+      "native_ordinal": 59,
+      "native_event": "exec-490bb335-9702-4331-bb19-8ee064953280",
+      "acquisition_id": "afea272d56bc4acdb42183c1dda9b6e5"
+    },
+    {
+      "alias": "dante-later-mirror-control",
+      "url": "https://raw.githubusercontent.com/notpeter/dante/53727f08eec6cae55c4ed6efb88c3d688839f2cb/dante/LICENSE",
+      "bytes": 2195,
+      "source_sha256": "49034b51407f6e51a07aed87c3c00c0889294348cd5e99d78d6b6f62746ff3fc",
+      "native_ordinal": 64,
+      "native_event": "exec-6e661807-156a-4ca3-96dd-7e29d1c91d73",
+      "acquisition_id": "0ece5e8dff46464796e1a51fdf18727f"
+    },
+    {
+      "alias": "bsd-source-code-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/robbiehanson/CocoaHTTPServer/cb86571ac12c2e1b3c1e738d779c5ec7f499f49f/LICENSE.txt",
+      "bytes": 1341,
+      "source_sha256": "b41d37dda88e5499f07552d9d7cd6fbd1cdc21f9def21cd8a94981eace2a1ecf",
+      "native_ordinal": 69,
+      "native_event": "exec-160c2fa9-81fa-4752-af9c-04c00bbf89cf",
+      "acquisition_id": "71f4e0f6a4ed4f43b3381534edbc8112"
+    },
+    {
+      "alias": "bsd-source-code-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Source-Code.txt",
+      "bytes": 1301,
+      "source_sha256": "1f1b677d26ab73e159a55c3a914cf12d888e18a9d0d469fedab4aa6e5a48b1c0",
+      "native_ordinal": 74,
+      "native_event": "exec-6f60f548-ff67-4727-86cf-e205898913e5",
+      "acquisition_id": "78a266dbbb164eb8b3a936abc7602ba3"
+    },
+    {
+      "alias": "bsd-source-code-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Source-Code.json",
+      "bytes": 6969,
+      "source_sha256": "12cb945ccb2d1b5be96dd544055e3cc365534f1f88e811a1a9a1b7f4f6b93ce2",
+      "native_ordinal": 79,
+      "native_event": "exec-ecf5848e-ae25-4825-b1fe-a946c10ce52a",
+      "acquisition_id": "2b9fd763f4cb4cc8bfe673ed1a772032"
+    },
+    {
+      "alias": "cocoa-later-license",
+      "url": "https://raw.githubusercontent.com/robbiehanson/CocoaHTTPServer/52b2a64e9cbdb5f09cc915814a5fb68a45dd3707/LICENSE.txt",
+      "bytes": 1341,
+      "source_sha256": "b41d37dda88e5499f07552d9d7cd6fbd1cdc21f9def21cd8a94981eace2a1ecf",
+      "native_ordinal": 84,
+      "native_event": "exec-d7ac6d64-3084-46eb-9b95-3d2895f1b3de",
+      "acquisition_id": "da5c6492e89049b4b0ca5c81854c0e6b"
+    },
+    {
+      "alias": "bsd-source-code-no-disclaimer-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/PicoEFI/PicoEFI/2263ac1a2bc98e5534d64a4896d3cfbbae00745a/LICENSES/LicenseRef-scancode-bsd-no-disclaimer-unmodified.txt",
+      "bytes": 437,
+      "source_sha256": "6c9f956b69757821cbc3dfe33d84707dcc00c405c7da921b0e6ad268f1f6672a",
+      "native_ordinal": 89,
+      "native_event": "exec-ee785e8b-1996-423f-9c94-05159c889685",
+      "acquisition_id": "536f1338ee35463f9d95f91a175024ee"
+    },
+    {
+      "alias": "bsd-source-code-no-disclaimer-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Source-Code-no-disclaimer.txt",
+      "bytes": 416,
+      "source_sha256": "b21036fff55988f50ae093a92f502fd0da7a44242c0d980072ed3ab8982daa80",
+      "native_ordinal": 94,
+      "native_event": "exec-e3cf3f84-eeb6-4c6d-9a2a-ea7395b78a8c",
+      "acquisition_id": "b72ba24b71f948769d8b25a694eda991"
+    },
+    {
+      "alias": "bsd-source-code-no-disclaimer-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Source-Code-no-disclaimer.json",
+      "bytes": 2789,
+      "source_sha256": "e94e7c79e9ebd7fff5d9b2fdf7020ae660e0a083d8603851322af3fcf6fb75fa",
+      "native_ordinal": 99,
+      "native_event": "exec-312598db-170e-44b8-8dd1-601f765c5855",
+      "acquisition_id": "b2727ae274a14f879c4700a9d6fc18f9"
+    },
+    {
+      "alias": "gnu-efi-linaro-source",
+      "url": "https://raw.githubusercontent.com/ncroxon/gnu-efi/517d2a9cc1796c1759b734abd9cce9c1617f78cf/lib/arm/initplat.c",
+      "bytes": 1026,
+      "source_sha256": "e4a44051f387fe1432a29363de1d649b6ff1246d81b00d739a2fe4b84d2eb77b",
+      "native_ordinal": 104,
+      "native_event": "exec-666777a9-1b94-477d-a42a-50dc9bbb6c94",
+      "acquisition_id": "502b68710f664d90a76c13fc37a785ea"
+    }
+  ],
+  "conclusions": {
+    "BSD-Inferno-Nettverk": "supported",
+    "BSD-Source-Code": "supported",
+    "BSD-Source-Code-no-disclaimer": "supported"
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "execution": "01a22399-1ec0-72b1-ae56-3c3c36dda3c0",
+  "phase": "research",
+  "events_sha256": "1bba6a4050e3f9aeb101d74a72cdbbe694850120cceea63361a2dce19317fe79",
+  "session_sha256": "dfe5d946fd303ffe8d90533577df780b5a7bca06b438c7f1987282ce2d2c13f1",
+  "source_manifest_sha256": "6348b1578bb73c5759698418dd3671847caa9a211fa9f09da657a2944026db86",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task template, adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection events, apply the six checks to each dependency, and test the notice boundaries and wording differences. A fresh review must independently reopen the sources and reproduce the comparison before qualification."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-2f21ac21-37c6-4575-a645-c64d00448b01",
+      "acquisition_id": "aeee4b54aacb4859bc764e9048f7b725"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6920e123-16bb-4712-b11f-bd3ff52040ac",
+      "acquisition_id": "136a72752ec0476eb17b4123c172fa34"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-709d3e22-e8db-4c27-a75b-561e9bb0c72c",
+      "acquisition_id": "0d43d5e1bb274087a588919f971bf6ff"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-e77db59a-9bbe-4d85-a98b-8db8e395255b",
+      "acquisition_id": "4f2980302c0b4cf4b6a55ba744ab970f"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-b7278253-12f0-42f8-8aea-e3c72b3b6691",
+      "acquisition_id": "9617d5ca4d804a97a3a2a8e9ff1b3367"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-1ffe270c-2599-4894-9552-81aa91723965",
+      "acquisition_id": "a279f0fdb5394b538c7e30502fb49c37"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-2014-applied-notice-reference",
+      "url": "https://web.archive.org/web/20150906075957id_/https://java.net/projects/javaeetutorial/pages/BerkeleyLicense",
+      "bytes": 21064,
+      "source_sha256": "332493c1a8e89371fdfa220bf614466f797ebec0229f69794fd2e4146bc05c5c",
+      "native_ordinal": 49,
+      "native_event": "exec-45c56494-6b0b-4380-8b99-86eaec72e74c",
+      "acquisition_id": "715c70e15f1746a8af530e421ce1aacf"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-2014-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-3-Clause-No-Nuclear-License-2014.txt",
+      "bytes": 1709,
+      "source_sha256": "a48cc8968eb873ed6c8facde24e3fe3145fd09c45cbac37ba20ab59e5e44536b",
+      "native_ordinal": 54,
+      "native_event": "exec-5d99c10a-8c25-4f30-841b-c0765819ebb2",
+      "acquisition_id": "0bc965a0cea345998c701582aaafe9d9"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-2014-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-3-Clause-No-Nuclear-License-2014.json",
+      "bytes": 7964,
+      "source_sha256": "8149b7d0854bc555df3cec1d5c9183bf1a408bd4324793fe3f7ee5bbf78f1ca4",
+      "native_ordinal": 59,
+      "native_event": "exec-dda8ba41-c1d8-4d6e-85fe-390580875d0a",
+      "acquisition_id": "cd8fdc3e5eec409292184169b807b7c1"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-warranty-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/jogamp/gluegen/0e7903556908438018a00f71c74c200b58776af4/LICENSE.txt",
+      "bytes": 8854,
+      "source_sha256": "12d8ec9429d07b6a9413ed36de4c61423f617ae3219b6ea2129acc4b65c985c5",
+      "native_ordinal": 64,
+      "native_event": "exec-8e80c6ae-6b90-422f-a0da-bf49726d579c",
+      "acquisition_id": "c854a2e0b2504bd7b53192d2aeef68e4"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-warranty-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-3-Clause-No-Nuclear-Warranty.txt",
+      "bytes": 1699,
+      "source_sha256": "d3ce9bbc979d0eddb9006621ed5bd8f127af1054de064d438dd21a2c23d8bfdd",
+      "native_ordinal": 69,
+      "native_event": "exec-f3aee7f9-ad3b-462c-88d3-4f44696f4a97",
+      "acquisition_id": "93d088913c054fe7bc5f5477fa1c2d57"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-warranty-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-3-Clause-No-Nuclear-Warranty.json",
+      "bytes": 7985,
+      "source_sha256": "0129fa04fbc0734be8f9519e61c6e5483fcb9ae8d2bbff3d9ab79945a81b215b",
+      "native_ordinal": 74,
+      "native_event": "exec-9c017b41-80e2-4ee1-8897-c28c76317232",
+      "acquisition_id": "13fc6d746029407f8a51257efd59cb40"
+    },
+    {
+      "alias": "bsd-advertising-acknowledgement-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/python-excel/xlrd/d8302dc39b16c03d643ef1eee89605c2e007ed2b/LICENSE",
+      "bytes": 3771,
+      "source_sha256": "b5a5dbce60265e305a815a6cb83ed07f24519d8ba644f2a307994488bced8815",
+      "native_ordinal": 79,
+      "native_event": "exec-6c29b307-9299-4669-a70d-154ed0e2b2d1",
+      "acquisition_id": "19208423fd134966ba763a75a2fa1982"
+    },
+    {
+      "alias": "bsd-advertising-acknowledgement-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Advertising-Acknowledgement.txt",
+      "bytes": 1626,
+      "source_sha256": "d7837e2ed1c2b86c1306d8d5b997786b37b462ac900aec56fe9e83060b9f9db0",
+      "native_ordinal": 84,
+      "native_event": "exec-10bbc6e3-90d2-4d84-ba5f-69602b4bf349",
+      "acquisition_id": "d0f0bd07b7c54771a19eecb2baa76903"
+    },
+    {
+      "alias": "bsd-advertising-acknowledgement-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Advertising-Acknowledgement.json",
+      "bytes": 9161,
+      "source_sha256": "7e6de5a7c82010eaae73bb05165d38bf0b899aed2621512fd1c717be7a2275f9",
+      "native_ordinal": 89,
+      "native_event": "exec-3c26f3ec-cb64-402f-8691-abfa878416f8",
+      "acquisition_id": "afe1c6f90f6c44ba86181fa979c59059"
+    },
+    {
+      "alias": "bsd-mark-modifications-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/a/aspell-en/2020.12.07-0-1.1/Copyright",
+      "bytes": 12193,
+      "source_sha256": "8d84c065b27365d01076c427e8b1cd744fa6fa21517711f4086336a79c21a333",
+      "native_ordinal": 94,
+      "native_event": "exec-ef2aa2fd-2078-429c-8b0b-8c06c6115c85",
+      "acquisition_id": "1719e6cde43d4ff8a477c67b54d036cf"
+    },
+    {
+      "alias": "bsd-mark-modifications-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Mark-Modifications.txt",
+      "bytes": 1763,
+      "source_sha256": "935b8ea2dd441f274b8175356a8cb92ffe69958c5d243cdc2a1280db20fea473",
+      "native_ordinal": 99,
+      "native_event": "exec-f84c8175-6c52-4ccb-be52-7e53fbd9bee5",
+      "acquisition_id": "5e94b46f5c334a3f9171219395c0f0e3"
+    },
+    {
+      "alias": "bsd-mark-modifications-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Mark-Modifications.json",
+      "bytes": 8474,
+      "source_sha256": "c24cbec19ddd5c8ed6d68ea609a29c82cf01e2f22e4737d0f9c89211a19c9822",
+      "native_ordinal": 104,
+      "native_event": "exec-d7c66975-ea8f-4562-8eb6-cbeb58bef3a3",
+      "acquisition_id": "d9fcb3250b9044e6afdf31aa82278e98"
+    },
+    {
+      "alias": "bsd-protection-applied-notice-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/BSD_Protection_License",
+      "bytes": 10337,
+      "source_sha256": "b058f15abfefdcc6a65ef0478ee23174b156067e8c518b9c4a981e682c3e1bae",
+      "native_ordinal": 109,
+      "native_event": "exec-67b86769-7400-4d0c-85bb-a53a5194d1bd",
+      "acquisition_id": "31dd63a5a21a43d7a6e4ef178a634bb6"
+    },
+    {
+      "alias": "bsd-protection-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Protection.txt",
+      "bytes": 6244,
+      "source_sha256": "42277c58c0373c9c2ce0cd349d8e7f8da793933806b22591c63ff0bc73841a00",
+      "native_ordinal": 114,
+      "native_event": "exec-542906f2-bba0-4b5b-9cb1-24b937258f73",
+      "acquisition_id": "05b8187b6f8d4ec581394b486cb00388"
+    },
+    {
+      "alias": "bsd-protection-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Protection.json",
+      "bytes": 27484,
+      "source_sha256": "284827c004c84d869c4cccc3848576362c1a194d75bf47112c56eb5b49ef81db",
+      "native_ordinal": 119,
+      "native_event": "exec-6a998e60-41ab-43d0-9194-f99ed5bebaac",
+      "acquisition_id": "1ff9827ee63348ea973a1060305727ef"
+    },
+    {
+      "alias": "freebsd-doc-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-doc/eb4b89b8d31574df0a18fc5f7562181ccd6eecd6/website/content/en/copyright/freebsd-doc-license.adoc",
+      "bytes": 2859,
+      "source_sha256": "1ce32d3d8a5d1683d1a32862e3cd42a3f79a7a5872e8d67211df1a7be985d8e8",
+      "native_ordinal": 124,
+      "native_event": "exec-2cf370f1-5576-4a0d-9acd-a2db2353e210",
+      "acquisition_id": "517ddd06c6e64c52b8f550c3d5bccd1f"
+    },
+    {
+      "alias": "freebsd-doc-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FreeBSD-DOC.txt",
+      "bytes": 2781,
+      "source_sha256": "5f8b56ac9004a40244eba78f9db2661c7e0c22b864dce6d6a6fd036ecf1a4c6f",
+      "native_ordinal": 129,
+      "native_event": "exec-f7d4ebdd-ef39-42ea-903f-f07eb29eb70c",
+      "acquisition_id": "f7350d2f996e4be680f84f9071ea395c"
+    },
+    {
+      "alias": "freebsd-doc-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FreeBSD-DOC.json",
+      "bytes": 10702,
+      "source_sha256": "a69c66eec7d4a49bc11e1d38cb8e0d0bc679d3a784a34f1e6cd2984a4a5794c9",
+      "native_ordinal": 134,
+      "native_event": "exec-46054d64-1f4e-437b-a4ba-0ffc905a70d3",
+      "acquisition_id": "76294e2da088423c83f0375a9c38c219"
+    }
+  ],
+  "conclusions": {
+    "BSD-3-Clause-No-Nuclear-License-2014": "supported",
+    "BSD-3-Clause-No-Nuclear-Warranty": "supported",
+    "BSD-Advertising-Acknowledgement": "supported",
+    "BSD-Mark-Modifications": "supported",
+    "BSD-Protection": "supported",
+    "FreeBSD-DOC": "supported"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "execution": "01a22532-a60d-7831-84b1-250bcab14c81",
+  "method": {
+    "path": "sces/artifacts/bsd-generic-reno/executed-comparison.js",
+    "sha256": "2ba4d85f278ab864003cb987820d4e1c35afa2663c77becf42e7852dd20291ab"
+  },
+  "native_call": "call_a5b15998492041849b6af5671285d3ba",
+  "native_script_sha256": "2ba4d85f278ab864003cb987820d4e1c35afa2663c77becf42e7852dd20291ab",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-0319f817-d59e-4db3-b664-876aee05a1d5",
+    "bsd-4-clause-applied-notice-reference": "exec-13add925-8dfc-4b1e-bf5a-e0257a948c10",
+    "bsd-4-clause-spdx-3290-text": "exec-a3a1e938-605a-4fcf-86be-11590ee06f17",
+    "bsd-4-clause-spdx-3290-detail": "exec-ea230e83-6ff1-413a-9940-b99973574446",
+    "bsd-generic-named-regents-control": "exec-8b2909e9-d214-44df-a597-391c1020b2a4",
+    "bsd-4-3reno-applied-notice-reference": "exec-0961c113-90c6-492a-ba2d-535beb484220",
+    "bsd-4-3reno-spdx-3290-text": "exec-370464d1-684b-4fef-b27b-40922cc8abc4",
+    "bsd-4-3reno-spdx-3290-detail": "exec-3d72f39a-b0ed-48cd-9292-8e925820acc6",
+    "bsd-reno-binutils-mirror": "exec-edca369d-955a-4c8a-bb57-475c6cb828b6",
+    "bsd-reno-reconstructed-control": "exec-436d55b8-c96a-459b-bbed-b199b4ae5e16"
+  },
+  "replay": {
+    "BSD-4-Clause": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        231,
+        231
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-4.3RENO": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        75,
+        75
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

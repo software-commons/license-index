@@ -1,0 +1,91 @@
+{
+  "execution": "01a2239a-e41c-7cf0-8a19-0ceed85bab7a",
+  "method": {
+    "path": "sces/artifacts/bsd-five-exact-notices-r3/executed-comparison.js",
+    "sha256": "911a7ad2713dfa4c6bed1d9c9bb0ae5f16b4ef349030a3297c91fa24f0906958"
+  },
+  "native_call": "call_481a99e9f26c48f4971574a7ef66bf49",
+  "native_script_sha256": "911a7ad2713dfa4c6bed1d9c9bb0ae5f16b4ef349030a3297c91fa24f0906958",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-1fde326d-8e93-4241-8780-65ccc8b29a2e",
+    "bsd-3-clause-attribution-applied-notice-reference": "exec-7fe41475-a0fb-4560-bf43-6b35abd7c6f3",
+    "bsd-3-clause-attribution-spdx-3290-text": "exec-b83ae093-6888-448f-8ad0-2dfc2fac2876",
+    "bsd-3-clause-attribution-spdx-3290-detail": "exec-34359761-7511-40d8-a225-27d8fc075355",
+    "bsd-3-clause-modification-applied-notice-reference": "exec-2dbafcae-a0b4-41d2-a507-20139a9822bb",
+    "bsd-3-clause-modification-spdx-3290-text": "exec-844215f2-17a1-4792-8d44-7f5bac509b8b",
+    "bsd-3-clause-modification-spdx-3290-detail": "exec-ac9ecae7-a6fb-4bc4-81cf-bcc6d96ce40e",
+    "supervisor-4-2-5-annotated-tag": "exec-89b1e4f7-a204-4dfe-bf3d-4d08ed5ef9ba",
+    "bsd-3-clause-no-military-license-applied-notice-reference": "exec-8a50e688-5652-413e-91f5-dbb2849a180e",
+    "bsd-3-clause-no-military-license-spdx-3290-text": "exec-8e7dbb54-7736-4477-b6f6-56c10e5269ee",
+    "bsd-3-clause-no-military-license-spdx-3290-detail": "exec-8e7c1307-05b3-431c-9f46-e68bca0611d6",
+    "bsd-attribution-hpnd-disclaimer-applied-notice-reference": "exec-0ea2f93c-cfc8-488f-837c-0b3db31da6e1",
+    "bsd-attribution-hpnd-disclaimer-spdx-3290-text": "exec-a8557c34-4639-4f5b-9cec-97f6f60a514f",
+    "bsd-attribution-hpnd-disclaimer-spdx-3290-detail": "exec-91970314-34cd-4a40-97bc-3f083c508e80",
+    "bsd-ask-to-endorse-applied-notice-reference": "exec-866e9366-e756-4a56-9d49-b1f802d08bb5",
+    "bsd-ask-to-endorse-spdx-3290-text": "exec-f073e3a2-4494-4777-ab29-982c6557bf35",
+    "bsd-ask-to-endorse-spdx-3290-detail": "exec-025ad61a-4087-434c-bcd7-896362f4f354"
+  },
+  "replay": {
+    "BSD-3-Clause-Attribution": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        243,
+        243
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-Modification": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        238,
+        238
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-No-Military-License": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        241,
+        241
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Attribution-HPND-disclaimer": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        238,
+        238
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-ask-to-endorse": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        166,
+        166
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
