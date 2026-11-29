@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 176,
+      "accepted_entities": 183,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 197,
+        "accepted": 210,
         "excluded": 1,
         "non-license": 1,
-        "unresolved": 641
+        "unresolved": 628
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 861,
-      "recorded_independently_reviewed_claims": 564,
+      "recorded_claim_revisions": 901,
+      "recorded_independently_reviewed_claims": 584,
       "recorded_invalidated_claim_revisions": 254,
-      "selected_claims": 463,
+      "selected_claims": 483,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-28T13:06:50Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-29T22:31:54Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "c131b43d6fe7a4e3d40e108fcce8e2c502236a6f",
-    "sha256": "5c769bc3a6a616883c13d36a99745e0cd0882d7b106985a691a815e72b4ed9af",
-    "snapshot": "registry/coverage/snapshots/2026-11-28-lppl-edition-texts-and-notices-reviewed.json"
+    "commit": "a6867b3ba58bc0571bf8eef10fad12f13d28fa24",
+    "sha256": "e4e1173225a568bc958010d05b3cfce72811d0dc04b226fbedf86502d16b49b4",
+    "snapshot": "registry/coverage/snapshots/2026-11-28-project-notices-policy-bound.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -193,10 +193,11 @@
       "Admit five project notice references after independent verification of their scoped identity, editorial lifecycle and correspondence with the protected SPDX 3.29.0 census.",
       "Record 15 LPPL representation, verbatim document-copy, and application notice observations across five editions.",
       "Admit the selected documentary license identities and their scoped SPDX correspondences.",
-      "Record fresh policy-first research and independent reviews for 26 admissions and ten earlier selected project-notice findings."
+      "Record fresh policy-first research and independent reviews for 26 admissions and ten earlier selected project-notice findings.",
+      "Use the separately reviewed publisher and catalog witnesses for the exact selected BSD and GNU references."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-11-28-project-notices-policy-bound.json",
+  "snapshot": "registry/coverage/snapshots/2026-11-29-bsd-and-gnu-controlling-documentary-evidence.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
