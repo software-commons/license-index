@@ -1,0 +1,27 @@
+{
+  "archive": {
+    "bytes": 18588076,
+    "custody": "Software Commons License Index protected review issuer evidence store",
+    "file": "stage1-custody.zip",
+    "file_count": 7805,
+    "object": "sha256:ec07beb5fd6b91a0ea69f5a473a1d887a0fb4fb3c26b771689d67229e9cc7877",
+    "sha256": "ec07beb5fd6b91a0ea69f5a473a1d887a0fb4fb3c26b771689d67229e9cc7877"
+  },
+  "audit": {
+    "archive_member": "primary/stage1-independent-audit.json",
+    "execution": "01a22607-476a-7aa1-a0da-f70498ba8805",
+    "path": "stage1-independent-audit.json",
+    "procedure_member": "primary/stage1-independent-audit.py",
+    "procedure_sha256": "208724d9274f1c893654dda23f0176f70e522026e7ccaa5c84e0f3430d4abee7",
+    "sha256": "636e8130a7c4121c59494bc947de53b2ace6c9f3b68992e4294a29bd0d5e1943",
+    "trace_member": "primary/stage1-independent-audit.trace.jsonl",
+    "trace_sha256": "35e7615b2ecb4912f5fb785aac4476e05a23346b6f2fac6e1dd3d5e4bdab9874"
+  },
+  "ledger": {
+    "archive_member": "primary/stage1-candidate-execution-view.json",
+    "path": "stage1-candidate-execution-view.json",
+    "sha256": "ee7ca954dbd6c589954ccabbded5dc495852532b99ee5a73909d65dd74a5fbfc"
+  },
+  "packet_index_member": "prior/identity-evidence-inventory/fixed-census-packet-replays.json",
+  "retained_file_manifest_member": "retained-sha256.json"
+}
