@@ -1,0 +1,46 @@
+{
+  "execution": "01a22603-63c2-78a3-ae1d-f0ea318588c2",
+  "method": {
+    "path": "sces/artifacts/historical-osi-xml-scope/executed-comparison.js",
+    "sha256": "2318f31b7aafedfd931c828c66a5fff8d6f299b385ebd59589ef8dc25f7e5820"
+  },
+  "native_call": "call_160a0bc644c242078d415ebb06fc6d56",
+  "native_script_sha256": "2318f31b7aafedfd931c828c66a5fff8d6f299b385ebd59589ef8dc25f7e5820",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "cua-opl-1-0-osi": "exec-62f9896f-e176-41e1-b734-49cdd3850c5b",
+    "cua-opl-1-0-text": "exec-90df2308-f427-4e2f-a182-88ad5044466a",
+    "cua-opl-1-0-xml": "exec-bf96b17b-26b1-4a91-835e-a82ae9534853",
+    "rscpl-osi": "exec-bf3b35f1-ec98-4078-a101-79dd4232d68c",
+    "rscpl-text": "exec-31efc355-a7e3-4d9e-940e-7de0d0d0b6be",
+    "rscpl-xml": "exec-8156b499-367b-4ae2-8415-5f408f165b5a",
+    "spdx-3290-data-release-tag": "exec-15333296-b279-4ef5-924e-f2ca7a7c3606",
+    "spdx-3290-xml-release-tag": "exec-609b042a-06d7-4c1f-a053-1a3cf79a53a7"
+  },
+  "replay": {
+    "CUA-OPL-1.0": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        3782,
+        3782
+      ]
+    },
+    "RSCPL": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        3399,
+        3399
+      ]
+    }
+  }
+}

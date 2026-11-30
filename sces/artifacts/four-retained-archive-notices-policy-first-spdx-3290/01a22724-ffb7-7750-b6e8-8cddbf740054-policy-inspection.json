@@ -1,0 +1,159 @@
+{
+  "execution": "01a22724-ffb7-7750-b6e8-8cddbf740054",
+  "phase": "research",
+  "events_sha256": "69d3cab4f4dd7c4375548e48843fffc1358bcb0b29742e20b300eed14e27ef60",
+  "session_sha256": "4e12c5b5f8be8da3261dd78f14f5d4a39b889e9719f845673e1d30508471e4db",
+  "source_manifest_sha256": "95b21b892c0a68f641fbafcc0dfd65f77a3bdaca3454c4bb731fd0d25cf8c632",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. The CI revision is `ab26f278` and the adoption manifest pins bundle digest `14da3f31`. SCES requires six checks per dependency in research, followed by fresh source inspection, targeted challenges, and feasible reproduction in an independent run before qualification."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-c9086a6b-a8df-4959-8f97-39828fa44273",
+      "acquisition_id": "50e79ce4ebaa4fe29010e820b2648e96"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-92cbdb12-ffe7-4be5-9741-c5723c820836",
+      "acquisition_id": "5ed127aa7056490fbe2f9176bd37e00c"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-05d752b3-6c98-47da-aec8-23b0b70b0b7c",
+      "acquisition_id": "56e48a1c430c40bb9cbe289a7d44f60c"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-222efbde-bc4d-4df8-bab1-ea3cf081cd88",
+      "acquisition_id": "2193f18c76d14b309561e26dcff56cd8"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-a34265b2-90c8-4ec3-bd67-44b8798d82cd",
+      "acquisition_id": "a09a52108ac04945b9005ba532b18fb4"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "archive-notice-spdx-3290-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-8a5dc9ad-34e8-4ad8-9bc1-e29502378497",
+      "acquisition_id": "bc5db943b7ff4760837219d9785bd06f"
+    },
+    {
+      "alias": "archive-notice-decisions",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/02e1daff72933e1bf75a6f74db89a3485eb07393/docs/decisions/four-archive-notice-editions.md",
+      "bytes": 1329,
+      "source_sha256": "80b4e8c2cf290f80d7656420bfa8fe149325e2ebd90832d7b68e9142358c9a56",
+      "native_ordinal": 49,
+      "native_event": "exec-db4cece2-ca83-41d4-8970-d557d3051fe9",
+      "acquisition_id": "0bf06906e7e742a591dd2195879dde0e"
+    },
+    {
+      "alias": "wwl-immutable-notice",
+      "url": "https://archive.softwareheritage.org/api/1/content/sha256:48250f26facc529b2e00a1b0387c5cb25a1cb5cbb08500d573b80f150ba1340e/raw/",
+      "bytes": 6114,
+      "source_sha256": "48250f26facc529b2e00a1b0387c5cb25a1cb5cbb08500d573b80f150ba1340e",
+      "native_ordinal": 54,
+      "native_event": "exec-25a2af99-7c96-4a7c-a488-4818a79a07a6",
+      "acquisition_id": "15144c2cf92e42a087e83dd89b616767"
+    },
+    {
+      "alias": "wwl-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/wwl.json",
+      "bytes": 1408,
+      "source_sha256": "681fd839aee7c0a6eb07af181667f30a0eba10216dc34885821a89629caaa0bb",
+      "native_ordinal": 59,
+      "native_event": "exec-2236a92f-e1b9-48b4-846d-b2f04a9d27f6",
+      "acquisition_id": "8052b23ba8144ae7879cc8021638bf40"
+    },
+    {
+      "alias": "zeeff-immutable-notice",
+      "url": "https://sources.debian.org/data/main/n/newsx/1.4pl6-2/src/mkcrc.rc",
+      "bytes": 1206,
+      "source_sha256": "3af5006c0c0de423005cb03ce6e37182bcea236def03feb27f2a1339a67c1531",
+      "native_ordinal": 64,
+      "native_event": "exec-0631661d-2d1e-4f5a-9527-f6e8c71599cf",
+      "acquisition_id": "5119dd330a3d4a1b8b59ea49085c6bf2"
+    },
+    {
+      "alias": "zeeff-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Zeeff.json",
+      "bytes": 1497,
+      "source_sha256": "46d60631e9378613eea7ad114727a2da9319117f2221ea85905dd80384a3873e",
+      "native_ordinal": 69,
+      "native_event": "exec-46b5464e-c29c-4af3-a8f2-d49fe37a7c57",
+      "acquisition_id": "c214a9574cc84a6cb48aa0f5c01f5a35"
+    },
+    {
+      "alias": "soundex-immutable-notice",
+      "url": "https://fastapi.metacpan.org/source/RJBS/Text-Soundex-3.05/Soundex.pm",
+      "bytes": 8345,
+      "source_sha256": "9889467dde416741d8928e9406a0d336b208a36ed30264e879125821ec463dbe",
+      "native_ordinal": 74,
+      "native_event": "exec-08ac9d35-50b1-4344-91b0-167400222b03",
+      "acquisition_id": "95e91991cc5a418ca072cd47a59edf2e"
+    },
+    {
+      "alias": "soundex-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Soundex.json",
+      "bytes": 2369,
+      "source_sha256": "a9d9aae2c383dacf2eba34cb2523aa6c8745d3b2b76720b1aebca1a8c4d6887b",
+      "native_ordinal": 79,
+      "native_event": "exec-2674eb09-04c8-4de7-90d4-f700672b2f1a",
+      "acquisition_id": "2318bfbeb800462f996c8f68bffbc90a"
+    },
+    {
+      "alias": "wtfnmfpl-immutable-notice",
+      "url": "https://raw.githubusercontent.com/adversary-org/wtfnmf/c7b46d8114e3b3adcd9198e635b43f511c7c803d/COPYING.WTFNMFPL",
+      "bytes": 689,
+      "source_sha256": "6df8ba9fe56d5f63285a69130b3889d0386d147bc0a19f73d43acecb9b8737e7",
+      "native_ordinal": 84,
+      "native_event": "exec-1d2f536a-397d-416d-9ca0-b5dc935e61f6",
+      "acquisition_id": "942815cb8787470a8eb4bd84673b2e51"
+    },
+    {
+      "alias": "wtfnmfpl-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/WTFNMFPL.json",
+      "bytes": 4857,
+      "source_sha256": "923ca133d9411117085e785ef92156b209aae25f32c8c70aac48d03047ed6018",
+      "native_ordinal": 89,
+      "native_event": "exec-ec5b30dd-9ef1-45bf-aa0f-cad29e04e2a8",
+      "acquisition_id": "71b0af836c2c45d4a601cd9f6f61cc93"
+    }
+  ],
+  "conclusions": {
+    "wwl/identity": "supported",
+    "wwl/mapping": "supported",
+    "Zeeff/identity": "supported",
+    "Zeeff/mapping": "supported",
+    "Soundex/identity": "supported",
+    "Soundex/mapping": "supported",
+    "WTFNMFPL/identity": "supported",
+    "WTFNMFPL/mapping": "supported"
+  }
+}

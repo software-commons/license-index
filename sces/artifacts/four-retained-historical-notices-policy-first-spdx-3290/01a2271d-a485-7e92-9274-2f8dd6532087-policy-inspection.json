@@ -1,0 +1,168 @@
+{
+  "execution": "01a2271d-a485-7e92-9274-2f8dd6532087",
+  "phase": "independent",
+  "events_sha256": "d0ab0e44b4cb49431b4c0131e42ff21544689e0fc8e7909d7f6911cc81ca4624",
+  "session_sha256": "5e6f7330160cd6375eb682e855075be8614bba6d6ddf541b75bae2997ec5637f",
+  "source_manifest_sha256": "19f6bf57548746ad50d3860cb056bf115af907e92ce24f399604cbd3304ce607",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. SCES-1.0 is pinned to Git revision `ab26f278` and bundle digest `14da3f31`. The independent review requires fresh acquisition receipts, six checks per dependency, targeted challenges, and reproduction of the comparison."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-4ee10a2f-3f2f-4d0a-9d89-984d02dc9175",
+      "acquisition_id": "8610506612f34dd2bfb243708567966a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-502b1d82-5ea7-496d-bc18-cbca6c234e45",
+      "acquisition_id": "26896c5218e74fe285071b0f7557b14c"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-fc8666ab-f057-4750-9a6e-add50f38ef32",
+      "acquisition_id": "a6a3ca924b40463a97a7a30574d73281"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-a1cc3cb0-bf0c-41db-ac67-82c6a0182511",
+      "acquisition_id": "15e36882437a4e26bb2992e8e3911a26"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-52602b5b-28bb-4c60-96cd-51fb5e34b767",
+      "acquisition_id": "017ff0b9606744ac84584f40726a76cc"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 48,
+      "native_event": "exec-f3722078-39b1-4ee4-8505-8f0095a5c1d0",
+      "acquisition_id": "2927d08c6f8c4496a248f43b98e5cb01"
+    },
+    {
+      "alias": "four-notice-decisions",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/582c6689cc7e799f964ab7fa3cf38f9be3e5fd57/docs/decisions/four-historical-notice-editions.md",
+      "bytes": 1286,
+      "source_sha256": "70e835fc7954dd4add5282244352c570ec9810816097d3ae702f1ed0d6369dd6",
+      "native_ordinal": 53,
+      "native_event": "exec-ae5e70f9-0fd9-41f3-924e-e7651992f606",
+      "acquisition_id": "39dd47fe67fc4cee97b360dd12ab45ce"
+    },
+    {
+      "alias": "four-notice-subject-assignments",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/13ef3a17d59d5c998947e54e48b026e35a37d183/docs/decisions/tekhvc-widget-subject-classification.md",
+      "bytes": 892,
+      "source_sha256": "e7ba1ba0520c6e97794e8c3a01d0504a2cd086fbe851f6baef081063c6e02bda",
+      "native_ordinal": 58,
+      "native_event": "exec-8a6133e9-4d60-42f9-a68e-ccb28906c295",
+      "acquisition_id": "82d8648ee3e3493888570709ab592ecb"
+    },
+    {
+      "alias": "ttwl-immutable-notice",
+      "url": "https://raw.githubusercontent.com/Perl/perl5/76298ae68aa7796f0ffc05095b127d23f4b2de8f/cpan/Text-Tabs/lib/Text/Tabs.pm",
+      "bytes": 3488,
+      "source_sha256": "e4a8dcdacd6be889824d9ecdce7afb0a406575726748eb722b26deb52984e403",
+      "native_ordinal": 63,
+      "native_event": "exec-bf10fd99-3aaf-429f-9f4f-a94ec97e407b",
+      "acquisition_id": "ab5746767c7e4439aa072a40bca2326a"
+    },
+    {
+      "alias": "ttwl-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/TTWL.json",
+      "bytes": 2645,
+      "source_sha256": "d4ee58df413b15fc170f2167527f0e93d49f91a07028f26096e2f2e52b4eeeae",
+      "native_ordinal": 68,
+      "native_event": "exec-33ab3027-2225-48b6-bb4e-2f617da4ed76",
+      "acquisition_id": "05fd65caaa404dbc98af7fb4f004d916"
+    },
+    {
+      "alias": "oml-immutable-notice",
+      "url": "https://raw.githubusercontent.com/FastCGI-Archives/fcgi2/738f48419421db9484bf5bce5925482187d71662/LICENSE",
+      "bytes": 1695,
+      "source_sha256": "f0a8fe4513a43e8eebb24cdcf9d2e7efc52e4d8259178c6d76d3d84418397d81",
+      "native_ordinal": 73,
+      "native_event": "exec-d80f3b8c-9373-4329-bac5-2f22dce59fe3",
+      "acquisition_id": "78efbab3293b493096f1a5daad448bf6"
+    },
+    {
+      "alias": "oml-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/OML.json",
+      "bytes": 5998,
+      "source_sha256": "e110b05bbd565731e96e3889071000d8ef7fe202e1b53cc09945b5da716f83b9",
+      "native_ordinal": 78,
+      "native_event": "exec-40e83e68-d1dd-4f30-917c-2994d29d2cfc",
+      "acquisition_id": "206efcf5b1224f3d89dabf9f93a17cec"
+    },
+    {
+      "alias": "tekhvc-immutable-notice",
+      "url": "https://gitlab.freedesktop.org/xorg/lib/libx11/-/raw/ed9fb5535efe1e5278654b6b3994a34337b4bf1a/src/xcms/HVCMxVC.c",
+      "bytes": 6987,
+      "source_sha256": "2c0aa86df3f8f34f4dcc021d591b50e68d3178c930d20f67e7d2fd6dc62ffc63",
+      "native_ordinal": 83,
+      "native_event": "exec-86abc8f0-3cf4-40bd-8e3b-471677870bc2",
+      "acquisition_id": "ed6b91c41a50488d9459d68583a9ccb9"
+    },
+    {
+      "alias": "tekhvc-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/TekHVC.json",
+      "bytes": 8250,
+      "source_sha256": "e600767f4648fbc4d80a688dcc10cdd642d957098f1aa70a69ae7cacd541597c",
+      "native_ordinal": 88,
+      "native_event": "exec-a799aa8d-c222-428e-98b6-1de181f270c3",
+      "acquisition_id": "8753ec65a4d449ff86cc31d0a5266216"
+    },
+    {
+      "alias": "widget-workshop-immutable-notice",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/7fcf9dcfe0cc5b14e3841a4429dc091a6ffca861/core/crypto/des.js",
+      "bytes": 12723,
+      "source_sha256": "91d8c8ed596d2beda7da9dd68c9ae1d325c673822e3ccfc8a4091e121c99a316",
+      "native_ordinal": 93,
+      "native_event": "exec-44f285a6-1cac-4118-b7db-187b1b632cbf",
+      "acquisition_id": "fcdd1c27811840f1bca1ccf7170bfd8e"
+    },
+    {
+      "alias": "widget-workshop-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Widget-Workshop.json",
+      "bytes": 4998,
+      "source_sha256": "fc07dfecf873921ba0718fe9e265033e5a4aae25a3eebee67b6413b882f053e3",
+      "native_ordinal": 98,
+      "native_event": "exec-93941ac9-1993-4ee9-8510-261391c8dc97",
+      "acquisition_id": "e46bf55a5c3948c1a29d75d4ae6fa57e"
+    }
+  ],
+  "conclusions": {
+    "TTWL/identity": "supported",
+    "TTWL/mapping": "supported",
+    "OML/identity": "supported",
+    "OML/mapping": "supported",
+    "TekHVC/identity": "supported",
+    "TekHVC/mapping": "supported",
+    "Widget-Workshop/identity": "supported",
+    "Widget-Workshop/mapping": "supported"
+  }
+}
