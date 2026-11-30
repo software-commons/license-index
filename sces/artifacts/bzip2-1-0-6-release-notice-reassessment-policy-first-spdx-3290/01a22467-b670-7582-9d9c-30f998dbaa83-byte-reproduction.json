@@ -1,0 +1,30 @@
+{
+  "execution": "01a22467-b670-7582-9d9c-30f998dbaa83",
+  "method": {
+    "path": "sces/artifacts/bzip2-1-0-6-release-notice/executed-comparison.js",
+    "sha256": "fe07087dd1af2fd5e784d1239b8182d89e9f061ccb9e9229d03824fabc23383e"
+  },
+  "native_call": "call_e1a01bad10244a8f9137f3573a46ee4f",
+  "native_script_sha256": "fe07087dd1af2fd5e784d1239b8182d89e9f061ccb9e9229d03824fabc23383e",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-679b5e82-eb89-4596-8ce0-6522181493b7",
+    "bzip2-1-0-6-applied-notice-reference": "exec-06037293-427f-44fa-8325-84519a0d4b69",
+    "bzip2-1-0-6-spdx-3290-text": "exec-a3961b43-1f67-47a2-8171-8d6a38bb02c4",
+    "bzip2-1-0-6-spdx-3290-detail": "exec-a1698302-92c5-43c6-a85f-33248a67f2b3"
+  },
+  "replay": {
+    "bzip2-1.0.6": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        267,
+        267
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

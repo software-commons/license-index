@@ -1,0 +1,46 @@
+{
+  "execution": "01a2238a-a17a-7701-bbab-e9c5c931e991",
+  "method": {
+    "path": "sces/artifacts/bsd-hp-clear-notices/executed-comparison.js",
+    "sha256": "131ad00fb7e9e191d8c5aef8100d67dda05e1142f97c67bb268938b787258899"
+  },
+  "native_call": "call_5bcd1bc28d3d41f2ae0360e9d01a8b37",
+  "native_script_sha256": "131ad00fb7e9e191d8c5aef8100d67dda05e1142f97c67bb268938b787258899",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-ec8498c4-6f86-46b3-b318-be6b8c86e54b",
+    "bsd-3-clause-hp-applied-notice-reference": "exec-3b901374-d1ae-471c-9361-30535106b2cf",
+    "bsd-3-clause-hp-spdx-3290-text": "exec-2080cdaa-c09f-45be-bebe-2113e53528bc",
+    "bsd-3-clause-hp-spdx-3290-detail": "exec-68f23488-cf29-4784-9f08-552fbd6f637d",
+    "bsd-3-clause-clear-applied-notice-reference": "exec-de9e429c-d78c-44ba-9c39-fe756fe95767",
+    "bsd-3-clause-clear-spdx-3290-text": "exec-d754f1d1-9521-464a-b1d1-bf23216fd25a",
+    "bsd-3-clause-clear-spdx-3290-detail": "exec-241c0961-dfec-4612-93dc-aabbd8bb5f91",
+    "bsd-clear-aom-adopted-notice": "exec-e16366e0-6810-4ac3-b065-d222bbeb3c16"
+  },
+  "replay": {
+    "BSD-3-Clause-HP": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        209,
+        209
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-Clear": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        237,
+        237
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
