@@ -1,0 +1,210 @@
+{
+  "execution": "01a22436-13af-7290-b157-d9e548879cc8",
+  "phase": "research",
+  "events_sha256": "dd7a3dd15ad96490aa9583724ad341385015e67de62508d981cfc3149d875e96",
+  "session_sha256": "498e176c0d30b3fb64d29fd5877c2529ee4d41186f0f6bc7f52952114ca1ec89",
+  "source_manifest_sha256": "83855e1008b5f58d964e94ee90a619cc4ef79f75e2a53ace1901696634a787d4",
+  "policy_checkpoint": [
+    "I read the complete Evidence Standard, Codex Research Protocol, task brief, adoption manifest, and CI workflow. The manifest pins SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit pins match the policy documents\u2019 commit, `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct inspection receipts, check all six evidence criteria per dependency, and challenge the notice boundaries and rendering differences. This research run establishes source verification only. Publication requires a fresh independent review and passing all five gates."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d7a41832-fb21-4679-b5b3-eaf956825cce",
+      "acquisition_id": "919bafe08c3c4e76ac931b7c10e88f2a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-51259f50-f93f-462f-bf96-c4ef228f8cfa",
+      "acquisition_id": "9db070f677e04cbc8a54720236adfe3b"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-f6b22c94-3f68-428d-9a91-c6962c7dd820",
+      "acquisition_id": "5ec86232a4bb4e9380fa983c5803db4b"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-cb644b19-1337-4bb8-a150-2fa4fbd539a7",
+      "acquisition_id": "f7b345592d12418ab8a20896f13b9ecc"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-91aa3cd6-5af8-46a5-bd2e-b4e7d10fb2d8",
+      "acquisition_id": "d88629f57a0e42d7bd3af07671f939ad"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-af25f4a5-1221-44e2-a172-9d4922d3664d",
+      "acquisition_id": "b2153c317768468eadd16719dce09281"
+    },
+    {
+      "alias": "cpl-1-0-applied-notice-reference",
+      "url": "https://www.eclipse.org/legal/cpl/cpl-v10.html",
+      "bytes": 15329,
+      "source_sha256": "04351743dd357c0ca82d5e19bf0f9952f203d4a4cd557103fc56db21e89fc8ec",
+      "native_ordinal": 49,
+      "native_event": "exec-fb60bdff-288d-4991-8860-40b9974a1660",
+      "acquisition_id": "940f13b0d488444e8fb14268490a669a"
+    },
+    {
+      "alias": "cpl-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CPL-1.0.txt",
+      "bytes": 11653,
+      "source_sha256": "9698f2ba346a875a47a9cc6bb602e3d126758774dde1f575b4f3369dc3f2574f",
+      "native_ordinal": 54,
+      "native_event": "exec-57e6b829-3255-4a9d-9e06-fa217e81fd70",
+      "acquisition_id": "544f920b73f841cbb86d25c7df10643f"
+    },
+    {
+      "alias": "cpl-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CPL-1.0.json",
+      "bytes": 46232,
+      "source_sha256": "5887afb61131e5e437b4f91ba9e3fddb035bd1615aa00a2e8793aa2699540b2f",
+      "native_ordinal": 59,
+      "native_event": "exec-a2316cec-802a-4573-a3df-ac6aba7f70ef",
+      "acquisition_id": "5c187a99940a4ad487e9120e0fd02f50"
+    },
+    {
+      "alias": "ipl-1-0-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/j/jikespg/1.3-3/license.htm",
+      "bytes": 11886,
+      "source_sha256": "649fc05ace3892e96750c5e53a77a617fc5b11a5b0556f2369bd4372c4d51a92",
+      "native_ordinal": 64,
+      "native_event": "exec-0165c4ab-ea80-4fd4-8057-ab560995b36d",
+      "acquisition_id": "f28632ff02584a48ae5ef0501b0b8137"
+    },
+    {
+      "alias": "ipl-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/IPL-1.0.txt",
+      "bytes": 11409,
+      "source_sha256": "0d7fbdd478bb103ab440618af177275cbc47d936b1703214091a360dd36116e0",
+      "native_ordinal": 69,
+      "native_event": "exec-d0f9072e-22bb-4909-9c50-ba5c7df16ca0",
+      "acquisition_id": "9f36f38a965f4b11957e47163f517281"
+    },
+    {
+      "alias": "ipl-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/IPL-1.0.json",
+      "bytes": 48696,
+      "source_sha256": "797636efe38dbf970b8cb9fe3279625755eeea81c4cc2752fd3179898ff46f98",
+      "native_ordinal": 74,
+      "native_event": "exec-e68a1a8c-c341-4e90-a4ba-7472e8efd158",
+      "acquisition_id": "ff52424e404b45f3a4afaaa1e50d6e72"
+    },
+    {
+      "alias": "interbase-1-0-applied-notice-reference",
+      "url": "https://web.archive.org/web/20060508010829id_/http://info.borland.com/devsupport/interbase/opensource/IPL.html",
+      "bytes": 48481,
+      "source_sha256": "674943548119ede740c942d5fcd5922d55e7cce8c8ba8ebbc577330604196e83",
+      "native_ordinal": 79,
+      "native_event": "exec-3e17a8de-eae8-4b64-9d24-f2c7641d5a40",
+      "acquisition_id": "f176914e4ab14f688392dedbb63e5e49"
+    },
+    {
+      "alias": "interbase-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Interbase-1.0.txt",
+      "bytes": 24344,
+      "source_sha256": "f3a34d96829d93613b291b98cc01baeb65ae4b85b6d1ae35bc6b86ea1b037112",
+      "native_ordinal": 84,
+      "native_event": "exec-3b50fd99-584d-414f-94c3-125df3382558",
+      "acquisition_id": "7ed1af69575142c68246be9503831bff"
+    },
+    {
+      "alias": "interbase-1-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/Interbase-1.0.xml",
+      "bytes": 36350,
+      "source_sha256": "12ddc38e8c0e9c4860dcf39138c68a3d9158219127135d3ea04498890b26ec5e",
+      "native_ordinal": 89,
+      "native_event": "exec-3cbb6ca1-fb9a-4555-bba5-8bcfa7cffca5",
+      "acquisition_id": "e4083bb077ac433490557e7b99b2e53d"
+    },
+    {
+      "alias": "rpsl-1-0-applied-notice-reference",
+      "url": "https://web.archive.org/web/20150620141329id_/https://helixcommunity.org/content/rpsl",
+      "bytes": 38435,
+      "source_sha256": "7a94c119f53a5e64d806f81fc464e1ff47b0d822471061c4513e94f51316739f",
+      "native_ordinal": 94,
+      "native_event": "exec-b908bd6d-1381-488d-a04a-363d3de427d7",
+      "acquisition_id": "eadaba2566804eb9b143b6e683fc8794"
+    },
+    {
+      "alias": "rpsl-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/RPSL-1.0.txt",
+      "bytes": 30271,
+      "source_sha256": "358012b3f023bec75c2c90ebe3cf2ea2330e2edc5404e7f810237ca66d146e20",
+      "native_ordinal": 99,
+      "native_event": "exec-9d797f3b-dc7e-488e-bb08-42a910bf4c3d",
+      "acquisition_id": "f7a485a193174ea88a0193012d977059"
+    },
+    {
+      "alias": "rpsl-1-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/RPSL-1.0.xml",
+      "bytes": 39675,
+      "source_sha256": "bde5c458825fbdfdaec9c148ea052a23eb9250e387e17d729d4d73c5c9c73c1c",
+      "native_ordinal": 104,
+      "native_event": "exec-501b6d01-12b7-4c54-b2fe-af71a8a453bc",
+      "acquisition_id": "0c87baea409848ea9b605df722168eef"
+    },
+    {
+      "alias": "spl-1-0-applied-notice-reference",
+      "url": "https://web.archive.org/web/20071011052011id_/http://netbeans.org/about/legal/spl.html",
+      "bytes": 31206,
+      "source_sha256": "0c10b30f507eede11a534a6941dedafc291e558a2b56b3efb3aee1ddd793276e",
+      "native_ordinal": 109,
+      "native_event": "exec-d23855d2-6e04-452b-a73f-be9fd253ee89",
+      "acquisition_id": "a2a7bc87338344e48aeee68c8f380619"
+    },
+    {
+      "alias": "spl-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/SPL-1.0.txt",
+      "bytes": 23398,
+      "source_sha256": "5a38bd15c6ddcfa3937a4434126f899e597537a68da2fbbd4b219652a673734d",
+      "native_ordinal": 114,
+      "native_event": "exec-b356cbc9-d8f5-4a7a-a83f-482b6b5f9279",
+      "acquisition_id": "e56f3254c971466cbc2edeff5b14ddcb"
+    },
+    {
+      "alias": "spl-1-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/SPL-1.0.xml",
+      "bytes": 33754,
+      "source_sha256": "14b3bd67e29952b516fbbd91a0b93953f48b61f5afc86130efd4b3ae831810c8",
+      "native_ordinal": 119,
+      "native_event": "exec-2b72ffb0-7764-402b-a4e3-cf0aea1bfe8a",
+      "acquisition_id": "61c575ff4a114a98b131370cfd889d36"
+    }
+  ],
+  "conclusions": {
+    "CPL-1.0": "supported",
+    "IPL-1.0": "supported",
+    "Interbase-1.0": "supported",
+    "RPSL-1.0": "supported",
+    "SPL-1.0": "supported"
+  }
+}

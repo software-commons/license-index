@@ -1,0 +1,63 @@
+{
+  "execution": "01a22535-be5e-79a1-815c-a5bf157218ce",
+  "method": {
+    "path": "sces/artifacts/bsd-project-sources/executed-comparison.js",
+    "sha256": "8593ed36701631d82d6ee44b71884c083aa1b8a8dfd4af811dad21886a05e90b"
+  },
+  "native_call": "call_26a580a808e345768288d15fe7043196",
+  "native_script_sha256": "8593ed36701631d82d6ee44b71884c083aa1b8a8dfd4af811dad21886a05e90b",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-dad36ffe-416a-4b6c-a7a8-fcc851d47253",
+    "bsd-inferno-nettverk-applied-notice-reference": "exec-956c7f5c-5127-4d5e-b759-05f53aef66f6",
+    "bsd-inferno-nettverk-spdx-3290-text": "exec-60bc9444-03fb-4dbd-b90b-2602fcd57ddc",
+    "bsd-inferno-nettverk-spdx-3290-detail": "exec-490bb335-9702-4331-bb19-8ee064953280",
+    "dante-later-mirror-control": "exec-6e661807-156a-4ca3-96dd-7e29d1c91d73",
+    "bsd-source-code-applied-notice-reference": "exec-160c2fa9-81fa-4752-af9c-04c00bbf89cf",
+    "bsd-source-code-spdx-3290-text": "exec-6f60f548-ff67-4727-86cf-e205898913e5",
+    "bsd-source-code-spdx-3290-detail": "exec-ecf5848e-ae25-4825-b1fe-a946c10ce52a",
+    "cocoa-later-license": "exec-d7ac6d64-3084-46eb-9b95-3d2895f1b3de",
+    "bsd-source-code-no-disclaimer-applied-notice-reference": "exec-ee785e8b-1996-423f-9c94-05159c889685",
+    "bsd-source-code-no-disclaimer-spdx-3290-text": "exec-e3cf3f84-eeb6-4c6d-9a2a-ea7395b78a8c",
+    "bsd-source-code-no-disclaimer-spdx-3290-detail": "exec-312598db-170e-44b8-8dd1-601f765c5855",
+    "gnu-efi-linaro-source": "exec-666777a9-1b94-477d-a42a-50dc9bbb6c94"
+  },
+  "replay": {
+    "BSD-Inferno-Nettverk": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        303,
+        303
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Source-Code": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        197,
+        197
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Source-Code-no-disclaimer": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        63,
+        63
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
