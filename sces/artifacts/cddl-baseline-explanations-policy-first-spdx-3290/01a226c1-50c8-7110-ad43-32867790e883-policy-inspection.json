@@ -1,0 +1,91 @@
+{
+  "execution": "01a226c1-50c8-7110-ad43-32867790e883",
+  "phase": "research",
+  "events_sha256": "0d004ce4f153e9d3c863338dee96f3a27fbc99c6ef59e0e3bacb627b2a6c6935",
+  "session_sha256": "2aa9fac2ca0750532d1467beefcd9c91bd2b7153c2f7725351ef5b43ec24c7a8",
+  "source_manifest_sha256": "be89ed04685a8c4484c3c9318e24ecb31d17a431117cf0ac4a10d57392765b37",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin` in full. The CI policy ref matches the policy documents\u2019 `ab26f278` commit, and the adoption manifest records the `14da3f31` SCES-1.0 bundle digest. Each claim requires an exact edition, material, and activity scope, direct inspection of the governing passage, a traceable acquisition receipt, and all six dependency checks. A fresh independent execution must reopen the sources and record a targeted challenge for each claim."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-42f96981-d6d3-4160-b4eb-90bbf6d46ec9",
+      "acquisition_id": "97f2254169684fc7bd593943ee2d8263"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-b9045955-0da7-4d7c-950c-54e9208a1913",
+      "acquisition_id": "c7bd09638d46466084b2cafa348ce58b"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-db2fd61f-6476-4abb-b3db-03e0a5678c57",
+      "acquisition_id": "9506a3c627e24f139c656f6fa767cb37"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-05634570-b07c-40ca-9782-b1a7ce59e15a",
+      "acquisition_id": "d8eecaf66e014de58bb7703941c0250b"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-5d2b2109-243a-4e71-b957-9e4689805f81",
+      "acquisition_id": "5cad9161ffa84e588e06da9ee46e2fe8"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cddl-1-0-oracle-governing-text",
+      "url": "https://oss.oracle.com/licenses/CDDL",
+      "bytes": 17310,
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "native_ordinal": 44,
+      "native_event": "exec-06f75e67-67ec-421c-b00a-85be9b78ee63",
+      "acquisition_id": "b6db89f68a1440b1ba793b32e3c88ddb"
+    },
+    {
+      "alias": "cddl-1-1-oracle-governing-text",
+      "url": "https://oss.oracle.com/licenses/CDDL-1.1",
+      "bytes": 18435,
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "native_ordinal": 49,
+      "native_event": "exec-6c918b76-10ac-4b55-a227-88b0a1aa3e6c",
+      "acquisition_id": "5bbbc892771b4d669eb3824b99bf6f76"
+    }
+  ],
+  "conclusions": {
+    "CDDL-1.0/nonpatent-grants": "supported",
+    "CDDL-1.0/executable-source": "supported",
+    "CDDL-1.0/modification-notices": "supported",
+    "CDDL-1.0/initial-developer-patent-grant": "supported",
+    "CDDL-1.0/as-is-warranty": "supported",
+    "CDDL-1.0/specified-damages-limit": "supported",
+    "CDDL-1.1/nonpatent-grants": "supported",
+    "CDDL-1.1/executable-source": "supported",
+    "CDDL-1.1/modification-notices": "supported",
+    "CDDL-1.1/initial-developer-patent-grant": "supported",
+    "CDDL-1.1/as-is-warranty": "supported",
+    "CDDL-1.1/specified-damages-limit": "supported"
+  }
+}
