@@ -1,0 +1,120 @@
+{
+  "execution": "01a223af-e4dc-7a60-a7b7-5fa76abe5b47",
+  "method": {
+    "path": "sces/artifacts/cmu-and-six-hpnd/executed-comparison.js",
+    "sha256": "0c6ebc93bbeb4f9bd0487750aae2d3d7e9b34c5cc42b15c18e310e242d963063"
+  },
+  "native_call": "call_8c30d1d6295f47a1ae57955525c5c46f",
+  "native_script_sha256": "0c6ebc93bbeb4f9bd0487750aae2d3d7e9b34c5cc42b15c18e310e242d963063",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-3c887e10-0392-457d-a3bd-663f8947aa25",
+    "hpnd-fenneberg-livingston-applied-notice-reference": "exec-42f692a4-ad98-42e7-9fd8-ac80379527c3",
+    "hpnd-fenneberg-livingston-spdx-3290-text": "exec-4d5625b4-8388-4d9b-872a-00e3f1f5682b",
+    "hpnd-fenneberg-livingston-spdx-3290-detail": "exec-157e9d7e-a32a-4246-9733-667b2de50b09",
+    "hpnd-intel-applied-notice-reference": "exec-f61be70e-4144-4aef-b539-aaca079bc56a",
+    "hpnd-intel-spdx-3290-text": "exec-dfb206b8-b72d-479f-9d01-a398e75fd4f4",
+    "hpnd-intel-spdx-3290-detail": "exec-db500e11-03b4-4eae-a8d4-6dbfc61ef042",
+    "hpnd-kevlin-henney-applied-notice-reference": "exec-73735f0a-fcdc-4fc0-9e7e-1750ec72f6f0",
+    "hpnd-kevlin-henney-spdx-3290-text": "exec-b20be7b8-44e9-4e7a-992a-5ac261e9e79a",
+    "hpnd-kevlin-henney-spdx-3290-detail": "exec-753411b8-18a9-467a-864f-f876decafa3d",
+    "hpnd-markus-kuhn-applied-notice-reference": "exec-c42d1238-e8e7-4705-b835-76310ae272c2",
+    "hpnd-markus-kuhn-spdx-3290-text": "exec-71607e5c-889d-4dee-9813-2a0b9367c80c",
+    "hpnd-markus-kuhn-spdx-3290-detail": "exec-fffc1c2f-5c2f-4713-804e-0fcf4cfb2405",
+    "hpnd-uc-applied-notice-reference": "exec-bed82d8a-6441-4b90-b1c5-4edb15dcc69e",
+    "hpnd-uc-spdx-3290-text": "exec-b566b68c-bac3-4cc9-8736-0e45bb22a6d1",
+    "hpnd-uc-spdx-3290-detail": "exec-c31d8f70-b73a-4f42-a45c-df377ced36b9",
+    "hpnd-uc-export-us-applied-notice-reference": "exec-66aad7e0-eb4f-40fe-ad8f-093c0ecb2eaa",
+    "hpnd-uc-export-us-spdx-3290-text": "exec-f524a60b-dd5d-42ac-8915-d9cc8ca861b0",
+    "hpnd-uc-export-us-spdx-3290-detail": "exec-24719c9f-ad3c-474d-bdfd-4368a422115c",
+    "mit-cmu-applied-notice-reference": "exec-87d526e6-9fce-4cd0-90a9-31716649b03c",
+    "mit-cmu-spdx-3290-text": "exec-1e20f070-6707-4010-8131-5c1520217721",
+    "mit-cmu-spdx-3290-detail": "exec-86988c57-625f-48b7-9279-b855e1ced3ce"
+  },
+  "replay": {
+    "HPND-Fenneberg-Livingston": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        106,
+        106
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-Intel": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        216,
+        216
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-Kevlin-Henney": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        65,
+        65
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-Markus-Kuhn": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        28,
+        28
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-UC": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        65,
+        65
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-UC-export-US": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        83,
+        83
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-CMU": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        176,
+        176
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
