@@ -1,0 +1,61 @@
+{
+  "execution": "01a2236a-bf81-78d0-9ee0-01d7359e530d",
+  "method": {
+    "path": "sces/artifacts/bsd-bounded-variants/executed-comparison.js",
+    "sha256": "f23ed9bc3877c9fa6589ebb1af8894582ba65ba796dbf0d58ce8397f54aac73b"
+  },
+  "native_call": "call_487a7a26bf934b058dfbd2a2ada35499",
+  "native_script_sha256": "f23ed9bc3877c9fa6589ebb1af8894582ba65ba796dbf0d58ce8397f54aac73b",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-174a1cf9-120e-4a6d-8434-171d0974f93e",
+    "bsd-1-clause-applied-notice-reference": "exec-378c8dcf-adb4-454f-bb1e-f7e5772f43e5",
+    "bsd-1-clause-spdx-3290-text": "exec-c41a04d1-ff46-47bc-ba44-92aa5b19c976",
+    "bsd-1-clause-spdx-3290-detail": "exec-b13c9fb7-d212-4088-9f00-45fa8333e09f",
+    "bsd-2-clause-views-applied-notice-reference": "exec-da6b9c84-ada0-4ef2-b50c-42fa50ee3528",
+    "bsd-2-clause-views-spdx-3290-text": "exec-69a3cb3f-d28a-40a7-8ff2-ab3c0cd2886f",
+    "bsd-2-clause-views-spdx-3290-detail": "exec-8ebefb6f-a511-4b15-8652-170302e74b77",
+    "bsd-views-generic-spdx-body": "exec-d4fda774-8a4b-48ae-aae3-e6d22150f074",
+    "bsd-2-clause-pos-unchanged-applied-notice-reference": "exec-bb199d73-98c5-440f-83c7-e7bf0de39d15",
+    "bsd-2-clause-pos-unchanged-spdx-3290-text": "exec-f933f5eb-971e-4718-ae0e-21f8221102fe",
+    "bsd-2-clause-pos-unchanged-spdx-3290-detail": "exec-9dd91af1-ed55-4267-97f9-5493e17495fd"
+  },
+  "replay": {
+    "BSD-1-Clause": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        155,
+        155
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-2-Clause-Views": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        218,
+        218
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-2-Clause-pos-unchanged": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        183,
+        183
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
