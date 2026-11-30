@@ -31,7 +31,7 @@ jobs:
     needs: [platform]
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Require every platform test run
         env:
@@ -72,20 +72,31 @@ jobs:
           staging=$(mktemp -d)
           trap 'rm -rf -- "$staging"' EXIT
           mkdir "$staging/first" "$staging/second"
+          build_both() {
+            local first_pid second_pid failed=0
+            "$@" "$staging/first" &
+            first_pid=$!
+            "$@" "$staging/second" &
+            second_pid=$!
+            wait "$first_pid" || failed=1
+            wait "$second_pid" || failed=1
+            test "$failed" -eq 0
+          }
+          build_development() {
+            python -I -B tools/run_isolated.py index bundle "$1/development.zip" --policy ../policy
+          }
           stage_candidate() {
             python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json"
           }
           if [[ -f sces/publication.json ]]; then
-            python -I -B tools/run_isolated.py index bundle "$staging/first/development.zip" --policy ../policy
-            python -I -B tools/run_isolated.py index bundle "$staging/second/development.zip" --policy ../policy
+            build_both build_development
             cmp "$staging/first/development.zip" "$staging/second/development.zip"
             python -I -B -m zipfile -e "$staging/first/development.zip" "$staging/offline"
             (
               cd "$staging/offline"
               python -I -B tools/run_isolated.py index validate
             )
-            stage_candidate "$staging/first"
-            stage_candidate "$staging/second"
+            build_both stage_candidate
             cmp "$staging/first/candidate.zip" "$staging/second/candidate.zip"
             cmp "$staging/first/REQUEST.json" "$staging/second/REQUEST.json"
             request_digest=$(sha256sum "$staging/first/REQUEST.json" | cut -d ' ' -f 1)
