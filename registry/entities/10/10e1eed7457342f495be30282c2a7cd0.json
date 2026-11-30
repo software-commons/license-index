@@ -6,7 +6,8 @@
     "7380230a131547e8bb6e06623eea682d",
     "7d93af3bf73840349776686c526e41ba",
     "a0de8388f48f41bca2d8c8ba8e3a8f34",
-    "d1d0be9e4a2d40ebab1f4caa57582c57"
+    "d1d0be9e4a2d40ebab1f4caa57582c57",
+    "99e3a247828547bdac4e18cae36ef6bf"
   ],
   "crosswalks": [
     {
@@ -110,13 +111,31 @@
         "upstream-release": "3.29.0",
         "version-choice": "version-1.1-or-later"
       }
+    },
+    {
+      "claim": {
+        "id": "gfdl-1-1-spdx-3290-legacy-edition-catalog-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "GFDL-1.1",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "catalog-wording": "legacy-edition-name",
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "edition": "gnu-fdl-1.1",
+        "invariant-sections-and-cover-texts": "not-designated-by-legacy-key",
+        "upstream-release": "3.29.0",
+        "version-choice": "not-designated-by-legacy-key"
+      }
     }
   ],
   "id": "10e1eed7457342f495be30282c2a7cd0",
   "identity_claim": {
     "id": "gnu-fdl-v1-1-edition-identity",
     "kind": "claim",
-    "revision": 3
+    "revision": 4
   },
   "identity_scope": {
     "authority": "free-software-foundation",

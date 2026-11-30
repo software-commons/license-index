@@ -1,0 +1,62 @@
+{
+  "execution": "01a22365-24c6-7501-ae99-29f52a42848b",
+  "method": {
+    "path": "sces/artifacts/bsd-berkeley-witnesses/executed-comparison.js",
+    "sha256": "49ddc083bc3d3e84aba4a0b75bb774f208c014dac5b51391d2d88492395f4fbb"
+  },
+  "native_call": "call_ebdca83c0a5543b0b4ff560e70942cd1",
+  "native_script_sha256": "49ddc083bc3d3e84aba4a0b75bb774f208c014dac5b51391d2d88492395f4fbb",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-47f01aa0-d393-4946-b9f0-80e16e27042f",
+    "bsd-4-clause-shortened-applied-notice-reference": "exec-87f5f5da-66c6-4863-aafe-27cb06ba0fd5",
+    "bsd-4-clause-shortened-spdx-3290-text": "exec-3036ef47-ba63-48aa-95d9-40177a6954e8",
+    "bsd-4-clause-shortened-spdx-3290-detail": "exec-a0e38923-02bd-4b5d-8ce7-4ef7fc78a984",
+    "arpwatch-debian-package-metadata": "exec-170652e4-c0ac-4c6f-bf07-74c1de77530d",
+    "bsd-4-clause-uc-applied-notice-reference": "exec-6384f6cc-0045-4e8e-813f-131c0891a193",
+    "bsd-4-clause-uc-spdx-3290-text": "exec-f38756eb-8e13-4acf-958e-bd611cc2e527",
+    "bsd-4-clause-uc-spdx-3290-detail": "exec-aa752414-5825-4203-831b-bafa47663e73",
+    "bsd-4-3tahoe-applied-notice-reference": "exec-f18962ea-5bf6-4a5c-bb1e-3124e5f9f594",
+    "bsd-4-3tahoe-spdx-3290-text": "exec-a2bf5ff8-776e-4154-90ee-4faf160c2831",
+    "bsd-4-3tahoe-spdx-3290-detail": "exec-87a50d9f-901b-43b8-842c-7a22b2b14290",
+    "tahoe-389ds-compat-header": "exec-5ae2b677-ba00-487d-a1a3-895118901f6c"
+  },
+  "replay": {
+    "BSD-4-Clause-Shortened": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        145,
+        145
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-4-Clause-UC": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        240,
+        240
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-4.3TAHOE": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        114,
+        114
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

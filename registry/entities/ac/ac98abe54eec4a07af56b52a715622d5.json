@@ -8,7 +8,7 @@
       "claim": {
         "id": "vixie-cron-spdx-3290-correspondence",
         "kind": "claim",
-        "revision": 4
+        "revision": 5
       },
       "key": "Vixie-Cron",
       "origin": "spdx",
@@ -26,7 +26,7 @@
   "identity_claim": {
     "id": "vixie-cron-documentary-identity",
     "kind": "claim",
-    "revision": 3
+    "revision": 4
   },
   "identity_scope": {
     "authority": "vixie-cron-project",
