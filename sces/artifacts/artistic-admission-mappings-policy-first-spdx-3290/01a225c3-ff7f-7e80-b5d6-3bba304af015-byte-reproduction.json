@@ -1,0 +1,94 @@
+{
+  "execution": "01a225c3-ff7f-7e80-b5d6-3bba304af015",
+  "method": {
+    "path": "sces/artifacts/artistic-admission-mappings/executed-comparison.js",
+    "sha256": "7125ac1e634f982d72ccc89dc95ccd7bcf66fb7803bf17f77aa793247e2e815f"
+  },
+  "native_call": "call_3f688a839549485b89d1624a8da87382",
+  "native_script_sha256": "7125ac1e634f982d72ccc89dc95ccd7bcf66fb7803bf17f77aa793247e2e815f",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "artistic-1-0-cl8-spdx-detail": "exec-f6fab83a-9c8f-4bf6-bd3a-4b4076aac004",
+    "artistic-1-0-cl8-spdx-text": "exec-67732c60-4890-4082-84fa-eb1faeb535c7",
+    "artistic-1-0-perl-spdx-detail": "exec-e8d24366-6e00-4d7e-9980-c9313b3ec9ae",
+    "artistic-1-0-perl-spdx-text": "exec-735b83ad-cf6b-4245-b604-36a6449fd212",
+    "artistic-1-0-spdx-detail": "exec-546b90f1-d986-4b3d-befd-d95a43f89530",
+    "artistic-1-0-spdx-text": "exec-ad3ccb7a-fb3b-4c89-815d-6d68249e1f8c",
+    "artistic-2-0-spdx-detail": "exec-359acfdc-5d91-4a97-8cc7-f2603a170b76",
+    "artistic-2-0-spdx-text": "exec-e849f9e9-acb6-40b3-8e91-fd3d509fcbc4",
+    "artistic-dist-spdx-detail": "exec-87cc3ce7-a4fb-4f64-8906-691e9558c9d4",
+    "artistic-dist-spdx-text": "exec-b28b4ee8-4e73-4ceb-80a8-6443aa31a6c2",
+    "dist-author-artistic": "exec-8305a3fa-3f7f-42dc-bb36-ea6a9958947a",
+    "osi-artistic-371-content": "exec-dc92acb4-cfe1-47f3-8326-8533f9c13f8a",
+    "perl-foundation-artistic-2-0": "exec-d27b58f1-81df-42dd-85b9-b9351d62a311",
+    "perl5-v5-40-0-artistic": "exec-8a9bdd1e-b8bf-4295-bd9b-0b106a44f9ec",
+    "spdx-3290-data-release-tag": "exec-c8e637d4-7967-4b28-a801-110528b597dc"
+  },
+  "replay": {
+    "Artistic-1.0": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "officialRecord": true,
+      "normalizedMatch": true,
+      "optionalClauseExact": true,
+      "distinctPerlAndCl8": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        778,
+        778
+      ]
+    },
+    "Artistic-1.0-cl8": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "officialRecord": true,
+      "normalizedMatch": true,
+      "optionalClauseExact": true,
+      "distinctPerlAndCl8": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        834,
+        834
+      ]
+    },
+    "Artistic-1.0-Perl": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "officialRecord": true,
+      "normalizedMatch": true,
+      "optionalClauseExact": true,
+      "distinctPerlAndCl8": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        983,
+        983
+      ]
+    },
+    "Artistic-2.0": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "officialRecord": true,
+      "normalizedMatch": true,
+      "optionalClauseExact": true,
+      "distinctPerlAndCl8": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1383,
+        1383
+      ]
+    },
+    "Artistic-dist": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "officialRecord": true,
+      "normalizedMatch": true,
+      "optionalClauseExact": true,
+      "distinctPerlAndCl8": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        968,
+        968
+      ]
+    }
+  }
+}

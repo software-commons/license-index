@@ -1,0 +1,111 @@
+{
+  "execution": "01a225c3-ff88-7c61-9f6b-42c61fb0ac94",
+  "phase": "research",
+  "events_sha256": "0368f4daa1386f50dc0c141bacc95e2c92d899eb238a085da7cde4e2bb8fee23",
+  "session_sha256": "1e4fb6edfcca467c0bd6c29ea77a3438c80ab76bc31a7cdb93c029270866e067",
+  "source_manifest_sha256": "e2f120caae3fba218d23307894eb27f113726ac65bfea0fb771e59b1f34a865d",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, SCES research task brief, Index adoption manifest, and SCES CI workflow. The three policy files and CI resolve to `ab26f278`, and the Index adoption manifest pins the SCES-1.0 bundle digest beginning `14da3f31`. This research run will inspect the frozen originals, record all six checks per dependency, and challenge each identity at its issuer, revision, and edition boundaries. Publication requires a separate independent review and all five SCES gates."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-ddab98bc-ba48-461c-90ea-ccc13ca83aa6",
+      "acquisition_id": "5084c27fdee64e4ab51bbdb910bca27d"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-710bb5cf-3ee8-4218-a0c5-8e297686a7a4",
+      "acquisition_id": "77ab2207abf24fd6abdac773851fc3f6"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-74fc2857-2389-4e07-bb0d-e46b36da2286",
+      "acquisition_id": "c177ead874e9472f8afb70bd6b211817"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-20d0e570-c12a-48af-a511-4ceb5a494864",
+      "acquisition_id": "e467e7a689a44ce0acc026e63404b6fa"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-7a43849a-7482-4c36-a709-31bd325bfe29",
+      "acquisition_id": "0c83f9d2db1e475dbd56d8dc84e8eb60"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "artistic-license-reference-classifications-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/a52b089304b854bea8222050e2d007c7a560978f/docs/decisions/artistic-license-reference-classifications-2026-11-28.md",
+      "bytes": 1543,
+      "source_sha256": "4d767a29ead9d70b0df0989c013802e3b3e62bcc73ba01721318635ec164cbf0",
+      "native_ordinal": 44,
+      "native_event": "exec-61ea5688-a737-441d-bb91-021108441801",
+      "acquisition_id": "da6a193096a54783b12f5986eac75cb5"
+    },
+    {
+      "alias": "dist-author-artistic",
+      "url": "https://raw.githubusercontent.com/rmanfredi/dist/e194e743b33a6bc3d7670588928f0755ee94d37c/Artistic",
+      "bytes": 6204,
+      "source_sha256": "307fe3afaa182a30d350386d115725885efdc5f0e75c21753988b3211eed2bb5",
+      "native_ordinal": 49,
+      "native_event": "exec-56e6a2a9-8976-4e51-85a7-3e5525acdbd6",
+      "acquisition_id": "280c545f2cbf450db3fd07840332afd5"
+    },
+    {
+      "alias": "osi-artistic-371-content",
+      "url": "https://opensource.org/wp-json/wp/v2/license/371",
+      "bytes": 8612,
+      "source_sha256": "cdb9d7845c980c2e80169aaad9672155e95ce20bda93a6f5864eff312a5900d2",
+      "native_ordinal": 54,
+      "native_event": "exec-96d7c6d5-1879-4fcb-b378-298f2c31561c",
+      "acquisition_id": "97d985f1bf914d3285e1128b79058d5d"
+    },
+    {
+      "alias": "perl-foundation-artistic-2-0",
+      "url": "https://perlfoundation.org/artistic-license-20.html",
+      "bytes": 23448,
+      "source_sha256": "e58d8efa192c5a43480a79f5cde892c5de8338a0076671e9ebbecb19c03aa7cc",
+      "native_ordinal": 59,
+      "native_event": "exec-ddffdf45-2759-460e-a6d8-595cb38cdea0",
+      "acquisition_id": "7cb6b53e9d264615948896cd8bcac2a0"
+    },
+    {
+      "alias": "perl5-v5-40-0-artistic",
+      "url": "https://raw.githubusercontent.com/Perl/perl5/f22a16ecf4821b7e93d2569f630817a2631fddd9/Artistic",
+      "bytes": 6321,
+      "source_sha256": "dd90d4f42e4dcadf5a7c09eea0189d93c7b37ae560c91f0f6d5233ed3b9292a2",
+      "native_ordinal": 64,
+      "native_event": "exec-ccebb83d-eed7-4e00-8687-b8c27fde9545",
+      "acquisition_id": "4aeed22930664ed39bb98fcb71092fe5"
+    }
+  ],
+  "conclusions": {
+    "Artistic-1.0": "supported",
+    "Artistic-1.0-cl8": "supported",
+    "Artistic-1.0-Perl": "supported",
+    "Artistic-2.0": "supported",
+    "Artistic-dist": "supported"
+  }
+}

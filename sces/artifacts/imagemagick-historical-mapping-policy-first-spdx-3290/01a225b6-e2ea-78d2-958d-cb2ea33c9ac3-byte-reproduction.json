@@ -1,0 +1,31 @@
+{
+  "execution": "01a225b6-e2ea-78d2-958d-cb2ea33c9ac3",
+  "method": {
+    "path": "sces/artifacts/imagemagick-historical-mapping/executed-comparison.js",
+    "sha256": "e1a9611221eafb17649a9bb559569f59ac1d2851a2e8c231a3b05f54b456fe49"
+  },
+  "native_call": "call_965dd4b606ee4208833436f44243a806",
+  "native_script_sha256": "e1a9611221eafb17649a9bb559569f59ac1d2851a2e8c231a3b05f54b456fe49",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "imagemagick-2010-august-issuer-control": "exec-403ef41f-b0ba-41ec-8013-e39b3ece1cd1",
+    "imagemagick-2010-october-issuer": "exec-79cdb0a3-851f-47cf-819e-79961f3f1a4b",
+    "imagemagick-spdx-detail": "exec-770e4d44-ade4-48fc-b898-d96cc23e9138",
+    "imagemagick-spdx-text": "exec-d359dcaa-436b-4e93-a0a9-f92a5eb618fc",
+    "spdx-3290-data-release-tag": "exec-7f3743c8-5527-4d57-b87f-1d3406ba4f3c"
+  },
+  "replay": {
+    "ImageMagick": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactListLabels": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "earlierRevisionRejected": true,
+      "tokenCounts": [
+        1400,
+        1400
+      ]
+    }
+  }
+}

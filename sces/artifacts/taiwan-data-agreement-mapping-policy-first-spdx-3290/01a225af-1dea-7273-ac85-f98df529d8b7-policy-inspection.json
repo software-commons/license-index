@@ -1,0 +1,98 @@
+{
+  "execution": "01a225af-1dea-7273-ac85-f98df529d8b7",
+  "phase": "independent",
+  "events_sha256": "dd701da4678d0aebb9098a8196dacac10f46898edb3ed7aeb6da63ab15cc5248",
+  "session_sha256": "92a16fd364ce77a873f3591d261cc6a01c503f120fad98fc4f75b3a883538c81",
+  "source_manifest_sha256": "97fd5993941a40d0909ba9a1bced2a9d7922c60fbd82dd1cbd886e01086c9b94",
+  "policy_checkpoint": [
+    "I read the SCES standard, Codex research protocol, task brief, Index adoption manifest, and CI workflow. The policy documents and CI reference match the `ab26f278` Git pin, and the adoption manifest records the `14da3f31` bundle pin. This review requires fresh inspection, six checks per dependency, release and data-revision scope, and a reproduced comparison with targeted challenges for the declared identity and cross-index risks."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-0c12459b-de87-4e3c-bad1-637d165f2ba0",
+      "acquisition_id": "502a76304c164bf7b72ae41f3e5f8ef1"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-e457d480-fa21-4d91-bd64-a0e86cb87aff",
+      "acquisition_id": "2466565f468c485fa60a73df7ad1d08c"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-82621b4b-bcbb-4749-ada9-c7dd7c6478a2",
+      "acquisition_id": "4a7f2ea7d6ae4d69863101c2f5bc83a4"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-40a267ce-3b7e-4fb0-8fcb-025a6cb61dc5",
+      "acquisition_id": "9db46ef20ee346f598baafd7236f83fe"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-eb24357b-9d82-4a7d-bafa-09436c989352",
+      "acquisition_id": "a34139933391411d91eca7902763df67"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "government-ogdl-v1-bilingual-page-component",
+      "url": "https://data.gov.tw/_nuxt/Bo9g8PbQ.js",
+      "bytes": 16439,
+      "source_sha256": "f267cda3e8d4df99125a98aa04596bec2540565e8be710abc558f89b5478dd18",
+      "native_ordinal": 44,
+      "native_event": "exec-118925a6-c99a-4b94-b2b6-54892a87883a",
+      "acquisition_id": "b0e2b1ea3e3a4a498b744b2e09911b55"
+    },
+    {
+      "alias": "ogdl-taiwan-1-0-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/OGDL-Taiwan-1.0.json",
+      "bytes": 49741,
+      "source_sha256": "81cb8a14e00dd5c8d0047a00956fd31b2a61bd65cd3b004c83b289b34f320251",
+      "native_ordinal": 49,
+      "native_event": "exec-f37e6d41-7842-420d-a547-8ad0fea099f0",
+      "acquisition_id": "8cb3c95a651049ce92aaea3b29fcc9cf"
+    },
+    {
+      "alias": "ogdl-taiwan-1-0-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/OGDL-Taiwan-1.0.txt",
+      "bytes": 11606,
+      "source_sha256": "6fb1f786e1d278b6240b4816ba791d48fc84223e35da8a9263e42836bc154e94",
+      "native_ordinal": 54,
+      "native_event": "exec-ce1603bb-8bdd-4c1f-b12f-7177d335d1d3",
+      "acquisition_id": "c911a9eaa7aa48fbb23c178aa3871faa"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 59,
+      "native_event": "exec-a20f8d20-1a9e-466a-816a-41756da53600",
+      "acquisition_id": "e126a785760a4c2cb8b45bc2d00e3bea"
+    }
+  ],
+  "conclusions": {
+    "OGDL-Taiwan-1.0": "supported"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "execution": "01a225d1-9938-7072-9c74-52ca3a0f095b",
+  "phase": "research",
+  "events_sha256": "eb0fe135210429f8a67e29b82b10bc245a4eafeb0bbb92c652a44bfa542011c8",
+  "session_sha256": "965a765853b82c8e653d933c972e6f247414d8f3ff53c813d9191c0e807c9b44",
+  "source_manifest_sha256": "ae692db3ea3a0cd161cf91297495171dea10db12c4b5f2e87081baa166a87654",
+  "policy_checkpoint": [
+    "I read the SCES standard, Codex research protocol, research task brief, Index adoption manifest, and CI workflow. The policy files and CI agree on commit `ab26f278`, and the adoption manifest pins the SCES-1.0 bundle digest `14da3f31`. The research phase requires direct inspection, acquisition receipts, six checks per dependency, and findings scoped to the exact SPDX release and data revision. The identity and cross-index risks call for targeted challenges, and publication requires fresh independent review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-9c52f5aa-8627-4a8b-8458-5cb292b55ca4",
+      "acquisition_id": "e6dcff928b90463184da01aab263133f"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-0f722e22-825d-4c5c-8122-d9e7440f6da9",
+      "acquisition_id": "e9309dc58e2046cd9b8276e0935b2479"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-7363827e-b2ce-4b8c-a59d-e77d02071bb5",
+      "acquisition_id": "f6e153fe51b34beab1d80b399e1f7d40"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-ebfaa04e-9877-4dcd-ad80-fe941a9d1ed7",
+      "acquisition_id": "ef6bfed1b36e47c1a82f369b543400a2"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-ae5cb711-8ac2-489d-95d4-848abe6b926d",
+      "acquisition_id": "ae8cc694e57344ad817b5a62bbbfaba0"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "adobe-utopia-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Adobe-Utopia.json",
+      "bytes": 2425,
+      "source_sha256": "a1252d00515c36865ef30a8c4df7e05be20be773ed17caae760cf42f23824d8d",
+      "native_ordinal": 44,
+      "native_event": "exec-c3e452bb-8de4-4f08-9ee2-5699c39cab9d",
+      "acquisition_id": "7173770d613a4fa2a64c2e57e640420d"
+    },
+    {
+      "alias": "adobe-utopia-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Adobe-Utopia.txt",
+      "bytes": 481,
+      "source_sha256": "f0aebd95ed8fc9586cc6cbe9ddc1333a0b60b6d02fc377398d59f26fc0d1c20c",
+      "native_ordinal": 49,
+      "native_event": "exec-b74bc6fc-aeae-46c1-a56e-648e875e4531",
+      "acquisition_id": "59a1dc73f5df4a36b5da5e031dfe89f5"
+    },
+    {
+      "alias": "bitstream-charter-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Bitstream-Charter.json",
+      "bytes": 3519,
+      "source_sha256": "997b2d0eec0a794781bf961d43b7ae3e5bbaa5a7d2e590d14d8d2a4eaf61e980",
+      "native_ordinal": 54,
+      "native_event": "exec-64b5320b-810b-409a-a0ea-2ea83a9fe03b",
+      "acquisition_id": "d491eab8fde24779ad008c1ef53f0213"
+    },
+    {
+      "alias": "bitstream-charter-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Bitstream-Charter.txt",
+      "bytes": 572,
+      "source_sha256": "fca800e1a135f718196f1207c55183d7bb75ac588d7a58163a0d89a10e1a2efc",
+      "native_ordinal": 59,
+      "native_event": "exec-d0138342-a668-41bc-a20d-0360bbb23036",
+      "acquisition_id": "92ede3f123b74d75984d71de59024269"
+    },
+    {
+      "alias": "bitstream-vera-distribution-copying",
+      "url": "https://raw.githubusercontent.com/deepin-community/ttf-bitstream-vera/f5bdd1ee61d6dcc3da2b07a80a675dd453ad2950/COPYRIGHT.TXT",
+      "bytes": 5954,
+      "source_sha256": "3361d054759a2fc686a2c058be82deaf9c2e6fe549be9004d7935a6c1736315d",
+      "native_ordinal": 64,
+      "native_event": "exec-70fd81cf-d070-48b8-8463-56615c9292e5",
+      "acquisition_id": "8554926fa16a486d90083d305615302b"
+    },
+    {
+      "alias": "bitstream-vera-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Bitstream-Vera.json",
+      "bytes": 8351,
+      "source_sha256": "181e7fe5ccb257a863ee7ce58f216cbcac8f3266f4c73b923a3f1f2197c42694",
+      "native_ordinal": 69,
+      "native_event": "exec-4c91426d-3e86-45ea-91c4-53fb8691e987",
+      "acquisition_id": "cced69834aec484f8aeaffda12e6577a"
+    },
+    {
+      "alias": "bitstream-vera-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Bitstream-Vera.txt",
+      "bytes": 2318,
+      "source_sha256": "5b3b4d3cef4029bda987a71f4bfb6087e40c5e91a2cb853fe7f6ccb78d9d8e38",
+      "native_ordinal": 74,
+      "native_event": "exec-57dcf16a-cb9d-4bea-8861-d6a1be08e8db",
+      "acquisition_id": "ee448e1c744b4c6b8c88cd2e52aea782"
+    },
+    {
+      "alias": "ipa-moji",
+      "url": "https://moji.or.jp/wp-json/wp/v2/pages/2994",
+      "bytes": 58895,
+      "source_sha256": "92577b7fb5f64d6018ffd42b05be4efd9959b652a99e074a79b8697a736a68c8",
+      "native_ordinal": 79,
+      "native_event": "exec-60bf4572-1bea-49ca-acfd-0d50163af801",
+      "acquisition_id": "e7310e0bb447469eb8c1fa098705a044"
+    },
+    {
+      "alias": "ipa-osi",
+      "url": "https://opensource.org/wp-json/wp/v2/license/564",
+      "bytes": 14054,
+      "source_sha256": "6239334306f04b283364dba13d3629dbdacdf8e10b02443ec5e532cc7c735f27",
+      "native_ordinal": 84,
+      "native_event": "exec-a022ef1b-b332-4060-9521-19febe0795e5",
+      "acquisition_id": "8f8f263b51e54d66bb7c850a1e17071f"
+    },
+    {
+      "alias": "ipa-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/IPA.json",
+      "bytes": 41420,
+      "source_sha256": "36b54e068611668539001ea4adf24b93f1c3babba571a01d824767ca770152bc",
+      "native_ordinal": 89,
+      "native_event": "exec-eb4944b8-c051-46b1-80f1-cf30a3c8ee6b",
+      "acquisition_id": "0bbeb93a0dc34dfda0bb0d7370a51ab1"
+    },
+    {
+      "alias": "ipa-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/IPA.txt",
+      "bytes": 9093,
+      "source_sha256": "f5449912f9a791699330354ef8b83347edb849a74a66d2577324b76c2acd6c15",
+      "native_ordinal": 94,
+      "native_event": "exec-bdaa0653-93fb-47db-a871-418838c09cca",
+      "acquisition_id": "9f47ecb2151f44c8a8e3fa8f8ae29b99"
+    },
+    {
+      "alias": "lucida-bitmap-fonts-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Lucida-Bitmap-Fonts.json",
+      "bytes": 10586,
+      "source_sha256": "0158dde2f3fe6d5e656e61d2d9a3a256d77cab9cedd37683baae43dd05e7b1e8",
+      "native_ordinal": 99,
+      "native_event": "exec-014c2f81-06e1-4d8d-8ecf-ff2dfa0b84be",
+      "acquisition_id": "589b56454e5749f08b851e0b636e624d"
+    },
+    {
+      "alias": "lucida-bitmap-fonts-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Lucida-Bitmap-Fonts.txt",
+      "bytes": 2868,
+      "source_sha256": "a08a969727e153e76ed2837e65a88d3deece93794cc9590db503f17c58b84cdf",
+      "native_ordinal": 104,
+      "native_event": "exec-6f8f7714-33eb-4121-ae50-70a686e5eb6b",
+      "acquisition_id": "83d6175ddff04316bf7a7433afca9667"
+    },
+    {
+      "alias": "paratype-archived-issuer",
+      "url": "https://web.archive.org/web/20161209023955id_/http://www.paratype.ru/public/pt_openlicense_eng.asp",
+      "bytes": 10682,
+      "source_sha256": "d4034f663c6f349f5a34a9f111144e4dfe0c183d2c72c134a1a6af9743c033bf",
+      "native_ordinal": 109,
+      "native_event": "exec-8b37e823-08c6-49b4-b2de-b67cd62c8544",
+      "acquisition_id": "7d6fb7e7abca4583b9e9681f9e335ca8"
+    },
+    {
+      "alias": "paratype-free-font-1-3-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ParaType-Free-Font-1.3.json",
+      "bytes": 9583,
+      "source_sha256": "0f29a2f8c3a49aca0f27a28f6eda1f468baab1fb8f97cbabfad5190a3b42e02c",
+      "native_ordinal": 114,
+      "native_event": "exec-a06810bd-988a-43cb-8369-64d3bc451ea2",
+      "acquisition_id": "691b7f6f3f0e4941984d09496ad7fbd3"
+    },
+    {
+      "alias": "paratype-free-font-1-3-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/ParaType-Free-Font-1.3.txt",
+      "bytes": 1941,
+      "source_sha256": "6c69486476279199d0c3708d4db088d1dc4dfadbf670c21c6339f42c08780f97",
+      "native_ordinal": 119,
+      "native_event": "exec-92c6e6fa-0748-443c-b2a2-cede638485ac",
+      "acquisition_id": "22eac60fa88e4b7a8b6fc1247fe7140c"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 124,
+      "native_event": "exec-d15a224e-2968-4afe-a86b-a8863422dacb",
+      "acquisition_id": "ee770177a5c349d89216331119e9b42a"
+    },
+    {
+      "alias": "xorg-charter-copying",
+      "url": "https://cgit.freedesktop.org/xorg/font/bitstream-type1/plain/COPYING",
+      "bytes": 565,
+      "source_sha256": "ecad5afdbd1308634896744a4c962361e9eca73e7d9969bb3aad94533c66d046",
+      "native_ordinal": 129,
+      "native_event": "exec-51f13095-2289-46bf-a641-a107b03a82a8",
+      "acquisition_id": "8b05bcc0ca934a6d917efcb4376b688c"
+    },
+    {
+      "alias": "xorg-lucida-copying",
+      "url": "https://cgit.freedesktop.org/xorg/font/bh-100dpi/plain/COPYING",
+      "bytes": 2888,
+      "source_sha256": "888fd79d2c7e6332559d661c62f7a50f92fc5842e6ff0e0bd4c59b0083dabce9",
+      "native_ordinal": 134,
+      "native_event": "exec-e1068c0e-0a1a-4533-befb-799c25c401b6",
+      "acquisition_id": "b459adcef93e4f55b4040631b7f53b57"
+    },
+    {
+      "alias": "xorg-utopia-copying",
+      "url": "https://cgit.freedesktop.org/xorg/font/adobe-utopia-100dpi/plain/COPYING",
+      "bytes": 626,
+      "source_sha256": "234c2a8109afa8034c787dbf69696a9bdd374914aadf937d2a103831d95c1867",
+      "native_ordinal": 139,
+      "native_event": "exec-b52fce37-1f13-4160-a61f-9b4ddd5bac32",
+      "acquisition_id": "b4aa76f694004757bd450ac09810f395"
+    }
+  ],
+  "conclusions": {
+    "Adobe-Utopia": "supported",
+    "Bitstream-Charter": "supported",
+    "Bitstream-Vera": "supported",
+    "IPA": "supported",
+    "Lucida-Bitmap-Fonts": "supported",
+    "ParaType-Free-Font-1.3": "supported"
+  }
+}

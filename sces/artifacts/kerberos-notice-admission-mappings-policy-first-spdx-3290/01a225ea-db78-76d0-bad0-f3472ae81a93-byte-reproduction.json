@@ -1,0 +1,58 @@
+{
+  "execution": "01a225ea-db78-76d0-bad0-f3472ae81a93",
+  "method": {
+    "path": "sces/artifacts/kerberos-notice-admission-mappings/executed-comparison.js",
+    "sha256": "61aae0d84f8581b143111d893bf22270cc97d39085c446d3ffa1004a309518d5"
+  },
+  "native_call": "call_eaba28549e284193ad15d6cbc8198862",
+  "native_script_sha256": "61aae0d84f8581b143111d893bf22270cc97d39085c446d3ffa1004a309518d5",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "hpnd-export-us-acknowledgement-spdx-3290-detail": "exec-bb88e92e-2b0b-4c3a-a1c1-6809c218eeac",
+    "hpnd-export-us-acknowledgement-spdx-3290-text": "exec-3ef4f442-d061-45d3-8d78-106e7fb8651f",
+    "hpnd-export-us-modify-spdx-3290-detail": "exec-233f816e-ed06-4199-a6ba-980a50d1aa2a",
+    "hpnd-export-us-modify-spdx-3290-text": "exec-cf35dc8a-7a5b-4c9e-81fe-e4c3d89f1148",
+    "hpnd-export2-us-spdx-3290-detail": "exec-448fd964-306f-4a96-9044-4deb06a19f7f",
+    "hpnd-export2-us-spdx-3290-text": "exec-444ff63b-cbaf-416e-a100-5e6fe91a06e2",
+    "krb5-shared-applied-notice-reference": "exec-7f929d43-8a56-4f07-bf75-815fde55d8a1",
+    "spdx-3290-data-release-tag": "exec-f9046c5b-aa5b-4444-9552-2a185a31efec"
+  },
+  "replay": {
+    "HPND-export-US-acknowledgement": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        176,
+        176
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-export-US-modify": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        199,
+        199
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-export2-US": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        170,
+        170
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "execution": "01a225ac-0061-7cd1-885a-e7575205b82b",
+  "method": {
+    "path": "sces/artifacts/taiwan-data-agreement-mapping/executed-comparison.js",
+    "sha256": "2c3f8c379cd38c2ec1b1597dd14d84787cd179a84e9648a5ae8aaa332fa5c38d"
+  },
+  "native_call": "call_57add99a8f414023a46f0482419639ed",
+  "native_script_sha256": "2c3f8c379cd38c2ec1b1597dd14d84787cd179a84e9648a5ae8aaa332fa5c38d",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "government-ogdl-v1-bilingual-page-component": "exec-6f2628a8-671a-4dd7-bc5b-57c289253d97",
+    "ogdl-taiwan-1-0-spdx-detail": "exec-697b8ebc-1806-482b-950a-86f974380029",
+    "ogdl-taiwan-1-0-spdx-text": "exec-c1bca57e-2a99-4a83-984e-5a7e27c6c1c9",
+    "spdx-3290-data-release-tag": "exec-11b166a2-4563-42f1-9a47-1945fb5e5330"
+  },
+  "replay": {
+    "OGDL-Taiwan-1.0": {
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "languages": {
+        "chinese": {
+          "fixedRelease": true,
+          "exactByteRange": true,
+          "issuerHeadings": true,
+          "literalDetailAgreement": true,
+          "normalizedMatch": true,
+          "exactListMarkers": true,
+          "alteredControlRejected": true,
+          "extractedTextNodes": 35,
+          "tokenCounts": [
+            1375,
+            1382
+          ]
+        },
+        "english": {
+          "fixedRelease": true,
+          "exactByteRange": true,
+          "issuerHeadings": true,
+          "literalDetailAgreement": true,
+          "normalizedMatch": true,
+          "exactListMarkers": true,
+          "alteredControlRejected": true,
+          "extractedTextNodes": 35,
+          "tokenCounts": [
+            1104,
+            1111
+          ]
+        }
+      }
+    }
+  }
+}

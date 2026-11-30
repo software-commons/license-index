@@ -1,0 +1,11 @@
+# Documentary reference classifications for five Artistic License forms
+
+The Index records the generic, optional-clause, Perl, and dist references as distinct historical documentary forms. It records the Foundation's separate 2.0 reference as active.
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `4955d2f7f5f545a1834263e763e485d5` | Artistic License 1.0 (OSI generic reference) | `artistic-1-0-documentary-edition` | `sha256:cdb9d7845c980c2e80169aaad9672155e95ce20bda93a6f5864eff312a5900d2` | `historical` | `license` |
+| `a916c99c367e4cdf98c20ee0916ab762` | Artistic License 1.0 with optional commercial aggregation clause | `artistic-1-0-cl8-documentary-edition` | `sha256:cdb9d7845c980c2e80169aaad9672155e95ce20bda93a6f5864eff312a5900d2` | `historical` | `license` |
+| `d5a0031d2d9e4f50b2deb92a07e3cc88` | Artistic License 1.0 (Perl 5.40.0 release reference) | `artistic-1-0-perl-documentary-edition` | `sha256:dd90d4f42e4dcadf5a7c09eea0189d93c7b37ae560c91f0f6d5233ed3b9292a2` | `historical` | `license` |
+| `a22813a95c124810a35e8895504bf0d6` | Artistic License 2.0 | `artistic-2-0-documentary-edition` | `sha256:e58d8efa192c5a43480a79f5cde892c5de8338a0076671e9ebbecb19c03aa7cc` | `active` | `license` |
+| `b82427a3f8c9459fa4c9325254cdc5d1` | Artistic License (Raphael Manfredi dist reference) | `artistic-dist-documentary-edition` | `sha256:307fe3afaa182a30d350386d115725885efdc5f0e75c21753988b3211eed2bb5` | `historical` | `license` |

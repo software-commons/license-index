@@ -1,0 +1,136 @@
+{
+  "execution": "01a225ea-db78-76d0-bad0-f3472ae81a93",
+  "phase": "independent",
+  "events_sha256": "a227a5cdf7a7bb41ca400ef4c483ef831694c904a677c289053c4922b9002e8d",
+  "session_sha256": "4185f797a9ae66df973b5e9b0411fb19f4f1a079093e3920a77b0d77db231769",
+  "source_manifest_sha256": "86b757435b129000fe30f5f05509eaca33cb9388f0df1cb6198b4cf2b87be6a9",
+  "policy_checkpoint": [
+    "SCES-1.0 pins policy commit `ab26f278` and bundle digest `14da3f31`. The independent review requires fresh inspection with receipts, all six checks per dependency, and verification against the exact SPDX release and data revision. I\u2019ll reproduce the comparison, challenge each mapping against nearby alternatives, and record the limits of the documentary finding."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-f9849834-91c3-4bc6-b439-fa2e9ca1dfd7",
+      "acquisition_id": "64310ff652f64e6dbeb2f86bdb798712"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-3eb7080e-fc54-4266-96d4-44699755d5bf",
+      "acquisition_id": "ea978ac672034b2ab0e689866ec022f6"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-6cc82e2f-6513-4272-8071-da29b439b311",
+      "acquisition_id": "aa3e2367c5644500a3eae6a290b1e05e"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-3fafbabf-d872-419f-8d2d-c1cf57208b1b",
+      "acquisition_id": "60346fdc3bcb447e8e3974be9319c808"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-4ad00627-c0ef-4c95-9170-8041a00c37a6",
+      "acquisition_id": "b2231df8f61f42a986512380f0f62b1b"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "hpnd-export-us-acknowledgement-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/HPND-export-US-acknowledgement.json",
+      "bytes": 5267,
+      "source_sha256": "cf3d1b26a59716fd1d5bbecf4028268cf1465e59ab69ed147462433daa863918",
+      "native_ordinal": 48,
+      "native_event": "exec-bb88e92e-2b0b-4c3a-a1c1-6809c218eeac",
+      "acquisition_id": "a32d5254627145f28d65266525b41fa6"
+    },
+    {
+      "alias": "hpnd-export-us-acknowledgement-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/HPND-export-US-acknowledgement.txt",
+      "bytes": 1184,
+      "source_sha256": "09dd3f5048d0b39a7f11af7fdaa963a048ea2aebdd69acdc25b20848f3222c2f",
+      "native_ordinal": 53,
+      "native_event": "exec-3ef4f442-d061-45d3-8d78-106e7fb8651f",
+      "acquisition_id": "1800ca3629bf46ce81e7be7c77d458b9"
+    },
+    {
+      "alias": "hpnd-export-us-modify-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/HPND-export-US-modify.json",
+      "bytes": 6164,
+      "source_sha256": "9baf8922780ad90d0762bd39f9344e0107fbb6969ddeb95bd389e8a3e0da8efb",
+      "native_ordinal": 58,
+      "native_event": "exec-233f816e-ed06-4199-a6ba-980a50d1aa2a",
+      "acquisition_id": "4c16fda7f6ab4e9293e253916d8234f7"
+    },
+    {
+      "alias": "hpnd-export-us-modify-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/HPND-export-US-modify.txt",
+      "bytes": 1272,
+      "source_sha256": "9f8636b1c04b96616d14bc2e609606742dd5ed4479fca628f465b94bfb997da7",
+      "native_ordinal": 63,
+      "native_event": "exec-cf35dc8a-7a5b-4c9e-81fe-e4c3d89f1148",
+      "acquisition_id": "7558e51a6c8a4d00b888943961de3c8e"
+    },
+    {
+      "alias": "hpnd-export2-us-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/HPND-export2-US.json",
+      "bytes": 5759,
+      "source_sha256": "5e39e0fbd1626627c89c090ff90f74e37bfd79be641c21422b9ae9729c7076cb",
+      "native_ordinal": 68,
+      "native_event": "exec-448fd964-306f-4a96-9044-4deb06a19f7f",
+      "acquisition_id": "7b22c6841d9646968f9be63a6f041b15"
+    },
+    {
+      "alias": "hpnd-export2-us-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/HPND-export2-US.txt",
+      "bytes": 1136,
+      "source_sha256": "bd33905481ee786386948a8a223c8bd162aa6753d585379215bf31e73298c4db",
+      "native_ordinal": 72,
+      "native_event": "exec-444ff63b-cbaf-416e-a100-5e6fe91a06e2",
+      "acquisition_id": "c3cd3b77034948e99c288a5be8c1d7e2"
+    },
+    {
+      "alias": "krb5-shared-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE",
+      "bytes": 64121,
+      "source_sha256": "0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2",
+      "native_ordinal": 78,
+      "native_event": "exec-7f929d43-8a56-4f07-bf75-815fde55d8a1",
+      "acquisition_id": "77ef72344d074d05971e1bb750787665"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 83,
+      "native_event": "exec-f9046c5b-aa5b-4444-9552-2a185a31efec",
+      "acquisition_id": "58e0d4f8299b4aad8645a4d12d847fb5"
+    }
+  ],
+  "conclusions": {
+    "HPND-export-US-acknowledgement": "supported",
+    "HPND-export-US-modify": "supported",
+    "HPND-export2-US": "supported"
+  }
+}

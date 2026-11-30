@@ -1,0 +1,12 @@
+# Reference classifications for six font notices
+
+The Index records the pinned release, distribution and archived reference notices in their stated scopes. The separately published English IPA agreement is an active documentary reference.
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `f4d18c2a4f00406b9c8d2343773eaf5a` | Adobe Utopia Font Notice (X.Org release reference) | `adobe-utopia-documentary-edition` | `sha256:234c2a8109afa8034c787dbf69696a9bdd374914aadf937d2a103831d95c1867` | `historical` | `license` |
+| `d6480648e2e34bf9a39432a59b7057bc` | Bitstream Charter Font License (X.Org release reference) | `bitstream-charter-documentary-edition` | `sha256:ecad5afdbd1308634896744a4c962361e9eca73e7d9969bb3aad94533c66d046` | `historical` | `license` |
+| `647a707d01de4b65be697c081ee0b7a9` | Bitstream Vera Font License (distribution reference) | `bitstream-vera-documentary-edition` | `sha256:3361d054759a2fc686a2c058be82deaf9c2e6fe549be9004d7935a6c1736315d` | `historical` | `license` |
+| `ddc85da58f0a44f7a4b1072509f6656a` | IPA Font License Agreement 1.0 (English reference) | `ipa-documentary-edition` | `sha256:92577b7fb5f64d6018ffd42b05be4efd9959b652a99e074a79b8697a736a68c8` | `active` | `license` |
+| `061295b5c53949a1828692add160d9f3` | Lucida Bitmap Fonts License (X.Org release reference) | `lucida-bitmap-fonts-documentary-edition` | `sha256:888fd79d2c7e6332559d661c62f7a50f92fc5842e6ff0e0bd4c59b0083dabce9` | `historical` | `license` |
+| `27bc5154f6984097b63c3c2a40db9a03` | ParaType Free Font Licensing Agreement 1.3 (English reference) | `paratype-free-font-1-3-documentary-edition` | `sha256:d4034f663c6f349f5a34a9f111144e4dfe0c183d2c72c134a1a6af9743c033bf` | `historical` | `license` |

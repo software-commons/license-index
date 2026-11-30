@@ -1,0 +1,130 @@
+{
+  "execution": "01a22562-666d-7273-9ab5-6cec1f4d4bf5",
+  "phase": "research",
+  "events_sha256": "adc2a146b397d35747bde452cc1f122ee5370c3584ef3046e0d0102a17fb6fdf",
+  "session_sha256": "285c63d706bbe11896e54435eccb9ac4015694f036a4f80021fb777323946e74",
+  "source_manifest_sha256": "28c2aa46ec96a07a8a59c9a9e6b253c79360c4d8cdaacf5ada707d8c51a2f725",
+  "policy_checkpoint": [
+    "I read the SCES-1.0 Evidence Standard, Codex Research Protocol, research task brief, Index adoption manifest, and CI workflow. CI\u2019s `ab26f278` policy pin matches the revision of the three policy files, and the adoption manifest records the `14da3f31` bundle digest. This research pass requires direct inspection, precise citations and acquisition receipts, all six evidence checks per dependency, and targeted challenges to each identity match. Publication requires a separate independent review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-c9741759-da3e-49e7-8751-a7a3a29a3654",
+      "acquisition_id": "ff18f24738ec4d80b4606265358d7a60"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-bca6e102-277f-46b6-81a8-0203f08fa935",
+      "acquisition_id": "c677bdf9c9b84f39b4c88ae20f1d8dc5"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-817ef274-bd9e-49e1-b3d7-dca77087681c",
+      "acquisition_id": "a3b2bf0c25a545f8a72a390def4504d6"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-5ae5bdd8-6e75-46ee-b394-28580a70d3ea",
+      "acquisition_id": "d3f348f3fec14ab9a88812def4adbde0"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-826a4383-1f8b-4dde-a826-696ed23b7203",
+      "acquisition_id": "aa459f61c8c74c7e86e0aabcb6151daa"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "c-uda-1-0-publisher-reference",
+      "url": "https://raw.githubusercontent.com/microsoft/Computational-Use-of-Data-Agreement/36869cb9bbc4bb42b72448813b2b7f8f20e65c2f/C-UDA-1.0.md",
+      "bytes": 3545,
+      "source_sha256": "69aeb2c407f2ffce7f31c3aba0f1eeffac248009ec2070fcd989586ac8229c82",
+      "native_ordinal": 44,
+      "native_event": "exec-764f7bbd-2e91-47fa-8658-f41cd4af9445",
+      "acquisition_id": "f343ac33cf244062ac94c677f60436d3"
+    },
+    {
+      "alias": "cdla-permissive-1-0-publisher-reference",
+      "url": "https://raw.githubusercontent.com/Community-Data-License-Agreements/Releases/05f5005e2e06ea22c8877ee87ecfcb924c3d2e1c/CDLA-Permissive-1.0.md",
+      "bytes": 10609,
+      "source_sha256": "dea4f680c694141fea46bccebb8c1ab6679e01aa2acd95fd857112a874c0b99e",
+      "native_ordinal": 49,
+      "native_event": "exec-b1c76a35-a3f3-414c-86d3-e2f1143bcc78",
+      "acquisition_id": "e5e86500bfcc48e5835028d0f52a0f16"
+    },
+    {
+      "alias": "cdla-permissive-2-0-publisher-reference",
+      "url": "https://raw.githubusercontent.com/Community-Data-License-Agreements/Releases/05f5005e2e06ea22c8877ee87ecfcb924c3d2e1c/CDLA-Permissive-2.0.md",
+      "bytes": 2371,
+      "source_sha256": "a951f9708028f03044ed67405797915672bfbd3fb636887f837baea5204de170",
+      "native_ordinal": 54,
+      "native_event": "exec-56cdc208-f887-4985-b09c-3ac53d7f0a0c",
+      "acquisition_id": "34463d12da2b43c4b06a0e000d685c49"
+    },
+    {
+      "alias": "cdla-sharing-1-0-publisher-reference",
+      "url": "https://raw.githubusercontent.com/Community-Data-License-Agreements/Releases/05f5005e2e06ea22c8877ee87ecfcb924c3d2e1c/CDLA-Sharing-1.0.md",
+      "bytes": 11392,
+      "source_sha256": "0058c06cc5cbf3c8c25668d7d4425a183bf82ec5379bf58fa0d709181eacd92e",
+      "native_ordinal": 59,
+      "native_event": "exec-b802c7b1-98fb-4310-9994-9d5b6cf56a6e",
+      "acquisition_id": "92c97bfc531742e8af9565d45da6239e"
+    },
+    {
+      "alias": "ncgl-uk-2-0-publisher-reference",
+      "url": "https://www.nationalarchives.gov.uk/doc/non-commercial-government-licence/version/2/",
+      "bytes": 10635,
+      "source_sha256": "6f176a43ae1e7a47463ca7e4829ec42de14730fc6219786a2d45031c4c6c92ee",
+      "native_ordinal": 64,
+      "native_event": "exec-1ff860ed-d8e0-4e99-879d-e0e5e0f10c23",
+      "acquisition_id": "e592c1d095c44df5815dfe8172dc06f7"
+    },
+    {
+      "alias": "o-uda-1-0-publisher-reference",
+      "url": "https://raw.githubusercontent.com/microsoft/Open-Use-of-Data-Agreement/2844ea27ad33c2466f92ce52588cab11ac25674f/O-UDA-1.0.md",
+      "bytes": 3456,
+      "source_sha256": "75df977604e476ebfad594c902c3e13869a3a1e1731e3d2ccc7b34046e1c9fc1",
+      "native_ordinal": 69,
+      "native_event": "exec-ee8b1727-54aa-4abc-a91c-b3693f2daab0",
+      "acquisition_id": "ac381d66f1b44aec9eee8a0ab8c61df6"
+    },
+    {
+      "alias": "six-data-agreement-reference-classifications-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/2e3ac7f67322c3a51401eb7833337b73c8f62235/docs/decisions/six-data-agreement-reference-classifications-2026-11-28.md",
+      "bytes": 1804,
+      "source_sha256": "129d6c0aff90e447b7a4d4e828cf01e3233efa530091c80742a9c048a51661b4",
+      "native_ordinal": 74,
+      "native_event": "exec-c2daa52e-4ab8-4445-b683-d612571d67af",
+      "acquisition_id": "dc3ad3416be44660a44ebe8db0d312f5"
+    }
+  ],
+  "conclusions": {
+    "C-UDA-1.0": "supported",
+    "CDLA-Permissive-1.0": "supported",
+    "CDLA-Sharing-1.0": "supported",
+    "O-UDA-1.0": "supported",
+    "NCGL-UK-2.0": "supported",
+    "CDLA-Permissive-2.0": "supported"
+  }
+}
