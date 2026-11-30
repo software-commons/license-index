@@ -1,0 +1,28 @@
+# Reference classifications for eight historical permission notices
+
+Each reference preserves its exact file, documentary scope and attribution.
+The direct Debian and MetaCPAN sources identify the retained notice specimens.
+
+## Reference classifications
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `935de538f73044f29dc3d9e884810ff9` | Net-DNS-SEC 1.22 permission notice served by MetaCPAN | `hpnd-mit-disclaimer-documentary-notice` | `sha256:87c5038bee668a1aad65d8d16dad415460f86b50aa2f3a57dcb5ad4d0b1f305b` | `active` | `license` |
+| `ccf94ed3b36543d8bc77c9127813b2a0` | Poskanzer permission notice in Netpbm source | `hpnd-pbmplus-documentary-notice` | `sha256:f4e023720a8cf1d37ee320191e7b208996db170d66bd0a8897f6044dc317853e` | `active` | `license` |
+| `470e87fa46fc464ca3afe7174082d7bc` | Execution tracing notice in the pinned CPython documentation | `hpnd-smc-documentary-notice` | `sha256:c695d550b135e53e38807e76496d1db17d22c40e461d1f3f354c86188d3305dd` | `active` | `license` |
+| `5a38b41176534d1b8c1b8a3fbf190b3b` | MIT permission notice in Debian C-Kermit 302 ckuat2.h | `hpnd-export-us-documentary-notice` | `sha256:0d32dfaab2f4eb03dd4adc4414ef6533e907d94028e7424a87a9cf591e33e7ea` | `historical` | `license` |
+| `740c2f94401d4a98b0befe36cee79758` | Permission notice in pinned Xserver Xext/xacestr.h | `hpnd-sell-mit-disclaimer-xserver-documentary-notice` | `sha256:ffd6a7a3faf5cd72cd9b6a0fc1aa2a4b2bd3c9a0d6889d343e15be4a1173d22f` | `active` | `license` |
+| `2d71eb17a9074f49ba9adfc86a27dc46` | Regular-expression library notice in pinned Bacula license compilation | `hpnd-sell-regexpr-documentary-notice` | `sha256:5eb0738fa228e4c6c3cdd139d105ae4bbf62dc021af677b96347a0536725b8c9` | `active` | `license` |
+| `169c19af6d8647f29f3235e38d4a96e5` | OpenVision notice in pinned Linux source | `hpnd-sell-variant-documentary-notice` | `sha256:37491717cda230e25e53e2bed770d890470b39c382c875e70be54107db800716` | `active` | `license` |
+| `320f1bdf6ae444879043c22e13fff6d3` | Voodoo driver permission notice in pinned X.Org source | `hpnd-sell-variant-critical-systems-documentary-notice` | `sha256:e1c7d08e7ed0825989f8a10c2c7d4caa2dd4620a53a6f44715c9faf27c4cacb4` | `active` | `license` |
+
+## Publisher references
+
+- Net-DNS-SEC 1.22 permission notice served by MetaCPAN. [Dated publisher capture](https://fastapi.metacpan.org/source/NLNETLABS/Net-DNS-SEC-1.22/LICENSE)
+- Poskanzer permission notice in Netpbm source. [Dated publisher capture](https://svn.code.sf.net/p/netpbm/code/super_stable/netpbm.c)
+- Execution tracing notice in the pinned CPython documentation. [Dated publisher capture](https://raw.githubusercontent.com/python/cpython/ebf955df7a89ed0c7968f79faec1de49f61ed7cb/Doc/license.rst)
+- MIT permission notice in Debian C-Kermit 302 ckuat2.h. [Dated publisher capture](https://sources.debian.org/data/main/c/ckermit/302-3/ckuat2.h)
+- Permission notice in pinned Xserver Xext/xacestr.h. [Dated publisher capture](https://gitlab.freedesktop.org/xorg/xserver/-/raw/0da4d2480066fb2c783325e7594902aacc23413e/Xext/xacestr.h)
+- Regular-expression library notice in pinned Bacula license compilation. [Dated publisher capture](https://gitlab.com/bacula-org/bacula/-/raw/eaa823f3b5ef563fe98496bed1711ccde3826cac/bacula/LICENSE-FOSS)
+- OpenVision notice in pinned Linux source. [Dated publisher capture](https://raw.githubusercontent.com/torvalds/linux/84df9525b0c27f3ebc2ebb1864fa62a97fdedb7d/net/sunrpc/auth_gss/gss_generic_token.c)
+- Voodoo driver permission notice in pinned X.Org source. [Dated publisher capture](https://gitlab.freedesktop.org/xorg/driver/xf86-video-voodoo/-/raw/68a5b6d98ae34749cca889f4373b4043d00bfe6a/src/voodoo_dga.c)

@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 198,
+      "accepted_entities": 213,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 228,
+        "accepted": 243,
         "excluded": 1,
         "non-license": 1,
-        "unresolved": 610
+        "unresolved": 595
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 1240,
-      "recorded_independently_reviewed_claims": 617,
-      "recorded_invalidated_claim_revisions": 580,
-      "selected_claims": 516,
+      "recorded_claim_revisions": 1316,
+      "recorded_independently_reviewed_claims": 647,
+      "recorded_invalidated_claim_revisions": 626,
+      "selected_claims": 546,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-30T06:26:51Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-30T07:14:35Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "82b3fc30de7aed9cb0606ce70aedddc5be7191ff",
-    "sha256": "badedbb85f27a3f9ee848ec22f0d6412e94cd005dde27075841352751a000f0a",
-    "snapshot": "registry/coverage/snapshots/2026-11-30-exact-retained-citations-and-bsd-gnu-compression.json"
+    "commit": "1a615f2383d7e6401321da553196bfcc5b4b45dc",
+    "sha256": "8a59fa4f0a26c7c04fd2ee6ac5f33dbab9e3c9409414ad26b3a21b0e9c72d38f",
+    "snapshot": "registry/coverage/snapshots/2026-11-29-bsd-project-and-distribution-documentary-evidence.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -196,10 +196,11 @@
       "Record fresh policy-first research and independent reviews for 26 admissions and ten earlier selected project-notice findings.",
       "Use the separately reviewed publisher and catalog witnesses for the exact selected BSD and GNU references.",
       "Select independently reviewed exact retained-source revisions, historical BSD, GNU FDL, and compression evidence.",
-      "Bind each newly accepted BSD reference to the exact documentary source and applicable independently reviewed Index row."
+      "Bind each newly accepted BSD reference to the exact documentary source and applicable independently reviewed Index row.",
+      "Bind the fifteen added historical permission notices and documentary references to their exact publisher copies and independently reviewed ranges."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-11-29-bsd-project-and-distribution-documentary-evidence.json",
+  "snapshot": "registry/coverage/snapshots/2026-11-30-hpnd-project-and-documentary-evidence.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

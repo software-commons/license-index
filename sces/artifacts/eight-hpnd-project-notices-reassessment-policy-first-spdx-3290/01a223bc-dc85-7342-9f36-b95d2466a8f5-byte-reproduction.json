@@ -1,0 +1,135 @@
+{
+  "execution": "01a223bc-dc85-7342-9f36-b95d2466a8f5",
+  "method": {
+    "path": "sces/artifacts/eight-hpnd-project-notices/executed-comparison.js",
+    "sha256": "4808daa3eae925f59936d90090663861adeac91fddd1889045e2bbc1d036c5be"
+  },
+  "native_call": "call_edfc9e3ea456470b93d0c0f28eb5c67f",
+  "native_script_sha256": "4808daa3eae925f59936d90090663861adeac91fddd1889045e2bbc1d036c5be",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-7ae7d950-868d-4e83-8c2a-9d348a4420b5",
+    "hpnd-mit-disclaimer-applied-notice-reference": "exec-dd6970ae-8e7b-48a7-ba9c-de5eb4d270d2",
+    "hpnd-mit-disclaimer-spdx-3290-text": "exec-db711c8e-4c07-46e0-91c2-30f0cf2eca39",
+    "hpnd-mit-disclaimer-spdx-3290-detail": "exec-d4ad1668-ff56-4770-a229-7ce17283d0ba",
+    "hpnd-pbmplus-applied-notice-reference": "exec-65fbba57-8321-4bad-a8c5-7aa4017184b5",
+    "hpnd-pbmplus-spdx-3290-text": "exec-55b9daee-ea6d-46aa-b4fe-6070c34d730a",
+    "hpnd-pbmplus-spdx-3290-detail": "exec-e106be8e-45ee-41de-abf1-77a14d56549e",
+    "hpnd-smc-applied-notice-reference": "exec-98ba40f8-09b9-4bfb-b075-37f6d6925760",
+    "hpnd-smc-spdx-3290-text": "exec-1051fbcf-f0cf-49da-b69b-aec2cce60cf0",
+    "hpnd-smc-spdx-3290-detail": "exec-c6a080a1-7e68-42a9-8089-fa10a3342007",
+    "hpnd-export-us-applied-notice-reference": "exec-2d997442-fd31-4346-962d-6ea7e7fc9970",
+    "hpnd-export-us-spdx-3290-text": "exec-087b5797-3e6f-4db4-a8cb-b13b4b98e102",
+    "hpnd-export-us-spdx-3290-detail": "exec-c410c978-c826-4011-bc96-ac3053af8959",
+    "hpnd-sell-mit-disclaimer-xserver-applied-notice-reference": "exec-1b7a11e9-a7d5-45bc-a419-2d098c9db0d7",
+    "hpnd-sell-mit-disclaimer-xserver-spdx-3290-text": "exec-67df5ab8-0c35-46b4-9d84-8ee929542acf",
+    "hpnd-sell-mit-disclaimer-xserver-spdx-3290-detail": "exec-d4aae877-df27-4014-811a-e6b449f76157",
+    "hpnd-sell-regexpr-applied-notice-reference": "exec-b7a180b5-0db3-4346-a111-378f11701c0c",
+    "hpnd-sell-regexpr-spdx-3290-text": "exec-b9e62d6b-2609-4919-9e65-85bd8f4559a5",
+    "hpnd-sell-regexpr-spdx-3290-detail": "exec-859bcd5e-43d0-44f3-a039-feabf207f03b",
+    "hpnd-sell-variant-applied-notice-reference": "exec-c2690649-79cb-45ac-85c7-1f4563096658",
+    "hpnd-sell-variant-spdx-3290-text": "exec-ada2340b-a464-47ee-b252-7cda1dfeab9e",
+    "hpnd-sell-variant-spdx-3290-detail": "exec-e930cabe-85da-4165-93e9-ab3190a8bcf1",
+    "hpnd-sell-variant-critical-systems-applied-notice-reference": "exec-ced3b765-0ae2-48c7-a27e-4716a9e20ae0",
+    "hpnd-sell-variant-critical-systems-spdx-3290-text": "exec-e7aa7060-a9a7-4156-abf8-5f92b6fae8d0",
+    "hpnd-sell-variant-critical-systems-spdx-3290-detail": "exec-801cefb5-3b94-484c-87ca-6ca54617ade9"
+  },
+  "replay": {
+    "HPND-MIT-disclaimer": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        146,
+        146
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-Pbmplus": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        62,
+        62
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-SMC": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        115,
+        115
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-export-US": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        146,
+        146
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-sell-MIT-disclaimer-xserver": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        118,
+        118
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-sell-regexpr": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        55,
+        55
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-sell-variant": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        166,
+        166
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-sell-variant-critical-systems": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        190,
+        190
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

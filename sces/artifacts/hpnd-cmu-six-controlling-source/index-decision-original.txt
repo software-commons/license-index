@@ -1,0 +1,26 @@
+# Reference classifications for the CMU and six permission notices
+
+The CMU reference uses the exact OSI publication.
+The other references preserve the named and bounded notices in their respective sources.
+
+## Reference classifications
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `5d1e3205f5d24cfbb3ea432ac6f70329` | Lars Fenneberg notice in FreeRADIUS client COPYRIGHT | `hpnd-fenneberg-livingston-documentary-notice` | `sha256:0ce7abb70cc328a1d4db876e8f43f252a688c437392b8cecc8b6daf5a6f30621` | `active` | `license` |
+| `66e868fb368c41f0ab0ebdd233f0904e` | 1993 Intel notice in the pinned Newlib i960 source | `hpnd-intel-documentary-notice` | `sha256:90223772ed4c31b0c7f480b77eee9ea1077e5e2d12b1b6255e5c8fb501c6d04e` | `active` | `license` |
+| `6fb919def2d94a259df430e983586b45` | Kevlin Henney notice in the mruby source | `hpnd-kevlin-henney-documentary-notice` | `sha256:b490c8c0c0095409d9cca7bcae75f6b5e1eff854cc646af2f3c35cacabecfa2d` | `active` | `license` |
+| `be6af516a8454c95adfa4fe1071050f8` | Markus Kuhn permission notice in wcwidth.c | `hpnd-markus-kuhn-documentary-notice` | `sha256:6e661fc7f9e0c7a28905ba5fcb12f6b76dd881f948d4d65cad0e00547890613c` | `active` | `license` |
+| `6815cc0e377b47c894be943e1f2c7a86` | Regents permission notice in the pinned Tk unistd.h | `hpnd-uc-documentary-notice` | `sha256:b5437921973e759b25c9be75530cd41abc639e95c06d219f692e0156a470f6b3` | `active` | `license` |
+| `f274c45d266b4c3b96c58389548b73a0` | Regents permission notice with export sentence in Magic LICENSE | `hpnd-uc-export-us-documentary-notice` | `sha256:54f8e7db87bb74ccd25d62a32d2c613b9131fd8e21b6d9ce499d2d67ddbdf196` | `active` | `license` |
+| `2eea6977361f4008b7e7c2ec0e148f7c` | Generic CMU notice published by the Open Source Initiative | `mit-cmu-documentary-notice` | `sha256:bb94ccce5c9923b83ecbe64303f18c3a9782356410d2087bdb98974c78a4f322` | `active` | `license` |
+
+## Publisher references
+
+- Lars Fenneberg notice in FreeRADIUS client COPYRIGHT. [Dated publisher capture](https://raw.githubusercontent.com/FreeRADIUS/freeradius-client/a82f7bf548750e4937fbb833372cf65577ea0c6b/COPYRIGHT)
+- 1993 Intel notice in the pinned Newlib i960 source. [Dated publisher capture](https://raw.githubusercontent.com/cygwin/cygwin/ca212ac67a4fb08d168dd7c431ef16e1968e0903/newlib/libc/machine/i960/memcpy.S)
+- Kevlin Henney notice in the mruby source. [Dated publisher capture](https://raw.githubusercontent.com/mruby/mruby/83d12f8d52522cdb7c8cc46fad34821359f453e6/mrbgems/mruby-dir/src/Win/dirent.c)
+- Markus Kuhn permission notice in wcwidth.c. [Dated publisher capture](https://www.cl.cam.ac.uk/~mgk25/ucs/wcwidth.c)
+- Regents permission notice in the pinned Tk unistd.h. [Dated publisher capture](https://raw.githubusercontent.com/tcltk/tk/96c89a66fff515b4f255ee8c4510f47f9fa39f80/compat/unistd.h)
+- Regents permission notice with export sentence in Magic LICENSE. [Dated publisher capture](https://raw.githubusercontent.com/RTimothyEdwards/magic/6ca126a72484ac58d1a7116fe5a32ce162b9a15c/LICENSE)
+- Generic CMU notice published by the Open Source Initiative. [Dated publisher capture](https://opensource.org/wp-json/wp/v2/license/73552)
