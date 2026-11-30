@@ -1,0 +1,57 @@
+{
+  "execution": "01a2252b-f813-7891-bff3-0dfb0ce50b7e",
+  "method": {
+    "path": "sces/artifacts/bsd-osi-foundations/executed-comparison.js",
+    "sha256": "f487408be477ae3cd56132a15a3671413750215f13e6d15b40d08ad2af09dc59"
+  },
+  "native_call": "call_cdb9f84c044d4b4a8ed7167e4e9333ef",
+  "native_script_sha256": "f487408be477ae3cd56132a15a3671413750215f13e6d15b40d08ad2af09dc59",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-ee6b181b-8ebf-4ca7-aa56-45a51cb984df",
+    "bsd-2-clause-applied-notice-reference": "exec-c76856d3-3071-472d-a77c-e2da83a3877a",
+    "bsd-2-clause-spdx-3290-text": "exec-2a4a6374-2e6c-45dd-beee-4cfd21bbeede",
+    "bsd-2-clause-spdx-3290-detail": "exec-0206e259-3fbd-46f6-b768-6db0cc8e502a",
+    "bsd-2-clause-patent-applied-notice-reference": "exec-ed879a25-42df-4dc0-8512-3d4568233ed2",
+    "bsd-2-clause-patent-spdx-3290-text": "exec-1238fd53-cfc9-48c4-a42b-9fb66208e4e6",
+    "bsd-2-clause-patent-spdx-3290-detail": "exec-1ea00395-3416-4741-a3e2-a10fdd04aa2b",
+    "bsd-3-clause-applied-notice-reference": "exec-d37ffc06-7a67-4cf9-9b53-0a2a4537f7bd",
+    "bsd-3-clause-spdx-3290-text": "exec-92ef0373-3364-4650-9b59-4c1012316821",
+    "bsd-3-clause-spdx-3290-detail": "exec-ac2315d0-cae5-4505-9dfd-def5a9756665"
+  },
+  "replay": {
+    "BSD-2-Clause": {
+      "fixedRelease": true,
+      "exactPublication": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        184,
+        184
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-2-Clause-Patent": {
+      "fixedRelease": true,
+      "exactPublication": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        376,
+        376
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause": {
+      "fixedRelease": true,
+      "exactPublication": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        214,
+        214
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

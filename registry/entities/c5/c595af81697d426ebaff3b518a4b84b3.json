@@ -43,7 +43,7 @@
       "claim": {
         "id": "lgpl-2-1-spdx-3290-bounded-notice-mapping",
         "kind": "claim",
-        "revision": 2
+        "revision": 3
       },
       "key": "LGPL-2.1",
       "origin": "spdx",
@@ -59,7 +59,7 @@
       "claim": {
         "id": "lgpl-2-1-plus-spdx-3290-bounded-notice-mapping",
         "kind": "claim",
-        "revision": 2
+        "revision": 3
       },
       "key": "LGPL-2.1+",
       "origin": "spdx",
@@ -76,7 +76,7 @@
   "identity_claim": {
     "id": "fsf-lgpl-2-1-documentary-license-identity",
     "kind": "claim",
-    "revision": 3
+    "revision": 4
   },
   "identity_scope": {
     "authority": "free-software-foundation",

@@ -1,0 +1,181 @@
+{
+  "execution": "01a22537-1064-7dc1-9e1a-350e2818794f",
+  "phase": "research",
+  "events_sha256": "df3c0d5aa0a51a78b83a0e247a0d2045fb1c2ea88cdad2af34daa8cd7ca7b8a2",
+  "session_sha256": "de74875948fda32a2080166d4c13297e9ff46a2645102e71b83815fb045e409a",
+  "source_manifest_sha256": "cd486032733fa0d8598e93daf67d11501c485b3e85e7d74ced0acbd7f9d602bc",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task brief, adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection events, assess all six checks per dependency, and test the edition and notice boundaries. Publication requires a fresh independent review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-74a41db7-bd21-46cc-801f-9dc49d6a1360",
+      "acquisition_id": "61751f97335d475f9055a457cf0667eb"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-9639dcf3-0f07-4c8e-b8b6-19c4b4001c20",
+      "acquisition_id": "9b28498bda4240979a169e540c205526"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-94ef00fa-a92d-487f-be34-dad5c8f1ba28",
+      "acquisition_id": "0bb9a9c9200f4faeadff43e1655f99dd"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-5707f44d-2d34-4e12-b005-b63b00ee25f6",
+      "acquisition_id": "5a7eb908cd57446e932bda84af27d6fa"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-b1140e2e-ef72-4fec-b25b-c33cd66c09ea",
+      "acquisition_id": "d3ee90d9740b40bc9180934c7a1d36df"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-01d2be0b-4962-4113-b710-04e9a6b3b3cd",
+      "acquisition_id": "52d9a1ca5f174cbfb78b2be8e981f040"
+    },
+    {
+      "alias": "gfdl-1-1-applied-notice-reference",
+      "url": "https://www.gnu.org/licenses/old-licenses/fdl-1.1.txt",
+      "bytes": 18101,
+      "source_sha256": "1040f0fffcf5a73398512aaa3f7cf89b7e4bb8feb13c661ad71184e015c7fcb6",
+      "native_ordinal": 49,
+      "native_event": "exec-0c0258a5-5916-4fc7-914c-da1973d6ce26",
+      "acquisition_id": "2059b1d559644aba9ca0c9dd54f065eb"
+    },
+    {
+      "alias": "gfdl-1-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GFDL-1.1.txt",
+      "bytes": 17970,
+      "source_sha256": "25fa19cb49d292047f3f16879301ae3a496b263a938f74e1840906d97f6d0211",
+      "native_ordinal": 54,
+      "native_event": "exec-280f6752-5e2f-46f4-972c-757434f3fa41",
+      "acquisition_id": "caf846be44064f6d9d8af03142933b2e"
+    },
+    {
+      "alias": "gfdl-1-1-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GFDL-1.1.xml",
+      "bytes": 24539,
+      "source_sha256": "eb3bbe5f076c7378b158fbdf85eac6f4cdc5e9ac1d026259340813f42bfcdc76",
+      "native_ordinal": 59,
+      "native_event": "exec-6c4aa6c9-8913-490f-91ae-6734e8c72061",
+      "acquisition_id": "e95b3d5302e04ed0b9ad557a82f66af7"
+    },
+    {
+      "alias": "gfdl-1-1-only-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GFDL-1.1-only.txt",
+      "bytes": 17970,
+      "source_sha256": "25fa19cb49d292047f3f16879301ae3a496b263a938f74e1840906d97f6d0211",
+      "native_ordinal": 64,
+      "native_event": "exec-4e48e8c2-1103-429c-967c-04c085dfe52c",
+      "acquisition_id": "6ae576b1afab4d409b5a91b0306c0fbf"
+    },
+    {
+      "alias": "gfdl-1-2-applied-notice-reference",
+      "url": "https://www.gnu.org/licenses/old-licenses/fdl-1.2.txt",
+      "bytes": 20394,
+      "source_sha256": "2652c22ba086f92e55ae4a9f9c890ad4766ffd7814a73d318e22a597edf857a4",
+      "native_ordinal": 69,
+      "native_event": "exec-740e3667-d9e5-4611-a992-87aa1066d0e5",
+      "acquisition_id": "4f479e2e069e4491aac92bf4f998c625"
+    },
+    {
+      "alias": "gfdl-1-2-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GFDL-1.2.txt",
+      "bytes": 20272,
+      "source_sha256": "1118a91a3290bc8981f922dfcffc1a619592c007aa31b7a98cee694d933c86ce",
+      "native_ordinal": 74,
+      "native_event": "exec-aee8cc4e-834c-4ad2-83fc-b830db626ca4",
+      "acquisition_id": "49d906aac05941abb1b7cffde9f2004c"
+    },
+    {
+      "alias": "gfdl-1-2-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GFDL-1.2.xml",
+      "bytes": 27306,
+      "source_sha256": "b5029e0d13deb4464c712ca8189e0d17abc9b35d655f072eeeac85ec5161403c",
+      "native_ordinal": 79,
+      "native_event": "exec-9038c1da-d4e7-4045-8755-1bc7aa3c33da",
+      "acquisition_id": "0e95ff55baed40b0bc30dba4fd20c71f"
+    },
+    {
+      "alias": "gfdl-1-2-only-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GFDL-1.2-only.txt",
+      "bytes": 20272,
+      "source_sha256": "1118a91a3290bc8981f922dfcffc1a619592c007aa31b7a98cee694d933c86ce",
+      "native_ordinal": 84,
+      "native_event": "exec-d8f88a50-564c-4dea-ae2b-1d762c480b9c",
+      "acquisition_id": "5879ab0ed38940a29f17d9864c7adfff"
+    },
+    {
+      "alias": "gfdl-1-3-applied-notice-reference",
+      "url": "https://www.gnu.org/licenses/fdl-1.3.txt",
+      "bytes": 22955,
+      "source_sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+      "native_ordinal": 89,
+      "native_event": "exec-02baa0b5-253a-4bef-a7b6-c92f8aa412e0",
+      "acquisition_id": "547d1e5c73bf4374831da0465dd9816a"
+    },
+    {
+      "alias": "gfdl-1-3-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GFDL-1.3.txt",
+      "bytes": 22791,
+      "source_sha256": "d024962f1f4966c102b40d9fd9cc834a3f0b3c1397b41444b7cd7925640dc929",
+      "native_ordinal": 94,
+      "native_event": "exec-795a2d74-0e35-429c-83f3-e5df9568008b",
+      "acquisition_id": "ab577e1c955e4375839f42f232ee11e8"
+    },
+    {
+      "alias": "gfdl-1-3-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GFDL-1.3.xml",
+      "bytes": 30481,
+      "source_sha256": "479b897a99d395d8b7decc26e40fee231afcc7ae296ba657a3f187ef238a00d6",
+      "native_ordinal": 99,
+      "native_event": "exec-e952eaa7-a51c-4298-ab7a-e15193a9383c",
+      "acquisition_id": "44fe1e09994b467094585911bd6acdc2"
+    },
+    {
+      "alias": "gfdl-1-3-only-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GFDL-1.3-only.txt",
+      "bytes": 22791,
+      "source_sha256": "d024962f1f4966c102b40d9fd9cc834a3f0b3c1397b41444b7cd7925640dc929",
+      "native_ordinal": 104,
+      "native_event": "exec-b5366efb-e062-4bae-b617-a4401f24e552",
+      "acquisition_id": "0820b2dd71764af7a50d1f4d9f2f234c"
+    }
+  ],
+  "conclusions": {
+    "GFDL-1.1": "supported",
+    "GFDL-1.2": "supported",
+    "GFDL-1.3": "supported"
+  }
+}

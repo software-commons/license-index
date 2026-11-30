@@ -1,0 +1,75 @@
+{
+  "execution": "01a22458-ab14-7b23-b3ff-42736d958b4d",
+  "method": {
+    "path": "sces/artifacts/four-compression-notice-mappings/executed-comparison.js",
+    "sha256": "74ecdac85250e891fb648fe2f1464452ec6ef67f2be8629fd5270c022340e43e"
+  },
+  "native_call": "call_003e5e5ce4e44293b05e9450acb3192c",
+  "native_script_sha256": "74ecdac85250e891fb648fe2f1464452ec6ef67f2be8629fd5270c022340e43e",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-04d0ccf3-6464-430d-87c5-296bc2c7b4af",
+    "info-zip-applied-notice-reference": "exec-223dc357-8a39-468b-adac-335d5c49e865",
+    "info-zip-spdx-3290-text": "exec-59a426b5-63ef-40cf-ac6b-bfa9574471a2",
+    "info-zip-spdx-3290-detail": "exec-6b4fef14-724f-44a0-ad70-cd30c15d1e98",
+    "lzma-exception-applied-notice-reference": "exec-f6c9cbfd-7823-4712-859e-6baa0f6c6c3c",
+    "lzma-exception-spdx-3290-text": "exec-e5f7dc9d-5781-4680-a362-74af75ee45e6",
+    "lzma-exception-spdx-3290-detail": "exec-1ea4c32c-ecfd-4f83-bfd1-a3e1e9952711",
+    "zlib-applied-notice-reference": "exec-29a5a55f-7bfc-4199-9d1a-ffcb09e166c3",
+    "zlib-spdx-3290-text": "exec-8e989686-76d5-4a08-a534-06a83cd09b53",
+    "zlib-spdx-3290-detail": "exec-e1d06d67-6fd7-4450-b9ea-48fd631ccfae",
+    "zlib-acknowledgement-applied-notice-reference": "exec-9035639e-2312-490b-ae4e-8e7b033189aa",
+    "zlib-acknowledgement-spdx-3290-text": "exec-ced50781-e0c1-4cca-8b4e-7d81634ce0aa",
+    "zlib-acknowledgement-spdx-3290-detail": "exec-705f1968-bc4f-4cf8-8e0c-6853f1ea9c54"
+  },
+  "replay": {
+    "Info-ZIP": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        485,
+        485
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LZMA-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        89,
+        89
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Zlib": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        130,
+        130
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "zlib-acknowledgement": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        183,
+        183
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
