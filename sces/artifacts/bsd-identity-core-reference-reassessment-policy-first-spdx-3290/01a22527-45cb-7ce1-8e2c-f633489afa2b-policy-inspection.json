@@ -1,0 +1,334 @@
+{
+  "execution": "01a22527-45cb-7ce1-8e2c-f633489afa2b",
+  "phase": "independent",
+  "events_sha256": "e9d4e88b6e22bd548089f73d52f38e4bc9fa1b82af76b3d5f07c8283f6f931af",
+  "session_sha256": "c2f96319631a91fc58ee91be411a5bdb589707453ca96e41657dd730899eca5a",
+  "source_manifest_sha256": "cc609be7ef1e63967c3ce58e568dd98aabac63a33714ed103b56d357e9a9d4d2",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, Index adoption manifest, and CI workflow. The three policy files and CI point to Git revision `ab26f278`, and the adoption manifest records bundle digest `14da3f31` for SCES-1.0. The independent review requires direct inspection of each pinned source, six checks per dependency, and a targeted challenge to each identity claim at its stated authority and revision."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-08aa6cd5-2539-44e0-88bd-2082db7428e8",
+      "acquisition_id": "0cf19e10975d44af99db1de24a1902f5"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-d5109cb0-d913-4f56-95df-25175e8c02ea",
+      "acquisition_id": "9488a1901c4d4af38ba981395d1606b8"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-9b3ec7ef-75c2-4983-a2a2-14407a5448d9",
+      "acquisition_id": "da84eb20c9b24ceba670e000ab43407f"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-06dee5bf-ca83-4ce1-9f88-9ee232ccafc8",
+      "acquisition_id": "ce1fc6cea31a46559c93f67684d9ca26"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-6717c5de-c2b6-4107-891b-997d91ee58d0",
+      "acquisition_id": "10a7e0ee3a8249a596db696a0043b3ff"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "berkeley-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/berkeley-notice-references-2026-11-28.md",
+      "bytes": 1830,
+      "source_sha256": "09a3b15b4c3e9efe68408ce7bda312aa8a92c8c80e6f1f9f0fbd23ff564878fd",
+      "native_ordinal": 44,
+      "native_event": "exec-383dcc07-8ad0-46cf-9c3d-423adaec75e0",
+      "acquisition_id": "df23434674dc4b0f87e571cc09008103"
+    },
+    {
+      "alias": "bsd-1-clause-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/4ba6fd2ef5a739b6fdc955890d27e07ae8794fb3/include/ifaddrs.h",
+      "bytes": 2121,
+      "source_sha256": "fad82d55dd18121eaf82497754ccf977878aa71056c1125df0ccbfeb2ca19d6c",
+      "native_ordinal": 49,
+      "native_event": "exec-d11179ba-2614-4d52-97f1-9678bab493c3",
+      "acquisition_id": "741ed9d3ec6c40b6a5156091c5213dbe"
+    },
+    {
+      "alias": "bsd-2-clause-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/373",
+      "bytes": 4999,
+      "source_sha256": "178d1dbf30e4bbebb8de28e9765b17d3d170f466e2c6b4e8e2d2407bdaa200c5",
+      "native_ordinal": 54,
+      "native_event": "exec-8dcc99c0-c0bc-46a0-9bdc-b84e3f87690b",
+      "acquisition_id": "8456c05d1e0748898110a98380030222"
+    },
+    {
+      "alias": "bsd-2-clause-first-lines-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE",
+      "bytes": 64121,
+      "source_sha256": "0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2",
+      "native_ordinal": 59,
+      "native_event": "exec-a2531b49-8efc-4686-94bb-cc28d710e359",
+      "acquisition_id": "f218292d332e45a3900766145d79bc15"
+    },
+    {
+      "alias": "bsd-2-clause-freebsd-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-doc/77d737ee88c7ac14aead1dd70dafe270a2624ef0/en_US.ISO8859-1/htdocs/copyright/freebsd-license.xml",
+      "bytes": 2225,
+      "source_sha256": "d3dd4a1cef3d6a5bf1aee96ac3226deb8fd636be521f9b232c357588609e633e",
+      "native_ordinal": 64,
+      "native_event": "exec-84ee27c3-91cd-4215-8f10-f30007e9d0bf",
+      "acquisition_id": "4d855dd95cbe475983f7a79acb28392d"
+    },
+    {
+      "alias": "bsd-2-clause-netbsd-applied-notice-reference",
+      "url": "https://www.netbsd.org/about/redistribution.html",
+      "bytes": 18005,
+      "source_sha256": "456d40f0dcd546c1d4f7af889bd524878ef3658b101d6e2e524f24187184b97a",
+      "native_ordinal": 69,
+      "native_event": "exec-0aee591f-65c6-4d0d-8890-f726372f649d",
+      "acquisition_id": "6deea7e4c3e14021b258dc5673c80a2d"
+    },
+    {
+      "alias": "bsd-2-clause-patent-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/1067",
+      "bytes": 5248,
+      "source_sha256": "87b5eed7dfedc3f89bb2cb728a962f624f01894b368cd662d47ae7eced92f7d9",
+      "native_ordinal": 74,
+      "native_event": "exec-122d789e-27e8-4430-a584-8ddf76d4ce4c",
+      "acquisition_id": "cfe3ef91366545c696027cf5eca0bbf7"
+    },
+    {
+      "alias": "bsd-2-clause-pkgconf-disclaimer-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/audacious-media-player/audacious/6277b6532e816c37230881ffea8faf86eb7c982c/COPYING",
+      "bytes": 2900,
+      "source_sha256": "28c3edcf52bb76415b712289591b51dd628fbe464ee12fe29de2dae5b975e5b5",
+      "native_ordinal": 79,
+      "native_event": "exec-3be5f9ce-d675-4be6-8892-eeeb76ddafb9",
+      "acquisition_id": "3e77b525e9ed4dd592ed38848d83cf08"
+    },
+    {
+      "alias": "bsd-2-clause-pos-unchanged-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/4ba6fd2ef5a739b6fdc955890d27e07ae8794fb3/sys/sys/sbuf.h",
+      "bytes": 4869,
+      "source_sha256": "28d6df518c83783093e20d613740d0d2c8758014bca522f293d6ff5de01f4c19",
+      "native_ordinal": 84,
+      "native_event": "exec-e2678f5b-66c3-4141-b929-ca811eb6672f",
+      "acquisition_id": "5553bee612f144869f3e1b11ccc5c785"
+    },
+    {
+      "alias": "bsd-2-clause-views-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/protegeproject/protege/bf03cccc65ea664e139d6829bba6d209ef58ee55/license.txt",
+      "bytes": 1674,
+      "source_sha256": "413fc8ed2dcc1c4182bc60f915dacd74f33e3444750b6f1c7fca38a31d303aa8",
+      "native_ordinal": 89,
+      "native_event": "exec-a5d75307-f5e8-4b68-b876-24d1416df297",
+      "acquisition_id": "7b936622ff914339a24407a405440796"
+    },
+    {
+      "alias": "bsd-3-clause-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/657",
+      "bytes": 5286,
+      "source_sha256": "74659c27aa22c16454d05824bb71c1ad6644e61aa12fcf5975137e083f1d125f",
+      "native_ordinal": 94,
+      "native_event": "exec-58c10f56-7451-420c-a84b-2ee56e867e28",
+      "acquisition_id": "8f79cf1d8a3e428282598702aa199d92"
+    },
+    {
+      "alias": "bsd-4-3reno-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/strcasecmp.c",
+      "bytes": 4255,
+      "source_sha256": "8ba48bd73082d52e23935b43e41b8579c105b34eadc8c087a55b9e64748f5d63",
+      "native_ordinal": 99,
+      "native_event": "exec-c6d7ff4e-1ba6-486c-afc5-336aca785b38",
+      "acquisition_id": "e291d0ea619045aa8459131488dbed02"
+    },
+    {
+      "alias": "bsd-4-3tahoe-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/dspinellis/unix-history-repo/b98826995697c37ced684813f008619460bd7ff8/usr/src/include/sysexits.h",
+      "bytes": 4568,
+      "source_sha256": "6a1dc3025c016a0ce143c6ffb6a373d3223efc7bb054044f31a2c21141289091",
+      "native_ordinal": 104,
+      "native_event": "exec-96604d05-0777-4e11-a337-159ae86fce4f",
+      "acquisition_id": "12e1ff3c99b04393825737df9f97d4d8"
+    },
+    {
+      "alias": "bsd-4-clause-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/github/choosealicense.com/400bea62df033e3adf6ea05d1c6a96c8b507bb83/_licenses/bsd-4-clause.txt",
+      "bytes": 2685,
+      "source_sha256": "8b850f48b07560b0a0085864468ec9ab0c2de6e5402df83254cc90967e262e14",
+      "native_ordinal": 109,
+      "native_event": "exec-90975caf-3bb2-4c58-8671-82bf071029d4",
+      "acquisition_id": "102b255c56fd46f4b08144be4720e2a4"
+    },
+    {
+      "alias": "bsd-4-clause-shortened-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/a/arpwatch/2.1a15-7/arpwatch.c",
+      "bytes": 21874,
+      "source_sha256": "195e10724fc8b4732a8b5104096b3f7a71ccc5ad47f4b50ff4d745d03a5c82ad",
+      "native_ordinal": 114,
+      "native_event": "exec-b0db78c9-69eb-4768-ab50-d9a9cd625507",
+      "acquisition_id": "182d4356203244fa84cbfef8c4c32b70"
+    },
+    {
+      "alias": "bsd-4-clause-uc-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-doc/989d921f5d4ac8d8b7c831c13b8954ad1901be24/website/content/en/copyright/license.adoc",
+      "bytes": 4731,
+      "source_sha256": "4095f8b92511931fc5cac7c94567bc05fe3c821a6778ad1091d3ce4dbda234f8",
+      "native_ordinal": 119,
+      "native_event": "exec-c96e71b8-7014-44ae-9724-0fdd53881a5a",
+      "acquisition_id": "e155228628ce4892beb3d5b17bd85bda"
+    },
+    {
+      "alias": "bsd-bounded-variant-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-bounded-variant-references-2026-11-28.md",
+      "bytes": 1815,
+      "source_sha256": "2260b88aab6e4e4a73d6f9df2b01380a88aa7359318dcf19d88bf822a7808454",
+      "native_ordinal": 124,
+      "native_event": "exec-c6520494-9f57-4f1f-8951-e934fde6a157",
+      "acquisition_id": "5216166b55d24175a3ae3d3aa5976929"
+    },
+    {
+      "alias": "bsd-distribution-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-distribution-notice-references-2026-11-28.md",
+      "bytes": 1669,
+      "source_sha256": "4120025c9fd0370245f29437c6ed97eaf07ab84795e2720584baad5a39e26061",
+      "native_ordinal": 129,
+      "native_event": "exec-1c9bfb3b-0ad7-45c4-a222-e812738dc15d",
+      "acquisition_id": "3191b5e724d74e208cd85d64894a2a74"
+    },
+    {
+      "alias": "bsd-four-clause-and-libiberty-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-four-clause-and-libiberty-references-2026-11-28.md",
+      "bytes": 1356,
+      "source_sha256": "becddf4dc4d6bd0b77c97c299b2466d8698669bfbfc5748450552c5f58819847",
+      "native_ordinal": 134,
+      "native_event": "exec-1bf89a84-18b1-4040-aee8-57f944eea454",
+      "acquisition_id": "c6c3a82580bb41d2980a6c4a73e81b26"
+    },
+    {
+      "alias": "bsd-inferno-nettverk-applied-notice-reference",
+      "url": "https://www.inet.no/dante/LICENSE",
+      "bytes": 2191,
+      "source_sha256": "ae84312a44051b0f535735351e408b88635acdae98c43f836efa54330ac588d2",
+      "native_ordinal": 139,
+      "native_event": "exec-94fe31a5-c5b2-4930-bfe0-08c42832fd74",
+      "acquisition_id": "256a351a787045d18566f797b816fcd9"
+    },
+    {
+      "alias": "bsd-osi-foundation-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-osi-foundation-references-2026-11-28.md",
+      "bytes": 1538,
+      "source_sha256": "7521c1b299b86c4762920361bc920a4015c1f6cdc0a0fa96bc72087be2741474",
+      "native_ordinal": 144,
+      "native_event": "exec-4e16d2ca-cc92-425d-bed4-c1314c37a289",
+      "acquisition_id": "ee55fc1f045e445686409da549e6ddfb"
+    },
+    {
+      "alias": "bsd-project-source-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-project-source-notice-references-2026-11-28.md",
+      "bytes": 1695,
+      "source_sha256": "7835a970b9c6f3ebcf1f71832561e2b0d22f7290d78872bf622ffbd54a3a05f7",
+      "native_ordinal": 149,
+      "native_event": "exec-f9cf1619-ce16-41f9-8404-62d6e7dc8a22",
+      "acquisition_id": "f32665e8757d40ce866de8b99c7fd651"
+    },
+    {
+      "alias": "bsd-source-code-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/robbiehanson/CocoaHTTPServer/cb86571ac12c2e1b3c1e738d779c5ec7f499f49f/LICENSE.txt",
+      "bytes": 1341,
+      "source_sha256": "b41d37dda88e5499f07552d9d7cd6fbd1cdc21f9def21cd8a94981eace2a1ecf",
+      "native_ordinal": 154,
+      "native_event": "exec-9a1c1e92-0575-466a-9f78-c5f866838376",
+      "acquisition_id": "72d1c232ab0247d99205a03b84d78b42"
+    },
+    {
+      "alias": "bsd-source-code-no-disclaimer-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/PicoEFI/PicoEFI/2263ac1a2bc98e5534d64a4896d3cfbbae00745a/LICENSES/LicenseRef-scancode-bsd-no-disclaimer-unmodified.txt",
+      "bytes": 437,
+      "source_sha256": "6c9f956b69757821cbc3dfe33d84707dcc00c405c7da921b0e6ad268f1f6672a",
+      "native_ordinal": 159,
+      "native_event": "exec-57c75e3a-3db7-4113-9354-a1626d3dc363",
+      "acquisition_id": "0803902fd44247f9952b3d921e7658da"
+    },
+    {
+      "alias": "bsd-systemics-applied-notice-reference",
+      "url": "https://fastapi.metacpan.org/source/DPARIS/Crypt-DES-2.07/COPYRIGHT",
+      "bytes": 2679,
+      "source_sha256": "d45deca33e6d3a376cad972814f7f03a5939d704ab02f6e9ef3d154b9b4625de",
+      "native_ordinal": 164,
+      "native_event": "exec-099f90d8-ad07-4167-ac9b-3da6954bec78",
+      "acquisition_id": "df910d665c134d2ba25b96d3573d0ca4"
+    },
+    {
+      "alias": "bsd-systemics-w3works-applied-notice-reference",
+      "url": "https://fastapi.metacpan.org/source/DPARIS/Crypt-Blowfish-2.14/COPYRIGHT",
+      "bytes": 3320,
+      "source_sha256": "d61437443e6912d03677874c7baef242f28119c2c5d8b92b0f3f3660200f98d4",
+      "native_ordinal": 169,
+      "native_event": "exec-50391847-0e6a-453f-9d96-780acb295fe3",
+      "acquisition_id": "0126eed4e6564eb0a0ff87abae2a2e39"
+    },
+    {
+      "alias": "bsd-two-clause-documentary-variants-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-two-clause-documentary-variants-2026-11-28.md",
+      "bytes": 2290,
+      "source_sha256": "b6f255d3ecd9bc9f472c7f10bdc86158c20c1dada9902e352f3cd5d436e26c82",
+      "native_ordinal": 174,
+      "native_event": "exec-8a437359-40f9-40a9-b18f-5ba1026fa617",
+      "acquisition_id": "56250d3a04b142ff89ae6197b8592caf"
+    },
+    {
+      "alias": "zero-bsd-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/landley/toybox/b31192fd73b382358b1deb33dc6c4cf4ce9c613f/LICENSE",
+      "bytes": 666,
+      "source_sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d",
+      "native_ordinal": 179,
+      "native_event": "exec-a99095c7-2b97-44c7-ae46-a25ad167dda1",
+      "acquisition_id": "fa1ef88abd25482ca0b35c3a34770374"
+    }
+  ],
+  "conclusions": {
+    "BSD-4.3RENO": "supported",
+    "BSD-4-Clause-UC": "supported",
+    "BSD-2-Clause-pkgconf-disclaimer": "supported",
+    "BSD-4-Clause-Shortened": "supported",
+    "BSD-1-Clause": "supported",
+    "BSD-4.3TAHOE": "supported",
+    "BSD-2-Clause": "supported",
+    "BSD-2-Clause-Patent": "supported",
+    "BSD-4-Clause": "supported",
+    "BSD-Inferno-Nettverk": "supported",
+    "BSD-3-Clause": "supported",
+    "BSD-Source-Code": "supported",
+    "BSD-2-Clause-NetBSD": "supported",
+    "BSD-2-Clause-pos-unchanged": "supported",
+    "BSD-Source-Code-no-disclaimer": "supported",
+    "BSD-Systemics": "supported",
+    "BSD-2-Clause-FreeBSD": "supported",
+    "BSD-Systemics-W3Works": "supported",
+    "BSD-2-Clause-first-lines": "supported",
+    "0BSD": "supported",
+    "BSD-2-Clause-Views": "supported"
+  }
+}
