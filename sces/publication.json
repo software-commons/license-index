@@ -18,7 +18,7 @@
     {
       "id": "afl-1-1-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "afl-1-2-reference-identity",
@@ -183,7 +183,7 @@
     {
       "id": "autoconf-exception-2-0-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "autoconf-exception-3-0-documentary-exception-identity",
@@ -213,7 +213,7 @@
     {
       "id": "autoconf-exception-generic-3-0-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "autoconf-exception-generic-documentary-exception-identity",
@@ -228,7 +228,7 @@
     {
       "id": "autoconf-exception-generic-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "autoconf-exception-macro-documentary-exception-identity",
@@ -243,7 +243,7 @@
     {
       "id": "autoconf-exception-macro-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bison-exception-1-24-documentary-exception-identity",
@@ -273,7 +273,7 @@
     {
       "id": "bison-exception-2-2-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bitstream-charter-reference-identity",
@@ -462,6 +462,16 @@
     },
     {
       "id": "bsd-3-clause-no-nuclear-license-2014-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-license-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-license-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
       "kind": "claim",
       "revision": 2
     },
@@ -1568,10 +1578,15 @@
     {
       "id": "dl-de-zero-2-0-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "epl-10-instrument-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-10-object-agreement-source-statement",
       "kind": "claim",
       "revision": 1
     },
@@ -1581,7 +1596,17 @@
       "revision": 2
     },
     {
+      "id": "epl-10-unchanged-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
       "id": "epl-20-instrument-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-20-secondary-license-conditions",
       "kind": "claim",
       "revision": 1
     },
@@ -1591,6 +1616,11 @@
       "revision": 2
     },
     {
+      "id": "epl-20-unchanged-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
       "id": "etalab-2-0-reference-identity",
       "kind": "claim",
       "revision": 3
@@ -1598,7 +1628,7 @@
     {
       "id": "etalab-2-0-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "eupl-1-0-rendered-edition-identity",
@@ -1721,7 +1751,42 @@
       "revision": 2
     },
     {
+      "id": "gnu-agpl-v3-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
       "id": "gnu-agpl-v3-edition-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-0-network-conveyance-boundary",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-combine-and-convey",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-gpl-counterpart-network",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-incorporated-gpl-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-remote-source-offer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-14-later-version-election",
       "kind": "claim",
       "revision": 1
     },
@@ -2108,7 +2173,7 @@
     {
       "id": "gstreamer-exception-2008-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "hpnd-export-us-acknowledgement-spdx-3290-bounded-notice-mapping",
@@ -2463,7 +2528,7 @@
     {
       "id": "kvirc-openssl-exception-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lgpl-2-1-only-license-spdx-3290-correspondence",
@@ -2498,7 +2563,7 @@
     {
       "id": "libtool-exception-exception-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-1-para-documentary-license-identity",
@@ -3048,7 +3113,7 @@
     {
       "id": "nposl-3-0-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "nsis-lzma-module-exception-for-common-public-license-1-0",
@@ -3103,12 +3168,12 @@
     {
       "id": "ofl-1-0-rfn-spdx-3290-documentary-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "ofl-1-0-spdx-3290-documentary-correspondence-scope-aligned",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "ofl-1-1-no-rfn-spdx-3290-documentary-correspondence",
@@ -3383,7 +3448,7 @@
     {
       "id": "osl-1-0-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "osl-1-1-reference-identity",
@@ -3393,7 +3458,7 @@
     {
       "id": "osl-1-1-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "osl-2-0-reference-identity",
@@ -3403,7 +3468,7 @@
     {
       "id": "osl-2-0-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "osl-2-1-reference-identity",
@@ -3413,7 +3478,7 @@
     {
       "id": "osl-2-1-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "osl-3-0-reference-identity",
@@ -3817,8 +3882,8 @@
     }
   ],
   "dataset": "license-index",
-  "dataset_version": "0.2.31",
-  "evaluated_at": "2026-11-30T13:48:10Z",
+  "dataset_version": "0.2.32",
+  "evaluated_at": "2026-11-30T22:49:46Z",
   "exclusions": [
     "Historical authorship, original publication date, variant equivalence, implied patent grants, and the status of an individual excerpt as a substantial portion.",
     "A particular work’s actual license grant, compliance or compatibility, jurisdiction-specific outcomes, and standalone redistribution of the generated SPDX representation.",
@@ -3870,12 +3935,12 @@
     "The Public Domain Mark remains a candidate-only non-license disposition with no qualified canonical identity."
   ],
   "previous_report": {
-    "path": "sces/releases/publisher-edition-and-historical-notice-documentary-evidence-0-2-30/qualification.json",
-    "sha256": "b41a7ab23c5073241364efe995c1f08aa31fa9b3468306f5dee0f26de08debca"
+    "path": "sces/releases/gnu-cddl-and-mpl-explanation-evidence-0-2-31/qualification.json",
+    "sha256": "b476013ee12e55b3fc186011cafe99ae93e96068d97e5054aa46feea63a3dd42"
   },
-  "release": "gnu-cddl-and-mpl-explanation-evidence-0-2-31",
-  "research_cutoff": "2026-11-30T13:48:10Z",
+  "release": "publisher-facts-and-crosswalk-evidence-0-2-32",
+  "research_cutoff": "2026-11-30T22:49:46Z",
   "schema_version": "1.0.0",
-  "scope": "The named OSI MIT reference form, PolyForm Perimeter 1.0.1, and PolyForm Shield 1.0.0. The scope covers the existing MIT documentary and representation claims, plus scoped publisher identity, crosswalk, competing-product and notice claims for the two named PolyForm editions. It also covers the exact Creative Commons CC0 1.0 Universal publisher identity and pinned SPDX correspondence. It also covers 12 exact public-data publisher references and their corresponding identifiers in SPDX 3.29.0. This selection adds 19 documentary publisher identities and their 37 scoped SPDX 3.29.0 correspondences. This selection adds 32 documentary publisher identities and their 35 scoped SPDX 3.29.0 correspondences. It records 28 exact base-scope claims. It also covers 12 Creative Commons 2.0 and 2.5 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 12 Creative Commons 3.0 Unported and 4.0 International publisher reference identities and exact SPDX documentary crosswalks. It also covers 6 Creative Commons 1.0 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 7 German-language Creative Commons publisher reference identities and exact SPDX documentary crosswalks. It also covers 1 EUPL 1.2 publisher reference identity and SPDX documentary correspondence. It also covers 16 OpenLDAP publisher reference identities and scoped SPDX documentary correspondences. It also covers 16 additional Creative Commons publisher reference identities and scoped SPDX documentary correspondences. It also covers the three exact Darwin, Flex and OpenWebUI project reference identities and scoped SPDX documentary correspondences. It also covers five LaTeX Project publisher references, the Apache 1.1 example, and their scoped SPDX edition correspondences. It includes source and binary redistribution notices for the three pinned BSD project references and the Open WebUI branding restriction. It includes ten edition-specific LPPL distribution provisions and four Apache 1.1 example provisions. It includes the ASWF Digital Assets 1.0 and 1.1 template identities and their scoped SPDX correspondences. It includes the Commission-rendered English EUPL 1.0 and 1.1 edition identities and their scoped SPDX 3.29.0 correspondences. It includes four pinned Linux man-pages notice identities and their SPDX 3.29.0 licenseText correspondences. It includes historical Mozilla Public License and Netscape Public License references for editions 1.0 and 1.1 and their scoped SPDX 3.29.0 documentary correspondences. It includes eleven edition-specific permission, notice and source-disclosure claims for the historical Mozilla and Netscape references. It includes dated approvals reported by the ASWF project README and revision-specific notice comparisons in three historical Linux man-pages source files. The Index records five project notice identities and their documentary correspondences to the pinned SPDX 3.29.0 entries ngrep, Vixie-Cron, jove, radvd and NBPL-1.0. The Index records five edition-specific LPPL publisher plaintext revisions, their document-copy provisions, and their application notice instructions. The Index records the project notices identified under Furuseth, NLPL, diffmark, Kazlib, xzoom, XSkat, Fair, Jam, Newsletr and VOSTROM and their passage-specific correspondences to the pinned SPDX representations. The accompanying producer records document Checkmk, CryptoSwift, SWL within their selected source scopes. The selected ten earlier project-notice findings also have new paired policy-first verifications. The selection retains superseded research and independently reviewed predecessor records as history. It adds the exact FreeBSD ifaddrs.h, FreeBSD sbuf.h and Stanford Protégé notice references and six exact GNU license-list representations, including their bounded SPDX 3.29.0 correspondences. It includes the independently reviewed first-lines, FreeBSD archive, NetBSD Foundation, and Audacious pkgconf-disclaimer references. The selection adds exact historical BSD, GNU FDL and compression references and incorporates freshly verified retained-source citations. This selection adds scoped project, distribution, and historical-template documentary witnesses for nine BSD references. This selection adds bounded historical project and distribution notices matched to the pinned SPDX template comparators. This selection adds bounded BSD, compression, and historical notice references and their documented identity mappings. This selection adds independently reviewed historical notice identities and their exact SPDX crosswalks. This selection adds independently reviewed data and license identities and their exact SPDX references. The selection adds independently reviewed publisher editions and historical documentary references. The selection adds exact GNU, CDDL, and MPL publisher-edition explanation facts.",
-  "source_commit": "3b91bf55255706d0e99542c0590bb2a0b380c486"
+  "scope": "The named OSI MIT reference form, PolyForm Perimeter 1.0.1, and PolyForm Shield 1.0.0. The scope covers the existing MIT documentary and representation claims, plus scoped publisher identity, crosswalk, competing-product and notice claims for the two named PolyForm editions. It also covers the exact Creative Commons CC0 1.0 Universal publisher identity and pinned SPDX correspondence. It also covers 12 exact public-data publisher references and their corresponding identifiers in SPDX 3.29.0. This selection adds 19 documentary publisher identities and their 37 scoped SPDX 3.29.0 correspondences. This selection adds 32 documentary publisher identities and their 35 scoped SPDX 3.29.0 correspondences. It records 28 exact base-scope claims. It also covers 12 Creative Commons 2.0 and 2.5 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 12 Creative Commons 3.0 Unported and 4.0 International publisher reference identities and exact SPDX documentary crosswalks. It also covers 6 Creative Commons 1.0 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 7 German-language Creative Commons publisher reference identities and exact SPDX documentary crosswalks. It also covers 1 EUPL 1.2 publisher reference identity and SPDX documentary correspondence. It also covers 16 OpenLDAP publisher reference identities and scoped SPDX documentary correspondences. It also covers 16 additional Creative Commons publisher reference identities and scoped SPDX documentary correspondences. It also covers the three exact Darwin, Flex and OpenWebUI project reference identities and scoped SPDX documentary correspondences. It also covers five LaTeX Project publisher references, the Apache 1.1 example, and their scoped SPDX edition correspondences. It includes source and binary redistribution notices for the three pinned BSD project references and the Open WebUI branding restriction. It includes ten edition-specific LPPL distribution provisions and four Apache 1.1 example provisions. It includes the ASWF Digital Assets 1.0 and 1.1 template identities and their scoped SPDX correspondences. It includes the Commission-rendered English EUPL 1.0 and 1.1 edition identities and their scoped SPDX 3.29.0 correspondences. It includes four pinned Linux man-pages notice identities and their SPDX 3.29.0 licenseText correspondences. It includes historical Mozilla Public License and Netscape Public License references for editions 1.0 and 1.1 and their scoped SPDX 3.29.0 documentary correspondences. It includes eleven edition-specific permission, notice and source-disclosure claims for the historical Mozilla and Netscape references. It includes dated approvals reported by the ASWF project README and revision-specific notice comparisons in three historical Linux man-pages source files. The Index records five project notice identities and their documentary correspondences to the pinned SPDX 3.29.0 entries ngrep, Vixie-Cron, jove, radvd and NBPL-1.0. The Index records five edition-specific LPPL publisher plaintext revisions, their document-copy provisions, and their application notice instructions. The Index records the project notices identified under Furuseth, NLPL, diffmark, Kazlib, xzoom, XSkat, Fair, Jam, Newsletr and VOSTROM and their passage-specific correspondences to the pinned SPDX representations. The accompanying producer records document Checkmk, CryptoSwift, SWL within their selected source scopes. The selected ten earlier project-notice findings also have new paired policy-first verifications. The selection retains superseded research and independently reviewed predecessor records as history. It adds the exact FreeBSD ifaddrs.h, FreeBSD sbuf.h and Stanford Protégé notice references and six exact GNU license-list representations, including their bounded SPDX 3.29.0 correspondences. It includes the independently reviewed first-lines, FreeBSD archive, NetBSD Foundation, and Audacious pkgconf-disclaimer references. The selection adds exact historical BSD, GNU FDL and compression references and incorporates freshly verified retained-source citations. This selection adds scoped project, distribution, and historical-template documentary witnesses for nine BSD references. This selection adds bounded historical project and distribution notices matched to the pinned SPDX template comparators. This selection adds bounded BSD, compression, and historical notice references and their documented identity mappings. This selection adds independently reviewed historical notice identities and their exact SPDX crosswalks. This selection adds independently reviewed data and license identities and their exact SPDX references. The selection adds independently reviewed publisher editions and historical documentary references. The selection adds exact GNU, CDDL, and MPL publisher-edition explanation facts. The selection adds exact GNU and Eclipse terms, a bounded Sun publisher notice, and narrowly supported crosswalk revisions.",
+  "source_commit": "3dcc178e6cd581cb3b01cb29ae959e9b4c9e2b60"
 }

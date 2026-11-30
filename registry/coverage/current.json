@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 284,
+      "accepted_entities": 285,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 316,
+        "accepted": 317,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 521
+        "unresolved": 520
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 1681,
-      "recorded_independently_reviewed_claims": 854,
-      "recorded_invalidated_claim_revisions": 781,
-      "selected_claims": 763,
+      "recorded_claim_revisions": 1703,
+      "recorded_independently_reviewed_claims": 874,
+      "recorded_invalidated_claim_revisions": 783,
+      "selected_claims": 776,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-30T13:48:10Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-30T22:49:46Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "e9ab1c29e85fd3b08fec276aef66ccb36418862c",
-    "sha256": "f789f9679c023c95917c979c51bf8fe16c2e11bc1bc1d5ba2e26ff242277288b",
-    "snapshot": "registry/coverage/snapshots/2026-11-30-publisher-edition-and-historical-notice-documentary-evidence-0-2-30.json"
+    "commit": "12cf56fd4732d05d311723de3dfdf5332e48e552",
+    "sha256": "f970eb235c757bd5cbab14547d847ed398a4f44bdd22ae3714ff7617b6416a93",
+    "snapshot": "registry/coverage/snapshots/2026-11-30-gnu-cddl-and-mpl-explanation-evidence-0-2-31.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -202,10 +202,11 @@
       "Add 8 accepted candidate dispositions and 16 independently reviewed claims while retaining all 589 earlier selected revisions.",
       "Add 22 accepted candidate dispositions and 44 independently reviewed claims while retaining all 605 earlier selected revisions.",
       "Add 22 accepted candidates and 42 independently reviewed claims. Record one non-license Public Domain Mark disposition without adding a claim or entity.",
-      "Select 72 exact publisher-edition explanation facts across GNU, CDDL, and MPL."
+      "Select 72 exact publisher-edition explanation facts across GNU, CDDL, and MPL.",
+      "Add 13 exact selected claims, revise 18 existing crosswalk claims, and document 80 unresolved limitations."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-11-30-gnu-cddl-and-mpl-explanation-evidence-0-2-31.json",
+  "snapshot": "registry/coverage/snapshots/2026-11-30-publisher-facts-and-crosswalk-evidence-0-2-32.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
