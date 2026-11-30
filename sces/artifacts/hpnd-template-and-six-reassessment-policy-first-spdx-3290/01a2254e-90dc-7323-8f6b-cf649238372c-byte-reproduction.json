@@ -1,0 +1,118 @@
+{
+  "execution": "01a2254e-90dc-7323-8f6b-cf649238372c",
+  "method": {
+    "path": "sces/artifacts/hpnd-template-and-six/executed-comparison.js",
+    "sha256": "da7d2296f78128ff3f4afc74021f13a5d5e8852bc58e419fd40beb71725a8cad"
+  },
+  "native_call": "call_7a890fff860d4de999775948434978eb",
+  "native_script_sha256": "da7d2296f78128ff3f4afc74021f13a5d5e8852bc58e419fd40beb71725a8cad",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-46e8cfbb-9919-4d73-9487-98d4b8297051",
+    "hpnd-applied-notice-reference": "exec-ca7df729-3513-45e0-a333-edeab4aa3a7f",
+    "hpnd-spdx-3290-text": "exec-a09af957-91e5-4d0a-b87b-c65ea2440fe3",
+    "hpnd-spdx-3290-detail": "exec-56280e7c-6203-47b6-8719-4240a4260980",
+    "krb5-shared-applied-notice-reference": "exec-85c0faa1-9180-4aa1-adaa-a0d1a78fcce7",
+    "hpnd-export-us-acknowledgement-spdx-3290-text": "exec-7f159640-216f-4f1b-9b2f-83e10bd5ff43",
+    "hpnd-export-us-acknowledgement-spdx-3290-detail": "exec-352ea1cc-ae6d-404c-8d88-b7b681946807",
+    "hpnd-export-us-modify-spdx-3290-text": "exec-c01203ad-927d-4c2d-afe0-3eb2cd69bc35",
+    "hpnd-export-us-modify-spdx-3290-detail": "exec-305b432d-66d5-41fa-a5ee-3bf45e5b8428",
+    "hpnd-export2-us-spdx-3290-text": "exec-370ab33e-af04-4120-901f-dcfd523a420b",
+    "hpnd-export2-us-spdx-3290-detail": "exec-c2889299-c0b2-41ed-aab2-16902c823669",
+    "hpnd-merchantability-variant-applied-notice-reference": "exec-856f754f-7583-4d44-a282-eff29b049c88",
+    "hpnd-merchantability-variant-spdx-3290-text": "exec-7fae2633-d96e-4696-af16-d74f011cf2c2",
+    "hpnd-merchantability-variant-spdx-3290-detail": "exec-4aed0a73-3145-4299-a624-6dfeae98f1c9",
+    "hpnd-sell-variant-mit-disclaimer-applied-notice-reference": "exec-9ca85d1a-ef59-46cf-8d9f-7f21d1b35d20",
+    "hpnd-sell-variant-mit-disclaimer-spdx-3290-text": "exec-8083b5aa-060d-408a-9735-f6087d692481",
+    "hpnd-sell-variant-mit-disclaimer-spdx-3290-detail": "exec-53353823-77f9-4d40-9518-2dae042b907e",
+    "hpnd-sell-variant-mit-disclaimer-rev-applied-notice-reference": "exec-99862408-cf3c-4fa3-bd2c-4e38596ea86e",
+    "hpnd-sell-variant-mit-disclaimer-rev-spdx-3290-text": "exec-6d6ab8d0-1d94-471b-a176-72ee898d5691",
+    "hpnd-sell-variant-mit-disclaimer-rev-spdx-3290-detail": "exec-040c2339-0540-4e40-9d67-e620f07f6be6"
+  },
+  "replay": {
+    "HPND": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        167,
+        167
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-export-US-acknowledgement": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        176,
+        176
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-export-US-modify": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        199,
+        199
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-export2-US": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        170,
+        170
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-merchantability-variant": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        58,
+        58
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-sell-variant-MIT-disclaimer": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        133,
+        133
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-sell-variant-MIT-disclaimer-rev": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        120,
+        120
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
