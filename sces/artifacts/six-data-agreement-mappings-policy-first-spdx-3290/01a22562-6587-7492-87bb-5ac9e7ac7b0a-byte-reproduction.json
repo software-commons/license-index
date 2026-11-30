@@ -1,0 +1,99 @@
+{
+  "execution": "01a22562-6587-7492-87bb-5ac9e7ac7b0a",
+  "method": {
+    "path": "sces/artifacts/six-data-agreement-mappings/executed-comparison.js",
+    "sha256": "52168859badfd11a3457e0e8d1ab0b0719bb1869b45b2cc468056c39b192322d"
+  },
+  "native_call": "call_96745d401af34d508e15a85219608600",
+  "native_script_sha256": "52168859badfd11a3457e0e8d1ab0b0719bb1869b45b2cc468056c39b192322d",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "c-uda-1-0-publisher-reference": "exec-87048a8b-763b-4836-b16e-5f8884fb42b2",
+    "c-uda-1-0-spdx-3290-detail": "exec-2095b8f3-4753-42c9-bd6c-bce32f447c90",
+    "c-uda-1-0-spdx-3290-text": "exec-14aeab29-46eb-441b-9c52-cd1025000f40",
+    "cdla-permissive-1-0-publisher-reference": "exec-f80b5595-86a0-46a7-ad0b-cc91e9ad8cdd",
+    "cdla-permissive-1-0-spdx-3290-detail": "exec-a294ce23-0ac6-41f7-917c-dc226fbeb339",
+    "cdla-permissive-1-0-spdx-3290-text": "exec-bb2ac5f7-798e-4967-bd14-510f45e0442b",
+    "cdla-permissive-2-0-publisher-reference": "exec-33559134-3a8c-4593-9e38-ebf2b7252314",
+    "cdla-permissive-2-0-spdx-3290-detail": "exec-3943c35c-dd28-4f09-9a84-b80f0d52f5ea",
+    "cdla-permissive-2-0-spdx-3290-text": "exec-21c51d0c-0f3f-4add-b7d5-04734d0b7cbe",
+    "cdla-sharing-1-0-publisher-reference": "exec-fb1c36ab-38dc-4bee-8ae4-f5a3a02fa5db",
+    "cdla-sharing-1-0-spdx-3290-detail": "exec-e00209cd-d8f0-4202-87c6-2ebfe64c94c6",
+    "cdla-sharing-1-0-spdx-3290-text": "exec-98f702f4-ef4f-4d57-a8e7-1fd428d554e3",
+    "ncgl-uk-2-0-publisher-reference": "exec-b75da400-1fe9-4fba-8ef4-f7535e6c0bbe",
+    "ncgl-uk-2-0-spdx-3290-detail": "exec-7331a2b0-c0c6-4bd7-aa84-6a71a6ef4d01",
+    "ncgl-uk-2-0-spdx-3290-text": "exec-4f4845cf-d795-4795-aedc-e5f8b91fb124",
+    "o-uda-1-0-publisher-reference": "exec-47f88d7b-a197-43c8-aed4-b1421efd85ad",
+    "o-uda-1-0-spdx-3290-detail": "exec-fd2c0c05-8768-4150-85bf-c8e6a419119f",
+    "o-uda-1-0-spdx-3290-text": "exec-3e974146-6566-4ef9-85d7-88669bec30e2",
+    "spdx-3290-data-release-tag": "exec-c85d1a60-1dfd-4147-993a-15f962b6fc4c"
+  },
+  "replay": {
+    "C-UDA-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        597,
+        597
+      ]
+    },
+    "CDLA-Permissive-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1711,
+        1711
+      ]
+    },
+    "CDLA-Permissive-2.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        381,
+        381
+      ]
+    },
+    "CDLA-Sharing-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1846,
+        1846
+      ]
+    },
+    "NCGL-UK-2.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        831,
+        831
+      ]
+    },
+    "O-UDA-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        594,
+        594
+      ]
+    }
+  }
+}

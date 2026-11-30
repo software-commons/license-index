@@ -1,0 +1,7 @@
+# Reference classification for the October 2010 ImageMagick License
+
+The Index classifies this historically pinned ImageMagick publisher file as a distinct documentary reference. The reference is limited to the exact October 2010 issuer snapshot.
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `352ec83aeab1401eaf9162aa83af5613` | ImageMagick License (13 October 2010 issuer snapshot) | `imagemagick-2010-october-project-license-documentary-edition` | `sha256:8a3364552a15031e556395b2b568b9161a2d20fc1eb8f92c9e312104aad0d6dd` | `historical` | `license` |

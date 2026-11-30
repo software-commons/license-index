@@ -1,0 +1,80 @@
+{
+  "execution": "01a225b9-c967-7a80-8ea5-2adc0ad76dbd",
+  "phase": "independent",
+  "events_sha256": "d081e4ca033a3c85e15ff671c8bea065b1a84dc4644b79fe946a80d4d09eaf82",
+  "session_sha256": "e1cf7430349e134d07058f5411328209181259a8b8c9560180a0d8301e23764e",
+  "source_manifest_sha256": "78a073bfc1ac2bb3e7b59e7f6fdc8fd8cbf80f9ed8fa603cbd6c75ef32a486c9",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, Index adoption manifest, and CI workflow. The three policy files match the CI commit pin `ab26f278`, and the adoption manifest records the SCES-1.0 bundle pin `14da3f31`. This independent review requires direct inspection of both frozen sources, exact authority and revision matching, six checks per dependency, and a targeted challenge to the edition boundary."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-3ac9cd68-dc95-49a8-9c4a-b9f146264014",
+      "acquisition_id": "891fc9a1150942a38995cd81582ec54c"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-501c4ebc-05da-44f7-bce0-6d64bb67553f",
+      "acquisition_id": "3619158a3e2643d8a70c1e266ed2ea15"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-f67cb4b9-3987-4d71-836f-449137ba6968",
+      "acquisition_id": "eeaaa8c636ce4c0d8ff9f49452f7698d"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-e59e0284-13e7-4c4a-9abc-f6b4d8359654",
+      "acquisition_id": "defadff17fa444058a77d0a46848cc00"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-3d6fd656-1837-45f3-88e9-707fbdb20c4c",
+      "acquisition_id": "3d28df373736436ca322364994ac1d69"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "imagemagick-2010-october-issuer",
+      "url": "https://raw.githubusercontent.com/ImageMagick/ImageMagick6/4fd7bc947912353aed012ef5bd6b2fc62f2b3468/LICENSE",
+      "bytes": 12294,
+      "source_sha256": "8a3364552a15031e556395b2b568b9161a2d20fc1eb8f92c9e312104aad0d6dd",
+      "native_ordinal": 44,
+      "native_event": "exec-874e20b7-607c-4b9e-bdb0-9078c4596c06",
+      "acquisition_id": "478b0f8217524de88bc237afa3428023"
+    },
+    {
+      "alias": "imagemagick-historical-reference-classification-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/1a695ab2335ed937d62ec76a3e7ca8109fe96d14/docs/decisions/imagemagick-historical-license-reference-classification-2026-11-28.md",
+      "bytes": 656,
+      "source_sha256": "7fa644674e1ea0d5be9cf64d250c38e34f4418e8c0b7da587b30a9207d7675c4",
+      "native_ordinal": 49,
+      "native_event": "exec-55063a5c-9db7-4c95-aa07-5dd58f0026b1",
+      "acquisition_id": "daca4ab64e8c41aebaca6c3db71e242f"
+    }
+  ],
+  "conclusions": {
+    "ImageMagick": "supported"
+  }
+}

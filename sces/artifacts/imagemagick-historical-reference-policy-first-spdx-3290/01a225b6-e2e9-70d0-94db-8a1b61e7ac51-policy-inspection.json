@@ -1,0 +1,80 @@
+{
+  "execution": "01a225b6-e2e9-70d0-94db-8a1b61e7ac51",
+  "phase": "research",
+  "events_sha256": "b8c16b293c1d8e3b56f7b4cd5eaa0588b73e223399dfe100ecd151343e269367",
+  "session_sha256": "92cbf508119d8c02f929cee6f1e2695524fe585b5c5b0712242c9c78de4b8391",
+  "source_manifest_sha256": "78a073bfc1ac2bb3e7b59e7f6fdc8fd8cbf80f9ed8fa603cbd6c75ef32a486c9",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, Index adoption manifest, and CI workflow. The three policy originals and both CI references use `ab26f278`. The adoption manifest pins the SCES-1.0 bundle digest beginning `14da3f31`. The Index requires authority and revision scope for instrument identity. I\u2019ll inspect both frozen originals, apply all six checks to each, and challenge the edition match. This assessment covers the research phase. SCES requires a separate fresh execution before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-ebf0c50a-a476-4557-b298-ce0ac650dea3",
+      "acquisition_id": "ee6b1fa31cc5466a8cc0e030da7d7e4d"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-3d163c14-d206-4b4c-bf74-59e3f95e30cc",
+      "acquisition_id": "4b6972603aaf4122950c14c035c7ef07"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-bbc3f540-e69a-42c7-8dc3-7c2d5cb12582",
+      "acquisition_id": "8b15e4054c334934be3d44b030244d55"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-00444be1-88f2-46a1-b739-4eb5b4eb7b6a",
+      "acquisition_id": "3c4431aed15545e683204a9668ca0e33"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-e55be924-b8dd-4753-924a-07edb54fefe4",
+      "acquisition_id": "1a71c97bfbd547359f7679b72f414a8d"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "imagemagick-2010-october-issuer",
+      "url": "https://raw.githubusercontent.com/ImageMagick/ImageMagick6/4fd7bc947912353aed012ef5bd6b2fc62f2b3468/LICENSE",
+      "bytes": 12294,
+      "source_sha256": "8a3364552a15031e556395b2b568b9161a2d20fc1eb8f92c9e312104aad0d6dd",
+      "native_ordinal": 44,
+      "native_event": "exec-7c598ac5-3e11-434b-b3a6-96b4189f33b2",
+      "acquisition_id": "ac4eec56ba2e4d3a8392406173e99439"
+    },
+    {
+      "alias": "imagemagick-historical-reference-classification-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/1a695ab2335ed937d62ec76a3e7ca8109fe96d14/docs/decisions/imagemagick-historical-license-reference-classification-2026-11-28.md",
+      "bytes": 656,
+      "source_sha256": "7fa644674e1ea0d5be9cf64d250c38e34f4418e8c0b7da587b30a9207d7675c4",
+      "native_ordinal": 49,
+      "native_event": "exec-5ca41ada-d1bc-4bc4-8f44-f7489df28c92",
+      "acquisition_id": "5bc385f9892e4300807caa10399b98a2"
+    }
+  ],
+  "conclusions": {
+    "ImageMagick": "supported"
+  }
+}

@@ -1,0 +1,7 @@
+# Reference classification for Taiwan’s Open Government Data License 1.0
+
+The Index classifies the exact bilingual documentary edition published through the Government Open Data Platform. This entry identifies both published language sections, including their attribution exhibits.
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `846f1d86ec914f7daa6623471950388a` | Taiwan Open Government Data License, Version 1.0 | `ogdl-taiwan-1-0-documentary-edition` | `sha256:f267cda3e8d4df99125a98aa04596bec2540565e8be710abc558f89b5478dd18` | `active` | `license` |

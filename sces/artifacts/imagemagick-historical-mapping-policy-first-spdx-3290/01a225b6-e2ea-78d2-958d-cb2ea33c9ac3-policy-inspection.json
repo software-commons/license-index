@@ -1,0 +1,107 @@
+{
+  "execution": "01a225b6-e2ea-78d2-958d-cb2ea33c9ac3",
+  "phase": "research",
+  "events_sha256": "0ffe3af9fa7ab17ccea48824585cc682f38f1690ba788470552b681efc4836b7",
+  "session_sha256": "0f241fd3ec796feeded0c69a0c249030d1f199cd4d4f3341948e70364a845888",
+  "source_manifest_sha256": "481e0747517b065ac2c69ea0b2e16a503ea5569e0269d63d7e5f9fe06cf40c01",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, Index adoption manifest, and CI workflow. The three policy files and both CI references use commit `ab26f278`, and the adoption manifest records SCES-1.0 with bundle digest `14da3f31`. The Index requires the SPDX release and data revision for this predicate. SCES requires direct inspection, acquisition receipts, and six checks per dependency. The identity and cross-index risks also require targeted challenge in a fresh independent review before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-7359935b-0d33-4a2f-b3ca-3cc7fddcba5f",
+      "acquisition_id": "e37e0c716dfe4c7b891d67f2131435ee"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-e4c5ce52-3418-4f26-a21e-a03c76ad449c",
+      "acquisition_id": "73647f4bf2964130b7dbed4e86530761"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-3d9eb986-2a59-4a6a-883a-353de749556c",
+      "acquisition_id": "f7da793455e24de2b489f0610b680536"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-0d57db56-e04c-4380-b80c-6328b38d8dd1",
+      "acquisition_id": "d182137522a743d3b3c403a99762eafb"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-7cecf8e5-eea0-4c93-8be6-191497884107",
+      "acquisition_id": "d7ea16b769974572bda6c705cea7f1fe"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "imagemagick-2010-august-issuer-control",
+      "url": "https://raw.githubusercontent.com/ImageMagick/ImageMagick6/f0b3d9cc7962c4899a71128ae8cfefec14457f62/LICENSE",
+      "bytes": 12331,
+      "source_sha256": "9068ad7d2fd7fa21896dbf8e902033328593dbe6ab6591bc3ac7a4c2c57c3b21",
+      "native_ordinal": 44,
+      "native_event": "exec-403ef41f-b0ba-41ec-8013-e39b3ece1cd1",
+      "acquisition_id": "8e98ccb3322b46aba0b5025b2531b9d3"
+    },
+    {
+      "alias": "imagemagick-2010-october-issuer",
+      "url": "https://raw.githubusercontent.com/ImageMagick/ImageMagick6/4fd7bc947912353aed012ef5bd6b2fc62f2b3468/LICENSE",
+      "bytes": 12294,
+      "source_sha256": "8a3364552a15031e556395b2b568b9161a2d20fc1eb8f92c9e312104aad0d6dd",
+      "native_ordinal": 49,
+      "native_event": "exec-79cdb0a3-851f-47cf-819e-79961f3f1a4b",
+      "acquisition_id": "3a0b0d75f0954418a4722121cdbc44c9"
+    },
+    {
+      "alias": "imagemagick-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ImageMagick.json",
+      "bytes": 52995,
+      "source_sha256": "a20d077ef7685ee04f562360bd3e77e72beeca11dd5c6f15c2e49ddce84c0beb",
+      "native_ordinal": 54,
+      "native_event": "exec-770e4d44-ade4-48fc-b898-d96cc23e9138",
+      "acquisition_id": "95f4ae4cce04454c99881091ae1e9df2"
+    },
+    {
+      "alias": "imagemagick-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/ImageMagick.txt",
+      "bytes": 12506,
+      "source_sha256": "0559a7a7cf47eaf00332b60f8db520866cc09899eaceda5fb528a24c184626a6",
+      "native_ordinal": 59,
+      "native_event": "exec-d359dcaa-436b-4e93-a0a9-f92a5eb618fc",
+      "acquisition_id": "cdb19b97bd764608a92b89e2c7490e83"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 64,
+      "native_event": "exec-7f3743c8-5527-4d57-b87f-1d3406ba4f3c",
+      "acquisition_id": "9bb97651ef5049c89443c58d788486e0"
+    }
+  ],
+  "conclusions": {
+    "ImageMagick": "supported"
+  }
+}

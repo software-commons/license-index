@@ -1,0 +1,100 @@
+{
+  "execution": "01a225d5-3fed-7a23-9e42-c550cd30c0de",
+  "method": {
+    "path": "sces/artifacts/compact-font-admission-mappings/executed-comparison.js",
+    "sha256": "ea447014243072e8a0dc6d4ba08a7005966888111718b30eb4439a7eec7cd441"
+  },
+  "native_call": "call_6d57975e63b54a81b035d29d37962d27",
+  "native_script_sha256": "ea447014243072e8a0dc6d4ba08a7005966888111718b30eb4439a7eec7cd441",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "adobe-utopia-spdx-detail": "exec-707ff57a-4427-4c26-91ba-bd1d43ee280f",
+    "adobe-utopia-spdx-text": "exec-08e802ec-deeb-4e07-ab2b-eee520259208",
+    "bitstream-charter-spdx-detail": "exec-c7c63c40-6873-4b7a-b4a3-17ad21b5cb24",
+    "bitstream-charter-spdx-text": "exec-d46a93b1-0e3b-4f20-a5ba-ee63cc5a0c8a",
+    "bitstream-vera-distribution-copying": "exec-3a691c38-d529-4f44-802c-080a096552b0",
+    "bitstream-vera-spdx-detail": "exec-4282ab05-e004-4fa8-8b6f-5b57b854a4b2",
+    "bitstream-vera-spdx-text": "exec-c979d0ce-d95a-427c-8629-6c0bfc69165f",
+    "ipa-moji": "exec-ae6debbc-b6ab-480a-89bc-4ad865006ac9",
+    "ipa-osi": "exec-e743d822-9e8c-4fe8-91f9-dbc9edd06576",
+    "ipa-spdx-detail": "exec-c57d886c-32bd-4098-8da0-f343560df5f4",
+    "ipa-spdx-text": "exec-1ca1511b-fb15-4b51-abb6-e458d303e8e3",
+    "lucida-bitmap-fonts-spdx-detail": "exec-12047003-2623-43b0-8ba3-4a93869b9ade",
+    "lucida-bitmap-fonts-spdx-text": "exec-51584cd3-7008-4646-8b3c-af4cc033880b",
+    "paratype-archived-issuer": "exec-48b4fcc8-00ad-462d-ba8a-cb7650211018",
+    "paratype-free-font-1-3-spdx-detail": "exec-2969ff07-7e2a-4fc0-9c35-4d6ecd6b5895",
+    "paratype-free-font-1-3-spdx-text": "exec-06a61f92-365b-475c-8739-82175fa64435",
+    "spdx-3290-data-release-tag": "exec-097d6f99-8a93-427f-a9f1-99e4d56904d7",
+    "xorg-charter-copying": "exec-268b4a2c-6fe8-4cb6-a3f0-18aafbb737a6",
+    "xorg-lucida-copying": "exec-7f83d726-f674-409d-bf1e-dd03f14ee01f",
+    "xorg-utopia-copying": "exec-dae187c5-8572-415b-9df0-16ffe4ca18d1"
+  },
+  "replay": {
+    "Adobe-Utopia": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactSourceAdjustment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        86,
+        69
+      ]
+    },
+    "Bitstream-Charter": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactSourceAdjustment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        92,
+        92
+      ]
+    },
+    "Bitstream-Vera": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactSourceAdjustment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        378,
+        378
+      ]
+    },
+    "IPA": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactSourceAdjustment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1437,
+        1437
+      ]
+    },
+    "Lucida-Bitmap-Fonts": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactSourceAdjustment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        473,
+        473
+      ]
+    },
+    "ParaType-Free-Font-1.3": {
+      "fixedRelease": true,
+      "pinnedDetail": true,
+      "exactSourceAdjustment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        310,
+        310
+      ]
+    }
+  }
+}

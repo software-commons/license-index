@@ -1,0 +1,201 @@
+{
+  "execution": "01a225c3-ff7f-7e80-b5d6-3bba304af015",
+  "phase": "research",
+  "events_sha256": "5d9f1cd890e5822c74d42289b1737c3c6c7860afd27c00ebdc7019c15c40eaf4",
+  "session_sha256": "579053348f202448b8037abc08277f7bdb380a4f59351acd3b129176299936e7",
+  "source_manifest_sha256": "968e1406769b1082575b4386378ee229dc3243946bafa1ce4024eab6bfc26c86",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. The three policy files and the CI workflow reference match at `ab26f278`, and the Index adoption record pins the SCES-1.0 bundle digest `14da3f31`. The brief calls for direct inspection with acquisition receipts, six checks per dependency, and findings scoped to the exact release, revision, and documentary edition. This phase can establish source verification. Publication requires a fresh independent review that reproduces the comparison and challenges the identity and cross-index boundaries."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-b0689f9b-868d-4831-ba4c-9e35257d36de",
+      "acquisition_id": "9850dd1e9a894461989599bdbfb3954c"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-bdd93852-5c79-42cf-9e46-3ba737e7cd53",
+      "acquisition_id": "a4622664d62b4a4480ef75bf03bd3ab1"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-9ed74b5c-c9bb-407e-bbc4-270ab5500fe7",
+      "acquisition_id": "f6753f485f824ee182dd8c67fcf29f7c"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-ac47249e-4f7b-42c7-8649-3edbe6c22505",
+      "acquisition_id": "4143d828b7a94ba386e9c4b887b876d5"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-9133678f-a40d-4dd2-8189-8171dd64cdda",
+      "acquisition_id": "359531fc94404934ba07639175d32ad4"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "artistic-1-0-cl8-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Artistic-1.0-cl8.json",
+      "bytes": 24096,
+      "source_sha256": "0ad03594a816fee91563b6b20d2f01b098baa480ebb74d6856b5368491e30d58",
+      "native_ordinal": 44,
+      "native_event": "exec-f6fab83a-9c8f-4bf6-bd3a-4b4076aac004",
+      "acquisition_id": "80466f09e7294c948b54226cce0281e2"
+    },
+    {
+      "alias": "artistic-1-0-cl8-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Artistic-1.0-cl8.txt",
+      "bytes": 5184,
+      "source_sha256": "a0db94ded05175a102689028b7664aa897caeb8a85cb143fc096928366b062ed",
+      "native_ordinal": 49,
+      "native_event": "exec-67732c60-4890-4082-84fa-eb1faeb535c7",
+      "acquisition_id": "da30f6084cb141e3b16f7ee24394f746"
+    },
+    {
+      "alias": "artistic-1-0-perl-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Artistic-1.0-Perl.json",
+      "bytes": 27120,
+      "source_sha256": "de222616bea80c86862ac0d8085bda60b51a7f2637a2792a2adfec0eeec6312d",
+      "native_ordinal": 54,
+      "native_event": "exec-e8d24366-6e00-4d7e-9980-c9313b3ec9ae",
+      "acquisition_id": "a2abfb75a9454313b0ea5fe3cac2b6e7"
+    },
+    {
+      "alias": "artistic-1-0-perl-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Artistic-1.0-Perl.txt",
+      "bytes": 6060,
+      "source_sha256": "9e18ef4d50faba562e3efa37d8961d6e9956d1c103bfc4fc1caeb07e8effe885",
+      "native_ordinal": 59,
+      "native_event": "exec-735b83ad-cf6b-4245-b604-36a6449fd212",
+      "acquisition_id": "a60592c5b9a6441d8dfe492dfa3a401d"
+    },
+    {
+      "alias": "artistic-1-0-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Artistic-1.0.json",
+      "bytes": 22773,
+      "source_sha256": "2b4da8bc20d3d3ad8fc764b25bc4e2fca3597ea121fa111d331de72cb10e23c2",
+      "native_ordinal": 64,
+      "native_event": "exec-546b90f1-d986-4b3d-befd-d95a43f89530",
+      "acquisition_id": "72a5d9c277e04c339c7dc8f408d366d0"
+    },
+    {
+      "alias": "artistic-1-0-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Artistic-1.0.txt",
+      "bytes": 4854,
+      "source_sha256": "b50b4f007fb64c2711e4610c8246d92f9e56b2937c9d25e1acb0416cd5dcc5a8",
+      "native_ordinal": 69,
+      "native_event": "exec-ad3ccb7a-fb3b-4c89-815d-6d68249e1f8c",
+      "acquisition_id": "7d34343626b841d3a22f57c45d37219e"
+    },
+    {
+      "alias": "artistic-2-0-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Artistic-2.0.json",
+      "bytes": 37703,
+      "source_sha256": "97151f115cd68b589406ca73d9126c05f7a44fb9944514f2b7fc2b6e80e4103a",
+      "native_ordinal": 74,
+      "native_event": "exec-359acfdc-5d91-4a97-8cc7-f2603a170b76",
+      "acquisition_id": "b3e1147de5834be49e3b0881367ebe6e"
+    },
+    {
+      "alias": "artistic-2-0-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Artistic-2.0.txt",
+      "bytes": 8764,
+      "source_sha256": "bae466ac8d7100c304fe76632ccc627203a3897d3f7166f3cce00fb9df8c2074",
+      "native_ordinal": 79,
+      "native_event": "exec-e849f9e9-acb6-40b3-8e91-fd3d509fcbc4",
+      "acquisition_id": "49b31bde023a4855a15df4ed5ed30585"
+    },
+    {
+      "alias": "artistic-dist-spdx-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Artistic-dist.json",
+      "bytes": 27853,
+      "source_sha256": "39ef72418d217c2edff6a7aaec999cd1e269ae9d344029c844dc0e0b73ff0fee",
+      "native_ordinal": 84,
+      "native_event": "exec-87cc3ce7-a4fb-4f64-8906-691e9558c9d4",
+      "acquisition_id": "b643453cb95a43ddba7d95e7bad58a77"
+    },
+    {
+      "alias": "artistic-dist-spdx-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Artistic-dist.txt",
+      "bytes": 6177,
+      "source_sha256": "482becd567796175dafb6916b86ea00d0b5e05ab1c95da7ae0922e8c71bb96f8",
+      "native_ordinal": 89,
+      "native_event": "exec-b28b4ee8-4e73-4ceb-80a8-6443aa31a6c2",
+      "acquisition_id": "a4c2bfd8824d4330bf053b9bd1b29f23"
+    },
+    {
+      "alias": "dist-author-artistic",
+      "url": "https://raw.githubusercontent.com/rmanfredi/dist/e194e743b33a6bc3d7670588928f0755ee94d37c/Artistic",
+      "bytes": 6204,
+      "source_sha256": "307fe3afaa182a30d350386d115725885efdc5f0e75c21753988b3211eed2bb5",
+      "native_ordinal": 94,
+      "native_event": "exec-8305a3fa-3f7f-42dc-bb36-ea6a9958947a",
+      "acquisition_id": "dd26a737d31a402b89a099527139e079"
+    },
+    {
+      "alias": "osi-artistic-371-content",
+      "url": "https://opensource.org/wp-json/wp/v2/license/371",
+      "bytes": 8612,
+      "source_sha256": "cdb9d7845c980c2e80169aaad9672155e95ce20bda93a6f5864eff312a5900d2",
+      "native_ordinal": 99,
+      "native_event": "exec-dc92acb4-cfe1-47f3-8326-8533f9c13f8a",
+      "acquisition_id": "a400bbce74e64af9aeaf25605b82aed9"
+    },
+    {
+      "alias": "perl-foundation-artistic-2-0",
+      "url": "https://perlfoundation.org/artistic-license-20.html",
+      "bytes": 23448,
+      "source_sha256": "e58d8efa192c5a43480a79f5cde892c5de8338a0076671e9ebbecb19c03aa7cc",
+      "native_ordinal": 104,
+      "native_event": "exec-d27b58f1-81df-42dd-85b9-b9351d62a311",
+      "acquisition_id": "e1b8328d9f9d4eaa8a706cd7dff19bf0"
+    },
+    {
+      "alias": "perl5-v5-40-0-artistic",
+      "url": "https://raw.githubusercontent.com/Perl/perl5/f22a16ecf4821b7e93d2569f630817a2631fddd9/Artistic",
+      "bytes": 6321,
+      "source_sha256": "dd90d4f42e4dcadf5a7c09eea0189d93c7b37ae560c91f0f6d5233ed3b9292a2",
+      "native_ordinal": 109,
+      "native_event": "exec-8a9bdd1e-b8bf-4295-bd9b-0b106a44f9ec",
+      "acquisition_id": "2b1076a53cff4eff995ae52db4f021ca"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 114,
+      "native_event": "exec-c8e637d4-7967-4b28-a801-110528b597dc",
+      "acquisition_id": "59ab046f1f214fb5802d437c081fb2e4"
+    }
+  ],
+  "conclusions": {
+    "Artistic-1.0": "supported",
+    "Artistic-1.0-cl8": "supported",
+    "Artistic-1.0-Perl": "supported",
+    "Artistic-2.0": "supported",
+    "Artistic-dist": "supported"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "execution": "01a22565-de4b-7423-ab42-b2fb0e5ed05a",
+  "method": {
+    "path": "sces/artifacts/six-data-agreement-mappings/executed-comparison.js",
+    "sha256": "52168859badfd11a3457e0e8d1ab0b0719bb1869b45b2cc468056c39b192322d"
+  },
+  "native_call": "call_3d4b830bf7eb4ec3804d752aaca1578c",
+  "native_script_sha256": "52168859badfd11a3457e0e8d1ab0b0719bb1869b45b2cc468056c39b192322d",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "c-uda-1-0-publisher-reference": "exec-b540762b-551a-48e3-b119-9fff962c4210",
+    "c-uda-1-0-spdx-3290-detail": "exec-10f7af5e-a059-4c48-ac31-d8358038cb9f",
+    "c-uda-1-0-spdx-3290-text": "exec-5069310e-3464-4d44-afdf-6e55477a33ae",
+    "cdla-permissive-1-0-publisher-reference": "exec-3f670fc3-f660-4b92-afd5-f86f4d8bc360",
+    "cdla-permissive-1-0-spdx-3290-detail": "exec-d147e9a5-9776-474a-a6e2-4eb26d930ebc",
+    "cdla-permissive-1-0-spdx-3290-text": "exec-aad52f0c-3682-43aa-a552-10d1daccb5b3",
+    "cdla-permissive-2-0-publisher-reference": "exec-168e152a-8653-4d35-a66f-ad23fa61d99b",
+    "cdla-permissive-2-0-spdx-3290-detail": "exec-e557ec15-fb4f-422b-845f-5ce3e12fea3a",
+    "cdla-permissive-2-0-spdx-3290-text": "exec-7b640a3f-3530-430f-a539-f1045b418e92",
+    "cdla-sharing-1-0-publisher-reference": "exec-6e70a00f-79a5-4ebb-873f-c019ea8fb4da",
+    "cdla-sharing-1-0-spdx-3290-detail": "exec-350da2ef-2bf8-442b-80dc-4aa173a02d86",
+    "cdla-sharing-1-0-spdx-3290-text": "exec-cdc7a6e2-964b-4e63-bfc0-8fac9f578d11",
+    "ncgl-uk-2-0-publisher-reference": "exec-a2a2f5f9-84e4-4cf0-875f-07eeb97a4b74",
+    "ncgl-uk-2-0-spdx-3290-detail": "exec-a2713176-6617-479e-a6a1-26f2ef4cf254",
+    "ncgl-uk-2-0-spdx-3290-text": "exec-a00f580e-7f63-423f-a9dd-3610e53fbc31",
+    "o-uda-1-0-publisher-reference": "exec-edf282a8-6d28-4026-8330-08104648019e",
+    "o-uda-1-0-spdx-3290-detail": "exec-88468fa1-7670-4f80-a7ef-939bd9592b55",
+    "o-uda-1-0-spdx-3290-text": "exec-ed6e26aa-5a8b-4e3c-ab45-e30a2cbc51dc",
+    "spdx-3290-data-release-tag": "exec-b3120482-ea27-4e1e-9efa-0374a05e8cc0"
+  },
+  "replay": {
+    "C-UDA-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        597,
+        597
+      ]
+    },
+    "CDLA-Permissive-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1711,
+        1711
+      ]
+    },
+    "CDLA-Permissive-2.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        381,
+        381
+      ]
+    },
+    "CDLA-Sharing-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1846,
+        1846
+      ]
+    },
+    "NCGL-UK-2.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        831,
+        831
+      ]
+    },
+    "O-UDA-1.0": {
+      "fixedRelease": true,
+      "exactEdition": true,
+      "pinnedDetail": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        594,
+        594
+      ]
+    }
+  }
+}

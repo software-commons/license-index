@@ -1,0 +1,12 @@
+# Reference classifications for six data agreements
+
+The License Index classifies these precise publisher representations as documentary license references. The earlier CDLA Permissive edition is recorded as historical alongside the separate Version 2.0 reference.
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `558cd469770d45f5b73fe65db1509b8e` | Computational Use of Data Agreement, Version 1.0 | `c-uda-1-0-documentary-edition` | `sha256:69aeb2c407f2ffce7f31c3aba0f1eeffac248009ec2070fcd989586ac8229c82` | `active` | `license` |
+| `1a8d24ebbe2a4129b624251122de18e9` | Community Data License Agreement – Permissive, Version 1.0 | `cdla-permissive-1-0-documentary-edition` | `sha256:dea4f680c694141fea46bccebb8c1ab6679e01aa2acd95fd857112a874c0b99e` | `historical` | `license` |
+| `4e24993e8f8c43fa9daadea11352cf18` | Community Data License Agreement – Sharing, Version 1.0 | `cdla-sharing-1-0-documentary-edition` | `sha256:0058c06cc5cbf3c8c25668d7d4425a183bf82ec5379bf58fa0d709181eacd92e` | `active` | `license` |
+| `eea0e33fe29940deaadc75500eeda3ec` | Open Use of Data Agreement, Version 1.0 | `o-uda-1-0-documentary-edition` | `sha256:75df977604e476ebfad594c902c3e13869a3a1e1731e3d2ccc7b34046e1c9fc1` | `active` | `license` |
+| `be89e25c70794931a6986e5955f3fc28` | Non-Commercial Government Licence, Version 2.0 | `ncgl-uk-2-0-documentary-edition` | `sha256:6f176a43ae1e7a47463ca7e4829ec42de14730fc6219786a2d45031c4c6c92ee` | `active` | `license` |
+| `f8d4e519d8f3460cbd358278b98294d3` | Community Data License Agreement – Permissive, Version 2.0 | `cdla-permissive-2-0-documentary-edition` | `sha256:a951f9708028f03044ed67405797915672bfbd3fb636887f837baea5204de170` | `active` | `license` |

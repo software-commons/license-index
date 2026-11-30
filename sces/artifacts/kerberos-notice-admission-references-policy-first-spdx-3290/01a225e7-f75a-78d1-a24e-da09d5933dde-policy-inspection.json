@@ -1,0 +1,82 @@
+{
+  "execution": "01a225e7-f75a-78d1-a24e-da09d5933dde",
+  "phase": "research",
+  "events_sha256": "c450a1e268c2e47be3c357451a90defed966801df39877f6523af8ad7019a2da",
+  "session_sha256": "0f46fa844abcfa2b36aff31745d81853f43c3d57ec96d038e3f4f7ada189f86e",
+  "source_manifest_sha256": "96480b61fe443bce640bc09052eec47dba492d210df183f5ae1fa9a89270167e",
+  "policy_checkpoint": [
+    "The CI workflow pins SCES-1.0 at Git revision ab26f278, and the adoption manifest pins the policy bundle at SHA-256 prefix 14da3f31. Instrument identity requires exact authority and revision scope and targeted review. I\u2019ll inspect the originals directly, record their receipts and precise locators, apply all six checks to each dependency, and test each identity against a nearby alternative. Publication requires separate independent verification."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-11c21812-4cbd-4fac-a4d6-f3e919bb92cf",
+      "acquisition_id": "e9459fabcf434816be3b5479071e031f"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-3e979b6b-0ed3-42d3-9c99-4e82ff7eeb62",
+      "acquisition_id": "3715219108b54997be1136c7131afc0e"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-74e08ced-2d29-49a8-bc5a-e580291c1221",
+      "acquisition_id": "60f72f603f0f4068a897b23b5b5fc190"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-f708761f-2c41-40f1-a535-e70379db0518",
+      "acquisition_id": "c9155d072b844afb9402163451feb306"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-10239ed7-25cb-494c-8ebb-7e5ec8656ae0",
+      "acquisition_id": "de6af100a3df4f8aaae2efad257c14d6"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "hpnd-template-and-six-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/386953ce654b70147585a4caac2fe603d15f7483/docs/decisions/hpnd-template-and-six-notice-references-2026-11-28.md",
+      "bytes": 3456,
+      "source_sha256": "777cd777914ddbc59ab744432f10558bc73966b2c3d2f14c131fc00d09ec76d0",
+      "native_ordinal": 44,
+      "native_event": "exec-a946553c-dbac-40da-b351-8a69e69d3f7e",
+      "acquisition_id": "3da36a0bccc9403198bbae5ec4302489"
+    },
+    {
+      "alias": "krb5-shared-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE",
+      "bytes": 64121,
+      "source_sha256": "0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2",
+      "native_ordinal": 49,
+      "native_event": "exec-44cc050d-85ba-40a1-a35b-5444a357587b",
+      "acquisition_id": "34acb9b6ca914c5abceb784438d6731c"
+    }
+  ],
+  "conclusions": {
+    "HPND-export-US-acknowledgement": "supported",
+    "HPND-export-US-modify": "supported",
+    "HPND-export2-US": "supported"
+  }
+}
