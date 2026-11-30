@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04' && 45 || 15 }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -26,34 +26,30 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -I -B tools/run_isolated.py tests
-  registry:
-    name: Registry validation
-    needs: [platform]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Require every platform test run
-        env:
-          PLATFORM_RESULT: ${{ needs.platform.result }}
-        run: test "$PLATFORM_RESULT" = success
+        timeout-minutes: 15
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: matrix.os == 'ubuntu-24.04'
         with:
           path: index
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: matrix.os == 'ubuntu-24.04'
         with:
           repository: software-commons/.github
           path: policy
           ref: ab26f278422772f2d9e5d4dd016407d14372a710
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        if: matrix.os == 'ubuntu-24.04'
         with:
           python-version: "3.12"
       - name: Install pinned evidence-policy dependencies
+        if: matrix.os == 'ubuntu-24.04'
         run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
       - name: Validate schema, SPDX replay, publisher rights, frozen history and active qualification
+        if: matrix.os == 'ubuntu-24.04'
+        timeout-minutes: 30
         working-directory: index
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
@@ -72,20 +68,31 @@ jobs:
           staging=$(mktemp -d)
           trap 'rm -rf -- "$staging"' EXIT
           mkdir "$staging/first" "$staging/second"
+          build_both() {
+            local first_pid second_pid failed=0
+            "$@" "$staging/first" &
+            first_pid=$!
+            "$@" "$staging/second" &
+            second_pid=$!
+            wait "$first_pid" || failed=1
+            wait "$second_pid" || failed=1
+            test "$failed" -eq 0
+          }
+          build_development() {
+            python -I -B tools/run_isolated.py index bundle "$1/development.zip" --policy ../policy
+          }
           stage_candidate() {
             python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json"
           }
           if [[ -f sces/publication.json ]]; then
-            python -I -B tools/run_isolated.py index bundle "$staging/first/development.zip" --policy ../policy
-            python -I -B tools/run_isolated.py index bundle "$staging/second/development.zip" --policy ../policy
+            build_both build_development
             cmp "$staging/first/development.zip" "$staging/second/development.zip"
             python -I -B -m zipfile -e "$staging/first/development.zip" "$staging/offline"
             (
               cd "$staging/offline"
               python -I -B tools/run_isolated.py index validate
             )
-            stage_candidate "$staging/first"
-            stage_candidate "$staging/second"
+            build_both stage_candidate
             cmp "$staging/first/candidate.zip" "$staging/second/candidate.zip"
             cmp "$staging/first/REQUEST.json" "$staging/second/REQUEST.json"
             request_digest=$(sha256sum "$staging/first/REQUEST.json" | cut -d ' ' -f 1)
@@ -101,3 +108,19 @@ jobs:
             test ! -e "$staging/first/candidate.zip"
             test ! -s "$staging/first/REQUEST.json"
           fi
+  registry:
+    name: Registry validation
+    needs: [platform]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every platform test run
+        env:
+          PLATFORM_RESULT: ${{ needs.platform.result }}
+        run: test "$PLATFORM_RESULT" = success
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: index
+          fetch-depth: 0
+          persist-credentials: false
