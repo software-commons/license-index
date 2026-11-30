@@ -8,7 +8,7 @@
       "claim": {
         "id": "independent-modules-exception-exception-spdx-3290-correspondence",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       "key": "Independent-modules-exception",
       "origin": "spdx",
@@ -25,7 +25,7 @@
   "identity_claim": {
     "id": "independent-modules-exception-documentary-exception-identity",
     "kind": "claim",
-    "revision": 3
+    "revision": 5
   },
   "identity_scope": {
     "authority": "free-pascal-development-team",

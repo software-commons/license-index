@@ -8,7 +8,7 @@
       "claim": {
         "id": "newsletr-spdx-3290-correspondence",
         "kind": "claim",
-        "revision": 4
+        "revision": 6
       },
       "key": "Newsletr",
       "origin": "spdx",
@@ -26,7 +26,7 @@
   "identity_claim": {
     "id": "newsletr-documentary-identity",
     "kind": "claim",
-    "revision": 4
+    "revision": 6
   },
   "identity_scope": {
     "authority": "newsletr-project",

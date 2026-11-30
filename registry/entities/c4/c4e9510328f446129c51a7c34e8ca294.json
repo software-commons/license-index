@@ -8,7 +8,7 @@
       "claim": {
         "id": "furuseth-spdx-3290-correspondence",
         "kind": "claim",
-        "revision": 3
+        "revision": 4
       },
       "key": "Furuseth",
       "origin": "spdx",
@@ -26,7 +26,7 @@
   "identity_claim": {
     "id": "furuseth-documentary-identity",
     "kind": "claim",
-    "revision": 3
+    "revision": 4
   },
   "identity_scope": {
     "authority": "openldap-project",
