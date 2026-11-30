@@ -1,0 +1,153 @@
+{
+  "execution": "01a22532-a60d-7831-84b1-250bcab14c81",
+  "phase": "independent",
+  "events_sha256": "3fff5d92fc2949f65054623ab542fe537d24144e0f7a895b6dbd345da2d41c83",
+  "session_sha256": "c4dc9106d74db37d637b929ca0857808d1e5b436fef71a1652ce901775216d7d",
+  "source_manifest_sha256": "9f4211232d89245cb806c1233d94fc30ad653e6796c8e62eb644eca046fd410d",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, Codex protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match commit `ab26f278422772f2d9e5d4dd016407d14372a710`, which also pins the three policy documents. I\u2019ll retain the fresh inspection events, apply all six dependency checks, reproduce the comparison, and challenge notice boundaries and adjacent editions within the November 28 cutoff."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-54f936af-8879-45be-81ea-d2c833c86dda",
+      "acquisition_id": "5662254fa5c841a18e3881186901f29e"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-35a34861-05e3-4f16-a01f-6784ffc8daf8",
+      "acquisition_id": "2d34b833486d4e25a1cd5778e7414b7e"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-d295bfc1-c214-45e8-b4be-f111cfd3913e",
+      "acquisition_id": "1889cf43e3c74073a084395237356fa7"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-60eea7cc-486e-4215-9e57-635d1667aca7",
+      "acquisition_id": "cb8ac32c3dad4dc5aac19a81d8ede495"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-f92f6ce0-8402-439f-ab84-73b5e2a36e5c",
+      "acquisition_id": "8628eb5932044212bc73bb6965286027"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-0319f817-d59e-4db3-b664-876aee05a1d5",
+      "acquisition_id": "0f87b405fd884b58b5c1d63e0645b3a0"
+    },
+    {
+      "alias": "bsd-4-clause-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/github/choosealicense.com/400bea62df033e3adf6ea05d1c6a96c8b507bb83/_licenses/bsd-4-clause.txt",
+      "bytes": 2685,
+      "source_sha256": "8b850f48b07560b0a0085864468ec9ab0c2de6e5402df83254cc90967e262e14",
+      "native_ordinal": 49,
+      "native_event": "exec-13add925-8dfc-4b1e-bf5a-e0257a948c10",
+      "acquisition_id": "71708758095d4becb06f66709d3ce452"
+    },
+    {
+      "alias": "bsd-4-clause-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-4-Clause.txt",
+      "bytes": 1618,
+      "source_sha256": "c80d927f03db7212ba43a869a383e249c19b40859ff0d9e2e2f968e4fdcf005f",
+      "native_ordinal": 54,
+      "native_event": "exec-a3a1e938-605a-4fcf-86be-11590ee06f17",
+      "acquisition_id": "eb63e1d2f7084c1e9dacfbd6b9062f77"
+    },
+    {
+      "alias": "bsd-4-clause-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-4-Clause.json",
+      "bytes": 9280,
+      "source_sha256": "c74afba22b93fe1b54feb87bb2be5fa569027ed65acf54aad58165b459bb98f6",
+      "native_ordinal": 59,
+      "native_event": "exec-ea230e83-6ff1-413a-9940-b99973574446",
+      "acquisition_id": "278fae7c479643d2bac4fe7df2e1aa6a"
+    },
+    {
+      "alias": "bsd-generic-named-regents-control",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-doc/989d921f5d4ac8d8b7c831c13b8954ad1901be24/website/content/en/copyright/license.adoc",
+      "bytes": 4731,
+      "source_sha256": "4095f8b92511931fc5cac7c94567bc05fe3c821a6778ad1091d3ce4dbda234f8",
+      "native_ordinal": 64,
+      "native_event": "exec-8b2909e9-d214-44df-a597-391c1020b2a4",
+      "acquisition_id": "056399725f6a4872b5b765ea3c5fe76f"
+    },
+    {
+      "alias": "bsd-4-3reno-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/strcasecmp.c",
+      "bytes": 4255,
+      "source_sha256": "8ba48bd73082d52e23935b43e41b8579c105b34eadc8c087a55b9e64748f5d63",
+      "native_ordinal": 69,
+      "native_event": "exec-0961c113-90c6-492a-ba2d-535beb484220",
+      "acquisition_id": "c3a196dca38a4662877e45ddf05d1a7e"
+    },
+    {
+      "alias": "bsd-4-3reno-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-4.3RENO.txt",
+      "bytes": 476,
+      "source_sha256": "78a35293ed0f94c71ebde56fd8c0dfc38d5af54cf93efaf91f43a32d43660c60",
+      "native_ordinal": 74,
+      "native_event": "exec-370464d1-684b-4fef-b27b-40922cc8abc4",
+      "acquisition_id": "fbb5fc317c9b4e61961db6c138e0d785"
+    },
+    {
+      "alias": "bsd-4-3reno-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-4.3RENO.json",
+      "bytes": 3546,
+      "source_sha256": "557718df55ccfb6a5076f5d028caa062226e2a13bcd9f888e5eaec5c93b251bc",
+      "native_ordinal": 79,
+      "native_event": "exec-3d72f39a-b0ed-48cd-9292-8e925820acc6",
+      "acquisition_id": "3636397b26be4ac0a66dd9b07fa2d385"
+    },
+    {
+      "alias": "bsd-reno-binutils-mirror",
+      "url": "https://raw.githubusercontent.com/RTEMS/sourceware-mirror-binutils-gdb/c3466dee852578e8aab15662ee60ec184d7069e1/libiberty/strcasecmp.c",
+      "bytes": 4255,
+      "source_sha256": "8ba48bd73082d52e23935b43e41b8579c105b34eadc8c087a55b9e64748f5d63",
+      "native_ordinal": 84,
+      "native_event": "exec-edca369d-955a-4c8a-bb57-475c6cb828b6",
+      "acquisition_id": "0f4af33cbcc543dd99915ed5f4bebb1f"
+    },
+    {
+      "alias": "bsd-reno-reconstructed-control",
+      "url": "https://raw.githubusercontent.com/dspinellis/unix-history-repo/e36aea743b64478ee491d1f605752fe02928c9b1/usr/src/lib/libc/string/strcasecmp.c",
+      "bytes": 4111,
+      "source_sha256": "dc4d996a2d62ba716ebedf169ae61ac77b43d36762b07bb210fb9c750e7a2a0a",
+      "native_ordinal": 89,
+      "native_event": "exec-436d55b8-c96a-459b-bbed-b199b4ae5e16",
+      "acquisition_id": "7d34b9c1ee954542972c5633bfc1528b"
+    }
+  ],
+  "conclusions": {
+    "BSD-4-Clause": "supported",
+    "BSD-4.3RENO": "supported"
+  }
+}

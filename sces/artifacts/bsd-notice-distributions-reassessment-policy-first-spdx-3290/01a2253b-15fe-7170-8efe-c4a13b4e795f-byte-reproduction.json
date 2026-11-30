@@ -1,0 +1,61 @@
+{
+  "execution": "01a2253b-15fe-7170-8efe-c4a13b4e795f",
+  "method": {
+    "path": "sces/artifacts/bsd-notice-distributions/executed-comparison.js",
+    "sha256": "a331cd628b17853e374f27f7a20fa115d0e85f6c03ffac235f50999d8cc261cd"
+  },
+  "native_call": "call_4f1723adb98344ac8098f36e559e0f66",
+  "native_script_sha256": "a331cd628b17853e374f27f7a20fa115d0e85f6c03ffac235f50999d8cc261cd",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-6b6baa29-ebd8-42dd-8b1c-1fe8a712daa5",
+    "zero-bsd-applied-notice-reference": "exec-9aa70550-2a47-4b7a-bf2c-c6283ecb8de3",
+    "zero-bsd-spdx-3290-text": "exec-4732d031-6a9b-4c0d-a7f7-b0a04204ca73",
+    "zero-bsd-spdx-3290-detail": "exec-7a1b172c-c3e9-4f93-b1d5-b67e0b1597c5",
+    "zero-bsd-osi-publication": "exec-4832236a-b240-47e0-8fcc-c5ff88fe628c",
+    "bsd-systemics-applied-notice-reference": "exec-fd3af93f-f2e6-4d4e-bed4-3e1a4d7b1fde",
+    "bsd-systemics-spdx-3290-text": "exec-637bf7a1-6383-4ea1-8660-a54c8160308d",
+    "bsd-systemics-spdx-3290-detail": "exec-1e36fb2d-73c9-4b02-87e1-1925903b0c61",
+    "bsd-systemics-w3works-applied-notice-reference": "exec-6b9bee47-2de8-4d64-b91a-1414d433a149",
+    "bsd-systemics-w3works-spdx-3290-text": "exec-d000a827-00e0-47ec-ade4-6dd9311492b3",
+    "bsd-systemics-w3works-spdx-3290-detail": "exec-c9ff908e-f9de-4150-9a4d-f86edc2a5ca3"
+  },
+  "replay": {
+    "0BSD": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        98,
+        98
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Systemics": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        342,
+        342
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Systemics-W3Works": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        463,
+        463
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

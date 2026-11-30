@@ -1,0 +1,39 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "fb4127845b164998b814255a907509ad"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "zero-bsd-spdx-3290-bounded-notice-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "0BSD",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "edition": "zero-bsd-documentary-notice",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "c71876510257424daab2cc77a832ed6d",
+  "identity_claim": {
+    "id": "zero-bsd-spdx-3290-bounded-notice-mapping-reference-identity",
+    "kind": "claim",
+    "revision": 3
+  },
+  "identity_scope": {
+    "authority": "toybox-project",
+    "edition": "zero-bsd-documentary-notice",
+    "index-lifecycle-decision": "bsd-distribution-notice-references-2026-11-28",
+    "revision": "sha256:948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+  },
+  "kind": "license",
+  "name": "Zero-Clause BSD notice in the pinned Toybox LICENSE",
+  "relations": [],
+  "state": "active"
+}
