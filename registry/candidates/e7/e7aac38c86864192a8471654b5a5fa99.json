@@ -1,6 +1,11 @@
 {
-  "disposition": "unresolved",
-  "history": [],
+  "disposition": "non-license",
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "e7aac38c86864192a8471654b5a5fa99",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "Creative Commons describes the Public Domain Mark 1.0 Universal as a metadata-supported label for works already believed free of known copyright restrictions worldwide. Applying the label leaves the work's legal status unchanged. The deed qualifies use across jurisdictions and preserves caveats about other rights. Retain the SPDX discovery record for lookup as a descriptive rights statement."
 }

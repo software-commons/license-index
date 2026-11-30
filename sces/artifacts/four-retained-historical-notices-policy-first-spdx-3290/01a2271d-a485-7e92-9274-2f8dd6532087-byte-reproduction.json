@@ -1,0 +1,113 @@
+{
+  "execution": "01a2271d-a485-7e92-9274-2f8dd6532087",
+  "method": {
+    "path": "sces/artifacts/four-retained-historical-notices-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "7b50cb6103197357a3e18a976e65b117fa60a5fc48d76a5e6c36299c83ea0ac7"
+  },
+  "native_call": "call_404a1d5529aa46f3b3988229d8ef87c9",
+  "native_script_sha256": "7b50cb6103197357a3e18a976e65b117fa60a5fc48d76a5e6c36299c83ea0ac7",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-f3722078-39b1-4ee4-8505-8f0095a5c1d0",
+    "four-notice-decisions": "exec-ae5e70f9-0fd9-41f3-924e-e7651992f606",
+    "four-notice-subject-assignments": "exec-8a6133e9-4d60-42f9-a68e-ccb28906c295",
+    "ttwl-immutable-notice": "exec-bf10fd99-3aaf-429f-9f4f-a94ec97e407b",
+    "ttwl-spdx-detail": "exec-33ab3027-2225-48b6-bb4e-2f617da4ed76",
+    "oml-immutable-notice": "exec-d80f3b8c-9373-4329-bac5-2f22dce59fe3",
+    "oml-spdx-detail": "exec-40e83e68-d1dd-4f30-917c-2994d29d2cfc",
+    "tekhvc-immutable-notice": "exec-86abc8f0-3cf4-40bd-8e3b-471677870bc2",
+    "tekhvc-spdx-detail": "exec-a799aa8d-c222-428e-98b6-1de181f270c3",
+    "widget-workshop-immutable-notice": "exec-44f285a6-1cac-4118-b7db-187b1b632cbf",
+    "widget-workshop-spdx-detail": "exec-93941ac9-1993-4ee9-8510-261391c8dc97"
+  },
+  "replay": {
+    "TTWL/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        63,
+        63
+      ]
+    },
+    "TTWL/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        63,
+        63
+      ],
+      "catalogIdentifier": true
+    },
+    "OML/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        259,
+        259
+      ]
+    },
+    "OML/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        259,
+        259
+      ],
+      "catalogIdentifier": true
+    },
+    "TekHVC/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        280,
+        280
+      ]
+    },
+    "TekHVC/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        280,
+        280
+      ],
+      "catalogIdentifier": true
+    },
+    "Widget-Workshop/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        185,
+        185
+      ]
+    },
+    "Widget-Workshop/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        185,
+        185
+      ],
+      "catalogIdentifier": true
+    }
+  }
+}

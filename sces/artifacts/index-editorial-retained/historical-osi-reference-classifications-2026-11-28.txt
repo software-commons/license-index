@@ -1,0 +1,11 @@
+# Historical OSI documentary reference classifications
+
+The Index records five exact OSI-hosted documentary license references as historical. The scoped evidence preserves the independent Lucent editions and their exact templates and project specimens.
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `52f04a73318941c59ca3c4901f50859f` | Lucent Public License for Plan 9, Version 1.0 (OSI reference) | `lpl-1-0-documentary-edition` | `sha256:e133ba2836f863bf05a00072aaac22315ea99987715c8e3bb2465ab8f4a79556` | `historical` | `license` |
+| `847b927beeee4be9aeb511d94a69adba` | Lucent Public License, Version 1.02 (Plan 9 reference) | `lpl-1-02-documentary-edition` | `sha256:2b59368fb011df65ae160485d64c19cb8824945df6722f2f7669776f02e4d499` | `historical` | `license` |
+| `26742b29066c4cf1832a47278a7251c1` | CUA Office Public License 1.0 (OSI reference) | `cua-opl-1-0-documentary-edition` | `sha256:54c3e92f26a2558f768bad3bd8f8ef9960e4ac4f4db6c077293ff41b823581ca` | `historical` | `license` |
+| `035bdc9b0f054d539b02c5e78cdf7540` | Ricoh Source Code Public License 1.0 (OSI reference) | `rscpl-documentary-edition` | `sha256:7fdbc7dd1c6426055e32654732d5b46af9f2fd34f70d12c8185ddbfb93ca832a` | `historical` | `license` |
+| `2d07d832d8aa494c884395e38e48ef90` | Vovida Software License, Version 1.0 (OSI reference) | `vsl-1-0-documentary-edition` | `sha256:eac3130480e1e996564fd7e24a05ea3493b4285631cf970c1c351d90857f3675` | `historical` | `license` |
