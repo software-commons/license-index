@@ -1,0 +1,149 @@
+{
+  "execution": "01a22526-0393-7d33-8238-6dd51b2de940",
+  "phase": "research",
+  "events_sha256": "cbc12e8793d18e3cb330cf37cdc4fd0c7c96e23ec821f1b016124fb56e8726b6",
+  "session_sha256": "0bbc24f77fa54ff50141e84cb0454a970d7cf9c9d78e59e8c449ccef989abf41",
+  "source_manifest_sha256": "b1f341f5275ebc5696b0141cf095417c8f0a9291384dba0fa858db589c754cf6",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research-task template, Index adoption manifest, and CI workflow. The three policy originals resolve to `ab26f278`, which matches both CI references. The adoption manifest pins the SCES-1.0 bundle at `14da3f31`. I\u2019ll use exact source revisions and locators, assess all six checks for each dependency, and test the identity and exception boundaries. This research pass precedes the fresh independent review required for publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-f12f1ee0-a3bc-4ab8-96a1-d5d71732cf35",
+      "acquisition_id": "2a488666d04e4dada5fbcee221caa74a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-7e53fe2c-429e-41d3-9b2f-a7d13090678b",
+      "acquisition_id": "4e456d27327541c5ad4b1d0c53ae93db"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-c37763bf-9818-44b5-9b6b-8c3c77a25a5a",
+      "acquisition_id": "c37646eed5f3464c8e791680f11b4367"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-d6088872-9b86-4c71-aece-50bae6e67678",
+      "acquisition_id": "51bb5862d553455782fbbb21bd3e11ee"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-90502eab-1435-48b8-ae1f-ca2c18483d3b",
+      "acquisition_id": "986863c1399b4b89a607e2a74a7db56b"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "bzip2-1-0-6-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/r/rust-bzip2-sys/0.1.7-2/bzip2-1.0.6/LICENSE",
+      "bytes": 1901,
+      "source_sha256": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204",
+      "native_ordinal": 44,
+      "native_event": "exec-15edc88f-8ecb-469a-b7ef-47884bd9c893",
+      "acquisition_id": "e92311bc724443b7841cd27e01e5b593"
+    },
+    {
+      "alias": "bzip2-1-0-6-release-reference-classification-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/08b403e4d594a53570faee7b3bb56d3bc653c5ea/docs/decisions/bzip2-1-0-6-release-reference-classification-2026-11-28.md",
+      "bytes": 751,
+      "source_sha256": "11c1b2d1f0e99522d6d047b5a71ef1062f5ccdaa11b08dd711d7adfb5494c8d2",
+      "native_ordinal": 49,
+      "native_event": "exec-6d3b73be-4653-4c15-8a15-c1a9aa46cc88",
+      "acquisition_id": "44e1c947c8734db899cf3f40b795cf1c"
+    },
+    {
+      "alias": "compression-license-reference-classifications-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/08b403e4d594a53570faee7b3bb56d3bc653c5ea/docs/decisions/compression-license-reference-classifications-2026-11-28.md",
+      "bytes": 1659,
+      "source_sha256": "2a508122620fc03d7b5b30c29cfea65e27a9265e836cade05cf16922c2b2d5cd",
+      "native_ordinal": 54,
+      "native_event": "exec-6422844d-af99-4ddf-9c55-ee5d1fffd6b8",
+      "acquisition_id": "d6825d4d937947a9b9718c1c0072bba9"
+    },
+    {
+      "alias": "cpl-1-0-applied-notice-reference",
+      "url": "https://www.eclipse.org/legal/cpl/cpl-v10.html",
+      "bytes": 15329,
+      "source_sha256": "04351743dd357c0ca82d5e19bf0f9952f203d4a4cd557103fc56db21e89fc8ec",
+      "native_ordinal": 59,
+      "native_event": "exec-a60a826f-756d-478e-95a7-8084bf7748e7",
+      "acquisition_id": "66695b201fe84976aff3cbb3dab32aae"
+    },
+    {
+      "alias": "five-archived-issuer-license-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/08b403e4d594a53570faee7b3bb56d3bc653c5ea/docs/decisions/five-archived-issuer-license-references-2026-11-28.md",
+      "bytes": 2387,
+      "source_sha256": "6be8c2b6cf6e52088cf6975ebe5a855be589f111ce0c2305311a70c75829d5c5",
+      "native_ordinal": 64,
+      "native_event": "exec-5936ff1f-faef-4733-acca-8f69b02595c6",
+      "acquisition_id": "a0fa731a329945ae9b0bfc4694ee6b89"
+    },
+    {
+      "alias": "info-zip-applied-notice-reference",
+      "url": "https://www.glaver.org/infozip/license.html",
+      "bytes": 13362,
+      "source_sha256": "15534f485c4c6dafffe9445d6d53f516661d6104f6012db230ca4139e644617a",
+      "native_ordinal": 69,
+      "native_event": "exec-6a70cc5f-51af-45a3-96a2-275122d13360",
+      "acquisition_id": "b224cef750e34ee1b43321a076698e56"
+    },
+    {
+      "alias": "lzma-exception-applied-notice-reference",
+      "url": "https://nsis.sourceforge.io/Docs/AppendixI.html",
+      "bytes": 17639,
+      "source_sha256": "3fa5d6f8c2875219e3e2ba1c499c4a995cfc5003a2974a0e11dd691eb1773d2b",
+      "native_ordinal": 74,
+      "native_event": "exec-141f144b-51ef-4902-a69f-e643e0d5bbe3",
+      "acquisition_id": "c78ed82e5d2a40e9919018efbcb926c4"
+    },
+    {
+      "alias": "zlib-acknowledgement-applied-notice-reference",
+      "url": "https://docs.nunit.org/2.4.6/license.html",
+      "bytes": 6506,
+      "source_sha256": "5aa006985e25ec79a347f97ad4c04fb51bdf448ac2bc46fff601f48bb7f51b7b",
+      "native_ordinal": 79,
+      "native_event": "exec-8c5e62ee-34bd-4499-b9d7-ae93f43e7d80",
+      "acquisition_id": "8b90860866754eeba6ac1e855cfc42d3"
+    },
+    {
+      "alias": "zlib-applied-notice-reference",
+      "url": "https://www.zlib.net/zlib_license.html",
+      "bytes": 2895,
+      "source_sha256": "cf933153e9a60533c56fd1dcd555b15bff9a81c3468b5df1dc99aa7866c8b5fd",
+      "native_ordinal": 84,
+      "native_event": "exec-07b38f2b-8561-4038-8a4d-952b1fca4f13",
+      "acquisition_id": "17441e22e8ff460196a21053ea95bf75"
+    }
+  ],
+  "conclusions": {
+    "Info-ZIP": "supported",
+    "LZMA-exception": "supported",
+    "Zlib": "supported",
+    "zlib-acknowledgement": "supported",
+    "bzip2-1.0.6": "supported",
+    "CPL-1.0": "supported",
+    "LZMA-exception/CPL-1.0": "supported"
+  }
+}

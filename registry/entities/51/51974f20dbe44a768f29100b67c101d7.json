@@ -6,7 +6,8 @@
     "8080e26ceac944ceb7099db187a4f0c0",
     "90d432d12af94e4fbf77627facfd6da8",
     "9ad210ca842642f0a7b5eacfabc4949e",
-    "f5e5139a3b34452587c1f368bc1a7ccc"
+    "f5e5139a3b34452587c1f368bc1a7ccc",
+    "3ec6b5921fbc4ab2890a50e13b05b7ba"
   ],
   "crosswalks": [
     {
@@ -109,6 +110,24 @@
         "optional-features": "not-specified-by-identifier",
         "upstream-release": "3.29.0",
         "version-choice": "version-1.3-or-later"
+      }
+    },
+    {
+      "claim": {
+        "id": "gfdl-1-3-spdx-3290-legacy-edition-catalog-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "GFDL-1.3",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "catalog-wording": "legacy-edition-name",
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "edition": "gnu-fdl-1.3",
+        "invariant-sections-and-cover-texts": "not-designated-by-legacy-key",
+        "upstream-release": "3.29.0",
+        "version-choice": "not-designated-by-legacy-key"
       }
     }
   ],

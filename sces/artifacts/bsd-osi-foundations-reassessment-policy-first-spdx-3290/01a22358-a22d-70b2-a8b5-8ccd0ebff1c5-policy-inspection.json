@@ -1,0 +1,154 @@
+{
+  "execution": "01a22358-a22d-70b2-a8b5-8ccd0ebff1c5",
+  "phase": "research",
+  "events_sha256": "cb4267a1e14a9922a7f887946a0040a0e96ceeb6f2d18c47cf9f0ce9e92cac7e",
+  "session_sha256": "7e28bcdb430980c7834d52fde01cda14a00151e34d443efc6e30bc577aacd844",
+  "source_manifest_sha256": "4732cafc6fa286addd7e94dc5e7df601266fd3c397fb085901491c30929b169d",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, Codex Research Protocol, research task template, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection events, apply all six dependency checks within the named editions and release, and test adjacent notices and text boundaries. Qualification requires a fresh independent review that reopens the evidence and reproduces the comparison."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d0e82985-5038-4f99-bbc9-bcc1363da2f6",
+      "acquisition_id": "3238e402d29148898c6632234127c035"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-dca855d6-b4fc-415b-9faa-f15fefd57cf3",
+      "acquisition_id": "3db9f90496b64ce6ba9c41f486c41f8a"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-79404443-a771-4c95-80d1-e121f8b9305e",
+      "acquisition_id": "c94f81281faf49cdafa36f1dab3b2e19"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-c2ab47e9-8425-4189-86f3-66a6a2096eb4",
+      "acquisition_id": "4ca3e799b6924b20a5707909d45c9938"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-eb790ce1-8f5b-41f0-94df-a2511b7adca3",
+      "acquisition_id": "81648763022c483086a919fb52f2602d"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-064062cb-71c3-4c38-92d0-086373d4af0e",
+      "acquisition_id": "e7b60ae0c6e744c798f1f360322eb45f"
+    },
+    {
+      "alias": "bsd-2-clause-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/373",
+      "bytes": 4999,
+      "source_sha256": "178d1dbf30e4bbebb8de28e9765b17d3d170f466e2c6b4e8e2d2407bdaa200c5",
+      "native_ordinal": 49,
+      "native_event": "exec-9957c305-62ac-43c1-a4a6-f44f1ff65642",
+      "acquisition_id": "01300de193f9431f9cf0ba30378998b7"
+    },
+    {
+      "alias": "bsd-2-clause-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-2-Clause.txt",
+      "bytes": 1267,
+      "source_sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+      "native_ordinal": 54,
+      "native_event": "exec-1ab360fb-0fbd-48e6-9e08-fffa5c6e5dfe",
+      "acquisition_id": "9578d612ed8546c5be49f4454ac6bf57"
+    },
+    {
+      "alias": "bsd-2-clause-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-2-Clause.json",
+      "bytes": 6801,
+      "source_sha256": "dfd2f7dbba761cb3d60147f0187884a120f1f2a2d888c8a9b6a09610921bb969",
+      "native_ordinal": 59,
+      "native_event": "exec-ae3bac4e-ca17-4429-b3db-c3cee1df27d1",
+      "acquisition_id": "9ccc45264f7e4fc390215b7be1451dc3"
+    },
+    {
+      "alias": "bsd-2-clause-patent-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/1067",
+      "bytes": 5248,
+      "source_sha256": "87b5eed7dfedc3f89bb2cb728a962f624f01894b368cd662d47ae7eced92f7d9",
+      "native_ordinal": 64,
+      "native_event": "exec-7fc35957-20bd-45cb-b554-4fcde8ef4f7a",
+      "acquisition_id": "fd5eef5d17634d3ebed36f03c0562f58"
+    },
+    {
+      "alias": "bsd-2-clause-patent-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-2-Clause-Patent.txt",
+      "bytes": 2569,
+      "source_sha256": "10500282524f6f9e8c656779f3af9975875ad886181a1f9e7ff0034bcb2f70f5",
+      "native_ordinal": 69,
+      "native_event": "exec-623205b3-abf0-4822-82df-4ba81e31d0d9",
+      "acquisition_id": "0d762d5fe77a475198b8ab4e43f18e8c"
+    },
+    {
+      "alias": "bsd-2-clause-patent-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-2-Clause-Patent.json",
+      "bytes": 11069,
+      "source_sha256": "9339b0fd09e2bf99ba3b7d3aa8cba8c5ae546a81f51366096f6be4cf9c96ccfa",
+      "native_ordinal": 74,
+      "native_event": "exec-9fe379c9-95a0-4c3c-b6d0-3949e7db2fe3",
+      "acquisition_id": "fb68ce4158084d2899b018134dcd3f26"
+    },
+    {
+      "alias": "bsd-3-clause-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/657",
+      "bytes": 5286,
+      "source_sha256": "74659c27aa22c16454d05824bb71c1ad6644e61aa12fcf5975137e083f1d125f",
+      "native_ordinal": 78,
+      "native_event": "exec-5ff6d427-4c40-49ab-bd94-017d4bc62c08",
+      "acquisition_id": "8c14cde44ea84286ac8359b73ac6386c"
+    },
+    {
+      "alias": "bsd-3-clause-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-3-Clause.txt",
+      "bytes": 1460,
+      "source_sha256": "5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d",
+      "native_ordinal": 84,
+      "native_event": "exec-2203b64b-cad0-41b1-9849-bf162e27203a",
+      "acquisition_id": "4d398d429e9d40c1851474418b26ce54"
+    },
+    {
+      "alias": "bsd-3-clause-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-3-Clause.json",
+      "bytes": 13343,
+      "source_sha256": "388c25252b2044f90dd8d48e2193738180dcff20f99c10c0f64bc3a01f8bce9f",
+      "native_ordinal": 89,
+      "native_event": "exec-b75deaf2-64fb-4704-991b-213596a000da",
+      "acquisition_id": "89e8f8397b3e4edd89be0bf3cb162109"
+    }
+  ],
+  "conclusions": {
+    "BSD-2-Clause": "supported",
+    "BSD-2-Clause-Patent": "supported",
+    "BSD-3-Clause": "supported"
+  }
+}
