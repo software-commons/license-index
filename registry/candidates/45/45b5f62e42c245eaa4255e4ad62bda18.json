@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "45b5f62e42c245eaa4255e4ad62bda18",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The Bahyph file substantiates the GMV hyphenation pattern notice. Its modified-script output labeling concerns a distinct generating-script context whose original terms remain unverified."
 }

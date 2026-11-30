@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "e48c21be637840219462e6913497695e",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "Fedora reproduces the historical attribution referenced by SPDX. The current CTAN manual corroborates the operative permission body with expanded years and separately ignored printing text. The native TeX Live 2010 manual remains unverified."
 }

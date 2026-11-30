@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "39a31f1a9c4c45dd964603f06d436553",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The RFC appendix and Data-UUID reproduce the complete four-rightsholder composite. The year 1989 belongs to one attribution line. The earliest date and scope of the full composite remain unverified."
 }

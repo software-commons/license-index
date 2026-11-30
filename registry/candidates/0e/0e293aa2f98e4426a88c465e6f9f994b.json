@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "0e293aa2f98e4426a88c465e6f9f994b",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "Issuer and tagged applied specimens print REPRESENT THAT in the nonendorsement clause, while the fixed text prints REPTHAT. The evidence supports the bounded edition identification and leaves exact correspondence of that wording unverified."
 }

@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "38c74fbbc05b42daa019d84b4407b964",
   "origin": {
     "artifacts": {
@@ -45,5 +50,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The GNU FAQ prints the exact 105-word recommended font embedding template. The FAQ does not give the template a version of its own. Use in a particular font depends on adoption by the relevant rights holder."
 }

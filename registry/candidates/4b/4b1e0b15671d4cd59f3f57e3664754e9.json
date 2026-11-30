@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "4b1e0b15671d4cd59f3f57e3664754e9",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The issuer and project texts preserve the opening of section 3.1(b) before the patent-claims language. The SPDX editing commit deletes that opening and adds a defined term in section 4.1. The fixed text retains both changes, leaving whole-body exact correspondence unsupported."
 }

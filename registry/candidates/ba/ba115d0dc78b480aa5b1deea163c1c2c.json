@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "ba115d0dc78b480aa5b1deea163c1c2c",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The issuer website copy carries a 2025 end year. The two pinned 2012 notices have an abbreviated title and name Trilead where the fixed form names Ganymed. The exact fixed-era issuer or applied Ganymed form remains unverified."
 }

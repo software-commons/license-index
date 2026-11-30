@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "a62310ef2a3e4175be87fc83e26fee69",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The Combined Work SPDX identifier has generated text identical to the base CAL entry, including the same missing patent-clause opening and section 4.1 insertion. Publisher section 4.5 matches the retained operative wording for a licensor-marked source form and its exclusively derived object code. The evidence supports an in-text form and leaves a separately published instrument unverified."
 }

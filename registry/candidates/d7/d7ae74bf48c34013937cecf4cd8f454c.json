@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "d7ae74bf48c34013937cecf4cd8f454c",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The archived JPL policy supports a historical comparison, including separate caveats for third-party material and identifiable persons. The retained observations show contact changes and an unsuccessful live retrieval. The current language and the terms for any specific image remain unverified."
 }

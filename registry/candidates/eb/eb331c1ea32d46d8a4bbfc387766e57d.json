@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "eb331c1ea32d46d8a4bbfc387766e57d",
   "origin": {
     "artifacts": {
@@ -48,5 +53,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The retained Cornell distribution contains a root Copyright notice with 1993 attribution and a research-purpose limit. Its proto.h contains a separate broader grant with different attribution. The retrieved files leave the combined SPDX wording unverified as a single governing notice."
 }

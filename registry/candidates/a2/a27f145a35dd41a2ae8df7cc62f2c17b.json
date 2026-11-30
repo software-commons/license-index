@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "a27f145a35dd41a2ae8df7cc62f2c17b",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The CTAN MakeIndex archive carries the complete 1989 notice. The maintained MakeIndexk and TeX Live witnesses omit the contact email. Source-access and notice obligations must follow the selected project release and member."
 }

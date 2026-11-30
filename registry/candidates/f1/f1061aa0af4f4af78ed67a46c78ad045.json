@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "f1061aa0af4f4af78ed67a46c78ad045",
   "origin": {
     "artifacts": {
@@ -60,5 +65,5 @@
       }
     ]
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The archived eCos reference prints the Red Hat attribution and contact. Current FSF sources differ. SPDX gives a GPL-2.0-or-later WITH eCos-exception-2.0 replacement expression, while the historical notice refers to GPL terms kept separately."
 }

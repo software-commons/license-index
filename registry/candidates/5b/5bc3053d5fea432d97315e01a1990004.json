@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "5bc3053d5fea432d97315e01a1990004",
   "origin": {
     "artifacts": {
@@ -45,5 +50,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The sampled GNU JavaMail 1.1.2 Application.java notice uses a GPL version 2 or later preamble and refers to the Lesser GPL in the warranty wording. Other files use different notices. This comparison is scoped to the exact file."
 }

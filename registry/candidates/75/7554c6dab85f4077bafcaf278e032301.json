@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "7554c6dab85f4077bafcaf278e032301",
   "origin": {
     "artifacts": {
@@ -60,5 +65,5 @@
       }
     ]
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "SPDX identifies a successor for the deprecated Nunit entry. Retained NUnit release references vary in their attribution and examples, and the current wording changes the grant. The successor metadata and release comparisons leave exact correspondence to the historical Fedora notice unresolved."
 }

@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "b74a152970194ae4aeea619c9ba79138",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The publisher and version 3.18.0 native notice print describe in the collateral-notice condition. The fixed SPDX text splits the word as descr ibe. The compared wording supports the edition at a bounded scope and leaves strict exact correspondence of that clause unverified."
 }

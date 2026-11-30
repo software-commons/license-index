@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "20065e7b205c4486b0c3884eb1c003d6",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The Mesa copy matches the fixed SGI Free Software License B 2.0 template over its 240 operative words. The bounded X.Org application fills dates and ends before the final advertising paragraph. FSF documents the 2008 transition. The original SGI publication bytes remain unverified."
 }

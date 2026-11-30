@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "cbe3db3e4f044991aa35832bc7e1806b",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The GNU FAQ gives a conditional instruction for retaining the braced Corresponding Source paragraph with the braces removed. The sampled GNU Wget 1.25.0 file carries a separately applied OpenSSL notice. The fixed template and applied notice have distinct scopes."
 }

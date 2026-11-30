@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "aa7d6eeca2a84499adc30896c65f5cd3",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The pinned e2fsprogs source contains the 1987 MIT Student Information Processing Board notice. Its institution fields and wording differ from the fixed record, and its advertising or publicity condition applies to that source specimen. A governing NTP-project notice with the fixed wording remains unlocated."
 }
