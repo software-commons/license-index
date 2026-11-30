@@ -1,0 +1,63 @@
+{
+  "execution": "01a22384-d305-7130-a3e2-8cfbb13441cc",
+  "method": {
+    "path": "sces/artifacts/bsd-three-project-sources/executed-comparison.js",
+    "sha256": "d8e84118d0919ef397da0914e364d062177d3993a00fafdff31affb888458f5b"
+  },
+  "native_call": "call_f57d225384a04f3989eae290c41363da",
+  "native_script_sha256": "d8e84118d0919ef397da0914e364d062177d3993a00fafdff31affb888458f5b",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-80dbbc10-2992-49c6-9784-012f068b920c",
+    "bsd-3-clause-lbnl-applied-notice-reference": "exec-9e7926a8-e881-4036-ac6e-340f75d6d462",
+    "bsd-3-clause-lbnl-spdx-3290-text": "exec-5bb12b59-8c19-4c0e-9a94-9a8eced78334",
+    "bsd-3-clause-lbnl-spdx-3290-detail": "exec-a1e1117b-90a4-4ad6-a9f4-03de9f0b8399",
+    "bsd-lbnl-genopt-project-notice": "exec-350391b7-8028-4174-9a46-a3a30eddc80e",
+    "bsd-3-clause-tso-applied-notice-reference": "exec-4947d7de-6b47-4700-a683-34bf43092fab",
+    "bsd-3-clause-tso-spdx-3290-text": "exec-bc1c7419-f872-4736-a005-b48e60939d76",
+    "bsd-3-clause-tso-spdx-3290-detail": "exec-f7bcefd1-05dc-4a18-aba8-0412a0c26fda",
+    "bsd-3-clause-acpica-applied-notice-reference": "exec-01ae7797-2be2-4e78-9110-709fc5a5ca2d",
+    "bsd-3-clause-acpica-spdx-3290-text": "exec-37300f40-d56c-42cf-9afa-a4e96a6ae67c",
+    "bsd-3-clause-acpica-spdx-3290-detail": "exec-7e81f041-e111-4fcc-a20c-393778133351",
+    "bsd-acpica-r2024-12-12-tag": "exec-13bf52e4-4e06-4133-a48d-1a8a6f515404",
+    "bsd-acpica-later-header": "exec-d500ccc8-83b7-4939-a6cf-a28bbec87915"
+  },
+  "replay": {
+    "BSD-3-Clause-LBNL": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        320,
+        320
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-Tso": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        221,
+        221
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-acpica": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        225,
+        225
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "execution": "01a22511-0120-77c0-a58e-87f5e94e0ed0",
+  "phase": "research",
+  "events_sha256": "1f9915c6d1431a69895e0a449cd84dc2e74e400317f04b1593b49243dbf744e7",
+  "session_sha256": "1b9d409d65e3465961d4214f321a84f7e76b5a0531d2a9979e6edc8a6ce72af1",
+  "source_manifest_sha256": "68c9e136838ccb7e934693fe5a41bd779c0c20cc6aa82882e4252dd09c07e181",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. The three policy originals and CI reference match revision `ab26f278`, and the Index adoption pins SCES-1.0 bundle digest `14da3f31`. The brief calls for direct inspection, exact authority and revision, precise byte citations and receipts, and six checks per dependency. I\u2019ll test nearby notices and rows for scope conflicts. This research result is provisional pending fresh independent review and publication qualification."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-04486fdb-d822-4037-a834-7a184f4d6124",
+      "acquisition_id": "f91e535b8d094b0e9ba6e14efe29a018"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-187add6b-c267-4163-b60d-f07e85d32d41",
+      "acquisition_id": "d93abcc824334b5ba1fae31e0c4ab1ec"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-aeee2fec-e22c-4cf8-b65b-972c2a663701",
+      "acquisition_id": "dbc7a1336e384b9e8840c2b5b0e3de2f"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-18149826-665c-4a39-a2ab-da4a16128577",
+      "acquisition_id": "4c78c73a5db745718d90a9de72ebea04"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-2d3f5307-6b45-4215-ab1d-95be8b047505",
+      "acquisition_id": "a5816272eb944ead9d74227133019293"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "bsd-3-clause-acpica-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/acpica/acpica/7dae72155bf06b0edda9f3aea713da1d48c1c418/source/common/acfileio.c",
+      "bytes": 24887,
+      "source_sha256": "86fe68483988e8c6f63d8631c8975df933c41be4657364e55921fe13e8618892",
+      "native_ordinal": 44,
+      "native_event": "exec-d1d76a56-446a-4fd1-b028-5f09a04e615f",
+      "acquisition_id": "bc8d759730654a79b8b147949ab86a38"
+    },
+    {
+      "alias": "bsd-3-clause-attribution-applied-notice-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/BSD_with_Attribution",
+      "bytes": 5823,
+      "source_sha256": "9e5aec0dc972bdba8edaf290202ccedc9aab32858b037900a6629d436588e59f",
+      "native_ordinal": 49,
+      "native_event": "exec-2ecb85e8-ff5c-4ede-b83f-484273a73c06",
+      "acquisition_id": "08686b92c479402cac849f19cbf4b3ef"
+    },
+    {
+      "alias": "bsd-3-clause-clear-applied-notice-reference",
+      "url": "https://web.archive.org/web/20121120114802id_/http://labs.metacarta.com/license-explanation.html",
+      "bytes": 27864,
+      "source_sha256": "6961e3cd94961d3683f48a1cc3fc8e999e252f4d1ad090e86206965368bf6f43",
+      "native_ordinal": 54,
+      "native_event": "exec-5f90aaa4-b3e9-49a5-a33a-fbdaf856ccc3",
+      "acquisition_id": "6ddc39621c4d4f97a0995f0c6624ca6d"
+    },
+    {
+      "alias": "bsd-3-clause-hp-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/zdohnal/hplip/ee656aae6b2d975e506fad89a9557a95b7e38e59/COPYING",
+      "bytes": 51023,
+      "source_sha256": "c624a9d1f66743ace8d4253cb24e1ee795b53b168d5688e66f62a77297ef53af",
+      "native_ordinal": 59,
+      "native_event": "exec-6ecc3c76-b7e2-4aea-8736-122436291759",
+      "acquisition_id": "ec07559d68b24352ad8b9342a309ae14"
+    },
+    {
+      "alias": "bsd-3-clause-lbnl-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/2168",
+      "bytes": 4994,
+      "source_sha256": "6b8297d0e012c33cf887f8f55009d85e75107c46cc55bb7c31a365183819ca9f",
+      "native_ordinal": 64,
+      "native_event": "exec-65469036-fc9d-4de3-94f1-9a4111e69a4c",
+      "acquisition_id": "2582ca702e794821b481eb8d51f0736d"
+    },
+    {
+      "alias": "bsd-3-clause-modification-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/Supervisor/supervisor/99a3e3e240d9d13e143b306818731e224e1e73d2/LICENSES.txt",
+      "bytes": 5152,
+      "source_sha256": "4c35fda9f70bb7883fd94e5a4d5addd88ad1a6d5d15e21c9d17c4d96fdc5e369",
+      "native_ordinal": 69,
+      "native_event": "exec-87a59d45-03b8-45e0-937b-40f42cd1e554",
+      "acquisition_id": "97639ac104c046dc9952ab81c0a5ef00"
+    },
+    {
+      "alias": "bsd-3-clause-no-military-license-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/greymass/swift-eosio/4dd389c3e14345e8a184b36024ed22653a010056/LICENSE",
+      "bytes": 1684,
+      "source_sha256": "78c13987845558f0b44ae64e94440b826faab5a6c605407d133adb89071182e4",
+      "native_ordinal": 74,
+      "native_event": "exec-1c53f689-853c-4427-abbf-85ec855a6749",
+      "acquisition_id": "b1c261642d154e58aee5d2736113c90c"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-2014-applied-notice-reference",
+      "url": "https://web.archive.org/web/20150906075957id_/https://java.net/projects/javaeetutorial/pages/BerkeleyLicense",
+      "bytes": 21064,
+      "source_sha256": "332493c1a8e89371fdfa220bf614466f797ebec0229f69794fd2e4146bc05c5c",
+      "native_ordinal": 79,
+      "native_event": "exec-56b1a3ed-559b-4fae-8bbe-79431d0b82b2",
+      "acquisition_id": "e31373bae6b045e0a93a740e9b93fb1b"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-warranty-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/jogamp/gluegen/0e7903556908438018a00f71c74c200b58776af4/LICENSE.txt",
+      "bytes": 8854,
+      "source_sha256": "12d8ec9429d07b6a9413ed36de4c61423f617ae3219b6ea2129acc4b65c985c5",
+      "native_ordinal": 84,
+      "native_event": "exec-b461c9c6-6411-47e4-8186-548bd7c8dfac",
+      "acquisition_id": "ff7a958c92334d01bf1824ba9e148a89"
+    },
+    {
+      "alias": "bsd-3-clause-tso-applied-notice-reference",
+      "url": "https://xorg.freedesktop.org/releases/X11R7.7/doc/xorg-docs/License.html",
+      "bytes": 35725,
+      "source_sha256": "0a12f5da2ff694fb69b10024c7dc07ad969a41ea5a695ea24767836fb27bd948",
+      "native_ordinal": 89,
+      "native_event": "exec-65189a9b-12f0-457e-88a9-c3534bc12596",
+      "acquisition_id": "890d18d397d64decb2c88e822ecaece1"
+    },
+    {
+      "alias": "bsd-advertising-acknowledgement-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/python-excel/xlrd/d8302dc39b16c03d643ef1eee89605c2e007ed2b/LICENSE",
+      "bytes": 3771,
+      "source_sha256": "b5a5dbce60265e305a815a6cb83ed07f24519d8ba644f2a307994488bced8815",
+      "native_ordinal": 94,
+      "native_event": "exec-84e24312-2ce2-43ae-948f-76d06f20e201",
+      "acquisition_id": "ad597c6ae9f64addbb9c5212713168d1"
+    },
+    {
+      "alias": "bsd-ask-to-endorse-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/sudo-project/sudo/c1307ea9ff340ce0538779f8e456501461fc44b7/plugins/sudoers/redblack.c",
+      "bytes": 14447,
+      "source_sha256": "aed7f8434645f999f99210bb8e6ce07087c5906bddae674fd67ea323faa7c874",
+      "native_ordinal": 99,
+      "native_event": "exec-2bfd6542-9b47-4b36-829b-f3b58e31cfff",
+      "acquisition_id": "2d1819747c8e4d63a2b54d0deae99cc5"
+    },
+    {
+      "alias": "bsd-attribution-hpnd-disclaimer-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/cyrusimap/cyrus-sasl/fa9443cf453f04e4a3dff5409b064baebde063ac/COPYING",
+      "bytes": 1861,
+      "source_sha256": "9d6e5d1632140a6c135b251260953650d17d87cd1124f87aaf72192aa4580d4b",
+      "native_ordinal": 104,
+      "native_event": "exec-9ca23b49-bafc-4ad1-9eff-eb7690871ebc",
+      "acquisition_id": "357ca17e1253469cbf0b8f7465e5cf7a"
+    },
+    {
+      "alias": "bsd-mark-modifications-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/a/aspell-en/2020.12.07-0-1.1/Copyright",
+      "bytes": 12193,
+      "source_sha256": "8d84c065b27365d01076c427e8b1cd744fa6fa21517711f4086336a79c21a333",
+      "native_ordinal": 109,
+      "native_event": "exec-ff152f52-c0d1-417e-b3c7-33156529ca39",
+      "acquisition_id": "674032415d994b228ea7833da827c012"
+    },
+    {
+      "alias": "bsd-protection-applied-notice-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/BSD_Protection_License",
+      "bytes": 10337,
+      "source_sha256": "b058f15abfefdcc6a65ef0478ee23174b156067e8c518b9c4a981e682c3e1bae",
+      "native_ordinal": 114,
+      "native_event": "exec-f808c264-7747-4087-8964-d31b4473f6fb",
+      "acquisition_id": "fb8b52c1bd4e4024b9d16dbfa8e9cd6b"
+    },
+    {
+      "alias": "bsd-restrictions-and-freebsd-documentation-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-restrictions-and-freebsd-documentation-references-2026-11-28.md",
+      "bytes": 3058,
+      "source_sha256": "15037e51447ffa6e4829636468d25861b865f8bfff0c2dd9ecb9d81c18ea48cf",
+      "native_ordinal": 119,
+      "native_event": "exec-9b251b87-971c-40bc-b6f7-7b517572bb9e",
+      "acquisition_id": "c47453be96de40199c818ef3434168df"
+    },
+    {
+      "alias": "bsd-three-clause-project-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/bsd-three-clause-project-notice-references-2026-11-28.md",
+      "bytes": 1641,
+      "source_sha256": "c4847d84f115ec8643a0a6a4ea2ebc81c618ec7a2e23f88a57063dd6ce728df6",
+      "native_ordinal": 124,
+      "native_event": "exec-668703ec-b7e3-4479-a44d-2a22877d6f44",
+      "acquisition_id": "37e9f9a98abe48f6a2227ff03355250b"
+    },
+    {
+      "alias": "five-bsd-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/five-bsd-notice-references-2026-11-28.md",
+      "bytes": 2509,
+      "source_sha256": "783601c3ae441c05adbb017ba3eb972dbfd53d5e2798792650317a83ce7076d3",
+      "native_ordinal": 129,
+      "native_event": "exec-7adc4aa9-0fe4-491f-96c6-2137842c7b24",
+      "acquisition_id": "19aca5e1cba94f72ac4bccfefcd2726f"
+    },
+    {
+      "alias": "freebsd-doc-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-doc/eb4b89b8d31574df0a18fc5f7562181ccd6eecd6/website/content/en/copyright/freebsd-doc-license.adoc",
+      "bytes": 2859,
+      "source_sha256": "1ce32d3d8a5d1683d1a32862e3cd42a3f79a7a5872e8d67211df1a7be985d8e8",
+      "native_ordinal": 134,
+      "native_event": "exec-252ee561-a34c-411a-a1c6-e7db1d20c68e",
+      "acquisition_id": "4272533a82134bacb0cdc3acb61635e5"
+    },
+    {
+      "alias": "hp-and-clear-bsd-notice-references-2026-11-28",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/fee5448bf2b3719c69726f2960566588bbb54e09/docs/decisions/hp-and-clear-bsd-notice-references-2026-11-28.md",
+      "bytes": 1305,
+      "source_sha256": "8a529be5eae70e84bc9eb7203412f345613830827dfb5d0839a925074ad03a66",
+      "native_ordinal": 139,
+      "native_event": "exec-5be69816-e6f5-4778-ada6-8de787bd8aef",
+      "acquisition_id": "3b0fc31b329e46da9f05c2f502320c6c"
+    }
+  ],
+  "conclusions": {
+    "BSD-3-Clause-Clear": "supported",
+    "FreeBSD-DOC": "supported",
+    "BSD-3-Clause-Modification": "supported",
+    "BSD-3-Clause-No-Nuclear-License-2014": "supported",
+    "BSD-3-Clause-acpica": "supported",
+    "BSD-3-Clause-Attribution": "supported",
+    "BSD-3-Clause-No-Nuclear-Warranty": "supported",
+    "BSD-3-Clause-No-Military-License": "supported",
+    "BSD-Advertising-Acknowledgement": "supported",
+    "BSD-3-Clause-LBNL": "supported",
+    "BSD-ask-to-endorse": "supported",
+    "BSD-Attribution-HPND-disclaimer": "supported",
+    "BSD-3-Clause-Tso": "supported",
+    "BSD-3-Clause-HP": "supported",
+    "BSD-Protection": "supported",
+    "BSD-Mark-Modifications": "supported"
+  }
+}

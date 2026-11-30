@@ -1,0 +1,105 @@
+{
+  "execution": "01a22399-1ec0-72b1-ae56-3c3c36dda3c0",
+  "method": {
+    "path": "sces/artifacts/bsd-restrictions-and-freebsd/executed-comparison.js",
+    "sha256": "fdf1d63a3713757f289e3473d883bcc85dd9c2463588c9fa589bde7bc62b6c65"
+  },
+  "native_call": "call_683917f1a7f54a07a188b84dd1f6b702",
+  "native_script_sha256": "fdf1d63a3713757f289e3473d883bcc85dd9c2463588c9fa589bde7bc62b6c65",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-1ffe270c-2599-4894-9552-81aa91723965",
+    "bsd-3-clause-no-nuclear-license-2014-applied-notice-reference": "exec-45c56494-6b0b-4380-8b99-86eaec72e74c",
+    "bsd-3-clause-no-nuclear-license-2014-spdx-3290-text": "exec-5d99c10a-8c25-4f30-841b-c0765819ebb2",
+    "bsd-3-clause-no-nuclear-license-2014-spdx-3290-detail": "exec-dda8ba41-c1d8-4d6e-85fe-390580875d0a",
+    "bsd-3-clause-no-nuclear-warranty-applied-notice-reference": "exec-8e80c6ae-6b90-422f-a0da-bf49726d579c",
+    "bsd-3-clause-no-nuclear-warranty-spdx-3290-text": "exec-f3aee7f9-ad3b-462c-88d3-4f44696f4a97",
+    "bsd-3-clause-no-nuclear-warranty-spdx-3290-detail": "exec-9c017b41-80e2-4ee1-8897-c28c76317232",
+    "bsd-advertising-acknowledgement-applied-notice-reference": "exec-6c29b307-9299-4669-a70d-154ed0e2b2d1",
+    "bsd-advertising-acknowledgement-spdx-3290-text": "exec-10bbc6e3-90d2-4d84-ba5f-69602b4bf349",
+    "bsd-advertising-acknowledgement-spdx-3290-detail": "exec-3c26f3ec-cb64-402f-8691-abfa878416f8",
+    "bsd-mark-modifications-applied-notice-reference": "exec-ef2aa2fd-2078-429c-8b0b-8c06c6115c85",
+    "bsd-mark-modifications-spdx-3290-text": "exec-f84c8175-6c52-4ccb-be52-7e53fbd9bee5",
+    "bsd-mark-modifications-spdx-3290-detail": "exec-d7c66975-ea8f-4562-8eb6-cbeb58bef3a3",
+    "bsd-protection-applied-notice-reference": "exec-67b86769-7400-4d0c-85bb-a53a5194d1bd",
+    "bsd-protection-spdx-3290-text": "exec-542906f2-bba0-4b5b-9cb1-24b937258f73",
+    "bsd-protection-spdx-3290-detail": "exec-6a998e60-41ab-43d0-9194-f99ed5bebaac",
+    "freebsd-doc-applied-notice-reference": "exec-2cf370f1-5576-4a0d-9acd-a2db2353e210",
+    "freebsd-doc-spdx-3290-text": "exec-f7d4ebdd-ef39-42ea-903f-f07eb29eb70c",
+    "freebsd-doc-spdx-3290-detail": "exec-46054d64-1f4e-437b-a4ba-0ffc905a70d3"
+  },
+  "replay": {
+    "BSD-3-Clause-No-Nuclear-License-2014": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        255,
+        255
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-No-Nuclear-Warranty": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        257,
+        257
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Advertising-Acknowledgement": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        240,
+        240
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Mark-Modifications": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        264,
+        264
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Protection": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        980,
+        980
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "FreeBSD-DOC": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        405,
+        405
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

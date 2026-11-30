@@ -1,0 +1,39 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "ee8e90be538f40bba16c99c283beeb89"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "bsd-systemics-w3works-spdx-3290-bounded-notice-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "BSD-Systemics-W3Works",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "edition": "bsd-systemics-w3works-documentary-notice",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "5ef12c3321264660bc2f7f49e140936d",
+  "identity_claim": {
+    "id": "bsd-systemics-w3works-spdx-3290-bounded-notice-mapping-reference-identity",
+    "kind": "claim",
+    "revision": 3
+  },
+  "identity_scope": {
+    "authority": "cpan-crypt-blowfish",
+    "edition": "bsd-systemics-w3works-documentary-notice",
+    "index-lifecycle-decision": "bsd-distribution-notice-references-2026-11-28",
+    "revision": "sha256:d61437443e6912d03677874c7baef242f28119c2c5d8b92b0f3f3660200f98d4"
+  },
+  "kind": "license",
+  "name": "Systemics and W3Works notice in the Crypt-Blowfish 2.14 COPYRIGHT file",
+  "relations": [],
+  "state": "active"
+}

@@ -1,0 +1,163 @@
+{
+  "execution": "01a22370-581a-7a11-9f19-56993c42b512",
+  "phase": "research",
+  "events_sha256": "3f37725b79f2baa0c526bc640bf7ef7ccb50f7eddeb7b136fb5333e1deae2f7c",
+  "session_sha256": "c596e5e8fd5f7c54d31249af525b0c6af6a7da33d6d4c372fbe8066fe645d378",
+  "source_manifest_sha256": "6f479d4c166056a283103dfc34e7d7e1d2970de803ded8ab55b804e810cc556b",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, Codex protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit pins match the three policy documents at `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain direct inspection receipts, apply all six checks to each dependency, and test notice boundaries and alternative readings within the November 28, 2026 cutoff. Publication requires a separate fresh review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-5f2dce5a-b797-49c9-b0a2-9eb1bdc6acd3",
+      "acquisition_id": "18db7fd6eb1044d399eefe45dbf0f523"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-c8236776-9c90-4149-a2ce-e2e00e94f5ae",
+      "acquisition_id": "c06f4d71ab144bb78f8d96ac3313a38c"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-5864e7ae-c382-4cfd-9162-27b96158918b",
+      "acquisition_id": "92bc012e08494806bbccbbe914266241"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-903ad49b-7d48-4ca2-87e1-62599b341460",
+      "acquisition_id": "31f0a3f039ce4416a207b8ddcce557db"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-02a09283-dfef-4edf-9f34-8ababc27c001",
+      "acquisition_id": "9c339781f4b54c598e2eb60b0a824c09"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-da15bf6d-66b1-4618-8991-e6dea97027fe",
+      "acquisition_id": "80943b92826040f29ee88e81abdbe854"
+    },
+    {
+      "alias": "zero-bsd-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/landley/toybox/b31192fd73b382358b1deb33dc6c4cf4ce9c613f/LICENSE",
+      "bytes": 666,
+      "source_sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d",
+      "native_ordinal": 49,
+      "native_event": "exec-50f3a496-cd63-4ec3-88af-976ba802ea0e",
+      "acquisition_id": "84ecd3e2588d489cba48e1543a96516b"
+    },
+    {
+      "alias": "zero-bsd-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/0BSD.txt",
+      "bytes": 643,
+      "source_sha256": "e3f18c71e10d673590eb9856c1d79dd3b4b0d65404efb5e8584dbede7edd608b",
+      "native_ordinal": 54,
+      "native_event": "exec-1f53aae0-6452-4732-ad22-34c1aaa798cd",
+      "acquisition_id": "f4a65aa1935544e78542987320d2d777"
+    },
+    {
+      "alias": "zero-bsd-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/0BSD.json",
+      "bytes": 3794,
+      "source_sha256": "e308da5da661004eea450240e808b6bba33bbe83e22b9ade0bdbe2db3b6e43e4",
+      "native_ordinal": 59,
+      "native_event": "exec-ae63488b-a612-44be-8720-db62895271c0",
+      "acquisition_id": "f2557ab6c4c7467eb028e76c7bf6a41f"
+    },
+    {
+      "alias": "zero-bsd-osi-publication",
+      "url": "https://opensource.org/wp-json/wp/v2/license/1018",
+      "bytes": 3379,
+      "source_sha256": "746b69d6b6decbd2311144588779ab554490671ebac46eebadd4a7013d08fab1",
+      "native_ordinal": 64,
+      "native_event": "exec-0a97b0b1-a423-4720-81e1-ad364e3eef58",
+      "acquisition_id": "94ae8bd59a9748c4925b3a6dcc109175"
+    },
+    {
+      "alias": "bsd-systemics-applied-notice-reference",
+      "url": "https://fastapi.metacpan.org/source/DPARIS/Crypt-DES-2.07/COPYRIGHT",
+      "bytes": 2679,
+      "source_sha256": "d45deca33e6d3a376cad972814f7f03a5939d704ab02f6e9ef3d154b9b4625de",
+      "native_ordinal": 69,
+      "native_event": "exec-dc23ad37-1a5f-4a0a-86d2-97b1cb9d330b",
+      "acquisition_id": "46249c6920504fef9432087892b5ee28"
+    },
+    {
+      "alias": "bsd-systemics-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Systemics.txt",
+      "bytes": 2225,
+      "source_sha256": "68a2c77f4d91f98cb115a7cdb8f02b64b54072795aed28253947e632dc6da2cb",
+      "native_ordinal": 74,
+      "native_event": "exec-e78d5f8f-0989-4a3b-b635-67f25861c278",
+      "acquisition_id": "0e13beb1160641e4ab326c9c76007641"
+    },
+    {
+      "alias": "bsd-systemics-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Systemics.json",
+      "bytes": 9531,
+      "source_sha256": "f501f2b62599bb1b068c33bf842dfbd64654952e2aa7c646cb3b71b27c7d9ae0",
+      "native_ordinal": 79,
+      "native_event": "exec-f12dc797-c965-42f2-97a0-1ea59f0d9d40",
+      "acquisition_id": "b05b989c6b004373a5fede390b3ccf54"
+    },
+    {
+      "alias": "bsd-systemics-w3works-applied-notice-reference",
+      "url": "https://fastapi.metacpan.org/source/DPARIS/Crypt-Blowfish-2.14/COPYRIGHT",
+      "bytes": 3320,
+      "source_sha256": "d61437443e6912d03677874c7baef242f28119c2c5d8b92b0f3f3660200f98d4",
+      "native_ordinal": 84,
+      "native_event": "exec-1f5ce7aa-1f5f-41fb-b2e8-6a4357d23c45",
+      "acquisition_id": "5c2d15de9ccb4bfa911b73a3ed668b52"
+    },
+    {
+      "alias": "bsd-systemics-w3works-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-Systemics-W3Works.txt",
+      "bytes": 3180,
+      "source_sha256": "1c8583429a62a752137d666526601bd81a47fcebc07189f55256dd0904a4e10c",
+      "native_ordinal": 89,
+      "native_event": "exec-f255ff74-85df-4afd-9897-aecf3b2f6ff4",
+      "acquisition_id": "65095719dc8c4feab5c69b6f346865e4"
+    },
+    {
+      "alias": "bsd-systemics-w3works-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-Systemics-W3Works.json",
+      "bytes": 13820,
+      "source_sha256": "0e7803f446cad5ecbfcf9b866d79ee7b2fe0370e2017a8a7b42a9d840bfe4734",
+      "native_ordinal": 94,
+      "native_event": "exec-5fbad1c5-d839-4a99-8c11-d464eed447f5",
+      "acquisition_id": "f363209a763a4e7896455b9eb453fd31"
+    }
+  ],
+  "conclusions": {
+    "0BSD": "supported",
+    "BSD-Systemics": "supported",
+    "BSD-Systemics-W3Works": "supported"
+  }
+}
