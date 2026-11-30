@@ -8,7 +8,7 @@
       "claim": {
         "id": "radvd-spdx-3290-correspondence",
         "kind": "claim",
-        "revision": 4
+        "revision": 5
       },
       "key": "radvd",
       "origin": "spdx",
@@ -26,7 +26,7 @@
   "identity_claim": {
     "id": "radvd-documentary-identity",
     "kind": "claim",
-    "revision": 4
+    "revision": 5
   },
   "identity_scope": {
     "authority": "radvd-project",

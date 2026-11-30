@@ -1,0 +1,172 @@
+{
+  "execution": "01a22365-24c6-7501-ae99-29f52a42848b",
+  "phase": "research",
+  "events_sha256": "2674e024a03ccf8f15535b6def5984edb29817cf013f16ae708140c0c2e86f49",
+  "session_sha256": "bc59d11c2af8329821db110a44df53e89de626e69df0ac20f16f632a8263eaf2",
+  "source_manifest_sha256": "6f32fdab18ff5c08c02cb5a7f84b5a5cadbf842ae4fca6328cef9171a547c88d",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task brief template, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection receipts, check all six evidence criteria per dependency, and test the exact release, notice boundaries, and contrary readings. Publication requires a separate fresh review that repeats the comparison."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-54dc80fe-fa5a-47fe-834e-dd35088f2180",
+      "acquisition_id": "87cf370bffff4d6e9ae8dabcc74af009"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-56315228-7b83-4810-86e8-0aee4939c240",
+      "acquisition_id": "6f79ba75af5a4c76b2100c6d8bcfd2ff"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-acb86d4f-a202-4403-bb44-af314976f764",
+      "acquisition_id": "31fd503092fd45fca35decc0d4ee0d4b"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-8796049a-ff86-4251-a22b-c38cdc778831",
+      "acquisition_id": "6bb2a056d4714a4da8dd84d95200272a"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-728b511b-c8da-4fdc-94be-7b1401847d2e",
+      "acquisition_id": "e8f9c29778a34511ae1f61e1f3b05348"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-47f01aa0-d393-4946-b9f0-80e16e27042f",
+      "acquisition_id": "8eae43776b464da282ca449789eb7cb3"
+    },
+    {
+      "alias": "bsd-4-clause-shortened-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/a/arpwatch/2.1a15-7/arpwatch.c",
+      "bytes": 21874,
+      "source_sha256": "195e10724fc8b4732a8b5104096b3f7a71ccc5ad47f4b50ff4d745d03a5c82ad",
+      "native_ordinal": 49,
+      "native_event": "exec-87f5f5da-66c6-4863-aafe-27cb06ba0fd5",
+      "acquisition_id": "da4c282add6e409e927acb21e7773db6"
+    },
+    {
+      "alias": "bsd-4-clause-shortened-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-4-Clause-Shortened.txt",
+      "bytes": 1048,
+      "source_sha256": "0006343c63f49f803c08b0cf3e918a4fbcd4bef17f3c61ad704aae3474c2472b",
+      "native_ordinal": 54,
+      "native_event": "exec-3036ef47-ba63-48aa-95d9-40177a6954e8",
+      "acquisition_id": "e141993fdd8f4876b0da1925288548eb"
+    },
+    {
+      "alias": "bsd-4-clause-shortened-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-4-Clause-Shortened.json",
+      "bytes": 5296,
+      "source_sha256": "7aae71b423eee053758de1ab2028e9aed3e5f90dc903f4e4ed376c2c0461346a",
+      "native_ordinal": 59,
+      "native_event": "exec-a0e38923-02bd-4b5d-8ce7-4ef7fc78a984",
+      "acquisition_id": "5ad178eb908941e1b5d5f9a9a0ae56f5"
+    },
+    {
+      "alias": "arpwatch-debian-package-metadata",
+      "url": "https://sources.debian.org/data/main/a/arpwatch/2.1a15-7/debian/copyright",
+      "bytes": 2421,
+      "source_sha256": "45274f68f7ec94030e050b80d322cce46124a0b4822250525b23bf886cb4bd6b",
+      "native_ordinal": 64,
+      "native_event": "exec-170652e4-c0ac-4c6f-bf07-74c1de77530d",
+      "acquisition_id": "bd6fce36747f45f1bf0be21d262766bc"
+    },
+    {
+      "alias": "bsd-4-clause-uc-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-doc/989d921f5d4ac8d8b7c831c13b8954ad1901be24/website/content/en/copyright/license.adoc",
+      "bytes": 4731,
+      "source_sha256": "4095f8b92511931fc5cac7c94567bc05fe3c821a6778ad1091d3ce4dbda234f8",
+      "native_ordinal": 69,
+      "native_event": "exec-6384f6cc-0045-4e8e-813f-131c0891a193",
+      "acquisition_id": "41ef225521094026a7599d77d205435b"
+    },
+    {
+      "alias": "bsd-4-clause-uc-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-4-Clause-UC.txt",
+      "bytes": 1771,
+      "source_sha256": "c82a5eb55679a3fd483d992c2428e66ee4b9b05b5b78b4ac916692368955b526",
+      "native_ordinal": 74,
+      "native_event": "exec-f38756eb-8e13-4acf-958e-bd611cc2e527",
+      "acquisition_id": "4f699836352e48fb8df0e3fafac6354a"
+    },
+    {
+      "alias": "bsd-4-clause-uc-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-4-Clause-UC.json",
+      "bytes": 8820,
+      "source_sha256": "67bca65eb3a2cf00f19e2541e7b547b61abb90c88f7b8728a0673c9fee3f9544",
+      "native_ordinal": 79,
+      "native_event": "exec-aa752414-5825-4203-831b-bafa47663e73",
+      "acquisition_id": "936ec9f481ac4951b0b274e30e6a44e1"
+    },
+    {
+      "alias": "bsd-4-3tahoe-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/dspinellis/unix-history-repo/b98826995697c37ced684813f008619460bd7ff8/usr/src/include/sysexits.h",
+      "bytes": 4568,
+      "source_sha256": "6a1dc3025c016a0ce143c6ffb6a373d3223efc7bb054044f31a2c21141289091",
+      "native_ordinal": 84,
+      "native_event": "exec-f18962ea-5bf6-4a5c-bb1e-3124e5f9f594",
+      "acquisition_id": "14a586eb789840a981bb38d1035853da"
+    },
+    {
+      "alias": "bsd-4-3tahoe-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-4.3TAHOE.txt",
+      "bytes": 781,
+      "source_sha256": "e3559579df753e07c08959aefd4c7dad4de1ba036a86956a6fa18c22d5a22052",
+      "native_ordinal": 89,
+      "native_event": "exec-a2bf5ff8-776e-4154-90ee-4faf160c2831",
+      "acquisition_id": "853a5959985e4c0e9cbd388aa2b56d44"
+    },
+    {
+      "alias": "bsd-4-3tahoe-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-4.3TAHOE.json",
+      "bytes": 4481,
+      "source_sha256": "b4aca5d6d20fca3e728e2f266da5ee436f11cc37e119eff04b3e1c6f8c989574",
+      "native_ordinal": 94,
+      "native_event": "exec-87a50d9f-901b-43b8-842c-7a22b2b14290",
+      "acquisition_id": "fbe4638af52e444996d201e61ae6bad5"
+    },
+    {
+      "alias": "tahoe-389ds-compat-header",
+      "url": "https://raw.githubusercontent.com/389ds/389-ds-base/e972e147011b487775627ae2aa8bb407f5b4f436/ldap/include/sysexits-compat.h",
+      "bytes": 5203,
+      "source_sha256": "5c7fb76abdcd48c35209f757668a00c059363ccc33e66d1dc74a803872cde6fe",
+      "native_ordinal": 99,
+      "native_event": "exec-5ae2b677-ba00-487d-a1a3-895118901f6c",
+      "acquisition_id": "d9cdd6646cce4658b0d90a5cfdcccc3d"
+    }
+  ],
+  "conclusions": {
+    "BSD-4-Clause-Shortened": "supported",
+    "BSD-4-Clause-UC": "supported",
+    "BSD-4.3TAHOE": "supported"
+  }
+}
