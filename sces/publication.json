@@ -3,7 +3,7 @@
     {
       "id": "afl-1-1-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "afl-1-1-spdx-3290-correspondence",
@@ -13,7 +13,7 @@
     {
       "id": "afl-1-2-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "afl-1-2-spdx-3290-correspondence",
@@ -23,7 +23,7 @@
     {
       "id": "afl-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "afl-2-0-spdx-3290-correspondence",
@@ -33,7 +33,7 @@
     {
       "id": "afl-2-1-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "afl-2-1-spdx-3290-correspondence",
@@ -43,7 +43,7 @@
     {
       "id": "afl-3-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "afl-3-0-spdx-3290-correspondence",
@@ -58,12 +58,12 @@
     {
       "id": "apache-1-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "apache-1-1-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "apache-1-1-names-provisional",
@@ -83,7 +83,7 @@
     {
       "id": "apache-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "apache-2-0-license-spdx-3290-correspondence",
@@ -93,27 +93,27 @@
     {
       "id": "aswf-digital-assets-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "aswf-digital-assets-1-0-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "aswf-digital-assets-1-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "aswf-digital-assets-1-1-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "autoconf-exception-2-0-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "autoconf-exception-2-0-documented-base-license",
@@ -128,7 +128,7 @@
     {
       "id": "autoconf-exception-3-0-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "autoconf-exception-3-0-documented-base-license",
@@ -143,7 +143,7 @@
     {
       "id": "autoconf-exception-generic-3-0-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "autoconf-exception-generic-3-0-documented-base-license",
@@ -158,7 +158,7 @@
     {
       "id": "autoconf-exception-generic-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "autoconf-exception-generic-documented-base-license",
@@ -173,7 +173,7 @@
     {
       "id": "autoconf-exception-macro-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "autoconf-exception-macro-documented-base-license",
@@ -188,7 +188,7 @@
     {
       "id": "bison-exception-1-24-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "bison-exception-1-24-documented-base-license",
@@ -203,7 +203,7 @@
     {
       "id": "bison-exception-2-2-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "bison-exception-2-2-documented-base-license",
@@ -223,7 +223,7 @@
     {
       "id": "bsd-1-clause-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "bsd-2-clause-first-lines-spdx-3290-bounded-notice-mapping",
@@ -233,7 +233,7 @@
     {
       "id": "bsd-2-clause-first-lines-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "bsd-2-clause-freebsd-spdx-3290-bounded-notice-mapping",
@@ -243,7 +243,7 @@
     {
       "id": "bsd-2-clause-freebsd-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "bsd-2-clause-netbsd-spdx-3290-bounded-notice-mapping",
@@ -253,7 +253,17 @@
     {
       "id": "bsd-2-clause-netbsd-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-patent-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
       "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-patent-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
     },
     {
       "id": "bsd-2-clause-pkgconf-disclaimer-spdx-3290-bounded-notice-mapping",
@@ -263,7 +273,7 @@
     {
       "id": "bsd-2-clause-pkgconf-disclaimer-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "bsd-2-clause-pos-unchanged-spdx-3290-bounded-notice-mapping",
@@ -273,7 +283,17 @@
     {
       "id": "bsd-2-clause-pos-unchanged-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
       "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
     },
     {
       "id": "bsd-2-clause-views-spdx-3290-bounded-notice-mapping",
@@ -283,7 +303,27 @@
     {
       "id": "bsd-2-clause-views-spdx-3290-bounded-notice-mapping-reference-identity",
       "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-3-clause-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
       "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-4-clause-uc-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-uc-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
     },
     {
       "id": "bsd-darwin-binary-provisional",
@@ -293,7 +333,7 @@
     {
       "id": "bsd-darwin-documentary-canonical-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bsd-darwin-source-provisional",
@@ -303,7 +343,7 @@
     {
       "id": "bsd-darwin-spdx-3290-canonical-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bsd-flex-binary-provisional",
@@ -313,7 +353,7 @@
     {
       "id": "bsd-flex-documentary-canonical-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bsd-flex-source-provisional",
@@ -323,7 +363,7 @@
     {
       "id": "bsd-flex-spdx-3290-canonical-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bsd-openwebui-binary-provisional",
@@ -338,7 +378,7 @@
     {
       "id": "bsd-openwebui-documentary-canonical-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "bsd-openwebui-source-provisional",
@@ -348,12 +388,12 @@
     {
       "id": "bsd-openwebui-spdx-3290-canonical-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-1-0-license-spdx-3290-correspondence",
@@ -363,7 +403,7 @@
     {
       "id": "cc-by-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-2-0-license-spdx-3290-correspondence",
@@ -373,7 +413,7 @@
     {
       "id": "cc-by-2-5-au-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-2-5-au-license-spdx-3290-correspondence",
@@ -383,7 +423,7 @@
     {
       "id": "cc-by-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-2-5-license-spdx-3290-correspondence",
@@ -393,7 +433,7 @@
     {
       "id": "cc-by-3-0-at-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-at-license-spdx-3290-correspondence",
@@ -403,7 +443,7 @@
     {
       "id": "cc-by-3-0-au-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-au-license-spdx-3290-correspondence",
@@ -413,7 +453,7 @@
     {
       "id": "cc-by-3-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-de-license-spdx-3290-correspondence",
@@ -423,12 +463,12 @@
     {
       "id": "cc-by-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-igo-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-igo-license-spdx-3290-correspondence",
@@ -443,7 +483,7 @@
     {
       "id": "cc-by-3-0-nl-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-nl-license-spdx-3290-correspondence",
@@ -453,7 +493,7 @@
     {
       "id": "cc-by-3-0-us-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-3-0-us-license-spdx-3290-correspondence",
@@ -463,7 +503,7 @@
     {
       "id": "cc-by-4-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-4-0-license-spdx-3290-correspondence",
@@ -473,7 +513,7 @@
     {
       "id": "cc-by-nc-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-1-0-license-spdx-3290-correspondence",
@@ -483,7 +523,7 @@
     {
       "id": "cc-by-nc-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-2-0-license-spdx-3290-correspondence",
@@ -493,7 +533,7 @@
     {
       "id": "cc-by-nc-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-2-5-license-spdx-3290-correspondence",
@@ -503,7 +543,7 @@
     {
       "id": "cc-by-nc-3-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-3-0-de-license-spdx-3290-correspondence",
@@ -513,12 +553,12 @@
     {
       "id": "cc-by-nc-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-3-0-igo-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-3-0-igo-license-spdx-3290-correspondence",
@@ -533,7 +573,7 @@
     {
       "id": "cc-by-nc-4-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-4-0-license-spdx-3290-correspondence",
@@ -543,7 +583,7 @@
     {
       "id": "cc-by-nc-nd-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-1-0-license-spdx-3290-correspondence",
@@ -553,7 +593,7 @@
     {
       "id": "cc-by-nc-nd-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-2-0-license-spdx-3290-correspondence",
@@ -563,7 +603,7 @@
     {
       "id": "cc-by-nc-nd-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-2-5-license-spdx-3290-correspondence",
@@ -573,7 +613,7 @@
     {
       "id": "cc-by-nc-nd-3-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-3-0-de-license-spdx-3290-correspondence",
@@ -583,12 +623,12 @@
     {
       "id": "cc-by-nc-nd-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-3-0-igo-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-3-0-igo-license-spdx-3290-correspondence",
@@ -603,7 +643,7 @@
     {
       "id": "cc-by-nc-nd-4-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-nd-4-0-license-spdx-3290-correspondence",
@@ -613,7 +653,7 @@
     {
       "id": "cc-by-nc-sa-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-1-0-license-spdx-3290-correspondence",
@@ -623,7 +663,7 @@
     {
       "id": "cc-by-nc-sa-2-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-2-0-de-license-spdx-3290-correspondence",
@@ -633,12 +673,12 @@
     {
       "id": "cc-by-nc-sa-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-2-0-fr-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-2-0-fr-license-spdx-3290-correspondence",
@@ -653,7 +693,7 @@
     {
       "id": "cc-by-nc-sa-2-0-uk-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-2-0-uk-license-spdx-3290-correspondence",
@@ -663,7 +703,7 @@
     {
       "id": "cc-by-nc-sa-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-2-5-license-spdx-3290-correspondence",
@@ -673,7 +713,7 @@
     {
       "id": "cc-by-nc-sa-3-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-3-0-de-license-spdx-3290-correspondence",
@@ -683,12 +723,12 @@
     {
       "id": "cc-by-nc-sa-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-3-0-igo-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-3-0-igo-license-spdx-3290-correspondence",
@@ -703,7 +743,7 @@
     {
       "id": "cc-by-nc-sa-4-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nc-sa-4-0-license-spdx-3290-correspondence",
@@ -713,7 +753,7 @@
     {
       "id": "cc-by-nd-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nd-1-0-license-spdx-3290-correspondence",
@@ -723,7 +763,7 @@
     {
       "id": "cc-by-nd-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nd-2-0-license-spdx-3290-correspondence",
@@ -733,7 +773,7 @@
     {
       "id": "cc-by-nd-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nd-2-5-license-spdx-3290-correspondence",
@@ -743,7 +783,7 @@
     {
       "id": "cc-by-nd-3-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nd-3-0-de-license-spdx-3290-correspondence",
@@ -753,7 +793,7 @@
     {
       "id": "cc-by-nd-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nd-3-0-license-spdx-3290-correspondence",
@@ -763,7 +803,7 @@
     {
       "id": "cc-by-nd-4-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-nd-4-0-license-spdx-3290-correspondence",
@@ -773,7 +813,7 @@
     {
       "id": "cc-by-sa-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-1-0-license-spdx-3290-correspondence",
@@ -783,7 +823,7 @@
     {
       "id": "cc-by-sa-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-2-0-license-spdx-3290-correspondence",
@@ -793,7 +833,7 @@
     {
       "id": "cc-by-sa-2-0-uk-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-2-0-uk-license-spdx-3290-correspondence",
@@ -803,7 +843,7 @@
     {
       "id": "cc-by-sa-2-1-jp-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-2-1-jp-license-spdx-3290-correspondence",
@@ -813,7 +853,7 @@
     {
       "id": "cc-by-sa-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-2-5-license-spdx-3290-correspondence",
@@ -823,7 +863,7 @@
     {
       "id": "cc-by-sa-3-0-at-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-3-0-at-license-spdx-3290-correspondence",
@@ -833,7 +873,7 @@
     {
       "id": "cc-by-sa-3-0-de-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-3-0-de-license-spdx-3290-correspondence",
@@ -843,12 +883,12 @@
     {
       "id": "cc-by-sa-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-3-0-igo-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-3-0-igo-license-spdx-3290-correspondence",
@@ -863,7 +903,7 @@
     {
       "id": "cc-by-sa-4-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-by-sa-4-0-license-spdx-3290-correspondence",
@@ -873,7 +913,7 @@
     {
       "id": "cc-sa-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "cc-sa-1-0-license-spdx-3290-correspondence",
@@ -883,7 +923,7 @@
     {
       "id": "cc0-10-canonical-identity-mapping",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "cc0-10-spdx-3290-correspondence",
@@ -893,7 +933,7 @@
     {
       "id": "checkmk-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "checkmk-spdx-3290-correspondence",
@@ -903,7 +943,7 @@
     {
       "id": "classpath-exception-2-0-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "classpath-exception-2-0-documented-base-license",
@@ -918,7 +958,7 @@
     {
       "id": "classpath-exception-2-0-short-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "classpath-exception-2-0-short-documented-base-license",
@@ -933,17 +973,17 @@
     {
       "id": "cryptoswift-documentary-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "cryptoswift-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "cryptsetup-openssl-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "cryptsetup-openssl-exception-documented-base-license",
@@ -958,7 +998,7 @@
     {
       "id": "diffmark-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "diffmark-spdx-3290-correspondence",
@@ -968,7 +1008,7 @@
     {
       "id": "dl-de-by-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "dl-de-by-2-0-spdx-3290-correspondence",
@@ -978,7 +1018,7 @@
     {
       "id": "dl-de-zero-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "dl-de-zero-2-0-spdx-3290-correspondence",
@@ -988,7 +1028,7 @@
     {
       "id": "etalab-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "etalab-2-0-spdx-3290-correspondence",
@@ -998,27 +1038,27 @@
     {
       "id": "eupl-1-0-rendered-edition-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "eupl-1-0-rendered-edition-spdx-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "eupl-1-1-rendered-edition-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "eupl-1-1-rendered-edition-spdx-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "eupl-1-2-documentary-license-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "eupl-1-2-license-spdx-3290-correspondence",
@@ -1028,7 +1068,7 @@
     {
       "id": "fair-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "fair-spdx-3290-correspondence",
@@ -1038,22 +1078,22 @@
     {
       "id": "fsf-gpl-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "fsf-gpl-3-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "fsf-lgpl-2-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "furuseth-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "furuseth-spdx-3290-correspondence",
@@ -1063,7 +1103,7 @@
     {
       "id": "gcc-exception-2-0-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gcc-exception-2-0-documented-base-license",
@@ -1078,7 +1118,7 @@
     {
       "id": "gcc-exception-2-0-note-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gcc-exception-2-0-note-documented-base-license",
@@ -1091,9 +1131,24 @@
       "revision": 1
     },
     {
+      "id": "gfdl-1-1-spdx-3290-legacy-edition-catalog-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gfdl-1-2-spdx-3290-legacy-edition-catalog-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gfdl-1-3-spdx-3290-legacy-edition-catalog-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
       "id": "gnu-compiler-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gnu-compiler-exception-documented-base-license",
@@ -1108,7 +1163,7 @@
     {
       "id": "gnu-fdl-v1-1-edition-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gnu-fdl-v1-1-spdx-3290-invariants-only",
@@ -1143,7 +1198,7 @@
     {
       "id": "gnu-fdl-v1-2-edition-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gnu-fdl-v1-2-spdx-3290-invariants-only",
@@ -1178,7 +1233,7 @@
     {
       "id": "gnu-fdl-v1-3-edition-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gnu-fdl-v1-3-spdx-3290-invariants-only",
@@ -1223,12 +1278,12 @@
     {
       "id": "gpl-2-0-plus-spdx-3290-bounded-notice-mapping",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "gpl-2-0-spdx-3290-bounded-notice-mapping",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "gpl-3-0-only-license-spdx-3290-correspondence",
@@ -1243,17 +1298,17 @@
     {
       "id": "gpl-3-0-plus-spdx-3290-bounded-notice-mapping",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "gpl-3-0-spdx-3290-bounded-notice-mapping",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "gstreamer-exception-2005-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gstreamer-exception-2005-documented-base-license",
@@ -1268,7 +1323,7 @@
     {
       "id": "gstreamer-exception-2008-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "gstreamer-exception-2008-documented-base-license",
@@ -1293,22 +1348,22 @@
     {
       "id": "identity-observation-mp1-historical-attribution",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "identity-observation-mp2-historical-attribution",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "identity-observation-mpvar-historical-attribution",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "independent-modules-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "independent-modules-exception-documented-base-license",
@@ -1323,7 +1378,7 @@
     {
       "id": "jam-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "jam-spdx-3290-correspondence",
@@ -1333,7 +1388,7 @@
     {
       "id": "jove-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "jove-spdx-3290-correspondence",
@@ -1343,7 +1398,7 @@
     {
       "id": "kazlib-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "kazlib-spdx-3290-correspondence",
@@ -1353,7 +1408,7 @@
     {
       "id": "kvirc-openssl-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "kvirc-openssl-exception-documented-base-license",
@@ -1378,17 +1433,17 @@
     {
       "id": "lgpl-2-1-plus-spdx-3290-bounded-notice-mapping",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "lgpl-2-1-spdx-3290-bounded-notice-mapping",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "libtool-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "libtool-exception-documented-base-license",
@@ -1403,47 +1458,47 @@
     {
       "id": "linux-man-pages-1-para-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-1-para-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-copyleft-2-para-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-copyleft-2-para-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-copyleft-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-copyleft-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-copyleft-var-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "linux-man-pages-copyleft-var-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "llvm-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "llvm-exception-documented-base-license",
@@ -1478,12 +1533,12 @@
     {
       "id": "lppl-1-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-0-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-0-publisher-notice-instructions",
@@ -1513,12 +1568,12 @@
     {
       "id": "lppl-1-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-1-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-1-publisher-notice-instructions",
@@ -1548,12 +1603,12 @@
     {
       "id": "lppl-1-2-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-2-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-2-publisher-notice-instructions",
@@ -1583,12 +1638,12 @@
     {
       "id": "lppl-1-3a-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-3a-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-3a-publisher-notice-instructions",
@@ -1618,12 +1673,12 @@
     {
       "id": "lppl-1-3c-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-3c-license-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "lppl-1-3c-publisher-notice-instructions",
@@ -1638,7 +1693,7 @@
     {
       "id": "mit-osi-reference-form-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "mit-osi-reference-grant-scope",
@@ -1673,12 +1728,12 @@
     {
       "id": "mpl-1-0-historical-reference-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "mpl-1-0-historical-reference-spdx-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "mpl-1-0-initial-grant-provisional",
@@ -1698,12 +1753,12 @@
     {
       "id": "mpl-1-1-historical-reference-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "mpl-1-1-historical-reference-spdx-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "mpl-1-1-initial-grant-provisional",
@@ -1723,7 +1778,7 @@
     {
       "id": "nbpl-1-0-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "nbpl-1-0-spdx-3290-correspondence",
@@ -1733,7 +1788,7 @@
     {
       "id": "newsletr-documentary-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "newsletr-spdx-3290-correspondence",
@@ -1743,7 +1798,7 @@
     {
       "id": "ngrep-documentary-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "ngrep-spdx-3290-correspondence",
@@ -1753,7 +1808,7 @@
     {
       "id": "nlod-1-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "nlod-1-0-spdx-3290-correspondence",
@@ -1763,7 +1818,7 @@
     {
       "id": "nlod-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "nlod-2-0-spdx-3290-correspondence",
@@ -1773,7 +1828,7 @@
     {
       "id": "nlpl-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "nlpl-spdx-3290-correspondence",
@@ -1783,12 +1838,12 @@
     {
       "id": "npl-1-0-historical-reference-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "npl-1-0-historical-reference-spdx-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "npl-1-0-other-products-provisional",
@@ -1808,12 +1863,12 @@
     {
       "id": "npl-1-1-historical-reference-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "npl-1-1-historical-reference-spdx-correspondence",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "npl-1-1-other-products-provisional",
@@ -1828,7 +1883,7 @@
     {
       "id": "nposl-3-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "nposl-3-0-spdx-3290-correspondence",
@@ -1838,7 +1893,7 @@
     {
       "id": "ocaml-lgpl-linking-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "ocaml-lgpl-linking-exception-documented-base-license",
@@ -1853,7 +1908,7 @@
     {
       "id": "odbl-1-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "odbl-1-0-spdx-3290-correspondence",
@@ -1863,7 +1918,7 @@
     {
       "id": "odc-by-1-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "odc-by-1-0-spdx-3290-correspondence",
@@ -1898,7 +1953,7 @@
     {
       "id": "ogl-canada-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "ogl-canada-2-0-spdx-3290-correspondence",
@@ -1908,7 +1963,7 @@
     {
       "id": "ogl-uk-1-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "ogl-uk-1-0-spdx-3290-correspondence",
@@ -1918,7 +1973,7 @@
     {
       "id": "ogl-uk-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "ogl-uk-2-0-spdx-3290-correspondence",
@@ -1928,7 +1983,7 @@
     {
       "id": "ogl-uk-3-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "ogl-uk-3-0-spdx-3290-correspondence",
@@ -1938,7 +1993,7 @@
     {
       "id": "oldap-1-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-1-1-license-spdx-3290-correspondence",
@@ -1948,7 +2003,7 @@
     {
       "id": "oldap-1-2-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-1-2-license-spdx-3290-correspondence",
@@ -1958,7 +2013,7 @@
     {
       "id": "oldap-1-3-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-1-3-license-spdx-3290-correspondence",
@@ -1968,7 +2023,7 @@
     {
       "id": "oldap-1-4-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-1-4-license-spdx-3290-correspondence",
@@ -1978,7 +2033,7 @@
     {
       "id": "oldap-2-0-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-0-1-license-spdx-3290-correspondence",
@@ -1988,7 +2043,7 @@
     {
       "id": "oldap-2-0-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-0-license-spdx-3290-correspondence",
@@ -1998,7 +2053,7 @@
     {
       "id": "oldap-2-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-1-license-spdx-3290-correspondence",
@@ -2008,7 +2063,7 @@
     {
       "id": "oldap-2-2-1-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-2-1-license-spdx-3290-correspondence",
@@ -2018,7 +2073,7 @@
     {
       "id": "oldap-2-2-2-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-2-2-license-spdx-3290-correspondence",
@@ -2028,7 +2083,7 @@
     {
       "id": "oldap-2-2-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-2-license-spdx-3290-correspondence",
@@ -2038,7 +2093,7 @@
     {
       "id": "oldap-2-3-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-3-license-spdx-3290-correspondence",
@@ -2048,7 +2103,7 @@
     {
       "id": "oldap-2-4-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-4-license-spdx-3290-correspondence",
@@ -2058,7 +2113,7 @@
     {
       "id": "oldap-2-5-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-5-license-spdx-3290-correspondence",
@@ -2068,7 +2123,7 @@
     {
       "id": "oldap-2-6-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-6-license-spdx-3290-correspondence",
@@ -2078,7 +2133,7 @@
     {
       "id": "oldap-2-7-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-7-license-spdx-3290-correspondence",
@@ -2088,7 +2143,7 @@
     {
       "id": "oldap-2-8-documentary-license-identity",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "oldap-2-8-license-spdx-3290-correspondence",
@@ -2098,7 +2153,7 @@
     {
       "id": "openjdk-assembly-exception-1-0-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "openjdk-assembly-exception-1-0-documented-base-license",
@@ -2113,7 +2168,7 @@
     {
       "id": "openvpn-openssl-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "openvpn-openssl-exception-documented-base-license",
@@ -2128,7 +2183,7 @@
     {
       "id": "osl-1-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "osl-1-0-spdx-3290-correspondence",
@@ -2138,7 +2193,7 @@
     {
       "id": "osl-1-1-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "osl-1-1-spdx-3290-correspondence",
@@ -2148,7 +2203,7 @@
     {
       "id": "osl-2-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "osl-2-0-spdx-3290-correspondence",
@@ -2158,7 +2213,7 @@
     {
       "id": "osl-2-1-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "osl-2-1-spdx-3290-correspondence",
@@ -2168,7 +2223,7 @@
     {
       "id": "osl-3-0-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "osl-3-0-spdx-3290-correspondence",
@@ -2178,7 +2233,7 @@
     {
       "id": "pddl-1-0-reference-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "pddl-1-0-spdx-3290-correspondence",
@@ -2188,7 +2243,7 @@
     {
       "id": "polyform-perimeter-publisher-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "polyform-perimeter-qualified-competition-scope",
@@ -2203,7 +2258,7 @@
     {
       "id": "polyform-perimeter-retained-publisher-crosswalk",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "polyform-shield-noncompete-scope",
@@ -2213,7 +2268,7 @@
     {
       "id": "polyform-shield-publisher-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "polyform-shield-recipient-notice-obligation",
@@ -2223,12 +2278,12 @@
     {
       "id": "polyform-shield-retained-publisher-crosswalk",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "radvd-documentary-identity",
       "kind": "claim",
-      "revision": 4
+      "revision": 5
     },
     {
       "id": "radvd-spdx-3290-correspondence",
@@ -2238,7 +2293,7 @@
     {
       "id": "rsync-linking-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "rsync-linking-exception-documented-base-license",
@@ -2253,17 +2308,17 @@
     {
       "id": "sil-ofl-1-0-documentary-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "sil-ofl-1-1-documentary-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "sqlitestudio-openssl-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "sqlitestudio-openssl-exception-documented-base-license",
@@ -2278,7 +2333,7 @@
     {
       "id": "stunnel-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "stunnel-exception-documented-base-license",
@@ -2293,7 +2348,7 @@
     {
       "id": "swift-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "swift-exception-documented-base-license",
@@ -2308,17 +2363,17 @@
     {
       "id": "swl-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "swl-spdx-3290-correspondence",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "texinfo-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "texinfo-exception-documented-base-license",
@@ -2333,7 +2388,7 @@
     {
       "id": "vixie-cron-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "vixie-cron-spdx-3290-correspondence",
@@ -2343,7 +2398,7 @@
     {
       "id": "vostrom-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "vostrom-spdx-3290-correspondence",
@@ -2353,7 +2408,7 @@
     {
       "id": "w3c-1998-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "w3c-1998-spdx-3290-correspondence",
@@ -2363,7 +2418,7 @@
     {
       "id": "w3c-2002-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "w3c-2002-spdx-3290-correspondence",
@@ -2373,7 +2428,7 @@
     {
       "id": "w3c-2015-reference-identity",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     {
       "id": "w3c-2015-spdx-3290-correspondence",
@@ -2383,7 +2438,7 @@
     {
       "id": "x11vnc-openssl-exception-documentary-exception-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "x11vnc-openssl-exception-documented-base-license",
@@ -2398,7 +2453,7 @@
     {
       "id": "xskat-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "xskat-spdx-3290-correspondence",
@@ -2408,17 +2463,37 @@
     {
       "id": "xzoom-documentary-identity",
       "kind": "claim",
-      "revision": 3
+      "revision": 4
     },
     {
       "id": "xzoom-spdx-3290-correspondence",
       "kind": "claim",
       "revision": 3
+    },
+    {
+      "id": "zlib-acknowledgement-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zlib-acknowledgement-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "zlib-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zlib-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
     }
   ],
   "dataset": "license-index",
-  "dataset_version": "0.2.23",
-  "evaluated_at": "2026-11-30T00:16:15Z",
+  "dataset_version": "0.2.24",
+  "evaluated_at": "2026-11-30T03:32:45Z",
   "exclusions": [
     "Historical authorship, original publication date, variant equivalence, implied patent grants, and the status of an individual excerpt as a substantial portion.",
     "A particular work’s actual license grant, compliance or compatibility, jurisdiction-specific outcomes, and standalone redistribution of the generated SPDX representation.",
@@ -2462,15 +2537,16 @@
     "Each comparison is bounded by the project passage and pinned SPDX files identified in its claim. The ngrep comparison covers Jordan RitterÃ¢â‚¬â„¢s notice. Each lifecycle is the Index decision for the exact cited reference. These records do not determine licensing of other works, reuse or installation.",
     "The LPPL findings concern the identified publisher files and notices only. Any project-specific licensing choice or representation change requires separate assessment. Inclusion in this selection does not install or package an edition.",
     "The findings are specific to the cited documents, passages and lifecycle decisions. Newsletr concerns the CTAN README. Earlier unselected revisions concern the separate macro file.",
-    "Newly selected correspondence describes only the named publisher captures, catalog inputs and fixed comparisons. It establishes no unqualified neighboring identity, new installation route or statement of project-specific version election."
+    "Newly selected correspondence describes only the named publisher captures, catalog inputs and fixed comparisons. It establishes no unqualified neighboring identity, new installation route or statement of project-specific version election.",
+    "The attached retained source archives preserve original bytes. The structured controlling citations delimit independently reviewed passages for the selections."
   ],
   "previous_report": {
-    "path": "sces/releases/project-documentary-notices-policy-bound-0-2-22/qualification.json",
-    "sha256": "fea966fd5a34a1c6d9fd74dd245d94eff3129e6baa81431179f01fceb99bc0ae"
+    "path": "sces/releases/bsd-and-gnu-controlling-documentary-evidence-0-2-23/qualification.json",
+    "sha256": "cee9683e62a87cf1945001cde71b3e86f5c3adad9bc2b2325f75a842a6eac515"
   },
-  "release": "bsd-and-gnu-controlling-documentary-evidence-0-2-23",
-  "research_cutoff": "2026-11-30T00:16:15Z",
+  "release": "bsd-gnu-and-compression-documentary-evidence-0-2-24",
+  "research_cutoff": "2026-11-30T03:32:45Z",
   "schema_version": "1.0.0",
-  "scope": "The named OSI MIT reference form, PolyForm Perimeter 1.0.1, and PolyForm Shield 1.0.0. The scope covers the existing MIT documentary and representation claims, plus scoped publisher identity, crosswalk, competing-product and notice claims for the two named PolyForm editions. It also covers the exact Creative Commons CC0 1.0 Universal publisher identity and pinned SPDX correspondence. It also covers 12 exact public-data publisher references and their corresponding identifiers in SPDX 3.29.0. This selection adds 19 documentary publisher identities and their 37 scoped SPDX 3.29.0 correspondences. This selection adds 32 documentary publisher identities and their 35 scoped SPDX 3.29.0 correspondences. It records 28 exact base-scope claims. It also covers 12 Creative Commons 2.0 and 2.5 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 12 Creative Commons 3.0 Unported and 4.0 International publisher reference identities and exact SPDX documentary crosswalks. It also covers 6 Creative Commons 1.0 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 7 German-language Creative Commons publisher reference identities and exact SPDX documentary crosswalks. It also covers 1 EUPL 1.2 publisher reference identity and SPDX documentary correspondence. It also covers 16 OpenLDAP publisher reference identities and scoped SPDX documentary correspondences. It also covers 16 additional Creative Commons publisher reference identities and scoped SPDX documentary correspondences. It also covers the three exact Darwin, Flex and OpenWebUI project reference identities and scoped SPDX documentary correspondences. It also covers five LaTeX Project publisher references, the Apache 1.1 example, and their scoped SPDX edition correspondences. It includes source and binary redistribution notices for the three pinned BSD project references and the Open WebUI branding restriction. It includes ten edition-specific LPPL distribution provisions and four Apache 1.1 example provisions. It includes the ASWF Digital Assets 1.0 and 1.1 template identities and their scoped SPDX correspondences. It includes the Commission-rendered English EUPL 1.0 and 1.1 edition identities and their scoped SPDX 3.29.0 correspondences. It includes four pinned Linux man-pages notice identities and their SPDX 3.29.0 licenseText correspondences. It includes historical Mozilla Public License and Netscape Public License references for editions 1.0 and 1.1 and their scoped SPDX 3.29.0 documentary correspondences. It includes eleven edition-specific permission, notice and source-disclosure claims for the historical Mozilla and Netscape references. It includes dated approvals reported by the ASWF project README and revision-specific notice comparisons in three historical Linux man-pages source files. The Index records five project notice identities and their documentary correspondences to the pinned SPDX 3.29.0 entries ngrep, Vixie-Cron, jove, radvd and NBPL-1.0. The Index records five edition-specific LPPL publisher plaintext revisions, their document-copy provisions, and their application notice instructions. The Index records the project notices identified under Furuseth, NLPL, diffmark, Kazlib, xzoom, XSkat, Fair, Jam, Newsletr and VOSTROM and their passage-specific correspondences to the pinned SPDX representations. The accompanying producer records document Checkmk, CryptoSwift, SWL within their selected source scopes. The selected ten earlier project-notice findings also have new paired policy-first verifications. The selection retains superseded research and independently reviewed predecessor records as history. It adds the exact FreeBSD ifaddrs.h, FreeBSD sbuf.h and Stanford Protégé notice references and six exact GNU license-list representations, including their bounded SPDX 3.29.0 correspondences. It includes the independently reviewed first-lines, FreeBSD archive, NetBSD Foundation, and Audacious pkgconf-disclaimer references.",
-  "source_commit": "8661118beb364e627eaaca8c36273de13ae58145"
+  "scope": "The named OSI MIT reference form, PolyForm Perimeter 1.0.1, and PolyForm Shield 1.0.0. The scope covers the existing MIT documentary and representation claims, plus scoped publisher identity, crosswalk, competing-product and notice claims for the two named PolyForm editions. It also covers the exact Creative Commons CC0 1.0 Universal publisher identity and pinned SPDX correspondence. It also covers 12 exact public-data publisher references and their corresponding identifiers in SPDX 3.29.0. This selection adds 19 documentary publisher identities and their 37 scoped SPDX 3.29.0 correspondences. This selection adds 32 documentary publisher identities and their 35 scoped SPDX 3.29.0 correspondences. It records 28 exact base-scope claims. It also covers 12 Creative Commons 2.0 and 2.5 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 12 Creative Commons 3.0 Unported and 4.0 International publisher reference identities and exact SPDX documentary crosswalks. It also covers 6 Creative Commons 1.0 Generic publisher reference identities and exact SPDX documentary crosswalks. It also covers 7 German-language Creative Commons publisher reference identities and exact SPDX documentary crosswalks. It also covers 1 EUPL 1.2 publisher reference identity and SPDX documentary correspondence. It also covers 16 OpenLDAP publisher reference identities and scoped SPDX documentary correspondences. It also covers 16 additional Creative Commons publisher reference identities and scoped SPDX documentary correspondences. It also covers the three exact Darwin, Flex and OpenWebUI project reference identities and scoped SPDX documentary correspondences. It also covers five LaTeX Project publisher references, the Apache 1.1 example, and their scoped SPDX edition correspondences. It includes source and binary redistribution notices for the three pinned BSD project references and the Open WebUI branding restriction. It includes ten edition-specific LPPL distribution provisions and four Apache 1.1 example provisions. It includes the ASWF Digital Assets 1.0 and 1.1 template identities and their scoped SPDX correspondences. It includes the Commission-rendered English EUPL 1.0 and 1.1 edition identities and their scoped SPDX 3.29.0 correspondences. It includes four pinned Linux man-pages notice identities and their SPDX 3.29.0 licenseText correspondences. It includes historical Mozilla Public License and Netscape Public License references for editions 1.0 and 1.1 and their scoped SPDX 3.29.0 documentary correspondences. It includes eleven edition-specific permission, notice and source-disclosure claims for the historical Mozilla and Netscape references. It includes dated approvals reported by the ASWF project README and revision-specific notice comparisons in three historical Linux man-pages source files. The Index records five project notice identities and their documentary correspondences to the pinned SPDX 3.29.0 entries ngrep, Vixie-Cron, jove, radvd and NBPL-1.0. The Index records five edition-specific LPPL publisher plaintext revisions, their document-copy provisions, and their application notice instructions. The Index records the project notices identified under Furuseth, NLPL, diffmark, Kazlib, xzoom, XSkat, Fair, Jam, Newsletr and VOSTROM and their passage-specific correspondences to the pinned SPDX representations. The accompanying producer records document Checkmk, CryptoSwift, SWL within their selected source scopes. The selected ten earlier project-notice findings also have new paired policy-first verifications. The selection retains superseded research and independently reviewed predecessor records as history. It adds the exact FreeBSD ifaddrs.h, FreeBSD sbuf.h and Stanford Protégé notice references and six exact GNU license-list representations, including their bounded SPDX 3.29.0 correspondences. It includes the independently reviewed first-lines, FreeBSD archive, NetBSD Foundation, and Audacious pkgconf-disclaimer references. The selection adds exact historical BSD, GNU FDL and compression references and incorporates freshly verified retained-source citations.",
+  "source_commit": "3dc60e5807ff3710e56a0d26d77bae8894444502"
 }
