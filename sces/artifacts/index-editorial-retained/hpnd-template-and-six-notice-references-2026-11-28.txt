@@ -1,0 +1,26 @@
+# Reference classifications for the HPND template and six notices
+
+The template classification preserves the historical OSI documentary reference.
+The applied notices retain their exact holders and individual source ranges.
+
+## Reference classifications
+
+| Subject ID | Index reference name | Index edition | Reference revision | Index state | Instrument kind |
+| --- | --- | --- | --- | --- | --- |
+| `e41948fbc23d465398b9f265e7310b0a` | Historical Permission Notice and Disclaimer template published by OSI | `hpnd-documentary-notice` | `sha256:9d98af67ad234eafd22e46f9a69a7fa9fc2656721c0783669aad7858b362a090` | `historical` | `license` |
+| `adf616d14f1a428384599bc22deb7bfa` | USC permission notice in pinned MIT Kerberos NOTICE | `hpnd-export-us-acknowledgement-documentary-notice` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | `active` | `license` |
+| `7246f7def82c4bba857452886fb86779` | CyberSAFE and MIT permission notice in pinned MIT Kerberos NOTICE | `hpnd-export-us-modify-documentary-notice` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | `active` | `license` |
+| `12043f7b561d4ae7a2e5daba71797e27` | Apple permission notice in pinned MIT Kerberos NOTICE | `hpnd-export2-us-documentary-notice` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | `active` | `license` |
+| `fca097508e8144669acd26c3b514d3d7` | Christian Groessler notice in pinned Newlib Z8000 source | `hpnd-merchantability-variant-documentary-notice` | `sha256:365e6b79ce00ffd3c781811aa074cd013df8d5b01980adb02008b14e71bf7d78` | `active` | `license` |
+| `4631c261c69c41ec86b9b894bc586177` | Jim Knoble grant-first notice in x11-ssh-askpass README | `hpnd-sell-variant-mit-disclaimer-documentary-notice` | `sha256:b06744ff5bd3ec9fb9582dcce42b3c082b56da03facccd8e7c2135ad850ed56a` | `active` | `license` |
+| `d0338b6c0a044dad8f8fd175f0e4e0ac` | Disclaimer-first notice in pinned x11-ssh-askpass dynlist.c | `hpnd-sell-variant-mit-disclaimer-rev-documentary-notice` | `sha256:7f98a10e9d6406a20933858769aa674383617a1ad933cb51422dc05e3f2a91d8` | `active` | `license` |
+
+## Publisher references
+
+- Historical Permission Notice and Disclaimer template published by OSI. [Dated publisher capture](https://opensource.org/wp-json/wp/v2/license/389)
+- USC permission notice in pinned MIT Kerberos NOTICE. [Dated publisher capture](https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE)
+- CyberSAFE and MIT permission notice in pinned MIT Kerberos NOTICE. [Dated publisher capture](https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE)
+- Apple permission notice in pinned MIT Kerberos NOTICE. [Dated publisher capture](https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE)
+- Christian Groessler notice in pinned Newlib Z8000 source. [Dated publisher capture](https://raw.githubusercontent.com/cygwin/cygwin/ca212ac67a4fb08d168dd7c431ef16e1968e0903/newlib/libc/machine/z8k/memcpy.S)
+- Jim Knoble grant-first notice in x11-ssh-askpass README. [Dated publisher capture](https://raw.githubusercontent.com/sigmavirus24/x11-ssh-askpass/65ca837067fc271a4c7b0aeb75442af10a027c1a/README)
+- Disclaimer-first notice in pinned x11-ssh-askpass dynlist.c. [Dated publisher capture](https://raw.githubusercontent.com/sigmavirus24/x11-ssh-askpass/65ca837067fc271a4c7b0aeb75442af10a027c1a/dynlist.c)
