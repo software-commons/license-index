@@ -1,0 +1,112 @@
+{
+  "execution": "01a22724-ffb7-7750-b6e8-8cddbf740054",
+  "method": {
+    "path": "sces/artifacts/four-retained-archive-notices-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "b29301d932200155f143c4811e7c8483b2e3c1c359387b6fe0998cbbe07c2ed8"
+  },
+  "native_call": "call_fc1f080cf4a74c9483be13bc70407e9c",
+  "native_script_sha256": "b29301d932200155f143c4811e7c8483b2e3c1c359387b6fe0998cbbe07c2ed8",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "archive-notice-spdx-3290-tag": "exec-8a5dc9ad-34e8-4ad8-9bc1-e29502378497",
+    "archive-notice-decisions": "exec-db4cece2-ca83-41d4-8970-d557d3051fe9",
+    "wwl-immutable-notice": "exec-25a2af99-7c96-4a7c-a488-4818a79a07a6",
+    "wwl-spdx-detail": "exec-2236a92f-e1b9-48b4-846d-b2f04a9d27f6",
+    "zeeff-immutable-notice": "exec-0631661d-2d1e-4f5a-9527-f6e8c71599cf",
+    "zeeff-spdx-detail": "exec-46b5464e-c29c-4af3-a8f2-d49fe37a7c57",
+    "soundex-immutable-notice": "exec-08ac9d35-50b1-4344-91b0-167400222b03",
+    "soundex-spdx-detail": "exec-2674eb09-04c8-4de7-90d4-f700672b2f1a",
+    "wtfnmfpl-immutable-notice": "exec-1d2f536a-397d-416d-9ca0-b5dc935e61f6",
+    "wtfnmfpl-spdx-detail": "exec-ec5b30dd-9ef1-45bf-aa0f-cad29e04e2a8"
+  },
+  "replay": {
+    "wwl/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        51,
+        51
+      ]
+    },
+    "wwl/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        51,
+        51
+      ],
+      "catalogIdentifier": true
+    },
+    "Zeeff/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        39,
+        39
+      ]
+    },
+    "Zeeff/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        39,
+        39
+      ],
+      "catalogIdentifier": true
+    },
+    "Soundex/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        71,
+        71
+      ]
+    },
+    "Soundex/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        71,
+        71
+      ],
+      "catalogIdentifier": true
+    },
+    "WTFNMFPL/identity": {
+      "exactFileDigest": true,
+      "editorial": true,
+      "assignment": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        115,
+        115
+      ]
+    },
+    "WTFNMFPL/mapping": {
+      "exactFileDigest": true,
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        115,
+        115
+      ],
+      "catalogIdentifier": true
+    }
+  }
+}

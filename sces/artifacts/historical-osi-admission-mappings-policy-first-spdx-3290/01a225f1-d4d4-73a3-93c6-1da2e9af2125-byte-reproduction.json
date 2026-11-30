@@ -1,0 +1,92 @@
+{
+  "execution": "01a225f1-d4d4-73a3-93c6-1da2e9af2125",
+  "method": {
+    "path": "sces/artifacts/historical-osi-admission-mappings/executed-comparison.js",
+    "sha256": "b862e58be4c66848c494572afce8d3486fa33dc2df5c5e812585ab0b84953974"
+  },
+  "native_call": "call_30e2fb3bc12f42739b1b0fd4ff9e9189",
+  "native_script_sha256": "b862e58be4c66848c494572afce8d3486fa33dc2df5c5e812585ab0b84953974",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "cua-opl-1-0-osi": "exec-bcf86159-2c89-43cb-905a-cdd9025ec028",
+    "cua-opl-1-0-text": "exec-ba6f2449-3248-4e2b-bc92-06b0aa37cf9a",
+    "cua-opl-1-0-xml": "exec-aa2a3d34-612e-405a-8a49-be7cf12d4abb",
+    "lpl-1-0-detail": "exec-696e3dd1-4c0e-4c77-b056-57d6494e0d01",
+    "lpl-1-0-osi": "exec-32a3f22f-c1d3-4fb7-b848-082855d6ca25",
+    "lpl-1-0-text": "exec-6810c6f7-ab5a-4b9f-90a1-76893ffadc30",
+    "lpl-1-02-detail": "exec-1001caf8-6802-4cae-842e-0885ed6b8a5d",
+    "lpl-1-02-osi": "exec-cc72f2ca-b721-4b6f-adf1-e16d68a43003",
+    "lpl-1-02-text": "exec-238d664c-693b-4953-ad94-ee5e8bedca85",
+    "plan9-foundation-lpl-1-02-license-old": "exec-bd2bd5d7-2c18-40b5-9510-018e5e3c71cf",
+    "rscpl-osi": "exec-4d5add92-2a20-4648-9440-f8a1e9e624c0",
+    "rscpl-text": "exec-5272a4ff-8ef5-43a2-9a92-3b132a4d07ec",
+    "rscpl-xml": "exec-df687527-85e2-4ea4-8bac-e1bae2839d15",
+    "spdx-3290-data-release-tag": "exec-dad82c42-1726-4f74-82c0-cbe42b8fa258",
+    "spdx-3290-xml-release-tag": "exec-1a596dca-4dfb-4665-9157-487e840a95ca",
+    "vsl-1-0-detail": "exec-701ed8e8-8964-4570-9828-737cfc93bb1e",
+    "vsl-1-0-osi": "exec-292c25b3-c423-4518-bc2c-043b2cb15c50",
+    "vsl-1-0-text": "exec-c13ce732-6b5c-49dc-9ca0-4e4b1a786b0d"
+  },
+  "replay": {
+    "LPL-1.0": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1775,
+        1789
+      ]
+    },
+    "LPL-1.02": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        1769,
+        1769
+      ]
+    },
+    "CUA-OPL-1.0": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        3782,
+        3782
+      ]
+    },
+    "RSCPL": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        3399,
+        3399
+      ]
+    },
+    "VSL-1.0": {
+      "fixedRelease": true,
+      "exactOsiRecord": true,
+      "catalogEntry": true,
+      "exactListMarkers": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "tokenCounts": [
+        301,
+        301
+      ]
+    }
+  }
+}
