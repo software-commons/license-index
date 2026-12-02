@@ -767,6 +767,33 @@
     ],
     "summary": "CC BY-NC 4.0 grants specified use of copyright and similar rights for NonCommercial purposes. Sharing is subject to attribution conditions."
   },
+  "CC-PDDC": {
+    "dimensions": {
+      "application": {
+        "sources": [
+          {
+            "locator": "Retirement notice and description of the two alternatives. Exact publisher HTML [23353, 23571) SHA-256 bd9880bf56529f792c5d1d1441cd410de6d3bb6eddf3371098b584b017b31aae, [24045, 24720) SHA-256 ed7d0f6bb8ae61bb266f9cc122963f4eb65b3398019c24eb736115ba3402eb4f.",
+            "url": "https://creativecommons.org/publicdomain/certification/1.0/us/deed.en"
+          }
+        ],
+        "state": "documented",
+        "text": "The issuer's English deed describes two alternatives. The signer may certify, to the best of their knowledge, that the identified work is in the public domain in its country of publication. A certifier also dedicates any copyright interest they may have. The other alternative is a dedication of the signer's own copyright in the work. In the deed's dated notice, Creative Commons records its retirement of this tool and advises against applying it to works."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Interpreting a reference to the retired U.S. certification or dedication tool",
+        "sources": [
+          {
+            "locator": "Retirement notice and description of the two alternatives. Exact publisher HTML [23353, 23571) SHA-256 bd9880bf56529f792c5d1d1441cd410de6d3bb6eddf3371098b584b017b31aae, [24045, 24720) SHA-256 ed7d0f6bb8ae61bb266f9cc122963f4eb65b3398019c24eb736115ba3402eb4f.",
+            "url": "https://creativecommons.org/publicdomain/certification/1.0/us/deed.en"
+          }
+        ],
+        "text": "The issuer's English deed describes two alternatives. The signer may certify, to the best of their knowledge, that the identified work is in the public domain in its country of publication. A certifier also dedicates any copyright interest they may have. The other alternative is a dedication of the signer's own copyright in the work. In the deed's dated notice, Creative Commons records its retirement of this tool and advises against applying it to works."
+      }
+    ],
+    "summary": "Historical application described in the CC-PDDC English deed."
+  },
   "CC-PDM-1.0": {
     "dimensions": {
       "copyright_grant": {
@@ -3118,6 +3145,41 @@
       }
     ],
     "summary": "The LLVM exceptions modify specified Apache 2.0 terms for compiler-embedded Object code and for a defined combination with GPLv2-licensed software when the court condition applies."
+  },
+  "LZMA-SDK-9.11-to-9.20": {
+    "dimensions": {
+      "application": {
+        "sources": [
+          {
+            "locator": "lzma.txt in the exact pinned compressed release archive. Half-open member bytes [581, 827) SHA-256 b8a50446970869d8031f801894ee528d3748092e75efb8d84e7229831d904152.",
+            "url": "https://downloads.sourceforge.net/project/sevenzip/LZMA%20SDK/9.11/lzma911.tar.bz2"
+          },
+          {
+            "locator": "lzma.txt in the exact pinned compressed release archive. Half-open member bytes [581, 831) SHA-256 6953a45b3988042e51ef750009160bfc0de00bc941ca439fb120ecfc5477fc13.",
+            "url": "https://downloads.sourceforge.net/project/sevenzip/LZMA%20SDK/lzma920.tar.bz2"
+          }
+        ],
+        "state": "documented",
+        "text": "The exact LZMA SDK 9.11 and 9.20 release documents print Igor Pavlov's dedication and credit two third-party code sources. The 9.20 specimen adds SDK after LZMA in the third-party code sentence. The identity covers the bounded lzma.txt notices in the two sampled release files. Other releases and rights beyond the recorded text need separate evidence."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Reading the public-domain wording in the LZMA SDK 9.11 and 9.20 release notices",
+        "sources": [
+          {
+            "locator": "lzma.txt in the exact pinned compressed release archive. Half-open member bytes [581, 827) SHA-256 b8a50446970869d8031f801894ee528d3748092e75efb8d84e7229831d904152.",
+            "url": "https://downloads.sourceforge.net/project/sevenzip/LZMA%20SDK/9.11/lzma911.tar.bz2"
+          },
+          {
+            "locator": "lzma.txt in the exact pinned compressed release archive. Half-open member bytes [581, 831) SHA-256 6953a45b3988042e51ef750009160bfc0de00bc941ca439fb120ecfc5477fc13.",
+            "url": "https://downloads.sourceforge.net/project/sevenzip/LZMA%20SDK/lzma920.tar.bz2"
+          }
+        ],
+        "text": "The exact LZMA SDK 9.11 and 9.20 release documents print Igor Pavlov's dedication and credit two third-party code sources. The 9.20 specimen adds SDK after LZMA in the third-party code sentence. The identity covers the bounded lzma.txt notices in the two sampled release files. Other releases and rights beyond the recorded text need separate evidence."
+      }
+    ],
+    "summary": "Publisher notice for the sampled LZMA SDK 9.11 and 9.20 release files."
   },
   "Linux-man-pages-copyleft": {
     "dimensions": {

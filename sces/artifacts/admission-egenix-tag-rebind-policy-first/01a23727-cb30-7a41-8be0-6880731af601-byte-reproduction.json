@@ -1,0 +1,29 @@
+{
+  "execution": "01a23727-cb30-7a41-8be0-6880731af601",
+  "method": {
+    "path": "sces/artifacts/egenix-publisher-crosswalk-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "98d74c7fba2203f7e8d3fc2f6997ecce66540d33f4e220b4a15b2083c4ccd999"
+  },
+  "native_call": "call_5afe7c9c0c19496cb4dce69caeb326cb",
+  "native_script_sha256": "98d74c7fba2203f7e8d3fc2f6997ecce66540d33f4e220b4a15b2083c4ccd999",
+  "replay": {
+    "eGenix": {
+      "alteredControlRejected": true,
+      "characterCount": true,
+      "normalizedMatch": true,
+      "pdfBytesAndOperators": true,
+      "releasePin": true,
+      "tokenCounts": [
+        654,
+        654
+      ],
+      "visibleTitleAndAddress": true
+    }
+  },
+  "source_captures": {
+    "egenix-publisher-document": "exec-d5290917-527b-49da-b4ab-aa6afab0f5c0",
+    "egenix-spdx-3290-text": "exec-9eae47e9-812f-40d7-ab74-e7ff718367ac",
+    "spdx-3290-tag": "exec-d5a38db6-ae65-42be-8b02-a4cdc2b8dc55"
+  },
+  "terminal_newline_differs": false
+}
