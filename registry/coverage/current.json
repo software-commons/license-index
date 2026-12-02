@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 323,
+      "accepted_entities": 325,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 355,
+        "accepted": 357,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 482
+        "unresolved": 480
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -92,35 +92,35 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2060,
-      "recorded_independently_reviewed_claims": 1068,
-      "recorded_invalidated_claim_revisions": 918,
-      "selected_claims": 971,
+      "recorded_claim_revisions": 2069,
+      "recorded_independently_reviewed_claims": 1075,
+      "recorded_invalidated_claim_revisions": 920,
+      "selected_claims": 976,
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "6dfd1ab1566bf22a0fbedb21a6749d2a27384696850fe4d699c980dab97e3b82",
+      "dimension_assessments_sha256": "38f2b144cadb873574be56f7deefb2f823c6400c0689dd593ac2670fe5540880",
       "dimension_states": {
         "condition": 107,
-        "documented": 115,
+        "documented": 117,
         "inapplicable": 2,
         "permission": 75,
         "restriction": 20,
         "unresolved": 110
       },
-      "dimensions": 429,
-      "provisional_explanations": 88,
-      "scenarios": 127,
-      "spdx_without_provisional_explanation": 738
+      "dimensions": 431,
+      "provisional_explanations": 90,
+      "scenarios": 129,
+      "spdx_without_provisional_explanation": 736
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T21:10:41Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T22:28:56Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
   "predecessor": {
-    "commit": "a587f07f762649f5c34dbbf34b176e98ba08aee8",
-    "sha256": "fca99665eaa98ce61b0a5221f494661b80a90fcbe320668a71177b7d70034ac5",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-aspell-russian-and-lzma-sdk-documentary-evidence-0-2-40.json"
+    "commit": "3b5f249f2554b9e9d4fdcece0c571d4df5f95574",
+    "sha256": "5e7d1c51a7838f06430e134b959575999a6f6f0c8bf652dde66ff0bf34515187",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-erlpl-ruby-pty-and-bzip2-documentary-evidence-0-2-41.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -222,10 +222,11 @@
       "Preserve all 954 incumbent selected claims and append 5 reviewed scoped claims.",
       "Preserve the prior exact selection and the supported limits of the reviewed OpenLDAP editions.",
       "Add four exact documentary claim revisions and two accepted canonical entities. Preserve all prior installation and authentic-text coverage.",
-      "Add 8 exact candidate claim revisions and 3 canonical entities while retaining the previous installation and authentic-text scope."
+      "Add 8 exact candidate claim revisions and 3 canonical entities while retaining the previous installation and authentic-text scope.",
+      "Record two accepted canonical identities and two claim-bound profiles while preserving earlier selection and installation scope."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-erlpl-ruby-pty-and-bzip2-documentary-evidence-0-2-41.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-egenix-ruby-and-bounded-profiles-0-2-42.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
