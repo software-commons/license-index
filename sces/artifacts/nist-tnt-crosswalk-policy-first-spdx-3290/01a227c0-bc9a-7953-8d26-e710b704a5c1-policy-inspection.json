@@ -1,0 +1,89 @@
+{
+  "execution": "01a227c0-bc9a-7953-8d26-e710b704a5c1",
+  "phase": "research",
+  "events_sha256": "4a3ef2aa1f6f2bcad9ce6527c695f096b9b9fd538fcfe823140524b0439762a5",
+  "session_sha256": "8e07acc616e28283d6f1a6ff99bd603b143c41ebcc5513b3c4a0b198484e7438",
+  "source_manifest_sha256": "cb57e92e7ebcd9449557ac55dd357edfbf82e184ecacc0116d5ecd20bbb8f95b",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. The policy commit is `ab26f278` and the adoption bundle digest begins `14da3f31`. SCES requires direct inspection, exact revisions and boundaries, acquisition receipts, six checks per dependency, and a later independent run that reproduces and challenges the finding."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-95c03ca5-a142-4cd2-91b1-a2fd36b8cb8c",
+      "acquisition_id": "cd629b0f3c624e01adaf15114970a272"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-7b63c509-e390-4ba7-9ecf-6bf39dbf4234",
+      "acquisition_id": "409d9dbe896148af9898d9144fd20704"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-0da20eaa-5449-4ee3-b992-2d657cd6e539",
+      "acquisition_id": "65d3b0f5134545ea82bae327069971f6"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-23ad2afe-8d97-4913-aa53-bf20551fb19c",
+      "acquisition_id": "09c6f923228d44f1ae7a9da4e2f6ba4c"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-8cc72720-7b95-405c-b4ed-83e9a97f159e",
+      "acquisition_id": "b3d75e1079f6400d94b525a35d0d9ff0"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 48,
+      "native_event": "exec-ad538c57-a3c5-4b96-9668-b7fc27ebb5d4",
+      "acquisition_id": "e6e995d534d545618d6a6b637e14ae03"
+    },
+    {
+      "alias": "nist-pd-tnt-publisher-document",
+      "url": "https://web.archive.org/web/20241127211738id_/https://math.nist.gov/tnt/download.html",
+      "bytes": 3437,
+      "source_sha256": "66b286c58bde1f55800b640d1fb9b66900a36e96e01cc7b58e436b8046ec85ed",
+      "native_ordinal": 53,
+      "native_event": "exec-e4ea9955-f8f2-4905-ad75-df9e28746dd4",
+      "acquisition_id": "114e3aa461984dc5994a8639f0f53967"
+    },
+    {
+      "alias": "nist-pd-tnt-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/NIST-PD-TNT.txt",
+      "bytes": 604,
+      "source_sha256": "7ff14bfcea1d7eb72bb49121f94f33f38ab6b298a8bd9fc5d7615681e38968ed",
+      "native_ordinal": 58,
+      "native_event": "exec-e118a3f6-abb8-4e22-bef7-636c9fdb3a61",
+      "acquisition_id": "cabf2a9b94a7495e989fb7ae202478b8"
+    }
+  ],
+  "conclusions": {
+    "NIST-PD-TNT": "supported"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "execution": "01a228b5-f8ac-7580-8bfa-95dddb2aa523",
+  "phase": "research",
+  "events_sha256": "70e1a6d970e251308cd8c7ff29a68de80bdb39072226d2bda3fa608a3f958b22",
+  "session_sha256": "9fe269f447ab87b1f093b1e716ebd92f10d39a78d684ad321af295627e5db492",
+  "source_manifest_sha256": "0f870850d07bedfebe2fa12d6c94c06628271dd3839d1e9d703765ac29d71c6f",
+  "policy_checkpoint": [
+    "I reviewed the Software Commons Evidence Standard, Codex Research Protocol, SCES research task brief, Index adoption manifest, and CI workflow. CI pins policy commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The policy requires direct inspection, all six dependency checks, and a separate fresh-context review with a targeted challenge to instrument identity before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-077826c2-1f31-4eee-95ad-ac952fcde446",
+      "acquisition_id": "fc54b5bab1e445aeb28ee6b00d564724"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-c6c20af9-ef1d-49a0-ace1-fd710148c235",
+      "acquisition_id": "f2c3320fd663424fadf9f34809aeb0cf"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-3ce6ab05-7f90-4b5b-ae90-765103f22603",
+      "acquisition_id": "a394e8d832344efaa9093c15df130060"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-ffc591c4-7cb5-4e4e-9490-90577eab9996",
+      "acquisition_id": "288c8718d6814835911037cc50cd301e"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-abb8d335-097d-4a61-a697-56b7e4c46786",
+      "acquisition_id": "cb379ada48dd4eed91111b2ea1bd43ec"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-pddc-publisher-document",
+      "url": "https://creativecommons.org/publicdomain/certification/1.0/us/deed.en",
+      "bytes": 31000,
+      "source_sha256": "e6307089f236feec1aafce5ee21c9805c9b00774cf41d6a0df4e4be6414e5d8d",
+      "native_ordinal": 44,
+      "native_event": "exec-ab40ad0f-18d7-4a8c-82ac-db0ae70d49da",
+      "acquisition_id": "8c59c172061140e08123d8b5326b83cf"
+    },
+    {
+      "alias": "cc-pddc-publisher-retirement",
+      "url": "https://creativecommons.org/retiredlicenses/",
+      "bytes": 39321,
+      "source_sha256": "7f5a7aa8674138ff3f1cd5eed90122b6b904bae1bc64d10757cfeb8f794b198c",
+      "native_ordinal": 49,
+      "native_event": "exec-f6719e62-9788-4c1f-bc26-86fa6dac5e08",
+      "acquisition_id": "4bbfe4b965d84751ae97bc34e9f2b2a0"
+    },
+    {
+      "alias": "cc-pddc-index-scope-at-a6867b3",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/a6867b3ba58bc0571bf8eef10fad12f13d28fa24/docs/SCOPE.md",
+      "bytes": 5426,
+      "source_sha256": "1ee60a419765fdce65809a4a9f979bf3eb337b8d9835edd6f282d69e0c07920b",
+      "native_ordinal": 54,
+      "native_event": "exec-b27bc3d6-7e3a-42d9-8c67-dcb7cffe3606",
+      "acquisition_id": "7cd7420a17994f19a483aac310284d3e"
+    },
+    {
+      "alias": "cc-pddc-libb64-readme",
+      "url": "https://raw.githubusercontent.com/libb64/libb64/d86057c7382913ffc4ce82a9e71cec639267d130/README.md",
+      "bytes": 5711,
+      "source_sha256": "0692f361b805cda1a3aaf3f6a66c07750b9c83c5c6b7da01c1dce6d9498477b8",
+      "native_ordinal": 59,
+      "native_event": "exec-91c79bc8-d21a-4de9-a96a-d1a4bd61497b",
+      "acquisition_id": "8db107a186b04e9f92f39f6bb7529047"
+    },
+    {
+      "alias": "cc-pddc-libb64-license-example",
+      "url": "https://raw.githubusercontent.com/libb64/libb64/d86057c7382913ffc4ce82a9e71cec639267d130/LICENSE.md",
+      "bytes": 1679,
+      "source_sha256": "f93dbf71dd10e33b67b51f1663d076fe3399c33b39d5a28018b6132fea2b1191",
+      "native_ordinal": 64,
+      "native_event": "exec-3ba3fa8c-d379-4426-8266-6671ebf15f59",
+      "acquisition_id": "219336e6eae6457c84fe46975cd80a16"
+    }
+  ],
+  "conclusions": {
+    "CC-PDDC": "supported"
+  }
+}

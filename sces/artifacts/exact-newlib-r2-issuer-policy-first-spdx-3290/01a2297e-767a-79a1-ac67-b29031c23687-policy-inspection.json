@@ -1,0 +1,99 @@
+{
+  "execution": "01a2297e-767a-79a1-ac67-b29031c23687",
+  "phase": "independent",
+  "events_sha256": "774f3ab3816ff6eaa39a5f2a713c05978ce7f9b87499c10beb45f21176c22e5d",
+  "session_sha256": "e7856859f8ef27200dd1396e978635a59f0a9b352566659b6b88d61b67813b38",
+  "source_manifest_sha256": "45694e5afb35a8699805805ca77c26917aaaf34e1a105ff02c314496fe5e4036",
+  "policy_checkpoint": [
+    "I\u2019ve read the SCES-1.0 Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. CI pins revision `ab26f278`, and the adoption manifest records bundle digest `14da3f31`. The review requires direct inspection with fresh receipts, six checks per dependency, targeted challenges, and independent recomputation where feasible."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-a11018b3-0af4-4ebb-b839-0f5812cd3759",
+      "acquisition_id": "bf8a4a2750344b4cbea7502eb0bb73a3"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-500cefe1-3948-4560-9d45-80a1ee9bbb0f",
+      "acquisition_id": "150d15ec83144053b9c218bb06835cb3"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-49520cd7-da88-42d9-b7d3-5344173c3f69",
+      "acquisition_id": "8d43c1fd7d234359b2ab7a38cbac417b"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-91d7ff14-2675-425e-9f0f-ed232adac646",
+      "acquisition_id": "c449c5a93aba4f0587bbb4b951dee18b"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-45b82df2-f959-4814-8286-92fb7f3ca69b",
+      "acquisition_id": "43456aeeee5b4b86acabe19c5b053000"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-00fffff1-6fda-4907-a1b0-b2032da58d7c",
+      "acquisition_id": "141f3de93dd04b04bfa274a0b7c6f792"
+    },
+    {
+      "alias": "amd-newlib-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/AMD-newlib.json",
+      "bytes": 3999,
+      "source_sha256": "eefa5a522a29dc537c8671f1bc9a55ee294df9e737020c8d880fda92bc164537",
+      "native_ordinal": 49,
+      "native_event": "exec-3dd67e43-2fa9-4dab-8f81-c5ba21996a52",
+      "acquisition_id": "251723dd639c47eda6d9480e6c8fa9cc"
+    },
+    {
+      "alias": "amd-newlib-pinned-collection",
+      "url": "https://raw.githubusercontent.com/mirror/newlib-cygwin/1b7c72fdcc4bde7520407d2d3364146f04fb8312/COPYING.NEWLIB",
+      "bytes": 78261,
+      "source_sha256": "fcfb5ec69b6ab52676dcc4dab7cf4338c8000ef97812dadd35b8592a640a8419",
+      "native_ordinal": 54,
+      "native_event": "exec-9e9331bc-4e2b-4760-bdae-8479702fec12",
+      "acquisition_id": "30d2a3a3e2e64e3caf12c19c9449a339"
+    },
+    {
+      "alias": "amd-newlib-later-pinned-collection",
+      "url": "https://raw.githubusercontent.com/cygwin/cygwin/ca212ac67a4fb08d168dd7c431ef16e1968e0903/COPYING.NEWLIB",
+      "bytes": 78397,
+      "source_sha256": "c52d587ef8804e78e54548c7c269281382cadbf3ca1665fef7aa18cd7e644a46",
+      "native_ordinal": 59,
+      "native_event": "exec-98e107c9-1159-49d5-b7e3-b77e90203c19",
+      "acquisition_id": "144d55ebcbd749eda67bdf2e1e621d82"
+    }
+  ],
+  "conclusions": {
+    "AMD-newlib spdx-membership": "supported",
+    "AMD-newlib instrument-identity": "supported"
+  }
+}

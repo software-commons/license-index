@@ -1,0 +1,39 @@
+{
+  "execution": "01a227be-9da3-7f10-9f3c-079ea8276ab7",
+  "method": {
+    "path": "sces/artifacts/nist-notice-crosswalks-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "67f2a10bc01226405dc4d8dd935307421fa158476fcfbd27e2dfe164c579e0fd"
+  },
+  "native_call": "call_d86db635c1424463840e1e21036a61b2",
+  "native_script_sha256": "67f2a10bc01226405dc4d8dd935307421fa158476fcfbd27e2dfe164c579e0fd",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-ee26ee89-a26b-4111-94f8-dc00cdcf8e46",
+    "nist-software-publisher-document": "exec-75de0975-2a4a-4f6f-bc76-4b17fd4ae5f4",
+    "nist-software-spdx-3290-text": "exec-c4420f58-81bf-493c-8414-3f4db330cd19",
+    "nist-pd-fallback-publisher-document": "exec-e1030290-8189-4655-b66a-8df31e3658b9",
+    "nist-pd-fallback-spdx-3290-text": "exec-c7982881-21a6-4f30-9c3a-1847c1a868aa"
+  },
+  "replay": {
+    "NIST-Software": {
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "expectedCount": true,
+      "tokenCounts": [
+        291,
+        291
+      ]
+    },
+    "NIST-PD-fallback": {
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "expectedCount": true,
+      "tokenCounts": [
+        260,
+        260
+      ]
+    }
+  }
+}

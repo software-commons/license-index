@@ -1,0 +1,27 @@
+{
+  "execution": "01a227c0-bc9a-7953-8d26-e710b704a5c1",
+  "method": {
+    "path": "sces/artifacts/nist-tnt-crosswalk-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "14bfbce312edeec8fe3e38c2096e95cc9cc890dd39bdd9fcdb6fb5ad78f602a6"
+  },
+  "native_call": "call_9f214de579bd471387b4de841e58b8a6",
+  "native_script_sha256": "14bfbce312edeec8fe3e38c2096e95cc9cc890dd39bdd9fcdb6fb5ad78f602a6",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-ad538c57-a3c5-4b96-9668-b7fc27ebb5d4",
+    "nist-pd-tnt-publisher-document": "exec-e4ea9955-f8f2-4905-ad75-df9e28746dd4",
+    "nist-pd-tnt-spdx-3290-text": "exec-e118a3f6-abb8-4e22-bef7-636c9fdb3a61"
+  },
+  "replay": {
+    "NIST-PD-TNT": {
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "expectedCount": true,
+      "tokenCounts": [
+        91,
+        91
+      ]
+    }
+  }
+}

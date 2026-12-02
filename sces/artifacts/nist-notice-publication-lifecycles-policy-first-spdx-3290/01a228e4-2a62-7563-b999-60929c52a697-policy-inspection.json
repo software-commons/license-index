@@ -1,0 +1,109 @@
+{
+  "execution": "01a228e4-2a62-7563-b999-60929c52a697",
+  "phase": "independent",
+  "events_sha256": "dbae3d51cf0a5a5873e64e5af1dbf8625217512291c1780befbbcf160d877bb0",
+  "session_sha256": "c4142344ea2c4a5e94ad70e88a18c1969cab43a78eaaa025b709d8ccf97d5c89",
+  "source_manifest_sha256": "f1d60f4166b14defda836429f282e9871fe0654bceabbe5e6f60ffd45f4ae3eb",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. CI pins policy commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The review requires direct inspection with fresh receipts, six checks per dependency, targeted challenges to identity and scope, preservation of contrary evidence, and independent reproduction of material byte comparisons where feasible."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-ee11a756-a0ba-4032-97e7-3d343865bbe5",
+      "acquisition_id": "e96a228995c0484eadd70e9da8c5fe3f"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-d01c65ae-3aa6-4f76-b4c0-bb5925db478c",
+      "acquisition_id": "1d518ebdbdb642ec837cd8ee3f12e855"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-d693cfcf-3862-41c8-a48f-5b9b4036d5a3",
+      "acquisition_id": "4fed03a015b9494bbcc6b14cc00f0148"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-7fc5cc40-a325-4a2d-99c0-51854262048d",
+      "acquisition_id": "c3dedcdf670e4253a62be613ded7aae9"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-b75b2bb9-57f8-461c-a9f2-ebb13d4a9660",
+      "acquisition_id": "7aecc26912e84d43af317457d03963e0"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "nist-pd-tnt-publisher-document",
+      "url": "https://web.archive.org/web/20241127211738id_/https://math.nist.gov/tnt/download.html",
+      "bytes": 3437,
+      "source_sha256": "66b286c58bde1f55800b640d1fb9b66900a36e96e01cc7b58e436b8046ec85ed",
+      "native_ordinal": 48,
+      "native_event": "exec-5702b12e-859f-4867-a72d-a2d72fc39434",
+      "acquisition_id": "dad7ae1f5f584eed891b4032f0eca343"
+    },
+    {
+      "alias": "nist-pd-fallback-publisher-document",
+      "url": "https://raw.githubusercontent.com/usnistgov/fipy/86aaa5c2ba2c6f1be19593c5986071cf6568cc34/LICENSE.rst",
+      "bytes": 1878,
+      "source_sha256": "83c519e315a2da6c78aa822989e896358a870ebb51246b3049f671eb84b6f16e",
+      "native_ordinal": 53,
+      "native_event": "exec-a6f3058c-5b06-4d24-81a9-96583cc7397d",
+      "acquisition_id": "982bab577a694d44b97582e17f82a3be"
+    },
+    {
+      "alias": "nist-fipy-later-pinned-notice",
+      "url": "https://raw.githubusercontent.com/usnistgov/fipy/5a5ac4b187c06173235ab15ead3c9440d6f20ee2/LICENSE.rst",
+      "bytes": 1878,
+      "source_sha256": "83c519e315a2da6c78aa822989e896358a870ebb51246b3049f671eb84b6f16e",
+      "native_ordinal": 58,
+      "native_event": "exec-b7b8484b-fdff-4654-9628-23260607105d",
+      "acquisition_id": "8fb46d3ab35b49fe9ee0f9999539e19e"
+    },
+    {
+      "alias": "nist-software-publisher-document",
+      "url": "https://raw.githubusercontent.com/usnistgov/MIST/26481de8dccf7f7c58ba86549556e8544368d1e4/LICENSE.txt",
+      "bytes": 1825,
+      "source_sha256": "bba3439c82dc1581e20bc5c31834d4f833796fe2eb01ced878f3c7c85ff27418",
+      "native_ordinal": 63,
+      "native_event": "exec-ac274bbd-f033-4dc9-af29-6210d2446587",
+      "acquisition_id": "ca3738b88fde453385c63a4ffa5a1d0e"
+    },
+    {
+      "alias": "nist-mist-publisher-branch-license",
+      "url": "https://raw.githubusercontent.com/usnistgov/MIST/master/LICENSE.txt",
+      "bytes": 1825,
+      "source_sha256": "bba3439c82dc1581e20bc5c31834d4f833796fe2eb01ced878f3c7c85ff27418",
+      "native_ordinal": 68,
+      "native_event": "exec-c42dda85-5550-4952-afb2-78178adc18c8",
+      "acquisition_id": "55508b6514b24d60a642a4af7d658fc1"
+    }
+  ],
+  "conclusions": {
+    "NIST-PD-TNT": "supported",
+    "NIST-PD-fallback": "supported",
+    "NIST-Software": "supported"
+  }
+}

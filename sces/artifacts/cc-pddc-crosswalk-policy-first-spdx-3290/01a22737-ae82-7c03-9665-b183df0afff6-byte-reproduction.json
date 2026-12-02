@@ -1,0 +1,33 @@
+{
+  "execution": "01a22737-ae82-7c03-9665-b183df0afff6",
+  "method": {
+    "path": "sces/artifacts/cc-pddc-crosswalk-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "5531ae787408748c158696102670e3705ab3c4c02d241bdd5416b114db9866d1"
+  },
+  "native_call": "call_a10de02c464d4b4f82950a7b266cb4a1",
+  "native_script_sha256": "5531ae787408748c158696102670e3705ab3c4c02d241bdd5416b114db9866d1",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-87458d82-b5ae-4996-b600-6fb90e0f5351",
+    "cc-pddc-publisher-document": "exec-b6968624-3337-4c78-9a36-1ee3823a4706",
+    "cc-pddc-spdx-3290-detail": "exec-ca26f35a-94f6-4325-826d-8d6a4193144b",
+    "cc-pddc-2008-publisher-archive": "exec-490b7451-b32c-4583-b30a-7e7392576562",
+    "cc-pddc-publisher-retirement": "exec-5537c3ae-42ca-4bb2-b31a-9bb031d995d0"
+  },
+  "replay": {
+    "CC-PDDC": {
+      "releasePin": true,
+      "catalogIdentifier": true,
+      "rawCounts": true,
+      "accountedDifferences": true,
+      "tokenCounts": [
+        255,
+        255
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "archiveMatch": true,
+      "publisherRetirement": true
+    }
+  }
+}
