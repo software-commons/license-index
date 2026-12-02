@@ -1,0 +1,90 @@
+{
+  "execution": "01a22a2c-9c02-72b2-953f-42b83f37aff8",
+  "phase": "research",
+  "events_sha256": "932d773946d457d65d558094e78162f27a0ed9700bd0d32fdcb8319f435cb872",
+  "session_sha256": "19485ae854f5a757cdf4f2994e407de9181a38a44a7e8f5bd80d9456527ede38",
+  "source_manifest_sha256": "cf36c75725e6dbe021c81e5375ae7dfc248a8ee2337a930d3d84038f4dd5454b",
+  "policy_checkpoint": [
+    "I read the SCES Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. CI identifies policy commit `ab26f278`, and the adoption manifest identifies bundle digest `14da3f31`. SCES requires direct inspection, exact acquisition receipts, six checks per dependency, and a fresh independent review with targeted challenges before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-cc202ea3-5af0-4b03-a272-aaea4fc87fb3",
+      "acquisition_id": "b7834a61c9f34b5d805f500bd9c8233b"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-80e8a1fb-56f6-4068-af2f-16b471117fe5",
+      "acquisition_id": "84966d2b975c498faf1601f8f48ef954"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-733afbcb-f44e-43f7-9e85-d7aa8051d077",
+      "acquisition_id": "25689a5fa8704f7db00d26134ed7afd5"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-15284aae-67da-49b2-9382-86c09ff7004e",
+      "acquisition_id": "d4b66b9cf25b4b5faa8382be01f076d2"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-134c751c-a9b3-4987-afc8-dc2fe4ef5d28",
+      "acquisition_id": "7517927c28864353bccfe472714ce17d"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-2bc08c56-4b2d-460c-9261-8275649eda3d",
+      "acquisition_id": "97e715c4043f45538c60ae57e6840a24"
+    },
+    {
+      "alias": "advanced-cryptics-dictionary-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Advanced-Cryptics-Dictionary.json",
+      "bytes": 2539,
+      "source_sha256": "093d4d82c3f10e03cf1923cd98dd925db55880dbf10c95c03e6c090272a9fa5b",
+      "native_ordinal": 49,
+      "native_event": "exec-8c963cb0-a883-4c2d-977a-630bed6b13ca",
+      "acquisition_id": "f7e051fa59ba49c9ad6c4b260493d14e"
+    },
+    {
+      "alias": "advanced-cryptics-dictionary-publisher-witness",
+      "url": "https://wordlist.aspell.net/scowl_v1-readme/",
+      "bytes": 34210,
+      "source_sha256": "9c1c0f5f535575176cea2c6cef6438850b1732b97a43c994f69a35a4cb8506e7",
+      "native_ordinal": 54,
+      "native_event": "exec-6936f9a2-8677-417f-9f5b-936a663fb026",
+      "acquisition_id": "947d4831be0c4c8497974b25a49b411b"
+    }
+  ],
+  "conclusions": {
+    "Advanced-Cryptics-Dictionary spdx-membership": "supported",
+    "Advanced-Cryptics-Dictionary instrument-identity": "supported"
+  }
+}
