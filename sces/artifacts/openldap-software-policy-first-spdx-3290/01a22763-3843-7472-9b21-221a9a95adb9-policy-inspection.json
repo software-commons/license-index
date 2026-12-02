@@ -1,0 +1,169 @@
+{
+  "execution": "01a22763-3843-7472-9b21-221a9a95adb9",
+  "phase": "research",
+  "events_sha256": "bd3df652fd96c5dfaf1f4f3040da4e656bcc1ed31f57c11b665f42306af4a823",
+  "session_sha256": "f6f9a69068d55b4873903f44ff0d0d5f5aa4335a77b50b3ce1e72fe7d41baa2c",
+  "source_manifest_sha256": "fce83c5d18d56ec39e18583655ad4d598681a94db31accdc619a7e1413677097",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. SCES-1.0 is pinned to `ab26f278` with bundle digest prefix `14da3f31`. The applicable controls require direct inspection receipts, six checks per dependency, exact edition, material, and activity scope, and a fresh independent run with targeted challenges before publication. The Foundation editions share a source lineage."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-a67cc138-c2da-49e0-8fba-8ffb834adc7d",
+      "acquisition_id": "a06bf4a569764e4bb872485ae1c75cfd"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-e6d02daa-f13c-406e-9aac-b27172758a0d",
+      "acquisition_id": "54df930a4a5743ac9395e778c58ff89d"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-1d565138-52ec-4beb-ada0-466cfbba70ca",
+      "acquisition_id": "ed8ce1dde2ac4faea0efe63a5aec7428"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-2b9ad353-f3a5-46a7-8a95-e814ec2363a1",
+      "acquisition_id": "e488bf0dad6b465a9b6cdcf6fac97a3d"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-1daa3c29-dd3b-461e-a9e1-bab8fef25355",
+      "acquisition_id": "49d2561a6e9b4ca6b9ff0fdae68f3104"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "oldap-2-2-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/470b0c18ec67621c85881b2733057fecf4a1acc3/LICENSE",
+      "bytes": 2237,
+      "source_sha256": "96622374c76b2395985c6ad34eceb454838e1136e3cd9b17c4cf21e64b025dcc",
+      "native_ordinal": 44,
+      "native_event": "exec-43a66401-048c-4d21-b89e-fa958595ada3",
+      "acquisition_id": "f36a81a288464d3c97975b18e4ff1b8e"
+    },
+    {
+      "alias": "oldap-2-2-1-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/4bc786f34b50aa301be6f5600f58a980070f481e/LICENSE",
+      "bytes": 2250,
+      "source_sha256": "a14dd75afc8da54d55a57b96ff312fcd0c6b768ad30753eb2e375aa76fb436e8",
+      "native_ordinal": 49,
+      "native_event": "exec-d6c5adda-2d21-419a-9327-29408deb2aa8",
+      "acquisition_id": "1a862372c0724877abfcd1e3e6e5900b"
+    },
+    {
+      "alias": "oldap-2-2-2-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/df2cc1e21eb7c160695f5b7cffd6296c151ba188/LICENSE",
+      "bytes": 2275,
+      "source_sha256": "490ba323c52ec8212e4ef8fd1ab2b4152ee52b2a1c0f2cc7189e8792e085873f",
+      "native_ordinal": 54,
+      "native_event": "exec-26e952fd-84a7-481e-8a8c-65c25df62889",
+      "acquisition_id": "caeac71497b64cf3b6fea4318fa837a9"
+    },
+    {
+      "alias": "oldap-2-3-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/d32cf54a32d581ab475d23c810b0a7fbaf8d63c3/LICENSE",
+      "bytes": 2273,
+      "source_sha256": "0e16df660c5b5611d19de271016d74a9d139350f17a8ca1a2ff8216fbefdb206",
+      "native_ordinal": 59,
+      "native_event": "exec-b22bc795-99b3-4021-b5c8-440085b0fd6f",
+      "acquisition_id": "932c7e59a5f14af99996290ab8b4bbc3"
+    },
+    {
+      "alias": "oldap-2-4-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/cd1284c4a91a8a380d904eee68d1583f989ed386/LICENSE",
+      "bytes": 2131,
+      "source_sha256": "c8a4734c89fce651f37011c1bb042e167ce9d14f19cc17b1dcf95be1603127b6",
+      "native_ordinal": 64,
+      "native_event": "exec-4c7e8944-09a5-4320-8a94-7c0422ce9d5a",
+      "acquisition_id": "93dc3ce386d54cffba0a2d4adf5fc800"
+    },
+    {
+      "alias": "oldap-2-5-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/6852b9d90022e8593c98205413380536b1b5a7cf/LICENSE",
+      "bytes": 2178,
+      "source_sha256": "2fd8fa2d5899df92273228c5ea27b78cd1f94e92d53485f7670b7b0a258129b3",
+      "native_ordinal": 69,
+      "native_event": "exec-906a5c5b-0853-496a-a6f9-17cb85cc1b50",
+      "acquisition_id": "090cc3e061724f0692efdb70f4d122ae"
+    },
+    {
+      "alias": "oldap-2-6-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/1cae062821881f41b73012ba816434897abf4205/LICENSE",
+      "bytes": 2116,
+      "source_sha256": "4eb0933caf2a7b558f378b77c11b924aa1c52feaf3f777c74941223753c138fe",
+      "native_ordinal": 74,
+      "native_event": "exec-711e3f92-16d0-4821-9689-693f85918ba7",
+      "acquisition_id": "6851c7411c404c20993f0d663df6a472"
+    },
+    {
+      "alias": "oldap-2-7-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/47c2415c1df81556eeb39be6cad458ef87c534a2/LICENSE",
+      "bytes": 2216,
+      "source_sha256": "84508133efdc8d3c8894fd93cb3d51046a7c78134be3879ef4fbb4c740317953",
+      "native_ordinal": 79,
+      "native_event": "exec-fa6352b4-b4a8-4d47-987d-fbaa40a03df6",
+      "acquisition_id": "7ad72b59529b421693f006f2238b9ce0"
+    },
+    {
+      "alias": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+      "url": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+      "bytes": 2214,
+      "source_sha256": "310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569",
+      "native_ordinal": 84,
+      "native_event": "exec-56233964-d24b-46b2-a036-212892ea4f6b",
+      "acquisition_id": "777699bea4a943f195e7888e3ada7cab"
+    }
+  ],
+  "conclusions": {
+    "OLDAP-2.2/covered-software-reuse": "supported",
+    "OLDAP-2.2/source-redistribution-notices": "supported",
+    "OLDAP-2.2/binary-redistribution-notices": "supported",
+    "OLDAP-2.2.1/covered-software-reuse": "supported",
+    "OLDAP-2.2.1/source-redistribution-notices": "supported",
+    "OLDAP-2.2.1/binary-redistribution-notices": "supported",
+    "OLDAP-2.2.2/covered-software-reuse": "supported",
+    "OLDAP-2.2.2/source-redistribution-notices": "supported",
+    "OLDAP-2.2.2/binary-redistribution-notices": "supported",
+    "OLDAP-2.3/covered-software-reuse": "supported",
+    "OLDAP-2.3/source-redistribution-notices": "supported",
+    "OLDAP-2.3/binary-redistribution-notices": "supported",
+    "OLDAP-2.4/covered-software-reuse": "supported",
+    "OLDAP-2.4/source-redistribution-notices": "supported",
+    "OLDAP-2.4/binary-redistribution-notices": "supported",
+    "OLDAP-2.5/covered-software-reuse": "supported",
+    "OLDAP-2.5/source-redistribution-notices": "supported",
+    "OLDAP-2.5/binary-redistribution-notices": "supported",
+    "OLDAP-2.6/covered-software-reuse": "supported",
+    "OLDAP-2.6/source-redistribution-notices": "supported",
+    "OLDAP-2.6/binary-redistribution-notices": "supported",
+    "OLDAP-2.7/covered-software-reuse": "supported",
+    "OLDAP-2.7/source-redistribution-notices": "supported",
+    "OLDAP-2.7/binary-redistribution-notices": "supported",
+    "OLDAP-2.8/covered-software-reuse": "supported",
+    "OLDAP-2.8/source-redistribution-notices": "supported",
+    "OLDAP-2.8/binary-redistribution-notices": "supported"
+  }
+}

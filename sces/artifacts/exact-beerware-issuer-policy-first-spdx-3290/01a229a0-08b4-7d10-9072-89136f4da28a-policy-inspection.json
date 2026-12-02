@@ -1,0 +1,99 @@
+{
+  "execution": "01a229a0-08b4-7d10-9072-89136f4da28a",
+  "phase": "research",
+  "events_sha256": "b1b062bab2983f4af5111faf8b82496a6a5b0a8614a1200719fa14bd167cead2",
+  "session_sha256": "e83dfd174842be5959de37ed3d2ad0f45608e14432f8b224be6aa4212df61173",
+  "source_manifest_sha256": "190061a477a63881f4236910193fa6a088cbcaef777ab5fb2af921e50d5d0e1b",
+  "policy_checkpoint": [
+    "I\u2019ve read the SCES-1.0 Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI workflow. CI pins policy commit `ab26f278`, and the adoption manifest pins bundle SHA-256 `14da3f31`. SCES requires all six checks for each dependency, targeted challenges and reproducible comparisons where applicable, and a fresh independent review before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-9985144e-6299-4dc3-9ec2-a085ba1b7b76",
+      "acquisition_id": "29fb6d37f00149bdab6b3e0ea9fd2e59"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-59995e70-4da6-4930-a538-08bc5b3532d3",
+      "acquisition_id": "12663ff811994fc5856e7cfc0b2c0f75"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-2a8d18e2-380a-40d8-a460-aa8c3552f6dc",
+      "acquisition_id": "4f4a0786e39f491598e8c639827aada6"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-99b58a96-c2ed-4e66-ba77-2374b6bdf77a",
+      "acquisition_id": "b7e78577ad1d4fc2a74b9cf583e6e004"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-a9ef7e72-7e65-4753-9ae8-a7267e8d25ce",
+      "acquisition_id": "acb3579602704385bcd80be33d54cd40"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-3773aa19-82e2-4a4f-80fb-3180c613b9b3",
+      "acquisition_id": "2e26b37554ae4cb9996526d67d554d43"
+    },
+    {
+      "alias": "beerware-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Beerware.json",
+      "bytes": 2103,
+      "source_sha256": "0a3cb9c41d5d351be943e6151469b405d94bbd1844e66784dbff20b7f91f1d02",
+      "native_ordinal": 49,
+      "native_event": "exec-1088fdd5-a786-4f02-b127-bebc6993d678",
+      "acquisition_id": "6bb70c6066d149c79a7c4e69701581c5"
+    },
+    {
+      "alias": "beerware-rev42-author-specimen",
+      "url": "https://people.freebsd.org/~phk/",
+      "bytes": 12089,
+      "source_sha256": "74103549d562333108af33936ac06d66185af6077a6f67581e16af33d18b25f3",
+      "native_ordinal": 54,
+      "native_event": "exec-f4878f30-f9a6-4e48-b307-71458e9ba25f",
+      "acquisition_id": "aaf4102f56374b2cb9bb1f8953a0f723"
+    },
+    {
+      "alias": "beerware-rev42-applied-freebsd",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/examples/BSD_daemon/README",
+      "bytes": 2692,
+      "source_sha256": "1e6b6ada8037bc839f684af460b862ed65516b3fd9e02732dbf94f621b5a586c",
+      "native_ordinal": 59,
+      "native_event": "exec-43e8926e-e313-4d84-8ea0-6f122f12a4fe",
+      "acquisition_id": "a30c05653d82426fa8241ab1882be223"
+    }
+  ],
+  "conclusions": {
+    "Beerware spdx-membership": "supported",
+    "Beerware instrument-identity": "supported"
+  }
+}
