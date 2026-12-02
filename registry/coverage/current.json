@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 310,
+      "accepted_entities": 318,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 342,
+        "accepted": 350,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 495
+        "unresolved": 487
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 1978,
-      "recorded_independently_reviewed_claims": 1020,
-      "recorded_invalidated_claim_revisions": 912,
-      "selected_claims": 927,
+      "recorded_claim_revisions": 2033,
+      "recorded_independently_reviewed_claims": 1047,
+      "recorded_invalidated_claim_revisions": 914,
+      "selected_claims": 954,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T09:56:55Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T12:25:13Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "0901c1b1025551c9e5384712caf03cc8750a9114",
-    "sha256": "4d5cb8340b5a960668dcd597d07d9fd79738b5429c6549709b28114ee7d5f2c4",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-boehm-condor-cryptics-documentary-evidence-0-2-36.json"
+    "commit": "1e7ae36aca8110bcc85fc675f879a60800bf8224",
+    "sha256": "70c8963fc2b55cabb5ad2af463a9cda6a51399ac8ffe5e9648f6f19b1d4da561",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-retained-ecl-fsf-zpl-lppl-clauses-0-2-37.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -208,10 +208,11 @@
       "Select 18 additional exact claims and accept seven candidates while preserving installation routes.",
       "Preserve 819 incumbents and append the exact 83 eligible claim references.",
       "Preserve all 902 current references and append eight independently reviewed exact references.",
-      "Preserve all 910 current references and append 17 reviewed exact claims."
+      "Preserve all 910 current references and append 17 reviewed exact claims.",
+      "Preserve 927 current claims and append 27 exact claims."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-retained-ecl-fsf-zpl-lppl-clauses-0-2-37.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-low-custody-exception-and-component-evidence-0-2-38.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
