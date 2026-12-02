@@ -1,8 +1,8 @@
 {
   "assessment": {
     "authentic_text": {
-      "bundled_publisher_text_files": 23,
-      "bundled_publisher_text_identities": 45,
+      "bundled_publisher_text_files": 32,
+      "bundled_publisher_text_identities": 54,
       "spdx_header_references": 93,
       "spdx_matching_template_references": 826,
       "spdx_text_references": 826
@@ -71,6 +71,15 @@
         "LGPL-2.0-or-later",
         "LGPL-2.1-only",
         "LGPL-2.1-or-later",
+        "OLDAP-2.2",
+        "OLDAP-2.2.1",
+        "OLDAP-2.2.2",
+        "OLDAP-2.3",
+        "OLDAP-2.4",
+        "OLDAP-2.5",
+        "OLDAP-2.6",
+        "OLDAP-2.7",
+        "OLDAP-2.8",
         "PolyForm-Noncommercial-1.0.0",
         "PolyForm-Small-Business-1.0.0"
       ],
@@ -90,28 +99,28 @@
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "95f652761c7c1d1678f7c44e05638cab2a115bbc9b273a155d17e8c8acd71d2a",
+      "dimension_assessments_sha256": "6dfd1ab1566bf22a0fbedb21a6749d2a27384696850fe4d699c980dab97e3b82",
       "dimension_states": {
-        "condition": 97,
-        "documented": 37,
+        "condition": 107,
+        "documented": 115,
         "inapplicable": 2,
-        "permission": 49,
-        "restriction": 11,
-        "unresolved": 11
+        "permission": 75,
+        "restriction": 20,
+        "unresolved": 110
       },
-      "dimensions": 207,
-      "provisional_explanations": 42,
-      "scenarios": 62,
-      "spdx_without_provisional_explanation": 784
+      "dimensions": 429,
+      "provisional_explanations": 88,
+      "scenarios": 127,
+      "spdx_without_provisional_explanation": 738
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T14:39:29Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T14:39:29Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
   "predecessor": {
-    "commit": "4bd6e3dd12521d2e9516429cc31c79100f92d387",
-    "sha256": "1ce7a0a022417716145a5e765182f8f4dbb4ef88b7cd793638371ba0d2b5cf94",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-low-custody-exception-and-component-evidence-0-2-38.json"
+    "commit": "495fbc9801de574c7527739a60c142fad6988d75",
+    "sha256": "043ffdad942f30320fb98935d1e81ac16d85314144b8e354dd9cd16994b8bafc",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-lppl-five-warranty-clauses-evidence-0-2-39.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -210,10 +219,11 @@
       "Preserve all 902 current references and append eight independently reviewed exact references.",
       "Preserve all 910 current references and append 17 reviewed exact claims.",
       "Preserve the verified 927-claim predecessor and add 27 exact claims across eight named, passage-bounded groups.",
-      "Preserve all 954 incumbent selected claims and append 5 reviewed scoped claims."
+      "Preserve all 954 incumbent selected claims and append 5 reviewed scoped claims.",
+      "Preserve the prior exact selection and the supported limits of the reviewed OpenLDAP editions."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-lppl-five-warranty-clauses-evidence-0-2-39.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-openldap-product-and-46-profiles.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

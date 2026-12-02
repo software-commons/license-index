@@ -92,6 +92,24 @@ GFDL_SUFFIXES = (*GNU_VERSION_SUFFIXES, "invariants-only", "invariants-or-later"
 APACHE_REVISION = "01b1be9fbc5cd93b6794f5653a58b9b863807f84"
 GCC_REVISION = "04696df09633baf97cdbbdd6e9929b9d472161d3"
 PLAINTEXT_PUBLISHER_TEXTS = {
+    "OLDAP-2.2": ("https://git.openldap.org/openldap/openldap/-/raw/470b0c18ec67621c85881b2733057fecf4a1acc3/LICENSE",
+                   "96622374c76b2395985c6ad34eceb454838e1136e3cd9b17c4cf21e64b025dcc"),
+    "OLDAP-2.2.1": ("https://git.openldap.org/openldap/openldap/-/raw/4bc786f34b50aa301be6f5600f58a980070f481e/LICENSE",
+                   "a14dd75afc8da54d55a57b96ff312fcd0c6b768ad30753eb2e375aa76fb436e8"),
+    "OLDAP-2.2.2": ("https://git.openldap.org/openldap/openldap/-/raw/df2cc1e21eb7c160695f5b7cffd6296c151ba188/LICENSE",
+                   "490ba323c52ec8212e4ef8fd1ab2b4152ee52b2a1c0f2cc7189e8792e085873f"),
+    "OLDAP-2.3": ("https://git.openldap.org/openldap/openldap/-/raw/d32cf54a32d581ab475d23c810b0a7fbaf8d63c3/LICENSE",
+                   "0e16df660c5b5611d19de271016d74a9d139350f17a8ca1a2ff8216fbefdb206"),
+    "OLDAP-2.4": ("https://git.openldap.org/openldap/openldap/-/raw/cd1284c4a91a8a380d904eee68d1583f989ed386/LICENSE",
+                   "c8a4734c89fce651f37011c1bb042e167ce9d14f19cc17b1dcf95be1603127b6"),
+    "OLDAP-2.5": ("https://git.openldap.org/openldap/openldap/-/raw/6852b9d90022e8593c98205413380536b1b5a7cf/LICENSE",
+                   "2fd8fa2d5899df92273228c5ea27b78cd1f94e92d53485f7670b7b0a258129b3"),
+    "OLDAP-2.6": ("https://git.openldap.org/openldap/openldap/-/raw/1cae062821881f41b73012ba816434897abf4205/LICENSE",
+                   "4eb0933caf2a7b558f378b77c11b924aa1c52feaf3f777c74941223753c138fe"),
+    "OLDAP-2.7": ("https://git.openldap.org/openldap/openldap/-/raw/47c2415c1df81556eeb39be6cad458ef87c534a2/LICENSE",
+                   "84508133efdc8d3c8894fd93cb3d51046a7c78134be3879ef4fbb4c740317953"),
+    "OLDAP-2.8": ("https://git.openldap.org/openldap/openldap/-/raw/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+                   "310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"),
     **{f"{edition}-{variant}": pins for edition, pins in GNU_LEGAL_TEXTS.items()
        for variant in (GFDL_SUFFIXES if edition.startswith("GFDL-") else GNU_VERSION_SUFFIXES)},
     "Apache-2.0": (
@@ -105,8 +123,29 @@ PLAINTEXT_PUBLISHER_TEXTS = {
     "GCC-exception-3.1": (f"https://raw.githubusercontent.com/gcc-mirror/gcc/{GCC_REVISION}/COPYING.RUNTIME",
                           "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"),
 }
-PLAINTEXT_REVISIONS = {"Apache-2.0": APACHE_REVISION, "GCC-exception-3.1": GCC_REVISION}
+PLAINTEXT_REVISIONS = {
+    "Apache-2.0": APACHE_REVISION,
+    "GCC-exception-3.1": GCC_REVISION,
+    "OLDAP-2.2": "470b0c18ec67621c85881b2733057fecf4a1acc3",
+    "OLDAP-2.2.1": "4bc786f34b50aa301be6f5600f58a980070f481e",
+    "OLDAP-2.2.2": "df2cc1e21eb7c160695f5b7cffd6296c151ba188",
+    "OLDAP-2.3": "d32cf54a32d581ab475d23c810b0a7fbaf8d63c3",
+    "OLDAP-2.4": "cd1284c4a91a8a380d904eee68d1583f989ed386",
+    "OLDAP-2.5": "6852b9d90022e8593c98205413380536b1b5a7cf",
+    "OLDAP-2.6": "1cae062821881f41b73012ba816434897abf4205",
+    "OLDAP-2.7": "47c2415c1df81556eeb39be6cad458ef87c534a2",
+    "OLDAP-2.8": "22fe35c6b4098e3ad166469f9574c79832c42952",
+}
 PLAINTEXT_RIGHTS_REFERENCES = {
+    "OLDAP-2.2": "https://raw.githubusercontent.com/openldap/openldap/470b0c18ec67621c85881b2733057fecf4a1acc3/LICENSE",
+    "OLDAP-2.2.1": "https://raw.githubusercontent.com/openldap/openldap/4bc786f34b50aa301be6f5600f58a980070f481e/LICENSE",
+    "OLDAP-2.2.2": "https://raw.githubusercontent.com/openldap/openldap/df2cc1e21eb7c160695f5b7cffd6296c151ba188/LICENSE",
+    "OLDAP-2.3": "https://raw.githubusercontent.com/openldap/openldap/d32cf54a32d581ab475d23c810b0a7fbaf8d63c3/LICENSE",
+    "OLDAP-2.4": "https://raw.githubusercontent.com/openldap/openldap/cd1284c4a91a8a380d904eee68d1583f989ed386/LICENSE",
+    "OLDAP-2.5": "https://raw.githubusercontent.com/openldap/openldap/6852b9d90022e8593c98205413380536b1b5a7cf/LICENSE",
+    "OLDAP-2.6": "https://raw.githubusercontent.com/openldap/openldap/1cae062821881f41b73012ba816434897abf4205/LICENSE",
+    "OLDAP-2.7": "https://raw.githubusercontent.com/openldap/openldap/47c2415c1df81556eeb39be6cad458ef87c534a2/LICENSE",
+    "OLDAP-2.8": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
     **{f"GPL-2.0-{variant}": f"{GNU_LICENSE_WEB}/old-licenses/gpl-2.0.en.html" for variant in GNU_VERSION_SUFFIXES},
     **{f"GPL-3.0-{variant}": f"{GNU_LICENSE_WEB}/gpl-3.0.en.html" for variant in GNU_VERSION_SUFFIXES},
     "Apache-2.0": "https://www.apache.org/foundation/license-faq.html#mod-license",
