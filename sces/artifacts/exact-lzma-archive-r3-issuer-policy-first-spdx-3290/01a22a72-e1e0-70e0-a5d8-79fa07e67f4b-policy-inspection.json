@@ -1,0 +1,99 @@
+{
+  "execution": "01a22a72-e1e0-70e0-a5d8-79fa07e67f4b",
+  "phase": "independent",
+  "events_sha256": "868b7208cdf710a1160dd78a02b0b21a7ef9be28a4616f08960b420c3c4bcdfa",
+  "session_sha256": "f17aff5438ef8eae1f2242919d97ee5db9cd3fd2d5ad2778ca7137be4efa7f91",
+  "source_manifest_sha256": "2cb58f8f654ffb5f0ec17916fa42ce6b599b7737ced7ee4f8b6331416afd3ae2",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. CI pins `ab26f278`, and the adoption manifest pins the policy bundle digest `14da3f31`. SCES requires fresh direct inspection with acquisition receipts, six checks per dependency, and targeted challenges that retain contrary evidence and reproduce the text comparison."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d2a5fba7-6af0-498b-a04f-fe1b6244c3ec",
+      "acquisition_id": "f7d283ce078c41d4a666a3dff8e4fab8"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-c2704861-dce9-42f2-8940-6f1a5e8b6d67",
+      "acquisition_id": "f2682d8f7d254ce3b2fadb3a7b189165"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-0b4172ac-88bb-4dec-adcc-77036a8c7077",
+      "acquisition_id": "34980427b7094c4c895120b7fa5419c2"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-e085ee25-ab50-49d7-a722-31a906d780c0",
+      "acquisition_id": "0900bfb9339043ac8cc62f4f85900b8f"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-ccd4767a-7fe3-4044-874a-446f0b7739c0",
+      "acquisition_id": "32e6cf8c921d4cd6a8cecae435b848e1"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-3f0032b9-a5d3-41b3-9f33-5593244eee1f",
+      "acquisition_id": "41202b35d8b044b8ae14a763a4b93b54"
+    },
+    {
+      "alias": "lzma-sdk-9-11-to-9-20-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/LZMA-SDK-9.11-to-9.20.json",
+      "bytes": 2869,
+      "source_sha256": "53d55ff5eb4e06c11cb1226cba10f8c13bc33b76dddbb030cef7fee29329c23f",
+      "native_ordinal": 49,
+      "native_event": "exec-55baa2ee-1ad6-4c81-a157-3f6ba5a65ea2",
+      "acquisition_id": "c122be15d3f3406f99ec91761b89bbe5"
+    },
+    {
+      "alias": "lzma-sdk-9-11-release-notice",
+      "url": "https://downloads.sourceforge.net/project/sevenzip/LZMA%20SDK/9.11/lzma911.tar.bz2",
+      "bytes": 20397,
+      "source_sha256": "ae6f7968663c266491274ecad7c059bb65148084e11febb494b27a80c9f3de20",
+      "native_ordinal": 54,
+      "native_event": "exec-d63a94d9-40a6-471f-923f-827a74da225b",
+      "acquisition_id": "0d9668caf7cb4e5583ae49da8fd906ce"
+    },
+    {
+      "alias": "lzma-sdk-9-20-release-notice",
+      "url": "https://downloads.sourceforge.net/project/sevenzip/LZMA%20SDK/lzma920.tar.bz2",
+      "bytes": 20398,
+      "source_sha256": "ecf55f6328ffab36ec2702904e92128a9a2c237a9576922b347d129bb793e521",
+      "native_ordinal": 59,
+      "native_event": "exec-2ba9f7ce-a68d-4859-b3d5-65c57a722c0b",
+      "acquisition_id": "b883412fd5444508bce060de7d9308c7"
+    }
+  ],
+  "conclusions": {
+    "LZMA-SDK-9.11-to-9.20 spdx-membership": "supported",
+    "LZMA-SDK-9.11-to-9.20 instrument-identity": "supported"
+  }
+}

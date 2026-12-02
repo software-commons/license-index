@@ -1,0 +1,38 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "a0809e51fc4747eaae5f2c499a2c9ec4"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "Aspell-RU",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "aspell-ru-0.99f7-1-dictionary-notice",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "fe998eb5efd447789ef9e8c966a66a48",
+  "identity_claim": {
+    "id": "aspell-ru-bounded-publisher-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "alexander-lebedev",
+    "edition": "aspell-ru-0.99f7-1-dictionary-notice",
+    "lifecycle-basis": "historical-release-edition",
+    "revision": "sha256:8f3a02ca2d88fea669b913b3d3b0f6edac03f0ca09b4aae645a0fad748d3c83d"
+  },
+  "kind": "license",
+  "name": "Alexander Lebedev Russian dictionary notice (GNU Aspell 0.99f7-1)",
+  "relations": [],
+  "state": "historical"
+}

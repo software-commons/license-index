@@ -1,0 +1,35 @@
+{
+  "evidence": "superseded",
+  "finding": "none",
+  "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk-native-cohort-disposition",
+  "kind": "disposition",
+  "reason": "A freshly reviewed revision binds exact original passages and publisher evidence.",
+  "recorded": "2026-12-02T17:05:34Z",
+  "replaces": {
+    "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk-native-cohort-disposition",
+    "kind": "disposition",
+    "revision": 2
+  },
+  "research": {
+    "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 3,
+  "successor": {
+    "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk",
+    "kind": "claim",
+    "revision": 2
+  },
+  "target": {
+    "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}
