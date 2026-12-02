@@ -1,0 +1,40 @@
+{
+  "execution": "01a23862-a729-7883-ab51-8326264e012b",
+  "method": {
+    "path": "sces/artifacts/bzip2-1-0-5-manual-crosswalk-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "f96a545e987f2bf85f30a1a646deb32830fb758b40ddd2a52cc1e79bb5843630"
+  },
+  "native_call": "call_e3a7f433e7f641b4991884a0571c55cd",
+  "native_script_sha256": "f96a545e987f2bf85f30a1a646deb32830fb758b40ddd2a52cc1e79bb5843630",
+  "replay": {
+    "bzip2-1.0.5": {
+      "alteredControlRejected": true,
+      "expectedCount": true,
+      "manualBoundaryMatches": true,
+      "normalizedMatch": true,
+      "releasePin": true,
+      "tokenCounts": [
+        304,
+        304
+      ]
+    },
+    "bzip2-1.0.5/deprecation": {
+      "alteredControlRejected": true,
+      "exactXmlRelease": true,
+      "normalizedMatch": true,
+      "releasePin": true,
+      "tokenCounts": [
+        304,
+        304
+      ]
+    }
+  },
+  "source_captures": {
+    "bzip2-1-0-5-publisher-document": "exec-0937477f-7e95-46e2-a1ce-30aee52f4daf",
+    "bzip2-1-0-5-spdx-3290-text": "exec-ee984024-bac7-4e5d-aace-da1130c37e4f",
+    "bzip2-1-0-5-spdx-obsolescence-xml": "exec-fd79b607-3463-40fb-92a9-3628a8ce6d8e",
+    "bzip2-spdx-3290-xml-release": "exec-f0ce4e07-af17-41ea-ae0e-b8dc54f90b07",
+    "spdx-3290-tag": "exec-eba58593-0375-4e3e-9c4f-a4a0d61be301"
+  },
+  "terminal_newline_differs": false
+}

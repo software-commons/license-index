@@ -1,0 +1,1 @@
+{"basis":{"id":"bzip2-1-0-5-spdx-obsolescence-xml","kind":"source","revision":1},"citation":{"locator":"SPDX XML deprecatedVersion and notes","modality":"descriptive"},"claim":{"id":"bzip2-1-0-5-spdx-deprecation","kind":"claim","revision":1},"id":"bzip2-1-0-5-spdx-deprecation-bzip2-1-0-5-spdx-obsolescence-xml","kind":"dependency","relation":"support","revision":1}

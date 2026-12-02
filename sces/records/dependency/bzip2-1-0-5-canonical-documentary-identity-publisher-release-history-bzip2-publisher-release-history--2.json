@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "bzip2-publisher-release-history",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Downloads heading, stable release version, and archive pointer for older releases. | Exact retained source ranges [1618,1636) sha256:c6d6cf870f95d9e852ec78fb411e8789c7d0136a0bf9b53dfec92087fc5c2daa | [1638,1680) sha256:d670f70026c63d1bd8d009e5aeed9b5b2f9f21b2d33eec294504677c3f7e2287 | [2095,2306) sha256:190e788ae80a39c055ee80e60357f35858b67138b6d33e6e577fd3a669e66539",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history-bzip2-publisher-release-history",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}

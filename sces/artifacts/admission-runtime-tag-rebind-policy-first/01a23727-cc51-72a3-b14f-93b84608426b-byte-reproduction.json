@@ -1,0 +1,59 @@
+{
+  "execution": "01a23727-cc51-72a3-b14f-93b84608426b",
+  "method": {
+    "path": "sces/artifacts/runtime-text-crosswalks-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "07df1e5bf9a7578234c8a15f06aac1e16c911ca21b484185b2cf1cf453b11d63"
+  },
+  "native_call": "call_e9c4d5a51e4e4cf485b9e7ceac8a806b",
+  "native_script_sha256": "07df1e5bf9a7578234c8a15f06aac1e16c911ca21b484185b2cf1cf453b11d63",
+  "replay": {
+    "ErlPL-1.1": {
+      "alteredControlRejected": true,
+      "exactBlob": true,
+      "expectedCount": true,
+      "normalizedMatch": true,
+      "releasePin": true,
+      "sourcePin": true,
+      "tokenCounts": [
+        2271,
+        2271
+      ]
+    },
+    "Ruby": {
+      "alteredControlRejected": true,
+      "exactBlob": true,
+      "expectedCount": true,
+      "normalizedMatch": true,
+      "releasePin": true,
+      "sourcePin": true,
+      "tokenCounts": [
+        338,
+        338
+      ]
+    },
+    "Ruby-pty": {
+      "alteredControlRejected": true,
+      "exactBlob": true,
+      "expectedCount": true,
+      "normalizedMatch": true,
+      "releasePin": true,
+      "sourcePin": true,
+      "tokenCounts": [
+        81,
+        81
+      ]
+    }
+  },
+  "source_captures": {
+    "erlpl-1-1-publisher-document": "exec-50159b0b-ac62-4172-bd61-4010a23a1531",
+    "erlpl-1-1-release-history": "exec-e17bdf2f-628f-4938-bfe1-265d610f8d58",
+    "erlpl-1-1-spdx-3290-text": "exec-15675923-1791-4da8-be33-b678ae91df33",
+    "ruby-pty-publisher-document": "exec-d1be5478-4bee-4d29-ab44-0714e24fb3b9",
+    "ruby-pty-spdx-3290-text": "exec-0427f5e2-e6e7-449b-9301-dccdd9dec4ea",
+    "ruby-publisher-document": "exec-5dafe8b0-f4b4-4edd-9808-4e790f52b64e",
+    "ruby-release-history": "exec-f391ed4e-ed79-4f61-aa6b-ba5361c43a8c",
+    "ruby-spdx-3290-text": "exec-ca689cc5-c23d-4517-a031-7a2132d1b34f",
+    "spdx-3290-tag": "exec-933e04ee-3027-4d91-a80f-e5892f7de335"
+  },
+  "terminal_newline_differs": false
+}

@@ -1,0 +1,34 @@
+{
+  "category": "documented",
+  "conditions": [],
+  "corroboration_required": false,
+  "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history",
+  "kind": "claim",
+  "limitations": [
+    "The historical identity covers the dated manual representation. Legal equivalence with a later edition, the separately retained release LICENSE, patent clearance, and standalone reuse require separate evidence."
+  ],
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "instrument-identity",
+  "revalidation": {
+    "due": "2027-11-28T00:00:00Z",
+    "triggers": [
+      "The publisher revises the exact witness or SPDX corrects the pinned record.",
+      "New evidence changes the documentary comparison or edition boundary."
+    ]
+  },
+  "revision": 2,
+  "risks": [
+    "identity-merge"
+  ],
+  "scope": {
+    "authority": "bzip2-project",
+    "edition": "bzip2-1-0-5-documentary-edition",
+    "lifecycle-basis": "bzip2-current-and-older-release-list",
+    "revision": "sha256:7fb38df87f461e6953aa6a8643506b1ac37a2731a885be6edee4ed1fe2b0f20e",
+    "taxonomy": "license-index-license"
+  },
+  "statement": "The exact publisher manual identifies the bzip2 and libbzip2 version 1.0.5 notice and contains the author's qualified statement concerning patents. The project release page identifies 1.0.8 as its stable release and links to an archive of older releases. This supports historical lookup for the exact 1.0.5 manual notice.",
+  "subject": "e-f7d60bc9d1e14444969d45ee92590ca3",
+  "value": "{\"kind\":\"license\",\"name\":\"bzip2 and libbzip2 version 1.0.5 manual notice\",\"state\":\"historical\"}"
+}

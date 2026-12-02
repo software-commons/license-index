@@ -1,0 +1,35 @@
+{
+  "category": "documented",
+  "conditions": [],
+  "corroboration_required": false,
+  "id": "erlpl-1-1-canonical-documentary-identity-publisher-lifecycle",
+  "kind": "claim",
+  "limitations": [
+    "Lookup covers the exact publisher edition or attributed notice. Other software and text redistribution require separate evidence."
+  ],
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "instrument-identity",
+  "revalidation": {
+    "due": "2027-11-28T00:00:00Z",
+    "triggers": [
+      "The publisher revises the exact witness or SPDX corrects the pinned record.",
+      "New evidence changes the documentary comparison or edition boundary."
+    ]
+  },
+  "revision": 2,
+  "risks": [
+    "identity-merge"
+  ],
+  "scope": {
+    "authority": "erlang-otp-project",
+    "edition": "erlpl-1-1-documentary-edition",
+    "lifecycle-basis": "publisher-license-transition",
+    "revision": "sha256:47f239b6986d0d6f470a66b93e5489bde67642ed3426ed3216cc02cdfc2c896c",
+    "source-commit": "545890576542e4be630df8772654b99bd0306f62",
+    "taxonomy": "license-index-license"
+  },
+  "statement": "The OTP 17.5 EPLICENCE publishes Erlang Public License version 1.1 through Exhibit A. The Erlang/OTP 18.0 release announcement identifies the later change to Apache License 2.0, supporting historical lookup for this exact OTP 17.5 edition.",
+  "subject": "e-0437526f19f34dcda9b765c7175d596f",
+  "value": "{\"kind\":\"license\",\"name\":\"Erlang Public License 1.1 (OTP 17.5 publisher reference)\",\"state\":\"historical\"}"
+}

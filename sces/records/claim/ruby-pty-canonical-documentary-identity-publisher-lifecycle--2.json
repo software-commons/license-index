@@ -1,0 +1,36 @@
+{
+  "category": "documented",
+  "conditions": [],
+  "corroboration_required": false,
+  "id": "ruby-pty-canonical-documentary-identity-publisher-lifecycle",
+  "kind": "claim",
+  "limitations": [
+    "Lookup covers the exact publisher edition or attributed notice. Other software and text redistribution require separate evidence."
+  ],
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "instrument-identity",
+  "revalidation": {
+    "due": "2027-11-28T00:00:00Z",
+    "triggers": [
+      "The publisher revises the exact witness or SPDX corrects the pinned record.",
+      "New evidence changes the documentary comparison or edition boundary."
+    ]
+  },
+  "revision": 2,
+  "risks": [
+    "identity-merge"
+  ],
+  "scope": {
+    "authority": "ruby-project",
+    "edition": "ruby-pty-documentary-edition",
+    "later-source-commit": "f45010833071b953744658842369e3496dfacb48",
+    "lifecycle-basis": "publisher-notice-continuity",
+    "revision": "sha256:2235446ab716c098cdfe1cf3066070cf0817c0ebe20bb4f177704b026386d9e9",
+    "source-commit": "9f6deaa6888a423720b4b127b5314f0ad26cc2e6",
+    "taxonomy": "license-index-license"
+  },
+  "statement": "Akinori Ito's independently attributed copyright notice is present in the pinned Ruby PTY extension source. The Ruby 3.4.0 PTY source carries the identical bounded notice, supporting active lookup for this applied extension notice.",
+  "subject": "e-f587b6a1e2524cc8b6844ddb6d8589ad",
+  "value": "{\"kind\":\"license\",\"name\":\"Akinori Ito Ruby PTY Extension Notice\",\"state\":\"active\"}"
+}

@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "otp18-release-license-transition",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Publisher release announcement identifies the switch to Apache License 2.0 beginning with Erlang/OTP 18.0. | Exact retained source ranges [5542,5612) sha256:0af080925f31f19c1f400ef83436a85cda2c6ff3b1b67c6eb7af70fc749cccca",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "erlpl-1-1-canonical-documentary-identity-publisher-lifecycle",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "erlpl-1-1-canonical-documentary-identity-publisher-lifecycle-otp18-release-license-transition",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}
