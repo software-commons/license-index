@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04' && 45 || 15 }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -26,45 +26,57 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -I -B tools/run_isolated.py tests
-  registry:
-    name: Registry validation
-    needs: [platform]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Require every platform test run
-        env:
-          PLATFORM_RESULT: ${{ needs.platform.result }}
-        run: test "$PLATFORM_RESULT" = success
+        timeout-minutes: 15
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: matrix.os == 'ubuntu-24.04'
         with:
           path: index
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: matrix.os == 'ubuntu-24.04'
         with:
           repository: software-commons/.github
           path: policy
           ref: ab26f278422772f2d9e5d4dd016407d14372a710
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        if: matrix.os == 'ubuntu-24.04'
         with:
           python-version: "3.12"
       - name: Install pinned evidence-policy dependencies
+        if: matrix.os == 'ubuntu-24.04'
         run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
       - name: Validate schema, SPDX replay, publisher rights, frozen history and active qualification
+        if: matrix.os == 'ubuntu-24.04'
+        timeout-minutes: 30
         working-directory: index
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           set -euo pipefail
+          registry_head=$(git rev-parse --verify "HEAD^{commit}")
+          require_registry_checkout() {
+            local current_head untracked
+            current_head=$(git rev-parse --verify "HEAD^{commit}") || return 1
+            test "$current_head" = "$registry_head" || return 1
+            git diff --quiet "$registry_head" -- || return 1
+            untracked=$(git ls-files --others --exclude-standard) || return 1
+            test -z "$untracked"
+          }
+          require_registry_checkout
           args=()
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             args+=(--base "$BASE_SHA")
           fi
           python -I -B tools/run_isolated.py schema_check --policy ../policy "${args[@]}"
-          python -I -B tools/run_isolated.py index validate --policy ../policy --fetch-spdx-archive --fetch-rights "${args[@]}"
+          registry_sces=()
+          if [[ ${#args[@]} -ne 0 ]]; then
+            registry_sces+=(--parallel-sces)
+          fi
+          require_registry_checkout
+          python -I -B tools/run_isolated.py index validate --policy ../policy --fetch-spdx-archive --fetch-rights "${args[@]}" "${registry_sces[@]}"
+          require_registry_checkout
 
           if [[ ${#args[@]} -eq 0 ]]; then
             exit 0
@@ -112,3 +124,20 @@ jobs:
             test ! -e "$staging/first/candidate.zip"
             test ! -s "$staging/first/REQUEST.json"
           fi
+          require_registry_checkout
+  registry:
+    name: Registry validation
+    needs: [platform]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every platform test run
+        env:
+          PLATFORM_RESULT: ${{ needs.platform.result }}
+        run: test "$PLATFORM_RESULT" = success
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: index
+          fetch-depth: 0
+          persist-credentials: false

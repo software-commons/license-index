@@ -661,9 +661,39 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         return _historical_spdx_base(root, base, head, verified)
 
 
-def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_archive=False, rights_reader=None):
+def _validate_parallel_sces(catalog, base, policy, rights_reader):
+    """Overlap the current policy validation with exact retained history validation."""
+    from concurrent.futures import ThreadPoolExecutor
+    from .spdx_replay import replay_download
+
+    archives = {}
+    replay_history = partial(replay_download, archives=archives, historical=True)
+    history_error = None
+    with ThreadPoolExecutor(max_workers=1) as workers:
+        current = workers.submit(qualified, catalog, policy, base=base)
+        try:
+            check_history(catalog, base)
+            predecessor = validate_incoming_snapshots(
+                catalog.root, base, rights_reader=rights_reader, replay_spdx=replay_history, policy=policy)
+        except Exception as error:
+            history_error = error
+        result = current.result()
+
+    saved, _ = _validate_discovery(catalog, result[1], base=base, policy=policy, rights_reader=rights_reader)
+    source = read(local_path(catalog.root, saved["source_manifest"]))
+    if history_error is not None:
+        raise history_error
+    replay_download(catalog, source, predecessor or base, archives=archives)
+    return result
+
+
+def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_archive=False, rights_reader=None, parallel_sces=False):
     if rights_reader is not None:
         rights_reader = cache(rights_reader)
+    if parallel_sces:
+        require(base is not None and policy is not None and fetch_spdx_archive and spdx_archive is None,
+                "parallel SCES requires upstream SPDX replay with exact base and policy")
+        return _validate_parallel_sces(catalog, base, policy, rights_reader)
     result = qualified(catalog, policy, base=base)
     saved, _ = _validate_discovery(catalog, result[1], base=base, policy=policy, rights_reader=rights_reader)
     replay_history = None
