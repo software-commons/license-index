@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "9e58058870d7471bbd8f8fe732b4ff4b",
   "origin": {
     "artifacts": {
@@ -54,5 +59,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The historical website reproduces the fixed nine-part Net-SNMP notice set. Release 5.6.2 changes the Part 5 year and Part 7 attribution email. The examined 5.7.3 and 5.9.4 release notices contain ten and fourteen parts respectively. SPDX deprecates this identifier without a structured replacement."
 }

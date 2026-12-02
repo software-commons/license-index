@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "564caf4fdc4748468244f715d7228be8",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "Fedora reproduces the 102-word text. The retained Adobe-derived Matplotlib source corroborates the 86-word grant but lacks the 16-word heading and attribution. The exact original distribution representation remains unverified."
 }

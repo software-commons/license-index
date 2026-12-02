@@ -1,0 +1,275 @@
+{
+  "execution": "01a2265c-f736-7821-8d3b-2512cda42744",
+  "phase": "independent",
+  "events_sha256": "509839f7e7a39f860b306e73462221cc225a71389935a1a4ab69f40702234fc0",
+  "session_sha256": "697103a988dc43e5997972fa185f10a501bbc66b84c6e456a4107054d2f43470",
+  "source_manifest_sha256": "73d5a504a8a26eb6f715225599d56e9f71716cc14df3b0eea7a6dc9e1c6533d6",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, Codex Research Protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct inspection events, assess all six evidence checks for each dependency, reproduce the comparison, and challenge scope and wording for the identity and cross-index risks. The discovery cutoff is November 28, 2026."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-f664c60c-31f4-4b5c-aaa7-0985c313ef49",
+      "acquisition_id": "f7a7f82cbe48455b99ba8f488870366a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-ea5f21ef-16ca-451f-98b7-2db4daed1a12",
+      "acquisition_id": "d0be2a4fedd84c8fb0a7fd27193c3855"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-c1f89070-e798-40c5-ae87-0b7d41557b6e",
+      "acquisition_id": "c2772bb354474da59b822fd8046c6990"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-5d38542d-969a-4d76-be1a-b7ce0c1791e9",
+      "acquisition_id": "7d7348b6b1624eae855bea1c985c7799"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-922cf3e1-205c-4c46-95f8-30139445c450",
+      "acquisition_id": "4ad0d8a599244a02b000eb3a0920ad8d"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-2d6a76e8-209c-48d3-91b0-979797fdc661",
+      "acquisition_id": "abd34da129f6446f806b5964c3121e52"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/ome/openmicroscopy/aa2006e6c887ed018d1c5138662d01ab921235eb/lib/licenses/tablelayout.txt",
+      "bytes": 1712,
+      "source_sha256": "0f1ba5efe00f3de3914b7a826f0f2002f62b8ebe507770462014914ba9b2473f",
+      "native_ordinal": 49,
+      "native_event": "exec-16c5b41d-ab9d-4a03-b01e-91c3f9ff5bb8",
+      "acquisition_id": "55ebc3dd50f44df090d9b1ea484db392"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/BSD-3-Clause-No-Nuclear-License.txt",
+      "bytes": 1693,
+      "source_sha256": "54493541a36e52787ebd104f994172a4ab474ce6aff622e377457d816ca44ef3",
+      "native_ordinal": 54,
+      "native_event": "exec-c9d45ace-d4c7-4f69-9804-e67d8a799571",
+      "acquisition_id": "827eff1dfc094573a447649058ac07b1"
+    },
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/BSD-3-Clause-No-Nuclear-License.json",
+      "bytes": 8005,
+      "source_sha256": "ce1f144942474a329eb1dd1edb6e227ccc7d7e31f49baf1cbeabd38885a1b4eb",
+      "native_ordinal": 59,
+      "native_event": "exec-ea8852da-a9a0-46f1-a2f7-7686ff19d0e0",
+      "acquisition_id": "28037eb471f94106a9fd2bd566b222ea"
+    },
+    {
+      "alias": "ome-5-2-5-annotated-tag",
+      "url": "https://api.github.com/repos/ome/openmicroscopy/git/tags/ffeee1c39c1a814143295ec1b7a8e0c414332ca3",
+      "bytes": 1814,
+      "source_sha256": "5f531451ec128e78e8b38713e2e9c00d0d2458a88de84f92bbe9449806555450",
+      "native_ordinal": 64,
+      "native_event": "exec-793157c7-afbc-45d4-a558-37e2e71c16c1",
+      "acquisition_id": "428088b038ca47bdbc9b80dbd957e362"
+    },
+    {
+      "alias": "mit-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+      "bytes": 916,
+      "source_sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+      "native_ordinal": 69,
+      "native_event": "exec-b1665edb-b0e5-4e93-b0b0-93b1503c255d",
+      "acquisition_id": "6285a6c9532f418e9c7b2863b3a94980"
+    },
+    {
+      "alias": "mit-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-0.txt",
+      "bytes": 915,
+      "source_sha256": "59746d6285ffa44bfc7ecada352aa5d6a20dc8eab418a60ce091cc739012c135",
+      "native_ordinal": 74,
+      "native_event": "exec-0a326a52-d8ad-42bd-a52e-632c9ec54367",
+      "acquisition_id": "a43436b98751444299f59aba7685799c"
+    },
+    {
+      "alias": "mit-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-0.json",
+      "bytes": 5267,
+      "source_sha256": "fd0b20c049fa8c284e08cac7c9e65bc97a8abc756cf3b85cb45376bc110767a5",
+      "native_ordinal": 79,
+      "native_event": "exec-cbac6bcf-46eb-4a4e-9b23-63a930701f63",
+      "acquisition_id": "71d99dc551114478933be7cca156e761"
+    },
+    {
+      "alias": "mit-click-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/kohler/t1utils/744c3d63d576f2fbef7eb960c56e373cd0170c72/LICENSE",
+      "bytes": 1695,
+      "source_sha256": "bc2e9c8b6ccbdff1223ef1fe8866814934707ebfe230a3cdd7016e40a6335ca2",
+      "native_ordinal": 84,
+      "native_event": "exec-695db6da-bf69-417c-9d07-1996245e458e",
+      "acquisition_id": "85ec4891ceee4c248ace0a8753478930"
+    },
+    {
+      "alias": "mit-click-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-Click.txt",
+      "bytes": 1695,
+      "source_sha256": "bc2e9c8b6ccbdff1223ef1fe8866814934707ebfe230a3cdd7016e40a6335ca2",
+      "native_ordinal": 89,
+      "native_event": "exec-78b852d4-e339-4971-9f96-cd68dfccb551",
+      "acquisition_id": "eddb0ea36c0c4edc82ba5ff2c9a0808b"
+    },
+    {
+      "alias": "mit-click-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-Click.json",
+      "bytes": 7538,
+      "source_sha256": "60b885c3a6e50cd58e9e6cda549b8599ad727d31a8f2d44f8718799812849e13",
+      "native_ordinal": 94,
+      "native_event": "exec-99d84e4a-38d4-4097-a9fb-9bc4d0773ee7",
+      "acquisition_id": "b7847e3232ce41acbef44221bbdf40d1"
+    },
+    {
+      "alias": "mit-festival-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/festvox/speech_tools/63ff01938f81443f5a294bc5f9ea6ac6ab38f6b0/COPYING",
+      "bytes": 3492,
+      "source_sha256": "074b508da426003707deb68584c2bc92df556b0e2aa965d5a7539548cf095099",
+      "native_ordinal": 99,
+      "native_event": "exec-a868bdc1-a6e5-4804-a502-7006da0cd72f",
+      "acquisition_id": "1c8337f9d4da47b1a22872b2526c5341"
+    },
+    {
+      "alias": "mit-festival-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-Festival.txt",
+      "bytes": 1228,
+      "source_sha256": "8ae0bc761d5f10ff26a9b13d26e8f81c2eaed5081cf0c62582df3a5aad15fa2f",
+      "native_ordinal": 104,
+      "native_event": "exec-0761f430-17b4-41d2-b3db-98ae8730cd5a",
+      "acquisition_id": "7e02932fc6f34df5891f7b8911ec5d98"
+    },
+    {
+      "alias": "mit-festival-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-Festival.json",
+      "bytes": 6266,
+      "source_sha256": "7ee9e4952a452ba0b121b919d9e7c29557b19d0b661feffb5389d51f375bd934",
+      "native_ordinal": 111,
+      "native_event": "exec-38709077-1be6-4b86-914b-021efb485af1",
+      "acquisition_id": "c80b9cbb59ba408081b45238f3f3e30b"
+    },
+    {
+      "alias": "mit-khronos-old-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/SPIRV-Cross/78b75e2d99ccf038fd525ba1effad3ebe7b6aeb4/LICENSES/LicenseRef-KhronosFreeUse.txt",
+      "bytes": 1305,
+      "source_sha256": "fbeaca472f4f70e276dd1106ca5097435967a22ad6c1d8200aef7ad9f70aaf3f",
+      "native_ordinal": 116,
+      "native_event": "exec-07cdeb8d-51c4-41ac-83d2-3be3a9d7f00f",
+      "acquisition_id": "7ad74d6f3e834bbfa5b718c7aefc44e3"
+    },
+    {
+      "alias": "mit-khronos-old-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-Khronos-old.txt",
+      "bytes": 1305,
+      "source_sha256": "fbeaca472f4f70e276dd1106ca5097435967a22ad6c1d8200aef7ad9f70aaf3f",
+      "native_ordinal": 121,
+      "native_event": "exec-94672608-7949-442b-869c-eb7a75d92c6d",
+      "acquisition_id": "1ef062ebe6bb483e85bdf866c1235ab5"
+    },
+    {
+      "alias": "mit-khronos-old-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-Khronos-old.json",
+      "bytes": 5668,
+      "source_sha256": "976df48b885a1c7939313b8556beafa133fdb9c9c3e606d8349487ded1ed3039",
+      "native_ordinal": 126,
+      "native_event": "exec-28ec2ac2-8be3-49d5-80c5-30aa3ea0f341",
+      "acquisition_id": "14119f0aaad644b1860dad209cc7fa17"
+    },
+    {
+      "alias": "mit-stk-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/thestk/stk/6aacd357d76250bb7da2b1ddf675651828784bbc/LICENSE",
+      "bytes": 1364,
+      "source_sha256": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+      "native_ordinal": 131,
+      "native_event": "exec-90b21d1b-6f0a-4007-85ac-3ece4f36ad5e",
+      "acquisition_id": "d81048cf35c64f399f186d9afdf56db4"
+    },
+    {
+      "alias": "mit-stk-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-STK.txt",
+      "bytes": 1364,
+      "source_sha256": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+      "native_ordinal": 136,
+      "native_event": "exec-c7f1f977-c2e1-46df-8662-36c229269fa6",
+      "acquisition_id": "c6eddd1f1d18482b91e3d489cba702ec"
+    },
+    {
+      "alias": "mit-stk-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-STK.json",
+      "bytes": 6019,
+      "source_sha256": "4e96ff6c8d7264c199c00ed5e12ae1853d7e81e33d08a1a11f98e0004834ea39",
+      "native_ordinal": 141,
+      "native_event": "exec-7855edc4-d77b-4b49-ac75-3aab445770f9",
+      "acquisition_id": "62d8942819754b53b13e9b6e590f9669"
+    },
+    {
+      "alias": "mit-feh-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/derf/feh/4852b6f8b47f2b31be2b46851b43ab772defdefa/COPYING",
+      "bytes": 1192,
+      "source_sha256": "c07900c3c11294d8dea3c592092aa41fda3789f58fa009910695de0ba2570aeb",
+      "native_ordinal": 146,
+      "native_event": "exec-e63020db-4520-48fd-8bcd-a693b8ced173",
+      "acquisition_id": "8b7e1dd38d38452394614a0087d4649a"
+    },
+    {
+      "alias": "mit-feh-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-feh.txt",
+      "bytes": 1105,
+      "source_sha256": "ed74c3623b7953132928e64837175d85d14d28ca1cfe03c35b57c49a2caba448",
+      "native_ordinal": 151,
+      "native_event": "exec-f25d7b40-9b81-45ce-abc9-516f61f6c3a2",
+      "acquisition_id": "ca2bcadc13f345a8b882eb6463dff468"
+    },
+    {
+      "alias": "mit-feh-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-feh.json",
+      "bytes": 4111,
+      "source_sha256": "6f835a04ce266bc45f0ef646db16dba83d409fd098f7be986e782a07f85016f3",
+      "native_ordinal": 156,
+      "native_event": "exec-d4d9ae56-eb30-4357-8d68-8e94cbdbdccd",
+      "acquisition_id": "574e0fd29efd447d95d93e75771eb8a3"
+    }
+  ],
+  "conclusions": {
+    "BSD-3-Clause-No-Nuclear-License": "supported",
+    "MIT-0": "supported",
+    "MIT-Click": "supported",
+    "MIT-Festival": "supported",
+    "MIT-Khronos-old": "supported",
+    "MIT-STK": "supported",
+    "MIT-feh": "supported"
+  }
+}

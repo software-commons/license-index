@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "6481ad09958a4c1499f7af34db52fe75",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The matching psfrag notice reserves rights, disclaims warranty, and requires attribution of modifications. The bounded notice supplies no express general copying or redistribution permission."
 }

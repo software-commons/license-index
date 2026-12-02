@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "4c3e22d0fdd74f13b7f4507f1ac65370",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The pinned OpenDMARC notice reproduces the 630-word revision 1.1 specimen as a downstream application. The archived issuer PDF contains the distinct Sendmail 8.16 instrument. The witnesses leave the native issuer provenance of the exact 1.1 document unresolved."
 }

@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "63b1d72db0f84983a7462b1e493b5b98",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The Simple DocBook 1.1 entity module reproduces the 178-word notice. The companion DTD applies similar operative terms with a separate embedded identifier. Variant-label provisions and named exceptions are bounded by the examined members."
 }

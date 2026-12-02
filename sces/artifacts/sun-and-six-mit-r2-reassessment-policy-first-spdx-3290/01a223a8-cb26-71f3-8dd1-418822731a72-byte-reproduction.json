@@ -1,0 +1,121 @@
+{
+  "execution": "01a223a8-cb26-71f3-8dd1-418822731a72",
+  "method": {
+    "path": "sces/artifacts/sun-and-six-mit-r2/executed-comparison.js",
+    "sha256": "412a6bec8213219088ece8b92c62323049e54fceebdc34d73b9917781b4e7b95"
+  },
+  "native_call": "call_29b98ce7699c4c44bdbad942267f813c",
+  "native_script_sha256": "412a6bec8213219088ece8b92c62323049e54fceebdc34d73b9917781b4e7b95",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-320f4dd9-8a0c-4924-b23e-b76bb061af65",
+    "bsd-3-clause-no-nuclear-license-applied-notice-reference": "exec-fb993d2e-f137-4882-aa34-995bf68748bc",
+    "bsd-3-clause-no-nuclear-license-spdx-3290-text": "exec-8d26b7fa-e912-4f9f-b013-c3e0f21af966",
+    "bsd-3-clause-no-nuclear-license-spdx-3290-detail": "exec-7adc96a9-2295-4515-9031-64cce3c08bea",
+    "ome-5-2-5-annotated-tag": "exec-73b4964f-8016-4499-87d8-2616f6da005a",
+    "mit-0-applied-notice-reference": "exec-3bea909b-7ee8-49c0-bb80-a31c288e8b90",
+    "mit-0-spdx-3290-text": "exec-0edd9b0e-0f47-4618-9b7c-a13d7f23e57b",
+    "mit-0-spdx-3290-detail": "exec-5e80977b-2ea3-4590-bbbe-7340fec98fa0",
+    "mit-click-applied-notice-reference": "exec-fac9688a-4bc3-4cda-ba33-fa3f0500c121",
+    "mit-click-spdx-3290-text": "exec-958346f1-17da-40c5-a252-f43796acc531",
+    "mit-click-spdx-3290-detail": "exec-2aa00604-b273-453b-85b8-8e986662fdc0",
+    "mit-festival-applied-notice-reference": "exec-6f474370-3e14-4111-a215-a687ea4a3310",
+    "mit-festival-spdx-3290-text": "exec-f9072d27-52b5-4027-b0e5-830c82eee298",
+    "mit-festival-spdx-3290-detail": "exec-05b63463-e937-43a2-9bf2-f8746808a6bf",
+    "mit-khronos-old-applied-notice-reference": "exec-6c038bae-8c5b-4b0d-bfe8-534227c8e98b",
+    "mit-khronos-old-spdx-3290-text": "exec-c6ba0246-ca84-4bbd-a272-db5dc7a32517",
+    "mit-khronos-old-spdx-3290-detail": "exec-526502d9-de04-45d3-a406-29ac394b7f67",
+    "mit-stk-applied-notice-reference": "exec-d3167871-e6dd-496c-a610-579fb3444e45",
+    "mit-stk-spdx-3290-text": "exec-ef729cea-b7d4-4948-894b-a55e9e4e85aa",
+    "mit-stk-spdx-3290-detail": "exec-27bca8dc-8934-4a8c-b401-84cf6ea2e47b",
+    "mit-feh-applied-notice-reference": "exec-1794dc40-cdab-4640-beb1-cd904faed141",
+    "mit-feh-spdx-3290-text": "exec-892d1028-f89d-4544-9eb8-8d0925947adc",
+    "mit-feh-spdx-3290-detail": "exec-40394ced-793c-4a88-8f4e-53bfc019f98e"
+  },
+  "replay": {
+    "BSD-3-Clause-No-Nuclear-License": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        257,
+        257
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        138,
+        138
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-Click": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        258,
+        258
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-Festival": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        193,
+        193
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-Khronos-old": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        203,
+        203
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-STK": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        219,
+        219
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-feh": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        176,
+        176
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

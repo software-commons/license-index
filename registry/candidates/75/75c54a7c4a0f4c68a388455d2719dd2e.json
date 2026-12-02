@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "75c54a7c4a0f4c68a388455d2719dd2e",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The retained TCP Wrappers 7.6 DISCLAIMER omits the modification phrase in the fixed specimen. The historical FreeBSD clear-signed body matches the 95 fixed words. The signer and signature remain unverified."
 }

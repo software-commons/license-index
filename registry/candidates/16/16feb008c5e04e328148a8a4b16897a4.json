@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "16feb008c5e04e328148a8a4b16897a4",
   "origin": {
     "artifacts": {
@@ -45,5 +50,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The sampled older U-Boot files reproduce the legacy exception body with heading differences. The 2025.01 Exceptions file adds named paths and revises the header. The release-specific interface and scope require the actual applied file."
 }

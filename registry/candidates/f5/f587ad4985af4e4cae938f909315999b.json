@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "f587ad4985af4e4cae938f909315999b",
   "origin": {
     "artifacts": {
@@ -45,5 +50,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The sampled Asterisk release 12 and documentation use different library lists from the release 13 and 20 specimens. The named-library binary permission and the court-triggered protocol provision are separate clauses."
 }

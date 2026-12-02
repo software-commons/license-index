@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "4112e1bef47c43ebb38a04c7f52c1694",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The archived issuer April 2013 version 6.6 body matches the fixed wording. The March 2013 native 6.6.0 file differs in 19 compared regions and retains a version 6.5 notice in the schedule. The two representations require distinct edition and release bindings."
 }

@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "a64d566c01ad43c5afa45949b2d006ae",
   "origin": {
     "artifacts": {
@@ -45,5 +50,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The pinned AllegroServe Prequel and companion LGPL establish the project's LGPL 2.1 basis. The project-specific Prequel differs from the generalized 2016 SPDX wording in 32 token regions. The cited Franz endpoint failed during retained acquisition, and an original of the generalized specimen remains unverified."
 }

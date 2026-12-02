@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "e99d628fc80e4b969b25b86eb8ac349d",
   "origin": {
     "artifacts": {
@@ -45,5 +50,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The GNU FAQ shows a controlled-interface template with named fields, source conditions and a requirement tied to an unchanged interface. The template comparison preserves the placeholders."
 }

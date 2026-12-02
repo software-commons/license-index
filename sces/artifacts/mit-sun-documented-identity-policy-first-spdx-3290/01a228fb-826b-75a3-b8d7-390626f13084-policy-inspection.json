@@ -1,0 +1,194 @@
+{
+  "execution": "01a228fb-826b-75a3-b8d7-390626f13084",
+  "phase": "research",
+  "events_sha256": "1526ad192647efbc3cb9adbf35e7eba430e0d34f9687b5d6fe2977b9d5ed3463",
+  "session_sha256": "9b84af478ee4905d9444ac097d98b0df670b0190b84b93e45d3103f68f32a5e6",
+  "source_manifest_sha256": "f17cd8021a471882c099653a37f43f9295c022fd7ed733b115d139fd9ff3006c",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. SCES-1.0 is pinned at commit `ab26f278` and bundle digest `14da3f31`. Verification requires direct inspection, acquisition receipts, six checks per dependency, targeted identity challenges, and a separate fresh review before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-9ebcba37-26c4-4395-8539-a1b7028f21de",
+      "acquisition_id": "2a4a31f7efff4975ac157a04f746d353"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-3839eb98-2e37-4385-ab2b-416edca50044",
+      "acquisition_id": "239bd169856d46f78bc97361613974cb"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-be34f424-2918-4894-899e-e49532928ec5",
+      "acquisition_id": "a818a1b5d13b49f5a128480ad2028024"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-630ecd65-b5f5-4f38-9292-751310c61645",
+      "acquisition_id": "cc36fb9418b04b64885c04f013c4c13d"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-e260e910-06e9-4ee3-b486-175bea4363bb",
+      "acquisition_id": "1283d156196245658c35eed9741fa4eb"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "bsd-3-clause-no-nuclear-license-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/ome/openmicroscopy/aa2006e6c887ed018d1c5138662d01ab921235eb/lib/licenses/tablelayout.txt",
+      "bytes": 1712,
+      "source_sha256": "0f1ba5efe00f3de3914b7a826f0f2002f62b8ebe507770462014914ba9b2473f",
+      "native_ordinal": 48,
+      "native_event": "exec-0e58b79c-4d17-47b5-b7d0-414fa2bd8a93",
+      "acquisition_id": "3264e32fe0724850b4e1cfbb1d931e2e"
+    },
+    {
+      "alias": "ome-5-2-5-annotated-tag",
+      "url": "https://api.github.com/repos/ome/openmicroscopy/git/tags/ffeee1c39c1a814143295ec1b7a8e0c414332ca3",
+      "bytes": 1814,
+      "source_sha256": "5f531451ec128e78e8b38713e2e9c00d0d2458a88de84f92bbe9449806555450",
+      "native_ordinal": 53,
+      "native_event": "exec-83d6b7dd-d536-4d25-b2b0-ed44f7dcbad5",
+      "acquisition_id": "b25cc8890a1c481eb2c426a7ac7fbfee"
+    },
+    {
+      "alias": "mit-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+      "bytes": 916,
+      "source_sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+      "native_ordinal": 58,
+      "native_event": "exec-4e3180c3-6b43-410d-80ad-26d9f618c1cb",
+      "acquisition_id": "8b587a39843843b0a2c847a992b63262"
+    },
+    {
+      "alias": "mit-0-applied-notice-reference-publisher-head",
+      "url": "https://raw.githubusercontent.com/aws/mit-0/HEAD/MIT-0",
+      "bytes": 916,
+      "source_sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+      "native_ordinal": 63,
+      "native_event": "exec-c7310c39-f8e3-4dd8-8610-2fad4f6a6e41",
+      "acquisition_id": "bd256f30bf09464fbe3314a8b932ea1d"
+    },
+    {
+      "alias": "mit-click-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/kohler/t1utils/744c3d63d576f2fbef7eb960c56e373cd0170c72/LICENSE",
+      "bytes": 1695,
+      "source_sha256": "bc2e9c8b6ccbdff1223ef1fe8866814934707ebfe230a3cdd7016e40a6335ca2",
+      "native_ordinal": 68,
+      "native_event": "exec-803edf67-e955-45c8-ba67-ff415f97505a",
+      "acquisition_id": "c01477b59b2d49f1b2bfa36d6939757a"
+    },
+    {
+      "alias": "mit-click-applied-notice-reference-publisher-head",
+      "url": "https://raw.githubusercontent.com/kohler/t1utils/HEAD/LICENSE",
+      "bytes": 1695,
+      "source_sha256": "bc2e9c8b6ccbdff1223ef1fe8866814934707ebfe230a3cdd7016e40a6335ca2",
+      "native_ordinal": 73,
+      "native_event": "exec-14c718b7-0482-47da-8427-a65e8f4b518a",
+      "acquisition_id": "293ce4dd46ec4d90babd0bb632cff7a7"
+    },
+    {
+      "alias": "mit-festival-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/festvox/speech_tools/63ff01938f81443f5a294bc5f9ea6ac6ab38f6b0/COPYING",
+      "bytes": 3492,
+      "source_sha256": "074b508da426003707deb68584c2bc92df556b0e2aa965d5a7539548cf095099",
+      "native_ordinal": 77,
+      "native_event": "exec-2f260031-fb67-4558-91a8-ff467c5fa477",
+      "acquisition_id": "b790bae118ed441c8c40013d0f5f7d24"
+    },
+    {
+      "alias": "mit-festival-applied-notice-reference-publisher-head",
+      "url": "https://raw.githubusercontent.com/festvox/speech_tools/HEAD/COPYING",
+      "bytes": 3492,
+      "source_sha256": "074b508da426003707deb68584c2bc92df556b0e2aa965d5a7539548cf095099",
+      "native_ordinal": 83,
+      "native_event": "exec-4a5e76d6-3201-4d19-90ad-69214c9da859",
+      "acquisition_id": "4f63f236d6c145dda9fabdce6a665de8"
+    },
+    {
+      "alias": "mit-khronos-old-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/SPIRV-Cross/78b75e2d99ccf038fd525ba1effad3ebe7b6aeb4/LICENSES/LicenseRef-KhronosFreeUse.txt",
+      "bytes": 1305,
+      "source_sha256": "fbeaca472f4f70e276dd1106ca5097435967a22ad6c1d8200aef7ad9f70aaf3f",
+      "native_ordinal": 88,
+      "native_event": "exec-c790a11c-8b16-4795-bdca-aeda1f1d7f87",
+      "acquisition_id": "6a3d7fe38bb6479a945a2f3babb68a0a"
+    },
+    {
+      "alias": "mit-khronos-old-applied-notice-reference-publisher-head",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/SPIRV-Cross/HEAD/LICENSES/LicenseRef-KhronosFreeUse.txt",
+      "bytes": 1305,
+      "source_sha256": "fbeaca472f4f70e276dd1106ca5097435967a22ad6c1d8200aef7ad9f70aaf3f",
+      "native_ordinal": 93,
+      "native_event": "exec-224f5025-25a0-4b81-b86d-8de1a65f3f8c",
+      "acquisition_id": "1001d9e3b1fc4b39bc8f70cc3198b4d0"
+    },
+    {
+      "alias": "mit-stk-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/thestk/stk/6aacd357d76250bb7da2b1ddf675651828784bbc/LICENSE",
+      "bytes": 1364,
+      "source_sha256": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+      "native_ordinal": 98,
+      "native_event": "exec-5f65f4be-c6b9-40da-aa60-8a35633e1bd7",
+      "acquisition_id": "810aaf1494c44386ab8e22b5f21495ee"
+    },
+    {
+      "alias": "mit-stk-applied-notice-reference-publisher-head",
+      "url": "https://raw.githubusercontent.com/thestk/stk/HEAD/LICENSE",
+      "bytes": 1364,
+      "source_sha256": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+      "native_ordinal": 103,
+      "native_event": "exec-2438c9c6-0a15-4a0a-93ba-b6cf720799ed",
+      "acquisition_id": "7467d84f657e423da201c8a662349b63"
+    },
+    {
+      "alias": "mit-feh-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/derf/feh/4852b6f8b47f2b31be2b46851b43ab772defdefa/COPYING",
+      "bytes": 1192,
+      "source_sha256": "c07900c3c11294d8dea3c592092aa41fda3789f58fa009910695de0ba2570aeb",
+      "native_ordinal": 108,
+      "native_event": "exec-d4f59f9b-aecb-4b60-aac1-0cc83c367651",
+      "acquisition_id": "8c85701d956e4fac99070f282bce21e6"
+    },
+    {
+      "alias": "mit-feh-applied-notice-reference-publisher-head",
+      "url": "https://raw.githubusercontent.com/derf/feh/HEAD/COPYING",
+      "bytes": 1192,
+      "source_sha256": "c07900c3c11294d8dea3c592092aa41fda3789f58fa009910695de0ba2570aeb",
+      "native_ordinal": 113,
+      "native_event": "exec-e5ab9a53-9353-4e9b-a53e-2c948720149e",
+      "acquisition_id": "a7b01cfa889742c4b623e09da166088c"
+    }
+  ],
+  "conclusions": {
+    "BSD-3-Clause-No-Nuclear-License": "supported",
+    "MIT-0": "supported",
+    "MIT-Click": "supported",
+    "MIT-Festival": "supported",
+    "MIT-Khronos-old": "supported",
+    "MIT-STK": "supported",
+    "MIT-feh": "supported"
+  }
+}

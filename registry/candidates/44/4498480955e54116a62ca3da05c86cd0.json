@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "4498480955e54116a62ca3da05c86cd0",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "RRDtool reproduces the 50-word 2005 applied specimen. The pinned author book source has the same grant language with 2000–2002 attribution and terms tied to the original form. The source history does not establish an author-published 2005 edition upstream of RRDtool."
 }

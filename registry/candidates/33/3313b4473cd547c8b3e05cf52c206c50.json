@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "3313b4473cd547c8b3e05cf52c206c50",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The Little CMS comments match the 58-word algorithm 0106 notice. Fedora’s rendition adds an attribution and express distribution wording. The Little CMS root license has separate scope. The original publisher text and authority for the additions remain unverified."
 }

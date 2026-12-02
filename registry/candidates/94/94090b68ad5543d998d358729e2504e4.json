@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "94090b68ad5543d998d358729e2504e4",
   "origin": {
     "artifacts": {
@@ -54,5 +59,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "Sony’s ARS-S1 disclosure supplies a 1,047-word historical COLLADA DOM SCEA notice. The retained COLLADA DOM 2.4.2 and 2.5.0 license files carry the same MIT terms. The Sony disclosure and later releases leave the earliest native release scope unresolved."
 }

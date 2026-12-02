@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "a8c5ca1125774606aef5f0c4bc1b3383",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The historical SWI header reproduces the 167-word fixed notice, including an alternate GPL route without a version number. The later author file of the same name applies a two-clause notice. The retained SWI evidence supports that historical applied witness while leaving original-author provenance and the alternate GPL version unresolved."
 }
