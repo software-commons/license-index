@@ -1,0 +1,72 @@
+{
+  "execution": "01a235e5-f5b0-7f41-a633-1dd0daa59908",
+  "phase": "independent",
+  "events_sha256": "4e07d2f4e4394875c1addd658d7c2ebe4ecca19fed92b211a5cf9edcbd06a304",
+  "session_sha256": "26bf0e330ffdee65b8e6068ee72dd388302712557469d2df0ef78ed750f2d8ee",
+  "source_manifest_sha256": "2d2237177d282051e83d06d2bbb46fe764bc0ab71f1032ee43e500577bc7f7ec",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded before substantive acquisition. SCES-1.0 is pinned to Git revision `ab26f278422772f2d9e5d4dd016407d14372a710` and bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. The five receipts establish the review procedure. I\u2019ll check both ECL 1.0 claims against the operative clauses, the surrounding notices, and the cited byte ranges."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-232a33d1-d1bb-4087-87cc-f9cf2add31ac",
+      "acquisition_id": "c9cf7e52d36f4b6dbebac20bf5ce31a4"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-1a097688-910f-4155-9ed4-44b36c152fb0",
+      "acquisition_id": "81cb96b78b6a4134bbf748a9ad615879"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-de5d02e0-3881-49bd-b9eb-2f18ad3e40b7",
+      "acquisition_id": "86bb58037fce4cd18058e346a9525507"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-5eabe42c-ec83-49ab-8e48-441b3349a594",
+      "acquisition_id": "2457cb7cf72c4b77be383566a6e5ddfe"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-32d46e26-0e59-4188-975a-07d955c3b614",
+      "acquisition_id": "3e9ac0bb57a84f469ec07ee782a2697a"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "ecl-1-0-osi",
+      "url": "https://opensource.org/wp-json/wp/v2/license/381",
+      "bytes": 5229,
+      "source_sha256": "ad226a942243a8f670afa2f1200761fdfd921cfbdbf2b3ddf0b5b44911eb1591",
+      "native_ordinal": 44,
+      "native_event": "exec-7c57e5fd-ea14-419e-ae05-07504eeb8582",
+      "acquisition_id": "97f4535762424cf1a04a01bdf15fd3f4"
+    }
+  ],
+  "conclusions": {
+    "ecl-1-0-copy-and-redistribution-notices": "supported",
+    "ecl-1-0-name-and-trademark-advertising": "supported"
+  }
+}

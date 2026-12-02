@@ -1,0 +1,72 @@
+{
+  "execution": "01a235d2-fed0-7720-83cb-0ed35844a6b4",
+  "phase": "independent",
+  "events_sha256": "600500aec7396194c6eaa131dab5c468e62e0696308f1d2bf519a6a788dc3fac",
+  "session_sha256": "78d208c05ecd755f27fed890ea5bd74d8aecda239c1827a34fa4da31edd4f16a",
+  "source_manifest_sha256": "bc2feade9f6ca49e10074b940ff64cd4899b00b41cd89d02be8c5b88e9d2282a",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded before substantive acquisition. SCES\u20111.0 is pinned at Git revision `ab26f278422772f2d9e5d4dd016407d14372a710` with adopted bundle SHA\u2011256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. I\u2019ll check the two Section 4 citations against the full Sakai witness and test where each obligation applies."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-4ba71eae-3a49-4bda-9c1e-3b26f412d396",
+      "acquisition_id": "581ee13dbf0f4736ac8a18b5aad758ca"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6f994512-6dbb-4065-9cb9-319aa93fd8f5",
+      "acquisition_id": "a394b5be63fd45eeb6d91665b2a6ceed"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-a004936d-9596-4650-9615-dba059483f98",
+      "acquisition_id": "d9bf7d376662404ab3c5c805a2a87687"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-5c86a734-f467-420d-8837-464b5c8cfd1b",
+      "acquisition_id": "489795fac4c949329f1bb514adeb5c9b"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-6c97b6de-9597-4622-acaf-e3ec9c0c1f4a",
+      "acquisition_id": "6cbdd69fff484d178b840defaa426831"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "ecl20-sakai-governing-witness",
+      "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE",
+      "bytes": 11120,
+      "source_sha256": "0688f62d04f14e4b7a9a81d9414b5747ed1ea8c1cba78c954908ed67c2cd6372",
+      "native_ordinal": 44,
+      "native_event": "exec-dd47a9f8-ef9c-465c-abff-fe0d234555f6",
+      "acquisition_id": "b06ea7bab25d4d01992da7f5e7f7f852"
+    }
+  ],
+  "conclusions": {
+    "ecl-2-0-redistribution-copy-and-change-notices": "supported",
+    "ecl-2-0-redistribution-notice-file-attribution": "supported"
+  }
+}
