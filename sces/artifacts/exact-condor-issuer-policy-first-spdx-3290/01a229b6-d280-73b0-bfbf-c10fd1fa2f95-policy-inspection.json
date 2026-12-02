@@ -1,0 +1,99 @@
+{
+  "execution": "01a229b6-d280-73b0-bfbf-c10fd1fa2f95",
+  "phase": "research",
+  "events_sha256": "d81e21cbee32efe939f500975c3b8893fa14c6950cc8c0679655d2041d2159e2",
+  "session_sha256": "d830f517eb28938eebf3390422e0abf30c010b6461a433fad8870c6723269501",
+  "source_manifest_sha256": "61fa50b78270d6e19cd09484d746ec2ad58bb6944ec80487e090b0f1035d5322",
+  "policy_checkpoint": [
+    "I read the SCES-1.0 Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. CI pins Git revision `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The policies require direct inspection and all six dependency checks, plus a fresh independent review with targeted challenges and reproduction where feasible before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-e7a9518b-79d0-423e-923f-90056f3ab4e6",
+      "acquisition_id": "88de2b30b5a94caf95044902bdc62c4e"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-fcbe487d-b7d5-4268-97c6-b6b5d8ae7715",
+      "acquisition_id": "3059c9fca5b3472f8bb69d4da4c88ea1"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-85d5e922-63c6-4c73-a73b-3ac38de209e2",
+      "acquisition_id": "f9972ccbb35d4dbc8ff6efbb0bdd988e"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-f8a208d8-bd51-4ac8-92eb-318487a0a1aa",
+      "acquisition_id": "809d545ee93949caaa844d75a8adb44e"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-bb17f65e-e009-4f16-9bfb-c52a70d8f155",
+      "acquisition_id": "ddaf59f3b130458d89bc391b800ab2c2"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-7f92e6b3-d11b-4ac4-a571-40d6043f02b7",
+      "acquisition_id": "4cc15c409c8f4ebea8e93c746af39819"
+    },
+    {
+      "alias": "condor-1-1-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Condor-1.1.json",
+      "bytes": 24820,
+      "source_sha256": "2101d57a1cc30ae489ed1868ba562d207a43b303ed233b6297ca5a958fc16973",
+      "native_ordinal": 49,
+      "native_event": "exec-c06e9307-a71e-4207-95c5-03de5aa99716",
+      "acquisition_id": "d34b03b361514c77837a0a004e14694d"
+    },
+    {
+      "alias": "condor-1-1-wisconsin-publisher-archive",
+      "url": "https://web.archive.org/web/20111123062036id_/http://research.cs.wisc.edu/condor/license.html",
+      "bytes": 20553,
+      "source_sha256": "be218538d6b75ae9f6cfb83c97f66dd6daef0bd0cc2fa5f735485db9c0eb14f3",
+      "native_ordinal": 54,
+      "native_event": "exec-f02438aa-8823-4d09-8bd8-6e8fce874656",
+      "acquisition_id": "188df308fede42aa8d574aa914b6b2b1"
+    },
+    {
+      "alias": "condor-7-0-0-pinned-apache-notice",
+      "url": "https://raw.githubusercontent.com/htcondor/htcondor/3e969627dcdc723ea1017a0fb859ac5c3de095f8/NOTICE.txt",
+      "bytes": 964,
+      "source_sha256": "acee74415f584fcb621a32ae45c8cf6a11c02d6bb6f5e1ecc338bc7c095b6a14",
+      "native_ordinal": 59,
+      "native_event": "exec-75d97ef2-3492-4da6-9ebb-6c07aa5ecd3f",
+      "acquisition_id": "5bb1964ea6eb404cbf001b2676966979"
+    }
+  ],
+  "conclusions": {
+    "Condor-1.1 spdx-membership": "supported",
+    "Condor-1.1 instrument-identity": "supported"
+  }
+}

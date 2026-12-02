@@ -1,0 +1,99 @@
+{
+  "execution": "01a229b5-70c7-7ad1-ad81-3f7dce762062",
+  "phase": "independent",
+  "events_sha256": "45f736d9ae5e7487cfe66978040638740f0970167ff4bf1b73903d28832eaaca",
+  "session_sha256": "619c3026bd3bdafb29589e5be04fca54d04b653db1179084cbd8b108568c93a6",
+  "source_manifest_sha256": "6355186ec3d34371d7a04f0c50ae31e8874c47088a7c443373fa44c9e8be7115",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. CI pins commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The policies require direct inspection with fresh receipts, six checks per dependency, and targeted challenges with independent recomputation where feasible."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-16c41fcb-910b-45a0-b691-d285c259cbdf",
+      "acquisition_id": "2b8ef36d1bf741208a9375691c93d823"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-8673198b-1f76-4e59-9d2f-00542e2d7cd5",
+      "acquisition_id": "96fd8db6cd2b42cd97c4baf45587583d"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-1313d54a-2ce0-4336-ad4d-aae910139db1",
+      "acquisition_id": "a49ab443641948c9964f6393092d8d2b"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-8d4d4605-fd88-40f5-82e9-92ee987ce62c",
+      "acquisition_id": "418a3681a8924c9eb3e10b2b87ee93c7"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-cc514a6c-6dd8-4b12-99e7-d51a9b22556c",
+      "acquisition_id": "7915be0a51664eceb1573485e2d73057"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-12ecacf4-b0c7-427d-8c57-83314ae0d546",
+      "acquisition_id": "480622fbd1294d4cb7b05946671d8f4a"
+    },
+    {
+      "alias": "boehm-gc-without-fee-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Boehm-GC-without-fee.json",
+      "bytes": 3260,
+      "source_sha256": "c249955c7cdec91244c62de75d43d4dc688630f0a77661fbb20d9a2fc889f922",
+      "native_ordinal": 49,
+      "native_event": "exec-65f514a0-37ce-47a4-9b3b-b6d16d2bd9c3",
+      "acquisition_id": "26ba510f2e194ad39bcc1c46ff78cbf8"
+    },
+    {
+      "alias": "boehm-gc-without-fee-exact-project-notice-a",
+      "url": "https://raw.githubusercontent.com/MariaDB/server/d8dad8c3b54cd09fefce7bc3b9749f427eed9709/libmysqld/lib_sql.cc",
+      "bytes": 38297,
+      "source_sha256": "4da6ca787eea5e91673f5b8fb2a5f0a753c4871d7a169413f2d2a87f8fcccce6",
+      "native_ordinal": 54,
+      "native_event": "exec-c8218777-d736-48c1-b269-e66d95b462b3",
+      "acquisition_id": "51cda080a0c84bff8f85b2d90e7df11b"
+    },
+    {
+      "alias": "boehm-gc-without-fee-exact-project-notice-b",
+      "url": "https://raw.githubusercontent.com/MariaDB/server/e69f8cae1a15e15b9e4f5e0f8497e1f17bdc81a4/libmysqld/lib_sql.cc",
+      "bytes": 38297,
+      "source_sha256": "4da6ca787eea5e91673f5b8fb2a5f0a753c4871d7a169413f2d2a87f8fcccce6",
+      "native_ordinal": 59,
+      "native_event": "exec-8cc235b3-dcf9-4d72-a984-abdc15c9f0ae",
+      "acquisition_id": "26c37abebcb8439388de2477bdd305cb"
+    }
+  ],
+  "conclusions": {
+    "Boehm-GC-without-fee spdx-membership": "supported",
+    "Boehm-GC-without-fee instrument-identity": "supported"
+  }
+}
