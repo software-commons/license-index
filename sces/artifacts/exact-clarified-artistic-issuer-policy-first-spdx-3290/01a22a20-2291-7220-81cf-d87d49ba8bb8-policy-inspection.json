@@ -1,0 +1,90 @@
+{
+  "execution": "01a22a20-2291-7220-81cf-d87d49ba8bb8",
+  "phase": "research",
+  "events_sha256": "272cf946c8d598e077dad3d4f4aeb5abd6219c7921651aec07b9400e5ab04e7f",
+  "session_sha256": "abc5dffbe036e7fbcd2f77a689a25a2a9c2d040e1079a75603ccbec83fe4c44a",
+  "source_manifest_sha256": "5bb80a35b9fe9b37be5711670ad6986c2eae1bf8e596d344e7bf675ad38991c3",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI workflow. CI pins policy commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. SCES requires direct inspection, acquisition receipts, and six checks per dependency. Publication also requires a fresh independent execution that challenges the identity and cross-index boundaries and reproduces the comparison."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-8e4064ac-477b-4253-bae8-6e5461c6f472",
+      "acquisition_id": "6c85744a8a834ea0a6cf778dee27412b"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-2dbf5a42-a1ba-4452-a32e-76b35b7c8b99",
+      "acquisition_id": "bfef6f379cf844569ee6eaa61be208ec"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-a772a5a0-44f2-49da-864e-7befb01a58f1",
+      "acquisition_id": "58de393427b34771a099dded39014cdb"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-c7e73426-637d-4a94-b6cc-e71101348527",
+      "acquisition_id": "c9fbd66f253d4ef697e439eaf57183c4"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-476f6b35-cb5b-401a-935c-794cfaae0ddb",
+      "acquisition_id": "309c091bf6734dc59e82252c2a9c9a76"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-f9753610-aecf-4977-9ca7-a89bbca6769b",
+      "acquisition_id": "3a4eeac138b24bd0b2155cbf6d983773"
+    },
+    {
+      "alias": "clartistic-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ClArtistic.json",
+      "bytes": 28696,
+      "source_sha256": "6f2db7fce301574511c6b18a2d00fcb4f1ef898d69bf788a04973247f5be795d",
+      "native_ordinal": 49,
+      "native_event": "exec-969120cd-0212-4efe-91a7-a53a20399a9a",
+      "acquisition_id": "b9115bbf67cf4485bd8a2ad573337ae4"
+    },
+    {
+      "alias": "clartistic-publisher-plaintext",
+      "url": "https://www.ncftp.com/ncftp/doc/LICENSE.txt",
+      "bytes": 6511,
+      "source_sha256": "a95be8239dd6922a95f82a67fea7983591895bdcdf026e954912351a700e6e4b",
+      "native_ordinal": 54,
+      "native_event": "exec-7b1f8b91-bdcc-4e7b-860a-076a880b26e8",
+      "acquisition_id": "77ef6b351f4d4530b6b5295c45f6d3fe"
+    }
+  ],
+  "conclusions": {
+    "ClArtistic spdx-membership": "supported",
+    "ClArtistic instrument-identity": "supported"
+  }
+}
