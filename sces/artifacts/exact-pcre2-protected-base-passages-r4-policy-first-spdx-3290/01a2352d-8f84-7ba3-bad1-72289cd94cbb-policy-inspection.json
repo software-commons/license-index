@@ -1,0 +1,100 @@
+{
+  "execution": "01a2352d-8f84-7ba3-bad1-72289cd94cbb",
+  "phase": "independent",
+  "events_sha256": "e8c7f6a4fb14654aa406d00b100e0a17f5825b70e92d140810e2fef81e7a0b6a",
+  "session_sha256": "b32dcccd48ee96377ee10d74fa0ac5eeb1349872fa335c8d60dbadeba139ae2c",
+  "source_manifest_sha256": "5a9efc6dfea7555aeef09f0bca312163001d3063d909cddd7f56d2f8521821bf",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded. The five receipts identify SCES-1.0 at Git revision `ab26f278` with adopted bundle digest `14da3f31`. The review will assess all six checks for each binding and challenge the recorded scope of each claim."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-a672fe4a-f2c6-48ad-8add-0bbf60244f81",
+      "acquisition_id": "781f958b67ad49219779e1bdb00ecf28"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-72e417a6-04f9-4170-b9a5-3256634e0999",
+      "acquisition_id": "978eb52b4975485c8209b695d54e562d"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-72a350f5-cc5b-41d5-a22e-6b35a4574696",
+      "acquisition_id": "19dce4fe18e74a9a9dead68a69c78159"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-b4ae60f1-9196-4705-8b87-7d69c8f26cba",
+      "acquisition_id": "4583da56744840e4b16922ec30c7a702"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-3dd0b406-6e86-4330-a84f-7c79a303d396",
+      "acquisition_id": "36ff3dce10af45de839054bb15157b22"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "pcre2-exception-later-license",
+      "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md",
+      "bytes": 4011,
+      "source_sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811",
+      "native_ordinal": 44,
+      "native_event": "exec-34e14d44-d5a0-4e23-bb03-c626257975c9",
+      "acquisition_id": "3e2aff6208ab42569eeec70c8f835b38"
+    },
+    {
+      "alias": "pcre2-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/PCRE2-exception.json",
+      "bytes": 1699,
+      "source_sha256": "99f32bd8db1cb5db999ca7985b0b98ce282054152358cf798dc49d44cfa2f49e",
+      "native_ordinal": 49,
+      "native_event": "exec-939877cc-a376-4ab5-ba27-de10b1061761",
+      "acquisition_id": "48fed5efaba04cc5a537a4b2f29e13b6"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 54,
+      "native_event": "exec-025cb195-2c1c-412c-8ba5-d262910b2225",
+      "acquisition_id": "624148f26d804373ac73227066b19be5"
+    },
+    {
+      "alias": "pcre2-exception-10-45-license",
+      "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2dce7761b1831fd3f82a9c2bd5476259d945da4d/LICENCE.md",
+      "bytes": 3867,
+      "source_sha256": "9cf7ac6976099a1d856826d3ef1b093bd6b84489dc6100628ac79e740cf9885a",
+      "native_ordinal": 59,
+      "native_event": "exec-14e164f4-3ee2-4f93-a88f-b85352de0503",
+      "acquisition_id": "786b07d5963343218ea149ab0ecbfe30"
+    }
+  ],
+  "conclusions": {
+    "pcre2-exception-spdx-3290-exact-issuer-crosswalk": "supported",
+    "pcre2-exception-bounded-publisher-identity": "supported",
+    "pcre2-exception-for-bsd-3-clause-binary-redistribution": "supported"
+  }
+}

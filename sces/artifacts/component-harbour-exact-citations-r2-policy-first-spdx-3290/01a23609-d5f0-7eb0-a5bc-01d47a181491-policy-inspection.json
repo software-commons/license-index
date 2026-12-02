@@ -1,0 +1,146 @@
+{
+  "execution": "01a23609-d5f0-7eb0-a5bc-01d47a181491",
+  "phase": "independent",
+  "events_sha256": "f9da5e4fd1132eb2f775745498cdb29ef54291586a400f6200495a8363f10d59",
+  "session_sha256": "a7bba0a8942a71263cdc011c991101803a323ec14b3296ad50bec4278fb347c2",
+  "source_manifest_sha256": "9daac4486891ff13d0ffa0464b77941385691b86a304af35be61943d0aaa50ce",
+  "policy_checkpoint": [
+    "I\u2019ve read SCES-1.0 at `ab26f278` and confirmed the Index adoption digest `14da3f31` and the matching CI commit pin. The review will apply the adoption\u2019s scope requirements and SCES\u2019s six checks to each binding, with targeted challenges for identity and normative meaning."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-708c2f58-94ee-46d8-b976-efe950bf6732",
+      "acquisition_id": "ad792ddc421c48d98d134ee5d89f15fc"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-0a5746b1-0f11-4feb-b629-8547ad87a470",
+      "acquisition_id": "493a3dfdfe8d49a18a5a1a20778e03c9"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-2b141b3e-b849-4856-a55a-1b37da0933db",
+      "acquisition_id": "f878c20a8ffc4c248474a20ec778b531"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-ad7e4bb1-13f3-499a-964d-89d06cde7d52",
+      "acquisition_id": "dbbec761e46141df8b041a94952fb250"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-ba1805ce-6e42-42d9-9d09-1d623ffd2db1",
+      "acquisition_id": "61415c86d02346ab883525c0772c8359"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "harbour-exception-publisher-document-r1",
+      "url": "https://raw.githubusercontent.com/harbour/core/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada/LICENSE.txt",
+      "bytes": 43774,
+      "source_sha256": "a9fe6deb24f0d29dfee442b6b6864d0ca30e7fefdffce331a0c1522d4b2c3095",
+      "native_ordinal": 44,
+      "native_event": "exec-df1f0eb9-2a87-4ea9-9176-c13f36710a49",
+      "acquisition_id": "c131c1289f36478aaf43578a3e14f6de"
+    },
+    {
+      "alias": "harbour-later-project-license-r1",
+      "url": "https://raw.githubusercontent.com/harbour/core/1cb82123bb65b4b3cfab1e0cfcd52d906ff53dd3/LICENSE.txt",
+      "bytes": 43774,
+      "source_sha256": "a9fe6deb24f0d29dfee442b6b6864d0ca30e7fefdffce331a0c1522d4b2c3095",
+      "native_ordinal": 49,
+      "native_event": "exec-e503098c-f31a-4055-a74e-58d36ca24849",
+      "acquisition_id": "a454fa4b46c34969878d5eec7738c169"
+    },
+    {
+      "alias": "harbour-exception-protected-base-entity-r1",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c8e5dafdfa24f26a683961dbc1df93d1eab7c9c6/registry/entities/c2/c2df69134e8a4f52a44193d8428c00a3.json",
+      "bytes": 1755,
+      "source_sha256": "34362f07a17140ba45a80c384628bd7296b69981d6942438428538736a569a6e",
+      "native_ordinal": 54,
+      "native_event": "exec-35f0a4e6-6925-427d-84e8-594d58c28aed",
+      "acquisition_id": "2fb1b721ac464bbaaec59e2fb2584019"
+    },
+    {
+      "alias": "harbour-exception-publisher-document-r2",
+      "url": "https://raw.githubusercontent.com/harbour/core/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada/LICENSE.txt",
+      "bytes": 43774,
+      "source_sha256": "a9fe6deb24f0d29dfee442b6b6864d0ca30e7fefdffce331a0c1522d4b2c3095",
+      "native_ordinal": 59,
+      "native_event": "exec-fe8dc9a2-dda0-42e3-862b-f13d28f7c1c6",
+      "acquisition_id": "cab6cd80b8a44da6948a1851e6eb568a"
+    },
+    {
+      "alias": "harbour-exception-release-history-r2",
+      "url": "https://api.github.com/repos/harbour/core/git/tags/e06910d5418464751a3b72dc079f68ebe6c5bcc8",
+      "bytes": 677,
+      "source_sha256": "6f342bea045a64d14a68ceed4bb1a8c3a80c1c055c19449dad45d4c1c650f601",
+      "native_ordinal": 64,
+      "native_event": "exec-48867d0f-b704-4070-a787-610fb272abfb",
+      "acquisition_id": "b27ff7471e524e07a10741e4d7299be6"
+    },
+    {
+      "alias": "harbour-exception-spdx-3290-text-r1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/harbour-exception.txt",
+      "bytes": 1199,
+      "source_sha256": "e5b2fa131614c67348ccddd8f5f67dc7208396150f5a14ba1eb56ef4dc64d1f2",
+      "native_ordinal": 69,
+      "native_event": "exec-8d37379a-0e87-4764-ae0f-e6eda54144eb",
+      "acquisition_id": "164e3b856547418eaa3ce544dab78fc0"
+    },
+    {
+      "alias": "spdx-3290-tag-r2",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 74,
+      "native_event": "exec-ecc342d5-6394-4171-8138-1d7905875b70",
+      "acquisition_id": "c43b2a753cfe412687a9b16c512c8029"
+    },
+    {
+      "alias": "harbour-release-publisher-commit-chronology",
+      "url": "https://api.github.com/repos/harbour/core/git/commits/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada",
+      "bytes": 1129,
+      "source_sha256": "9417b010a40e2759718600cd71a8302c7d1778195fb0bf8df4613b4b40f0f8b8",
+      "native_ordinal": 79,
+      "native_event": "exec-98907779-40dc-4f8b-a160-7bd1c5a4e677",
+      "acquisition_id": "9929157020a340d690866204b7d40350"
+    },
+    {
+      "alias": "harbour-later-publisher-commit-chronology",
+      "url": "https://api.github.com/repos/harbour/core/git/commits/1cb82123bb65b4b3cfab1e0cfcd52d906ff53dd3",
+      "bytes": 1219,
+      "source_sha256": "1d8be78213a314f5571dfb194ec2edd0782b9c6da9d6b55e0f9f441bdf884558",
+      "native_ordinal": 84,
+      "native_event": "exec-f2cfb5f3-f4c3-42e7-af6c-f47e0394ed9d",
+      "acquisition_id": "4728f753958543729dca5710c6ec1aa5"
+    }
+  ],
+  "conclusions": {
+    "harbour-exception-canonical-documentary-identity-publisher-continuity": "supported",
+    "harbour-exception-documentary-base-license-source-bound": "supported",
+    "harbour-exception-publisher-application-condition": "supported",
+    "harbour-exception-spdx-3290-documentary-crosswalk": "supported"
+  }
+}

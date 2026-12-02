@@ -1,0 +1,60 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "b7b5ad8514cf4be1ac2376e10ce2c283"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "harbour-exception-spdx-3290-documentary-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "harbour-exception",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "harbour-exception-documentary-edition",
+        "source-commit": "a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "d04216060fa14352ace5f4d0bf155205",
+  "identity_claim": {
+    "id": "harbour-exception-canonical-documentary-identity-publisher-continuity",
+    "kind": "claim",
+    "revision": 2
+  },
+  "identity_scope": {
+    "authority": "harbour-project",
+    "edition": "harbour-exception-documentary-edition",
+    "lifecycle-basis": "publisher-notice-continuity",
+    "revision": "sha256:a9fe6deb24f0d29dfee442b6b6864d0ca30e7fefdffce331a0c1522d4b2c3095",
+    "source-commit": "a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada",
+    "taxonomy": "license-index-exception"
+  },
+  "kind": "exception",
+  "name": "Harbour Library Linking Exception",
+  "relations": [
+    {
+      "claim": {
+        "id": "harbour-exception-documentary-base-license-source-bound",
+        "kind": "claim",
+        "revision": 2
+      },
+      "scope": {
+        "authority": "harbour-project",
+        "base-license": "GPL-2.0-or-later",
+        "edition": "harbour-exception-documentary-edition",
+        "revision": "sha256:a9fe6deb24f0d29dfee442b6b6864d0ca30e7fefdffce331a0c1522d4b2c3095",
+        "source-commit": "a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada"
+      },
+      "target": {
+        "id": "c2df69134e8a4f52a44193d8428c00a3"
+      },
+      "type": "exception-for"
+    }
+  ],
+  "state": "active"
+}

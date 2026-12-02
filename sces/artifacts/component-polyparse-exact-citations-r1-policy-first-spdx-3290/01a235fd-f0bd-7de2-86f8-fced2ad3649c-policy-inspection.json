@@ -1,0 +1,137 @@
+{
+  "execution": "01a235fd-f0bd-7de2-86f8-fced2ad3649c",
+  "phase": "independent",
+  "events_sha256": "e5158299c086d1511b82ae7f23f292e318c93f78a628ef01bad5cfba34cd98ae",
+  "session_sha256": "a1c99bcd2c99362d8c4c7ed5df7f0bf8327753d51aaa84b5d10bb74e6f69f886",
+  "source_manifest_sha256": "07a009df8da0297aee5e3e4decd510a77d540875f384393cc612ea89b15aa420",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded before substantive acquisition. The five receipts identify SCES-1.0, policy commit `ab26f278422772f2d9e5d4dd016407d14372a710`, and adoption digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-b3602c52-7df8-4e78-a220-bb5908c1f621",
+      "acquisition_id": "58b080f734ac4ec28e252764d2725739"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-1ce63336-76fc-4d1d-9aea-d635aad19083",
+      "acquisition_id": "f0d03d9bdf964810be76cbba44cac1e7"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-1574a893-ed93-4cfd-90ab-ac59ab356cf9",
+      "acquisition_id": "2f2b3a22f984426496a20a30e8fe1f82"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-3866a3c7-cf5e-40f5-a031-85bd9e1c96b5",
+      "acquisition_id": "0051a075cb2143a691816fcfde17fb74"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-1952771a-bb9a-47df-b8c3-d470dd3e507d",
+      "acquisition_id": "0d192b96272f49e8b6bae8341d096f82"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "polyparse-exception-publisher-document-r1",
+      "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/COPYRIGHT",
+      "bytes": 1643,
+      "source_sha256": "47f06aa0700ecd97be2fa55c2ac83c132671de27ae67e633df4d219a9ddd18e8",
+      "native_ordinal": 44,
+      "native_event": "exec-27e1fbee-0973-437c-a35e-b1937e985f0a",
+      "acquisition_id": "dea0842f246f4657b89ae611a206e382"
+    },
+    {
+      "alias": "polyparse-later-release-notice-r1",
+      "url": "https://hackage-content.haskell.org/package/polyparse-1.13.1/src/COPYRIGHT",
+      "bytes": 1643,
+      "source_sha256": "47f06aa0700ecd97be2fa55c2ac83c132671de27ae67e633df4d219a9ddd18e8",
+      "native_ordinal": 49,
+      "native_event": "exec-7d1d689d-5359-466d-a4e5-10d39623b77a",
+      "acquisition_id": "9b0e7c89467a4b1da23eeb8917221c8d"
+    },
+    {
+      "alias": "polyparse-exception-base-file-r1",
+      "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/LICENCE-LGPL",
+      "bytes": 26524,
+      "source_sha256": "d5405c411a56c45e4366354c4de54c092df1858f36490736c88b5c27e5a70fdf",
+      "native_ordinal": 54,
+      "native_event": "exec-49ad80a9-bd9b-4add-a1d7-f67c006f1361",
+      "acquisition_id": "9a23d20e2b164719a9cda8d0a9f5c4ac"
+    },
+    {
+      "alias": "polyparse-exception-protected-base-entity-r1",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c8e5dafdfa24f26a683961dbc1df93d1eab7c9c6/registry/entities/c5/c595af81697d426ebaff3b518a4b84b3.json",
+      "bytes": 1772,
+      "source_sha256": "51aa00bc41b39d1ef182277a9d67cba696ef2970bd23f8d46e4fa43ed99e684c",
+      "native_ordinal": 59,
+      "native_event": "exec-68981e46-0cce-42ad-a261-5d9f8a7e1ca1",
+      "acquisition_id": "c9e1a927fdac4b388192ceb7aa1ecef3"
+    },
+    {
+      "alias": "polyparse-exception-publisher-document-r2",
+      "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/COPYRIGHT",
+      "bytes": 1643,
+      "source_sha256": "47f06aa0700ecd97be2fa55c2ac83c132671de27ae67e633df4d219a9ddd18e8",
+      "native_ordinal": 64,
+      "native_event": "exec-40aca0ef-eee7-4dc4-83c8-e0f40b67a17f",
+      "acquisition_id": "9ada80673e2c4d33bb6354abddb56cdf"
+    },
+    {
+      "alias": "polyparse-exception-base-file-r2",
+      "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/LICENCE-LGPL",
+      "bytes": 26524,
+      "source_sha256": "d5405c411a56c45e4366354c4de54c092df1858f36490736c88b5c27e5a70fdf",
+      "native_ordinal": 69,
+      "native_event": "exec-87c47853-d7d6-4e24-af68-9a57ea295da4",
+      "acquisition_id": "b14ef31f5b9b43499011b670bd885917"
+    },
+    {
+      "alias": "polyparse-exception-spdx-3290-text-r1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/polyparse-exception.txt",
+      "bytes": 419,
+      "source_sha256": "23ba2c108ff5a52efef7d82c2c516f4d65932182f22a6cc8e24c3360628703f0",
+      "native_ordinal": 74,
+      "native_event": "exec-60ab40d0-2fcb-4d63-9812-d7d710c42a77",
+      "acquisition_id": "f5c72fd0df7349e3b5c3e2eb0e613f2c"
+    },
+    {
+      "alias": "spdx-3290-tag-r2",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 79,
+      "native_event": "exec-9da84612-4220-4fc4-82f0-182b23d5ad1f",
+      "acquisition_id": "a709657d756349e582098b1d4d198cef"
+    }
+  ],
+  "conclusions": {
+    "polyparse-exception-canonical-documentary-identity-publisher-continuity": "supported",
+    "polyparse-exception-documentary-base-license-source-bound": "supported",
+    "polyparse-exception-publisher-application-condition-version-bound": "supported",
+    "polyparse-exception-spdx-3290-documentary-crosswalk": "supported"
+  }
+}
