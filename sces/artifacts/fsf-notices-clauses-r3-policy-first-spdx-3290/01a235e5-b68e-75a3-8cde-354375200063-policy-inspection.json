@@ -1,0 +1,72 @@
+{
+  "execution": "01a235e5-b68e-75a3-8cde-354375200063",
+  "phase": "independent",
+  "events_sha256": "29b5531c52510aad6bc0296a3b39b6ebbf3fe2ed20d1cb242e882b7c0358841f",
+  "session_sha256": "5b33c889667bb1c815f3f44c6de6a54c99911e5edf8050fdb918d1f86e745744",
+  "source_manifest_sha256": "c22adb56194988ebae55aaf6013cac28a77f855ca20d89b9779c51ba0f7c58cc",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded before substantive acquisition. The five receipts identify SCES-1.0, policy commit `ab26f278422772f2d9e5d4dd016407d14372a710`, and adoption digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. The review covers the two exact notice specimens and tests whether their terms carry over to neighboring variants or other files."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-e0c38046-2d2e-4270-8bfb-da12382629a9",
+      "acquisition_id": "c2f6cb3c1b5e4a2ca9509f25f75564c0"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-1a53a4e5-4f69-4978-b2f5-42cf9f80d4ca",
+      "acquisition_id": "4d2f5fe06884419eab73a40eeb479e77"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-37a816a6-9cd9-40c7-bbe7-4077568697f2",
+      "acquisition_id": "8808eeb6df76447b82a2d66cc27b9821"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-d7ed8859-d4da-4ed8-b3b0-7b6390f9271d",
+      "acquisition_id": "25ae6e6f6aeb4fdfb8ea31c3c5320367"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-774cd9ed-9db6-4f09-a8ba-15d44a910800",
+      "acquisition_id": "e753ca5434554c14923db95e3ed8a306"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "fedora-fsf-unlimited-license-export-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/FSF_Unlimited_License",
+      "bytes": 5387,
+      "source_sha256": "996b4ba87c4123d548f12185c6df9849c65aabb0b78d9bc9222bcd4c6da474d7",
+      "native_ordinal": 44,
+      "native_event": "exec-f65998f6-0dff-410d-b7cc-42caf1128168",
+      "acquisition_id": "119cde1eb4e64992823029e7dbdc997a"
+    }
+  ],
+  "conclusions": {
+    "fsful-configure-script-grant": "supported",
+    "fsfullr-copying-and-distribution-with-notice": "supported"
+  }
+}

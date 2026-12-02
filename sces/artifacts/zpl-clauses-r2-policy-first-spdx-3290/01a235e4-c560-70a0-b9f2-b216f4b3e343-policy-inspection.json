@@ -1,0 +1,94 @@
+{
+  "execution": "01a235e4-c560-70a0-b9f2-b216f4b3e343",
+  "phase": "research",
+  "events_sha256": "0caf6bc0eaf7bc41d66c8f2a93d58a7c3aa66fd4f00be1fd878b0f9e00047deb",
+  "session_sha256": "87923c8ecae3c42e2526e639cb77ad2279a945b0e1fb07009cd45d8ed50bccdf",
+  "source_manifest_sha256": "6d025ed970697a4874f24374e74b036d7d423048d9596d01d9f4700705eeb287",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded before publisher acquisition. The five receipts identify SCES\u20111.0, Git revision `ab26f278422772f2d9e5d4dd016407d14372a710`, and the adoption manifest\u2019s bundle pin `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. For the December 2, 2026 review, I\u2019ll check each edition\u2019s notice obligations against its own publisher text, including the redistribution media, advertising waiver, and changed-file trigger."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-98a33aeb-7a5e-4b71-9084-ea3ef528b99c",
+      "acquisition_id": "e04149e19f954171b2930932864a0a5a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-94e57acc-fcc4-4a24-85f5-e3e98f0326fb",
+      "acquisition_id": "eee6d889330947cf84bd343e49480873"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-5496a1fc-24bd-472b-b9d6-f96a35436a05",
+      "acquisition_id": "e5b706349eb14b7484de90d8393b1563"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-dadc460b-5aba-428c-b0fb-ccc068e3cec1",
+      "acquisition_id": "02dc9235133d4bc8aee8afb36b73c8d1"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-8d72c61c-ec15-4291-be4e-63db7e239477",
+      "acquisition_id": "95487f594c8a4ceca41557895579b79b"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "zpl-1-1-publisher-document",
+      "url": "https://raw.githubusercontent.com/zopefoundation/Zope/e237f0209d21ce7b339fbc37b268b771dbe44932/LICENSE.txt",
+      "bytes": 3026,
+      "source_sha256": "b819892974b198315242806a65da7c281be255bc5827b64e29d45eb2b3996aca",
+      "native_ordinal": 44,
+      "native_event": "exec-391e25b7-dce6-4cd3-9d51-ada9c7e0d5df",
+      "acquisition_id": "d9e5f67b617749adb1301630d2d0c7cf"
+    },
+    {
+      "alias": "zpl-2-0-publisher-document",
+      "url": "https://raw.githubusercontent.com/zopefoundation/Zope/1510a7cc447173ec097599f963a35febbe606d54/LICENSE.txt",
+      "bytes": 2366,
+      "source_sha256": "b313ce38bf9e705c82ad591103bcf2a0edaa4c702c598a5989787dd0b23c72be",
+      "native_ordinal": 49,
+      "native_event": "exec-cbbeebd9-419a-4168-9111-8b4037cacaa8",
+      "acquisition_id": "e3f57f98282f4908a466b1b01ffecaf6"
+    },
+    {
+      "alias": "zpl-2-1-publisher-document",
+      "url": "https://raw.githubusercontent.com/zopefoundation/Zope/af058a6b8ec4d2b501eee8d820c3542cb3addd3e/LICENSE.txt",
+      "bytes": 2070,
+      "source_sha256": "3e671db11df687516cc1db5b3d65e4aa383eaca3c20cea3faf53a0f7335d0a3c",
+      "native_ordinal": 54,
+      "native_event": "exec-09f87fbc-4946-4f21-84b2-4a3d15c20c04",
+      "acquisition_id": "276d682c3e044a9ea2f78fe5b179057e"
+    }
+  ],
+  "conclusions": {
+    "zpl-1-1-redistribution-notices": "supported",
+    "zpl-1-1-advertising-acknowledgement": "supported",
+    "zpl-2-0-redistribution-notices": "supported",
+    "zpl-2-0-modified-file-notices": "supported",
+    "zpl-2-1-redistribution-notices": "supported",
+    "zpl-2-1-modified-file-notices": "supported"
+  }
+}
