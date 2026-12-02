@@ -1,0 +1,43 @@
+{
+  "execution": "01a226e8-5db9-75b3-9727-f065cc8db433",
+  "method": {
+    "path": "sces/artifacts/zope-historical-crosswalks-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "b05852109aca07d4586451913e1a595aa747d522aa45e7ea2c2e1def777d079b"
+  },
+  "native_call": "call_562d206305b64cb1803aff21eb9ef659",
+  "native_script_sha256": "b05852109aca07d4586451913e1a595aa747d522aa45e7ea2c2e1def777d079b",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-344c511a-1ebc-434e-9fd6-3c99b3b2ecee",
+    "zpl-1-1-publisher-document": "exec-60810f0c-f720-4f61-bd93-31e6ac6c75b8",
+    "zpl-1-1-spdx-3290-detail": "exec-25c02413-0fc1-438f-93d0-731e724e090a",
+    "zpl-2-0-publisher-document": "exec-4c4c7868-2a45-437d-8ad4-8730ae8a985d",
+    "zpl-2-0-spdx-3290-detail": "exec-ec8d52dc-4dfc-495b-8db5-7de17471ccf0"
+  },
+  "replay": {
+    "ZPL-1.1": {
+      "releasePin": true,
+      "catalogIdentifier": true,
+      "rawCounts": true,
+      "accountedDifferences": true,
+      "tokenCounts": [
+        428,
+        428
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "ZPL-2.0": {
+      "releasePin": true,
+      "catalogIdentifier": true,
+      "rawCounts": true,
+      "accountedDifferences": true,
+      "tokenCounts": [
+        351,
+        351
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "execution": "01a228d8-c474-7892-a91a-70ccccf5165b",
+  "phase": "independent",
+  "events_sha256": "d13ad2a3014b0eb9fd3939b97e4f2f6a6bd7290e747ebd37d0bffd2675f58d7f",
+  "session_sha256": "f040e1a277ba4a24566b16d427862349d3b5b1803919ec424ff756d66588a951",
+  "source_manifest_sha256": "3b53257590f24245200cc0ad41fc7d778bc8b9b9b74bccecc6df89c2ff73fb4c",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. CI pins policy commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The review requires fresh direct inspection with acquisition receipts, all six checks per dependency, and a targeted challenge of edition identity, authority, scope, and contrary evidence."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-23bb2c0a-0087-4b07-aa88-93a6e710a8b6",
+      "acquisition_id": "aadd7392c98a4780907d2be8f9816daa"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-4642322d-30d4-4633-9847-d7fd3ccbc8b1",
+      "acquisition_id": "280f009ebe144bf3aefde1ec8bb66f0a"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-a92e7733-0163-4fc6-966e-aa890b650f96",
+      "acquisition_id": "bf78d99dc8474dfeb46e0846b9844fec"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-f8261626-0144-43e4-9a0c-a7b1c784f1d2",
+      "acquisition_id": "cae3e7c3c6364195af07255504b6d016"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-f79d5279-34d3-4c23-9b30-d5f89b56855c",
+      "acquisition_id": "5f5afa9b389044d2855b9b2b61df8b3e"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "ecl-1-0-publisher-document",
+      "url": "https://lists.opensource.org/pipermail/license-discuss_lists.opensource.org/2004-June/008240.html",
+      "bytes": 14977,
+      "source_sha256": "8e60e853bfd6eccc544ad5b81aca4e17019d1ad557fc74ba6315848c561b4ee8",
+      "native_ordinal": 48,
+      "native_event": "exec-e2ed9048-fcfd-4da5-bfbe-20d0f297543a",
+      "acquisition_id": "cd957d77721941b8bc62817f5f40b4be"
+    },
+    {
+      "alias": "ecl-1-0-osi",
+      "url": "https://opensource.org/wp-json/wp/v2/license/381",
+      "bytes": 5229,
+      "source_sha256": "ad226a942243a8f670afa2f1200761fdfd921cfbdbf2b3ddf0b5b44911eb1591",
+      "native_ordinal": 53,
+      "native_event": "exec-c7aec8b5-c731-4b11-a363-f99b4d90e73f",
+      "acquisition_id": "e2214b23680a4c47857f394735c9c6cb"
+    },
+    {
+      "alias": "ecl-2-0-publisher-document",
+      "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE",
+      "bytes": 11120,
+      "source_sha256": "0688f62d04f14e4b7a9a81d9414b5747ed1ea8c1cba78c954908ed67c2cd6372",
+      "native_ordinal": 58,
+      "native_event": "exec-e8970147-d0a0-482d-ae59-c624fc650def",
+      "acquisition_id": "ef4d1eeb1d294e0881604ce768d5f140"
+    },
+    {
+      "alias": "ecl-2-0-osi",
+      "url": "https://opensource.org/wp-json/wp/v2/license/473",
+      "bytes": 14396,
+      "source_sha256": "acba5d8b2c025955db822727aca510ef1ea80ef3f0d2984e25cee76def8d7e7c",
+      "native_ordinal": 63,
+      "native_event": "exec-a29ca270-7476-485e-84b5-f76110beefee",
+      "acquisition_id": "50fd4af57a1f4aa8a204eea0d4aa1368"
+    }
+  ],
+  "conclusions": {
+    "ECL-1.0": "supported",
+    "ECL-2.0": "rejected"
+  }
+}

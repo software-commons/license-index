@@ -1,0 +1,46 @@
+{
+  "execution": "01a2267f-6deb-7182-96c4-478419e52df5",
+  "method": {
+    "path": "sces/artifacts/fedora-fsf-clauses-shared-source/executed-comparison.js",
+    "sha256": "1c430d3a24e8ec9b22c5ea1da285f65e7f9b4f4133cb0b98e62982368f8727f5"
+  },
+  "native_call": "call_ec4e1b2c263f492c859d8948f9086712",
+  "native_script_sha256": "1c430d3a24e8ec9b22c5ea1da285f65e7f9b4f4133cb0b98e62982368f8727f5",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "fedora-fsf-unlimited-license-export-reference": "exec-e5afe069-4cbc-4aab-8a69-645dd9afad6b",
+    "fsful-spdx-3290-text": "exec-59852ef2-1a40-4954-8911-875197dccadf",
+    "fsful-spdx-3290-detail": "exec-f54fd6b3-24d4-40ad-9b00-e43c6860bccd",
+    "spdx-3290-data-release-tag": "exec-8cfd1ca6-539d-41b0-b918-5003d40f289a",
+    "fsfullr-spdx-3290-text": "exec-7fed76c6-9bd9-4d2c-8d9c-0f4d98cb9819",
+    "fsfullr-spdx-3290-detail": "exec-8b7a0772-395a-429f-bcd6-ece87e766f4b"
+  },
+  "replay": {
+    "FSFUL": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        29,
+        29
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "FSFULLR": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        36,
+        36
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    }
+  }
+}

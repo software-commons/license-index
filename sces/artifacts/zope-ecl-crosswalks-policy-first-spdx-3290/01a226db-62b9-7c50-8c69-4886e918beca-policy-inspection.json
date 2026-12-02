@@ -1,0 +1,127 @@
+{
+  "execution": "01a226db-62b9-7c50-8c69-4886e918beca",
+  "phase": "research",
+  "events_sha256": "f77cf8508f61e184b807115ed9c43b044e514dd28c9875d7a6c4054c0eb39522",
+  "session_sha256": "69fb72ca9f399718298bc6e2e151df7e9ffa3a10dff70b6ef15f9a1363936011",
+  "source_manifest_sha256": "adf16c13fe4a19a08f013265642af0aa6625d92b407697b580f83109b4f56573",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin`. The CI policy commit starts with `ab26f278`, and the adoption bundle SHA-256 starts with `14da3f31`. SCES requires direct inspection of exact revisions, acquisition receipts, six checks per binding, and a fresh independent review with targeted challenges and reproduction before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-ba717bb3-3091-4e7b-8d6d-3af457ff6f33",
+      "acquisition_id": "4a47955243b94bcaaeec2597ce1e6c10"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-64bf80d9-64d4-490f-b702-c7f88b5a217e",
+      "acquisition_id": "c540009570b14bcd9f757a05f3c3bcd3"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-7d519ca8-da75-467c-8e89-95066a28c0a1",
+      "acquisition_id": "9e1447ce33db46d8abddfaa65274ba9f"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-462a7764-83cd-425b-9c4e-070a3ec3cc81",
+      "acquisition_id": "51af835b2b474165a040a5e80968ee7c"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-d70f8b5c-c4b5-4cfa-9e75-1fb0d8491998",
+      "acquisition_id": "f638ac6788bc47789ac14858b976b9ef"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-f8259e5d-c9a0-4739-9d3c-581da11a15f1",
+      "acquisition_id": "82ace5d91f3a43ef95bdd895383c23ab"
+    },
+    {
+      "alias": "zpl-2-1-publisher-document",
+      "url": "https://raw.githubusercontent.com/zopefoundation/Zope/af058a6b8ec4d2b501eee8d820c3542cb3addd3e/LICENSE.txt",
+      "bytes": 2070,
+      "source_sha256": "3e671db11df687516cc1db5b3d65e4aa383eaca3c20cea3faf53a0f7335d0a3c",
+      "native_ordinal": 49,
+      "native_event": "exec-5bd94154-de73-4071-8273-f3ede8bcceb9",
+      "acquisition_id": "ac232496e4404e5da259297c6d0a959f"
+    },
+    {
+      "alias": "zpl-2-1-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ZPL-2.1.json",
+      "bytes": 9425,
+      "source_sha256": "f00f2fdba8b210cfca682002bdcd863f7c8811c082068f1a510c2c231f2e354c",
+      "native_ordinal": 54,
+      "native_event": "exec-e002a55b-a7b3-48ea-a1b5-b0ff3f610714",
+      "acquisition_id": "09a51d7af95148a696dbd75ed43ffd2a"
+    },
+    {
+      "alias": "ecl-1-0-publisher-document",
+      "url": "https://lists.opensource.org/pipermail/license-discuss_lists.opensource.org/2004-June/008240.html",
+      "bytes": 14977,
+      "source_sha256": "8e60e853bfd6eccc544ad5b81aca4e17019d1ad557fc74ba6315848c561b4ee8",
+      "native_ordinal": 59,
+      "native_event": "exec-a1cf1ce3-b650-494f-976a-0c69551ad343",
+      "acquisition_id": "afa2364edbc8485f8616f7252a28e0f7"
+    },
+    {
+      "alias": "ecl-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ECL-1.0.json",
+      "bytes": 9811,
+      "source_sha256": "e089abb04bbda5e8de762fd78ef621696e796689731aae57930dbd2247817ea8",
+      "native_ordinal": 64,
+      "native_event": "exec-445c1475-5865-47f8-837f-78d262ebbfb3",
+      "acquisition_id": "7a79af8966e646968d6eb8cc95549b66"
+    },
+    {
+      "alias": "ecl-2-0-publisher-document",
+      "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE",
+      "bytes": 11120,
+      "source_sha256": "0688f62d04f14e4b7a9a81d9414b5747ed1ea8c1cba78c954908ed67c2cd6372",
+      "native_ordinal": 69,
+      "native_event": "exec-052c13d9-f2cd-443f-8623-76b6d892b4cb",
+      "acquisition_id": "fe967b20606e487e8b0e302ddd69d911"
+    },
+    {
+      "alias": "ecl-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ECL-2.0.json",
+      "bytes": 46573,
+      "source_sha256": "3f1c02befc326ac82d967c7a645a788c80fc1d700d027b70bdc95f0edaef4045",
+      "native_ordinal": 74,
+      "native_event": "exec-e4477284-18bc-4642-bfff-bcb2d434854e",
+      "acquisition_id": "a480cc99e1c044a0bf5e708819269fe9"
+    }
+  ],
+  "conclusions": {
+    "ZPL-2.1": "supported",
+    "ECL-1.0": "supported",
+    "ECL-2.0": "supported"
+  }
+}

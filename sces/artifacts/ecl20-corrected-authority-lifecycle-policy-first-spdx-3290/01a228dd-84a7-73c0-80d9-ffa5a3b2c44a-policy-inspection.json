@@ -1,0 +1,80 @@
+{
+  "execution": "01a228dd-84a7-73c0-80d9-ffa5a3b2c44a",
+  "phase": "independent",
+  "events_sha256": "0ef7313a122754e502bbf1c3bfe25bfac8c149d0703cce57ebc1e68624fa0b51",
+  "session_sha256": "b550f1431f60e175c334e10265bce2b046eeb543df5dd49b95867a04c0952417",
+  "source_manifest_sha256": "e4d4f6b0b196ab918dcc653aad95c4b5e41600064371a7fa2c06f5bfaad459c2",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. SCES-1.0 is pinned at Git revision `ab26f278` and bundle digest `14da3f31`. The independent review requires direct inspection with fresh receipts, six checks per dependency, and a targeted challenge to the edition boundary and lifecycle evidence."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-bcb27327-8a09-4778-a6f4-beb2cbf7aac8",
+      "acquisition_id": "5a8ad383998740f09ef0a2140c47afb0"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-abaf9139-1083-40b2-89c7-e64346f1fccb",
+      "acquisition_id": "72eab60259be4fe492a6b1c83d23a3d9"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-9e79b503-e5b5-4975-9dd1-35246adf8d4e",
+      "acquisition_id": "8ba3ab6d4ecb4e36baf1bc9f7030947a"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-a39bbe9d-60ab-4e9e-8a41-fb61f84babce",
+      "acquisition_id": "379b87cf53c949dc9c9290ecb38a534e"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-b886b193-c3a4-4db6-a241-c0d407816442",
+      "acquisition_id": "9817763615a1448d9c0df25ce2f5efe1"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "ecl-2-0-publisher-document",
+      "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE",
+      "bytes": 11120,
+      "source_sha256": "0688f62d04f14e4b7a9a81d9414b5747ed1ea8c1cba78c954908ed67c2cd6372",
+      "native_ordinal": 44,
+      "native_event": "exec-20107cf3-ca75-4b5d-a432-09530e814b22",
+      "acquisition_id": "01a964cdb9bc44d199822b087f5a07d7"
+    },
+    {
+      "alias": "ecl-2-0-osi",
+      "url": "https://opensource.org/wp-json/wp/v2/license/473",
+      "bytes": 14396,
+      "source_sha256": "acba5d8b2c025955db822727aca510ef1ea80ef3f0d2984e25cee76def8d7e7c",
+      "native_ordinal": 49,
+      "native_event": "exec-4b93848e-b7c7-4a95-8a5f-663a54870d71",
+      "acquisition_id": "2daf73a8da7c4ffc8c701d3950a31ba2"
+    }
+  ],
+  "conclusions": {
+    "ECL-2.0": "supported"
+  }
+}

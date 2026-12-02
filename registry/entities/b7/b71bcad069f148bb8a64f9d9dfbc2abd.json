@@ -1,0 +1,47 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "4a8c210611d04ad1beb67bff9d15184c"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "fsful-spdx-3290-bounded-notice-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "FSFUL",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "catalog-authority": "fedora-project",
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "document": "fedora-fsf-unlimited-license-export",
+        "edition": "fsful-documentary-notice",
+        "upstream-release": "3.29.0",
+        "wiki-revision": "310966"
+      }
+    }
+  ],
+  "id": "b71bcad069f148bb8a64f9d9dfbc2abd",
+  "identity_claim": {
+    "id": "fsful-spdx-3290-bounded-notice-mapping-edition-identity-fedora-publisher-continuity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "free-software-foundation",
+    "catalog-authority": "fedora-project",
+    "document": "fedora-fsf-unlimited-license-export",
+    "edition": "fsful-documentary-notice",
+    "lifecycle-basis": "fedora-latest-wiki-revision",
+    "representation": "unlimited-permission-specimen",
+    "revision": "sha256:996b4ba87c4123d548f12185c6df9849c65aabb0b78d9bc9222bcd4c6da474d7",
+    "span-sha256": "656115c930c222bccc14a97043db942e19312d919a9f41b09d28d440b6ef9a1a",
+    "wiki-revision": "310966"
+  },
+  "kind": "license",
+  "name": "FSF unlimited permission notice",
+  "relations": [],
+  "state": "active"
+}
