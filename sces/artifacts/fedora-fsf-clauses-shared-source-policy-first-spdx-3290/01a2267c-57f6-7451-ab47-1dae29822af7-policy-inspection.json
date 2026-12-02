@@ -1,0 +1,117 @@
+{
+  "execution": "01a2267c-57f6-7451-ab47-1dae29822af7",
+  "phase": "research",
+  "events_sha256": "d348ec5a368194c305ea61ad51b882579cd0001474c1ac1f3b64baac47be2dfb",
+  "session_sha256": "1763fefa6d87c6998fd09ad481862a84d2e56d89ef24c40cc14944f391a75b93",
+  "source_manifest_sha256": "3c2f44edf4e85915dafd382dfcb186b387eb2e6b6c38199b1e282f11a350bf4a",
+  "policy_checkpoint": [
+    "SCES-1.0 is pinned by Git revision `ab26f278` and policy bundle digest `14da3f31`. The research phase requires direct inspection of each source, six checks per dependency, and a targeted challenge for each mapping. I\u2019ll assess each Fedora byte range against its own SPDX entry at the pinned release."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-89894bb0-35ce-4551-807d-2a3b98136451",
+      "acquisition_id": "21ad0027f2224fc6b20fc8a88dd19db0"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-8e6cab4d-d1e8-46e6-8fe0-055e263dafc4",
+      "acquisition_id": "a10a3edede2743b59480ab3f08ef1055"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 23,
+      "native_event": "exec-afaf2181-37d6-4386-9609-86df4a1391ed",
+      "acquisition_id": "8262aa3956674674a3a6ad88a4eaa53e"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 24,
+      "native_event": "exec-76884db8-1068-4364-ab27-44d5faf583f9",
+      "acquisition_id": "1072cf050c3a452dbcadda1f9003143b"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 25,
+      "native_event": "exec-655360a6-c29d-4452-81d1-c68cbbb82cd3",
+      "acquisition_id": "4d21a52f5f6c4cb1b333d1d4bc79cff7"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "fedora-fsf-unlimited-license-export-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/FSF_Unlimited_License",
+      "bytes": 5387,
+      "source_sha256": "996b4ba87c4123d548f12185c6df9849c65aabb0b78d9bc9222bcd4c6da474d7",
+      "native_ordinal": 32,
+      "native_event": "exec-aad14fca-8935-4942-b42b-466e3e34ea05",
+      "acquisition_id": "45e41ca195314a248ea93093588cdc14"
+    },
+    {
+      "alias": "fsful-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FSFUL.txt",
+      "bytes": 198,
+      "source_sha256": "a5e99f55b10212abd954f092b65ef5d4cf4047071fe20be307406a148a342c35",
+      "native_ordinal": 37,
+      "native_event": "exec-babf1296-975a-4856-bcbe-96af66feeaba",
+      "acquisition_id": "c2f0a9675c12488a8b8a3407e976db0f"
+    },
+    {
+      "alias": "fsful-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FSFUL.json",
+      "bytes": 1766,
+      "source_sha256": "347b5120063c781601b42c08feeb5c9e8a1e0c139f8af39a7b9ad2b385b43599",
+      "native_ordinal": 42,
+      "native_event": "exec-b86b7cbe-803a-4e28-bef9-80e7e730fd44",
+      "acquisition_id": "96a421c20c774d64996a4ecacc40e151"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 47,
+      "native_event": "exec-627ba6b8-4c56-4f6e-bdec-cd3b616f9e18",
+      "acquisition_id": "bd7fe9ee1f6f4421a908ca461d16cbbf"
+    },
+    {
+      "alias": "fsfullr-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FSFULLR.txt",
+      "bytes": 234,
+      "source_sha256": "6d425c2caac889c969c8c2ebb18b1e2326f0d8c7f82e43c0e6c9c957fe3c6cd0",
+      "native_ordinal": 52,
+      "native_event": "exec-7e5da62e-c3ff-4a22-92f2-38898c108f54",
+      "acquisition_id": "51958d48349f422f85c45d7f6342c583"
+    },
+    {
+      "alias": "fsfullr-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FSFULLR.json",
+      "bytes": 1714,
+      "source_sha256": "0c40d0f56f317b05f3618fd45c605106dbabad4f0267df50b5278abdaa10f70e",
+      "native_ordinal": 57,
+      "native_event": "exec-4811ec41-38db-453d-ad98-5a8f0cf4f055",
+      "acquisition_id": "47730fddd1644f2db12a01bf5f405405"
+    }
+  ],
+  "conclusions": {
+    "FSFUL": "supported",
+    "FSFULLR": "supported"
+  }
+}

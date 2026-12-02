@@ -1,0 +1,47 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "89111f0d249b425b95835040ad2b7545"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "fsfullr-spdx-3290-bounded-notice-mapping",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "FSFULLR",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "catalog-authority": "fedora-project",
+        "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+        "document": "fedora-fsf-unlimited-license-export",
+        "edition": "fsfullr-documentary-notice",
+        "upstream-release": "3.29.0",
+        "wiki-revision": "310966"
+      }
+    }
+  ],
+  "id": "768da69b66a347f6aa1fffe40ff421d6",
+  "identity_claim": {
+    "id": "fsfullr-spdx-3290-bounded-notice-mapping-edition-identity-fedora-publisher-continuity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "free-software-foundation",
+    "catalog-authority": "fedora-project",
+    "document": "fedora-fsf-unlimited-license-export",
+    "edition": "fsfullr-documentary-notice",
+    "lifecycle-basis": "fedora-latest-wiki-revision",
+    "representation": "unlimited-permission-retention-specimen",
+    "revision": "sha256:996b4ba87c4123d548f12185c6df9849c65aabb0b78d9bc9222bcd4c6da474d7",
+    "span-sha256": "f58e48d4ad1ce2c3393c328c4134ad17e29001f41aae1a9cf483276e29705b38",
+    "wiki-revision": "310966"
+  },
+  "kind": "license",
+  "name": "FSF unlimited permission notice with retention",
+  "relations": [],
+  "state": "active"
+}

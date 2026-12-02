@@ -1,0 +1,57 @@
+{
+  "execution": "01a226e0-326a-7372-a241-ccc374f0c929",
+  "method": {
+    "path": "sces/artifacts/zope-ecl-crosswalks-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "7b629a7e929c47e746643e92c89d55f00ef96571aa53df0c2e0b961aaa2859bf"
+  },
+  "native_call": "call_8da6e7482398429296b05ceea5b29464",
+  "native_script_sha256": "7b629a7e929c47e746643e92c89d55f00ef96571aa53df0c2e0b961aaa2859bf",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-f677bb7e-41a8-4cc9-ad98-d3ee784448d7",
+    "zpl-2-1-publisher-document": "exec-79711e02-de43-4eca-af9e-7cf62187772f",
+    "zpl-2-1-spdx-3290-detail": "exec-2c17700c-26ef-4771-9598-b2df27ac8601",
+    "ecl-1-0-publisher-document": "exec-67f6229c-a7d0-4078-ae07-57376775dedb",
+    "ecl-1-0-spdx-3290-detail": "exec-7068b04c-38b9-41b1-bb10-50833a42b72e",
+    "ecl-2-0-publisher-document": "exec-97c44e95-f03d-4110-82d2-621fd95e0c06",
+    "ecl-2-0-spdx-3290-detail": "exec-ccc1d40d-6ba9-46d1-a55f-407455935c02"
+  },
+  "replay": {
+    "ZPL-2.1": {
+      "releasePin": true,
+      "catalogIdentifier": true,
+      "rawCounts": true,
+      "accountedDifferences": true,
+      "tokenCounts": [
+        322,
+        322
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "ECL-1.0": {
+      "releasePin": true,
+      "catalogIdentifier": true,
+      "rawCounts": true,
+      "accountedDifferences": true,
+      "tokenCounts": [
+        364,
+        364
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "ECL-2.0": {
+      "releasePin": true,
+      "catalogIdentifier": true,
+      "rawCounts": true,
+      "accountedDifferences": true,
+      "tokenCounts": [
+        1722,
+        1722
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

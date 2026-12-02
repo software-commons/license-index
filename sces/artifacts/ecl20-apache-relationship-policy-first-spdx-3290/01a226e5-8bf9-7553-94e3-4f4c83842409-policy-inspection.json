@@ -1,0 +1,90 @@
+{
+  "execution": "01a226e5-8bf9-7553-94e3-4f4c83842409",
+  "phase": "research",
+  "events_sha256": "4b7962decd6ffece80d43d98ce7598e6383b910b2bf958f234088e1036cf9f9d",
+  "session_sha256": "f2d7b989ea949bab4708884b2dd471117708bb8cea0862e68da8328a66894a8c",
+  "source_manifest_sha256": "c610cd5436d2c362d10d1a8d97b81cb40c523732e18b8f752be297d4c61934cd",
+  "policy_checkpoint": [
+    "I read the Software Commons Evidence Standard, Codex Research Protocol, SCES research task brief, License Index adoption manifest, and SCES CI workflow. The CI workflow pins revision `ab26f278` and the adoption manifest pins policy bundle SHA-256 `14da3f31`. I\u2019ll inspect the complete originals at the cited passages, record the acquisition receipts, and assess authenticity, integrity, relevance, interpretation, applicability, and contradiction for each dependency. Both claims require a targeted challenge in a fresh independent execution before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-c67c3fe5-973a-4376-8250-ad993b09e034",
+      "acquisition_id": "85536bc1040e44bf91636a21f6eed15a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-2ed9a405-8500-4982-9ce2-749bd49eda09",
+      "acquisition_id": "04acfab5ae0746d59fe07f6ce89fd8af"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-4c58fc8c-c841-4b3b-af3d-0e6002f12138",
+      "acquisition_id": "b820a207d0db4ff69e5da1d85ed2615d"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-d3734b03-e129-4deb-8d4f-6fb927fc4823",
+      "acquisition_id": "df871d90e3c6469aa2907462a17934a7"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-c989ace4-f62c-46d1-a953-22d9c02c14aa",
+      "acquisition_id": "ad12819a7bec4651b7c17574f4e3e881"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "ecl20-contemporary-submission",
+      "url": "https://lists.opensource.org/pipermail/license-discuss_lists.opensource.org/2007-May/012792.html",
+      "bytes": 7539,
+      "source_sha256": "c7bdf800dd6ecabca84bd99f9ab1ec5d9104d6f3cea1fe673491d48e34bedc01",
+      "native_ordinal": 44,
+      "native_event": "exec-06381c87-5f0e-413c-a3af-6f4a92ea7672",
+      "acquisition_id": "2af334751e7a4d6689cff4f16a416d5b"
+    },
+    {
+      "alias": "ecl20-sakai-governing-witness",
+      "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE",
+      "bytes": 11120,
+      "source_sha256": "0688f62d04f14e4b7a9a81d9414b5747ed1ea8c1cba78c954908ed67c2cd6372",
+      "native_ordinal": 49,
+      "native_event": "exec-e908d2b2-9bc6-4f48-bcaa-17db116c650d",
+      "acquisition_id": "05062664a2724297b04671a8504c3de6"
+    },
+    {
+      "alias": "ecl20-apache-base-context",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "bytes": 11358,
+      "source_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "native_ordinal": 54,
+      "native_event": "exec-c76781f2-0a61-4e9f-b365-081446d88dac",
+      "acquisition_id": "8404de339d0f4e78930aa48a857c6ef6"
+    }
+  ],
+  "conclusions": {
+    "ECL-2.0/Apache-2.0-lineage": "supported",
+    "ECL-2.0/employee-contribution-patents": "supported"
+  }
+}
