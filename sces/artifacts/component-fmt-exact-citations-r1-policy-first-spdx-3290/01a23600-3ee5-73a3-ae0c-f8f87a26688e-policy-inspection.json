@@ -1,0 +1,128 @@
+{
+  "execution": "01a23600-3ee5-73a3-ae0c-f8f87a26688e",
+  "phase": "research",
+  "events_sha256": "1c88d66d62bf6965620d7c29b02417a94b2b94ebb3acb0a766a060c37d1873b0",
+  "session_sha256": "a691d414557ccd257b5493ec439742675bb40fdd62348c8ed382bc014f469b01",
+  "source_manifest_sha256": "ec68e0920c8edc2a05ab1672b54718d831499ee3059e51aed1bbc7b680b33a72",
+  "policy_checkpoint": [
+    "I read SCES-1.0 at `ab26f278` and the Index adoption record, which pins policy bundle `14da3f31`. The CI workflow confirms the SCES commit. I\u2019ll apply the six evidence checks to each binding, verify the scope required by each predicate, and keep this source-verification result provisional pending independent review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-501edd35-3e58-45c0-92ec-3e246be79269",
+      "acquisition_id": "bfbd4356f07c41279d9d5966241c5ba6"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-f0253077-2a2e-49d4-94ed-febcc5599d8e",
+      "acquisition_id": "aab33a6eadf84f7bafd6f47b9ab1bab1"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-7922fc9c-771b-4a0d-8f18-3d40cb64ad62",
+      "acquisition_id": "ceb32ce2851a44cb833687ff2949aff8"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-26318398-f2ec-4686-8a8d-313aa0c715dc",
+      "acquisition_id": "a4c60669262f42c2bff775d424f9e293"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-e6510a5b-c7d4-41bd-b49a-32435042be32",
+      "acquisition_id": "614cf8ed97aa4e8e96bc8d7f02bf08ae"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "fmt-exception-publisher-document-r1",
+      "url": "https://raw.githubusercontent.com/fmtlib/fmt/2eb363297b24cd71a68ccfb20ff755430f17e60f/LICENSE",
+      "bytes": 1431,
+      "source_sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+      "native_ordinal": 44,
+      "native_event": "exec-a4a1512b-d97a-49c5-b2f0-687b4fbb6583",
+      "acquisition_id": "0843776d90bf47dfaa11076218656c76"
+    },
+    {
+      "alias": "fmt-later-project-header",
+      "url": "https://raw.githubusercontent.com/fmtlib/fmt/eff23ba49edc3346823ceaecd4b1dde164371544/include/fmt/format.h",
+      "bytes": 210598,
+      "source_sha256": "1e256a83b05f5d34256949701c21537a1bb5806c12f7b1e2bdabf577c1238c93",
+      "native_ordinal": 49,
+      "native_event": "exec-6801caf8-054a-41bc-a5dd-607f2342a40c",
+      "acquisition_id": "294079d6d6bc4ed4933c952feb084394"
+    },
+    {
+      "alias": "fmt-later-project-license-r1",
+      "url": "https://raw.githubusercontent.com/fmtlib/fmt/eff23ba49edc3346823ceaecd4b1dde164371544/LICENSE",
+      "bytes": 1094,
+      "source_sha256": "a65fcc5a1095fc33cc37e4fff69366e49d7e92f613558a2b95ed1b70e33758b4",
+      "native_ordinal": 54,
+      "native_event": "exec-dee40ba8-1f88-422a-80db-b6270af536c0",
+      "acquisition_id": "404ebb7f270249e28a27f4b03c5ad570"
+    },
+    {
+      "alias": "fmt-exception-protected-base-entity-r1",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c8e5dafdfa24f26a683961dbc1df93d1eab7c9c6/registry/entities/06/06d8684d0aea42dc8c2e8cb2a5596a91.json",
+      "bytes": 955,
+      "source_sha256": "d80c4a60ed0c4355d2faf9aa61cf18a373ee69e6f619729121d02872ae87bd49",
+      "native_ordinal": 59,
+      "native_event": "exec-0391c6bf-716a-4ca7-abab-a3b87583e713",
+      "acquisition_id": "6968c2305f044522ade3b85d8e98ae07"
+    },
+    {
+      "alias": "fmt-exception-publisher-document-r2",
+      "url": "https://raw.githubusercontent.com/fmtlib/fmt/2eb363297b24cd71a68ccfb20ff755430f17e60f/LICENSE",
+      "bytes": 1431,
+      "source_sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+      "native_ordinal": 64,
+      "native_event": "exec-66ba57d9-8f9b-4a77-acad-96d107c380bf",
+      "acquisition_id": "21c2cd006f5f4dca924b36b3bfc18084"
+    },
+    {
+      "alias": "fmt-exception-spdx-3290-text-r1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/fmt-exception.txt",
+      "bytes": 336,
+      "source_sha256": "4768d807baac73127f8d1234dbb17ad766e243d62eadba17e507742f70a9555f",
+      "native_ordinal": 69,
+      "native_event": "exec-e947216a-0076-47ed-95cd-73d6238c48a4",
+      "acquisition_id": "f0bcda8d1c8b4ab199763ab20fe7919f"
+    },
+    {
+      "alias": "spdx-3290-tag-r2",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 74,
+      "native_event": "exec-6bd56947-cd6b-429b-9b58-2192b600d90e",
+      "acquisition_id": "b9f6eb8010a6480783c57476a322df32"
+    }
+  ],
+  "conclusions": {
+    "fmt-exception-canonical-documentary-identity-publisher-continuity": "supported",
+    "fmt-exception-documentary-base-license-source-bound": "supported",
+    "fmt-exception-publisher-application-condition": "supported",
+    "fmt-exception-spdx-3290-documentary-crosswalk": "supported"
+  }
+}

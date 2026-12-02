@@ -1,0 +1,109 @@
+{
+  "execution": "01a23546-a0a3-78a3-b78c-3d52e55a47c7",
+  "phase": "research",
+  "events_sha256": "56cc769ea0aaeb842879d54ed097be80d0692033c35a9d470073a6b540637de5",
+  "session_sha256": "44b7cc5a550d8ba600cfdddedf1f10afe82d48297a9104b389b4bcf1cdd240b7",
+  "source_manifest_sha256": "14c07e8f22642c4d67ed807fe4ec11aa98f91a003e1a308f0ca848106e59ff00",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded. SCES-1.0 is pinned at commit `ab26f278` with adoption bundle SHA-256 beginning `14da3f31`. I\u2019ll now check the historical and later notices, the SPDX entry, and the release pin."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-488a9a60-08d8-4f4f-8978-ff7f5a6248e9",
+      "acquisition_id": "2164fe9db03147d1a3ca8a90fd6800ab"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-ee37e5fc-cdac-4c6c-8677-e92a7205f5af",
+      "acquisition_id": "1b092c757fc74db18c345f64155741fa"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-9c4e41cb-1cb3-45b8-935f-0d8ef398e9ae",
+      "acquisition_id": "c6943404dd404024a8933d9536675ed5"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-9a2015e3-7e21-4961-b8aa-bdf319966fe9",
+      "acquisition_id": "115bd8b911b04f9d8bed315d33736639"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-25b4638c-fb9c-43a0-a5d9-172a3e3f6722",
+      "acquisition_id": "5de0d43cb15a4cf5973df7c15fc33a9e"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "u-boot-exception-2-0-issuer-specimen-1",
+      "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2020.01/Licenses/Exceptions",
+      "bytes": 627,
+      "source_sha256": "3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+      "native_ordinal": 44,
+      "native_event": "exec-11db32e9-87e8-44fd-a3dc-cc13c0562a06",
+      "acquisition_id": "7858be1a304d492fae2719025bc5887a"
+    },
+    {
+      "alias": "u-boot-exception-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/u-boot-exception-2.0.json",
+      "bytes": 3061,
+      "source_sha256": "5c79c6b7c09d06562d584d9a6fcc96cdbbe39349171b5311f696feb724d22c20",
+      "native_ordinal": 49,
+      "native_event": "exec-390c7af5-fd1a-4a9a-81ec-dfaafd69b637",
+      "acquisition_id": "58e45d317311407ab9749592b5cb577c"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 54,
+      "native_event": "exec-aca18a68-b005-4555-a557-a49b4c223e47",
+      "acquisition_id": "c989c2cb0ad04770b00c73750cecb873"
+    },
+    {
+      "alias": "u-boot-exception-2-0-issuer-specimen-2",
+      "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2016.01/Licenses/Exceptions",
+      "bytes": 627,
+      "source_sha256": "3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+      "native_ordinal": 59,
+      "native_event": "exec-3ab9502f-6322-4b4e-9ca5-871e2a3c4a3c",
+      "acquisition_id": "76f10339ba014ee0a9f1539e52662f3d"
+    },
+    {
+      "alias": "u-boot-exception-2-0-issuer-specimen-3",
+      "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2025.01/Licenses/Exceptions",
+      "bytes": 674,
+      "source_sha256": "ef1e9499f4a4f2a7a3bf35f18f5f9b0174eba9d6ec5489c4b73dc3889b304477",
+      "native_ordinal": 64,
+      "native_event": "exec-6feab6d8-e30d-4e1b-bc70-f432396acbec",
+      "acquisition_id": "6cc6df00f9384c718c54238b845b4bc8"
+    }
+  ],
+  "conclusions": {
+    "u-boot-exception-2-0-spdx-3290-exact-issuer-crosswalk": "supported",
+    "u-boot-exception-2-0-bounded-publisher-identity": "supported",
+    "u-boot-exception-2-0-for-gpl-version-2-forms": "supported"
+  }
+}

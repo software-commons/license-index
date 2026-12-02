@@ -1,0 +1,96 @@
+{
+  "execution": "01a22a2f-ea46-7433-b44e-118a4e9d3507",
+  "phase": "independent",
+  "events_sha256": "5d426092f43825f707529f88de1402cedcb343fb11e08a34e707d08f8b2e7c7b",
+  "session_sha256": "18db7edbdfddb91792cbd303a366e970ec527800b3a7ce008f95b376dac6bf58",
+  "source_manifest_sha256": "5674614e52e8ab50790710fc8b8feae8e70e7dcf6bbf8f11d298dddb513441e9",
+  "policy_checkpoint": [
+    "I read the SCES-1.0 Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI workflow. The CI policy commit is `ab26f278` and the adoption bundle digest starts with `14da3f31`. The review requires fresh inspection receipts, six checks per dependency, and a targeted challenge that reproduces the word comparison, tests scope, and records contrary findings."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-4febe900-d8cc-4c8f-93de-83becb3c3de4",
+      "acquisition_id": "eccad989c57943fe84d0c52ee909bee7"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-1678c1a2-516a-4484-92ad-1628f94ae628",
+      "acquisition_id": "e2c5d4e1f0fd4eef98d81f5779fc5712"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-5dd44e7b-bc88-4bc9-b962-3f32d4f1c5d9",
+      "acquisition_id": "0fc64427920b4c72a1a24cacb61786d9"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-3f43286d-55b3-4941-a4ba-99153179a061",
+      "acquisition_id": "97fe91ea0bed4d29adace50997677443"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-f8588f56-9c9b-4e97-97b9-888f8b501362",
+      "acquisition_id": "64c5f67522a2431b9c525072354c7b9c"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "crossword-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Crossword.json",
+      "bytes": 2804,
+      "source_sha256": "286e46185c4e3a6d7d0716672e5c6160f5af615333abf48f1c628dc923869e66",
+      "native_ordinal": 49,
+      "native_event": "exec-42b186ca-0e24-4fae-ad66-20090d9adebf",
+      "acquisition_id": "67bb885a1196497593d83963a654e95f"
+    },
+    {
+      "alias": "crossword-fedora-historical-export",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/Crossword",
+      "bytes": 4628,
+      "source_sha256": "495a9f786c8a44f75314f0a5c801103443678972cdcb0d9247217cc3017ed58a",
+      "native_ordinal": 54,
+      "native_event": "exec-4a766c95-ad64-492e-9933-26158ebbf7e4",
+      "acquisition_id": "37eae583dd6742f6b1e5ae822a9dff57"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 59,
+      "native_event": "exec-737126c5-b0fd-4258-81a6-7654d193b29b",
+      "acquisition_id": "823ae5ba66064ab4b80d3d6dff9af651"
+    }
+  ],
+  "conclusions": {
+    "Crossword spdx-membership": "supported",
+    "Crossword instrument-identity": "supported"
+  },
+  "failed_tag_acquisitions_before_verified_retry": [
+    {
+      "native_event": "exec-28a7e04d-8c1a-44d2-9aba-2683bf101093",
+      "native_ordinal": 44
+    }
+  ]
+}

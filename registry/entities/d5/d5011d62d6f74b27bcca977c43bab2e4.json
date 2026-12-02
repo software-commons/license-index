@@ -1,0 +1,60 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "e0bf40309787489aa93cead9535c9fda"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "fmt-exception-spdx-3290-documentary-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "fmt-exception",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "fmt-exception-documentary-edition",
+        "source-commit": "2eb363297b24cd71a68ccfb20ff755430f17e60f",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "d5011d62d6f74b27bcca977c43bab2e4",
+  "identity_claim": {
+    "id": "fmt-exception-canonical-documentary-identity-publisher-continuity",
+    "kind": "claim",
+    "revision": 2
+  },
+  "identity_scope": {
+    "authority": "fmt-project",
+    "edition": "fmt-exception-documentary-edition",
+    "lifecycle-basis": "publisher-notice-continuity",
+    "revision": "sha256:07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+    "source-commit": "2eb363297b24cd71a68ccfb20ff755430f17e60f",
+    "taxonomy": "license-index-exception"
+  },
+  "kind": "exception",
+  "name": "fmt Machine-Executable Object Notice Exception",
+  "relations": [
+    {
+      "claim": {
+        "id": "fmt-exception-documentary-base-license-source-bound",
+        "kind": "claim",
+        "revision": 2
+      },
+      "scope": {
+        "authority": "fmt-project",
+        "base-license": "MIT",
+        "edition": "fmt-exception-documentary-edition",
+        "revision": "sha256:07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+        "source-commit": "2eb363297b24cd71a68ccfb20ff755430f17e60f"
+      },
+      "target": {
+        "id": "06d8684d0aea42dc8c2e8cb2a5596a91"
+      },
+      "type": "exception-for"
+    }
+  ],
+  "state": "active"
+}

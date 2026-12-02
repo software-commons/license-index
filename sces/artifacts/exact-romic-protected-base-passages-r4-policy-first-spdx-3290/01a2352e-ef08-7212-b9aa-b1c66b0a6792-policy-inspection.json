@@ -1,0 +1,100 @@
+{
+  "execution": "01a2352e-ef08-7212-b9aa-b1c66b0a6792",
+  "phase": "independent",
+  "events_sha256": "ebdeba509cb228d82eceac58b673052d9eb07c1b46858f84428fc92bc588074b",
+  "session_sha256": "038d5a5d17cff1e9894a8f60bb8ebba12ad958b6e9d5f8e6a0a06e1ad9d31229",
+  "source_manifest_sha256": "d30d392e3f3baf2b20d491c17cca4cc22395ed219b5aa73f6f8f063ad770c4c1",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded after inspecting all five receipts. The workflow pins SCES-1.0 at `ab26f278`, and the index adoption manifest records bundle digest `14da3f31`."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-3eeb92fa-39ad-4c42-98c9-c93da9556f04",
+      "acquisition_id": "b47a6319be234fdfbfb214fc278faf86"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-3e285825-3cfb-4016-b0ba-2bdb5d3ac13a",
+      "acquisition_id": "32ea7f34257b456a8abd8d6a3d741cd3"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-d028d5b7-93da-4d92-a607-94fb9843d3c7",
+      "acquisition_id": "950bbe0395f74019900a4af35b7a86f1"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-c4fe34c5-7591-4be8-9693-e764ae0795f8",
+      "acquisition_id": "9e778958a2fb4f5abd428b8ca49c8b23"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-3ea68903-97d8-4be0-8fbe-060b37de37a1",
+      "acquisition_id": "73651528e16942c09cbaf97d329630dd"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "romic-exact-applied-1",
+      "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE",
+      "bytes": 931,
+      "source_sha256": "ee581325eedb22e4452af2f03ca39748ba7d72264c82854a2fe4034e2ea394b8",
+      "native_ordinal": 44,
+      "native_event": "exec-9779a475-7e93-4ec8-b97f-090b10c3bf44",
+      "acquisition_id": "46be4509ab0f481ead3b6f876471893c"
+    },
+    {
+      "alias": "romic-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/romic-exception.json",
+      "bytes": 1843,
+      "source_sha256": "cea8497be2db8c94135248b6cbbe4b02f06fd1fa7419c84a4ed3c70bbadca1b4",
+      "native_ordinal": 49,
+      "native_event": "exec-646cb092-95da-45c4-98d1-a842e14b42af",
+      "acquisition_id": "bcd11c5ac6d1480f9189e8f91842557d"
+    },
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 54,
+      "native_event": "exec-b5b5797a-921d-4d68-95c8-5cdf23ca0fd7",
+      "acquisition_id": "6a22b8a57369411eb637d48534bf6bc3"
+    },
+    {
+      "alias": "romic-exact-applied-2",
+      "url": "https://raw.githubusercontent.com/zenbones/SmallMind/3c62b5995fe7f27c453f140ff9b60560a0893f2a/COPYRIGHT",
+      "bytes": 1347,
+      "source_sha256": "58f6c59c570f68883411f0486d66f2921b8408db08d87e04506775953f510cd6",
+      "native_ordinal": 59,
+      "native_event": "exec-bde30050-9c16-4acc-8efd-2e5bf39c4b02",
+      "acquisition_id": "57eb8a00e67544f08390ce63e8bc47ec"
+    }
+  ],
+  "conclusions": {
+    "romic-exception-spdx-3290-exact-issuer-crosswalk": "supported",
+    "romic-exception-bounded-publisher-identity": "supported",
+    "romic-section-7-exception-for-gnu-agpl-v3": "supported"
+  }
+}

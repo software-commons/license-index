@@ -1,0 +1,146 @@
+{
+  "execution": "01a23602-2836-7852-907a-6c4dbaaa1899",
+  "phase": "research",
+  "events_sha256": "45f991b14c6b2a4c590491e3a59a638ec77b64fded027b5773110732d8540b5e",
+  "session_sha256": "444aa2193a8b1da32c2423055150df684020c7e18637fef1d855d733389d551d",
+  "source_manifest_sha256": "2d3043acd920ca1592a5a4a793ff68f2ae7de6cdcfff5136c5b4a50355276b29",
+  "policy_checkpoint": [
+    "I\u2019ve read SCES-1.0 at `ab26f278` and the License Index adoption manifest pinning bundle `14da3f31`. The CI workflow confirms the policy commit. I\u2019ll check the four claims against their exact cited bytes, evidence roles, and scope, then reproduce the SPDX comparison. This is a source-verification run under SCES."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-87c7cd1a-a958-486a-9e72-5bf5ae20ba2f",
+      "acquisition_id": "4238efdb4e0945e98e936e42980bac68"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-41fa6d76-e31a-4552-b227-ecc10b1cf234",
+      "acquisition_id": "cc44f431b28443deabcbf0abf450fb49"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-626e48a2-4155-41fe-8add-d4ce16cf7243",
+      "acquisition_id": "cc7735b735894e5bbea4c557dbab11a2"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-2d7350d0-677f-4b35-b067-db54d3f61048",
+      "acquisition_id": "a19e6d02aeba44b49f809e81c0d19e1f"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-2a166322-ddd7-4279-acde-866c6deeff80",
+      "acquisition_id": "187232add87f4a01b1960ecf50b21c76"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "mxml-exception-publisher-document-r1",
+      "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/NOTICE",
+      "bytes": 707,
+      "source_sha256": "1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+      "native_ordinal": 44,
+      "native_event": "exec-efc698da-6469-4398-a767-6dacb8de8d0f",
+      "acquisition_id": "eb426ae07ae64f75a7602b0aaae103ce"
+    },
+    {
+      "alias": "mxml-later-project-notice-r1",
+      "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/799711d2dd3581bb125931abf7154aff33995daa/NOTICE",
+      "bytes": 707,
+      "source_sha256": "0790d949eb83f12c5c6e3ad945c868b1134546db82beeb44b1821674cf2928d9",
+      "native_ordinal": 49,
+      "native_event": "exec-ea736393-e2c2-468f-be00-2e979ed9c706",
+      "acquisition_id": "3cfc5cbfab7b441aaec709238394e77d"
+    },
+    {
+      "alias": "mxml-exception-base-file-r1",
+      "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/LICENSE",
+      "bytes": 11357,
+      "source_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "native_ordinal": 54,
+      "native_event": "exec-4e56006c-23ec-4b5c-9c1a-78bc52f20f4c",
+      "acquisition_id": "5d5dc8985fc54d0a87408d5c593a2860"
+    },
+    {
+      "alias": "mxml-exception-protected-base-entity-r1",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c8e5dafdfa24f26a683961dbc1df93d1eab7c9c6/registry/entities/b5/b5637aa8d18240e887bd6455580309b6.json",
+      "bytes": 1208,
+      "source_sha256": "eca577880870f318b1a6b580e6907bfd5e9333ebdfdd1adf62c6cef5a2062f48",
+      "native_ordinal": 59,
+      "native_event": "exec-ce33bad4-5c15-4f07-a6ff-f417d152db43",
+      "acquisition_id": "781fc2db447f40f8a71093b2ff0d9537"
+    },
+    {
+      "alias": "mxml-exception-publisher-document-r2",
+      "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/NOTICE",
+      "bytes": 707,
+      "source_sha256": "1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+      "native_ordinal": 64,
+      "native_event": "exec-c6ec6c0a-94c2-4065-b969-cb6c1df50bbd",
+      "acquisition_id": "d81bcc8d8d7a4a4684885638ef848d56"
+    },
+    {
+      "alias": "mxml-exception-release-history-r2",
+      "url": "https://api.github.com/repos/michaelrsweet/mxml/git/tags/b57ef07af8ad4c204136c25d5b5b7b3c51e6234b",
+      "bytes": 662,
+      "source_sha256": "3a65ff425158806aee32d561384b50a08e4887b4577976966919a62560bf6bcc",
+      "native_ordinal": 69,
+      "native_event": "exec-e10b4fc1-a65f-4fcd-b197-d2e71a83f7de",
+      "acquisition_id": "e76a327d84da4dfe8c298e9799891e73"
+    },
+    {
+      "alias": "mxml-exception-spdx-3290-text-r1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/mxml-exception.txt",
+      "bytes": 707,
+      "source_sha256": "1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+      "native_ordinal": 74,
+      "native_event": "exec-efd53d7e-600d-4ff6-9031-0002306b0cae",
+      "acquisition_id": "3265ec7e629743978772ade3680fe460"
+    },
+    {
+      "alias": "spdx-3290-tag-r2",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 79,
+      "native_event": "exec-8c990b96-993a-4dd3-81d2-65032994b5ce",
+      "acquisition_id": "084b07c76d734b8598975ab62e4b8a4b"
+    },
+    {
+      "alias": "exception-spdx-apache-2-0-reference-r1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Apache-2.0.json",
+      "bytes": 43569,
+      "source_sha256": "b0f85bc041014e63212f71924bf154e0fae058c03356b3185b092028a74811b4",
+      "native_ordinal": 84,
+      "native_event": "exec-b94916e2-fe8e-4ff7-a45c-dc26c5d59d1f",
+      "acquisition_id": "6d6f3cabde85419a9c877b4e2005fcc8"
+    }
+  ],
+  "conclusions": {
+    "mxml-exception-canonical-documentary-identity-publisher-continuity": "supported",
+    "mxml-exception-documentary-base-license-source-bound": "supported",
+    "mxml-exception-publisher-application-condition": "supported",
+    "mxml-exception-spdx-3290-documentary-crosswalk": "supported"
+  }
+}
