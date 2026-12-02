@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "bzip2-1-0-5-publisher-document",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Opening title, dated manual and copyright and patent notice at bytes 4216 through 6758. | Exact retained source ranges [4216,6759) sha256:9194d6b516d713f685c8556b531e77cd824497a78d5368a7417d6a78b9aedb60",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history-bzip2-1-0-5-publisher-document",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}

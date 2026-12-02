@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 320,
+      "accepted_entities": 323,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 352,
+        "accepted": 355,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 485
+        "unresolved": 482
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -92,10 +92,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2044,
-      "recorded_independently_reviewed_claims": 1056,
-      "recorded_invalidated_claim_revisions": 914,
-      "selected_claims": 963,
+      "recorded_claim_revisions": 2060,
+      "recorded_independently_reviewed_claims": 1068,
+      "recorded_invalidated_claim_revisions": 918,
+      "selected_claims": 971,
       "status": "qualified-selection"
     },
     "research": {
@@ -116,11 +116,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T19:12:09Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T21:10:41Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
   "predecessor": {
-    "commit": "a1da301d5047aa1d59285464c45e873e7d571ca7",
-    "sha256": "88680c4e04ebe7e11d448aff0c894a71af89cf89ed5c9f63e6356cd7ee5747b1",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-openldap-product-and-46-profiles.json"
+    "commit": "a587f07f762649f5c34dbbf34b176e98ba08aee8",
+    "sha256": "fca99665eaa98ce61b0a5221f494661b80a90fcbe320668a71177b7d70034ac5",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-aspell-russian-and-lzma-sdk-documentary-evidence-0-2-40.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -221,10 +221,11 @@
       "Preserve the verified 927-claim predecessor and add 27 exact claims across eight named, passage-bounded groups.",
       "Preserve all 954 incumbent selected claims and append 5 reviewed scoped claims.",
       "Preserve the prior exact selection and the supported limits of the reviewed OpenLDAP editions.",
-      "Add four exact documentary claim revisions and two accepted canonical entities. Preserve all prior installation and authentic-text coverage."
+      "Add four exact documentary claim revisions and two accepted canonical entities. Preserve all prior installation and authentic-text coverage.",
+      "Add 8 exact candidate claim revisions and 3 canonical entities while retaining the previous installation and authentic-text scope."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-aspell-russian-and-lzma-sdk-documentary-evidence-0-2-40.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-erlpl-ruby-pty-and-bzip2-documentary-evidence-0-2-41.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

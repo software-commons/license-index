@@ -1,0 +1,59 @@
+{
+  "execution": "01a22807-7ebd-77c0-a61a-e80ef9801f9a",
+  "method": {
+    "path": "sces/artifacts/runtime-text-crosswalks-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "07df1e5bf9a7578234c8a15f06aac1e16c911ca21b484185b2cf1cf453b11d63"
+  },
+  "native_call": "call_19fc10cc3ce04b0e95c0b9d396d5e201",
+  "native_script_sha256": "07df1e5bf9a7578234c8a15f06aac1e16c911ca21b484185b2cf1cf453b11d63",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-04d6da42-a172-40d2-9c17-acb5cf6c5944",
+    "ruby-publisher-document": "exec-2d2150e6-0c93-43bb-b373-2ae6aaf24d36",
+    "ruby-spdx-3290-text": "exec-3138a396-bc27-4893-9d83-4b7a992d18db",
+    "ruby-release-history": "exec-13cb8e37-590a-42f7-ae1e-6d5ed32eb14e",
+    "ruby-pty-publisher-document": "exec-ca203d87-6f21-42ac-a447-e9eb06940f65",
+    "ruby-pty-spdx-3290-text": "exec-f4cd6d53-185e-4deb-8a25-2bbfd4e0cf16",
+    "erlpl-1-1-publisher-document": "exec-0ee4f889-2241-4ab0-88df-a41a27ebe6ae",
+    "erlpl-1-1-spdx-3290-text": "exec-ea3024e7-577f-486a-b43c-b77863c3fc1a",
+    "erlpl-1-1-release-history": "exec-8431f0d8-460b-47be-89d3-fa8979435b5c"
+  },
+  "replay": {
+    "Ruby": {
+      "releasePin": true,
+      "sourcePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "exactBlob": true,
+      "expectedCount": true,
+      "tokenCounts": [
+        338,
+        338
+      ]
+    },
+    "Ruby-pty": {
+      "releasePin": true,
+      "sourcePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "exactBlob": true,
+      "expectedCount": true,
+      "tokenCounts": [
+        81,
+        81
+      ]
+    },
+    "ErlPL-1.1": {
+      "releasePin": true,
+      "sourcePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "exactBlob": true,
+      "expectedCount": true,
+      "tokenCounts": [
+        2271,
+        2271
+      ]
+    }
+  }
+}

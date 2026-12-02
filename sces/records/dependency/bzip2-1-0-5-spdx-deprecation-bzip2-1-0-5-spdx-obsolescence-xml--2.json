@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "bzip2-1-0-5-spdx-obsolescence-xml",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "SPDX XML deprecatedVersion and notes | Exact retained source ranges [102,283) sha256:487a637d2bd04d994977a101f76ec6a5e9a6941b78fe3c759e38bed2b42b3855 | [493,759) sha256:296f42aa4e2f381e34e1f42d8d451459e30a2966d088a4540acab2ee12964ae3",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "bzip2-1-0-5-spdx-deprecation",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "bzip2-1-0-5-spdx-deprecation-bzip2-1-0-5-spdx-obsolescence-xml",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}

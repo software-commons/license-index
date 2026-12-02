@@ -1,0 +1,39 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "e00a5c5bbd0e480484459f582db6cd32"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "bzip2-1-0-5-spdx-3290-documentary-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "bzip2-1.0.5",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "bzip2-1-0-5-documentary-edition",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "f7d60bc9d1e14444969d45ee92590ca3",
+  "identity_claim": {
+    "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history",
+    "kind": "claim",
+    "revision": 2
+  },
+  "identity_scope": {
+    "authority": "bzip2-project",
+    "edition": "bzip2-1-0-5-documentary-edition",
+    "lifecycle-basis": "bzip2-current-and-older-release-list",
+    "revision": "sha256:7fb38df87f461e6953aa6a8643506b1ac37a2731a885be6edee4ed1fe2b0f20e",
+    "taxonomy": "license-index-license"
+  },
+  "kind": "license",
+  "name": "bzip2 and libbzip2 version 1.0.5 manual notice",
+  "relations": [],
+  "state": "historical"
+}

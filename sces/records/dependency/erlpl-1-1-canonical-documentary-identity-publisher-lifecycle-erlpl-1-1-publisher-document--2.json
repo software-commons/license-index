@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "erlpl-1-1-publisher-document",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Complete pinned publisher file and bounded notice bytes [0, 14064). | Exact retained source ranges [0,14064) sha256:eebd581c040d891a2cc786e27178618fd20460e95e973fed9979b4388d25a725",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "erlpl-1-1-canonical-documentary-identity-publisher-lifecycle",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "erlpl-1-1-canonical-documentary-identity-publisher-lifecycle-erlpl-1-1-publisher-document",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}

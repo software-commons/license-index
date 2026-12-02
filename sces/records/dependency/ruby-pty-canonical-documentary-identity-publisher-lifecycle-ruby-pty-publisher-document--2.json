@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "ruby-pty-publisher-document",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Complete pinned publisher file and bounded notice bytes [21356, 21877). | Exact retained source ranges [21356,21877) sha256:0f70b32a848ab02578f063f70d78caed94bff48928ee72a40178c566d2196411",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "ruby-pty-canonical-documentary-identity-publisher-lifecycle",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "ruby-pty-canonical-documentary-identity-publisher-lifecycle-ruby-pty-publisher-document",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}

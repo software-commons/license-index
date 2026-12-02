@@ -1,0 +1,32 @@
+{
+  "execution": "01a227c5-75a3-7d73-bd6b-207b0169bca4",
+  "method": {
+    "path": "sces/artifacts/bzip2-1-0-5-release-notice-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "75292717f47244a34f43d5bbcceffeeb413376531b8b1efb2bb603b7d5eccfd3"
+  },
+  "native_call": "call_2162d75b118b4351b08a58f3752d493f",
+  "native_script_sha256": "75292717f47244a34f43d5bbcceffeeb413376531b8b1efb2bb603b7d5eccfd3",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-6aef733f-fa25-4f82-8c32-063beb899308",
+    "bzip2-1-0-5-release-license": "exec-b8d962bb-7dbe-42b2-8f1d-e5d4cdc06160",
+    "bzip2-1-0-5-spdx-3290-text": "exec-cd155c51-e0f1-456b-84ad-b97e961933b6",
+    "bzip2-1-0-5-upstream-release-tag": "exec-8c87f56c-e070-4afa-934c-7aec5d05c8f9"
+  },
+  "replay": {
+    "bzip2-1.0.5/release-LICENSE": {
+      "releasePin": true,
+      "releaseCommit": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "exactSourceBounds": true,
+      "expectedCount": true,
+      "numberingVerified": true,
+      "distinctScopes": true,
+      "tokenCounts": [
+        231,
+        231
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "execution": "01a236e4-a3ae-7901-b128-1a84b52f7c3f",
+  "method": {
+    "path": "sces/artifacts/bzip2-105-release-documentary-rebind/executed-comparison.js",
+    "sha256": "66804c667d5cb94bb22eea5f6d80d7bfdbd69c144764e537ec37ce3114e46d87"
+  },
+  "native_call": "call_c478aeec82ec4f28846eb1907c763c95",
+  "native_script_sha256": "66804c667d5cb94bb22eea5f6d80d7bfdbd69c144764e537ec37ce3114e46d87",
+  "replay": {
+    "bzip2-1.0.5/release-LICENSE": {
+      "alteredControlRejected": true,
+      "distinctScopes": true,
+      "exactSourceBounds": true,
+      "expectedCount": true,
+      "normalizedMatch": true,
+      "numberingVerified": true,
+      "releaseCommit": true,
+      "releasePin": true,
+      "tokenCounts": [
+        231,
+        231
+      ]
+    }
+  },
+  "source_captures": {
+    "bzip2-1-0-5-release-license": "exec-ccf50f2b-ba64-4bdf-a9e1-65ed97a557e4",
+    "bzip2-1-0-5-spdx-3290-text": "exec-1b2d602d-9a3b-4ff0-8baa-c9da12e012de",
+    "bzip2-1-0-5-upstream-release-tag": "exec-7e3eacd0-e0d4-4095-82ad-9d0e49121c73",
+    "spdx-3290-data-release-tag": "exec-9b0f10ce-04d4-4cff-a1fe-71f8b996909b"
+  },
+  "terminal_newline_differs": false
+}

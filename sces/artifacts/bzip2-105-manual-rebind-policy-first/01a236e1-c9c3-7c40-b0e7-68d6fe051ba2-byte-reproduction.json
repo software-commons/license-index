@@ -1,0 +1,28 @@
+{
+  "execution": "01a236e1-c9c3-7c40-b0e7-68d6fe051ba2",
+  "method": {
+    "path": "sces/artifacts/bzip2-105-manual-documentary-rebind/executed-comparison.js",
+    "sha256": "3107388de24f2aead2a4dc69827935f80b97b8495401a24588d9fd89061cea04"
+  },
+  "native_call": "call_0959b42b6037433fa3d456033aa38398",
+  "native_script_sha256": "3107388de24f2aead2a4dc69827935f80b97b8495401a24588d9fd89061cea04",
+  "replay": {
+    "bzip2-1.0.5": {
+      "alteredControlRejected": true,
+      "expectedCount": true,
+      "manualBoundaryMatches": true,
+      "normalizedMatch": true,
+      "releasePin": true,
+      "tokenCounts": [
+        304,
+        304
+      ]
+    }
+  },
+  "source_captures": {
+    "bzip2-1-0-5-publisher-document": "exec-6b34e367-b8c4-4a71-9e40-7ea3a0695028",
+    "bzip2-1-0-5-spdx-3290-text": "exec-3710c5b4-3865-477e-b94a-c56f66d99f57",
+    "spdx-3290-data-release-tag": "exec-553115ea-acb6-45a7-b7cf-fdd46cf44383"
+  },
+  "terminal_newline_differs": false
+}
