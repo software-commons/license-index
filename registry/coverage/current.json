@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2033,
-      "recorded_independently_reviewed_claims": 1047,
+      "recorded_claim_revisions": 2038,
+      "recorded_independently_reviewed_claims": 1052,
       "recorded_invalidated_claim_revisions": 914,
-      "selected_claims": 954,
+      "selected_claims": 959,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T13:52:35Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T14:39:29Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "1e7ae36aca8110bcc85fc675f879a60800bf8224",
-    "sha256": "70c8963fc2b55cabb5ad2af463a9cda6a51399ac8ffe5e9648f6f19b1d4da561",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-retained-ecl-fsf-zpl-lppl-clauses-0-2-37.json"
+    "commit": "4bd6e3dd12521d2e9516429cc31c79100f92d387",
+    "sha256": "1ce7a0a022417716145a5e765182f8f4dbb4ef88b7cd793638371ba0d2b5cf94",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-low-custody-exception-and-component-evidence-0-2-38.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -209,10 +209,11 @@
       "Preserve 819 incumbents and append the exact 83 eligible claim references.",
       "Preserve all 902 current references and append eight independently reviewed exact references.",
       "Preserve all 910 current references and append 17 reviewed exact claims.",
-      "Preserve the verified 927-claim predecessor and add 27 exact claims across eight named, passage-bounded groups."
+      "Preserve the verified 927-claim predecessor and add 27 exact claims across eight named, passage-bounded groups.",
+      "Preserve all 954 incumbent selected claims and append 5 reviewed scoped claims."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-low-custody-exception-and-component-evidence-0-2-38.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-lppl-five-warranty-clauses-evidence-0-2-39.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
