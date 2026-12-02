@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 303,
+      "accepted_entities": 306,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 335,
+        "accepted": 338,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 502
+        "unresolved": 499
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 1779,
-      "recorded_independently_reviewed_claims": 912,
-      "recorded_invalidated_claim_revisions": 821,
-      "selected_claims": 819,
+      "recorded_claim_revisions": 1945,
+      "recorded_independently_reviewed_claims": 995,
+      "recorded_invalidated_claim_revisions": 904,
+      "selected_claims": 902,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T06:33:07Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T08:01:39Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "5e32c514b32921d1672c57ea55381d211357a40a",
-    "sha256": "f6417d777a09671fb1565c5d61ddffc80b2dff94f96a9bf5ddbb1a89bd018421",
-    "snapshot": "registry/coverage/snapshots/2026-11-30-reviewed-notices-and-edition-evidence-0-2-33.json"
+    "commit": "6f74a73c13dc3b7657678a9ae620e5b94ffdc843",
+    "sha256": "1f0a7cff7aca52db3b5e81f39dba48ca8a20af32e0c37e8efea126d8ca9fa9fd",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-fedora-zpl-ecl-mpl-evidence-0-2-34.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -205,10 +205,11 @@
       "Select 72 exact publisher-edition explanation facts across GNU, CDDL, and MPL.",
       "Add 13 exact selected claims, revise 18 existing crosswalk claims, and document 80 unresolved limitations.",
       "Select 25 additional exact claims and record 11 accepted candidates without changing installation routes.",
-      "Select 18 additional exact claims and accept seven candidates while preserving installation routes."
+      "Select 18 additional exact claims and accept seven candidates while preserving installation routes.",
+      "Preserve 819 incumbents and append the exact 83 eligible claim references."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-fedora-zpl-ecl-mpl-evidence-0-2-34.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-openldap-and-three-issuer-documentary-evidence-0-2-35.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
