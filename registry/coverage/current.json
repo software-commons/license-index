@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 1961,
-      "recorded_independently_reviewed_claims": 1003,
+      "recorded_claim_revisions": 1978,
+      "recorded_independently_reviewed_claims": 1020,
       "recorded_invalidated_claim_revisions": 912,
-      "selected_claims": 910,
+      "selected_claims": 927,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T08:45:02Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T09:56:55Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "5fa8e6231d8c0706285390ba8e857087acc26b95",
-    "sha256": "5a580fafd01e59d9448af4f1c2f0a155daaba3c978d6f53ed1e99fde2ae881c0",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-openldap-and-three-issuer-documentary-evidence-0-2-35.json"
+    "commit": "0901c1b1025551c9e5384712caf03cc8750a9114",
+    "sha256": "4d5cb8340b5a960668dcd597d07d9fd79738b5429c6549709b28114ee7d5f2c4",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-boehm-condor-cryptics-documentary-evidence-0-2-36.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -207,10 +207,11 @@
       "Select 25 additional exact claims and record 11 accepted candidates without changing installation routes.",
       "Select 18 additional exact claims and accept seven candidates while preserving installation routes.",
       "Preserve 819 incumbents and append the exact 83 eligible claim references.",
-      "Preserve all 902 current references and append eight independently reviewed exact references."
+      "Preserve all 902 current references and append eight independently reviewed exact references.",
+      "Preserve all 910 current references and append 17 reviewed exact claims."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-boehm-condor-cryptics-documentary-evidence-0-2-36.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-retained-ecl-fsf-zpl-lppl-clauses-0-2-37.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
