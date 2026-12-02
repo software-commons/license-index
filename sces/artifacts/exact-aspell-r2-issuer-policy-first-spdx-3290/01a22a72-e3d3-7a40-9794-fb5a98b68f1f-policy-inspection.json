@@ -1,0 +1,99 @@
+{
+  "execution": "01a22a72-e3d3-7a40-9794-fb5a98b68f1f",
+  "phase": "independent",
+  "events_sha256": "aabde45f487a1d8c36a4a161e0380ee9708b7e2cc14d774305691293a031dcfb",
+  "session_sha256": "d278789b19f34a75e0807733b7e73b6266f1cf233347d9d99f983c729a6b0afd",
+  "source_manifest_sha256": "150afd3ae7c198df3e97402c0b921826a8b5e05884c3c6a126942bb5362b41e3",
+  "policy_checkpoint": [
+    "I read the Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI workflow. CI pins policy commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The review requires fresh direct inspection with acquisition receipts, all six dependency checks, and targeted challenges with reproducible comparisons where feasible."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-1223d3aa-c179-4377-9fdc-e9270175cc16",
+      "acquisition_id": "6f3b8ccbc0fe424d888839e6ef3a5094"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-a0a21320-1c56-49bc-b74e-d8f94a71a3b0",
+      "acquisition_id": "beb365463ea749cc9da1620f88b1c5d9"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-5e139966-026c-4458-b8b4-8fc27d4aecb9",
+      "acquisition_id": "f0b4d7c1d90d448589a116abc801201d"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-3e7ad88f-abd5-4e65-96d0-b065fcce4536",
+      "acquisition_id": "bb71706030bd484b8ede02e2c4b65fde"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-3ad4e0cb-f420-4684-b5ad-6cb598fc4223",
+      "acquisition_id": "dda065ad325b4cc29590510a2292b174"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-06405665-5a79-4578-8dd3-8f2ee3c201c5",
+      "acquisition_id": "1a545ec0f2b74d0ebcd4dcc943b8af80"
+    },
+    {
+      "alias": "aspell-ru-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Aspell-RU.json",
+      "bytes": 1341,
+      "source_sha256": "dbfc9a4b527569a51c140bc6595c69c52badf5600dba2caac4af9041f2c64515",
+      "native_ordinal": 49,
+      "native_event": "exec-8b50b035-4608-419a-b5ac-c42858af03fb",
+      "acquisition_id": "655baf21640041c7b1c107c7d6e616f6"
+    },
+    {
+      "alias": "aspell-ru-release-copyright",
+      "url": "https://ftp.gnu.org/gnu/aspell/dict/ru/aspell6-ru-0.99f7-1.tar.bz2",
+      "bytes": 708,
+      "source_sha256": "8f3a02ca2d88fea669b913b3d3b0f6edac03f0ca09b4aae645a0fad748d3c83d",
+      "native_ordinal": 54,
+      "native_event": "exec-4135ee5c-b97d-490f-bcaf-5af4b5e3acee",
+      "acquisition_id": "89b40db2ea3c47e3bd2ffdf4eef682b9"
+    },
+    {
+      "alias": "aspell-ru-release-readme",
+      "url": "https://ftp.gnu.org/gnu/aspell/dict/ru/aspell6-ru-0.99f7-1.tar.bz2",
+      "bytes": 2487,
+      "source_sha256": "4ff1477d8f9355a12cc3ba1ffc5d5edbe495fb69fa9815e64a10c36e31e574e1",
+      "native_ordinal": 59,
+      "native_event": "exec-f41e986d-89ad-4396-84c7-7d1e4a0df757",
+      "acquisition_id": "559e65a31cd6478b9b8a24e658afb734"
+    }
+  ],
+  "conclusions": {
+    "Aspell-RU spdx-membership": "supported",
+    "Aspell-RU instrument-identity": "supported"
+  }
+}

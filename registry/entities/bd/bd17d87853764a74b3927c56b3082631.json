@@ -1,0 +1,38 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "6bdf8647d9d3458aade237ae1d1c9c71"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "lzma-sdk-9-11-to-9-20-spdx-3290-exact-issuer-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "LZMA-SDK-9.11-to-9.20",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "lzma-sdk-9.11-9.20-release-notice",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "bd17d87853764a74b3927c56b3082631",
+  "identity_claim": {
+    "id": "lzma-sdk-9-11-to-9-20-bounded-publisher-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "igor-pavlov",
+    "edition": "lzma-sdk-9.11-9.20-release-notice",
+    "lifecycle-basis": "historical-release-edition",
+    "revision": "sha256:ae6f7968663c266491274ecad7c059bb65148084e11febb494b27a80c9f3de20"
+  },
+  "kind": "license",
+  "name": "Igor Pavlov LZMA SDK public-domain notice (9.11 and 9.20 release witnesses)",
+  "relations": [],
+  "state": "historical"
+}

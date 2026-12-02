@@ -1,0 +1,34 @@
+{
+  "execution": "01a237bc-a628-71d3-a5a7-5133c3412a9f",
+  "method": {
+    "path": "sces/artifacts/lzma-archive-word-reproduction/lzma-release-notices.js",
+    "sha256": "3adc0e07c095501429e7ed55b32edda7c3b19ccb72dd7c4e25addf4fad58d969"
+  },
+  "native_event": "exec-268f9403-d3a9-4657-b5a3-25f1a92d556f",
+  "native_ordinal": 64,
+  "tool": "reproduce_lzma_release_notice_words",
+  "replay": {
+    "altered_same_size_rejected": true,
+    "inserted_word": "SDK",
+    "method_sha256": "3adc0e07c095501429e7ed55b32edda7c3b19ccb72dd7c4e25addf4fad58d969",
+    "original_sha256": {
+      "release911": "ae6f7968663c266491274ecad7c059bb65148084e11febb494b27a80c9f3de20",
+      "release920": "ecf55f6328ffab36ec2702904e92128a9a2c237a9576922b347d129bb793e521",
+      "spdx": "53d55ff5eb4e06c11cb1226cba10f8c13bc33b76dddbb030cef7fee29329c23f"
+    },
+    "passages": {
+      "release911": {
+        "end": 827,
+        "sha256": "b8a50446970869d8031f801894ee528d3748092e75efb8d84e7229831d904152",
+        "start": 581
+      },
+      "release920": {
+        "end": 831,
+        "sha256": "6953a45b3988042e51ef750009160bfc0de00bc941ca439fb120ecfc5477fc13",
+        "start": 581
+      }
+    },
+    "release920_words": 40,
+    "spdx_ordered_words": 39
+  }
+}
