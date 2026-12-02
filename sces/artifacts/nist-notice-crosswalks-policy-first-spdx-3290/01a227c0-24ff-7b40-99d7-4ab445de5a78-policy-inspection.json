@@ -1,0 +1,108 @@
+{
+  "execution": "01a227c0-24ff-7b40-99d7-4ab445de5a78",
+  "phase": "independent",
+  "events_sha256": "ddf567b1d24baccace38774c604b4b5fe1a929a7cca8559cdf5c584b6cb143c4",
+  "session_sha256": "57f15118f42738ed41629622e106398127b4d22ba6e6a1abc8fdc3d9fba1abb3",
+  "source_manifest_sha256": "988e5e28fabf76ade69aaff77f1456a444e320d718a819ce707e1dc23de20cfe",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin` in order. The SCES-1.0 policy commit starts with `ab26f278` and the adopted bundle digest starts with `14da3f31`. The review requires fresh inspection receipts, exact source boundaries, six checks per dependency, and a targeted challenge with independent reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-81810ef9-b79c-443d-8aa8-2fb2f4f4c05e",
+      "acquisition_id": "c5ba84cbbe244dbc93be6bee81e2e223"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-d128276e-fea2-430e-b56a-2b3199b2fe27",
+      "acquisition_id": "d8a626be3b8944b180d828e0cf8b2e76"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-17d4b3a1-4a48-4811-9c83-b9cc94d80fb0",
+      "acquisition_id": "b6524dd3591e471892c072c8178b5435"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-cfef5427-7790-4161-aed9-2395580ef7fb",
+      "acquisition_id": "884d10ac281d455b828a6804aa5da94d"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-43798fd1-0e0b-4af6-b33d-12781aaa648a",
+      "acquisition_id": "e83a4673479b4bedb7bc60830f20c839"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-f1f55182-2f3d-43fe-9318-7f04d122bb68",
+      "acquisition_id": "e33ebd625e804dcfa0ea458915ac79db"
+    },
+    {
+      "alias": "nist-software-publisher-document",
+      "url": "https://raw.githubusercontent.com/usnistgov/MIST/26481de8dccf7f7c58ba86549556e8544368d1e4/LICENSE.txt",
+      "bytes": 1825,
+      "source_sha256": "bba3439c82dc1581e20bc5c31834d4f833796fe2eb01ced878f3c7c85ff27418",
+      "native_ordinal": 49,
+      "native_event": "exec-ae072776-04f9-4221-a3f3-cc6efcdad285",
+      "acquisition_id": "22502e587dc04d1eb7b1b3e50cd4a746"
+    },
+    {
+      "alias": "nist-software-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/NIST-Software.txt",
+      "bytes": 1852,
+      "source_sha256": "ebdf2cd74b947cae9a26ef198a7a84f2e20a6d4feb252bd569de89c38c3e7ece",
+      "native_ordinal": 54,
+      "native_event": "exec-3186c507-d580-4285-b593-296b1d73366f",
+      "acquisition_id": "253747672e7147f78610c9a8c915ec27"
+    },
+    {
+      "alias": "nist-pd-fallback-publisher-document",
+      "url": "https://raw.githubusercontent.com/usnistgov/fipy/86aaa5c2ba2c6f1be19593c5986071cf6568cc34/LICENSE.rst",
+      "bytes": 1878,
+      "source_sha256": "83c519e315a2da6c78aa822989e896358a870ebb51246b3049f671eb84b6f16e",
+      "native_ordinal": 59,
+      "native_event": "exec-3e947d79-48d6-4de1-b771-05ed2955ad28",
+      "acquisition_id": "ac18c7915b664460857d255a34587539"
+    },
+    {
+      "alias": "nist-pd-fallback-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/NIST-PD-fallback.txt",
+      "bytes": 1644,
+      "source_sha256": "fbd75808217bf1b9be0c209976435557e094322c4233211c4497f485fa987906",
+      "native_ordinal": 64,
+      "native_event": "exec-9ace8dc6-53c6-4b4a-b793-bd3ebf8af947",
+      "acquisition_id": "ee45b3c65fc14006afe3cb88b1014d85"
+    }
+  ],
+  "conclusions": {
+    "NIST-Software": "supported",
+    "NIST-PD-fallback": "supported"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "execution": "01a22737-ae82-7c03-9665-b183df0afff6",
+  "phase": "research",
+  "events_sha256": "146adce2c8c39d217463cfdfa1abc5507aac752558dce8d0bbd6410a4a46f281",
+  "session_sha256": "5a0f05f9d230dbbc4f8140bfcd21c820f0e9769a6df45a47540253ff854b0fb2",
+  "source_manifest_sha256": "22ef4be63a34b0137737c2317fc50b8fd455adfd0358abca8cf7cb60eb3ac33b",
+  "policy_checkpoint": [
+    "I read `policy_standard`, `policy_protocol`, `policy_task_brief`, `index_adoption`, and `ci_policy_pin` in full. SCES-1.0 is pinned to `ab26f278`, with bundle digest `14da3f31`. The research phase requires direct inspection of each exact source, acquisition receipts, precise claim boundaries, and six checks per dependency. A later independent execution must reacquire the sources, reproduce the comparison, and challenge the identity classification."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-3b7d8625-9737-4af2-8e7f-cc2ba2ac7b57",
+      "acquisition_id": "232fa1ef6b3a4729a5ec4a340a5144a0"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-9ac11f75-538b-443f-8323-21df4960d3bd",
+      "acquisition_id": "e098bb4ab7a640369637f4814ebb18b1"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-4c90d0ea-f806-486a-8a19-65de95389ab8",
+      "acquisition_id": "9ede7d87f6b94f328b0ac8e3c2aeecbf"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-402d471f-eee3-4014-be7f-c2b0c69dbc84",
+      "acquisition_id": "4036c189a9a1427ba245c657d69c6a45"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-5f5e96e6-5c98-4874-9eba-c47611c00595",
+      "acquisition_id": "0e9af05fa91a4e5f82f221970c0a32b0"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 48,
+      "native_event": "exec-87458d82-b5ae-4996-b600-6fb90e0f5351",
+      "acquisition_id": "1c29237b5f9640ad85f7ff190b09ef29"
+    },
+    {
+      "alias": "cc-pddc-publisher-document",
+      "url": "https://creativecommons.org/publicdomain/certification/1.0/us/deed.en",
+      "bytes": 31000,
+      "source_sha256": "e6307089f236feec1aafce5ee21c9805c9b00774cf41d6a0df4e4be6414e5d8d",
+      "native_ordinal": 53,
+      "native_event": "exec-b6968624-3337-4c78-9a36-1ee3823a4706",
+      "acquisition_id": "fd7453886f494fd9a776bd43785d1f53"
+    },
+    {
+      "alias": "cc-pddc-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CC-PDDC.json",
+      "bytes": 5937,
+      "source_sha256": "a1fd94601d71975fcb3835f2bb4bd55da42799d080f057556dc4803c2022e07e",
+      "native_ordinal": 58,
+      "native_event": "exec-ca26f35a-94f6-4325-826d-8d6a4193144b",
+      "acquisition_id": "e3f8632b23bf46af83bfd36a845ae6bd"
+    },
+    {
+      "alias": "cc-pddc-2008-publisher-archive",
+      "url": "https://web.archive.org/web/20081002015525id_/http://creativecommons.org/licenses/publicdomain/",
+      "bytes": 11029,
+      "source_sha256": "a5cc7279524ec22d0501ccfdd35e03623e426e84553528fefac9ea379df1631d",
+      "native_ordinal": 63,
+      "native_event": "exec-490b7451-b32c-4583-b30a-7e7392576562",
+      "acquisition_id": "41190d55c95c4a1faa20b08dd1da666c"
+    },
+    {
+      "alias": "cc-pddc-publisher-retirement",
+      "url": "https://creativecommons.org/retiredlicenses/",
+      "bytes": 39321,
+      "source_sha256": "7f5a7aa8674138ff3f1cd5eed90122b6b904bae1bc64d10757cfeb8f794b198c",
+      "native_ordinal": 68,
+      "native_event": "exec-5537c3ae-42ca-4bb2-b31a-9bb031d995d0",
+      "acquisition_id": "e5d996d3e05245d9abc4ce30b74ffd08"
+    }
+  ],
+  "conclusions": {
+    "CC-PDDC": "supported"
+  }
+}
