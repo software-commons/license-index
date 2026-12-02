@@ -70,6 +70,8 @@ def parser():
             archive.add_argument("--spdx-archive", type=Path, help="replay the pinned SPDX archive from a local file")
             archive.add_argument("--fetch-spdx-archive", action="store_true",
                                  help="retrieve and replay the pinned SPDX archive")
+            sub.add_argument("--parallel-sces", action="store_true",
+                             help="overlap current and historical SCES validation")
             rights = sub.add_mutually_exclusive_group()
             rights.add_argument("--rights-root", type=Path, help="verify publisher rights bytes from a local directory")
             rights.add_argument("--fetch-rights", action="store_true", help="verify pinned publisher rights over HTTPS")
@@ -232,7 +234,8 @@ def execute(catalog, args):
                 rights_dir = args.rights_root.resolve() if args.rights_root is not None else None
                 rights_reader = partial(read_rights_document, root=rights_dir)
             report, claims = validate(catalog, args.base, args.policy, spdx_archive=args.spdx_archive,
-                                      fetch_spdx_archive=args.fetch_spdx_archive, rights_reader=rights_reader)
+                                      fetch_spdx_archive=args.fetch_spdx_archive, rights_reader=rights_reader,
+                                      parallel_sces=args.parallel_sces)
             rights_status = "verified" if rights_reader is not None else "references-only"
             spdx_status = "upstream" if args.fetch_spdx_archive else ("local-current" if args.spdx_archive else "references-only")
             message = f"Valid registry (SPDX replay: {spdx_status}, pinned publisher rights digests: {rights_status})"
