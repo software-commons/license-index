@@ -1,14 +1,14 @@
 {
   "assessment": {
     "authentic_text": {
-      "bundled_publisher_text_files": 32,
-      "bundled_publisher_text_identities": 54,
+      "bundled_publisher_text_files": 39,
+      "bundled_publisher_text_identities": 61,
       "spdx_header_references": 93,
       "spdx_matching_template_references": 826,
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 325,
+      "accepted_entities": 326,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 357,
+        "accepted": 358,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 480
+        "unresolved": 479
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -71,6 +71,13 @@
         "LGPL-2.0-or-later",
         "LGPL-2.1-only",
         "LGPL-2.1-or-later",
+        "LPPL-1.0",
+        "LPPL-1.1",
+        "LPPL-1.2",
+        "LPPL-1.3a",
+        "LPPL-1.3c",
+        "OGL-UK-2.0",
+        "OGL-UK-3.0",
         "OLDAP-2.2",
         "OLDAP-2.2.1",
         "OLDAP-2.2.2",
@@ -92,35 +99,35 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2069,
-      "recorded_independently_reviewed_claims": 1075,
+      "recorded_claim_revisions": 2076,
+      "recorded_independently_reviewed_claims": 1081,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 976,
+      "selected_claims": 982,
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "38f2b144cadb873574be56f7deefb2f823c6400c0689dd593ac2670fe5540880",
+      "dimension_assessments_sha256": "b067683e03055ff64e873c32b31af11cc3677c221ec9b09542a51f63c340da9b",
       "dimension_states": {
-        "condition": 107,
+        "condition": 114,
         "documented": 117,
         "inapplicable": 2,
-        "permission": 75,
-        "restriction": 20,
+        "permission": 76,
+        "restriction": 21,
         "unresolved": 110
       },
-      "dimensions": 431,
-      "provisional_explanations": 90,
-      "scenarios": 129,
-      "spdx_without_provisional_explanation": 736
+      "dimensions": 440,
+      "provisional_explanations": 97,
+      "scenarios": 140,
+      "spdx_without_provisional_explanation": 729
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-02T22:28:56Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T02:07:22Z (UTC). The retained SPDX manifest pins the census population. Add 46 scoped provisional profiles and nine OpenLDAP publisher-text routes using the current selected evidence.",
   "predecessor": {
-    "commit": "3b5f249f2554b9e9d4fdcece0c571d4df5f95574",
-    "sha256": "5e7d1c51a7838f06430e134b959575999a6f6f0c8bf652dde66ff0bf34515187",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-erlpl-ruby-pty-and-bzip2-documentary-evidence-0-2-41.json"
+    "commit": "244f02e0f883ea0527ffe933444e49bc23963595",
+    "sha256": "5754d26e355b06884fdfd4b0c76ccdc7d0247e510d5382c59f14f070ca593b79",
+    "snapshot": "registry/coverage/snapshots/2026-12-02-egenix-ruby-and-bounded-profiles-0-2-42.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -223,10 +230,11 @@
       "Preserve the prior exact selection and the supported limits of the reviewed OpenLDAP editions.",
       "Add four exact documentary claim revisions and two accepted canonical entities. Preserve all prior installation and authentic-text coverage.",
       "Add 8 exact candidate claim revisions and 3 canonical entities while retaining the previous installation and authentic-text scope.",
-      "Record two accepted canonical identities and two claim-bound profiles while preserving earlier selection and installation scope."
+      "Record two accepted canonical identities and two claim-bound profiles while preserving earlier selection and installation scope.",
+      "Preserve the predecessor campaign selections and add the separately supported OPL, OGL and LPPL scope and seven profiles."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-02-egenix-ruby-and-bounded-profiles-0-2-42.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-02-opl-ogl-lppl-and-profiles-0-2-43.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
