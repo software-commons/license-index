@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "6e0b6690a0b842f2a0b1c092b97fdbd7",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The Noweb 2.11b root COPYRIGHT matches the fixed 201-word form. The release has separate src/COPYRIGHT terms addressing product use and charging. The later root COPYRIGHT includes a BSD-2-Clause option."
 }

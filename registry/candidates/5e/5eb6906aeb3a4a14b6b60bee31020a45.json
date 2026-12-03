@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "5eb6906aeb3a4a14b6b60bee31020a45",
   "origin": {
     "artifacts": {
@@ -48,5 +53,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The retrieved generic OPL text, including section 6.4 and Exhibit A, directs users to the initial developer’s addendum. The generic wording identifies a template, while Jackaroo-specific rights and conditions depend on the applicable addendum or release."
 }

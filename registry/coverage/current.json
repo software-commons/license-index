@@ -104,28 +104,28 @@
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "45da783113a205dde5669a0a9e6a6dc140438c88ef1972f320030b3051f21992",
+      "dimension_assessments_sha256": "d40debbcb62344abbd6a2e922a52554304cdc860161d68c7918351161e7d21c8",
       "dimension_states": {
-        "condition": 137,
+        "condition": 145,
         "documented": 120,
         "inapplicable": 2,
-        "permission": 77,
-        "restriction": 27,
+        "permission": 78,
+        "restriction": 28,
         "unresolved": 110
       },
-      "dimensions": 473,
-      "provisional_explanations": 105,
-      "scenarios": 174,
-      "spdx_without_provisional_explanation": 721
+      "dimensions": 483,
+      "provisional_explanations": 111,
+      "scenarios": 184,
+      "spdx_without_provisional_explanation": 715
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T09:41:01Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T11:16:58Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "2e1e4a3ffde0a9f4517be9a1d2e01dae6e58dac5",
-    "sha256": "94a70fdf6c55409be32b9cd9ad4f1cbc417ba2f09433e47bce02577bfe3ff9cb",
-    "snapshot": "registry/coverage/snapshots/2026-12-03-creative-commons-4-0-clauses-and-explanations-0-2-44.json"
+    "commit": "09e4516b159f9af5354e517cefb6a072b5852a26",
+    "sha256": "887394686d1385c151815603ac1ac5e316c8a5506b41630ce9927f33b11e3a86",
+    "snapshot": "registry/coverage/snapshots/2026-12-03-offis-identity-aspell-and-lzma-0-2-45.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -231,10 +231,11 @@
       "Record two accepted canonical identities and two claim-bound profiles while preserving earlier selection and installation scope.",
       "Preserve prior selections and add reviewed OPL, UnRAR and AFL evidence, ten scoped profiles, and five LPPL text routes.",
       "Add eleven independently reviewed Creative Commons 4.0 clause claims and update five edition-specific provisional explanations, adding four and replacing the existing CC-BY-NC-4.0 explanation.",
-      "Add three independently reviewed claims, accept OFFIS and record its canonical entity, add one Aspell-RU provisional explanation, and update the rationale for the still-unresolved LZMA SDK 9.22 candidate."
+      "Add three independently reviewed claims, accept OFFIS and record its canonical entity, add one Aspell-RU provisional explanation, and update the rationale for the still-unresolved LZMA SDK 9.22 candidate.",
+      "Add six provisional explanations grounded in previously selected claims and update the rationale for eight still-unresolved candidates."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-03-offis-identity-aspell-and-lzma-0-2-45.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-03-six-explanations-and-eight-candidate-rationales-0-2-46.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

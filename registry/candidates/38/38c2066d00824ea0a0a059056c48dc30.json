@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "38c2066d00824ea0a0a059056c48dc30",
   "origin": {
     "artifacts": {
@@ -48,5 +53,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "Microsoft’s ATL announcement names Limited Permissive. The retained PDF counterpart of the fixed specimen names Limited Public and preserves the Windows scope. The original CodePlex bytes remain unverified, and the attached ATL license is a separate representation."
 }

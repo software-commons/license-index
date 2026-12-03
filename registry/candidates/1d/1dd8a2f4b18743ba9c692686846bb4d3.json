@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "1dd8a2f4b18743ba9c692686846bb4d3",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The pinned Kerberos for Windows source header contains the 132-word no-conversion notice. The later pinned header carries a two-condition notice and different warranty wording. These observations concern the exact inspected files. The original 2001 author release and any separate alternate grant remain unverified."
 }
