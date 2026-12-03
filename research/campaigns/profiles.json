@@ -56,6 +56,487 @@
     ],
     "summary": "Zero-Clause BSD grants permission to use, copy, modify and distribute the software with or without a fee. The inspected grant is unconditional on retention of a copyright notice."
   },
+  "AFL-1.2": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [4956, 5878) SHA-256 3aa79769f3c1633f8b98a854e431355374bad26e8d1ebbc73dafcc89517c55bc",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The Original Work carries the declaration specified in the inspected AFL 1.2 edition. AFL 1.2 grants a worldwide, royalty-free, nonexclusive, perpetual and nonsublicensable copyright license to use, copy, modify, merge, publish, perform, distribute or sell copies of the Original Work and derivative works, subject to its conditions."
+      },
+      "endorsement": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [6388, 6708) SHA-256 bd60ff29231a014b188079617cc8abd6717586ce35af323ab74e7f354662edc6",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "restriction",
+        "text": "The use is for endorsement or promotion of a derived product and lacks the specified permission. AFL 1.2 prohibits using the licensor’s or contributors’ names, trademarks or service marks to endorse or promote a product derived from the Original Work without the licensor’s express prior written permission."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [5878, 6388) SHA-256 8fecf0a2a9db0d811360d8f5f1371f91baa0d0fad6af09800d5e26383a054a6b",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee creates a derivative work under this edition. AFL 1.2 requires retaining the original source’s copyright, patent, trademark and licensing notices and its designated Attribution Notices in derivative source. The derivative source must also carry a prominent Attribution Notice reasonably calculated to inform recipients of the modification."
+      },
+      "patent_grant": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [5287, 5878) SHA-256 0d4e89f7d183c9bb1d690e9dedbd9fb32c142df81870f6594a1d0db984926fed",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The asserted patent claims are owned or controlled by the licensor and embodied in the Original Work as furnished. AFL 1.2 grants a nonsublicensable patent license to make, use, sell and offer to sell the Original Work and derivatives. It covers the licensor’s owned or controlled patent claims embodied in the Original Work as furnished, subject to the license conditions."
+      },
+      "patent_termination": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [9170, 9608) SHA-256 e6352844440eb68c90c6496cec148aca94b03e73682fd6e360aefd5eb8676bb0",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee files the lawsuit and the software, license clause and essential-patent allegation meet the stated conditions. AFL 1.2 automatically terminates the license if the licensee files a lawsuit alleging that OSI Certified open source software licensed under a license containing this same mutual termination clause infringes patent claims essential to using that software."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [8349, 9170) SHA-256 d212ffa51900fa6046f4b65f0f1524c6d806fb8ea3173a616d691b360d1127a6",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The distribution is made by the licensor and consists of the Original Work. AFL 1.2 says the licensor provides machine-readable source with each copy it distributes. The licensor may use the specified accessible repository for as long as it distributes the work if it publishes the repository address immediately after the applicable copyright notice."
+      },
+      "warranty": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [6708, 7493) SHA-256 cc7e99bbfd3003a0fa72387a413294723d7972e8c0067ae6dc5c8c5c185d26f8",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "state": "documented",
+        "text": "The activity concerns material covered by this exact notice. AFL 1.2 warrants the licensor’s copyright ownership or distribution under a valid current license from the copyright owner. Subject to that warranty, the Original Work is supplied as is and the remaining express and implied warranties are disclaimed."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Using, modifying, distributing or selling a covered work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [4956, 5878) SHA-256 3aa79769f3c1633f8b98a854e431355374bad26e8d1ebbc73dafcc89517c55bc",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The Original Work carries the declaration specified in the inspected AFL 1.2 edition. AFL 1.2 grants a worldwide, royalty-free, nonexclusive, perpetual and nonsublicensable copyright license to use, copy, modify, merge, publish, perform, distribute or sell copies of the Original Work and derivative works, subject to its conditions."
+      },
+      {
+        "situation": "Making, using, selling or offering a covered work for sale",
+        "sources": [
+          {
+            "locator": "Exact original bytes [5287, 5878) SHA-256 0d4e89f7d183c9bb1d690e9dedbd9fb32c142df81870f6594a1d0db984926fed",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The asserted patent claims are owned or controlled by the licensor and embodied in the Original Work as furnished. AFL 1.2 grants a nonsublicensable patent license to make, use, sell and offer to sell the Original Work and derivatives. It covers the licensor’s owned or controlled patent claims embodied in the Original Work as furnished, subject to the license conditions."
+      },
+      {
+        "situation": "Preparing source for a derivative work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [5878, 6388) SHA-256 8fecf0a2a9db0d811360d8f5f1371f91baa0d0fad6af09800d5e26383a054a6b",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The licensee creates a derivative work under this edition. AFL 1.2 requires retaining the original source’s copyright, patent, trademark and licensing notices and its designated Attribution Notices in derivative source. The derivative source must also carry a prominent Attribution Notice reasonably calculated to inform recipients of the modification."
+      },
+      {
+        "situation": "Using names or marks to promote a derived product",
+        "sources": [
+          {
+            "locator": "Exact original bytes [6388, 6708) SHA-256 bd60ff29231a014b188079617cc8abd6717586ce35af323ab74e7f354662edc6",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The use is for endorsement or promotion of a derived product and lacks the specified permission. AFL 1.2 prohibits using the licensor’s or contributors’ names, trademarks or service marks to endorse or promote a product derived from the Original Work without the licensor’s express prior written permission."
+      },
+      {
+        "situation": "Checking the licensor’s warranty",
+        "sources": [
+          {
+            "locator": "Exact original bytes [6708, 7493) SHA-256 cc7e99bbfd3003a0fa72387a413294723d7972e8c0067ae6dc5c8c5c185d26f8",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The activity concerns material covered by this exact notice. AFL 1.2 warrants the licensor’s copyright ownership or distribution under a valid current license from the copyright owner. Subject to that warranty, the Original Work is supplied as is and the remaining express and implied warranties are disclaimed."
+      },
+      {
+        "situation": "Receiving an original copy distributed by the licensor",
+        "sources": [
+          {
+            "locator": "Exact original bytes [8349, 9170) SHA-256 d212ffa51900fa6046f4b65f0f1524c6d806fb8ea3173a616d691b360d1127a6",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The distribution is made by the licensor and consists of the Original Work. AFL 1.2 says the licensor provides machine-readable source with each copy it distributes. The licensor may use the specified accessible repository for as long as it distributes the work if it publishes the repository address immediately after the applicable copyright notice."
+      },
+      {
+        "situation": "Filing a patent lawsuit concerning covered open source software",
+        "sources": [
+          {
+            "locator": "Exact original bytes [9170, 9608) SHA-256 e6352844440eb68c90c6496cec148aca94b03e73682fd6e360aefd5eb8676bb0",
+            "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php"
+          }
+        ],
+        "text": "The licensee files the lawsuit and the software, license clause and essential-patent allegation meet the stated conditions. AFL 1.2 automatically terminates the license if the licensee files a lawsuit alleging that OSI Certified open source software licensed under a license containing this same mutual termination clause infringes patent claims essential to using that software."
+      }
+    ],
+    "summary": "Application of the archived Open Source Initiative publication of Academic Free License 1.2."
+  },
+  "AFL-2.0": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [6435, 7274) SHA-256 767d90c5157cac9503c14f0267bd25a3a53ca5dda633741b156b2e56f828997b",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The Original Work carries the declaration specified by this exact edition and the applicable license conditions are met. Section 1 grants worldwide, royalty-free, nonexclusive, perpetual sublicensable copyright permissions to reproduce the Original Work, prepare derivatives, distribute copies of both to the public, and perform and display the Original Work publicly."
+      },
+      "endorsement": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [8441, 9394) SHA-256 7156e1c17f41aa26cdbf6b2e389912d2e2e67e6417a3de78dd65f483f77e41f2",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "restriction",
+        "text": "The use endorses or promotes a derived product and lacks the specified permission. Section 4 prohibits using the licensor’s or contributors’ names, trademarks or service marks to endorse or promote products derived from the Original Work without the licensor’s express prior written permission."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [9440, 9943) SHA-256 b1627b62da8273820aa545d7450490a8fe46fe1ee8e66dbbf675f6a43a951552",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee creates a derivative work under this edition. Section 6 requires retaining the original source’s copyright, patent, trademark and licensing notices and its designated Attribution Notices in derivative source. The derivative source must also bear a prominent Attribution Notice reasonably calculated to tell recipients it was modified."
+      },
+      "patent_grant": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [7274, 7621) SHA-256 c15e6a2c649f50bab8bb9c06f3e6cc1b3944bfb36466be9826fe81521451fb11",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The asserted claims are owned or controlled by the licensor and embodied in the Original Work as furnished. Section 2 grants a worldwide, royalty-free, nonexclusive, perpetual sublicensable patent license to make, use, sell or offer for sale the Original Work and Derivative Works. It applies to patent claims owned or controlled by the licensor that are embodied in the Original Work as furnished."
+      },
+      "patent_termination": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [12538, 13049) SHA-256 a6dd42b86c431d74aa2ace9804643d86eaac6e4e4b387fc7a7b8c0cb8626edca",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee commences one of the types of infringement action described by AFL 2.0. Section 10 terminates the license automatically when the licensee commences a patent infringement action, including a cross-claim or counterclaim, against the licensor over a patent applicable to software or against any entity over a patent applicable to the Original Work. The Original Work branch excludes combinations with other software or hardware."
+      },
+      "recipient_assent": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [11668, 12538) SHA-256 5cd87bb392163999530ccb82b671550a6bc4441bac8a5930b3cbb9b61080d495",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee distributes copies of the Original Work or a Derivative Work. Section 9 requires a reasonable effort under the circumstances to obtain recipients’ express assent to the license terms."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [7621, 8441) SHA-256 eac2a6ee6269483376f60f15984637b4ff75359e195f3366c1adc18df0d8f06e",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The distribution is made by the licensor and consists of the Original Work. Section 3 has the licensor provide machine-readable source with each copy it distributes. The licensor may use the specified accessible repository for as long as it distributes the work if it publishes the repository address immediately after the applicable copyright notice."
+      },
+      "warranty": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [9943, 10818) SHA-256 a1b1335ea23736df73121906ea9e998f733971803b03c5743eddd80ac89253f2",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "state": "documented",
+        "text": "The activity concerns material covered by this exact notice. Section 7 warrants that the licensor owns the granted copyright and patent rights or sublicenses them with the contributors’ permission. Subject to that warranty, the Original Work is supplied as is and the remaining express and implied warranties are disclaimed."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Reproducing, adapting or publicly distributing a covered work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [6435, 7274) SHA-256 767d90c5157cac9503c14f0267bd25a3a53ca5dda633741b156b2e56f828997b",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The Original Work carries the declaration specified by this exact edition and the applicable license conditions are met. Section 1 grants worldwide, royalty-free, nonexclusive, perpetual sublicensable copyright permissions to reproduce the Original Work, prepare derivatives, distribute copies of both to the public, and perform and display the Original Work publicly."
+      },
+      {
+        "situation": "Making, using, selling or offering a covered work for sale",
+        "sources": [
+          {
+            "locator": "Exact original bytes [7274, 7621) SHA-256 c15e6a2c649f50bab8bb9c06f3e6cc1b3944bfb36466be9826fe81521451fb11",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The asserted claims are owned or controlled by the licensor and embodied in the Original Work as furnished. Section 2 grants a worldwide, royalty-free, nonexclusive, perpetual sublicensable patent license to make, use, sell or offer for sale the Original Work and Derivative Works. It applies to patent claims owned or controlled by the licensor that are embodied in the Original Work as furnished."
+      },
+      {
+        "situation": "Receiving an original copy distributed by the licensor",
+        "sources": [
+          {
+            "locator": "Exact original bytes [7621, 8441) SHA-256 eac2a6ee6269483376f60f15984637b4ff75359e195f3366c1adc18df0d8f06e",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The distribution is made by the licensor and consists of the Original Work. Section 3 has the licensor provide machine-readable source with each copy it distributes. The licensor may use the specified accessible repository for as long as it distributes the work if it publishes the repository address immediately after the applicable copyright notice."
+      },
+      {
+        "situation": "Using names or marks to promote a derived product",
+        "sources": [
+          {
+            "locator": "Exact original bytes [8441, 9394) SHA-256 7156e1c17f41aa26cdbf6b2e389912d2e2e67e6417a3de78dd65f483f77e41f2",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The use endorses or promotes a derived product and lacks the specified permission. Section 4 prohibits using the licensor’s or contributors’ names, trademarks or service marks to endorse or promote products derived from the Original Work without the licensor’s express prior written permission."
+      },
+      {
+        "situation": "Preparing source for a derivative work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [9440, 9943) SHA-256 b1627b62da8273820aa545d7450490a8fe46fe1ee8e66dbbf675f6a43a951552",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The licensee creates a derivative work under this edition. Section 6 requires retaining the original source’s copyright, patent, trademark and licensing notices and its designated Attribution Notices in derivative source. The derivative source must also bear a prominent Attribution Notice reasonably calculated to tell recipients it was modified."
+      },
+      {
+        "situation": "Checking the licensor’s warranty",
+        "sources": [
+          {
+            "locator": "Exact original bytes [9943, 10818) SHA-256 a1b1335ea23736df73121906ea9e998f733971803b03c5743eddd80ac89253f2",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The activity concerns material covered by this exact notice. Section 7 warrants that the licensor owns the granted copyright and patent rights or sublicenses them with the contributors’ permission. Subject to that warranty, the Original Work is supplied as is and the remaining express and implied warranties are disclaimed."
+      },
+      {
+        "situation": "Distributing the Original Work or a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [11668, 12538) SHA-256 5cd87bb392163999530ccb82b671550a6bc4441bac8a5930b3cbb9b61080d495",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The licensee distributes copies of the Original Work or a Derivative Work. Section 9 requires a reasonable effort under the circumstances to obtain recipients’ express assent to the license terms."
+      },
+      {
+        "situation": "Commencing a patent infringement action",
+        "sources": [
+          {
+            "locator": "Exact original bytes [12538, 13049) SHA-256 a6dd42b86c431d74aa2ace9804643d86eaac6e4e4b387fc7a7b8c0cb8626edca",
+            "url": "https://web.archive.org/web/20060427110041id_/http://www.opensource.org:80/licenses/afl-2.0.php"
+          }
+        ],
+        "text": "The licensee commences one of the types of infringement action described by AFL 2.0. Section 10 terminates the license automatically when the licensee commences a patent infringement action, including a cross-claim or counterclaim, against the licensor over a patent applicable to software or against any entity over a patent applicable to the Original Work. The Original Work branch excludes combinations with other software or hardware."
+      }
+    ],
+    "summary": "Application of the archived Open Source Initiative publication of Academic Free License 2.0."
+  },
+  "AFL-2.1": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [6507, 7325) SHA-256 396b19fb9f8772e6b84e7264b7c23dec68a210a9fc9cf2f702a61fcb7c668635",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The Original Work carries the declaration specified by this exact edition and the applicable license conditions are met. Section 1 grants worldwide, royalty-free, nonexclusive, perpetual sublicensable copyright permissions to reproduce the Original Work, prepare derivatives, distribute copies of both to the public, and perform and display the Original Work publicly."
+      },
+      "endorsement": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [8488, 9437) SHA-256 57cc8efcad896538bd7d2f956270b8bfb51176799f0bbbb0211426f99d8105b7",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "restriction",
+        "text": "The use endorses or promotes a derived product and lacks the specified permission. Section 4 prohibits using the licensor’s or contributors’ names, trademarks or service marks to endorse or promote products derived from the Original Work without the licensor’s express prior written permission."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [9483, 9985) SHA-256 07e806ab6d6d0d06d66a517653a2cb304b6de9f83009f4df7c7bf0f653bf8f7b",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee creates a derivative work under this edition. Section 6 requires retaining the original source’s copyright, patent, trademark and licensing notices and its designated Attribution Notices in derivative source. The derivative source must also bear a prominent Attribution Notice reasonably calculated to tell recipients it was modified."
+      },
+      "patent_grant": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [7325, 7672) SHA-256 4e9858ba72991e0269c5495c1b997bfb15afb7479ae2d6f9d0da8c70172ea96a",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The asserted claims are owned or controlled by the licensor and embodied in the Original Work as furnished. Section 2 grants a worldwide, royalty-free, nonexclusive, perpetual sublicensable patent license to make, use, sell or offer for sale the Original Work and Derivative Works. It applies to patent claims owned or controlled by the licensor that are embodied in the Original Work as furnished."
+      },
+      "patent_termination": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [12569, 13059) SHA-256 962d2eed6c4f48b35bec15ab760b87cd36599fc5816e9adf5b83230b1944cd64",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee commences the kind of action described by AFL 2.1. Section 10 terminates the license automatically when the licensee commences an action, including a cross-claim or counterclaim, against the licensor or any licensee alleging the Original Work infringes a patent. An action alleging infringement by combining the Original Work with other software or hardware is excepted."
+      },
+      "recipient_assent": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [11704, 12569) SHA-256 ec6bca01e75eda55f515c8dfecf98fe4f6df59a122d72362c367becc35738005",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The licensee distributes copies of the Original Work or a Derivative Work. Section 9 requires a reasonable effort under the circumstances to obtain recipients’ express assent to the license terms."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [7672, 8488) SHA-256 0d9da5220ef5be53d0c83a09e5e286f9f7dcb74f64ff0560952f3693965c4dcc",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "condition",
+        "text": "The distribution is made by the licensor and consists of the Original Work. Section 3 has the licensor provide machine-readable source with each copy it distributes. The licensor may use the specified accessible repository for as long as it distributes the work if it publishes the repository address immediately after the applicable copyright notice."
+      },
+      "warranty": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [9985, 10856) SHA-256 44b1b1ee6b75fb31961e4c90d1ca9cd78813e206f603ee90d054100844da215c",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "state": "documented",
+        "text": "The activity concerns material covered by this exact notice. Section 7 warrants that the licensor owns the granted copyright and patent rights or sublicenses them with the contributors’ permission. Subject to that warranty, the Original Work is supplied as is and the remaining express and implied warranties are disclaimed."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Reproducing, adapting or publicly distributing a covered work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [6507, 7325) SHA-256 396b19fb9f8772e6b84e7264b7c23dec68a210a9fc9cf2f702a61fcb7c668635",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The Original Work carries the declaration specified by this exact edition and the applicable license conditions are met. Section 1 grants worldwide, royalty-free, nonexclusive, perpetual sublicensable copyright permissions to reproduce the Original Work, prepare derivatives, distribute copies of both to the public, and perform and display the Original Work publicly."
+      },
+      {
+        "situation": "Making, using, selling or offering a covered work for sale",
+        "sources": [
+          {
+            "locator": "Exact original bytes [7325, 7672) SHA-256 4e9858ba72991e0269c5495c1b997bfb15afb7479ae2d6f9d0da8c70172ea96a",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The asserted claims are owned or controlled by the licensor and embodied in the Original Work as furnished. Section 2 grants a worldwide, royalty-free, nonexclusive, perpetual sublicensable patent license to make, use, sell or offer for sale the Original Work and Derivative Works. It applies to patent claims owned or controlled by the licensor that are embodied in the Original Work as furnished."
+      },
+      {
+        "situation": "Receiving an original copy distributed by the licensor",
+        "sources": [
+          {
+            "locator": "Exact original bytes [7672, 8488) SHA-256 0d9da5220ef5be53d0c83a09e5e286f9f7dcb74f64ff0560952f3693965c4dcc",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The distribution is made by the licensor and consists of the Original Work. Section 3 has the licensor provide machine-readable source with each copy it distributes. The licensor may use the specified accessible repository for as long as it distributes the work if it publishes the repository address immediately after the applicable copyright notice."
+      },
+      {
+        "situation": "Using names or marks to promote a derived product",
+        "sources": [
+          {
+            "locator": "Exact original bytes [8488, 9437) SHA-256 57cc8efcad896538bd7d2f956270b8bfb51176799f0bbbb0211426f99d8105b7",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The use endorses or promotes a derived product and lacks the specified permission. Section 4 prohibits using the licensor’s or contributors’ names, trademarks or service marks to endorse or promote products derived from the Original Work without the licensor’s express prior written permission."
+      },
+      {
+        "situation": "Preparing source for a derivative work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [9483, 9985) SHA-256 07e806ab6d6d0d06d66a517653a2cb304b6de9f83009f4df7c7bf0f653bf8f7b",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The licensee creates a derivative work under this edition. Section 6 requires retaining the original source’s copyright, patent, trademark and licensing notices and its designated Attribution Notices in derivative source. The derivative source must also bear a prominent Attribution Notice reasonably calculated to tell recipients it was modified."
+      },
+      {
+        "situation": "Checking the licensor’s warranty",
+        "sources": [
+          {
+            "locator": "Exact original bytes [9985, 10856) SHA-256 44b1b1ee6b75fb31961e4c90d1ca9cd78813e206f603ee90d054100844da215c",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The activity concerns material covered by this exact notice. Section 7 warrants that the licensor owns the granted copyright and patent rights or sublicenses them with the contributors’ permission. Subject to that warranty, the Original Work is supplied as is and the remaining express and implied warranties are disclaimed."
+      },
+      {
+        "situation": "Distributing the Original Work or a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact original bytes [11704, 12569) SHA-256 ec6bca01e75eda55f515c8dfecf98fe4f6df59a122d72362c367becc35738005",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The licensee distributes copies of the Original Work or a Derivative Work. Section 9 requires a reasonable effort under the circumstances to obtain recipients’ express assent to the license terms."
+      },
+      {
+        "situation": "Commencing a patent infringement action",
+        "sources": [
+          {
+            "locator": "Exact original bytes [12569, 13059) SHA-256 962d2eed6c4f48b35bec15ab760b87cd36599fc5816e9adf5b83230b1944cd64",
+            "url": "https://web.archive.org/web/20060411044402id_/http://opensource.org:80/licenses/afl-2.1.php"
+          }
+        ],
+        "text": "The licensee commences the kind of action described by AFL 2.1. Section 10 terminates the license automatically when the licensee commences an action, including a cross-claim or counterclaim, against the licensor or any licensee alleging the Original Work infringes a patent. An action alleging infringement by combining the Original Work with other software or hardware is excepted."
+      }
+    ],
+    "summary": "Application of the archived Open Source Initiative publication of Academic Free License 2.1."
+  },
   "AFL-3.0": {
     "dimensions": {
       "application_scope": {
@@ -363,6 +844,87 @@
     ],
     "summary": "The Foundation project records a Board approval for use of its 1.0 template."
   },
+  "Apache-1.1": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Publisher source bytes [575,727) sha256:1a0ae333739fc81b08c1ce18479d387304c3e4bfd6c8b5880bf34e5f2103f432",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "state": "permission",
+        "text": "The inspected Apache 1.1 linked example permits redistribution and use in source and binary forms, with or without modification, subject to its stated conditions. The conditions of the exact example apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      "endorsement": {
+        "sources": [
+          {
+            "locator": "Publisher source bytes [1492,1930) sha256:f7cec1a7d7af29028ba087e71bb5abd3555ffbc3db6c6757e8542785c9b8a3bb",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "state": "restriction",
+        "text": "The inspected Apache 1.1 linked example prohibits using the names Apache and Apache Software Foundation to endorse or promote derived products without prior written permission. The name and endorsement or promotion are within clause 4. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Publisher source bytes [727,1097) sha256:217df8fb02e9b6e0c5dd9ec56583a54275acc208c3e3282364d332c3feb1941b",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          },
+          {
+            "locator": "Publisher source bytes [1097,1492) sha256:ec3d9e1b049229e82da1fb36af73bebf7d6d316a7591e4bfb088cf162991c6fa",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "state": "condition",
+        "text": "The inspected Apache 1.1 linked example requires source redistributions to retain the stated copyright notice, conditions and disclaimer, and binary redistributions to reproduce them in documentation and/or other materials supplied with the distribution. The cited redistribution clauses apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application. Under clause 3 of the inspected Apache 1.1 linked example, the end-user documentation included with redistribution, if any, must include the specified Apache Software Foundation acknowledgment, with the stated alternative of displaying it in the software itself if and wherever third-party acknowledgments normally appear. The conditions and trigger in clause 3 apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Using or modifying software covered by the inspected example",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [575,727) sha256:1a0ae333739fc81b08c1ce18479d387304c3e4bfd6c8b5880bf34e5f2103f432",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "The inspected Apache 1.1 linked example permits redistribution and use in source and binary forms, with or without modification, subject to its stated conditions. The conditions of the exact example apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      {
+        "situation": "Redistributing covered source or binaries",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [727,1097) sha256:217df8fb02e9b6e0c5dd9ec56583a54275acc208c3e3282364d332c3feb1941b",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "The inspected Apache 1.1 linked example requires source redistributions to retain the stated copyright notice, conditions and disclaimer, and binary redistributions to reproduce them in documentation and/or other materials supplied with the distribution. The cited redistribution clauses apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      {
+        "situation": "Including end-user documentation in a covered redistribution",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [1097,1492) sha256:ec3d9e1b049229e82da1fb36af73bebf7d6d316a7591e4bfb088cf162991c6fa",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "Under clause 3 of the inspected Apache 1.1 linked example, the end-user documentation included with redistribution, if any, must include the specified Apache Software Foundation acknowledgment, with the stated alternative of displaying it in the software itself if and wherever third-party acknowledgments normally appear. The conditions and trigger in clause 3 apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      {
+        "situation": "Using the named marks to endorse a product derived from covered software",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [1492,1930) sha256:f7cec1a7d7af29028ba087e71bb5abd3555ffbc3db6c6757e8542785c9b8a3bb",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "The inspected Apache 1.1 linked example prohibits using the names Apache and Apache Software Foundation to endorse or promote derived products without prior written permission. The name and endorsement or promotion are within clause 4. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      }
+    ],
+    "summary": "Apache License 1.1 clauses from the publisher's example."
+  },
   "Apache-2.0": {
     "dimensions": {
       "copyright_grant": {
@@ -540,6 +1102,47 @@
       }
     ],
     "summary": "This BSD form permits use and redistribution with notice conditions for source and binary forms."
+  },
+  "BSD-2-Clause-Darwin": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact notice passage | controlled capture ranges [504,702) sha256:ec6632bae5ce6bf9817a80e42dda575bddab91347ca5051961d6087c350cbd54",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          },
+          {
+            "locator": "Exact notice passage | controlled capture ranges [702,912) sha256:3adc4c37045339d90ba78e2cc62e4df6e96beae86f19243254e72626b8eb61a9",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          }
+        ],
+        "state": "condition",
+        "text": "The notice in the exact captured bsd-darwin representation requires source redistributions to retain the stated copyright notice immediately at the beginning of the file without modification, the conditions and disclaimer. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence. The notice in the exact captured bsd-darwin representation requires binary redistributions to reproduce the stated copyright notice, conditions and disclaimer in documentation or other materials supplied with the distribution. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Redistributing source governed by the captured Ian Darwin notice",
+        "sources": [
+          {
+            "locator": "Exact notice passage | controlled capture ranges [504,702) sha256:ec6632bae5ce6bf9817a80e42dda575bddab91347ca5051961d6087c350cbd54",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          }
+        ],
+        "text": "The notice in the exact captured bsd-darwin representation requires source redistributions to retain the stated copyright notice immediately at the beginning of the file without modification, the conditions and disclaimer. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence."
+      },
+      {
+        "situation": "Redistributing binaries governed by the captured Ian Darwin notice",
+        "sources": [
+          {
+            "locator": "Exact notice passage | controlled capture ranges [702,912) sha256:3adc4c37045339d90ba78e2cc62e4df6e96beae86f19243254e72626b8eb61a9",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          }
+        ],
+        "text": "The notice in the exact captured bsd-darwin representation requires binary redistributions to reproduce the stated copyright notice, conditions and disclaimer in documentation or other materials supplied with the distribution. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence."
+      }
+    ],
+    "summary": "Redistribution notices in the captured Ian Darwin variant."
   },
   "BSD-3-Clause": {
     "dimensions": {
@@ -1407,6 +2010,33 @@
       }
     ],
     "summary": "Documentary reference for Data licence Germany – attribution – version 2.0."
+  },
+  "ECL-2.0": {
+    "dimensions": {
+      "patent_grant": {
+        "sources": [
+          {
+            "locator": "Sakai Section 3 eligible contribution author/inventor and grant-agreement limits (original bytes [3942, 5300), SHA-256 bea9488704d5f8b967cca909be31e02197790c6ec418e7694a4729223777ab16)",
+            "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE"
+          }
+        ],
+        "state": "condition",
+        "text": "For contributions by an individual employed by an institution or organization, ECL 2.0 section 3 limits the patent license to claims for which the author is also the inventor and the institution or organization can grant a license under applicable grant and research funding agreements. Whether an inventor or institution can license particular claims depends on the contribution, the patents and the actual agreements."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Assessing the patent grant for an employee contribution",
+        "sources": [
+          {
+            "locator": "Sakai Section 3 eligible contribution author/inventor and grant-agreement limits (original bytes [3942, 5300), SHA-256 bea9488704d5f8b967cca909be31e02197790c6ec418e7694a4729223777ab16)",
+            "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE"
+          }
+        ],
+        "text": "For contributions by an individual employed by an institution or organization, ECL 2.0 section 3 limits the patent license to claims for which the author is also the inventor and the institution or organization can grant a license under applicable grant and research funding agreements. Whether an inventor or institution can license particular claims depends on the contribution, the patents and the actual agreements."
+      }
+    ],
+    "summary": "Patent grant conditions for employee contributions under Educational Community License 2.0."
   },
   "EPL-1.0": {
     "dimensions": {
@@ -6431,6 +7061,60 @@
     ],
     "summary": "The zlib License used by zlib v1.4 permits commercial use, changes and redistribution. The numbered conditions address origin, altered source and notice preservation."
   },
+  "fmt-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [505, 633) SHA-256 488617a8ff8f30f049c376ac349963dc42aaca9d9514be7a3cd5b475d5309811, [1095, 1431) SHA-256 4768d807baac73127f8d1234dbb17ad766e243d62eadba17e507742f70a9555f",
+            "url": "https://raw.githubusercontent.com/fmtlib/fmt/2eb363297b24cd71a68ccfb20ff755430f17e60f/LICENSE"
+          }
+        ],
+        "state": "condition",
+        "text": "Compiling your source code embeds portions of fmt in a machine-executable object form of that source code. You redistribute those embedded portions in that object form. The optional exception permits redistribution of the embedded fmt portions in that object form without including the otherwise required copyright and permission notices. The waiver covers the described embedded portions. Preserve the MIT notice analysis for source distribution and for material outside the exception."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Redistributing an executable with compiled-in fmt",
+        "sources": [
+          {
+            "locator": "Exact original bytes [505, 633) SHA-256 488617a8ff8f30f049c376ac349963dc42aaca9d9514be7a3cd5b475d5309811, [1095, 1431) SHA-256 4768d807baac73127f8d1234dbb17ad766e243d62eadba17e507742f70a9555f",
+            "url": "https://raw.githubusercontent.com/fmtlib/fmt/2eb363297b24cd71a68ccfb20ff755430f17e60f/LICENSE"
+          }
+        ],
+        "text": "Compiling your source code embeds portions of fmt in a machine-executable object form of that source code. You redistribute those embedded portions in that object form. The optional exception permits redistribution of the embedded fmt portions in that object form without including the otherwise required copyright and permission notices. The waiver covers the described embedded portions. Preserve the MIT notice analysis for source distribution and for material outside the exception."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of fmt-exception."
+  },
+  "harbour-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [952, 3104) SHA-256 5e4c3daad1f3527e305b4bc481d4532899f174de1f4238056b921a02f7e27bcb",
+            "url": "https://raw.githubusercontent.com/harbour/core/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The linked material is Harbour library code released by the Harbour Project under the Harbour name within the exception's library scope. Code imported from other Harbour Project or Free Software Foundation releases falls outside the exception. Linking the covered Harbour libraries with other files to produce an executable does not itself cause that executable to fall under the GPL. An author may extend the exception to their own modifications and must remove the exception notice from the modified files if they decline. Other grounds for GPL coverage still apply. The notice also directs deletion from files modified by adding excluded code."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Linking an application with Harbour libraries",
+        "sources": [
+          {
+            "locator": "Exact original bytes [952, 3104) SHA-256 5e4c3daad1f3527e305b4bc481d4532899f174de1f4238056b921a02f7e27bcb",
+            "url": "https://raw.githubusercontent.com/harbour/core/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada/LICENSE.txt"
+          }
+        ],
+        "text": "The linked material is Harbour library code released by the Harbour Project under the Harbour name within the exception's library scope. Code imported from other Harbour Project or Free Software Foundation releases falls outside the exception. Linking the covered Harbour libraries with other files to produce an executable does not itself cause that executable to fall under the GPL. An author may extend the exception to their own modifications and must remove the exception notice from the modified files if they decline. Other grounds for GPL coverage still apply. The notice also directs deletion from files modified by adding excluded code."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of harbour-exception."
+  },
   "jove": {
     "dimensions": {
       "application_scope": {
@@ -6506,6 +7190,33 @@
     ],
     "summary": "Documentary reference for Jove License."
   },
+  "mxml-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [0, 707) SHA-256 1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+            "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/NOTICE"
+          }
+        ],
+        "state": "condition",
+        "text": "Compiled forms of Mini-XML are combined or linked with GPLv2 or LGPLv2 software. A court of competent jurisdiction determines that an Apache 2.0 section conflicts with the applicable GPLv2 or LGPLv2 conditions. The optional exception permits the recipient to elect to waive or otherwise exclude the conflicting Apache 2.0 sections, in their entirety, retroactively and prospectively and solely for that Combined Software. Section 3 and Section 9 are examples expressly named in the notice. Mere technical linking does not satisfy the court condition."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the scope of the Mini-XML compiled-combination option",
+        "sources": [
+          {
+            "locator": "Exact original bytes [0, 707) SHA-256 1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+            "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/NOTICE"
+          }
+        ],
+        "text": "Compiled forms of Mini-XML are combined or linked with GPLv2 or LGPLv2 software. A court of competent jurisdiction determines that an Apache 2.0 section conflicts with the applicable GPLv2 or LGPLv2 conditions. The optional exception permits the recipient to elect to waive or otherwise exclude the conflicting Apache 2.0 sections, in their entirety, retroactively and prospectively and solely for that Combined Software. Section 3 and Section 9 are examples expressly named in the notice. Mere technical linking does not satisfy the court condition."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of mxml-exception."
+  },
   "openvpn-openssl-exception": {
     "dimensions": {
       "copyright_grant": {
@@ -6537,6 +7248,41 @@
       }
     ],
     "summary": "The selected documentary relationship concerns the openvpn-2-3-18 specimen."
+  },
+  "polyparse-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [422, 1035) SHA-256 396248c2ab483d94d5a04e720e9e1ee9bbb00bd62ac372887d2d32cf22cfa014",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/COPYRIGHT"
+          },
+          {
+            "locator": "Exact original bytes [0, 545) SHA-256 319640248aadecda368af5dc9c82900c58b079838797abd584f4cd4f3984dd14, [14194, 17506) SHA-256 d049b27520bca029c9f9ab20c4c78a440cbcf73b6b01409eb2048a19bcd84b46",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/LICENCE-LGPL"
+          }
+        ],
+        "state": "condition",
+        "text": "The executable is distributed as a binary-only object-code version and is linked with the original unmodified Polyparse Library. All other terms of LGPL clause 6 are fulfilled. The Polyparse exception permits the scoped binary-only distribution without supplying a mechanism to modify or replace the Library and relink under LGPL clause 6(a) through (e). The provision is scoped to the original unmodified Library. It preserves the other conditions of LGPL clause 6."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Distributing a binary-only executable linked to unmodified Polyparse",
+        "sources": [
+          {
+            "locator": "Exact original bytes [422, 1035) SHA-256 396248c2ab483d94d5a04e720e9e1ee9bbb00bd62ac372887d2d32cf22cfa014",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/COPYRIGHT"
+          },
+          {
+            "locator": "Exact original bytes [0, 545) SHA-256 319640248aadecda368af5dc9c82900c58b079838797abd584f4cd4f3984dd14, [14194, 17506) SHA-256 d049b27520bca029c9f9ab20c4c78a440cbcf73b6b01409eb2048a19bcd84b46",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/LICENCE-LGPL"
+          }
+        ],
+        "text": "The executable is distributed as a binary-only object-code version and is linked with the original unmodified Polyparse Library. All other terms of LGPL clause 6 are fulfilled. The Polyparse exception permits the scoped binary-only distribution without supplying a mechanism to modify or replace the Library and relink under LGPL clause 6(a) through (e). The provision is scoped to the original unmodified Library. It preserves the other conditions of LGPL clause 6."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of polyparse-exception."
   },
   "rsync-linking-exception": {
     "dimensions": {

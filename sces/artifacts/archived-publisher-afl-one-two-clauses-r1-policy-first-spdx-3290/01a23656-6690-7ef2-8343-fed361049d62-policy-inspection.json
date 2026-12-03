@@ -1,0 +1,77 @@
+{
+  "execution": "01a23656-6690-7ef2-8343-fed361049d62",
+  "phase": "independent",
+  "events_sha256": "a054011e7c7fc11bed836c112f8bc27f1fb6206f0bf2d7d8857ebecbcd47cc76",
+  "session_sha256": "455512c110f6b3466cca3fa6ba54c5c7b787c361bd52bab5c41fd8e1949f41b6",
+  "source_manifest_sha256": "841f1ff98f237f0fbd3600df56ee8b15ca2922408012bd1bfc1984ddddaf0e84",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded: SCES `ab26f278` and Index adoption `14da3f31`. All five policy receipts preceded publisher acquisition."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-331024ca-8aaf-4cf0-a6a6-2dc3e76af7e2",
+      "acquisition_id": "519eb3f268e24512984ca618bf56a4fd"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-5831ab3c-b003-4e91-9ce4-9cecb11c9e71",
+      "acquisition_id": "656a71f46be7447db7b0fc76946d3ae1"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-af694ff8-9ede-402c-8125-4848e3508950",
+      "acquisition_id": "a0da800a70aa4a5696bbc0bd25e55d4b"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-68acc50a-9ac5-439b-890b-04c5313deb20",
+      "acquisition_id": "c3bb9e6eda084186acfa3ccbee9abb49"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-d795e374-dbe3-4dd4-a2c5-5f079c2ba3d4",
+      "acquisition_id": "0d13d90074ca46639324eb300f9c774f"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "afl-1-2-osi-edition-reference",
+      "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php",
+      "bytes": 11408,
+      "source_sha256": "74683f949311ee80d3c2c1175367bea0650ce899d8f0af33a28c92de2dc2fd1e",
+      "native_ordinal": 44,
+      "native_event": "exec-8dd64155-5336-4b6a-9fb3-196df91e234c",
+      "acquisition_id": "468673b572e64c64b490530a7b47e2a6"
+    }
+  ],
+  "conclusions": {
+    "afl-one-two-edition-copyright": "supported",
+    "afl-one-two-edition-patents": "supported",
+    "afl-one-two-edition-attribution": "supported",
+    "afl-one-two-edition-endorsement": "supported",
+    "afl-one-two-edition-warranty": "supported",
+    "afl-one-two-edition-source": "supported",
+    "afl-one-two-edition-patent-litigation": "supported"
+  }
+}

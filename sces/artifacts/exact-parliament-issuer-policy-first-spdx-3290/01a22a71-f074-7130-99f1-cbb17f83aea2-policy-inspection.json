@@ -1,0 +1,90 @@
+{
+  "execution": "01a22a71-f074-7130-99f1-cbb17f83aea2",
+  "phase": "research",
+  "events_sha256": "e418506c15d157a1c00ab5d9e035241810d7fb6ed784a21909e7de6826bffe47",
+  "session_sha256": "d89694ac5d081a974a223b4c5aa1edae593298d45e3d097f99645c4c39b9e103",
+  "source_manifest_sha256": "95ec9fd9fa9cba9d2ca763c3dcf92ed4b28f7f93642fdf8043cd25e0df9674ee",
+  "policy_checkpoint": [
+    "I read the SCES Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI policy pin. CI pins policy commit `ab26f278`, and the adoption manifest records bundle digest `14da3f31`. The policies require direct inspection, six checks per dependency, and a separate fresh-context review before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 21,
+      "native_event": "exec-a9f00895-ff4e-42e3-87e8-18b310815810",
+      "acquisition_id": "ec5e4dcc4e3546daaf15b64317fa57bb"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 26,
+      "native_event": "exec-e52cedec-3f44-494b-a4b7-fe6e494871bd",
+      "acquisition_id": "6515ebd1acb040f3b9bdd27eafec19d5"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 31,
+      "native_event": "exec-50fcb5e6-9a76-4f09-8373-d020a3814268",
+      "acquisition_id": "c535038208a44e2ab4cd13486bed163b"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 36,
+      "native_event": "exec-2b1358b3-e862-4b06-8e22-2bbebc02b737",
+      "acquisition_id": "989e95550d9e4007b4ad9137110ebe01"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 41,
+      "native_event": "exec-179bbf02-cd07-4573-9cfc-fd68598c660d",
+      "acquisition_id": "2f832f2e562747ab97696bf1adc6f883"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 48,
+      "native_event": "exec-aebe3829-6a1f-4157-80f2-ced4dc93ed8f",
+      "acquisition_id": "c7b9485f31bf4e5fb181630be3106879"
+    },
+    {
+      "alias": "opl-uk-3-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/OPL-UK-3.0.json",
+      "bytes": 20898,
+      "source_sha256": "bf2cd292bf667e563f53c90aa36e7ce733aa8be75e46e6e971215169fb959058",
+      "native_ordinal": 53,
+      "native_event": "exec-53fd238e-d7bb-4f52-b47d-ed460e96ebca",
+      "acquisition_id": "3753d7e1e4954bd0a1bd4713f91f065c"
+    },
+    {
+      "alias": "opl-uk-3-0-parliament-archive",
+      "url": "https://web.archive.org/web/20250219213257id_/https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
+      "bytes": 96706,
+      "source_sha256": "7cf316482b6690b12d4faf1af19d07fee4d4bfe8f12fcb1fb0b45a576cc80581",
+      "native_ordinal": 58,
+      "native_event": "exec-7ca97354-50ad-410b-a8c1-87fac51b09b0",
+      "acquisition_id": "ed6c0e5392f743e682a4798634fc8c01"
+    }
+  ],
+  "conclusions": {
+    "OPL-UK-3.0 spdx-membership": "supported",
+    "OPL-UK-3.0 instrument-identity": "supported"
+  }
+}

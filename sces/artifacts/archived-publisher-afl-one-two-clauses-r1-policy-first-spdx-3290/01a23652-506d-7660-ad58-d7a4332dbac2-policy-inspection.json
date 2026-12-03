@@ -1,0 +1,77 @@
+{
+  "execution": "01a23652-506d-7660-ad58-d7a4332dbac2",
+  "phase": "research",
+  "events_sha256": "f56490225768a6f4a8ce3f2bafce33477ce70c171c8ae5b88e5b8a5a6162b192",
+  "session_sha256": "6749f82d76b6649fb27c409057afa45eadd7f925f140087f060ed2bfcf7e2919",
+  "source_manifest_sha256": "841f1ff98f237f0fbd3600df56ee8b15ca2922408012bd1bfc1984ddddaf0e84",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded for SCES SCES-1.0 at commit `ab26f278` and Index adoption bundle digest `14da3f31`. I\u2019ll now inspect the archived OSI edition for the seven clause claims."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-3b2aed78-cf66-49e9-947e-3ff72949f64e",
+      "acquisition_id": "75b09440b00e49f192ba0811f1d9addc"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-d080a71a-0859-4d8a-8289-5d4e5c46f55f",
+      "acquisition_id": "d167d0a9deb44e13b589fe8e5d72158c"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-c21dcb0c-30f2-4eb0-b3d2-5b04a9f50997",
+      "acquisition_id": "010998499a1748088f9e385f01b8d6a5"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-c787f74d-f259-46ed-b7ca-f49a9c087980",
+      "acquisition_id": "6b5d577dcb3c4b549120bc418fc1368f"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-eb0ac81d-5a9a-44f1-9941-ff5f08d3599a",
+      "acquisition_id": "466a03d27a92422ca5d99df9c7191150"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "afl-1-2-osi-edition-reference",
+      "url": "https://web.archive.org/web/20021204204652id_/http://www.opensource.org/licenses/academic.php",
+      "bytes": 11408,
+      "source_sha256": "74683f949311ee80d3c2c1175367bea0650ce899d8f0af33a28c92de2dc2fd1e",
+      "native_ordinal": 44,
+      "native_event": "exec-f36e97de-90ac-4457-a6c4-4f61d848f65f",
+      "acquisition_id": "77d04079e88d4059a191816ab32b5fa4"
+    }
+  ],
+  "conclusions": {
+    "afl-one-two-edition-copyright": "supported",
+    "afl-one-two-edition-patents": "supported",
+    "afl-one-two-edition-attribution": "supported",
+    "afl-one-two-edition-endorsement": "supported",
+    "afl-one-two-edition-warranty": "supported",
+    "afl-one-two-edition-source": "supported",
+    "afl-one-two-edition-patent-litigation": "supported"
+  }
+}

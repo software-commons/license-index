@@ -1,0 +1,20 @@
+{
+  "execution": "01a2378d-9680-7e63-a3c0-f5e13af943c2",
+  "method": {
+    "path": "sces/artifacts/unrar-rarlab-archive-reproduction/rarlab-license-member.js",
+    "sha256": "4195a5ab743fad1ec9b8f15ce22f6583f9869fdf1f7589776bf3194f0d3c9d49"
+  },
+  "native_event": "exec-28aa3c20-2131-4783-b1e8-3be68f17788d",
+  "native_ordinal": 64,
+  "tool": "reproduce_rarlab_license_member",
+  "replay": {
+    "altered_same_size_rejected": true,
+    "archive_bytes": 281897,
+    "archive_sha256": "f61a1160d6e2ebbda2ad353c8e82f62ab4312f97fde23c6c2c982d25e0014f99",
+    "member": "unrar/license.txt",
+    "member_bytes": 1976,
+    "member_sha256": "6ecc1687808b7d66b24f874755abfed7464d9751ed0001cd4e8e5d9bf397ff8a",
+    "method_sha256": "4195a5ab743fad1ec9b8f15ce22f6583f9869fdf1f7589776bf3194f0d3c9d49",
+    "release": "7.3.2"
+  }
+}

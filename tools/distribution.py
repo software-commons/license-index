@@ -122,6 +122,26 @@ PLAINTEXT_PUBLISHER_TEXTS = {
                 "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303"),
     "GCC-exception-3.1": (f"https://raw.githubusercontent.com/gcc-mirror/gcc/{GCC_REVISION}/COPYING.RUNTIME",
                           "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"),
+    "LPPL-1.0": (
+        "https://www.latex-project.org/lppl/lppl-1-0.txt",
+        "00bbedeceb3ac41b4eed14a89229c7ccb37c3efbb7f269467de3473be3173d47",
+    ),
+    "LPPL-1.1": (
+        "https://www.latex-project.org/lppl/lppl-1-1.txt",
+        "82b8d8ae7e4f104cd74208782d2a3b51ebcd99bdc4edac9e150ba5d9a6186f93",
+    ),
+    "LPPL-1.2": (
+        "https://www.latex-project.org/lppl/lppl-1-2.txt",
+        "62046a75f3ff47f8917e1cf690090b1ea020714937dce4247e715ed83a7f0aa8",
+    ),
+    "LPPL-1.3a": (
+        "https://www.latex-project.org/lppl/lppl-1-3a.txt",
+        "06403f8c2fd53f994c4a424a8eaa65175062afc96422671f60374f4baf16091a",
+    ),
+    "LPPL-1.3c": (
+        "https://www.latex-project.org/lppl/lppl-1-3c.txt",
+        "c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163",
+    ),
 }
 PLAINTEXT_REVISIONS = {
     "Apache-2.0": APACHE_REVISION,
