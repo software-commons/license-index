@@ -1,0 +1,29 @@
+{
+  "execution": "01a2280e-5eed-7300-80ea-593f607534df",
+  "method": {
+    "path": "sces/artifacts/egenix-publisher-crosswalk-policy-first-spdx-3290/executed-comparison.js",
+    "sha256": "98d74c7fba2203f7e8d3fc2f6997ecce66540d33f4e220b4a15b2083c4ccd999"
+  },
+  "native_call": "call_47f4619c63eb46dd836cab1e3258bc3e",
+  "native_script_sha256": "98d74c7fba2203f7e8d3fc2f6997ecce66540d33f4e220b4a15b2083c4ccd999",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-tag": "exec-fd7ce47e-e2b8-441c-83a1-e67d57c7bc24",
+    "egenix-publisher-document": "exec-a7052e8b-e355-410f-8a85-0487cc408301",
+    "egenix-spdx-3290-text": "exec-9ee6b580-24ea-4162-b559-283efa64495c"
+  },
+  "replay": {
+    "eGenix": {
+      "releasePin": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true,
+      "pdfBytesAndOperators": true,
+      "visibleTitleAndAddress": true,
+      "characterCount": true,
+      "tokenCounts": [
+        654,
+        654
+      ]
+    }
+  }
+}

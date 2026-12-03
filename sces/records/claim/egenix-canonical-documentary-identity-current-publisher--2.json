@@ -1,0 +1,35 @@
+{
+  "category": "documented",
+  "conditions": [],
+  "corroboration_required": false,
+  "id": "egenix-canonical-documentary-identity-current-publisher",
+  "kind": "claim",
+  "limitations": [
+    "The internal PDF metadata says Commercial License Agreement. The visible heading, terms and publisher product page identify the Public License 1.1.0.",
+    "Lookup covers the exact issuer document and its named mx Base application. Other products and standalone text redistribution require separate evidence."
+  ],
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "instrument-identity",
+  "revalidation": {
+    "due": "2027-11-28T00:00:00Z",
+    "triggers": [
+      "The publisher revises the exact witness or SPDX corrects the pinned record.",
+      "New evidence changes the documentary comparison or edition boundary."
+    ]
+  },
+  "revision": 2,
+  "risks": [
+    "identity-merge"
+  ],
+  "scope": {
+    "authority": "egenix",
+    "edition": "egenix-documentary-edition",
+    "lifecycle-basis": "publisher-links-byte-identical-license",
+    "revision": "sha256:52b5f9605d5078f6afaa4bd14c7cc42cca88c033762564a87b02d90db75e637c",
+    "taxonomy": "license-index-license"
+  },
+  "statement": "The visible two-page eGenix issuer PDF identifies eGenix.com Public License Agreement 1.1.0 through section 8 and the publisher address. The current mx Base product page names that public license and links a byte-identical issuer PDF, supporting active documentary lookup for the edition.",
+  "subject": "e-0bdca6c04f37480d926c310ef00c9668",
+  "value": "{\"kind\":\"license\",\"name\":\"eGenix.com Public License Agreement 1.1.0\",\"state\":\"active\"}"
+}

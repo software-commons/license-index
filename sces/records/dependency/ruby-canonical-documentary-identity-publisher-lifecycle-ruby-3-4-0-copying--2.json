@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "ruby-3-4-0-copying",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Complete COPYING text preserves the same wording and separates the BSDL election. Layout and lettered-list punctuation differ. | Exact retained source ranges [0,2427) sha256:967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "ruby-canonical-documentary-identity-publisher-lifecycle",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "ruby-canonical-documentary-identity-publisher-lifecycle-ruby-3-4-0-copying",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}
