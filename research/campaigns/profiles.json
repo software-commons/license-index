@@ -363,6 +363,87 @@
     ],
     "summary": "The Foundation project records a Board approval for use of its 1.0 template."
   },
+  "Apache-1.1": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Publisher source bytes [575,727) sha256:1a0ae333739fc81b08c1ce18479d387304c3e4bfd6c8b5880bf34e5f2103f432",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "state": "permission",
+        "text": "The inspected Apache 1.1 linked example permits redistribution and use in source and binary forms, with or without modification, subject to its stated conditions. The conditions of the exact example apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      "endorsement": {
+        "sources": [
+          {
+            "locator": "Publisher source bytes [1492,1930) sha256:f7cec1a7d7af29028ba087e71bb5abd3555ffbc3db6c6757e8542785c9b8a3bb",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "state": "restriction",
+        "text": "The inspected Apache 1.1 linked example prohibits using the names Apache and Apache Software Foundation to endorse or promote derived products without prior written permission. The name and endorsement or promotion are within clause 4. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Publisher source bytes [727,1097) sha256:217df8fb02e9b6e0c5dd9ec56583a54275acc208c3e3282364d332c3feb1941b",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          },
+          {
+            "locator": "Publisher source bytes [1097,1492) sha256:ec3d9e1b049229e82da1fb36af73bebf7d6d316a7591e4bfb088cf162991c6fa",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "state": "condition",
+        "text": "The inspected Apache 1.1 linked example requires source redistributions to retain the stated copyright notice, conditions and disclaimer, and binary redistributions to reproduce them in documentation and/or other materials supplied with the distribution. The cited redistribution clauses apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application. Under clause 3 of the inspected Apache 1.1 linked example, the end-user documentation included with redistribution, if any, must include the specified Apache Software Foundation acknowledgment, with the stated alternative of displaying it in the software itself if and wherever third-party acknowledgments normally appear. The conditions and trigger in clause 3 apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Using or modifying software covered by the inspected example",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [575,727) sha256:1a0ae333739fc81b08c1ce18479d387304c3e4bfd6c8b5880bf34e5f2103f432",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "The inspected Apache 1.1 linked example permits redistribution and use in source and binary forms, with or without modification, subject to its stated conditions. The conditions of the exact example apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      {
+        "situation": "Redistributing covered source or binaries",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [727,1097) sha256:217df8fb02e9b6e0c5dd9ec56583a54275acc208c3e3282364d332c3feb1941b",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "The inspected Apache 1.1 linked example requires source redistributions to retain the stated copyright notice, conditions and disclaimer, and binary redistributions to reproduce them in documentation and/or other materials supplied with the distribution. The cited redistribution clauses apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      {
+        "situation": "Including end-user documentation in a covered redistribution",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [1097,1492) sha256:ec3d9e1b049229e82da1fb36af73bebf7d6d316a7591e4bfb088cf162991c6fa",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "Under clause 3 of the inspected Apache 1.1 linked example, the end-user documentation included with redistribution, if any, must include the specified Apache Software Foundation acknowledgment, with the stated alternative of displaying it in the software itself if and wherever third-party acknowledgments normally appear. The conditions and trigger in clause 3 apply. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      },
+      {
+        "situation": "Using the named marks to endorse a product derived from covered software",
+        "sources": [
+          {
+            "locator": "Publisher source bytes [1492,1930) sha256:f7cec1a7d7af29028ba087e71bb5abd3555ffbc3db6c6757e8542785c9b8a3bb",
+            "url": "https://www.apache.org/licenses/LICENSE-1.1"
+          }
+        ],
+        "text": "The inspected Apache 1.1 linked example prohibits using the names Apache and Apache Software Foundation to endorse or promote derived products without prior written permission. The name and endorsement or promotion are within clause 4. Exact inspected index and/or example representation only; a work-specific grant and all other conditions require separate assessment. No canonical admission, SPDX correspondence, text reuse rights or publication authorization is established. Revision 2 corrects source evidence role or authority scope without enlarging the stated application."
+      }
+    ],
+    "summary": "Apache License 1.1 clauses from the publisher's example."
+  },
   "Apache-2.0": {
     "dimensions": {
       "copyright_grant": {
@@ -540,6 +621,47 @@
       }
     ],
     "summary": "This BSD form permits use and redistribution with notice conditions for source and binary forms."
+  },
+  "BSD-2-Clause-Darwin": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact notice passage | controlled capture ranges [504,702) sha256:ec6632bae5ce6bf9817a80e42dda575bddab91347ca5051961d6087c350cbd54",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          },
+          {
+            "locator": "Exact notice passage | controlled capture ranges [702,912) sha256:3adc4c37045339d90ba78e2cc62e4df6e96beae86f19243254e72626b8eb61a9",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          }
+        ],
+        "state": "condition",
+        "text": "The notice in the exact captured bsd-darwin representation requires source redistributions to retain the stated copyright notice immediately at the beginning of the file without modification, the conditions and disclaimer. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence. The notice in the exact captured bsd-darwin representation requires binary redistributions to reproduce the stated copyright notice, conditions and disclaimer in documentation or other materials supplied with the distribution. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Redistributing source governed by the captured Ian Darwin notice",
+        "sources": [
+          {
+            "locator": "Exact notice passage | controlled capture ranges [504,702) sha256:ec6632bae5ce6bf9817a80e42dda575bddab91347ca5051961d6087c350cbd54",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          }
+        ],
+        "text": "The notice in the exact captured bsd-darwin representation requires source redistributions to retain the stated copyright notice immediately at the beginning of the file without modification, the conditions and disclaimer. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence."
+      },
+      {
+        "situation": "Redistributing binaries governed by the captured Ian Darwin notice",
+        "sources": [
+          {
+            "locator": "Exact notice passage | controlled capture ranges [702,912) sha256:3adc4c37045339d90ba78e2cc62e4df6e96beae86f19243254e72626b8eb61a9",
+            "url": "https://raw.githubusercontent.com/file/file/b693eed3f033426a8f2bf88e9ef4c51ce64dc929/COPYING"
+          }
+        ],
+        "text": "The notice in the exact captured bsd-darwin representation requires binary redistributions to reproduce the stated copyright notice, conditions and disclaimer in documentation or other materials supplied with the distribution. The cited grant and its stated conditions apply. This claim describes only the cited captured representation and clause; no canonical identity, SPDX correspondence, work-specific applicability or legal equivalence is established. Other conditions, exceptions, original grant authority and document redistribution rights require separate evidence."
+      }
+    ],
+    "summary": "Redistribution notices in the captured Ian Darwin variant."
   },
   "BSD-3-Clause": {
     "dimensions": {
@@ -1407,6 +1529,33 @@
       }
     ],
     "summary": "Documentary reference for Data licence Germany – attribution – version 2.0."
+  },
+  "ECL-2.0": {
+    "dimensions": {
+      "patent_grant": {
+        "sources": [
+          {
+            "locator": "Sakai Section 3 eligible contribution author/inventor and grant-agreement limits (original bytes [3942, 5300), SHA-256 bea9488704d5f8b967cca909be31e02197790c6ec418e7694a4729223777ab16)",
+            "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE"
+          }
+        ],
+        "state": "condition",
+        "text": "For contributions by an individual employed by an institution or organization, ECL 2.0 section 3 limits the patent license to claims for which the author is also the inventor and the institution or organization can grant a license under applicable grant and research funding agreements. Whether an inventor or institution can license particular claims depends on the contribution, the patents and the actual agreements."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Assessing the patent grant for an employee contribution",
+        "sources": [
+          {
+            "locator": "Sakai Section 3 eligible contribution author/inventor and grant-agreement limits (original bytes [3942, 5300), SHA-256 bea9488704d5f8b967cca909be31e02197790c6ec418e7694a4729223777ab16)",
+            "url": "https://raw.githubusercontent.com/sakaiproject/sakai/ee38a3a7eb872068223ab77e1496ade7d3dc5686/LICENSE"
+          }
+        ],
+        "text": "For contributions by an individual employed by an institution or organization, ECL 2.0 section 3 limits the patent license to claims for which the author is also the inventor and the institution or organization can grant a license under applicable grant and research funding agreements. Whether an inventor or institution can license particular claims depends on the contribution, the patents and the actual agreements."
+      }
+    ],
+    "summary": "Patent grant conditions for employee contributions under Educational Community License 2.0."
   },
   "EPL-1.0": {
     "dimensions": {
@@ -6431,6 +6580,60 @@
     ],
     "summary": "The zlib License used by zlib v1.4 permits commercial use, changes and redistribution. The numbered conditions address origin, altered source and notice preservation."
   },
+  "fmt-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [505, 633) SHA-256 488617a8ff8f30f049c376ac349963dc42aaca9d9514be7a3cd5b475d5309811, [1095, 1431) SHA-256 4768d807baac73127f8d1234dbb17ad766e243d62eadba17e507742f70a9555f",
+            "url": "https://raw.githubusercontent.com/fmtlib/fmt/2eb363297b24cd71a68ccfb20ff755430f17e60f/LICENSE"
+          }
+        ],
+        "state": "condition",
+        "text": "Compiling your source code embeds portions of fmt in a machine-executable object form of that source code. You redistribute those embedded portions in that object form. The optional exception permits redistribution of the embedded fmt portions in that object form without including the otherwise required copyright and permission notices. The waiver covers the described embedded portions. Preserve the MIT notice analysis for source distribution and for material outside the exception."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Redistributing an executable with compiled-in fmt",
+        "sources": [
+          {
+            "locator": "Exact original bytes [505, 633) SHA-256 488617a8ff8f30f049c376ac349963dc42aaca9d9514be7a3cd5b475d5309811, [1095, 1431) SHA-256 4768d807baac73127f8d1234dbb17ad766e243d62eadba17e507742f70a9555f",
+            "url": "https://raw.githubusercontent.com/fmtlib/fmt/2eb363297b24cd71a68ccfb20ff755430f17e60f/LICENSE"
+          }
+        ],
+        "text": "Compiling your source code embeds portions of fmt in a machine-executable object form of that source code. You redistribute those embedded portions in that object form. The optional exception permits redistribution of the embedded fmt portions in that object form without including the otherwise required copyright and permission notices. The waiver covers the described embedded portions. Preserve the MIT notice analysis for source distribution and for material outside the exception."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of fmt-exception."
+  },
+  "harbour-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [952, 3104) SHA-256 5e4c3daad1f3527e305b4bc481d4532899f174de1f4238056b921a02f7e27bcb",
+            "url": "https://raw.githubusercontent.com/harbour/core/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The linked material is Harbour library code released by the Harbour Project under the Harbour name within the exception's library scope. Code imported from other Harbour Project or Free Software Foundation releases falls outside the exception. Linking the covered Harbour libraries with other files to produce an executable does not itself cause that executable to fall under the GPL. An author may extend the exception to their own modifications and must remove the exception notice from the modified files if they decline. Other grounds for GPL coverage still apply. The notice also directs deletion from files modified by adding excluded code."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Linking an application with Harbour libraries",
+        "sources": [
+          {
+            "locator": "Exact original bytes [952, 3104) SHA-256 5e4c3daad1f3527e305b4bc481d4532899f174de1f4238056b921a02f7e27bcb",
+            "url": "https://raw.githubusercontent.com/harbour/core/a7e5dd2b8c6b53d44c69b351f5fddf9c87854ada/LICENSE.txt"
+          }
+        ],
+        "text": "The linked material is Harbour library code released by the Harbour Project under the Harbour name within the exception's library scope. Code imported from other Harbour Project or Free Software Foundation releases falls outside the exception. Linking the covered Harbour libraries with other files to produce an executable does not itself cause that executable to fall under the GPL. An author may extend the exception to their own modifications and must remove the exception notice from the modified files if they decline. Other grounds for GPL coverage still apply. The notice also directs deletion from files modified by adding excluded code."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of harbour-exception."
+  },
   "jove": {
     "dimensions": {
       "application_scope": {
@@ -6506,6 +6709,33 @@
     ],
     "summary": "Documentary reference for Jove License."
   },
+  "mxml-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [0, 707) SHA-256 1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+            "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/NOTICE"
+          }
+        ],
+        "state": "condition",
+        "text": "Compiled forms of Mini-XML are combined or linked with GPLv2 or LGPLv2 software. A court of competent jurisdiction determines that an Apache 2.0 section conflicts with the applicable GPLv2 or LGPLv2 conditions. The optional exception permits the recipient to elect to waive or otherwise exclude the conflicting Apache 2.0 sections, in their entirety, retroactively and prospectively and solely for that Combined Software. Section 3 and Section 9 are examples expressly named in the notice. Mere technical linking does not satisfy the court condition."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the scope of the Mini-XML compiled-combination option",
+        "sources": [
+          {
+            "locator": "Exact original bytes [0, 707) SHA-256 1a8211d31b64f0becb4d1e7337d1c3efacd3582684881d72181875c1bd4bc9fc",
+            "url": "https://raw.githubusercontent.com/michaelrsweet/mxml/804c4f4d922e4ca240ce2cad3ec7bc5d00c08691/NOTICE"
+          }
+        ],
+        "text": "Compiled forms of Mini-XML are combined or linked with GPLv2 or LGPLv2 software. A court of competent jurisdiction determines that an Apache 2.0 section conflicts with the applicable GPLv2 or LGPLv2 conditions. The optional exception permits the recipient to elect to waive or otherwise exclude the conflicting Apache 2.0 sections, in their entirety, retroactively and prospectively and solely for that Combined Software. Section 3 and Section 9 are examples expressly named in the notice. Mere technical linking does not satisfy the court condition."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of mxml-exception."
+  },
   "openvpn-openssl-exception": {
     "dimensions": {
       "copyright_grant": {
@@ -6537,6 +6767,41 @@
       }
     ],
     "summary": "The selected documentary relationship concerns the openvpn-2-3-18 specimen."
+  },
+  "polyparse-exception": {
+    "dimensions": {
+      "exception_scope": {
+        "sources": [
+          {
+            "locator": "Exact original bytes [422, 1035) SHA-256 396248c2ab483d94d5a04e720e9e1ee9bbb00bd62ac372887d2d32cf22cfa014",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/COPYRIGHT"
+          },
+          {
+            "locator": "Exact original bytes [0, 545) SHA-256 319640248aadecda368af5dc9c82900c58b079838797abd584f4cd4f3984dd14, [14194, 17506) SHA-256 d049b27520bca029c9f9ab20c4c78a440cbcf73b6b01409eb2048a19bcd84b46",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/LICENCE-LGPL"
+          }
+        ],
+        "state": "condition",
+        "text": "The executable is distributed as a binary-only object-code version and is linked with the original unmodified Polyparse Library. All other terms of LGPL clause 6 are fulfilled. The Polyparse exception permits the scoped binary-only distribution without supplying a mechanism to modify or replace the Library and relink under LGPL clause 6(a) through (e). The provision is scoped to the original unmodified Library. It preserves the other conditions of LGPL clause 6."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Distributing a binary-only executable linked to unmodified Polyparse",
+        "sources": [
+          {
+            "locator": "Exact original bytes [422, 1035) SHA-256 396248c2ab483d94d5a04e720e9e1ee9bbb00bd62ac372887d2d32cf22cfa014",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/COPYRIGHT"
+          },
+          {
+            "locator": "Exact original bytes [0, 545) SHA-256 319640248aadecda368af5dc9c82900c58b079838797abd584f4cd4f3984dd14, [14194, 17506) SHA-256 d049b27520bca029c9f9ab20c4c78a440cbcf73b6b01409eb2048a19bcd84b46",
+            "url": "https://hackage-content.haskell.org/package/polyparse-1.13/src/LICENCE-LGPL"
+          }
+        ],
+        "text": "The executable is distributed as a binary-only object-code version and is linked with the original unmodified Polyparse Library. All other terms of LGPL clause 6 are fulfilled. The Polyparse exception permits the scoped binary-only distribution without supplying a mechanism to modify or replace the Library and relink under LGPL clause 6(a) through (e). The provision is scoped to the original unmodified Library. It preserves the other conditions of LGPL clause 6."
+      }
+    ],
+    "summary": "Application conditions for the exact publisher notice of polyparse-exception."
   },
   "rsync-linking-exception": {
     "dimensions": {
