@@ -24,16 +24,21 @@ def build_plan(catalog, identifiers):
         row = catalog.resolve(item)
         identifier = row["origin"]["identifier"]
         require(catalog.profile(row), f"no provisional profile to review for {identifier}")
-        requested.add(identifier)
+        requested.add(catalog.profile_key(row))
     selected = sorted(requested or catalog.profiles.keys(), key=str.casefold)
     profiles = []
-    for identifier in selected:
-        profile = catalog.profiles.get(identifier)
-        require(profile, f"no provisional profile to review for {identifier}")
+    for key in selected:
+        row = catalog.profile_subject(key)
+        require(row is not None, f"missing exact profile subject for {key}")
+        profile = catalog.profile(row)
+        require(profile, f"no provisional profile to review for {key}")
         facets = [_facet("dimension", name, value) for name, value in sorted(profile["dimensions"].items())]
         facets.extend(_facet("scenario", value["situation"], value) for value in profile["scenarios"])
-        profiles.append({"identifier": identifier, "profile_sha256": sha256(encode(profile)).hexdigest(),
-                         "facets": facets})
+        result = {"identifier": row["origin"]["identifier"], "profile_sha256": sha256(encode(profile)).hexdigest(),
+                  "facets": facets}
+        if row["origin"]["kind"] == "publisher":
+            result["candidate_id"] = row["id"]
+        profiles.append(result)
     return {"status": "provisional-review-plan", "profiles": profiles}
 
 
