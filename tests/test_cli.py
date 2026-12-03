@@ -347,7 +347,7 @@ class ToolTests(unittest.TestCase):
 
     def test_admission_plan_preserves_legacy_scope_and_profile_coverage(self):
         identifiers = ("GPL-2.0-with-classpath-exception", "LLVM-exception", "Commons Clause License Condition v1.0",
-                       "GCC-exception-2.0", "Zlib")
+                       "GCC-exception-2.0", "Zlib", "GNAT-exception")
         plan = self.json_output("review-plan", "--admission", *identifiers)
         self.assertEqual(plan, self.json_output("review-plan", "--admission", *reversed(identifiers), "llvm-exception"))
         packets = {item["identifier"]: item for item in plan["candidates"]}
@@ -369,9 +369,10 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(publisher["record_json_sha256"], hashlib.sha256(encode(publisher_record)).hexdigest())
         self.assertNotIn("upstream", publisher)
         self.assertIn("scope-disposition", publisher["work"])
-        self.assertEqual(packets[identifiers[3]]["explanation_status"], "unresearched")
+        self.assertEqual(packets[identifiers[3]]["explanation_status"], "provisional")
         self.assertEqual(packets[identifiers[4]]["kind"], "license")
         self.assertEqual(packets[identifiers[4]]["explanation_status"], "provisional")
+        self.assertEqual(packets[identifiers[5]]["explanation_status"], "unresearched")
 
     def test_admission_packet_distinguishes_older_origin_and_removal(self):
         catalog = Catalog(ROOT)

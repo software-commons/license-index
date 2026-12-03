@@ -385,7 +385,7 @@ def validate_texts(catalog, read_bytes=None, *, rights_reader=None, archived=Fal
 
 def validate_profiles(catalog):
     for identifier, profile in catalog.profiles.items():
-        require(catalog.spdx_exact(identifier) is not None,
+        require(catalog.profile_subject(identifier) is not None,
                 f"missing exact profile subject for {identifier}")
         require(profile["summary"] and profile["dimensions"] and profile["scenarios"],
                 f"incomplete provisional profile for {identifier}")

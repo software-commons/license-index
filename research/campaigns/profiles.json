@@ -2966,6 +2966,43 @@
     ],
     "summary": "Documentary reference for OpenLDAP contributor notice associated with Furuseth."
   },
+  "GCC-exception-2.0": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [180,984) sha256:48b2ceb112914ce5b1729ad90dbafc1d7723420a94b24b6ad5496e64c49aeb69",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/cb143a3ce4fb417c68f5fa2691a1b1b1053dfba9/gcc/libgcc1.c"
+          }
+        ],
+        "state": "documented",
+        "text": "In this specimen, the header names GNU GPL version 2 or any later version as the base license for the exception."
+      },
+      "exceptions": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [180,984) sha256:48b2ceb112914ce5b1729ad90dbafc1d7723420a94b24b6ad5496e64c49aeb69",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/cb143a3ce4fb417c68f5fa2691a1b1b1053dfba9/gcc/libgcc1.c"
+          }
+        ],
+        "state": "documented",
+        "text": "The header describes permission to link the compiled file with other programs and distribute those programs."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking a runtime notice before distributing a linked program",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [180,984) sha256:48b2ceb112914ce5b1729ad90dbafc1d7723420a94b24b6ad5496e64c49aeb69",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/cb143a3ce4fb417c68f5fa2691a1b1b1053dfba9/gcc/libgcc1.c"
+          }
+        ],
+        "text": "Compare the notice on the runtime file you are using with the pinned libgcc1.c specimen. Record what that file’s own notice says about its base license and any linking permission."
+      }
+    ],
+    "summary": "The historical GCC libgcc1.c header records a linking exception for the compiled file."
+  },
   "GCC-exception-2.0-note": {
     "dimensions": {
       "copyright_grant": {
@@ -7825,6 +7862,53 @@
       }
     ],
     "summary": "The zlib License used by zlib v1.4 permits commercial use, changes and redistribution. The numbered conditions address origin, altered source and notice preservation."
+  },
+  "aeb20a58b75e4589986bad1e77e15f0b": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Notices clause and illustrative notice line | controlled capture ranges [978,1333) sha256:05f5a1779b3d08faa6feba1752d1ccf321dce1fce44b88f5f5122d2d896fb81e",
+            "url": "https://polyformproject.org/licenses/shield/1.0.0.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The Notices clause in PolyForm Shield License 1.0.0 requires the person passing a copy of any part of the covered software to give the recipient the terms or their stated URL and copies of the applicable Required Notice lines supplied by the licensor. Another person receives a copy of any part of software under the exact edition from the actor. The example holder and example URL are illustrative. Verify the authentic Required Notice lines provided with the actual software. This statement does not decide how an individual packaging arrangement satisfies the requirement."
+      },
+      "permitted_purpose": {
+        "sources": [
+          {
+            "locator": "Noncompete through the related competition scope clauses | controlled capture ranges [1708,3497) sha256:97b4cf38b21d924c0545405c201b1d4dd7f30dd61dd27f0c34bc39e941b54e91",
+            "url": "https://polyformproject.org/licenses/shield/1.0.0.txt"
+          }
+        ],
+        "state": "restriction",
+        "text": "The Shield 1.0.0 Noncompete clause excludes providing a product that competes with the covered software or with a product the licensor or its affiliates provide using the software. The New Products, Discontinued Products and Sales of Business sections supply further scope rules. The work is offered under this exact PolyForm edition, and the actor relies on its permissions for the conduct. The assertion records the license's definition of permitted purpose. A particular product's competitive status, statutory rights and enforceability are separate. The other license terms remain relevant. For Shield, review the separate new product, discontinued product and sale-of-business provisions."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "A developer relies on the exact edition while offering a competing product.",
+        "sources": [
+          {
+            "locator": "Noncompete through the related competition scope clauses | controlled capture ranges [1708,3497) sha256:97b4cf38b21d924c0545405c201b1d4dd7f30dd61dd27f0c34bc39e941b54e91",
+            "url": "https://polyformproject.org/licenses/shield/1.0.0.txt"
+          }
+        ],
+        "text": "The Shield 1.0.0 Noncompete clause excludes providing a product that competes with the covered software or with a product the licensor or its affiliates provide using the software. The New Products, Discontinued Products and Sales of Business sections supply further scope rules. The work is offered under this exact PolyForm edition, and the actor relies on its permissions for the conduct. The assertion records the license's definition of permitted purpose. A particular product's competitive status, statutory rights and enforceability are separate. The other license terms remain relevant. For Shield, review the separate new product, discontinued product and sale-of-business provisions."
+      },
+      {
+        "situation": "A downstream recipient receives a copy of part of the covered software.",
+        "sources": [
+          {
+            "locator": "Notices clause and illustrative notice line | controlled capture ranges [978,1333) sha256:05f5a1779b3d08faa6feba1752d1ccf321dce1fce44b88f5f5122d2d896fb81e",
+            "url": "https://polyformproject.org/licenses/shield/1.0.0.txt"
+          }
+        ],
+        "text": "The Notices clause in PolyForm Shield License 1.0.0 requires the person passing a copy of any part of the covered software to give the recipient the terms or their stated URL and copies of the applicable Required Notice lines supplied by the licensor. Another person receives a copy of any part of software under the exact edition from the actor. The example holder and example URL are illustrative. Verify the authentic Required Notice lines provided with the actual software. This statement does not decide how an individual packaging arrangement satisfies the requirement."
+      }
+    ],
+    "summary": "Selected findings address permitted purpose and recipient notices in PolyForm Shield License 1.0.0."
   },
   "fmt-exception": {
     "dimensions": {
