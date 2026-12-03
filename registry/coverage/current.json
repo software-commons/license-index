@@ -97,10 +97,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2115,
-      "recorded_independently_reviewed_claims": 1116,
+      "recorded_claim_revisions": 2116,
+      "recorded_independently_reviewed_claims": 1117,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1017,
+      "selected_claims": 1018,
       "status": "qualified-selection"
     },
     "research": {
@@ -121,11 +121,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T15:45:04Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T18:02:53Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "ebc41e956b8d3d02b0cb2a914d4447c99b57ddaa",
-    "sha256": "b206fe521590fdf3340f98ebc2059ff61c8e3206fc3b6b91df0ba70de3b83e26",
-    "snapshot": "registry/coverage/snapshots/2026-12-03-six-explanations-and-eight-candidate-rationales-0-2-46.json"
+    "commit": "b4650c20e4f20ebc0b903e209347f6a1e36d6e35",
+    "sha256": "1d3dc5fb84bbbed1875bbd11a2bee2c759f2be4cb779ae59edec817091b4de84",
+    "snapshot": "registry/coverage/snapshots/2026-12-03-cc-by-nc-sa-attribution-explanation-0-2-47.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -233,10 +233,11 @@
       "Add eleven independently reviewed Creative Commons 4.0 clause claims and update five edition-specific provisional explanations, adding four and replacing the existing CC-BY-NC-4.0 explanation.",
       "Add three independently reviewed claims, accept OFFIS and record its canonical entity, add one Aspell-RU provisional explanation, and update the rationale for the still-unresolved LZMA SDK 9.22 candidate.",
       "Add six provisional explanations grounded in previously selected claims and update the rationale for eight still-unresolved candidates.",
-      "Add one provisional attribution explanation for CC-BY-NC-SA-4.0, grounded in its already selected sharing-attribution claim."
+      "Add one provisional attribution explanation for CC-BY-NC-SA-4.0, grounded in its already selected sharing-attribution claim.",
+      "Add one independently reviewed documentary claim about permission to redistribute the archived Academic Free License 2.1 license document unchanged."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-03-cc-by-nc-sa-attribution-explanation-0-2-47.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-03-afl-2-1-document-redistribution-0-2-48.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
