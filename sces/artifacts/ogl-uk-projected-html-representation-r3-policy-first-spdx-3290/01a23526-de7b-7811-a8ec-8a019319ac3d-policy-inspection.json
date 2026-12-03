@@ -1,0 +1,81 @@
+{
+  "execution": "01a23526-de7b-7811-a8ec-8a019319ac3d",
+  "phase": "research",
+  "events_sha256": "a5b6a110b5d65442371d40f74b3becddb0f0104b7e911d406110a4bde46abea9",
+  "session_sha256": "daba4fe8354a9d18cc997d2892355f72b2094209efe976b13389f2176a111ada",
+  "source_manifest_sha256": "17e1909fee3bcf4dc0b732170fa9ff562742dd06c9fa0011d73c155647a7004f",
+  "policy_checkpoint": [
+    "The SCES-1.0 policy checkpoint is recorded at Git revision `ab26f278` and bundle SHA-256 prefix `14da3f31`. The index requires targeted review of each edition, representation, and revision."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-4e6803ec-7f5b-4dc8-97b9-0272ac1e4016",
+      "acquisition_id": "f5c3d78042204e66b1aaa1a3959ea5de"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-a803a5a7-cb93-4864-bd32-688379f3970a",
+      "acquisition_id": "9e11ceae157a49a89391ca6c33cf9d02"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-fae62626-0dd9-48aa-b521-127d520ca446",
+      "acquisition_id": "a5a63e106f854b62b15e0f240d04dd9d"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-9350015e-530d-45f8-bb43-5e00ef9c7b70",
+      "acquisition_id": "d544d2a946b54eff8210a3c579d59d46"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-fc15c118-5b6e-4158-a5b5-a1bc607eb51e",
+      "acquisition_id": "954f642bead54cb1b477511667d21a24"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "ogl-uk-2-0-official-publisher-reference-projection-input",
+      "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/",
+      "bytes": 9853,
+      "source_sha256": "f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be",
+      "native_ordinal": 44,
+      "native_event": "exec-6b6d2c71-bd53-46a5-9a5a-2e3fd0c7fd05",
+      "acquisition_id": "ab4ae02a503745378689d2334a6a4b06"
+    },
+    {
+      "alias": "ogl-uk-3-0-official-publisher-reference-projection-input",
+      "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "bytes": 10450,
+      "source_sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "native_ordinal": 49,
+      "native_event": "exec-e50f2676-3e59-4e53-b90d-ff2e9a5f507c",
+      "acquisition_id": "9a634e1b90394613aec0b3209724016d"
+    }
+  ],
+  "conclusions": {
+    "ogl-uk-2-0-scoped-html-representation": "supported",
+    "ogl-uk-3-0-scoped-html-representation": "supported"
+  }
+}

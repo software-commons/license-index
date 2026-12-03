@@ -122,6 +122,26 @@ PLAINTEXT_PUBLISHER_TEXTS = {
                 "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303"),
     "GCC-exception-3.1": (f"https://raw.githubusercontent.com/gcc-mirror/gcc/{GCC_REVISION}/COPYING.RUNTIME",
                           "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"),
+    "LPPL-1.0": (
+        "https://www.latex-project.org/lppl/lppl-1-0.txt",
+        "00bbedeceb3ac41b4eed14a89229c7ccb37c3efbb7f269467de3473be3173d47",
+    ),
+    "LPPL-1.1": (
+        "https://www.latex-project.org/lppl/lppl-1-1.txt",
+        "82b8d8ae7e4f104cd74208782d2a3b51ebcd99bdc4edac9e150ba5d9a6186f93",
+    ),
+    "LPPL-1.2": (
+        "https://www.latex-project.org/lppl/lppl-1-2.txt",
+        "62046a75f3ff47f8917e1cf690090b1ea020714937dce4247e715ed83a7f0aa8",
+    ),
+    "LPPL-1.3a": (
+        "https://www.latex-project.org/lppl/lppl-1-3a.txt",
+        "06403f8c2fd53f994c4a424a8eaa65175062afc96422671f60374f4baf16091a",
+    ),
+    "LPPL-1.3c": (
+        "https://www.latex-project.org/lppl/lppl-1-3c.txt",
+        "c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163",
+    ),
 }
 PLAINTEXT_REVISIONS = {
     "Apache-2.0": APACHE_REVISION,
@@ -151,7 +171,24 @@ PLAINTEXT_RIGHTS_REFERENCES = {
     "Apache-2.0": "https://www.apache.org/foundation/license-faq.html#mod-license",
     "GCC-exception-3.1": f"https://github.com/gcc-mirror/gcc/blob/{GCC_REVISION}/COPYING.RUNTIME#L5-L8",
 }
+OGL_RIGHTS = 'https://cdn.nationalarchives.gov.uk/documents/information-management/use-of-tna-materials.pdf'
+OGL_RIGHTS_SHA256 = '6aec558dddf9ba98ca41c2f7865df154df216a283996f148f96085a760a79092'
+OGL_RIGHTS_BYTES = 240023
+OGL_LEGAL_HTML = {
+    'OGL-UK-2.0': (
+        'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/',
+        'sha256:f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be',
+        '8294994b9881661404f56d49cd0825aa05674f6f71f52fdd29996476dbb0016c',
+    ),
+    'OGL-UK-3.0': (
+        'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+        'sha256:f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5',
+        '6ad96540c577c1a0747cfb7d84284787f8d214634fbad7be3e5aa20e023c87f1',
+    ),
+}
+
 PUBLISHER_TEXT_REPRESENTATIONS = {
+    **dict.fromkeys(OGL_LEGAL_HTML, "publisher licence terms HTML with source attribution"),
     **dict.fromkeys(POLYFORM_LEGAL_TEXTS, "publisher source Markdown"),
     **dict.fromkeys(LGPL_V3_IDS, "publisher plain text supplement"),
     "GCC-exception-3.1": "publisher release plain text",
@@ -195,10 +232,12 @@ GNU_ARCHIVED_APPLICATION_SHA256 = {
     "GPL-2.0-only": "629b5a82fa04c93a955aa8c2a38aabc29d45ca882c6031152d39da38deefb51d",
     "GPL-3.0-only": "629b5a82fa04c93a955aa8c2a38aabc29d45ca882c6031152d39da38deefb51d",
 }
-RIGHTS_DOCUMENTS = {CC_RIGHTS: "cc-rights-exact.md", POLYFORM_RIGHTS: "polyform-rights-exact.md"}
+RIGHTS_DOCUMENTS = {CC_RIGHTS: "cc-rights-exact.md", POLYFORM_RIGHTS: "polyform-rights-exact.md",
+                    OGL_RIGHTS: "ogl-rights-exact.pdf"}
 RIGHTS_BY_IDENTIFIER = {
     **dict.fromkeys(CC_LEGAL_TEXTS, CC_RIGHTS),
     **dict.fromkeys(POLYFORM_LEGAL_TEXTS, POLYFORM_RIGHTS),
+    **dict.fromkeys(OGL_LEGAL_HTML, OGL_RIGHTS),
 }
 RIGHTS_MAX_BYTES = 64 * 1024
 BUNDLE_SUPPORT = {
@@ -265,17 +304,19 @@ def validate_source(catalog, source):
 
 def read_rights_document(url, *, root=None):
     require(url in RIGHTS_DOCUMENTS, "unapproved publisher rights locator")
+    limit = OGL_RIGHTS_BYTES if url == OGL_RIGHTS else RIGHTS_MAX_BYTES
     if root is not None:
         path = local_path(root, RIGHTS_DOCUMENTS[url])
         require(path.is_file() and path.resolve() == path, f"missing or linked rights document: {path}")
         with path.open("rb") as body:
-            data = body.read(RIGHTS_MAX_BYTES + 1)
+            data = body.read(limit + 1)
     else:
         request = Request(url, headers={"User-Agent": "software-commons-license-index"}, method="GET")
         with build_opener(NoRedirects()).open(request, timeout=20) as body:
             require(body.status == 200 and body.geturl() == url, "unexpected publisher rights response")
-            data = body.read(RIGHTS_MAX_BYTES + 1)
-    require(0 < len(data) <= RIGHTS_MAX_BYTES, "publisher rights document has invalid size")
+            data = body.read(limit + 1)
+    valid_size = len(data) == OGL_RIGHTS_BYTES if url == OGL_RIGHTS else 0 < len(data) <= limit
+    require(valid_size, "publisher rights document has invalid size")
     return data
 
 
@@ -326,6 +367,12 @@ def validate_publisher_package(identifier, package, *, archived=False):
                 and package.get("revision") == POLYFORM_REVISION,
                 f"unapproved publisher text locator for {identifier}")
         require(digest == POLYFORM_RIGHTS_SHA256, f"invalid rights digest for {identifier}")
+    elif identifier in OGL_LEGAL_HTML:
+        publisher_url, revision, text_digest = OGL_LEGAL_HTML[identifier]
+        require(package.get("sha256") == text_digest, f"unexpected admitted publisher text digest for {identifier}")
+        require(package.get("source") == publisher_url and package.get("revision") == revision,
+                f"unapproved publisher text locator for {identifier}")
+        require(digest == OGL_RIGHTS_SHA256, f"invalid rights digest for {identifier}")
     require(url == expected_url, f"unapproved publisher rights locator for {identifier}")
     require(isinstance(digest, str) and HEX_256.fullmatch(digest), f"invalid rights digest for {identifier}")
     return url, digest
@@ -845,8 +892,14 @@ def bundle(catalog, output, *, policy=None):
         files.add(coverage["predecessor"]["snapshot"])
     if catalog.packaged:
         files.add(PACKAGED_TEXTS)
-        files.update(_bundle_path(root, row["path"], "legal-texts", {".txt", ".md"})
-                     for row in catalog.packaged.values() if row["path"] != "LICENSE")
+        for identifier, row in catalog.packaged.items():
+            value = row["path"]
+            if value == "LICENSE":
+                continue
+            suffixes = {".txt", ".md"}
+            if identifier in OGL_LEGAL_HTML and value == f"legal-texts/{identifier.lower()}.html":
+                suffixes = {".html"}
+            files.add(_bundle_path(root, value, "legal-texts", suffixes))
     if catalog.profiles:
         files.add(PROFILES)
     data = BytesIO()
