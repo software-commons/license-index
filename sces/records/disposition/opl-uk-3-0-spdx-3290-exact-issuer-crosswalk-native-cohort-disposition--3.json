@@ -1,0 +1,35 @@
+{
+  "evidence": "superseded",
+  "finding": "none",
+  "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk-native-cohort-disposition",
+  "kind": "disposition",
+  "reason": "A freshly reviewed revision binds exact original passages and publisher evidence.",
+  "recorded": "2026-12-02T17:21:45Z",
+  "replaces": {
+    "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk-native-cohort-disposition",
+    "kind": "disposition",
+    "revision": 2
+  },
+  "research": {
+    "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 3,
+  "successor": {
+    "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk",
+    "kind": "claim",
+    "revision": 2
+  },
+  "target": {
+    "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}

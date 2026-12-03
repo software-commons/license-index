@@ -1,0 +1,38 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "4c380ee3919c431f895dca9b701758bc"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "OPL-UK-3.0",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "uk-open-parliament-licence-version-3.0",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "96c7ce86059a458d8a1f4d22160a6f4a",
+  "identity_claim": {
+    "id": "opl-uk-3-0-bounded-publisher-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "uk-parliament",
+    "edition": "uk-open-parliament-licence-version-3.0",
+    "lifecycle-basis": "source-bounded-documentary-availability",
+    "revision": "sha256:7cf316482b6690b12d4faf1af19d07fee4d4bfe8f12fcb1fb0b45a576cc80581"
+  },
+  "kind": "license",
+  "name": "Open Parliament Licence version 3.0",
+  "relations": [],
+  "state": "active"
+}

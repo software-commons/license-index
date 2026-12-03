@@ -1,0 +1,38 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "f914eb25d6cd450cb42b5868c68fa7e3"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "unrar-spdx-3290-exact-issuer-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "UnRAR",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "rarlab-unrar-source-license",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "ffd0a15795b44f4caac905d75074ae3a",
+  "identity_claim": {
+    "id": "unrar-bounded-publisher-identity",
+    "kind": "claim",
+    "revision": 2
+  },
+  "identity_scope": {
+    "authority": "rarlab",
+    "edition": "rarlab-unrar-source-license",
+    "lifecycle-basis": "source-bounded-documentary-availability",
+    "revision": "sha256:6ecc1687808b7d66b24f874755abfed7464d9751ed0001cd4e8e5d9bf397ff8a"
+  },
+  "kind": "license",
+  "name": "RARLAB UnRAR source license (release-scoped specimen)",
+  "relations": [],
+  "state": "active"
+}
