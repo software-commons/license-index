@@ -2256,6 +2256,53 @@
     ],
     "summary": "Documentary reference for Data licence Germany – attribution – version 2.0."
   },
+  "ECL-1.0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [583, 1470) SHA-256 3705487353f3dc0e0afc1db84e4edfad85ef801a6484b8ac79a5c2d59813ed63, [1470, 2509) SHA-256 84835a7e7368830d439ce407699e49b25517b431329f32724f8072be504d0df4",
+            "url": "https://opensource.org/wp-json/wp/v2/license/381"
+          }
+        ],
+        "state": "condition",
+        "text": "The work’s owner places the ECL 1.0 notice immediately after the work’s copyright notice. Under the stated grant, every copy you make of the Original Work or a portion of it, including modifications or derivatives, carries the full licence text where users of a redistributed or derivative work can see it, any pre-existing intellectual property disclaimers, notices or terms and conditions, and notice of any changes with their date. Distribute modifications in a manner that avoids confusion with the copyright holders’ Original Work."
+      },
+      "trademark": {
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [583, 1470) SHA-256 3705487353f3dc0e0afc1db84e4edfad85ef801a6484b8ac79a5c2d59813ed63, [3039, 3237) SHA-256 740d05d77606eb82c0c61d3c361e870455166c7ac2a429c7cf9f8a2221171d28",
+            "url": "https://opensource.org/wp-json/wp/v2/license/381"
+          }
+        ],
+        "state": "restriction",
+        "text": "The work’s owner places the ECL 1.0 notice immediately after the work’s copyright notice. Using the copyright holders’ names or trademarks in advertising or publicity about the Original or Derivative Works requires specific prior written permission."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Preparing copies or redistributing a changed work",
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [583, 1470) SHA-256 3705487353f3dc0e0afc1db84e4edfad85ef801a6484b8ac79a5c2d59813ed63, [1470, 2509) SHA-256 84835a7e7368830d439ce407699e49b25517b431329f32724f8072be504d0df4",
+            "url": "https://opensource.org/wp-json/wp/v2/license/381"
+          }
+        ],
+        "text": "The work’s owner places the ECL 1.0 notice immediately after the work’s copyright notice. Under the stated grant, every copy you make of the Original Work or a portion of it, including modifications or derivatives, carries the full licence text where users of a redistributed or derivative work can see it, any pre-existing intellectual property disclaimers, notices or terms and conditions, and notice of any changes with their date. Distribute modifications in a manner that avoids confusion with the copyright holders’ Original Work."
+      },
+      {
+        "situation": "Using a copyright holder’s name or marks in publicity",
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [583, 1470) SHA-256 3705487353f3dc0e0afc1db84e4edfad85ef801a6484b8ac79a5c2d59813ed63, [3039, 3237) SHA-256 740d05d77606eb82c0c61d3c361e870455166c7ac2a429c7cf9f8a2221171d28",
+            "url": "https://opensource.org/wp-json/wp/v2/license/381"
+          }
+        ],
+        "text": "The work’s owner places the ECL 1.0 notice immediately after the work’s copyright notice. Using the copyright holders’ names or trademarks in advertising or publicity about the Original or Derivative Works requires specific prior written permission."
+      }
+    ],
+    "summary": "Application and redistribution clauses from the exact Educational Community License edition."
+  },
   "ECL-2.0": {
     "dimensions": {
       "patent_grant": {
@@ -2602,6 +2649,60 @@
       }
     ],
     "summary": "Documentary reference for European Union Public Licence v. 1.1."
+  },
+  "FSFUL": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [3997, 4201) SHA-256 656115c930c222bccc14a97043db942e19312d919a9f41b09d28d440b6ef9a1a",
+            "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/FSF_Unlimited_License"
+          }
+        ],
+        "state": "permission",
+        "text": "The cited text governs the particular material. For a configure script governed by this exact notice, the notice gives unlimited permission to copy, distribute and modify the script."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking permission for a configure script bearing the notice",
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [3997, 4201) SHA-256 656115c930c222bccc14a97043db942e19312d919a9f41b09d28d440b6ef9a1a",
+            "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/FSF_Unlimited_License"
+          }
+        ],
+        "text": "The cited text governs the particular material. For a configure script governed by this exact notice, the notice gives unlimited permission to copy, distribute and modify the script."
+      }
+    ],
+    "summary": "Grant and conditions for the exact FSF notice specimen."
+  },
+  "FSFULLR": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [5028, 5276) SHA-256 f58e48d4ad1ce2c3393c328c4134ad17e29001f41aae1a9cf483276e29705b38",
+            "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/FSF_Unlimited_License"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited text governs the particular material. The notice permits copying or distributing the covered file, with or without modifications, on condition that the notice is preserved."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping the notice when copying or distributing a covered file",
+        "sources": [
+          {
+            "locator": "Exact governing text bytes [5028, 5276) SHA-256 f58e48d4ad1ce2c3393c328c4134ad17e29001f41aae1a9cf483276e29705b38",
+            "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/FSF_Unlimited_License"
+          }
+        ],
+        "text": "The cited text governs the particular material. The notice permits copying or distributing the covered file, with or without modifications, on condition that the notice is preserved."
+      }
+    ],
+    "summary": "Grant and conditions for the exact FSF notice specimen."
   },
   "FSL-1.1-ALv2": {
     "dimensions": {
@@ -7190,6 +7291,147 @@
       }
     ],
     "summary": "Documentary reference for XSkat License."
+  },
+  "ZPL-1.1": {
+    "dimensions": {
+      "acknowledgement": {
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [676, 1142) SHA-256 353350d6758aa06393a8f60e3d2d7e2f2ae178ee58ee2245ad47d4dace2beccc",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/e237f0209d21ce7b339fbc37b268b771dbe44932/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the software. Clause 3 requires the specified Zope Corporation acknowledgement in advertising materials and documentation mentioning features derived from, or use of, the covered software. The clause is waived when the advertised product includes an intact Zope distribution with its copyright and license included."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [326, 676) SHA-256 1a1a91d64a1771093fda57c6787af3b11c0955d831dc92bd371242756822cc63",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/e237f0209d21ce7b339fbc37b268b771dbe44932/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the software. Clauses 1 and 2 require retaining the copyright notice given above, the list of conditions and the disclaimer in source redistributions. For binary redistributions, reproduce them in the documentation or other materials provided with the distribution."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping notices with a source or binary redistribution",
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [326, 676) SHA-256 1a1a91d64a1771093fda57c6787af3b11c0955d831dc92bd371242756822cc63",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/e237f0209d21ce7b339fbc37b268b771dbe44932/LICENSE.txt"
+          }
+        ],
+        "text": "The cited edition governs the software. Clauses 1 and 2 require retaining the copyright notice given above, the list of conditions and the disclaimer in source redistributions. For binary redistributions, reproduce them in the documentation or other materials provided with the distribution."
+      },
+      {
+        "situation": "Preparing advertising or documentation mentioning covered software",
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [676, 1142) SHA-256 353350d6758aa06393a8f60e3d2d7e2f2ae178ee58ee2245ad47d4dace2beccc",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/e237f0209d21ce7b339fbc37b268b771dbe44932/LICENSE.txt"
+          }
+        ],
+        "text": "The cited edition governs the software. Clause 3 requires the specified Zope Corporation acknowledgement in advertising materials and documentation mentioning features derived from, or use of, the covered software. The clause is waived when the advertised product includes an intact Zope distribution with its copyright and license included."
+      }
+    ],
+    "summary": "Redistribution and notice clauses from the exact Zope Public License edition."
+  },
+  "ZPL-2.0": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [1239, 1400) SHA-256 7c5083e5bc1f5f181e3262658fc10e39a64dab63abed9bec2ff2db028a55418c",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/1510a7cc447173ec097599f963a35febbe606d54/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the software. Clause 5 requires modified files to carry prominent notices stating that you changed the files and the date of any change."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [458, 811) SHA-256 c7b6cdc516b5ed05672c9338cb9ebcc887a7d272fbdf7b11150ea526d0aec4b9",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/1510a7cc447173ec097599f963a35febbe606d54/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the software. Clauses 1 and 2 require retaining the copyright notice given above, the list of conditions and the disclaimer in source redistributions. For binary redistributions, reproduce them in the documentation or other materials provided with the distribution."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping notices with a source or binary redistribution",
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [458, 811) SHA-256 c7b6cdc516b5ed05672c9338cb9ebcc887a7d272fbdf7b11150ea526d0aec4b9",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/1510a7cc447173ec097599f963a35febbe606d54/LICENSE.txt"
+          }
+        ],
+        "text": "The cited edition governs the software. Clauses 1 and 2 require retaining the copyright notice given above, the list of conditions and the disclaimer in source redistributions. For binary redistributions, reproduce them in the documentation or other materials provided with the distribution."
+      },
+      {
+        "situation": "Marking changed files",
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [1239, 1400) SHA-256 7c5083e5bc1f5f181e3262658fc10e39a64dab63abed9bec2ff2db028a55418c",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/1510a7cc447173ec097599f963a35febbe606d54/LICENSE.txt"
+          }
+        ],
+        "text": "The cited edition governs the software. Clause 5 requires modified files to carry prominent notices stating that you changed the files and the date of any change."
+      }
+    ],
+    "summary": "Redistribution and notice clauses from the exact Zope Public License edition."
+  },
+  "ZPL-2.1": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [1175, 1330) SHA-256 ba8fe4ebc5c60139e1c18f31b7b0d947fd3f7f0bcf11fe88119c68909aef2dae",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/af058a6b8ec4d2b501eee8d820c3542cb3addd3e/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the software. Clause 5 requires modified files to carry prominent notices stating that you changed the files and the date of any change."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [410, 762) SHA-256 e7ae3fb8486eb3ad71b79c7d19a6220ef62e5886da33d02ad8d1d32d06cf01eb",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/af058a6b8ec4d2b501eee8d820c3542cb3addd3e/LICENSE.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the software. Clauses 1 and 2 require retaining the accompanying copyright notice, the list of conditions and the disclaimer in source redistributions. For binary redistributions, reproduce them in the documentation or other materials provided with the distribution."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping notices with a source or binary redistribution",
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [410, 762) SHA-256 e7ae3fb8486eb3ad71b79c7d19a6220ef62e5886da33d02ad8d1d32d06cf01eb",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/af058a6b8ec4d2b501eee8d820c3542cb3addd3e/LICENSE.txt"
+          }
+        ],
+        "text": "The cited edition governs the software. Clauses 1 and 2 require retaining the accompanying copyright notice, the list of conditions and the disclaimer in source redistributions. For binary redistributions, reproduce them in the documentation or other materials provided with the distribution."
+      },
+      {
+        "situation": "Marking changed files",
+        "sources": [
+          {
+            "locator": "Exact publisher license bytes [1175, 1330) SHA-256 ba8fe4ebc5c60139e1c18f31b7b0d947fd3f7f0bcf11fe88119c68909aef2dae",
+            "url": "https://raw.githubusercontent.com/zopefoundation/Zope/af058a6b8ec4d2b501eee8d820c3542cb3addd3e/LICENSE.txt"
+          }
+        ],
+        "text": "The cited edition governs the software. Clause 5 requires modified files to carry prominent notices stating that you changed the files and the date of any change."
+      }
+    ],
+    "summary": "Redistribution and notice clauses from the exact Zope Public License edition."
   },
   "Zlib": {
     "dimensions": {

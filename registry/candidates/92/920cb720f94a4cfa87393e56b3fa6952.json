@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "920cb720f94a4cfa87393e56b3fa6952",
   "origin": {
     "artifacts": {
@@ -46,5 +51,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The exact cited U-Boot blob carries the 1995 IBM notice, while the fixed SPDX specimen names 2002. Retained archive witnesses include 1995 and 1999. The cited source presents a separate preceding GPL version 2 alternative."
 }
