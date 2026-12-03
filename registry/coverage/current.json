@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 327,
+      "accepted_entities": 328,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 359,
+        "accepted": 360,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 478
+        "unresolved": 477
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -97,35 +97,35 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2110,
-      "recorded_independently_reviewed_claims": 1113,
+      "recorded_claim_revisions": 2115,
+      "recorded_independently_reviewed_claims": 1116,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1014,
+      "selected_claims": 1017,
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "116a5f0175f317656e3fc88e8b8e70ff449e9bd022089cbc6394189f76390f63",
+      "dimension_assessments_sha256": "45da783113a205dde5669a0a9e6a6dc140438c88ef1972f320030b3051f21992",
       "dimension_states": {
-        "condition": 136,
+        "condition": 137,
         "documented": 120,
         "inapplicable": 2,
         "permission": 77,
         "restriction": 27,
         "unresolved": 110
       },
-      "dimensions": 472,
-      "provisional_explanations": 104,
-      "scenarios": 173,
-      "spdx_without_provisional_explanation": 722
+      "dimensions": 473,
+      "provisional_explanations": 105,
+      "scenarios": 174,
+      "spdx_without_provisional_explanation": 721
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T07:59:21Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T09:41:01Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "d5efd5d11fb2f6cccf260a18236730f6d603e5f6",
-    "sha256": "6bf665a039a3018e79fe145a0f049feefb40f82f08f28ed4118d478121e961f7",
-    "snapshot": "registry/coverage/snapshots/2026-12-03-opl-unrar-afl-and-lppl-0-2-43.json"
+    "commit": "2e1e4a3ffde0a9f4517be9a1d2e01dae6e58dac5",
+    "sha256": "94a70fdf6c55409be32b9cd9ad4f1cbc417ba2f09433e47bce02577bfe3ff9cb",
+    "snapshot": "registry/coverage/snapshots/2026-12-03-creative-commons-4-0-clauses-and-explanations-0-2-44.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -230,10 +230,11 @@
       "Add 8 exact candidate claim revisions and 3 canonical entities while retaining the previous installation and authentic-text scope.",
       "Record two accepted canonical identities and two claim-bound profiles while preserving earlier selection and installation scope.",
       "Preserve prior selections and add reviewed OPL, UnRAR and AFL evidence, ten scoped profiles, and five LPPL text routes.",
-      "Add eleven independently reviewed Creative Commons 4.0 clause claims and update five edition-specific provisional explanations, adding four and replacing the existing CC-BY-NC-4.0 explanation."
+      "Add eleven independently reviewed Creative Commons 4.0 clause claims and update five edition-specific provisional explanations, adding four and replacing the existing CC-BY-NC-4.0 explanation.",
+      "Add three independently reviewed claims, accept OFFIS and record its canonical entity, add one Aspell-RU provisional explanation, and update the rationale for the still-unresolved LZMA SDK 9.22 candidate."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-03-creative-commons-4-0-clauses-and-explanations-0-2-44.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-03-offis-identity-aspell-and-lzma-0-2-45.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
