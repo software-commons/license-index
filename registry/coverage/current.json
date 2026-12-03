@@ -97,35 +97,35 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2099,
-      "recorded_independently_reviewed_claims": 1102,
+      "recorded_claim_revisions": 2110,
+      "recorded_independently_reviewed_claims": 1113,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1003,
+      "selected_claims": 1014,
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "69e68967a6298b68fe304bfc5ea94a1c38ea5aa89f3303251d2b745d000a9b79",
+      "dimension_assessments_sha256": "116a5f0175f317656e3fc88e8b8e70ff449e9bd022089cbc6394189f76390f63",
       "dimension_states": {
-        "condition": 131,
+        "condition": 136,
         "documented": 120,
         "inapplicable": 2,
-        "permission": 76,
-        "restriction": 24,
+        "permission": 77,
+        "restriction": 27,
         "unresolved": 110
       },
-      "dimensions": 463,
-      "provisional_explanations": 100,
-      "scenarios": 163,
-      "spdx_without_provisional_explanation": 726
+      "dimensions": 472,
+      "provisional_explanations": 104,
+      "scenarios": 173,
+      "spdx_without_provisional_explanation": 722
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T04:12:48Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T07:59:21Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "244f02e0f883ea0527ffe933444e49bc23963595",
-    "sha256": "5754d26e355b06884fdfd4b0c76ccdc7d0247e510d5382c59f14f070ca593b79",
-    "snapshot": "registry/coverage/snapshots/2026-12-02-egenix-ruby-and-bounded-profiles-0-2-42.json"
+    "commit": "d5efd5d11fb2f6cccf260a18236730f6d603e5f6",
+    "sha256": "6bf665a039a3018e79fe145a0f049feefb40f82f08f28ed4118d478121e961f7",
+    "snapshot": "registry/coverage/snapshots/2026-12-03-opl-unrar-afl-and-lppl-0-2-43.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -229,10 +229,11 @@
       "Add four exact documentary claim revisions and two accepted canonical entities. Preserve all prior installation and authentic-text coverage.",
       "Add 8 exact candidate claim revisions and 3 canonical entities while retaining the previous installation and authentic-text scope.",
       "Record two accepted canonical identities and two claim-bound profiles while preserving earlier selection and installation scope.",
-      "Preserve prior selections and add reviewed OPL, UnRAR and AFL evidence, ten scoped profiles, and five LPPL text routes."
+      "Preserve prior selections and add reviewed OPL, UnRAR and AFL evidence, ten scoped profiles, and five LPPL text routes.",
+      "Add eleven independently reviewed Creative Commons 4.0 clause claims and update five edition-specific provisional explanations, adding four and replacing the existing CC-BY-NC-4.0 explanation."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-03-opl-unrar-afl-and-lppl-0-2-43.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-03-creative-commons-4-0-clauses-and-explanations-0-2-44.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
