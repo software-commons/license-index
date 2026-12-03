@@ -104,28 +104,28 @@
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "bb0fe79ee7431341dc1895ab9982658a0635102263dd12f8ab56450f960908eb",
+      "dimension_assessments_sha256": "7f7b155c6f344c29f675c737f0a74213be4c578b7fc0bf22b18606788e3367ea",
       "dimension_states": {
         "condition": 146,
-        "documented": 120,
+        "documented": 125,
         "inapplicable": 2,
         "permission": 78,
         "restriction": 28,
         "unresolved": 110
       },
-      "dimensions": 484,
-      "provisional_explanations": 112,
-      "scenarios": 185,
-      "spdx_without_provisional_explanation": 714
+      "dimensions": 489,
+      "provisional_explanations": 116,
+      "scenarios": 189,
+      "spdx_without_provisional_explanation": 710
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T18:02:53Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T19:28:02Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "b4650c20e4f20ebc0b903e209347f6a1e36d6e35",
-    "sha256": "1d3dc5fb84bbbed1875bbd11a2bee2c759f2be4cb779ae59edec817091b4de84",
-    "snapshot": "registry/coverage/snapshots/2026-12-03-cc-by-nc-sa-attribution-explanation-0-2-47.json"
+    "commit": "84469faa15e1a01a5823ec45c0ccc7d11df9bc86",
+    "sha256": "1d85855105c85bfae52fbe96d76d1c38082bc250f4bb2ad8848fae85eabd6178",
+    "snapshot": "registry/coverage/snapshots/2026-12-03-afl-2-1-document-redistribution-0-2-48.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -234,10 +234,11 @@
       "Add three independently reviewed claims, accept OFFIS and record its canonical entity, add one Aspell-RU provisional explanation, and update the rationale for the still-unresolved LZMA SDK 9.22 candidate.",
       "Add six provisional explanations grounded in previously selected claims and update the rationale for eight still-unresolved candidates.",
       "Add one provisional attribution explanation for CC-BY-NC-SA-4.0, grounded in its already selected sharing-attribution claim.",
-      "Add one independently reviewed documentary claim about permission to redistribute the archived Academic Free License 2.1 license document unchanged."
+      "Add one independently reviewed documentary claim about permission to redistribute the archived Academic Free License 2.1 license document unchanged.",
+      "Add four provisional documentary explanations for MIT-0, NIST-PD-fallback, NIST-PD-TNT, and Ruby, grounded in already selected publisher-identity claims."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-03-afl-2-1-document-redistribution-0-2-48.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-03-four-documentary-explanations-0-2-49.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

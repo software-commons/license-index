@@ -4449,6 +4449,41 @@
     ],
     "summary": "The MIT text grants broad permission to use, modify and distribute the software. Copies or substantial portions must include the copyright and permission notices."
   },
+  "MIT-0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,58) sha256:a6b0332ec94697b606132eeb859b8f9966ec8db572c964b8398bab61d6e635d1",
+            "url": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0"
+          },
+          {
+            "locator": "Protected publisher witness bytes [58,916) sha256:76fbad0c242302aa8c09159cc637c7f8e3e739a105408c726877ec02c45af231",
+            "url": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned AWS notice omits the standard MIT notice-retention condition."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the notice for a dependency",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,58) sha256:a6b0332ec94697b606132eeb859b8f9966ec8db572c964b8398bab61d6e635d1",
+            "url": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0"
+          },
+          {
+            "locator": "Protected publisher witness bytes [58,916) sha256:76fbad0c242302aa8c09159cc637c7f8e3e739a105408c726877ec02c45af231",
+            "url": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0"
+          }
+        ],
+        "text": "Match the notice shipped with the dependency to the pinned AWS MIT No Attribution file before relying on this finding. Check any other notices shipped with the dependency separately."
+      }
+    ],
+    "summary": "The pinned AWS MIT No Attribution notice has its own permission grant and disclaimer."
+  },
   "MPL-1.1": {
     "dimensions": {
       "copyright_grant": {
@@ -4818,6 +4853,70 @@
       }
     ],
     "summary": "Documentary reference for Net Boolean Public License v1."
+  },
+  "NIST-PD-TNT": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [1049,1662) sha256:9a0f147284e9e0aaf4b1d47782efd725830cefa1c3d7b6d97fd7cd62d015e18e",
+            "url": "https://web.archive.org/web/20241127211738id_/https://math.nist.gov/tnt/download.html"
+          }
+        ],
+        "state": "documented",
+        "text": "The archived page describes the toolkit as U.S. public-domain software developed by NIST federal employees in their official duties."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [1049,1662) sha256:9a0f147284e9e0aaf4b1d47782efd725830cefa1c3d7b6d97fd7cd62d015e18e",
+            "url": "https://web.archive.org/web/20241127211738id_/https://math.nist.gov/tnt/download.html"
+          }
+        ],
+        "state": "documented",
+        "text": "The archived notice asks for acknowledgment when the toolkit is incorporated into redistributable libraries or applications."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Incorporating the toolkit in a redistributable library",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [1049,1662) sha256:9a0f147284e9e0aaf4b1d47782efd725830cefa1c3d7b6d97fd7cd62d015e18e",
+            "url": "https://web.archive.org/web/20241127211738id_/https://math.nist.gov/tnt/download.html"
+          }
+        ],
+        "text": "Check that the toolkit version is covered by the identified notice and record its acknowledgment request in your notice review."
+      }
+    ],
+    "summary": "The November 2024 archive preserves the download-page notice for the NIST Template Numerical Toolkit."
+  },
+  "NIST-PD-fallback": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [40,1676) sha256:405027ead402e92b06f514dc3fef94f5cbb6abf2d4774a35fc85acf5cd8799df",
+            "url": "https://raw.githubusercontent.com/usnistgov/fipy/86aaa5c2ba2c6f1be19593c5986071cf6568cc34/LICENSE.rst"
+          }
+        ],
+        "state": "documented",
+        "text": "The FiPy notice states fallback permissions to the extent NIST may hold copyright in the material."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Reviewing the notice in a FiPy distribution",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [40,1676) sha256:405027ead402e92b06f514dc3fef94f5cbb6abf2d4774a35fc85acf5cd8799df",
+            "url": "https://raw.githubusercontent.com/usnistgov/fipy/86aaa5c2ba2c6f1be19593c5986071cf6568cc34/LICENSE.rst"
+          }
+        ],
+        "text": "Check the distribution’s license file against the pinned FiPy representation. Keep the public-domain statement and the fallback permission distinct in your record."
+      }
+    ],
+    "summary": "The pinned FiPy license file records a U.S. public-domain statement and separate fallback permissions."
   },
   "NLOD-2.0": {
     "dimensions": {
@@ -6974,6 +7073,41 @@
       }
     ],
     "summary": "PolyForm Noncommercial 1.0.0 grants copyright permission for permitted purposes and has separate clauses for distribution and changes. Its personal-use and institutional-use clauses identify different ways a purpose can qualify."
+  },
+  "Ruby": {
+    "dimensions": {
+      "license_choice": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [208,2503) sha256:75b48a0c2aec671f193d9d18501c3ef42af2c577c1bea701e1215f99718db44c",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/7da63cd80fa13606e17b29f3a79dc0b00e809ef0/COPYING"
+          },
+          {
+            "locator": "Protected publisher witness bytes [74,205) sha256:4a201df44421d01425284f2904ba098bee7c5c07417c69100938d2c3dccdb75d",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/7da63cd80fa13606e17b29f3a79dc0b00e809ef0/COPYING"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned COPYING file presents the six-condition Ruby license and the two-clause BSDL as alternatives."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Recording the license used for a Ruby release",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [208,2503) sha256:75b48a0c2aec671f193d9d18501c3ef42af2c577c1bea701e1215f99718db44c",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/7da63cd80fa13606e17b29f3a79dc0b00e809ef0/COPYING"
+          },
+          {
+            "locator": "Protected publisher witness bytes [74,205) sha256:4a201df44421d01425284f2904ba098bee7c5c07417c69100938d2c3dccdb75d",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/7da63cd80fa13606e17b29f3a79dc0b00e809ef0/COPYING"
+          }
+        ],
+        "text": "Check the COPYING file supplied with the release and record which offered terms apply to your use. Keep the terms of each option together."
+      }
+    ],
+    "summary": "The pinned Ruby 1.9.3 COPYING file presents the six Ruby conditions and a separate two-clause BSDL option."
   },
   "SWL": {
     "dimensions": {
