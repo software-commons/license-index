@@ -82,17 +82,50 @@ jobs:
             exit 0
           fi
           staging=$(mktemp -d)
-          trap 'rm -rf -- "$staging"' EXIT
-          mkdir "$staging/first" "$staging/second"
+          overlap_pid=
+          cleanup_staging() {
+            local result=$? pid=${overlap_pid:-}
+            trap - EXIT
+            trap '' INT TERM HUP
+            # A signal can arrive between the background launch and recording $!.
+            if [[ -z "$pid" ]]; then
+              pid=$(jobs -pr)
+            fi
+            if [[ "$pid" =~ ^[0-9]+$ ]]; then
+              kill -TERM "$pid" 2>/dev/null || true
+              wait "$pid" || true
+            fi
+            rm -rf -- "$staging"
+            exit "$result"
+          }
+          trap cleanup_staging EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          trap 'exit 129' HUP
           build_both() {
-            local first_pid second_pid failed=0
-            "$@" "$staging/first" &
+            local target=$1 first_pid second_pid first_active=1 second_active=1
+            shift
+            mkdir -p -- "$target/first" "$target/second"
+            "$@" "$target/first" &
             first_pid=$!
-            "$@" "$staging/second" &
+            "$@" "$target/second" &
             second_pid=$!
-            wait "$first_pid" || failed=1
-            wait "$second_pid" || failed=1
-            test "$failed" -eq 0
+            # Observe both statuses without blocking on either running replica.
+            # A failure exits this worker so the supervisor tears down all worker groups.
+            while (( first_active || second_active )); do
+              if (( first_active )) && ! kill -0 "$first_pid" 2>/dev/null; then
+                wait "$first_pid" || return "$?"
+                first_active=0
+              fi
+              if (( second_active )) && ! kill -0 "$second_pid" 2>/dev/null; then
+                wait "$second_pid" || return "$?"
+                second_active=0
+              fi
+              if (( first_active || second_active )); then
+                sleep 0.05
+              fi
+            done
+            return 0
           }
           build_development() {
             python -I -B tools/run_isolated.py index bundle "$1/development.zip" --policy ../policy
@@ -100,21 +133,110 @@ jobs:
           stage_candidate() {
             python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json"
           }
-          if [[ -f sces/publication.json ]]; then
-            build_both build_development
-            cmp "$staging/first/development.zip" "$staging/second/development.zip"
-            python -I -B -m zipfile -e "$staging/first/development.zip" "$staging/offline"
+          validate_development() {
+            local target=$staging/development
+            build_both "$target" build_development
+            cmp "$target/first/development.zip" "$target/second/development.zip"
+            python -I -B -m zipfile -e "$target/first/development.zip" "$target/offline"
             (
-              cd "$staging/offline"
+              cd "$target/offline"
               python -I -B tools/run_isolated.py index validate
             )
-            build_both stage_candidate
-            cmp "$staging/first/candidate.zip" "$staging/second/candidate.zip"
-            cmp "$staging/first/REQUEST.json" "$staging/second/REQUEST.json"
-            request_digest=$(sha256sum "$staging/first/REQUEST.json" | cut -d ' ' -f 1)
-            python -I -B tools/run_isolated.py verify_release "$staging/first/REQUEST.json" \
-              --request-sha256 "$request_digest" --zip "$staging/first/candidate.zip"
+          }
+          validate_candidate() {
+            local target=$staging/candidate request_digest
+            build_both "$target" stage_candidate
+            cmp "$target/first/candidate.zip" "$target/second/candidate.zip"
+            cmp "$target/first/REQUEST.json" "$target/second/REQUEST.json"
+            request_digest=$(sha256sum "$target/first/REQUEST.json" | cut -d ' ' -f 1)
+            python -I -B tools/run_isolated.py verify_release "$target/first/REQUEST.json" \
+              --request-sha256 "$request_digest" --zip "$target/first/candidate.zip"
+          }
+          if [[ -f sces/publication.json ]]; then
+            export staging
+            export -f build_both build_development stage_candidate validate_development validate_candidate
+            python -I -B - "${args[@]}" <<'REGISTRY_OVERLAP' &
+          import os
+          import signal
+          import subprocess
+          import sys
+          import time
+
+          children = []
+          interrupted = None
+
+
+          def request_stop(signum, _frame):
+              global interrupted
+              if interrupted is None:
+                  interrupted = signum
+
+
+          def signal_group(pid, signum):
+              try:
+                  os.killpg(pid, signum)
+                  return True
+              except ProcessLookupError:
+                  return False
+
+
+          def stop_workers():
+              for child in children:
+                  signal_group(child.pid, signal.SIGTERM)
+              deadline = time.monotonic() + 2
+              while time.monotonic() < deadline:
+                  for child in children:
+                      child.poll()
+                  if not any(signal_group(child.pid, 0) for child in children):
+                      break
+                  time.sleep(0.05)
+              for child in children:
+                  signal_group(child.pid, signal.SIGKILL)
+                  child.wait()
+
+
+          for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+              signal.signal(signum, request_stop)
+
+          env = os.environ.copy()
+          env.pop('BASH_ENV', None)
+          env.pop('ENV', None)
+          complete = False
+          try:
+              for block in ('validate_development', 'validate_candidate'):
+                  if interrupted is not None:
+                      break
+                  children.append(subprocess.Popen(
+                      ['bash', '--noprofile', '--norc', '-euo', 'pipefail', '-c',
+                       'set +m; args=("$@"); "$0"', block, *sys.argv[1:]],
+                      env=env, stdin=subprocess.DEVNULL, start_new_session=True,
+                  ))
+              while interrupted is None:
+                  statuses = [child.poll() for child in children]
+                  if any(code is not None and code != 0 for code in statuses):
+                      break
+                  if statuses == [0, 0]:
+                      complete = True
+                      break
+                  time.sleep(0.05)
+          finally:
+              if not complete:
+                  stop_workers()
+
+          if interrupted is not None:
+              sys.exit(128 + interrupted)
+          sys.exit(0 if complete else 1)
+          REGISTRY_OVERLAP
+            overlap_pid=$!
+            if wait "$overlap_pid"; then
+              overlap_pid=
+            else
+              result=$?
+              overlap_pid=
+              exit "$result"
+            fi
           else
+            mkdir -- "$staging/first"
             if stage_candidate "$staging/first" 2> "$staging/error"; then
               echo 'Staging succeeded without an active selection' >&2
               exit 1
