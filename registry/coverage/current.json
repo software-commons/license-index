@@ -104,28 +104,28 @@
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "7f7b155c6f344c29f675c737f0a74213be4c578b7fc0bf22b18606788e3367ea",
+      "dimension_assessments_sha256": "5b1eaa999c3f78b39e054b3cc8187c95f63520b22e7e3191f4e26e154611d943",
       "dimension_states": {
         "condition": 146,
-        "documented": 125,
+        "documented": 132,
         "inapplicable": 2,
         "permission": 78,
         "restriction": 28,
         "unresolved": 110
       },
-      "dimensions": 489,
-      "provisional_explanations": 116,
-      "scenarios": 189,
-      "spdx_without_provisional_explanation": 710
+      "dimensions": 496,
+      "provisional_explanations": 120,
+      "scenarios": 193,
+      "spdx_without_provisional_explanation": 706
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T19:28:02Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-03T20:58:08Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "84469faa15e1a01a5823ec45c0ccc7d11df9bc86",
-    "sha256": "1d85855105c85bfae52fbe96d76d1c38082bc250f4bb2ad8848fae85eabd6178",
-    "snapshot": "registry/coverage/snapshots/2026-12-03-afl-2-1-document-redistribution-0-2-48.json"
+    "commit": "238bbdd88b74a27008884ec1a48d342d58932934",
+    "sha256": "b900ae10d9d4a6169d644c5741e67d99d9c50bfaf1307b36bcfa9957853a5033",
+    "snapshot": "registry/coverage/snapshots/2026-12-03-four-documentary-explanations-0-2-49.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -235,10 +235,11 @@
       "Add six provisional explanations grounded in previously selected claims and update the rationale for eight still-unresolved candidates.",
       "Add one provisional attribution explanation for CC-BY-NC-SA-4.0, grounded in its already selected sharing-attribution claim.",
       "Add one independently reviewed documentary claim about permission to redistribute the archived Academic Free License 2.1 license document unchanged.",
-      "Add four provisional documentary explanations for MIT-0, NIST-PD-fallback, NIST-PD-TNT, and Ruby, grounded in already selected publisher-identity claims."
+      "Add four provisional documentary explanations for MIT-0, NIST-PD-fallback, NIST-PD-TNT, and Ruby, grounded in already selected publisher-identity claims.",
+      "Add four provisional documentary explanations for Autoconf 3.0, Bison 1.24, PCRE2 and Romic using publisher-relationship claims already selected on protected main."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-03-four-documentary-explanations-0-2-49.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-03-four-documentary-exception-explanations-0-2-50.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
