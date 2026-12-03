@@ -1073,6 +1073,33 @@
     ],
     "summary": "Source redistribution conditions for Aspell-RU."
   },
+  "Autoconf-exception-3.0": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,1866) sha256:1f1cde9fb68b9b3cff18c420894bec5bd4defacd700b7d13df54a887301e5350",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/5ec29d5a4991e1fee322a48e7358e5bcd17c645c/COPYING.EXCEPTION"
+          }
+        ],
+        "state": "documented",
+        "text": "The exception describes itself as an additional permission under section 7 of GNU GPL version 3 for a file bearing the specified rights-holder notice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying the exception in an Autoconf file",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,1866) sha256:1f1cde9fb68b9b3cff18c420894bec5bd4defacd700b7d13df54a887301e5350",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/5ec29d5a4991e1fee322a48e7358e5bcd17c645c/COPYING.EXCEPTION"
+          }
+        ],
+        "text": "Compare the edition and the rights-holder notice in the file with the pinned Autoconf exception before relying on this identification."
+      }
+    ],
+    "summary": "The Free Software Foundation’s standalone Autoconf Configure Script Exception identifies itself as version 3.0 and is dated 18 August 2009."
+  },
   "BSD-2-Clause": {
     "dimensions": {
       "copyright_grant": {
@@ -1335,6 +1362,33 @@
       }
     ],
     "summary": "The Business Source License 1.1 uses project-specific parameters. Its initial use terms are replaced by a stated Change License at the earlier of the specified date or the version-specific anniversary in the text."
+  },
+  "Bison-exception-1.24": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [199,1123) sha256:95142d9bc712b654b28e341a56f3c2231a0e715bd20eeeb0109b16a683891c53",
+            "url": "https://raw.githubusercontent.com/akimd/bison/c245d0d38d2285834016a3815a9a0e8e02eca212/bison.simple"
+          }
+        ],
+        "state": "documented",
+        "text": "The same pinned notice names GNU GPL version 2 or any later version as the base license."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying a historical exception in a Bison parser skeleton",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [199,1123) sha256:95142d9bc712b654b28e341a56f3c2231a0e715bd20eeeb0109b16a683891c53",
+            "url": "https://raw.githubusercontent.com/akimd/bison/c245d0d38d2285834016a3815a9a0e8e02eca212/bison.simple"
+          }
+        ],
+        "text": "Compare the notice shipped with the parser skeleton with the pinned notice. Record the GPL version choice and the output-use exception stated there."
+      }
+    ],
+    "summary": "The GNU Bison parser skeleton notice attributes an output-use exception to Bison version 1.24."
   },
   "CC-BY-4.0": {
     "dimensions": {
@@ -6977,6 +7031,69 @@
     ],
     "summary": "The selected documentary relationship concerns the openjdk-assembly-exception-publisher-reference specimen."
   },
+  "PCRE2-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [2428,2637) sha256:14020cb80e69be07f565c0744335a1385d7a21fa3829d52cfb2ad61c7201f05b",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          },
+          {
+            "locator": "Protected publisher witness bytes [3598,4010) sha256:c649afa6bd0b216ade38007fa72386771dce223e338814670a22c385fa3e62a9",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The project files tie the described exemption to condition 2 of the 3-Clause BSD License."
+      },
+      "direct_binary_notices": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [2428,2637) sha256:14020cb80e69be07f565c0744335a1385d7a21fa3829d52cfb2ad61c7201f05b",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          },
+          {
+            "locator": "Protected publisher witness bytes [3598,4010) sha256:c649afa6bd0b216ade38007fa72386771dce223e338814670a22c385fa3e62a9",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "In the described binary chain, package A includes PCRE2 and must satisfy condition 2."
+      },
+      "downstream_binary_notices": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [2428,2637) sha256:14020cb80e69be07f565c0744335a1385d7a21fa3829d52cfb2ad61c7201f05b",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          },
+          {
+            "locator": "Protected publisher witness bytes [3598,4010) sha256:c649afa6bd0b216ade38007fa72386771dce223e338814670a22c385fa3e62a9",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "In the described chain, package B includes A. The stated condition on B turns on whether B uses PCRE2 independently."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking notices for a binary package that includes package A",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [2428,2637) sha256:14020cb80e69be07f565c0744335a1385d7a21fa3829d52cfb2ad61c7201f05b",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          },
+          {
+            "locator": "Protected publisher witness bytes [3598,4010) sha256:c649afa6bd0b216ade38007fa72386771dce223e338814670a22c385fa3e62a9",
+            "url": "https://raw.githubusercontent.com/PCRE2Project/pcre2/2e7e48c2e3c5fdb219f29632053a11c6aaa86a78/LICENCE.md"
+          }
+        ],
+        "text": "Use the pinned notice to distinguish using PCRE2 through package A from independently using PCRE2. Identify which use the binary package contains."
+      }
+    ],
+    "summary": "The pinned PCRE2 project licence files describe a binary-package exception to condition 2 of the 3-Clause BSD License."
+  },
   "PolyForm-Noncommercial-1.0.0": {
     "dimensions": {
       "commercial_use": {
@@ -7931,6 +8048,55 @@
       }
     ],
     "summary": "Application conditions for the exact publisher notice of polyparse-exception."
+  },
+  "romic-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [55,284) sha256:2d0e9153bc835059656ea0d3658409042d2d7d5ed196f25435b6812390eaf22b",
+            "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE"
+          },
+          {
+            "locator": "Protected publisher witness bytes [286,559) sha256:18ba37ad0fe95277a25b1fd96fc6d9bb9363e6d6b14068c12bda9b98b6862dab",
+            "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE"
+          }
+        ],
+        "state": "documented",
+        "text": "The surrounding notice elects GNU AGPL version 3 or later. The additional permission expressly cites GNU AGPL version 3 section 7."
+      },
+      "linking_scope": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [55,284) sha256:2d0e9153bc835059656ea0d3658409042d2d7d5ed196f25435b6812390eaf22b",
+            "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE"
+          },
+          {
+            "locator": "Protected publisher witness bytes [286,559) sha256:18ba37ad0fe95277a25b1fd96fc6d9bb9363e6d6b14068c12bda9b98b6862dab",
+            "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE"
+          }
+        ],
+        "state": "documented",
+        "text": "The sampled additional permission addresses other code linked or combined with the covered work."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying the notice on a Mitm.js dependency",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [55,284) sha256:2d0e9153bc835059656ea0d3658409042d2d7d5ed196f25435b6812390eaf22b",
+            "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE"
+          },
+          {
+            "locator": "Protected publisher witness bytes [286,559) sha256:18ba37ad0fe95277a25b1fd96fc6d9bb9363e6d6b14068c12bda9b98b6862dab",
+            "url": "https://raw.githubusercontent.com/moll/node-mitm/bbf24b8bd7596dc6e091e625363161ce91984fc7/LICENSE"
+          }
+        ],
+        "text": "Record the version election and the additional permission in the sampled notice. Check that the dependency ships the same notice before using this documentary finding."
+      }
+    ],
+    "summary": "The sampled Mitm.js notice records an additional permission under GNU AGPL version 3 section 7."
   },
   "rsync-linking-exception": {
     "dimensions": {
