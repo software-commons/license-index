@@ -1046,6 +1046,33 @@
     ],
     "summary": "Apache License 2.0 provides explicit contributor copyright and qualified patent grants. Redistribution has license-copy and notice conditions, with additional treatment of modified files and a relevant upstream NOTICE."
   },
+  "Aspell-RU": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "aspell6-ru-0.99f7-1/Copyright in the exact pinned compressed release archive. Half-open member bytes [442, 660) SHA-256 e3fe3a4774b8150001296743b7e2237d7a9ab5b3d4aaae93f2c60e1d37b13c22.",
+            "url": "https://ftp.gnu.org/gnu/aspell/dict/ru/aspell6-ru-0.99f7-1.tar.bz2"
+          }
+        ],
+        "state": "condition",
+        "text": "You rely on the notice to redistribute modifications to the named dictionary components or binaries made from modified sources. The notice permits redistribution of modifications in patch form and separately permits redistribution of binaries made from modified sources. It reserves other rights. The claim covers the quoted historical notice and its named components. It does not decide a distribution right under a different notice or independent authority."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Redistributing changes to the sampled Aspell Russian dictionary",
+        "sources": [
+          {
+            "locator": "aspell6-ru-0.99f7-1/Copyright in the exact pinned compressed release archive. Half-open member bytes [442, 660) SHA-256 e3fe3a4774b8150001296743b7e2237d7a9ab5b3d4aaae93f2c60e1d37b13c22.",
+            "url": "https://ftp.gnu.org/gnu/aspell/dict/ru/aspell6-ru-0.99f7-1.tar.bz2"
+          }
+        ],
+        "text": "You rely on the notice to redistribute modifications to the named dictionary components or binaries made from modified sources. The notice permits redistribution of modifications in patch form and separately permits redistribution of binaries made from modified sources. It reserves other rights. The claim covers the quoted historical notice and its named components. It does not decide a distribution right under a different notice or independent authority."
+      }
+    ],
+    "summary": "Source redistribution conditions for Aspell-RU."
+  },
   "BSD-2-Clause": {
     "dimensions": {
       "copyright_grant": {

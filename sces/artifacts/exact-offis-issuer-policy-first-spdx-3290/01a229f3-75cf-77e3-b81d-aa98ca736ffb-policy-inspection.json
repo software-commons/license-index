@@ -1,0 +1,99 @@
+{
+  "execution": "01a229f3-75cf-77e3-b81d-aa98ca736ffb",
+  "phase": "independent",
+  "events_sha256": "9a573b548b9cc520f6bce8487d9a1162763810c19d04e37b818c10a745337baa",
+  "session_sha256": "9f3a28775b0e59eb6eb44ad956f812bd47cc87c65753887a01fb5b0d6d100ba9",
+  "source_manifest_sha256": "dc57cfdd294edfaf33e4e3361b15c702104899f5a2ca64f71b689d020c645514",
+  "policy_checkpoint": [
+    "I read the SCES Evidence Standard, Codex Research Protocol, research task brief, index adoption manifest, and CI workflow. The CI pins policy commit `ab26f278`, and the adoption manifest pins bundle digest `14da3f31`. The review requires fresh inspection, all six dependency checks, and a recorded challenge and reproduction where feasible."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-3a3c42c8-137f-4a91-a488-4c14553212ba",
+      "acquisition_id": "9a43b32bbf8f4670acfc028bdfb7c26a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-2bf0773e-b928-4e97-8538-a9773963e65b",
+      "acquisition_id": "1e90053526204c109cd031174b748a24"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-0a8c7d23-a9f5-40c8-aa75-794597f1aa60",
+      "acquisition_id": "d58b164428774511801b5e69cd8f021c"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-b9ce44a1-aa6f-4296-947c-472bcf68aa65",
+      "acquisition_id": "1e5ca8ca6eb742a5b618a4be2369f236"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-a71d0949-c3ea-4ec9-a61b-b553013e01e0",
+      "acquisition_id": "4f023525664446aba1b0ea2f82251dd0"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-895cd300-534f-49ee-93b0-905665ad51d7",
+      "acquisition_id": "819c6fd1434f415fa2229d5b0cca99ce"
+    },
+    {
+      "alias": "offis-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/OFFIS.json",
+      "bytes": 4225,
+      "source_sha256": "fcd1161305a587ab5068eb9cb72a3a3f616ddd0a5a6702ea3e64d0e6259db770",
+      "native_ordinal": 48,
+      "native_event": "exec-f760f3f6-23d7-45f3-8095-bfa55c6186c5",
+      "acquisition_id": "e3093a93013a4597a186b06e0a3d886a"
+    },
+    {
+      "alias": "offis-direct-witness-1",
+      "url": "https://raw.githubusercontent.com/DCMTK/dcmtk/efa5abd383a0f3ca65b40d657644be6f748edf9c/COPYRIGHT",
+      "bytes": 7263,
+      "source_sha256": "2e1bcf27d4447d617430387b7fec63be65f136a195628ca111a272277c829719",
+      "native_ordinal": 54,
+      "native_event": "exec-d27a9807-be40-46cf-a268-473c9802a530",
+      "acquisition_id": "c4ddb6fad9c24a1aa8d6f8bc30607160"
+    },
+    {
+      "alias": "offis-direct-witness-2",
+      "url": "https://sources.debian.org/data/main/x/xmedcon/0.14.1-1/libs/dicom/README",
+      "bytes": 4071,
+      "source_sha256": "a6bbe0eddb419a26102259848d4b1535f95a706db15a9a2c642c657358fb5b62",
+      "native_ordinal": 59,
+      "native_event": "exec-52984d90-99dd-437e-bddd-7d981774300e",
+      "acquisition_id": "bfd0bfab1d78479b874b7b109bca99cc"
+    }
+  ],
+  "conclusions": {
+    "OFFIS spdx-membership": "supported",
+    "OFFIS instrument-identity": "supported"
+  }
+}

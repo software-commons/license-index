@@ -1,6 +1,11 @@
 {
   "disposition": "unresolved",
-  "history": [],
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "d3aa1e7458e047a4821252be6e4e3659",
   "origin": {
     "artifacts": {
@@ -47,5 +52,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "The pinned LZMA SDK 9.22 archive reproduces the authorship and public-domain statement. Six permission passages differ from the fixed SPDX composite, including the permitted acts and distribution forms. The later publisher page matches the fixed 38-word permission paragraph and separately states public-domain status in shorter wording. The full fixed composite remains unverified as a contemporaneous 9.22 issuer document."
 }
