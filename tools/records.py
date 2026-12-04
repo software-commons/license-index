@@ -231,9 +231,23 @@ class Catalog:
                 found.append(row)
         return sorted(found, key=lambda row: (row["origin"]["identifier"].casefold(), row["id"]))
 
-    def profile(self, row):
+    def profile_key(self, row):
         origin = row["origin"]
-        return self.profiles.get(origin["identifier"]) if origin["kind"] == "spdx" else None
+        if origin["kind"] == "spdx":
+            return origin["identifier"]
+        if origin["kind"] == "publisher" and row["disposition"] == "accepted":
+            return row["id"]
+        return None
+
+    def profile_subject(self, key):
+        row = self.candidates.get(key)
+        if (row is not None and row["origin"]["kind"] == "publisher"
+                and row["disposition"] == "accepted"):
+            return row
+        return self.spdx_exact(key)
+
+    def profile(self, row):
+        return self.profiles.get(self.profile_key(row))
 
     def describe(self, row):
         origin = row["origin"]
