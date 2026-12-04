@@ -1,0 +1,83 @@
+{
+  "execution": "01a23580-7f35-7943-a6f1-16f4eb57f2f2",
+  "phase": "independent",
+  "events_sha256": "c497591879bb808fcd5d6f18971e5bfb8054d852b149f704480646baae91150f",
+  "session_sha256": "68fcd4c1d932835790195d2c11bf71b1716056cffa3cebaa654269ceb8ab8044",
+  "source_manifest_sha256": "e6bb198788098c2aaf68bb218f47821d4d7e67e62d2528eb93222411beb0f678",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded before the substantive reads. The CI workflow pins SCES-1.0 at `ab26f278`, and the index adoption record declares bundle digest `14da3f31`. The review covers four conditional claims against the publisher\u2019s English legal code for the two named editions."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-1bae17a4-aa25-4cf4-ad34-39da129cc476",
+      "acquisition_id": "d2c1aa5f8ec5445585d9b57c032eb003"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-3485a547-e0d2-45f0-9402-7974242ea3c3",
+      "acquisition_id": "0f60f86161374b1dbe7af48454c45c97"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-b9411f55-e8db-4fb9-a0cc-31618deb9e85",
+      "acquisition_id": "66be528ee16347af94213edb2f984843"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-910bd8f6-814d-4999-888e-f9e64abee155",
+      "acquisition_id": "819c5ec9b6a14d6b931a7910cd489cff"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-6da8a4c5-4b5f-422b-9cae-d640df653990",
+      "acquisition_id": "9d1fc1922d644abfa1ecbae23bc9b930"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-by-nc-2-5-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.5/legalcode.en.html",
+      "bytes": 37651,
+      "source_sha256": "0ec22fbc67fbc12ad4eb026abae7eb27cfae3463cd8574f5e43af3f25a9c2d7e",
+      "native_ordinal": 44,
+      "native_event": "exec-0a1d212c-5484-47d4-af25-1c728c7d05ca",
+      "acquisition_id": "201fd6e260b54f49bf750bc5e5d09328"
+    },
+    {
+      "alias": "cc-by-nc-sa-2-5-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.5/legalcode.en.html",
+      "bytes": 40235,
+      "source_sha256": "be09c772ee50550d3663ac4d4a46f731b1fb031232fe5e2e26f90799a12b7a6c",
+      "native_ordinal": 49,
+      "native_event": "exec-e22304e1-9eeb-42df-ba12-9e5aeecb3d9a",
+      "acquisition_id": "bb51661846d94ef5872e5807b29d963b"
+    }
+  ],
+  "conclusions": {
+    "cc-by-nc-2-5-generic-public-attribution": "supported",
+    "cc-by-nc-2-5-generic-variant-grant-condition": "supported",
+    "cc-by-nc-sa-2-5-generic-public-attribution": "supported",
+    "cc-by-nc-sa-2-5-generic-variant-grant-condition": "supported"
+  }
+}
