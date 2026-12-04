@@ -1578,6 +1578,33 @@
     ],
     "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
   },
+  "CC-BY-3.0-AT": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4(b) and its cited qualifications, exact publisher bytes [25008, 25538) SHA-256 11c7145f85bbbafe5ff09c7b64394d1e97d964a6e1f84509b78f4ed897baecfd, [25555, 27368) SHA-256 158ca712d5bda3b2ba0df727303b71d75b7762eef6daacf8608fb4ed97571104, [29007, 29417) SHA-256 d5976eb062cdcc8ccdb61971fcca049e96d5e437acfe09b53e10deb0f238ac78.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/at/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Subject to any applicable notice under Section 4(a), preserve associated rights notices and acknowledge authorship or rights holding in a form appropriate to the use. To the extent known, provide the name or pseudonym of the rights holder and/or the attribution recipient designated by the licensor, the title, and, in a practicable form, the URI specified by the licensor unless it does not point to the work's rights notice or license information. This condition does not apply to parts covered solely by the sui generis protection of databases or data compilations."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing the unchanged original work",
+        "sources": [
+          {
+            "locator": "Section 4(b) and its cited qualifications, exact publisher bytes [25008, 25538) SHA-256 11c7145f85bbbafe5ff09c7b64394d1e97d964a6e1f84509b78f4ed897baecfd, [25555, 27368) SHA-256 158ca712d5bda3b2ba0df727303b71d75b7762eef6daacf8608fb4ed97571104, [29007, 29417) SHA-256 d5976eb062cdcc8ccdb61971fcca049e96d5e437acfe09b53e10deb0f238ac78.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/at/legalcode.de.html"
+          }
+        ],
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Subject to any applicable notice under Section 4(a), preserve associated rights notices and acknowledge authorship or rights holding in a form appropriate to the use. To the extent known, provide the name or pseudonym of the rights holder and/or the attribution recipient designated by the licensor, the title, and, in a practicable form, the URI specified by the licensor unless it does not point to the work's rights notice or license information. This condition does not apply to parts covered solely by the sui generis protection of databases or data compilations."
+      }
+    ],
+    "summary": "Attribution under the exact CC-BY-3.0-AT legal code."
+  },
   "CC-BY-3.0-AU": {
     "dimensions": {
       "notices": {
@@ -1604,6 +1631,33 @@
       }
     ],
     "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
+  },
+  "CC-BY-3.0-NL": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Article 4(b) and its cited qualifications, exact publisher bytes [22812, 23456) SHA-256 b07223442e42fc3d47c05b0588703f1d3110154a2f3350106c75e93a7a28f0fe, [23473, 26910) SHA-256 0ff04bf0c2b47254ad58b3f5b189dd776ffa9de2fb805b6f1b5030b03bf27128, [26927, 27518) SHA-256 1f770d7c3ab11050de8934663f475e5ff6143ffbff25011c29dfa7f0a5db0d8c.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/nl/legalcode.nl.html"
+          }
+        ],
+        "state": "condition",
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Unless a request described in Article 4(a) applies, leave the work's copyright notices in place. Give credit reasonably for the medium used, naming the maker or the maker's pseudonym when indicated, and/or other designated attribution parties when required by the maker or licensor. Include the work's title when indicated. Give the URI linked to the work by the licensor where reasonably practicable unless it does not point to its copyright notices or license information. These restrictions do not apply to parts covered solely by the national sui generis database right."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing the unchanged original work",
+        "sources": [
+          {
+            "locator": "Article 4(b) and its cited qualifications, exact publisher bytes [22812, 23456) SHA-256 b07223442e42fc3d47c05b0588703f1d3110154a2f3350106c75e93a7a28f0fe, [23473, 26910) SHA-256 0ff04bf0c2b47254ad58b3f5b189dd776ffa9de2fb805b6f1b5030b03bf27128, [26927, 27518) SHA-256 1f770d7c3ab11050de8934663f475e5ff6143ffbff25011c29dfa7f0a5db0d8c.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/nl/legalcode.nl.html"
+          }
+        ],
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Unless a request described in Article 4(a) applies, leave the work's copyright notices in place. Give credit reasonably for the medium used, naming the maker or the maker's pseudonym when indicated, and/or other designated attribution parties when required by the maker or licensor. Include the work's title when indicated. Give the URI linked to the work by the licensor where reasonably practicable unless it does not point to its copyright notices or license information. These restrictions do not apply to parts covered solely by the national sui generis database right."
+      }
+    ],
+    "summary": "Attribution under the exact CC-BY-3.0-NL legal code."
   },
   "CC-BY-3.0-US": {
     "dimensions": {
@@ -1840,6 +1894,60 @@
     ],
     "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
+  "CC-BY-NC-3.0-DE": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [23367, 23809) SHA-256 8776ba64704fffb87af20afabce8a52f8823e7499c192c3544719b5b098a76cd, [24740, 26499) SHA-256 4378365aa126c86031dcb6bb53ef726596944e893801a49d66d491475430476d, [28083, 28493) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/3.0/de/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing or publicly showing the original material",
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [23367, 23809) SHA-256 8776ba64704fffb87af20afabce8a52f8823e7499c192c3544719b5b098a76cd, [24740, 26499) SHA-256 4378365aa126c86031dcb6bb53ef726596944e893801a49d66d491475430476d, [28083, 28493) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/3.0/de/legalcode.de.html"
+          }
+        ],
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    ],
+    "summary": "Attribution under the exact German CC-BY-NC-3.0-DE legal code."
+  },
+  "CC-BY-NC-3.0-IGO": {
+    "dimensions": {
+      "dispute_resolution": {
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [33832, 36101) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Handling an unsettled dispute with an IGO licensor",
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [33832, 36101) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    ],
+    "summary": "Dispute procedure for an IGO licensor under the exact English CC-BY-NC-3.0-IGO legal code."
+  },
   "CC-BY-NC-4.0": {
     "dimensions": {
       "commercial_use": {
@@ -2072,6 +2180,60 @@
     ],
     "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
+  "CC-BY-NC-ND-3.0-DE": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [23377, 23600) SHA-256 63fc66f7fb75a20e2c5759f49c5637d9b2b759539ee4917a07a364801a218d83, [24531, 26234) SHA-256 26cf123d41dbf19663cf8b0009b45485fab8500598c68d7f8b8715807cc327ff, [27481, 27891) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/3.0/de/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing or publicly showing the original material",
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [23377, 23600) SHA-256 63fc66f7fb75a20e2c5759f49c5637d9b2b759539ee4917a07a364801a218d83, [24531, 26234) SHA-256 26cf123d41dbf19663cf8b0009b45485fab8500598c68d7f8b8715807cc327ff, [27481, 27891) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/3.0/de/legalcode.de.html"
+          }
+        ],
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    ],
+    "summary": "Attribution under the exact German CC-BY-NC-ND-3.0-DE legal code."
+  },
+  "CC-BY-NC-ND-3.0-IGO": {
+    "dimensions": {
+      "dispute_resolution": {
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [32969, 35238) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Handling an unsettled dispute with an IGO licensor",
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [32969, 35238) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    ],
+    "summary": "Dispute procedure for an IGO licensor under the exact English CC-BY-NC-ND-3.0-IGO legal code."
+  },
   "CC-BY-NC-ND-4.0": {
     "dimensions": {
       "modification": {
@@ -2213,6 +2375,60 @@
     ],
     "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
+  "CC-BY-NC-SA-2.0-DE": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 attribution paragraph, exact publisher bytes [24452, 26471) SHA-256 c13f26781887e2e63d38f7534e8defcdd90606ec74bfe63faea526fb91eb4f49.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/de/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Keep the original material's copyright notices unchanged and acknowledge the author or rights holder in a form appropriate to the use. Include the indicated name or pseudonym and title. Include the URI linked to the material by the licensor, where reasonably practicable and where provided, unless it does not point to the copyright notice or license information for that material."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing the unchanged original work",
+        "sources": [
+          {
+            "locator": "Section 4 attribution paragraph, exact publisher bytes [24452, 26471) SHA-256 c13f26781887e2e63d38f7534e8defcdd90606ec74bfe63faea526fb91eb4f49.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/de/legalcode.de.html"
+          }
+        ],
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Keep the original material's copyright notices unchanged and acknowledge the author or rights holder in a form appropriate to the use. Include the indicated name or pseudonym and title. Include the URI linked to the material by the licensor, where reasonably practicable and where provided, unless it does not point to the copyright notice or license information for that material."
+      }
+    ],
+    "summary": "Attribution under the exact CC-BY-NC-SA-2.0-DE legal code."
+  },
+  "CC-BY-NC-SA-2.0-FR": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Article 4 attribution paragraph, exact publisher bytes [26329, 28274) SHA-256 690b7f2e1340d672d2242030cd4b8ddf465ac12f92f1d823e7e4541b7cc6f3ea.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/fr/legalcode.fr.html"
+          }
+        ],
+        "state": "condition",
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Keep all rights-management information intact and credit the original author reasonably for the medium or means used. Include the indicated name or pseudonym and title of the original work. To the extent possible include the URI specified by the licensor as associated with the work, if it exists, unless it does not link to the legal information on authorship and conditions of use."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing the unchanged original work",
+        "sources": [
+          {
+            "locator": "Article 4 attribution paragraph, exact publisher bytes [26329, 28274) SHA-256 690b7f2e1340d672d2242030cd4b8ddf465ac12f92f1d823e7e4541b7cc6f3ea.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/fr/legalcode.fr.html"
+          }
+        ],
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Keep all rights-management information intact and credit the original author reasonably for the medium or means used. Include the indicated name or pseudonym and title of the original work. To the extent possible include the URI specified by the licensor as associated with the work, if it exists, unless it does not link to the legal information on authorship and conditions of use."
+      }
+    ],
+    "summary": "Attribution under the exact CC-BY-NC-SA-2.0-FR legal code."
+  },
   "CC-BY-NC-SA-2.0-UK": {
     "dimensions": {
       "attribution": {
@@ -2306,6 +2522,60 @@
       }
     ],
     "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-SA-3.0-DE": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [24330, 24772) SHA-256 db0478547d311434af80ac21cc65892bcf6ad64d6aa00a3f415e4b603e05af14, [28284, 30032) SHA-256 1d95ad125339903a516bb15d1e5463c13ad60e0b4e9265ddd47004b4b48ed608, [31616, 32026) SHA-256 f1364317af5378155803369da414989fa1caea05abd46e4f621c1390a1f176dc.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/3.0/de/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing or publicly showing the original material",
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [24330, 24772) SHA-256 db0478547d311434af80ac21cc65892bcf6ad64d6aa00a3f415e4b603e05af14, [28284, 30032) SHA-256 1d95ad125339903a516bb15d1e5463c13ad60e0b4e9265ddd47004b4b48ed608, [31616, 32026) SHA-256 f1364317af5378155803369da414989fa1caea05abd46e4f621c1390a1f176dc.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/3.0/de/legalcode.de.html"
+          }
+        ],
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    ],
+    "summary": "Attribution under the exact German CC-BY-NC-SA-3.0-DE legal code."
+  },
+  "CC-BY-NC-SA-3.0-IGO": {
+    "dimensions": {
+      "dispute_resolution": {
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [36473, 38742) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Handling an unsettled dispute with an IGO licensor",
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [36473, 38742) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    ],
+    "summary": "Dispute procedure for an IGO licensor under the exact English CC-BY-NC-SA-3.0-IGO legal code."
   },
   "CC-BY-NC-SA-4.0": {
     "dimensions": {
@@ -2474,6 +2744,33 @@
       }
     ],
     "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-ND-3.0-DE": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [24872, 25095) SHA-256 a64774da22239ab56285b03a678c6f37aa7c673dcb784277933239cf4fd7f7db, [25159, 26849) SHA-256 d961e752eab06eb3235d5512ea4fdd95fcd81a6f6a7be363bce06f80240ae792, [28096, 28506) SHA-256 d5976eb062cdcc8ccdb61971fcca049e96d5e437acfe09b53e10deb0f238ac78.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/3.0/de/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing or publicly showing the original material",
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [24872, 25095) SHA-256 a64774da22239ab56285b03a678c6f37aa7c673dcb784277933239cf4fd7f7db, [25159, 26849) SHA-256 d961e752eab06eb3235d5512ea4fdd95fcd81a6f6a7be363bce06f80240ae792, [28096, 28506) SHA-256 d5976eb062cdcc8ccdb61971fcca049e96d5e437acfe09b53e10deb0f238ac78.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/3.0/de/legalcode.de.html"
+          }
+        ],
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    ],
+    "summary": "Attribution under the exact German CC-BY-ND-3.0-DE legal code."
   },
   "CC-BY-ND-4.0": {
     "dimensions": {
@@ -2663,6 +2960,33 @@
     ],
     "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
   },
+  "CC-BY-SA-2.1-JP": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 attribution paragraph items 1–4, exact publisher bytes [22698, 24219) SHA-256 6879e9e42d42d98d315cf8e8233a121f8e8ab83d4f6f0e2742abc3f24f37ad2f.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.1/jp/legalcode.ja.html"
+          }
+        ],
+        "state": "condition",
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Keep all copyright notices relating to the work intact. Give the original author and performers credit in a reasonable way, using their indicated names or pseudonyms. Include the work's title if shown. If the licensor designated a URI to accompany the work, include it to the extent reasonably practicable unless it does not refer to the work's copyright notices or license information."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing the unchanged original work",
+        "sources": [
+          {
+            "locator": "Section 4 attribution paragraph items 1–4, exact publisher bytes [22698, 24219) SHA-256 6879e9e42d42d98d315cf8e8233a121f8e8ab83d4f6f0e2742abc3f24f37ad2f.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.1/jp/legalcode.ja.html"
+          }
+        ],
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Keep all copyright notices relating to the work intact. Give the original author and performers credit in a reasonable way, using their indicated names or pseudonyms. Include the work's title if shown. If the licensor designated a URI to accompany the work, include it to the extent reasonably practicable unless it does not refer to the work's copyright notices or license information."
+      }
+    ],
+    "summary": "Attribution under the exact CC-BY-SA-2.1-JP legal code."
+  },
   "CC-BY-SA-2.5": {
     "dimensions": {
       "notices": {
@@ -2709,6 +3033,87 @@
       }
     ],
     "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-SA-3.0-AT": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4(c) and its cited qualifications, exact publisher bytes [27415, 27945) SHA-256 cfde56de6beea0076a248205010a80a17f80725d85d39ed24dd37b91dba7a07b, [31081, 32911) SHA-256 c106e9c63dd445b812f3b5737cb9705d0ea6c920a73fac38c4729568a3d3e724, [34517, 34927) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/3.0/at/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Subject to any applicable notice under Section 4(a), preserve associated rights notices and acknowledge authorship or rights holding in a form appropriate to the use. To the extent known, provide the name or pseudonym of the rights holder and/or the attribution recipient designated by the licensor, the title, and, in a practicable form, the URI specified by the licensor unless it does not point to the work's rights notice or license information. This condition does not apply to parts covered solely by the sui generis protection of databases or data compilations."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing the unchanged original work",
+        "sources": [
+          {
+            "locator": "Section 4(c) and its cited qualifications, exact publisher bytes [27415, 27945) SHA-256 cfde56de6beea0076a248205010a80a17f80725d85d39ed24dd37b91dba7a07b, [31081, 32911) SHA-256 c106e9c63dd445b812f3b5737cb9705d0ea6c920a73fac38c4729568a3d3e724, [34517, 34927) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/3.0/at/legalcode.de.html"
+          }
+        ],
+        "text": "This exact port governs an otherwise permitted distribution of the unchanged original covered work by itself. Subject to any applicable notice under Section 4(a), preserve associated rights notices and acknowledge authorship or rights holding in a form appropriate to the use. To the extent known, provide the name or pseudonym of the rights holder and/or the attribution recipient designated by the licensor, the title, and, in a practicable form, the URI specified by the licensor unless it does not point to the work's rights notice or license information. This condition does not apply to parts covered solely by the sui generis protection of databases or data compilations."
+      }
+    ],
+    "summary": "Attribution under the exact CC-BY-SA-3.0-AT legal code."
+  },
+  "CC-BY-SA-3.0-DE": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [27316, 27758) SHA-256 8776ba64704fffb87af20afabce8a52f8823e7499c192c3544719b5b098a76cd, [30889, 32637) SHA-256 1d95ad125339903a516bb15d1e5463c13ad60e0b4e9265ddd47004b4b48ed608, [34221, 34631) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/3.0/de/legalcode.de.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Giving attribution when distributing or publicly showing the original material",
+        "sources": [
+          {
+            "locator": "Section 4 notice proviso, attribution and database-rights exception, exact German publisher bytes [27316, 27758) SHA-256 8776ba64704fffb87af20afabce8a52f8823e7499c192c3544719b5b098a76cd, [30889, 32637) SHA-256 1d95ad125339903a516bb15d1e5463c13ad60e0b4e9265ddd47004b4b48ed608, [34221, 34631) SHA-256 d9a5327e05f3dd5cadb1f76ad9f5456064ed24245402e4cd665663217da0bba8.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/3.0/de/legalcode.de.html"
+          }
+        ],
+        "text": "The exact German 3.0 edition governs an otherwise permitted distribution or public showing of the original covered material. Preserve the associated rights notices, subject to notices under Section 4(a). Acknowledge ownership in a form appropriate to the use. To the extent known, include the name or pseudonym of the rights holder and/or the name or designation of the attribution recipient specified by the licensor, the title, and the URI supplied by the licensor. Give that URI in a practicable form unless it does not point to the rights notice or licence information for the material. The attribution condition does not apply to parts covered solely by sui generis database rights."
+      }
+    ],
+    "summary": "Attribution under the exact German CC-BY-SA-3.0-DE legal code."
+  },
+  "CC-BY-SA-3.0-IGO": {
+    "dimensions": {
+      "dispute_resolution": {
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [36124, 38393) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Handling an unsettled dispute with an IGO licensor",
+        "sources": [
+          {
+            "locator": "Section 8 IGO-licensor dispute procedure, exact publisher bytes [36124, 38393) SHA-256 8fd05ca3a8da7f7b6e51c9463da32cc068f05fdd4d30c40e2b1d284f2b9a9b5b.",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/3.0/igo/legalcode.en.html"
+          }
+        ],
+        "text": "The Licensor is an IGO and the dispute arises under this license and cannot be settled amicably. The commencement of mediation and an election of arbitration each depend on the applicable notice. The dispute procedure requires non-binding mediation upon notice. If the dispute has not been settled within 45 days of the mediation notice, either party may elect arbitration by notifying the other. The 45 days run from provision of the mediation notice. Arbitration is an election under the clause. The clause separately specifies procedural rules. This claim does not determine whether a particular entity is an IGO or how privileges and immunities apply."
+      }
+    ],
+    "summary": "Dispute procedure for an IGO licensor under the exact English CC-BY-SA-3.0-IGO legal code."
   },
   "CC-BY-SA-4.0": {
     "dimensions": {
