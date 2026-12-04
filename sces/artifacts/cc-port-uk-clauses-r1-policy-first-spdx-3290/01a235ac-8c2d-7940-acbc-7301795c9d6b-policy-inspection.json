@@ -1,0 +1,83 @@
+{
+  "execution": "01a235ac-8c2d-7940-acbc-7301795c9d6b",
+  "phase": "research",
+  "events_sha256": "cb3b31e93b56707079f3a42402d8d92d0458c0d98b45b88294deafef113624bb",
+  "session_sha256": "b45894de45584258d58f06ab9d864afbf5919c908a9e310c7c1ce655ce1770b6",
+  "source_manifest_sha256": "3580f604af73b47c88ced277295eddf6ad468fad61b489d17272efbd9ae75fa0",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded. The five policy receipts identify SCES-1.0, policy Git revision `ab26f278422772f2d9e5d4dd016407d14372a710`, and adoption bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. I\u2019ll now inspect the two publisher editions for attribution and reciprocity, including where the proposed wording may broaden each clause."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-7a999fa1-59a3-4179-b9ec-bafa3ea7f445",
+      "acquisition_id": "dc7f29a9bf5d4f32a3bbc29cb8e64f02"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-0c9b51c0-250f-4a57-b2d8-74f6254a5560",
+      "acquisition_id": "cc11ae4a41a54c1499095930069df14e"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-1c19530c-4329-40a1-b39a-385096173fbf",
+      "acquisition_id": "8eed3450db574056aa4345ab2107bd62"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-42438152-720f-488e-b67e-da6ec4b9911d",
+      "acquisition_id": "c6b7925ca890472ebbfac45b4a41b9cc"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-176edd6f-31fc-4129-b843-4bcbcfdcdaf0",
+      "acquisition_id": "2885724ca4474700a3726c076f615c4a"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-by-sa-2-0-uk-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/uk/legalcode.en-gb.html",
+      "bytes": 34530,
+      "source_sha256": "3f600df742ef1bee2eca3f8e1050fabc51e754976a04f5508e8851fc85694cb2",
+      "native_ordinal": 44,
+      "native_event": "exec-4ffa4f99-1dd1-4b9f-8575-c40c44453f02",
+      "acquisition_id": "cc77947de2a44d2f81754529d176bd93"
+    },
+    {
+      "alias": "cc-by-nc-sa-2-0-uk-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/uk/legalcode.en-gb.html",
+      "bytes": 35654,
+      "source_sha256": "b5f6f97900492178d98aa5a989634961d4305aff24ad0f6025b9d205e89ace97",
+      "native_ordinal": 49,
+      "native_event": "exec-383c4cbc-e752-4b5c-a13a-e37f6478f19b",
+      "acquisition_id": "ac9f9803b61f4633b92af5991c517359"
+    }
+  ],
+  "conclusions": {
+    "cc-by-sa-2-0-uk-port-public-attribution": "supported",
+    "cc-by-sa-2-0-uk-port-downstream-derivative-licence": "supported",
+    "cc-by-nc-sa-2-0-uk-port-public-attribution": "supported",
+    "cc-by-nc-sa-2-0-uk-port-downstream-derivative-licence": "supported"
+  }
+}

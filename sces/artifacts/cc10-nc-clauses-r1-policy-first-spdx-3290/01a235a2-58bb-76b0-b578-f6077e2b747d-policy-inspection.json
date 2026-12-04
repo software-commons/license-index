@@ -1,0 +1,83 @@
+{
+  "execution": "01a235a2-58bb-76b0-b578-f6077e2b747d",
+  "phase": "independent",
+  "events_sha256": "3cd1b2e3e37ced2d3b5efc018990ae63aba25216b610cdf08c1cc8a6f84fae47",
+  "session_sha256": "32ea8bd1d39fd7ff61107e956eb15cc8be43e19636ca6d8969b94b1a2c803875",
+  "source_manifest_sha256": "bd9d6cd7e5078a46adaed638314c4276515d6e8d3ba1aa8ed0e190b71c0a18a7",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded for software-commons/license-index. All five policy receipts were acquired before the license reads. SCES-1.0 is pinned to Git revision `ab26f278422772f2d9e5d4dd016407d14372a710` and bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. The review covers the four supplied claim revisions and uses the publisher\u2019s English legal code for each exact edition."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-4a410b82-86d7-48a6-9aeb-aea318c998cd",
+      "acquisition_id": "44efd05fc004422fa734a79c3dd09436"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-f41fc26f-4c80-4d81-8e36-a5e4b798347c",
+      "acquisition_id": "560857edacd54224a27d842b41927912"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-a7bbe2a8-5fba-4d27-a906-be0a249b9c41",
+      "acquisition_id": "a7454f2b471c4dae8cb4b7735a3841a6"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-d2d5f64c-a4b8-453d-b769-be0ab70c405e",
+      "acquisition_id": "e67f2f9b8ec9455da2ee48699df0d629"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-afd565de-7f8a-4127-99e1-990aa26b4969",
+      "acquisition_id": "7834fbcd567d44a6af9e810e1db80087"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-by-nc-1-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/1.0/legalcode.en.html",
+      "bytes": 34846,
+      "source_sha256": "2654b6ec83bf15e49df63b3d687c2017147b2273419f3aa57fe7edb6a14ce8b1",
+      "native_ordinal": 44,
+      "native_event": "exec-0455eaef-d1a9-468a-8f49-25db70d97a1b",
+      "acquisition_id": "657eb1a9251841558fc2a24a079477ba"
+    },
+    {
+      "alias": "cc-by-nc-sa-1-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/1.0/legalcode.en.html",
+      "bytes": 36726,
+      "source_sha256": "fcea40cbb1dbddc132babd99b4c77c99b04a83c51de758c02c5607674f22a87d",
+      "native_ordinal": 49,
+      "native_event": "exec-9fcba02b-79e6-4fca-a627-c8a5ee9b31e3",
+      "acquisition_id": "1930d894c622482aa7b229fd1d737df7"
+    }
+  ],
+  "conclusions": {
+    "cc-by-nc-1-0-generic-variant-grant-condition": "supported",
+    "cc-by-nc-1-0-generic-public-attribution": "supported",
+    "cc-by-nc-sa-1-0-generic-variant-grant-condition": "supported",
+    "cc-by-nc-sa-1-0-generic-public-attribution": "supported"
+  }
+}

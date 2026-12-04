@@ -1,0 +1,83 @@
+{
+  "execution": "01a2357e-e07d-7e53-9e27-30a155e49e82",
+  "phase": "research",
+  "events_sha256": "cc812a168d477eef069736e0459aa253cff8128309d4693fdde74dde1c120960",
+  "session_sha256": "3abea6b0643bb3de82eb22f7737621c1ee07656e28f45646d6e84f784cbf8adc",
+  "source_manifest_sha256": "f0b186cb465b1ff38977d1681c3bd023fad0311c9153811f2f8b03147a4809e0",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded. The index adopts SCES-1.0 with bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`, and CI pins policy commit `ab26f278422772f2d9e5d4dd016407d14372a710`. All five policy receipts precede the license reads."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-17990f5d-c025-4969-badb-23b1de5d8a30",
+      "acquisition_id": "fd14dda4877a4ee8b7a3043032d9d51b"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-0aa52e1f-2ec5-42bd-853d-5d1646620084",
+      "acquisition_id": "c7e4b90c19444638988ce61f900736e5"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-c49b29be-0bf5-4c54-864b-d7b687d36eed",
+      "acquisition_id": "da9f7aac6a7247c59246b8eae69b4780"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-b6a798a8-d566-4628-a44c-b5bf95546d1b",
+      "acquisition_id": "cb2c671d293a44809b259e04fbdad2ee"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-16c771b4-e5da-473e-b241-9cb5390ab5f7",
+      "acquisition_id": "6ef7948ebe4e4d12a24c2537285e40ff"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-by-nd-2-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.0/legalcode.en.html",
+      "bytes": 34668,
+      "source_sha256": "abbbb75064c68127381df63407e58ec0cf1fe0f690861f0beb04bdbf5012839c",
+      "native_ordinal": 44,
+      "native_event": "exec-de38d19a-b70d-4fac-9af1-b9e40fd4daa4",
+      "acquisition_id": "23e95df7f85a4ebbab864fcc6a404f36"
+    },
+    {
+      "alias": "cc-by-nc-nd-2-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.0/legalcode.en.html",
+      "bytes": 36469,
+      "source_sha256": "68a11545b9aae6cf2b24e9d86c45c4cd93e8f3b9dc37bba18c5df3468bc42bfe",
+      "native_ordinal": 49,
+      "native_event": "exec-d5b37bff-5778-4b39-8bc1-181c898ec537",
+      "acquisition_id": "33327ef83b79418282cc871e32c24eb8"
+    }
+  ],
+  "conclusions": {
+    "cc-by-nd-2-0-generic-public-attribution": "supported",
+    "cc-by-nd-2-0-generic-variant-grant-condition": "supported",
+    "cc-by-nc-nd-2-0-generic-public-attribution": "supported",
+    "cc-by-nc-nd-2-0-generic-variant-grant-condition": "supported"
+  }
+}

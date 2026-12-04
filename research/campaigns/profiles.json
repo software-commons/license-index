@@ -1390,6 +1390,268 @@
     ],
     "summary": "The GNU Bison parser skeleton notice attributes an output-use exception to Bison version 1.24."
   },
+  "CC-BY-1.0": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [13881, 15707) SHA-256 dd7e2950d3d333f2a739efa8a5dec891f8dd218defbe1459e52e493ab765614a",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "permission",
+        "text": "The cited edition governs the activity. Section 3 grants permission to create and reproduce Derivative Works subject to the licence terms."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15959, 17950) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [17969, 19266) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Creating and reproducing a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [13881, 15707) SHA-256 dd7e2950d3d333f2a739efa8a5dec891f8dd218defbe1459e52e493ab765614a",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. Section 3 grants permission to create and reproduce Derivative Works subject to the licence terms."
+      },
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15959, 17950) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [17969, 19266) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-2.0": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14227, 18278) SHA-256 1066d5ef2817f0427059154384a4959f1dd0d063f9bfc91497b4402c562d80bd",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "permission",
+        "text": "The cited edition governs the activity. Section 3 grants permission to create and reproduce Derivative Works subject to the licence terms."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18530, 20521) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [20540, 22130) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18530, 20521) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [20540, 22130) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      {
+        "situation": "Creating and reproducing a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14227, 18278) SHA-256 1066d5ef2817f0427059154384a4959f1dd0d063f9bfc91497b4402c562d80bd",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. Section 3 grants permission to create and reproduce Derivative Works subject to the licence terms."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-2.5": {
+    "dimensions": {
+      "copyright_grant": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14227, 18278) SHA-256 1066d5ef2817f0427059154384a4959f1dd0d063f9bfc91497b4402c562d80bd",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "permission",
+        "text": "The cited edition governs the activity. Section 3 grants permission to create and reproduce Derivative Works subject to the licence terms."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18530, 20489) SHA-256 d6fd1dae7c014ec57974eeab7e066ba24f6017a2f9ccde2eb1b6041a9b0fede9, [20508, 22439) SHA-256 8bcd02805511188034f59ae07496a66011a8b1ebd72c1461f8d6c201bf243ae1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18530, 20489) SHA-256 d6fd1dae7c014ec57974eeab7e066ba24f6017a2f9ccde2eb1b6041a9b0fede9, [20508, 22439) SHA-256 8bcd02805511188034f59ae07496a66011a8b1ebd72c1461f8d6c201bf243ae1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      {
+        "situation": "Creating and reproducing a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14227, 18278) SHA-256 1066d5ef2817f0427059154384a4959f1dd0d063f9bfc91497b4402c562d80bd",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. Section 3 grants permission to create and reproduce Derivative Works subject to the licence terms."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-2.5-AU": {
+    "dimensions": {
+      "attribution": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [20180, 22354) SHA-256 aa3387ca7290389e16c3a0f4974d87eb9fd3f1edfbc31896eafe6d9b76870228",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/au/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. Section 4(a) addresses a licensee who creates a Collective Work or a Derivative Work. On notice from any Licensor, remove the requested Section 4(b) credit from that work to the extent practicable."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [20180, 22354) SHA-256 aa3387ca7290389e16c3a0f4974d87eb9fd3f1edfbc31896eafe6d9b76870228",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/au/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. When you publish, communicate to the public, distribute, publicly exhibit or display, publicly perform or publicly digitally perform the Work, include the licence or its URI with every copy or record of the Work. Keep intact licence notices and notices referring to the disclaimer of representations and warranties."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping the licence and warranty notices",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [20180, 22354) SHA-256 aa3387ca7290389e16c3a0f4974d87eb9fd3f1edfbc31896eafe6d9b76870228",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/au/legalcode.en.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. When you publish, communicate to the public, distribute, publicly exhibit or display, publicly perform or publicly digitally perform the Work, include the licence or its URI with every copy or record of the Work. Keep intact licence notices and notices referring to the disclaimer of representations and warranties."
+      },
+      {
+        "situation": "Responding to a request to remove credit",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [20180, 22354) SHA-256 aa3387ca7290389e16c3a0f4974d87eb9fd3f1edfbc31896eafe6d9b76870228",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/2.5/au/legalcode.en.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. Section 4(a) addresses a licensee who creates a Collective Work or a Derivative Work. On notice from any Licensor, remove the requested Section 4(b) credit from that work to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
+  },
+  "CC-BY-3.0-AU": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [10898, 14978) SHA-256 26c94abc3a5e1bbc37b4eb3df7453d7bad8b9cdfc62f659709e4af5d272379c1, [14978, 16919) SHA-256 316ae56b6b4ffb5dfbf07e0abddfb07d6feec2e901d2fecd33bf69ac0aa59841, [16919, 19542) SHA-256 d1884687b9e2509ddf3a7d7ff4dc7e1547b32d8db292e2e695f0f4647d025901",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/au/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. Clause 4A conditions the grant in clause 3. When Distributing the Work, meaning making it available to the public, or publicly performing it, include the licence or its URI with each copy of the Work and keep its licence and warranty-disclaimer notices intact. Clause 4A extends to the Work within a Collection. Other material and the Collection apart from the Work may use different terms."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping the licence and warranty notices",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [10898, 14978) SHA-256 26c94abc3a5e1bbc37b4eb3df7453d7bad8b9cdfc62f659709e4af5d272379c1, [14978, 16919) SHA-256 316ae56b6b4ffb5dfbf07e0abddfb07d6feec2e901d2fecd33bf69ac0aa59841, [16919, 19542) SHA-256 d1884687b9e2509ddf3a7d7ff4dc7e1547b32d8db292e2e695f0f4647d025901",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/au/legalcode.en.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. Clause 4A conditions the grant in clause 3. When Distributing the Work, meaning making it available to the public, or publicly performing it, include the licence or its URI with each copy of the Work and keep its licence and warranty-disclaimer notices intact. Clause 4A extends to the Work within a Collection. Other material and the Collection apart from the Work may use different terms."
+      }
+    ],
+    "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
+  },
+  "CC-BY-3.0-US": {
+    "dimensions": {
+      "attribution": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18964, 21030) SHA-256 d196983f8f79081f569400e4f8cab51dc753c94f144953c57ab6fe56719114be",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/us/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. Section 4(a) addresses a licensee who creates a Collective Work or a Derivative Work. On notice from any Licensor, remove the requested Section 4(b) credit from that work to the extent practicable."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18722, 21030) SHA-256 526af1bf96088e45861c52a8b12bdba58a7d0979416d5ba976a794d10cf22d36",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/us/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. Section 4(a) conditions the Section 3 grant. When exercising the grant to distribute, publicly display, publicly perform or publicly digitally perform the Work, include the licence or its URI with every copy or phonorecord and keep intact the licence and warranty-disclaimer notices. This condition covers the Work within a Collective Work. The rest of the collection may use other terms."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Keeping the licence and warranty notices",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18722, 21030) SHA-256 526af1bf96088e45861c52a8b12bdba58a7d0979416d5ba976a794d10cf22d36",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/us/legalcode.en.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. Section 4(a) conditions the Section 3 grant. When exercising the grant to distribute, publicly display, publicly perform or publicly digitally perform the Work, include the licence or its URI with every copy or phonorecord and keep intact the licence and warranty-disclaimer notices. This condition covers the Work within a Collective Work. The rest of the collection may use other terms."
+      },
+      {
+        "situation": "Responding to a request to remove credit",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18964, 21030) SHA-256 d196983f8f79081f569400e4f8cab51dc753c94f144953c57ab6fe56719114be",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by/3.0/us/legalcode.en.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. Section 4(a) addresses a licensee who creates a Collective Work or a Derivative Work. On notice from any Licensor, remove the requested Section 4(b) credit from that work to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
+  },
   "CC-BY-4.0": {
     "dimensions": {
       "copyright_grant": {
@@ -1436,6 +1698,147 @@
       }
     ],
     "summary": "Sharing and adaptation clauses from the exact 4.0 publisher text."
+  },
+  "CC-BY-NC-1.0": {
+    "dimensions": {
+      "commercial_use": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14240, 16066) SHA-256 dd7e2950d3d333f2a739efa8a5dec891f8dd218defbe1459e52e493ab765614a, [18328, 19056) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. Section 4(b) excludes exercising the Section 3 rights in a manner primarily intended for or directed toward commercial advantage or private monetary compensation. An exchange of the Work for other copyrighted works qualifies as outside those purposes under this clause if there is no monetary payment in connection with the exchange."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16318, 18309) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [19075, 20372) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Using the Section 3 grant for a compensated project",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14240, 16066) SHA-256 dd7e2950d3d333f2a739efa8a5dec891f8dd218defbe1459e52e493ab765614a, [18328, 19056) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. Section 4(b) excludes exercising the Section 3 rights in a manner primarily intended for or directed toward commercial advantage or private monetary compensation. An exchange of the Work for other copyrighted works qualifies as outside those purposes under this clause if there is no monetary payment in connection with the exchange."
+      },
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16318, 18309) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [19075, 20372) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-2.0": {
+    "dimensions": {
+      "commercial_use": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14586, 16507) SHA-256 4b69c14221ee80fceaa9267a9a5155e7ea7be46c800c8ade46b738ef839e05af, [18769, 19497) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. Section 4(b) excludes exercising the Section 3 rights in a manner primarily intended for or directed toward commercial advantage or private monetary compensation. An exchange of the Work for other copyrighted works qualifies as outside those purposes under this clause if there is no monetary payment in connection with the exchange."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16759, 18750) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [19516, 21106) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16759, 18750) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [19516, 21106) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      {
+        "situation": "Using the Section 3 grant for a compensated project",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14586, 16507) SHA-256 4b69c14221ee80fceaa9267a9a5155e7ea7be46c800c8ade46b738ef839e05af, [18769, 19497) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. Section 4(b) excludes exercising the Section 3 rights in a manner primarily intended for or directed toward commercial advantage or private monetary compensation. An exchange of the Work for other copyrighted works qualifies as outside those purposes under this clause if there is no monetary payment in connection with the exchange."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-2.5": {
+    "dimensions": {
+      "commercial_use": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14586, 16507) SHA-256 4b69c14221ee80fceaa9267a9a5155e7ea7be46c800c8ade46b738ef839e05af, [18737, 19465) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. Section 4(b) excludes exercising the Section 3 rights in a manner primarily intended for or directed toward commercial advantage or private monetary compensation. An exchange of the Work for other copyrighted works qualifies as outside those purposes under this clause if there is no monetary payment in connection with the exchange."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16759, 18718) SHA-256 f0dfe90c8b0e76d5a830438f0b63dbab372953f9466879295a344e341b363e85, [19484, 21391) SHA-256 523fa985e1298c8484f827c1dc210027d5322b2e26ed6fa36d1311751fe90f92",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16759, 18718) SHA-256 f0dfe90c8b0e76d5a830438f0b63dbab372953f9466879295a344e341b363e85, [19484, 21391) SHA-256 523fa985e1298c8484f827c1dc210027d5322b2e26ed6fa36d1311751fe90f92",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      {
+        "situation": "Using the Section 3 grant for a compensated project",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14586, 16507) SHA-256 4b69c14221ee80fceaa9267a9a5155e7ea7be46c800c8ade46b738ef839e05af, [18737, 19465) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. Section 4(b) excludes exercising the Section 3 rights in a manner primarily intended for or directed toward commercial advantage or private monetary compensation. An exchange of the Work for other copyrighted works qualifies as outside those purposes under this clause if there is no monetary payment in connection with the exchange."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
   "CC-BY-NC-4.0": {
     "dimensions": {
@@ -1528,6 +1931,147 @@
     ],
     "summary": "CC BY-NC 4.0 grants specified use of copyright and similar rights for NonCommercial purposes. Sharing is subject to attribution conditions."
   },
+  "CC-BY-NC-ND-1.0": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [13892, 15385) SHA-256 00ca8dfcc4b0776624db6f2d783aa32efd5e78996b80a08ef33a5c39571e5b14, [17386, 18114) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. Section 3 reserves rights outside its express grant. Its enumeration omits a general right to create Derivative Works. The exercise of the granted rights, including that modification permission, is subject to Section 4(b)’s NonCommercial restriction."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15637, 17367) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [18133, 19073) SHA-256 fe90f94c356a9efa60d240181476025e580325d8b4eaf23673670079f4acc86f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking whether the grant covers a proposed modification",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [13892, 15385) SHA-256 00ca8dfcc4b0776624db6f2d783aa32efd5e78996b80a08ef33a5c39571e5b14, [17386, 18114) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. Section 3 reserves rights outside its express grant. Its enumeration omits a general right to create Derivative Works. The exercise of the granted rights, including that modification permission, is subject to Section 4(b)’s NonCommercial restriction."
+      },
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15637, 17367) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [18133, 19073) SHA-256 fe90f94c356a9efa60d240181476025e580325d8b4eaf23673670079f4acc86f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd-nc/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-ND-2.0": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14938, 16603) SHA-256 1c0ea851fd59ae9f89038394f9213a4cf5933160198120dc32029bfeda769d38, [18604, 19332) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works. The exercise of the granted rights, including that modification permission, is subject to Section 4(b)’s NonCommercial restriction."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16855, 18585) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [19351, 20580) SHA-256 f4137561e79189d070bd7d01cecaea80d75386e5b777ce3ecf2572c3d0353390",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16855, 18585) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [19351, 20580) SHA-256 f4137561e79189d070bd7d01cecaea80d75386e5b777ce3ecf2572c3d0353390",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      {
+        "situation": "Checking whether the grant covers a proposed modification",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14938, 16603) SHA-256 1c0ea851fd59ae9f89038394f9213a4cf5933160198120dc32029bfeda769d38, [18604, 19332) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works. The exercise of the granted rights, including that modification permission, is subject to Section 4(b)’s NonCommercial restriction."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-ND-2.5": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14938, 16603) SHA-256 1c0ea851fd59ae9f89038394f9213a4cf5933160198120dc32029bfeda769d38, [18588, 19316) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works. The exercise of the granted rights, including that modification permission, is subject to Section 4(b)’s NonCommercial restriction."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16855, 18569) SHA-256 7d969fc65dbbe75dcd63c34d6918e88be5ed6ad2a80825f2a30528f41ebfafb6, [19335, 20885) SHA-256 2b29414dbb9b5497119cebf25053d3d50878fd8b51aaf582fdceea835e6374f2",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16855, 18569) SHA-256 7d969fc65dbbe75dcd63c34d6918e88be5ed6ad2a80825f2a30528f41ebfafb6, [19335, 20885) SHA-256 2b29414dbb9b5497119cebf25053d3d50878fd8b51aaf582fdceea835e6374f2",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      {
+        "situation": "Checking whether the grant covers a proposed modification",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14938, 16603) SHA-256 1c0ea851fd59ae9f89038394f9213a4cf5933160198120dc32029bfeda769d38, [18588, 19316) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works. The exercise of the granted rights, including that modification permission, is subject to Section 4(b)’s NonCommercial restriction."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
   "CC-BY-NC-ND-4.0": {
     "dimensions": {
       "modification": {
@@ -1575,6 +2119,194 @@
     ],
     "summary": "Sharing and adaptation clauses from the exact 4.0 publisher text."
   },
+  "CC-BY-NC-SA-1.0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16673, 18664) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [20955, 22252) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18683, 20189) SHA-256 1de0422ca88a919dd737eab0576a1c46548e69492f1ab26211411771d7ac50bb, [20208, 20936) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. The activity meets the licence’s NonCommercial restriction. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18683, 20189) SHA-256 1de0422ca88a919dd737eab0576a1c46548e69492f1ab26211411771d7ac50bb, [20208, 20936) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The activity meets the licence’s NonCommercial restriction. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      },
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16673, 18664) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [20955, 22252) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-SA-2.0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17437, 19428) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [22117, 23707) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19447, 21351) SHA-256 c20f6765779ed0bd575fa60526a4b5d071da45cd25220451b224fb4f9b15a72e, [21370, 22098) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. The activity meets the licence’s NonCommercial restriction. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17437, 19428) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [22117, 23707) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19447, 21351) SHA-256 c20f6765779ed0bd575fa60526a4b5d071da45cd25220451b224fb4f9b15a72e, [21370, 22098) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The activity meets the licence’s NonCommercial restriction. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-NC-SA-2.0-UK": {
+    "dimensions": {
+      "attribution": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15845, 16098) SHA-256 d8a5496fec8ff22c1cceed0c8ae9144fbb32273e7293200514fe421da31bbaea, [18270, 19741) SHA-256 9527db9e8fa6d785f472363ebf5ed4c4519181c692935349a4f40fe4bd9947df",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. The use is Non-Commercial under this edition. Under Section 2.1, include a reference to the licence on all copies of the Work and Collective Works you publish, distribute, perform or otherwise disseminate or make available to the public. Use a URI, spoken word or another reference appropriate to the medium. Credit the Licensor or Original Author as appropriate to the medium when publicly disseminating a Work or Collective Work. To the extent reasonably practicable keep licence notices intact, including the Licensor-specified URI if it refers to the Work’s copyright notice or licensing information."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15845, 16098) SHA-256 d8a5496fec8ff22c1cceed0c8ae9144fbb32273e7293200514fe421da31bbaea, [20678, 21911) SHA-256 9c5ffbc49591438cb731e9fa1d76b591ed183a63f45c976897d45858f882bd9f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. The use is Non-Commercial under this edition. When you publish, distribute, perform or otherwise disseminate a Derivative Work, including within a Collective Work, Section 2.3 requires you to offer the relevant third party a licence to use the Derivative Work. The offer can use the same terms as your licence, a later version of it, or another Creative Commons licence with the same Licence Elements."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public dissemination",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15845, 16098) SHA-256 d8a5496fec8ff22c1cceed0c8ae9144fbb32273e7293200514fe421da31bbaea, [18270, 19741) SHA-256 9527db9e8fa6d785f472363ebf5ed4c4519181c692935349a4f40fe4bd9947df",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. The use is Non-Commercial under this edition. Under Section 2.1, include a reference to the licence on all copies of the Work and Collective Works you publish, distribute, perform or otherwise disseminate or make available to the public. Use a URI, spoken word or another reference appropriate to the medium. Credit the Licensor or Original Author as appropriate to the medium when publicly disseminating a Work or Collective Work. To the extent reasonably practicable keep licence notices intact, including the Licensor-specified URI if it refers to the Work’s copyright notice or licensing information."
+      },
+      {
+        "situation": "Offering a licence for a disseminated Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15845, 16098) SHA-256 d8a5496fec8ff22c1cceed0c8ae9144fbb32273e7293200514fe421da31bbaea, [20678, 21911) SHA-256 9c5ffbc49591438cb731e9fa1d76b591ed183a63f45c976897d45858f882bd9f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. The use is Non-Commercial under this edition. When you publish, distribute, perform or otherwise disseminate a Derivative Work, including within a Collective Work, Section 2.3 requires you to offer the relevant third party a licence to use the Derivative Work. The offer can use the same terms as your licence, a later version of it, or another Creative Commons licence with the same Licence Elements."
+      }
+    ],
+    "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
+  },
+  "CC-BY-NC-SA-2.5": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17437, 19396) SHA-256 dd86e4f3c8d12ab41e60fe8e514a59ee5f573be0bf6d4ad3c535b032322098f4, [22085, 24016) SHA-256 8bcd02805511188034f59ae07496a66011a8b1ebd72c1461f8d6c201bf243ae1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19415, 21319) SHA-256 81ab03d5a8a8188d8d6e2d8b2f5a7b2132a7304b5e81bf05948c42ccdb44eabd, [21338, 22066) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. The activity meets the licence’s NonCommercial restriction. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17437, 19396) SHA-256 dd86e4f3c8d12ab41e60fe8e514a59ee5f573be0bf6d4ad3c535b032322098f4, [22085, 24016) SHA-256 8bcd02805511188034f59ae07496a66011a8b1ebd72c1461f8d6c201bf243ae1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19415, 21319) SHA-256 81ab03d5a8a8188d8d6e2d8b2f5a7b2132a7304b5e81bf05948c42ccdb44eabd, [21338, 22066) SHA-256 ecbfcae203931a3ce448cedd9930e64713b813178b09ba89b8d81e76205ef822",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The activity meets the licence’s NonCommercial restriction. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
   "CC-BY-NC-SA-4.0": {
     "dimensions": {
       "notices": {
@@ -1601,6 +2333,147 @@
       }
     ],
     "summary": "Attribution and notice requirements when sharing material under CC BY-NC-SA 4.0."
+  },
+  "CC-BY-ND-1.0": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14225, 15718) SHA-256 00ca8dfcc4b0776624db6f2d783aa32efd5e78996b80a08ef33a5c39571e5b14",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. Section 3 reserves rights outside its express grant. Its enumeration omits a general right to create Derivative Works."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15970, 17700) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [17719, 18659) SHA-256 fe90f94c356a9efa60d240181476025e580325d8b4eaf23673670079f4acc86f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking whether the grant covers a proposed modification",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14225, 15718) SHA-256 00ca8dfcc4b0776624db6f2d783aa32efd5e78996b80a08ef33a5c39571e5b14",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. Section 3 reserves rights outside its express grant. Its enumeration omits a general right to create Derivative Works."
+      },
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15970, 17700) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [17719, 18659) SHA-256 fe90f94c356a9efa60d240181476025e580325d8b4eaf23673670079f4acc86f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-ND-2.0": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14571, 18367) SHA-256 8f4ab36a6cde4bed701a867d300cac8ad4ba8c3be54560da9d8078e466d8dd6d",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18619, 20349) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [20368, 21617) SHA-256 6762a662e222e400329a111f27e006358aff9c5c2b557d4e3939e91c1efcac6a",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18619, 20349) SHA-256 746bd313271aaecc135c29e87aed9f8fd14ed95722759dae53860e592c1d6b1e, [20368, 21617) SHA-256 6762a662e222e400329a111f27e006358aff9c5c2b557d4e3939e91c1efcac6a",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      {
+        "situation": "Checking whether the grant covers a proposed modification",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14571, 18367) SHA-256 8f4ab36a6cde4bed701a867d300cac8ad4ba8c3be54560da9d8078e466d8dd6d",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-ND-2.5": {
+    "dimensions": {
+      "modification": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14571, 18367) SHA-256 8f4ab36a6cde4bed701a867d300cac8ad4ba8c3be54560da9d8078e466d8dd6d",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "restriction",
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works."
+      },
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18619, 20333) SHA-256 363d38cff875a501aaa7bd0f921fb3ff9273fb578886ad20cb22a8ca0f1695fd, [20352, 21922) SHA-256 9a64a68b6354b01810d929d8954b93fd655525c0c0794de937f40498bd936f97",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18619, 20333) SHA-256 363d38cff875a501aaa7bd0f921fb3ff9273fb578886ad20cb22a8ca0f1695fd, [20352, 21922) SHA-256 9a64a68b6354b01810d929d8954b93fd655525c0c0794de937f40498bd936f97",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      {
+        "situation": "Checking whether the grant covers a proposed modification",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [14571, 18367) SHA-256 8f4ab36a6cde4bed701a867d300cac8ad4ba8c3be54560da9d8078e466d8dd6d",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nd/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. The grant allows modifications technically necessary to exercise the granted rights in other media and formats. It otherwise grants no right to make Derivative Works."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
   "CC-BY-ND-4.0": {
     "dimensions": {
@@ -1648,6 +2521,194 @@
       }
     ],
     "summary": "Sharing and adaptation clauses from the exact 4.0 publisher text."
+  },
+  "CC-BY-SA-1.0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16306, 18297) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [19841, 21138) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18316, 19822) SHA-256 1de0422ca88a919dd737eab0576a1c46548e69492f1ab26211411771d7ac50bb",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [18316, 19822) SHA-256 1de0422ca88a919dd737eab0576a1c46548e69492f1ab26211411771d7ac50bb",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      },
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [16306, 18297) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [19841, 21138) SHA-256 733caadfd80e18452ffe13c5adc5a89c15bdfd814d80113884348b0838d1d2fc",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-SA-2.0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19186, 21177) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [23085, 24675) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [21196, 23066) SHA-256 106b000f4f8548aa9dc87d40d8be9e3b72c71ed41a781804f1c5260aeae6404f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19186, 21177) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538, [23085, 24675) SHA-256 27dd348a93f5c1e17f32a32c878cda9c6bccd62f57481cb7994231b213de0b94",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested references to the requesting licensor or the original author from it to the extent practicable."
+      },
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [21196, 23066) SHA-256 106b000f4f8548aa9dc87d40d8be9e3b72c71ed41a781804f1c5260aeae6404f",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
+  },
+  "CC-BY-SA-2.0-UK": {
+    "dimensions": {
+      "attribution": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17123, 18594) SHA-256 9527db9e8fa6d785f472363ebf5ed4c4519181c692935349a4f40fe4bd9947df",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. Under Section 2.1, include a reference to the licence on all copies of the Work and Collective Works you publish, distribute, perform or otherwise disseminate or make available to the public. Use a URI, spoken word or another reference appropriate to the medium. Credit the Licensor or Original Author as appropriate to the medium when publicly disseminating a Work or Collective Work. To the extent reasonably practicable keep licence notices intact, including the Licensor-specified URI if it refers to the Work’s copyright notice or licensing information."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19531, 20764) SHA-256 02872f3345b91fd6105d81a26efa16f00b9b8d08cf2218aae87fe10667a1c369",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited jurisdiction-specific edition governs the activity. When you publish, distribute, perform or otherwise disseminate a Derivative Work, including within a Collective Work, Section 2.3 requires you to offer the relevant third party a licence to use the Derivative Work. The offer can use the same terms as your licence, a later version of it, or another Creative Commons licence with the same Licence Elements."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public dissemination",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17123, 18594) SHA-256 9527db9e8fa6d785f472363ebf5ed4c4519181c692935349a4f40fe4bd9947df",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. Under Section 2.1, include a reference to the licence on all copies of the Work and Collective Works you publish, distribute, perform or otherwise disseminate or make available to the public. Use a URI, spoken word or another reference appropriate to the medium. Credit the Licensor or Original Author as appropriate to the medium when publicly disseminating a Work or Collective Work. To the extent reasonably practicable keep licence notices intact, including the Licensor-specified URI if it refers to the Work’s copyright notice or licensing information."
+      },
+      {
+        "situation": "Offering a licence for a disseminated Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19531, 20764) SHA-256 02872f3345b91fd6105d81a26efa16f00b9b8d08cf2218aae87fe10667a1c369",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.0/uk/legalcode.en-gb.html"
+          }
+        ],
+        "text": "The cited jurisdiction-specific edition governs the activity. When you publish, distribute, perform or otherwise disseminate a Derivative Work, including within a Collective Work, Section 2.3 requires you to offer the relevant third party a licence to use the Derivative Work. The offer can use the same terms as your licence, a later version of it, or another Creative Commons licence with the same Licence Elements."
+      }
+    ],
+    "summary": "Attribution and licence conditions from the exact jurisdiction-specific legal code."
+  },
+  "CC-BY-SA-2.5": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19186, 21145) SHA-256 f0dfe90c8b0e76d5a830438f0b63dbab372953f9466879295a344e341b363e85, [23053, 24984) SHA-256 8bcd02805511188034f59ae07496a66011a8b1ebd72c1461f8d6c201bf243ae1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [21164, 23034) SHA-256 d57ab5568bc7a24cc9b9930ce6e5e3ae0ac45b5c104e83a776c64ce8a85ca3a1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Crediting the Work in a public distribution",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [19186, 21145) SHA-256 f0dfe90c8b0e76d5a830438f0b63dbab372953f9466879295a344e341b363e85, [23053, 24984) SHA-256 8bcd02805511188034f59ae07496a66011a8b1ebd72c1461f8d6c201bf243ae1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, a Derivative Work or a Collective Work, keep the Work’s copyright notices intact. Credit the original author by the supplied name or applicable pseudonym and/or other parties named for attribution by the original author or licensor in the licensor’s copyright notice, terms of service or through another reasonable means. Provide the supplied title and present the credit in a manner reasonable for the medium or means. Include the licensor-specified URI to the extent reasonably practicable if it refers to the Work’s copyright notice or licensing information. For a Derivative Work, identify how it uses the original Work. For a Derivative Work or Collective Work, place the credit where comparable authorship credit appears and make it at least as prominent. If you create a Derivative Work or Collective Work and receive notice from a licensor, remove the requested credit covered by the edition’s attribution clause from it to the extent practicable."
+      },
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [21164, 23034) SHA-256 d57ab5568bc7a24cc9b9930ce6e5e3ae0ac45b5c104e83a776c64ce8a85ca3a1",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-sa/2.5/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence, a later version of this licence with the same licence elements, or a Creative Commons iCommons licence with the same elements. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
   "CC-BY-SA-4.0": {
     "dimensions": {
@@ -1769,6 +2830,53 @@
       }
     ],
     "summary": "The Public Domain Mark communicates a determination about existing copyright status. SPDX lists it as a related instrument."
+  },
+  "CC-SA-1.0": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15682, 17673) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/sa/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, include the licence or its URI with every copy or phonorecord. Keep intact notices referring to the licence and disclaimer of warranties. The condition also applies to the Work in a Collective Work. The collection apart from the Work may use separate terms."
+      },
+      "reciprocity": {
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17692, 19198) SHA-256 1de0422ca88a919dd737eab0576a1c46548e69492f1ab26211411771d7ac50bb",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/sa/1.0/legalcode.en.html"
+          }
+        ],
+        "state": "condition",
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Choosing a licence for public distribution of a Derivative Work",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [17692, 19198) SHA-256 1de0422ca88a919dd737eab0576a1c46548e69492f1ab26211411771d7ac50bb",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/sa/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform a Derivative Work, use this licence. Include a copy of, or the URI for, the applicable licence with each copy or phonorecord. The licence-choice condition reaches a Derivative Work within a Collective Work and applies only to that part of the collection."
+      },
+      {
+        "situation": "Keeping the licence and warranty notices",
+        "sources": [
+          {
+            "locator": "Exact publisher legal-code bytes [15682, 17673) SHA-256 6984f4eba168c71793b1338521314321f55f9fe52c18f2438d817b2c22fa4538",
+            "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/sa/1.0/legalcode.en.html"
+          }
+        ],
+        "text": "The cited edition governs the activity. When you distribute, publicly display, publicly perform or publicly digitally perform the Work, include the licence or its URI with every copy or phonorecord. Keep intact notices referring to the licence and disclaimer of warranties. The condition also applies to the Work in a Collective Work. The collection apart from the Work may use separate terms."
+      }
+    ],
+    "summary": "Attribution and grant conditions from the exact Generic edition legal code."
   },
   "CC0-1.0": {
     "dimensions": {

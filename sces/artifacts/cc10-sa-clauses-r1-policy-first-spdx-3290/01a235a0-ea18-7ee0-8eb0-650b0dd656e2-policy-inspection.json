@@ -1,0 +1,72 @@
+{
+  "execution": "01a235a0-ea18-7ee0-8eb0-650b0dd656e2",
+  "phase": "research",
+  "events_sha256": "134d92f37db8f767d629e2f4c7d7b0c7f1079f22a751cb82b428c77c05eb90c4",
+  "session_sha256": "c39465ab72712dca335192648cb33c9dfb07b315c821cdd2ce76c675260d91ff",
+  "source_manifest_sha256": "ddb0fb2553083f6598f7d2258f39653046b9f00d0aff84e853b3005b0b36425c",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded. The index adopts SCES-1.0 with bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`, and CI pins policy commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll now inspect the publisher\u2019s English HTML for the reciprocity and notice claims."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d1d96996-aae5-4bed-82fb-db25b7547b89",
+      "acquisition_id": "fa09cf9cf1d04b1582efabc8b7eed020"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-589cf444-3f3b-4473-91f8-dfd7748ae023",
+      "acquisition_id": "7a1d4db6681c4c798c831539c2b62134"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-02156141-f4fa-4633-8ccc-2ae0076a62eb",
+      "acquisition_id": "827cec63731241588d1e4b604a15d074"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-efb2ab67-bf19-48d9-b4f5-93becea879da",
+      "acquisition_id": "abb1884461424b54b6ce3a4d3fecf5a2"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-8d62e839-02e5-48d1-84ad-b8c6420efbc7",
+      "acquisition_id": "5e7e8fbdaf3c4fa8b47c8c474d767d08"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-sa-1-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/sa/1.0/legalcode.en.html",
+      "bytes": 33672,
+      "source_sha256": "292b61fcd7ef01f5c1df19f6c1dafeba01f9ed1cea3f3ad0cf4058e7bd1c498a",
+      "native_ordinal": 44,
+      "native_event": "exec-f39d8b35-df3d-431e-bcef-ef847d54c7cb",
+      "acquisition_id": "a40702759bd54f1b8f391c4fbcb941f1"
+    }
+  ],
+  "conclusions": {
+    "cc-sa-1-0-generic-variant-grant-condition": "supported",
+    "cc-sa-1-0-generic-work-license-notices": "supported"
+  }
+}

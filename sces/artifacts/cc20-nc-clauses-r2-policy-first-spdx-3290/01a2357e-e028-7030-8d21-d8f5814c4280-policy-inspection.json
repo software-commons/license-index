@@ -1,0 +1,83 @@
+{
+  "execution": "01a2357e-e028-7030-8d21-d8f5814c4280",
+  "phase": "research",
+  "events_sha256": "f7ce48fdc74e7e85753aea77aeadb22863e821f5ef52482271b6d352cc9d1955",
+  "session_sha256": "499bd6d474d13ddaa1b72156a48bb7f725b92620860e3f82c5554d57d20936e1",
+  "source_manifest_sha256": "b675815f6db790a84784018fb65ca7337a12abe8054cf9d6be4bff9b40b53c9f",
+  "policy_checkpoint": [
+    "Policy checkpoint recorded. The index adopts SCES-1.0 with bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`, and CI pins policy commit `ab26f278422772f2d9e5d4dd016407d14372a710`. The scope is four normative claims about the two English 2.0 Generic editions, with a discovery cutoff of December 2, 2026. I\u2019ll check the publisher HTML and cited byte ranges against public acts, credit removal, collections, derivatives, and the limits of the Section 3 grant. Publisher corrections trigger revalidation."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-5b652cc0-88ea-4223-8721-b116097a51e9",
+      "acquisition_id": "7cf6a101a9fd4b8c9a1d038a784cd34e"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-cded5ba8-945a-45f4-8f1e-c4beb440c149",
+      "acquisition_id": "3e21e4fbe4d14aaabe0aadd28af5a0e2"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-f9176ece-ff79-4f93-b3bc-b991ed4a2df0",
+      "acquisition_id": "3fffa13887274e4fa13899def8fc4f6c"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-4e8b8d80-caf3-4a90-bbe9-87d5b3cdbf6e",
+      "acquisition_id": "4a6a5025fe734a01aae1279a49024ea7"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-dc4c60ea-cfa2-4590-913e-88af3b304b89",
+      "acquisition_id": "9aa29f3c4db246b783a35609ec8c903e"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "cc-by-nc-2-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc/2.0/legalcode.en.html",
+      "bytes": 37366,
+      "source_sha256": "21533e5ba3c8a4f54b8d9e491506b52700f0df932b96804cc0d1f9eab0d020e3",
+      "native_ordinal": 44,
+      "native_event": "exec-782c5157-ae07-4609-b4e3-5be44c58fe0d",
+      "acquisition_id": "26e4d2e8005e4b79ae9939bc7581d98e"
+    },
+    {
+      "alias": "cc-by-nc-sa-2-0-governing-html-clauses",
+      "url": "https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/91780e140892982eb3e0d530591ccbbca0d4690d/docs/licenses/by-nc-sa/2.0/legalcode.en.html",
+      "bytes": 39926,
+      "source_sha256": "c54c8f18de16acba48c911db620a9740a0167e4ca769f3eaebbf4e8f76321cae",
+      "native_ordinal": 49,
+      "native_event": "exec-147d7c02-b4c6-4644-8ea6-3406c9302b3e",
+      "acquisition_id": "a2c181891ce54e9cb355be401565a1a8"
+    }
+  ],
+  "conclusions": {
+    "cc-by-nc-2-0-generic-public-attribution": "supported",
+    "cc-by-nc-2-0-generic-variant-grant-condition": "supported",
+    "cc-by-nc-sa-2-0-generic-public-attribution": "supported",
+    "cc-by-nc-sa-2-0-generic-variant-grant-condition": "supported"
+  }
+}
