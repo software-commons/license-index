@@ -4625,6 +4625,322 @@
     ],
     "summary": "The GCC Runtime Library Exception 3.1 is a GPLv3 additional permission for qualifying compiled combinations with covered runtime files."
   },
+  "GFDL-1.1-invariants-only": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies under GNU FDL 1.1, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier indicates at least one Invariant Section or Front- or Back-Cover Text. It does not identify which feature is present. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.1 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-invariants-only.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.1 only. A project notice supplies its actual grant and applicable version choice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.1 only grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.1 governs the activity."
+  },
+  "GFDL-1.1-invariants-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies under GNU FDL 1.1, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier indicates at least one Invariant Section or Front- or Back-Cover Text. It does not identify which feature is present. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.1 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-invariants-or-later.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.1 or later. A project notice supplies its actual grant and applicable version choice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.1 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.1 governs the activity."
+  },
+  "GFDL-1.1-no-invariants-only": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies under GNU FDL 1.1, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-no-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier describes an application without Invariant Sections or Front- or Back-Cover Texts. Confirm absence in the governing notice. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.1 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-no-invariants-only.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.1 only. A project notice supplies its actual grant and applicable version choice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-no-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.1 only grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.1 governs the activity."
+  },
+  "GFDL-1.1-no-invariants-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies under GNU FDL 1.1, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-no-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier describes an application without Invariant Sections or Front- or Back-Cover Texts. Confirm absence in the governing notice. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.1 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-no-invariants-or-later.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.1 or later. A project notice supplies its actual grant and applicable version choice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-no-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.1 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.1 governs the activity."
+  },
   "GFDL-1.1-only": {
     "dimensions": {
       "cover_texts": {
@@ -4692,6 +5008,441 @@
     ],
     "summary": "GNU FDL 1.1 addresses copying and modifying covered documents. Its quantity rules depend on the notice, the number of copies, and whether those copies are printed or Opaque."
   },
+  "GFDL-1.1-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies under GNU FDL 1.1, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier leaves Invariant Sections and both kinds of Cover Text unspecified. Read the governing notice to determine them. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.1 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-or-later.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.1 or later. A project notice supplies its actual grant and applicable version choice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.1-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.1 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.1 governs the activity."
+  },
+  "GFDL-1.2-invariants-only": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.2, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier indicates at least one Invariant Section or Front- or Back-Cover Text. It does not identify which feature is present. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.2 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-invariants-only.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.2 only. A project notice supplies its actual grant and applicable version choice."
+      },
+      "warranty_notices": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When distributing a Modified Version under section 4, preserve any Warranty Disclaimers as required by section 4(O)."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.2 only grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.2 governs the activity."
+  },
+  "GFDL-1.2-invariants-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.2, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier indicates at least one Invariant Section or Front- or Back-Cover Text. It does not identify which feature is present. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.2 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-invariants-or-later.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.2 or later. A project notice supplies its actual grant and applicable version choice."
+      },
+      "warranty_notices": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When distributing a Modified Version under section 4, preserve any Warranty Disclaimers as required by section 4(O)."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.2 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.2 governs the activity."
+  },
+  "GFDL-1.2-no-invariants-only": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.2, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-no-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier describes an application without Invariant Sections or Front- or Back-Cover Texts. Confirm absence in the governing notice. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.2 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-no-invariants-only.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.2 only. A project notice supplies its actual grant and applicable version choice."
+      },
+      "warranty_notices": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When distributing a Modified Version under section 4, preserve any Warranty Disclaimers as required by section 4(O)."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-no-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.2 only grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.2 governs the activity."
+  },
+  "GFDL-1.2-no-invariants-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.2, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-no-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier describes an application without Invariant Sections or Front- or Back-Cover Texts. Confirm absence in the governing notice. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.2 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-no-invariants-or-later.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.2 or later. A project notice supplies its actual grant and applicable version choice."
+      },
+      "warranty_notices": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When distributing a Modified Version under section 4, preserve any Warranty Disclaimers as required by section 4(O)."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-no-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.2 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.2 governs the activity."
+  },
   "GFDL-1.2-only": {
     "dimensions": {
       "cover_texts": {
@@ -4758,6 +5509,523 @@
       }
     ],
     "summary": "GNU FDL 1.2 provides conditions for covered document copies and Modified Versions, with defined treatment of designated sections, notices and editable formats."
+  },
+  "GFDL-1.2-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.2, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier leaves Invariant Sections and both kinds of Cover Text unspecified. Read the governing notice to determine them. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.2 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-or-later.json"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX identifier records GNU FDL version 1.2 or later. A project notice supplies its actual grant and applicable version choice."
+      },
+      "warranty_notices": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When distributing a Modified Version under section 4, preserve any Warranty Disclaimers as required by section 4(O)."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.2-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.2 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.2 governs the activity."
+  },
+  "GFDL-1.3-invariants-only": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.3, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier indicates at least one Invariant Section or Front- or Back-Cover Text. It does not identify which feature is present. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.3 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "§1 Transparent and Opaque definitions and §3 quantity paragraph beginning with Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Publishing or distributing more than 100 Opaque copies triggers the separate section 3 Transparent-copy condition. Supply a machine-readable Transparent copy with each, or use the public network option on the section's terms, including reasonable steps to keep the complete copy available for at least one year after the last public distribution of an Opaque copy of that edition."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9 first two paragraphs, automatic termination and the cessation route",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "§9 third paragraph and adjacent cessation/recipient context",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "After all violations cease, section 9 provisionally reinstates the license from each copyright holder unless and until that holder explicitly and finally terminates it. Reinstatement becomes permanent if that holder gives no reasonable notice before 60 days after cessation. For a first notice from that holder for any work under this License, curing the violation before 30 days after receipt also gives permanent reinstatement."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-invariants-only.json"
+          },
+          {
+            "locator": "§10 full section, including proxy rule and adjacent alternatives",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The SPDX identifier records GNU FDL version 1.3 only. A project notice supplies its actual grant and applicable version choice. Where the actual document terms designate a future-version proxy, section 10 governs the effect of that proxy's public acceptance of a version."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.3 only grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.3 governs the activity."
+  },
+  "GFDL-1.3-invariants-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.3, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier indicates at least one Invariant Section or Front- or Back-Cover Text. It does not identify which feature is present. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.3 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "§1 Transparent and Opaque definitions and §3 quantity paragraph beginning with Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Publishing or distributing more than 100 Opaque copies triggers the separate section 3 Transparent-copy condition. Supply a machine-readable Transparent copy with each, or use the public network option on the section's terms, including reasonable steps to keep the complete copy available for at least one year after the last public distribution of an Opaque copy of that edition."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9 first two paragraphs, automatic termination and the cessation route",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "§9 third paragraph and adjacent cessation/recipient context",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "After all violations cease, section 9 provisionally reinstates the license from each copyright holder unless and until that holder explicitly and finally terminates it. Reinstatement becomes permanent if that holder gives no reasonable notice before 60 days after cessation. For a first notice from that holder for any work under this License, curing the violation before 30 days after receipt also gives permanent reinstatement."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-invariants-or-later.json"
+          },
+          {
+            "locator": "§10 full section, including proxy rule and adjacent alternatives",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The SPDX identifier records GNU FDL version 1.3 or later. A project notice supplies its actual grant and applicable version choice. Where the actual document terms designate a future-version proxy, section 10 governs the effect of that proxy's public acceptance of a version."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.3 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.3 governs the activity."
+  },
+  "GFDL-1.3-no-invariants-only": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.3, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-no-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier describes an application without Invariant Sections or Front- or Back-Cover Texts. Confirm absence in the governing notice. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.3 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "§1 Transparent and Opaque definitions and §3 quantity paragraph beginning with Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Publishing or distributing more than 100 Opaque copies triggers the separate section 3 Transparent-copy condition. Supply a machine-readable Transparent copy with each, or use the public network option on the section's terms, including reasonable steps to keep the complete copy available for at least one year after the last public distribution of an Opaque copy of that edition."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9 first two paragraphs, automatic termination and the cessation route",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "§9 third paragraph and adjacent cessation/recipient context",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "After all violations cease, section 9 provisionally reinstates the license from each copyright holder unless and until that holder explicitly and finally terminates it. Reinstatement becomes permanent if that holder gives no reasonable notice before 60 days after cessation. For a first notice from that holder for any work under this License, curing the violation before 30 days after receipt also gives permanent reinstatement."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-no-invariants-only.json"
+          },
+          {
+            "locator": "§10 full section, including proxy rule and adjacent alternatives",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The SPDX identifier records GNU FDL version 1.3 only. A project notice supplies its actual grant and applicable version choice. Where the actual document terms designate a future-version proxy, section 10 governs the effect of that proxy's public acceptance of a version."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-no-invariants-only.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.3 only grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.3 governs the activity."
+  },
+  "GFDL-1.3-no-invariants-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.3, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-no-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier describes an application without Invariant Sections or Front- or Back-Cover Texts. Confirm absence in the governing notice. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.3 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "§1 Transparent and Opaque definitions and §3 quantity paragraph beginning with Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Publishing or distributing more than 100 Opaque copies triggers the separate section 3 Transparent-copy condition. Supply a machine-readable Transparent copy with each, or use the public network option on the section's terms, including reasonable steps to keep the complete copy available for at least one year after the last public distribution of an Opaque copy of that edition."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9 first two paragraphs, automatic termination and the cessation route",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "§9 third paragraph and adjacent cessation/recipient context",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "After all violations cease, section 9 provisionally reinstates the license from each copyright holder unless and until that holder explicitly and finally terminates it. Reinstatement becomes permanent if that holder gives no reasonable notice before 60 days after cessation. For a first notice from that holder for any work under this License, curing the violation before 30 days after receipt also gives permanent reinstatement."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-no-invariants-or-later.json"
+          },
+          {
+            "locator": "§10 full section, including proxy rule and adjacent alternatives",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The SPDX identifier records GNU FDL version 1.3 or later. A project notice supplies its actual grant and applicable version choice. Where the actual document terms designate a future-version proxy, section 10 governs the effect of that proxy's public acceptance of a version."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-no-invariants-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.3 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.3 governs the activity."
   },
   "GFDL-1.3-only": {
     "dimensions": {
@@ -4835,6 +6103,113 @@
       }
     ],
     "summary": "GNU FDL 1.3 includes holder-specific reinstatement conditions and a historical, limited collaboration-site relicensing provision."
+  },
+  "GFDL-1.3-or-later": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers under GNU FDL 1.3, place any Cover Texts required by the notice on the corresponding covers under section 3."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Under section 1, markup arranged to thwart or discourage later modification fails the Transparent-copy definition even in a format that would otherwise qualify."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The identifier leaves Invariant Sections and both kinds of Cover Text unspecified. Read the governing notice to determine them. Section 1 uses eligible Secondary Sections designated by title in the notice."
+      },
+      "license_document_copying": {
+        "sources": [
+          {
+            "locator": "Instrument opening permission, §§1–2 and Addendum for scope",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "permission",
+        "text": "The opening notice permits verbatim copying and distribution of the GNU FDL 1.3 license document itself. Apply the separate governing notice when distributing the covered work."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "§1 Transparent and Opaque definitions and §3 quantity paragraph beginning with Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Publishing or distributing more than 100 Opaque copies triggers the separate section 3 Transparent-copy condition. Supply a machine-readable Transparent copy with each, or use the public network option on the section's terms, including reasonable steps to keep the complete copy available for at least one year after the last public distribution of an Opaque copy of that edition."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9 first two paragraphs, automatic termination and the cessation route",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "§9 third paragraph and adjacent cessation/recipient context",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "After all violations cease, section 9 provisionally reinstates the license from each copyright holder unless and until that holder explicitly and finally terminates it. Reinstatement becomes permanent if that holder gives no reasonable notice before 60 days after cessation. For a first notice from that holder for any work under this License, curing the violation before 30 days after receipt also gives permanent reinstatement."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-or-later.json"
+          },
+          {
+            "locator": "§10 full section, including proxy rule and adjacent alternatives",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "The SPDX identifier records GNU FDL version 1.3 or later. A project notice supplies its actual grant and applicable version choice. Where the actual document terms designate a future-version proxy, section 10 governs the effect of that proxy's public acceptance of a version."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Planning more than 100 printed copies",
+        "sources": [
+          {
+            "locator": "ListedLicense identifier, label, deprecation flag, comment and example header, with the list release marker",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/SPDXv3/v3jsonld/GFDL-1.3-or-later.json"
+          },
+          {
+            "locator": "Publisher plaintext section 1",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          },
+          {
+            "locator": "Section 3 first two paragraphs, with §1 Cover Texts definition",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "text": "Verify the actual work notice and chosen edition. List the designated sections and cover text separately. When the threshold and the cover-text condition apply, match each required passage to its corresponding cover."
+      }
+    ],
+    "summary": "This SPDX entry describes a GNU FDL version 1.3 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.3 governs the activity."
   },
   "GPL-1.0-only": {
     "dimensions": {
@@ -5622,6 +6997,89 @@
       }
     ],
     "summary": "LGPL 2.1 provides library copying and distribution permissions with source conditions and specific rules for distributing works that link the library."
+  },
+  "LGPL-2.1-or-later": {
+    "dimensions": {
+      "linked_works": {
+        "sources": [
+          {
+            "locator": "Publisher source clause 6",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          },
+          {
+            "locator": "Publisher source clause 6(b)",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "For distribution under section 6, each copy needs the prominent library-use notice and a license copy. If relying on section 6(b), verify that the mechanism uses the existing library at runtime and works with a user-installed compatible modified copy."
+      },
+      "modification": {
+        "sources": [
+          {
+            "locator": "Publisher source clause 2(b)",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 2(b) requires prominent notices of modification and the date of each change in modified files."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "Publisher source clause 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When object code for the Library or a derivative covered by section 2 is offered from a designated place, section 4 accepts equivalent access to the corresponding source from that same place."
+      },
+      "source_distribution": {
+        "sources": [
+          {
+            "locator": "Publisher plaintext section 1, verbatim source copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When distributing verbatim copies of the library's complete source under section 1, include a copy of the license."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "Generated SPDX record and cited sources",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/LGPL-2.1-or-later.json"
+          },
+          {
+            "locator": "Publisher source clause 13",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When the library's notice grants LGPL 2.1 or any later version, section 13 permits choosing version 2.1 or a later LGPL version published by the Free Software Foundation."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Offering a linked executable and separate library object code online",
+        "sources": [
+          {
+            "locator": "Publisher source clause 6",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          },
+          {
+            "locator": "Publisher source clause 6(b)",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          },
+          {
+            "locator": "Publisher source clause 4",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/lgpl-2.1.txt"
+          }
+        ],
+        "text": "Confirm that 2.1 governs the distribution. For the linked executable, check the notice, license copy and applicable section 6 route. If you separately offer the Library's object code under section 4, check that its corresponding source can be copied from the same place with equivalent access."
+      }
+    ],
+    "summary": "This SPDX entry describes an LGPL 2.1-or-later notice. Confirm the actual notice and edition choice. These library distribution conditions apply when LGPL 2.1 governs the activity."
   },
   "LGPL-3.0-only": {
     "dimensions": {
