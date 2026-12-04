@@ -97,35 +97,35 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2116,
-      "recorded_independently_reviewed_claims": 1117,
+      "recorded_claim_revisions": 2163,
+      "recorded_independently_reviewed_claims": 1164,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1018,
+      "selected_claims": 1065,
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "12ce4618ccb776cb791e1d1d0b0496b56d2568fb146321b5c226dc0649ef33ba",
+      "dimension_assessments_sha256": "62643146c18dcd711d8c17a4c11e6d942e2ce8fca97916b4b603642a50797419",
       "dimension_states": {
-        "condition": 147,
+        "condition": 182,
         "documented": 134,
         "inapplicable": 2,
-        "permission": 78,
-        "restriction": 29,
+        "permission": 81,
+        "restriction": 38,
         "unresolved": 110
       },
-      "dimensions": 500,
-      "provisional_explanations": 122,
-      "scenarios": 196,
-      "spdx_without_provisional_explanation": 705
+      "dimensions": 547,
+      "provisional_explanations": 146,
+      "scenarios": 243,
+      "spdx_without_provisional_explanation": 681
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T00:27:49Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T04:04:33Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "8bb6631c48afb7d8b8a9c25ccffd7e4e59960a76",
-    "sha256": "01c50525e569d62103fa113a3d5a5932c7d756dd51e5bec61807361dd9f3e15a",
-    "snapshot": "registry/coverage/snapshots/2026-12-03-four-documentary-exception-explanations-0-2-50.json"
+    "commit": "103ba68cdabf3f4011abb618ffae5d238abb9bbc",
+    "sha256": "502f7d5c3adc48894c4aae51675a29b653c109e86f9a92d6d500499e261ca9ce",
+    "snapshot": "registry/coverage/snapshots/2026-12-04-gcc20-shield-documentary-explanations-0-2-51.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -237,10 +237,11 @@
       "Add one independently reviewed documentary claim about permission to redistribute the archived Academic Free License 2.1 license document unchanged.",
       "Add four provisional documentary explanations for MIT-0, NIST-PD-fallback, NIST-PD-TNT, and Ruby, grounded in already selected publisher-identity claims.",
       "Add four provisional documentary explanations for Autoconf 3.0, Bison 1.24, PCRE2 and Romic using publisher-relationship claims already selected on protected main.",
-      "Add provisional documentary explanations for GCC-exception-2.0 and the exact PolyForm Shield candidate, with candidate-scoped explanation and review planning."
+      "Add provisional documentary explanations for GCC-exception-2.0 and the exact PolyForm Shield candidate, with candidate-scoped explanation and review planning.",
+      "Select 47 exact earlier Creative Commons documentary claims and add 24 provisional explanations for the reviewed editions, with existing identities, product rights, publisher text and installation unchanged."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-04-gcc20-shield-documentary-explanations-0-2-51.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-04-earlier-creative-commons-documentary-evidence-0-2-52.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
