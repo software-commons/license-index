@@ -104,28 +104,28 @@
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "0be0b1d74c67a4b9031d4f030e90563b79ddb6f4d66ffa999b192886b9d04319",
+      "dimension_assessments_sha256": "a9589382e4268507984ae2db92009a8dab847ab23f7094acc4f1d9e463a867ed",
       "dimension_states": {
         "condition": 197,
-        "documented": 134,
+        "documented": 145,
         "inapplicable": 2,
         "permission": 81,
         "restriction": 38,
         "unresolved": 110
       },
-      "dimensions": 562,
-      "provisional_explanations": 161,
-      "scenarios": 258,
-      "spdx_without_provisional_explanation": 666
+      "dimensions": 573,
+      "provisional_explanations": 169,
+      "scenarios": 266,
+      "spdx_without_provisional_explanation": 658
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T11:29:10Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "8287996b01d2b59b8a8975c74acdfece435b4234",
-    "sha256": "50d507f73bca4bd7c65b0a0057db92fd6e207cf2732ae8f1bd187d83f629d86e",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-earlier-creative-commons-documentary-evidence-0-2-52.json"
+    "commit": "52ddedcd7a37242f28453bd95e7533d8d5e8fd8a",
+    "sha256": "3c6f01e75d59ae03b8d3aecd8b2303a0166e2eeb9f6dc27828af39bc4a8d224f",
+    "snapshot": "registry/coverage/snapshots/2026-12-04-creative-commons-3-0-governing-clauses-0-2-53.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -239,10 +239,11 @@
       "Add four provisional documentary explanations for Autoconf 3.0, Bison 1.24, PCRE2 and Romic using publisher-relationship claims already selected on protected main.",
       "Add provisional documentary explanations for GCC-exception-2.0 and the exact PolyForm Shield candidate, with candidate-scoped explanation and review planning.",
       "Select 47 exact earlier Creative Commons documentary claims and add 24 provisional explanations for the reviewed editions, with existing identities, product rights, publisher text and installation unchanged.",
-      "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged."
+      "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged.",
+      "Add eight provisional documentary explanations linked to already selected claims. Claim selection, candidate dispositions, canonical entities, authentic text and installation routes are unchanged."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-04-creative-commons-3-0-governing-clauses-0-2-53.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-04-eight-documentary-profiles-0-2-54.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
