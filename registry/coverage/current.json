@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 328,
+      "accepted_entities": 332,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,10 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 360,
+        "accepted": 364,
         "excluded": 1,
         "non-license": 2,
-        "unresolved": 477
+        "unresolved": 473
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -97,10 +97,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2182,
-      "recorded_independently_reviewed_claims": 1179,
+      "recorded_claim_revisions": 2194,
+      "recorded_independently_reviewed_claims": 1187,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1080,
+      "selected_claims": 1088,
       "status": "qualified-selection"
     },
     "research": {
@@ -121,11 +121,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T08:44:24Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "8287996b01d2b59b8a8975c74acdfece435b4234",
-    "sha256": "50d507f73bca4bd7c65b0a0057db92fd6e207cf2732ae8f1bd187d83f629d86e",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-earlier-creative-commons-documentary-evidence-0-2-52.json"
+    "commit": "52ddedcd7a37242f28453bd95e7533d8d5e8fd8a",
+    "sha256": "3c6f01e75d59ae03b8d3aecd8b2303a0166e2eeb9f6dc27828af39bc4a8d224f",
+    "snapshot": "registry/coverage/snapshots/2026-12-04-creative-commons-3-0-governing-clauses-0-2-53.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -239,10 +239,11 @@
       "Add four provisional documentary explanations for Autoconf 3.0, Bison 1.24, PCRE2 and Romic using publisher-relationship claims already selected on protected main.",
       "Add provisional documentary explanations for GCC-exception-2.0 and the exact PolyForm Shield candidate, with candidate-scoped explanation and review planning.",
       "Select 47 exact earlier Creative Commons documentary claims and add 24 provisional explanations for the reviewed editions, with existing identities, product rights, publisher text and installation unchanged.",
-      "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged."
+      "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged.",
+      "Select the eight independently reviewed exact claims and four candidate dispositions for Barr, FSFAP, Intel, and atc-game."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-04-creative-commons-3-0-governing-clauses-0-2-53.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-04-first-four-r11-issuer-evidence-0-2-54.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
