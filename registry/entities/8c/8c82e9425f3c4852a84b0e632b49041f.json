@@ -1,0 +1,38 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "fefe08bff5c14c50b5ad1566d28a1e5e"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "barr-spdx-3290-exact-issuer-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "Barr",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "barr-diagxy-texlive-2010-reproduced-notice",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "8c82e9425f3c4852a84b0e632b49041f",
+  "identity_claim": {
+    "id": "barr-bounded-publisher-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "michael-barr-texlive",
+    "edition": "barr-diagxy-texlive-2010-reproduced-notice",
+    "lifecycle-basis": "historical-release-edition",
+    "revision": "sha256:11cc2e0f10ab41deb5164cf6d51e30482c098f4f12cb29119acafd66fc12cf0b"
+  },
+  "kind": "license",
+  "name": "Michael Barr diagram macro notice (TeX Live 2010 specimen)",
+  "relations": [],
+  "state": "historical"
+}

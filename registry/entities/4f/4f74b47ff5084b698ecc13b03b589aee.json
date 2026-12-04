@@ -1,0 +1,38 @@
+{
+  "aliases": [],
+  "candidate_ids": [
+    "e75126a784d74dd082b75b3846d2f889"
+  ],
+  "crosswalks": [
+    {
+      "claim": {
+        "id": "intel-spdx-3290-exact-issuer-crosswalk",
+        "kind": "claim",
+        "revision": 2
+      },
+      "key": "Intel",
+      "origin": "spdx",
+      "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+      "scope": {
+        "edition": "retired-intel-cdsa-cssm",
+        "upstream-release": "3.29.0"
+      }
+    }
+  ],
+  "id": "4f74b47ff5084b698ecc13b03b589aee",
+  "identity_claim": {
+    "id": "intel-bounded-publisher-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "intel",
+    "edition": "retired-intel-cdsa-cssm",
+    "lifecycle-basis": "publisher-catalog-recorded-retirement",
+    "revision": "sha256:921067793471ebbd3ec1d763da367f73559e2355ac6c7876d44ef4a666250006"
+  },
+  "kind": "license",
+  "name": "Intel Open Source License (retired CDSA/CSSM text)",
+  "relations": [],
+  "state": "historical"
+}
