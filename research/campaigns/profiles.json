@@ -844,6 +844,33 @@
     ],
     "summary": "The Foundation project records a Board approval for use of its 1.0 template."
   },
+  "ASWF-Digital-Assets-1.1": {
+    "dimensions": {
+      "edition": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,83) sha256:6762070230cbb2a5194c82be0f8a9f2c6669febeaa977e76656c0af08fc7a6b8",
+            "url": "https://raw.githubusercontent.com/AcademySoftwareFoundation/foundation/317d0b1d6d8ff4d9ac5d32ff8bee11e5de7c4f71/digital_assets/aswf_digital_assets_license_v1.1.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "The cited template identifies itself as version 1.1 of the ASWF Digital Assets License."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Recording the template version accompanying a digital asset",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,83) sha256:6762070230cbb2a5194c82be0f8a9f2c6669febeaa977e76656c0af08fc7a6b8",
+            "url": "https://raw.githubusercontent.com/AcademySoftwareFoundation/foundation/317d0b1d6d8ff4d9ac5d32ff8bee11e5de7c4f71/digital_assets/aswf_digital_assets_license_v1.1.txt"
+          }
+        ],
+        "text": "Check the terms supplied with the exact asset and record the template version identified in those terms."
+      }
+    ],
+    "summary": "The cited foundation template identifies itself as ASWF Digital Assets License v1.1."
+  },
   "Apache-1.1": {
     "dimensions": {
       "copyright_grant": {
@@ -4244,6 +4271,47 @@
     ],
     "summary": "Documentary reference for European Union Public Licence v. 1.1."
   },
+  "ErlPL-1.1": {
+    "dimensions": {
+      "edition": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,14064) sha256:eebd581c040d891a2cc786e27178618fd20460e95e973fed9979b4388d25a725",
+            "url": "https://raw.githubusercontent.com/erlang/otp/545890576542e4be630df8772654b99bd0306f62/EPLICENCE"
+          }
+        ],
+        "state": "documented",
+        "text": "The EPLICENCE file in OTP 17.5 records this edition and includes Exhibit A."
+      },
+      "release_history": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [5542,5612) sha256:0af080925f31f19c1f400ef83436a85cda2c6ff3b1b67c6eb7af70fc749cccca",
+            "url": "https://www.erlang.org/news/86"
+          }
+        ],
+        "state": "documented",
+        "text": "The OTP 18.0 release announcement records the transition to Apache License 2.0."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying the license file for an OTP 17.5 release",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,14064) sha256:eebd581c040d891a2cc786e27178618fd20460e95e973fed9979b4388d25a725",
+            "url": "https://raw.githubusercontent.com/erlang/otp/545890576542e4be630df8772654b99bd0306f62/EPLICENCE"
+          },
+          {
+            "locator": "Protected publisher witness bytes [5542,5612) sha256:0af080925f31f19c1f400ef83436a85cda2c6ff3b1b67c6eb7af70fc749cccca",
+            "url": "https://www.erlang.org/news/86"
+          }
+        ],
+        "text": "Use the EPLICENCE file supplied with the exact distribution and record its edition and exhibit. Check the release notice separately for an OTP 18.0 lookup."
+      }
+    ],
+    "summary": "Erlang/OTP 17.5 includes Erlang Public License 1.1 through Exhibit A."
+  },
   "FSFUL": {
     "dimensions": {
       "copyright_grant": {
@@ -4835,6 +4903,43 @@
       }
     ],
     "summary": "GNU FDL 1.3 includes holder-specific reinstatement conditions and a historical, limited collaboration-site relicensing provision."
+  },
+  "GNU-compiler-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [128,1201) sha256:a57ba2943b2b1963ba1e8e768a29c75f85972e9561c9135cdde4350774bafb21",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/unlink-if-ordinary.c"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned unlink-if-ordinary.c specimen names GNU GPL version 2 or later as the base license."
+      },
+      "exceptions": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [128,1201) sha256:a57ba2943b2b1963ba1e8e768a29c75f85972e9561c9135cdde4350774bafb21",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/unlink-if-ordinary.c"
+          }
+        ],
+        "state": "documented",
+        "text": "The exception in this specimen concerns linking libiberty to files compiled by a GNU compiler. An executable may still be covered on other grounds."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the notice on a libiberty file in a build",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [128,1201) sha256:a57ba2943b2b1963ba1e8e768a29c75f85972e9561c9135cdde4350774bafb21",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/unlink-if-ordinary.c"
+          }
+        ],
+        "text": "Compare the actual file notice with the pinned specimen and record both its stated base license and the scope of its linking exception."
+      }
+    ],
+    "summary": "The GCC 14.2.0 libiberty specimen records a GNU compiler linking exception."
   },
   "GPL-1.0-only": {
     "dimensions": {
@@ -6521,6 +6626,33 @@
       }
     ],
     "summary": "The pinned FiPy license file records a U.S. public-domain statement and separate fallback permissions."
+  },
+  "NIST-Software": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,1824) sha256:6d0f42d217724e6769d6fb60ab7a81398025abfd58d84d2679dcdaf5cd6d5f47",
+            "url": "https://raw.githubusercontent.com/usnistgov/MIST/26481de8dccf7f7c58ba86549556e8544368d1e4/LICENSE.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned NIST MIST notice addresses notices, changes, acknowledgments and disclaimers."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying the notice shipped with a NIST MIST copy",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,1824) sha256:6d0f42d217724e6769d6fb60ab7a81398025abfd58d84d2679dcdaf5cd6d5f47",
+            "url": "https://raw.githubusercontent.com/usnistgov/MIST/26481de8dccf7f7c58ba86549556e8544368d1e4/LICENSE.txt"
+          }
+        ],
+        "text": "Compare the package’s LICENSE.txt with the exact pinned notice and record the revision whose text you checked."
+      }
+    ],
+    "summary": "The referenced NIST MIST license file records a software permission and accompanying notice terms."
   },
   "NLOD-2.0": {
     "dimensions": {
@@ -8776,6 +8908,41 @@
     ],
     "summary": "The pinned Ruby 1.9.3 COPYING file presents the six Ruby conditions and a separate two-clause BSDL option."
   },
+  "Ruby-pty": {
+    "dimensions": {
+      "edition": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [21356,21877) sha256:0f70b32a848ab02578f063f70d78caed94bff48928ee72a40178c566d2196411",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/9f6deaa6888a423720b4b127b5314f0ad26cc2e6/ext/pty/pty.c"
+          },
+          {
+            "locator": "Protected publisher witness bytes [22336,22857) sha256:0f70b32a848ab02578f063f70d78caed94bff48928ee72a40178c566d2196411",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/f45010833071b953744658842369e3496dfacb48/ext/pty/pty.c"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Ruby PTY extension file and the Ruby 3.4.0 PTY file contain the same bounded Akinori Ito notice."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the notice for Ruby’s PTY extension",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [21356,21877) sha256:0f70b32a848ab02578f063f70d78caed94bff48928ee72a40178c566d2196411",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/9f6deaa6888a423720b4b127b5314f0ad26cc2e6/ext/pty/pty.c"
+          },
+          {
+            "locator": "Protected publisher witness bytes [22336,22857) sha256:0f70b32a848ab02578f063f70d78caed94bff48928ee72a40178c566d2196411",
+            "url": "https://raw.githubusercontent.com/ruby/ruby/f45010833071b953744658842369e3496dfacb48/ext/pty/pty.c"
+          }
+        ],
+        "text": "Use the PTY extension file from the release you are reviewing and record the notice for that file as a component-level reference."
+      }
+    ],
+    "summary": "The pinned Ruby PTY sources carry Akinori Ito’s applied extension notice."
+  },
   "SWL": {
     "dimensions": {
       "application_scope": {
@@ -9423,6 +9590,122 @@
     ],
     "summary": "Selected findings address permitted purpose and recipient notices in PolyForm Shield License 1.0.0."
   },
+  "bzip2-1.0.5": {
+    "dimensions": {
+      "edition": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [4216,6759) sha256:9194d6b516d713f685c8556b531e77cd824497a78d5368a7417d6a78b9aedb60",
+            "url": "https://sourceware.org/bzip2/1.0.5/bzip2-manual-1.0.5.html"
+          }
+        ],
+        "state": "documented",
+        "text": "The 1.0.5 manual identifies bzip2 and libbzip2 and includes the author’s qualified patent statement."
+      },
+      "identifier_status": {
+        "sources": [
+          {
+            "locator": "Protected SPDX registry witness bytes [102,283) sha256:487a637d2bd04d994977a101f76ec6a5e9a6941b78fe3c759e38bed2b42b3855",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/src/bzip2-1.0.5.xml"
+          },
+          {
+            "locator": "Protected SPDX registry witness bytes [493,759) sha256:296f42aa4e2f381e34e1f42d8d451459e30a2966d088a4540acab2ee12964ae3",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/src/bzip2-1.0.5.xml"
+          }
+        ],
+        "state": "documented",
+        "text": "The SPDX record gives 3.16 as the deprecation version and recommends bzip2-1.0.6 under revised matching rules."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Recording a notice from the bzip2 1.0.5 manual",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [4216,6759) sha256:9194d6b516d713f685c8556b531e77cd824497a78d5368a7417d6a78b9aedb60",
+            "url": "https://sourceware.org/bzip2/1.0.5/bzip2-manual-1.0.5.html"
+          },
+          {
+            "locator": "Protected SPDX registry witness bytes [102,283) sha256:487a637d2bd04d994977a101f76ec6a5e9a6941b78fe3c759e38bed2b42b3855",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/src/bzip2-1.0.5.xml"
+          },
+          {
+            "locator": "Protected SPDX registry witness bytes [493,759) sha256:296f42aa4e2f381e34e1f42d8d451459e30a2966d088a4540acab2ee12964ae3",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/src/bzip2-1.0.5.xml"
+          }
+        ],
+        "text": "Record the manual edition and preserve the details of its notice. Record the SPDX deprecation separately when choosing an identifier."
+      }
+    ],
+    "summary": "The publisher’s version 1.0.5 manual records the bzip2 and libbzip2 notice."
+  },
+  "eGenix": {
+    "dimensions": {
+      "edition": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [16925,17124) sha256:ee6a0ca6dd99354990239be3e32b0dfb534c8f4a4833bb50d28fffa54d15378c",
+            "url": "https://www.egenix.com/products/python/mxBase/"
+          },
+          {
+            "locator": "Protected publisher witness bytes [17538,18037) sha256:0d4a8a6ef6a5a5a024c3cd8074cd368efba27e19c9e16c50a3a01226f1de2bda",
+            "url": "https://www.egenix.com/products/python/mxBase/"
+          },
+          {
+            "locator": "Protected publisher witness bytes [4537,7664) sha256:6abe3d21af0a53aa2da3d174b723884461ecfd45ef2c2ac00878c20c89c40475",
+            "url": "https://www.egenix.com/products/python/mxBase/eGenix.com-Public-License-1.1.0.pdf"
+          },
+          {
+            "locator": "Protected publisher witness bytes [43329,45120) sha256:d98449b3d6e2ce51b701e23987a2ae7046e9594cf7e2cdafbc48508ef56b72a8",
+            "url": "https://www.egenix.com/products/python/mxBase/eGenix.com-Public-License-1.1.0.pdf"
+          },
+          {
+            "locator": "Protected publisher witness bytes [4537,7664) sha256:6abe3d21af0a53aa2da3d174b723884461ecfd45ef2c2ac00878c20c89c40475",
+            "url": "https://www.egenix.com/products/python/mxBase/3.1.3/eGenix.com-Public-License-1.1.0.pdf"
+          },
+          {
+            "locator": "Protected publisher witness bytes [43329,45120) sha256:d98449b3d6e2ce51b701e23987a2ae7046e9594cf7e2cdafbc48508ef56b72a8",
+            "url": "https://www.egenix.com/products/python/mxBase/3.1.3/eGenix.com-Public-License-1.1.0.pdf"
+          }
+        ],
+        "state": "documented",
+        "text": "The linked PDF and the versioned issuer PDF have identical bytes. The agreement runs through section 8 and the publisher address."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying the eGenix public license linked by mx Base",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [16925,17124) sha256:ee6a0ca6dd99354990239be3e32b0dfb534c8f4a4833bb50d28fffa54d15378c",
+            "url": "https://www.egenix.com/products/python/mxBase/"
+          },
+          {
+            "locator": "Protected publisher witness bytes [17538,18037) sha256:0d4a8a6ef6a5a5a024c3cd8074cd368efba27e19c9e16c50a3a01226f1de2bda",
+            "url": "https://www.egenix.com/products/python/mxBase/"
+          },
+          {
+            "locator": "Protected publisher witness bytes [4537,7664) sha256:6abe3d21af0a53aa2da3d174b723884461ecfd45ef2c2ac00878c20c89c40475",
+            "url": "https://www.egenix.com/products/python/mxBase/eGenix.com-Public-License-1.1.0.pdf"
+          },
+          {
+            "locator": "Protected publisher witness bytes [43329,45120) sha256:d98449b3d6e2ce51b701e23987a2ae7046e9594cf7e2cdafbc48508ef56b72a8",
+            "url": "https://www.egenix.com/products/python/mxBase/eGenix.com-Public-License-1.1.0.pdf"
+          },
+          {
+            "locator": "Protected publisher witness bytes [4537,7664) sha256:6abe3d21af0a53aa2da3d174b723884461ecfd45ef2c2ac00878c20c89c40475",
+            "url": "https://www.egenix.com/products/python/mxBase/3.1.3/eGenix.com-Public-License-1.1.0.pdf"
+          },
+          {
+            "locator": "Protected publisher witness bytes [43329,45120) sha256:d98449b3d6e2ce51b701e23987a2ae7046e9594cf7e2cdafbc48508ef56b72a8",
+            "url": "https://www.egenix.com/products/python/mxBase/3.1.3/eGenix.com-Public-License-1.1.0.pdf"
+          }
+        ],
+        "text": "Check the product page and the edition in its linked PDF, then record whether both match the cited publisher copies."
+      }
+    ],
+    "summary": "The mx Base product page links the two-page eGenix.com Public License Agreement 1.1.0."
+  },
   "fmt-exception": {
     "dimensions": {
       "exception_scope": {
@@ -9645,6 +9928,33 @@
       }
     ],
     "summary": "Application conditions for the exact publisher notice of polyparse-exception."
+  },
+  "radvd": {
+    "dimensions": {
+      "notices": {
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,2189) sha256:40a6db00cf0b97f031eaa6c6e87157788f40ced1b88e3ea6d78779bd2a39dc80",
+            "url": "https://raw.githubusercontent.com/radvd-project/radvd/a8500f4035b52028c90b0a938dfe8cd65e38fb50/COPYRIGHT"
+          }
+        ],
+        "state": "documented",
+        "text": "The exact COPYRIGHT file contains the project’s redistribution notice and disclaimer for the cited revision."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Identifying the notice for a radvd package",
+        "sources": [
+          {
+            "locator": "Protected publisher witness bytes [0,2189) sha256:40a6db00cf0b97f031eaa6c6e87157788f40ced1b88e3ea6d78779bd2a39dc80",
+            "url": "https://raw.githubusercontent.com/radvd-project/radvd/a8500f4035b52028c90b0a938dfe8cd65e38fb50/COPYRIGHT"
+          }
+        ],
+        "text": "Check the COPYRIGHT file shipped with the exact package and record the project revision and notice together."
+      }
+    ],
+    "summary": "The pinned radvd COPYRIGHT file records the redistribution notice and disclaimer."
   },
   "romic-exception": {
     "dimensions": {
