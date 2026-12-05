@@ -8,20 +8,20 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 444,
+      "accepted_entities": 455,
       "beyond_spdx_dispositions": {
-        "accepted": 2,
+        "accepted": 7,
         "excluded": 1,
         "non-license": 1,
-        "unresolved": 10
+        "unresolved": 5
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 482,
+        "accepted": 493,
         "excluded": 1,
         "historical": 6,
         "non-license": 2,
-        "unresolved": 349
+        "unresolved": 338
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -98,10 +98,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2431,
-      "recorded_independently_reviewed_claims": 1428,
+      "recorded_claim_revisions": 2457,
+      "recorded_independently_reviewed_claims": 1453,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1323,
+      "selected_claims": 1345,
       "status": "qualified-selection"
     },
     "research": {
@@ -122,11 +122,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims. The 11-source follow-up uses exact original source receipts and independently reviewed claims.",
   "predecessor": {
-    "commit": "92fc836d708d313c3b0e29305926dc1834225ba3",
-    "sha256": "acd13c3064e99eb78640c6066ebba6dce3126eedd2b30d9a9ff24773cdf44a15",
-    "snapshot": "registry/coverage/snapshots/2026-12-05-publisher-edition-and-network-references-0-2-58.json"
+    "commit": "e375f8480b39e4db71755f73d38bddf57f32b0be",
+    "sha256": "7fb3d3ecc291dc472e1b9ecdf7992aa1980a8d46bcc65cc2aa29eec0f5764539",
+    "snapshot": "registry/coverage/snapshots/2026-12-05-retained-mapping-reference-cohort-0-2-59.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -249,10 +249,11 @@
       "Preserve five earlier reviewed historical candidate dispositions for deprecated GNU combinations while adding their historical entity evidence.",
       "Admit 15 exact historical and project notice identities and select their separately reviewed documentary identity and SPDX correspondence claims.",
       "Admit 29 exact publisher edition and notice identities, with 31 candidate mappings and separately reviewed documentary identity and SPDX correspondence claims.",
-      "Admit 25 exact publisher and project documentary identities, with 34 candidate mappings and separately reviewed identity and SPDX correspondence claims; defer Sun-PPP pending complete source delivery, avoid re-admitting DOC, and defer GCC-exception-3.1 pending source-record deduplication."
+      "Admit 25 exact publisher and project documentary identities, with 34 candidate mappings and separately reviewed identity and SPDX correspondence claims; defer Sun-PPP pending complete source delivery, avoid re-admitting DOC, and defer GCC-exception-3.1 pending source-record deduplication.",
+      "Admit 11 exact publisher or project documentary identities and their 11 SPDX mappings; defer four leads whose original-source scope or custody did not qualify."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-05-retained-mapping-reference-cohort-0-2-59.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-remaining-source-reference-cohort-0-2-60.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
