@@ -14,7 +14,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.distribution import discovery_export, validate_profiles, validate_texts
-from tools.index import install_target, parser, text_or_add
+from tools.index import comparison, install_target, parser, text_or_add
 from tools.records import ROOT, Catalog, DataError, encode
 from tools.review_plan import admission_packet, build_plan
 
@@ -290,12 +290,16 @@ class ToolTests(unittest.TestCase):
         self.assertIn("sha256", sources["origin"]["artifacts"]["text"])
 
     def test_comparison_treats_unprofiled_entries_as_unresolved(self):
-        compared = self.json_output("compare", "GFDL-1.1-only", "GFDL-1.3-invariants-or-later")
+        catalog = Catalog(ROOT)
+        unprofiled_identifier = "GFDL-1.3-invariants-or-later"
+        unprofiled_row = catalog.resolve(unprofiled_identifier)
+        catalog.profiles.pop(catalog.profile_key(unprofiled_row), None)
+        compared = comparison(catalog, ["GFDL-1.1-only", unprofiled_identifier])
         self.assertEqual(compared["status"], "provisional")
         profiled, unprofiled = compared["records"]
         profiled_dimensions = profiled["dimensions"]
         unprofiled_dimensions = unprofiled["dimensions"]
-        self.assertEqual(unprofiled["identifier"], "GFDL-1.3-invariants-or-later")
+        self.assertEqual(unprofiled["identifier"], unprofiled_identifier)
         self.assertEqual(profiled_dimensions.keys(), unprofiled_dimensions.keys())
         self.assertTrue(profiled_dimensions["format_classification"]["sources"])
         for dimension in unprofiled_dimensions.values():
