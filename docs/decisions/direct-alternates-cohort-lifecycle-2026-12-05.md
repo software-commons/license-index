@@ -1,0 +1,18 @@
+# Index lifecycle decisions for 10 complete direct-source alternatives
+
+The Index prospectively assigns an active documentary lifecycle to the exact source representations below, subject to source-bound SCES research and later independent qualification. Each digest bounds the inspected complete response. A source page can contain surrounding material; the named instrument or notice boundary must be checked in review. The table does not establish issuer-wide guidance, licensing for other works, base-license relations for exceptions, text equivalence, or redistribution rights.
+
+| Prospective entity | SPDX 3.29.0 identifier | Display name | Kind | Source digest | Bounded source |
+| --- | --- | --- | --- | --- | --- |
+| `09cf4ad586fc4932979a80f07f6a9518` | `Catharon` | Catharon License | `license` | `sha256:372251a3ce2ecdb74e076dede2c7d0d1e16a5003c548177e9908627192dd064c` | [Catharon](https://raw.githubusercontent.com/scummvm/scummvm/v2.8.0/LICENSES/CatharonLicense.txt) |
+| `81e4e1b0588d43d4958bf147dc4d89de` | `MMPL-1.0.1` | Minecraft Mod Public License v1.0.1 | `license` | `sha256:293c3061b3117b59622c9f331833d5f941eeffbd6ae73dff1ec9ec821b3cb38f` | [MMPL-1.0.1](https://raw.githubusercontent.com/BuildCraft/BuildCraft/623d323b1868712f29f4a8b0979a02e8d1835131/LICENSE) |
+| `c3b3e2ef084f40e79faa8097b214bdae` | `OpenPBS-2.3` | OpenPBS v2.3 Software License | `license` | `sha256:a3987c2dbfe43174486ab4505e98d4abb7857228a15578c980becff3f9e9a61f` | [OpenPBS-2.3](https://raw.githubusercontent.com/adaptivecomputing/torque/master/PBS_License.txt) |
+| `670e906d6c7b455bbcb49a4fdf029a3a` | `SMPPL` | Secure Messaging Protocol Public License | `license` | `sha256:3b3cae81e6a00a42f71247ec216f0e91b5c67b3973d28b2415752c019c40b8ee` | [SMPPL](https://raw.githubusercontent.com/dcblake/SMP/master/Documentation/License.txt) |
+| `902ef652d07f469f842dd7bff993689c` | `SUL-1.0` | Sustainable Use License v1.0 | `license` | `sha256:d2f621f59aa4c10eab79b6333e59d9d3d5b53307dcfd16dbd75e40e679e84965` | [SUL-1.0](https://raw.githubusercontent.com/n8n-io/n8n/master/LICENSE.md) |
+| `6430e774f0194bab93b96fbd112059f5` | `Sendmail-Open-Source-1.1` | Sendmail Open Source License v1.1 | `license` | `sha256:eac1eba0cf69f76bb9cf5612f7a98bdb1419eecfa562df17e4d23e26a4d1c952` | [Sendmail-Open-Source-1.1](https://raw.githubusercontent.com/trusteddomainproject/OpenDMARC/master/LICENSE.Sendmail) |
+| `25a2ea5269e84376b52ffad205f83303` | `Xdebug-1.03` | Xdebug License v 1.03 | `license` | `sha256:bc2aee27f3f0806be39e329d284ddbbfb14602a49af261df305dd6122d988eb0` | [Xdebug-1.03](https://raw.githubusercontent.com/xdebug/xdebug/master/LICENSE) |
+| `950aed30f24148bc8bd50713ef85349f` | `APL-1.0` | Adaptive Public License 1.0 | `license` | `sha256:0e6565a4334381c1353a6b3c8f87e11b9c05d05950bb333d6e58bd43683dfb88` | [APL-1.0](https://opensource.org/wp-json/wp/v2/license/367) |
+| `8a3300327322420bacde715ed08a89e6` | `CATOSL-1.1` | Computer Associates Trusted Open Source License 1.1 | `license` | `sha256:6113dc0231caeaf4786079f459bb302845c4bb6a9e8dfa963b6a1e85be0ded0f` | [CATOSL-1.1](https://opensource.org/wp-json/wp/v2/license/374) |
+| `97b60e0231b7482e8a22b18c6c0d897d` | `Nokia` | Nokia Open Source License | `license` | `sha256:e96f4ed06cec70a906218fb06c83b5ec25d39991ffce0f327318c4ca0f2ae70f` | [Nokia](https://opensource.org/wp-json/wp/v2/license/403) |
+
+A separate identity claim and independently reviewed mapping claim are required for each accepted entity. The source token overlap used for preflight is not a claim of legal or text equivalence. Candidates whose actual source scope conflicts with the proposed identity remain unresolved.
