@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import call, patch
 
+from tools.audit_receipts import retained_source_bytes
 from tools.public_source_mcp import load_manifest, respond, serve, source_spec
 from tools.records import DataError
 
@@ -108,6 +109,29 @@ class PublicSourceTests(unittest.TestCase):
                 with self.subTest(options=options), self.assertRaises(DataError):
                     source_spec({"url": URL, **options})
             download.assert_not_called()
+
+    def test_full_base64_requires_exact_pins_and_preserves_non_utf8_bytes(self):
+        body = b"PK\x03\x04\x00\xff\x80\xff"
+        digest = sha256(body).hexdigest()
+        spec = {"url": URL, "mode": "full-base64", "expected_bytes": len(body),
+                "expected_sha256": digest, "ranges": [[4, 8]]}
+        with patch("tools.public_source_mcp.download", return_value=(body, None)) as retrieve:
+            result = respond(open_source("publisher"), {"publisher": source_spec(spec)})["result"]
+        retrieve.assert_called_once_with(URL, len(body), direct=True)
+        self.assertFalse(result["isError"])
+        data = json.loads(result["content"][0]["text"])
+        self.assertEqual(retained_source_bytes(data), body)
+        self.assertEqual(data["sha256"], digest)
+        self.assertEqual(data["ranges"], [{"start": 4, "end": 8, "sha256": sha256(body[4:]).hexdigest()}])
+        self.assertNotIn("source_text", data)
+        for changed in ({"body_base64": ""}, {"body_base64": "/x=="},
+                        {"body_base64": "A A=="}, {"body_base64": 1},
+                        {"source_text": "unexpected"}):
+            with self.subTest(changed=changed), self.assertRaises(DataError):
+                retained_source_bytes({**data, **changed})
+        for field in ("expected_bytes", "expected_sha256"):
+            with self.subTest(field=field), self.assertRaisesRegex(DataError, "requires exact"):
+                source_spec({key: value for key, value in spec.items() if key != field})
 
     def test_invalid_request_identifier_leaves_the_stream_usable(self):
         input_stream = BytesIO(b'{"jsonrpc":"2.0","id":"\\ud800","method":"ping"}\n' + rpc("ping", 2, {}))

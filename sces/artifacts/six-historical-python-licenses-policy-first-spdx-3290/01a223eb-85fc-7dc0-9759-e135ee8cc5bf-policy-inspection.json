@@ -1,0 +1,238 @@
+{
+  "execution": "01a223eb-85fc-7dc0-9759-e135ee8cc5bf",
+  "phase": "independent",
+  "events_sha256": "6d0c15a64fa63782b874fd209555112de96e4cf12d03088161bf72bb76532efb",
+  "session_sha256": "cecc4ad4ddce2fe28d402c5d197698a3cd2e691ecaa9d0c876273544a57a4389",
+  "source_manifest_sha256": "d578ade277c3d40bb9d6e10d4b2200197d86a046418dde9d23e7b3165ca00c53",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task template, License Index adoption manifest, and CI workflow. The manifest records SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain fresh inspection receipts, apply all six dependency checks, rerun the comparison, and challenge the notice boundaries and competing interpretations within the November 28, 2026 cutoff."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-f29b2328-a4ff-4866-9668-347422c5b7cb",
+      "acquisition_id": "6586b0f854e44ee093966699b196471c"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6c2da507-a642-4e5e-980a-a90131e7a59c",
+      "acquisition_id": "0983c2f3d5ec487dbcb112ded085937d"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-9cae7770-4398-400d-bcdc-880eaa240f43",
+      "acquisition_id": "4a5aafc186cc4078872cb4c27f9d890a"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-ef2f9b51-c350-4b66-b121-cb43b7fef7e6",
+      "acquisition_id": "37abffba94ec45dd9ffa8e11401d2970"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-0edf2c5c-7a55-4027-b2c3-56ab6642ba40",
+      "acquisition_id": "77cdd26dfc26468bbf0e2f1d5edfe4bd"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-18eed4c7-726c-42c5-94a0-61ba22bd052b",
+      "acquisition_id": "90b196a7617945748afe8982c51fb974"
+    },
+    {
+      "alias": "cnri-jython-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/jython/jython/3f256f4a79c828d8f1a3f3b95cad8c55ba1ddd0b/LICENSE.txt",
+      "bytes": 10077,
+      "source_sha256": "ded46f818117fafb31847be5a210a5a2d77a4ca634d8348414786b7b79f03e88",
+      "native_ordinal": 49,
+      "native_event": "exec-05c2b7db-c403-43b3-9b01-57813f30210e",
+      "acquisition_id": "d22b1153be644529be365cf29c30fa37"
+    },
+    {
+      "alias": "cnri-jython-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CNRI-Jython.txt",
+      "bytes": 3923,
+      "source_sha256": "a2acd6ddc03c0afe980da1ebebe5beb8b120026518f096d6a9c9d007d17ee5f7",
+      "native_ordinal": 54,
+      "native_event": "exec-567b5876-c2d1-4d3f-98e8-1e22dc4ff2d0",
+      "acquisition_id": "5f0f11557baf420ba8d60072d5035d15"
+    },
+    {
+      "alias": "cnri-jython-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CNRI-Jython.json",
+      "bytes": 16626,
+      "source_sha256": "d1055ac2461e13c2a7b99d8c25239df5f095db4fe22f9d36739adf7745be45fd",
+      "native_ordinal": 59,
+      "native_event": "exec-ae61b9a5-af0a-4344-8450-cd8ceaab3d6b",
+      "acquisition_id": "cdcb1f97729d42c0b35770ca0ae15a94"
+    },
+    {
+      "alias": "cnri-python-applied-notice-reference",
+      "url": "https://www.handle.net/python_licenses/python1.6beta8-5-2000.html",
+      "bytes": 4320,
+      "source_sha256": "e0c6cc674a74c1a8d5cc7fde6bc76eb51b2ec84431be3911face590fcbc19ca6",
+      "native_ordinal": 64,
+      "native_event": "exec-f57fa060-37c0-4208-897c-c8bd5110865a",
+      "acquisition_id": "c53ac6f0f6014973b8288d53f191b925"
+    },
+    {
+      "alias": "cnri-python-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CNRI-Python.txt",
+      "bytes": 3381,
+      "source_sha256": "69b5d7d41a6ece3b20c6a77774f567948766d8643f7646e3f65474692cce5c15",
+      "native_ordinal": 69,
+      "native_event": "exec-f6ab583b-f268-45d5-a4af-dbbdb923c442",
+      "acquisition_id": "58452e018f4746beae79f60cba559719"
+    },
+    {
+      "alias": "cnri-python-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CNRI-Python.json",
+      "bytes": 14501,
+      "source_sha256": "ab10ae784b0a5739c7252636f804388738d2bcb616dfc422ceca9c27fdb8ab43",
+      "native_ordinal": 74,
+      "native_event": "exec-f1ed4348-830b-4190-b766-b5255898c85b",
+      "acquisition_id": "bbafc6bb19b140b5a286e68155481e2b"
+    },
+    {
+      "alias": "cnri-python-gpl-compatible-applied-notice-reference",
+      "url": "https://www.handle.net/python_licenses/python1.6.1-2-23-01.html",
+      "bytes": 4670,
+      "source_sha256": "786d6d7ca51a0e0c1fb65826f76d27883b21518a5bc9071761a08423abea282e",
+      "native_ordinal": 79,
+      "native_event": "exec-5d594412-fc3d-4b5b-bd71-a8926795e74b",
+      "acquisition_id": "fbbb0b58f2684a26b87a877435e63304"
+    },
+    {
+      "alias": "cnri-python-gpl-compatible-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CNRI-Python-GPL-Compatible.txt",
+      "bytes": 4004,
+      "source_sha256": "8e1f50d9b3c33a6a58559a27042475a6267c7ebc745be85f2eaa2ffb04878dc8",
+      "native_ordinal": 84,
+      "native_event": "exec-2fa90468-c1b4-4e4a-b4bc-6ffdfd968f44",
+      "acquisition_id": "9753a5d0221e47eca1ae88128b4a832d"
+    },
+    {
+      "alias": "cnri-python-gpl-compatible-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CNRI-Python-GPL-Compatible.json",
+      "bytes": 17100,
+      "source_sha256": "6b013d258a7ed4755f73cedbd49c9981adb5bdc35c7c2826480d65da1532c49b",
+      "native_ordinal": 88,
+      "native_event": "exec-2f8e8990-dd90-4953-a3f4-09475d0ea547",
+      "acquisition_id": "8902e5259877465681d7066a5bc1680b"
+    },
+    {
+      "alias": "psf-2-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/python/cpython/fa919fdf2583bdfead1df00e842f24f30b2a34bf/LICENSE",
+      "bytes": 12769,
+      "source_sha256": "a77d71d6be6f9032e6b6e5d2cf6da68f9eeab9036edfbc043633c8979cd5e82c",
+      "native_ordinal": 94,
+      "native_event": "exec-811e9955-ef1e-4e3b-9707-175d2c953caf",
+      "acquisition_id": "cf6df6f57e6043dabd1f6682ace6a054"
+    },
+    {
+      "alias": "psf-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/PSF-2.0.txt",
+      "bytes": 2427,
+      "source_sha256": "ab745c5061d1dea43a3885e5b4b6befc7e983954954775c5736debeefcdfd89b",
+      "native_ordinal": 99,
+      "native_event": "exec-a8bd7e81-2b10-43e7-a6eb-a59b6dff7425",
+      "acquisition_id": "42a79c33bccc4134b4f5c472cd5156e4"
+    },
+    {
+      "alias": "psf-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/PSF-2.0.json",
+      "bytes": 17902,
+      "source_sha256": "43522a91d6924def0da67b2d0569052dc5217464080307e9b1483e1b741bd27d",
+      "native_ordinal": 104,
+      "native_event": "exec-d561c1a8-0eb0-4fcb-a55f-234e4fa84af4",
+      "acquisition_id": "8b0975348fbc42c1af3a99ad87f9201f"
+    },
+    {
+      "alias": "python-2-0-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/409",
+      "bytes": 13876,
+      "source_sha256": "619ca405894e73694cb0bafc22c41067cb8b770174de2d4b2d10400c5f64527f",
+      "native_ordinal": 109,
+      "native_event": "exec-ea22b15e-ce98-46fa-9362-b5f5f30ab204",
+      "acquisition_id": "e27ec41acfbf48018db550ec29ce8c5c"
+    },
+    {
+      "alias": "python-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Python-2.0.txt",
+      "bytes": 9411,
+      "source_sha256": "893c2bafbb8133f7aa97e1f79a3ee3241ebca7025f56278e9e1f72bb98592f9d",
+      "native_ordinal": 114,
+      "native_event": "exec-e14def18-e3ac-4b09-aa04-e8cca2463683",
+      "acquisition_id": "408285a576fc4b5e9cb43deba30f6eb4"
+    },
+    {
+      "alias": "python-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Python-2.0.json",
+      "bytes": 39862,
+      "source_sha256": "f82322301e8cec568d3c34664aa2e2ef95baa7d5d1986f1ba234fecd6fa2cd1b",
+      "native_ordinal": 119,
+      "native_event": "exec-650f835a-fca5-4d71-b6dc-e7bfc19f1ad5",
+      "acquisition_id": "c2dfa5d8e1c7439b8922a995f1fa9091"
+    },
+    {
+      "alias": "python-2-0-1-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/python/cpython/deaf509e8fc6e0363bd6f26d52ad42f976ec42f2/LICENSE",
+      "bytes": 13931,
+      "source_sha256": "f03e17cd594c2085f66a454e695c7ebe5b4d3c0eff534f4f194abc2fd164621b",
+      "native_ordinal": 124,
+      "native_event": "exec-c73d52ca-d2f6-4f6e-a748-30b6a911ec8f",
+      "acquisition_id": "be56a0e8bb4a422586dae732504adae7"
+    },
+    {
+      "alias": "python-2-0-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Python-2.0.1.txt",
+      "bytes": 9916,
+      "source_sha256": "1d165c0d255094285fe6ce754b431b9efc1e7df547db4aed5c3b3d082e5d5aaa",
+      "native_ordinal": 129,
+      "native_event": "exec-d3beb0ae-0f04-4df6-b9af-2bdbbcb0ce34",
+      "acquisition_id": "8b94340867c94d04b00e9005a6349854"
+    },
+    {
+      "alias": "python-2-0-1-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Python-2.0.1.json",
+      "bytes": 47362,
+      "source_sha256": "fc8941b601588a01cf571ea597090e4b1e5ed8a3523f8b2fb565dc10c5b34892",
+      "native_ordinal": 134,
+      "native_event": "exec-e81a4da7-2123-4279-8a83-83fa9ba8f9c6",
+      "acquisition_id": "841abadd4c674bce944adac15b3976a8"
+    }
+  ],
+  "conclusions": {
+    "CNRI-Jython": "supported",
+    "CNRI-Python": "supported",
+    "CNRI-Python-GPL-Compatible": "supported",
+    "PSF-2.0": "supported",
+    "Python-2.0": "supported",
+    "Python-2.0.1": "supported"
+  }
+}
