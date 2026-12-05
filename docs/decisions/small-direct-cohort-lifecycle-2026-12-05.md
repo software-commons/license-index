@@ -1,0 +1,18 @@
+# Index lifecycle decisions for 10 complete direct-source alternatives
+
+The Index prospectively assigns an active documentary lifecycle to the exact source representations below, subject to source-bound SCES research and later independent qualification. Each digest bounds the inspected complete response. A source page can contain surrounding material; the named instrument or notice boundary must be checked in review. The table does not establish issuer-wide guidance, licensing for other works, base-license relations for exceptions, text equivalence, or redistribution rights.
+
+| Prospective entity | SPDX 3.29.0 identifier | Display name | Kind | Source digest | Bounded source |
+| --- | --- | --- | --- | --- | --- |
+| `9330244ac4224d23adcc0dde2e7b9f59` | `SNIA` | SNIA Public License 1.1 | `license` | `sha256:ec46c123a2da8fd8d1640e68d39faa071e397afe3d1e4310b56a62d32241f800` | [SNIA](https://fedoraproject.org/wiki/Special:Export/Licensing/SNIA_Public_License) |
+| `a6011b3724654738884f3a48cf3e0dc8` | `TGPPL-1.0` | Transitive Grace Period Public Licence 1.0 | `license` | `sha256:1ee49a1cad75f59bf53ec86ba33ded7a0987b802f2a40f359b15fd5822de9fe2` | [TGPPL-1.0](https://fedoraproject.org/wiki/Special:Export/Licensing/TGPPL) |
+| `d32fbf53e03a4ca8acbc596a513743b7` | `TPL-1.0` | THOR Public License 1.0 | `license` | `sha256:9e2d89410093555002fe87231393fd5d8a38209efc6586fc4433106efa3f159e` | [TPL-1.0](https://fedoraproject.org/wiki/Special:Export/Licensing:ThorPublicLicense) |
+| `a1c1425b14eb43d39ab0c239aea8c6ec` | `HP-1986` | Hewlett-Packard 1986 License | `license` | `sha256:328774f5f129320719789fea2aaefada1b7431d18b824b0c140f3262dce86210` | [HP-1986](https://raw.githubusercontent.com/RTEMS/newlib-cygwin/master/newlib/libc/machine/hppa/memchr.S) |
+| `3c7b8e0d61e04ae8bf3be9a37ebba6eb` | `OAR` | OAR License | `license` | `sha256:e9f77cc9554a51abad85db7abfde6515c986a39d1b4fbe858fe6ec8b28107c26` | [OAR](https://raw.githubusercontent.com/RTEMS/newlib-cygwin/master/newlib/libc/string/strsignal.c) |
+| `5e2b034dcede46cda132d9262804afdf` | `MIPS` | MIPS License | `license` | `sha256:854a459c103da2994fe4abc14c5e6e3c9aa54f94038ae593c5fd8c6e166eafb9` | [MIPS](https://raw.githubusercontent.com/RTEMS/binutils-gdb/master/include/coff/sym.h) |
+| `a594c762b0fe47b1870dccdf70dc33e6` | `ThirdEye` | ThirdEye License | `license` | `sha256:7e2a4332771c7097bdf815efa10e2f2151bc88f1b9f66f002f6ef8e53ac1980c` | [ThirdEye](https://raw.githubusercontent.com/RTEMS/binutils-gdb/master/include/coff/symconst.h) |
+| `00943f924881442094d636865b67ff26` | `CLISP-exception-2.0` | CLISP exception 2.0 | `exception` | `sha256:096220ad3206c39af9c207a8c4de38348a3cdeef08fc1daa6974a4899e56605a` | [CLISP-exception-2.0](https://raw.githubusercontent.com/JoshCheek/clisp/master/COPYRIGHT) |
+| `a8402facbc994b16a69d4fe5fce0cd5d` | `TrustedQSL` | TrustedQSL License | `license` | `sha256:3a9b27da778d4570f4e441e73226476e50d72f2a4af8fe19bc73b97083327520` | [TrustedQSL](https://raw.githubusercontent.com/GeoMaciolek/trustedqsl-tqsl/master/LICENSE.txt) |
+| `187e67c32f9c4a78894c08b1b002f301` | `Simple-Library-Usage-exception` | Simple Library Usage Exception | `exception` | `sha256:8b6a4966fdede59cfebe0c38e7ea061da5e994d841d492cc72258ae8234799df` | [Simple-Library-Usage-exception](https://raw.githubusercontent.com/SCIInstitute/teem/master/LICENSE.txt) |
+
+A separate identity claim and independently reviewed mapping claim are required for each accepted entity. The source token overlap used for preflight is not a claim of legal or text equivalence. Candidates whose actual source scope conflicts with the proposed identity remain unresolved.
