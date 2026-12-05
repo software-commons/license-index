@@ -1,0 +1,75 @@
+{
+  "execution": "01a22413-59dd-7041-afe5-20c6d0e04b43",
+  "method": {
+    "path": "sces/artifacts/four-unicode-documentary-scopes/executed-comparison.js",
+    "sha256": "cf1be6c6db668c32242bfb91021e89da2df2f87b0c863591171c146b02884823"
+  },
+  "native_call": "call_72ed5fcf068641e6bff20a411e17ba46",
+  "native_script_sha256": "529362faf0bc7ac5a56d63fcb5be9e91f6678def493581f9e38d5c2659097590",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-514fa320-cbf5-4de3-8cc7-89592944800a",
+    "unicode-3-0-applied-notice-reference": "exec-edca1c15-30b9-4fb9-a102-de94a5bf3176",
+    "unicode-3-0-spdx-3290-text": "exec-ca477982-8213-4ba5-817b-84d5ce939d7e",
+    "unicode-3-0-spdx-3290-detail": "exec-b90311ec-e4d9-4b4c-a1ee-f9f61fc27adb",
+    "unicode-dfs-2015-applied-notice-reference": "exec-0fd06a72-52ee-4239-9251-c3cfad27ceea",
+    "unicode-dfs-2015-spdx-3290-text": "exec-e9e033c3-48ca-4b7c-8db7-b758958fcb31",
+    "unicode-dfs-2015-spdx-3290-detail": "exec-9e8cec6c-3a42-497d-a621-9d31d2402aad",
+    "unicode-dfs-2016-applied-notice-reference": "exec-faf0ef6f-719c-4520-a4a3-e13f0a283819",
+    "unicode-dfs-2016-spdx-3290-text": "exec-025e2801-ed2b-4730-aa8d-8312c221cd66",
+    "unicode-dfs-2016-spdx-3290-detail": "exec-f9431da9-ec6a-4143-b16f-c5eb57a2daaa",
+    "unicode-tou-applied-notice-reference": "exec-1f574ea0-b515-44f3-ab38-8d7104541bc6",
+    "unicode-tou-spdx-3290-text": "exec-dfd77353-ba7c-44a9-b426-036cc554cc7b",
+    "unicode-tou-spdx-3290-detail": "exec-2936a2e1-0295-4cc6-8b04-d2f3481b7318"
+  },
+  "replay": {
+    "Unicode-3.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        322,
+        322
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Unicode-DFS-2015": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        463,
+        463
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Unicode-DFS-2016": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        456,
+        456
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Unicode-TOU": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        963,
+        963
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

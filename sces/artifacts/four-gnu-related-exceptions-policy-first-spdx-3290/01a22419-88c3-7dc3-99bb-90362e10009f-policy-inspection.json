@@ -1,0 +1,182 @@
+{
+  "execution": "01a22419-88c3-7dc3-99bb-90362e10009f",
+  "phase": "research",
+  "events_sha256": "61c4b80290655f2b59dc1a839ef69ab5dcca6be9720ccb8e0aba4e528c5d0c5c",
+  "session_sha256": "db074a9a3ba4ee094358d3f383d634e7c91a574e0aae2f107e5f6d3956165abe",
+  "source_manifest_sha256": "903c0301a9a28cc9e89e142e65e9aff87a23b86c076a7717631d10e8054ee8c5",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task template, License Index adoption manifest, and CI workflow. The manifest records bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit, `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll apply the six evidence checks to each dependency, retain the inspection events, and challenge the notice boundaries and release association. Publication requires a fresh independent review and all five qualification gates."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-3aad9fae-a762-43fc-99e1-999c55f710ce",
+      "acquisition_id": "5295ecebb535461b9206fea39a39d4cb"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-05cea30f-475e-4505-8def-571709090f96",
+      "acquisition_id": "1d06f5fa28954d3fa685e1f683d830ba"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-b2931f5e-f6af-4879-95c7-dc0bd206ddb0",
+      "acquisition_id": "20828ac516454e30aca752002c8c05ae"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-cb10cbc2-f4f3-4639-a7fb-6eac2b41951d",
+      "acquisition_id": "516a1c60c0eb4469a61b7bda9dcaa733"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-1acba67b-c210-467f-a1a4-0ce15724d093",
+      "acquisition_id": "955e6ec8fb8a4f3faf15cf96e92aa162"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-fd45e9a7-2842-47d4-8012-8395e17ece5d",
+      "acquisition_id": "9f1a359a9ebd41b183934394650e5c5a"
+    },
+    {
+      "alias": "directory-server-389-exception-applied-notice-reference",
+      "url": "https://web.archive.org/web/20080828121337id_/http://directory.fedoraproject.org/wiki/GPL_Exception_License_Text",
+      "bytes": 8740,
+      "source_sha256": "98434152598344ab73a41fea2ba6e318c0a3fc2eb8f70bdca10603c0244e9da3",
+      "native_ordinal": 49,
+      "native_event": "exec-f9b08db3-687c-4096-b9bb-4f1d40ba0160",
+      "acquisition_id": "024b9ff5c8014eebb0889b2823c61fd5"
+    },
+    {
+      "alias": "directory-server-389-exception-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/389-exception.txt",
+      "bytes": 1931,
+      "source_sha256": "44dbb5087c4a5e01f2fa8bc8888b32b9b7cd03fd4fb6310b0e064ffe0803e4bd",
+      "native_ordinal": 54,
+      "native_event": "exec-ab07b4e7-3e68-454b-ba61-6167067d0a77",
+      "acquisition_id": "b5bcd1a63d6e4d6f9fe002261065970f"
+    },
+    {
+      "alias": "directory-server-389-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/389-exception.json",
+      "bytes": 7813,
+      "source_sha256": "e1a9cb0d1536eb8cb28b26e15814f043c2c0239a3313a3ddf970056e1fa6ad3f",
+      "native_ordinal": 59,
+      "native_event": "exec-90423136-8abd-4cc6-91d0-71151fb98af2",
+      "acquisition_id": "7611cdc9ff444d4c8e080388e9a3e93f"
+    },
+    {
+      "alias": "gpl-3-0-389-ds-base-exception-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/389ds/389-ds-base/e972e147011b487775627ae2aa8bb407f5b4f436/LICENSE.openssl",
+      "bytes": 533,
+      "source_sha256": "a73b7d3598e98f46aeb0559e641d3e6ac83c0fc34e1e5fa98cb9d4a6050bacd9",
+      "native_ordinal": 64,
+      "native_event": "exec-c2cdfb2a-431d-4849-a02e-3a5d23844208",
+      "acquisition_id": "f2d09cfaab874f41b667aad5404b5985"
+    },
+    {
+      "alias": "gpl-3-0-389-ds-base-exception-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GPL-3.0-389-ds-base-exception.txt",
+      "bytes": 632,
+      "source_sha256": "2e4111d48b06612690505eb3fe6c63b13d7e86df578c629c8ce7b581b14b479d",
+      "native_ordinal": 69,
+      "native_event": "exec-5e461c8d-aede-49c1-989f-4be6a0104b57",
+      "acquisition_id": "0fe26f4778ac468fbc6b036243a81e61"
+    },
+    {
+      "alias": "gpl-3-0-389-ds-base-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/GPL-3.0-389-ds-base-exception.json",
+      "bytes": 2290,
+      "source_sha256": "9c98c812d0bc02181eb59193bb9de62465ba60d6addc0f525a3fff093906d781",
+      "native_ordinal": 74,
+      "native_event": "exec-41b881b2-34e0-44dc-87c9-704f26e4a3c8",
+      "acquisition_id": "cd08eb6160f046c398b3bff127b17ed6"
+    },
+    {
+      "alias": "gpl-cc-1-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/gplcc/gplcc/3cd3ad81c65c6456e39a514d907870a072795a34/Project/COMMITMENT",
+      "bytes": 2092,
+      "source_sha256": "340ae872d625b128586b8751f3d599f63893417d8867cdb488702c48ea58fbc1",
+      "native_ordinal": 79,
+      "native_event": "exec-5257273a-eaab-448c-9912-bfd9548be1fb",
+      "acquisition_id": "f624b8a907cf44f493004a9375e47217"
+    },
+    {
+      "alias": "gpl-cc-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GPL-CC-1.0.txt",
+      "bytes": 2092,
+      "source_sha256": "340ae872d625b128586b8751f3d599f63893417d8867cdb488702c48ea58fbc1",
+      "native_ordinal": 84,
+      "native_event": "exec-b5b14dae-00b2-4092-a0fd-5005af580b7e",
+      "acquisition_id": "b2821cc888d04314b455c8fb8f48a5e9"
+    },
+    {
+      "alias": "gpl-cc-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/GPL-CC-1.0.json",
+      "bytes": 8219,
+      "source_sha256": "bf1107ef1fdb934849c32b86b933d142fc68075b65e202277e687ac98608895d",
+      "native_ordinal": 89,
+      "native_event": "exec-b9fa68d1-3dd8-481f-901a-507920e1d9d2",
+      "acquisition_id": "9b37314bb81148d88b195c01f9c3b178"
+    },
+    {
+      "alias": "lgpl-3-0-linking-exception-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/go-xmlpath/xmlpath/860cbeca3ebcc600db0b213c0e83ad6ce91f5739/LICENSE",
+      "bytes": 8787,
+      "source_sha256": "1f9f987fa89c844a03e2db428d0d4522a9bd2e899ef81b0f43907de6e46fbbf2",
+      "native_ordinal": 94,
+      "native_event": "exec-4971fc28-2785-4155-b8e3-ed7a9f8f638a",
+      "acquisition_id": "51bb1efcdfa348b9b9bd96b3515432dc"
+    },
+    {
+      "alias": "lgpl-3-0-linking-exception-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/LGPL-3.0-linking-exception.txt",
+      "bytes": 1033,
+      "source_sha256": "ba8baef109f934bf1832b45a75a22f2737bcccdac1211745c2bdcda9499e8a37",
+      "native_ordinal": 99,
+      "native_event": "exec-5b5baf39-915c-4635-be0c-9f09343c8fe3",
+      "acquisition_id": "6ce9c4a1a88b456aa480857b1b1db0a4"
+    },
+    {
+      "alias": "lgpl-3-0-linking-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/LGPL-3.0-linking-exception.json",
+      "bytes": 4033,
+      "source_sha256": "3f641478d61c34c7277cacae1fe01a8be81f56361e8c7daf86103ede92559c2e",
+      "native_ordinal": 104,
+      "native_event": "exec-d08d925f-fc88-41a2-bcdf-bd763c901985",
+      "acquisition_id": "bd27930716434c7d9df772011e35c524"
+    }
+  ],
+  "conclusions": {
+    "389-exception": "supported",
+    "GPL-3.0-389-ds-base-exception": "supported",
+    "GPL-CC-1.0": "supported",
+    "LGPL-3.0-linking-exception": "supported"
+  }
+}
