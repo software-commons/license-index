@@ -1,0 +1,105 @@
+{
+  "execution": "01a223eb-85fc-7dc0-9759-e135ee8cc5bf",
+  "method": {
+    "path": "sces/artifacts/six-historical-python-licenses/executed-comparison.js",
+    "sha256": "9c22ceb61f1b23d63c86f3053ada00dabee498f863c064eec0c0045e74e7548d"
+  },
+  "native_call": "call_0b0d7d7ed683488f8863ea41a32bf4ef",
+  "native_script_sha256": "f9ae2d6d243526a11aead0495abf0142c029548717c9e7b432374292c9f12363",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-18eed4c7-726c-42c5-94a0-61ba22bd052b",
+    "cnri-jython-applied-notice-reference": "exec-05c2b7db-c403-43b3-9b01-57813f30210e",
+    "cnri-jython-spdx-3290-text": "exec-567b5876-c2d1-4d3f-98e8-1e22dc4ff2d0",
+    "cnri-jython-spdx-3290-detail": "exec-ae61b9a5-af0a-4344-8450-cd8ceaab3d6b",
+    "cnri-python-applied-notice-reference": "exec-f57fa060-37c0-4208-897c-c8bd5110865a",
+    "cnri-python-spdx-3290-text": "exec-f6ab583b-f268-45d5-a4af-dbbdb923c442",
+    "cnri-python-spdx-3290-detail": "exec-f1ed4348-830b-4190-b766-b5255898c85b",
+    "cnri-python-gpl-compatible-applied-notice-reference": "exec-5d594412-fc3d-4b5b-bd71-a8926795e74b",
+    "cnri-python-gpl-compatible-spdx-3290-text": "exec-2fa90468-c1b4-4e4a-b4bc-6ffdfd968f44",
+    "cnri-python-gpl-compatible-spdx-3290-detail": "exec-2f8e8990-dd90-4953-a3f4-09475d0ea547",
+    "psf-2-0-applied-notice-reference": "exec-811e9955-ef1e-4e3b-9707-175d2c953caf",
+    "psf-2-0-spdx-3290-text": "exec-a8bd7e81-2b10-43e7-a6eb-a59b6dff7425",
+    "psf-2-0-spdx-3290-detail": "exec-d561c1a8-0eb0-4fcb-a55f-234e4fa84af4",
+    "python-2-0-applied-notice-reference": "exec-ea22b15e-ce98-46fa-9362-b5f5f30ab204",
+    "python-2-0-spdx-3290-text": "exec-e14def18-e3ac-4b09-aa04-e8cca2463683",
+    "python-2-0-spdx-3290-detail": "exec-650f835a-fca5-4d71-b6dc-e7bfc19f1ad5",
+    "python-2-0-1-applied-notice-reference": "exec-c73d52ca-d2f6-4f6e-a748-30b6a911ec8f",
+    "python-2-0-1-spdx-3290-text": "exec-d3beb0ae-0f04-4df6-b9af-2bdbbcb0ce34",
+    "python-2-0-1-spdx-3290-detail": "exec-e81a4da7-2123-4279-8a83-83fa9ba8f9c6"
+  },
+  "replay": {
+    "CNRI-Jython": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        633,
+        633
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CNRI-Python": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        506,
+        505
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CNRI-Python-GPL-Compatible": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        613,
+        612
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "PSF-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        386,
+        386
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Python-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1473,
+        1473
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Python-2.0.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1560,
+        1560
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
