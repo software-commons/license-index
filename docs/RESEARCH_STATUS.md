@@ -105,3 +105,5 @@ Five documentary admissions cover the pinned ngrep, Vixie-Cron, jove, radvd and 
 [LPPL edition research](../research/campaigns/lppl-edition-texts-and-notices.md) covers five publisher files, their verbatim-copy permissions and edition-specific notice instructions.
 
 The accepted-exception and GNU FDL legacy batch adds 21 provisional explanations from already selected identity and base-edition evidence, without new claims or installation routes. [Campaign and verification scope](../research/campaigns/accepted-exception-and-gfdl-legacy-explanations.md).
+
+The selected documentary license batch adds 173 provisional identity and exact SPDX correspondence explanations from already selected claims. Terms, applicability and deprecated-expression choices retain their separate evidence limits. [Campaign and verification scope](../research/campaigns/selected-documentary-license-explanations.md).

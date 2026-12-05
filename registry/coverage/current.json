@@ -104,28 +104,28 @@
       "status": "qualified-selection"
     },
     "research": {
-      "dimension_assessments_sha256": "0c6e241c9cc8136d016f7ec41c7ddb49e2e4fe9962007fd1f2a60fa93fb2d555",
+      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
       "dimension_states": {
         "condition": 280,
-        "documented": 186,
+        "documented": 532,
         "inapplicable": 2,
         "permission": 96,
         "restriction": 38,
         "unresolved": 110
       },
-      "dimensions": 712,
-      "provisional_explanations": 198,
-      "scenarios": 295,
-      "spdx_without_provisional_explanation": 629
+      "dimensions": 1058,
+      "provisional_explanations": 371,
+      "scenarios": 468,
+      "spdx_without_provisional_explanation": 456
     },
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
   "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "bc535be214367b5b42e71a73dec517d768c7ddd3",
-    "sha256": "67a4ec321698b75133d6c0434d4b39365b2e768103a0ce13e82ac4f8a9d32f44",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json"
+    "commit": "ccff4c9ef0b2d62e18a953edf4b02209aedb037e",
+    "sha256": "403b04abcea46be5c645f82925bfe39a3274da4582ab139ea77c2002625efd02",
+    "snapshot": "registry/coverage/snapshots/2026-12-04-accepted-exception-and-gfdl-legacy-explanations.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -245,6 +245,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-04-accepted-exception-and-gfdl-legacy-explanations.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-selected-documentary-license-explanations.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
