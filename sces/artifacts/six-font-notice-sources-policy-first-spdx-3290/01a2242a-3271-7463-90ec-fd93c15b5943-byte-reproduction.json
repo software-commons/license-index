@@ -1,0 +1,105 @@
+{
+  "execution": "01a2242a-3271-7463-90ec-fd93c15b5943",
+  "method": {
+    "path": "sces/artifacts/six-font-notice-sources/executed-comparison.js",
+    "sha256": "a848f0c5b4af8e6dc62a45e18874f84e4f268c036b719f0ea37da15f70fddc3f"
+  },
+  "native_call": "call_75113e5a1e3d439d82b7758e5a0d5e45",
+  "native_script_sha256": "9877c81300a228281e4eb74a46e916432ca296ba7354cdd06bc71af089e18db4",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-6f3a3ff7-dd52-4cd0-83bd-379011de5093",
+    "arphic-1999-applied-notice-reference": "exec-d52bd658-7f7e-4a97-b851-0582a5241849",
+    "arphic-1999-spdx-3290-text": "exec-bd158219-4d93-43ea-b81b-4744b219da6a",
+    "arphic-1999-spdx-3290-detail": "exec-b47701de-6236-4a08-a643-dd092b78801b",
+    "ftl-applied-notice-reference": "exec-8d33c164-1741-4258-9a99-4a522a724b1b",
+    "ftl-spdx-3290-text": "exec-03689d4b-dc25-48fe-a8dd-8207a618dd44",
+    "ftl-spdx-3290-detail": "exec-93535381-982b-41e5-a0dd-235639f18905",
+    "ps-or-pdf-font-exception-20170817-applied-notice-reference": "exec-ba411baf-078f-49f0-8efa-159c94ad0f77",
+    "ps-or-pdf-font-exception-20170817-spdx-3290-text": "exec-ef99806f-0d28-41a3-b85f-d3c4b18fcc29",
+    "ps-or-pdf-font-exception-20170817-spdx-3290-detail": "exec-f272548f-1b44-4c68-b0e7-127059588bb3",
+    "ubuntu-font-1-0-applied-notice-reference": "exec-14844e32-e1a3-4015-a3db-4ecb60e60508",
+    "ubuntu-font-1-0-spdx-3290-text": "exec-a23d263e-dd74-460b-9985-64c70f195987",
+    "ubuntu-font-1-0-spdx-3290-detail": "exec-df52ac8a-a4af-4e55-bb38-1e1226ac8241",
+    "wsuipa-applied-notice-reference": "exec-4d552212-30ca-46cf-a0db-f3c352b618ce",
+    "wsuipa-spdx-3290-text": "exec-51c3dd57-d3c9-40f2-9f02-5c22f539d749",
+    "wsuipa-spdx-3290-detail": "exec-ca383752-4f06-42af-8f53-6a0f3c6a0b53",
+    "mplus-applied-notice-reference": "exec-1ce73846-55a2-4d90-a193-23a28ca907dd",
+    "mplus-spdx-3290-text": "exec-db016625-e4b4-4cf7-b490-97c05bdf8a34",
+    "mplus-spdx-3290-detail": "exec-4c6068df-37e2-4b00-b2ae-667a2cece8bd"
+  },
+  "replay": {
+    "Arphic-1999": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1110,
+        1110
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "FTL": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        952,
+        952
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "PS-or-PDF-font-exception-20170817": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        72,
+        72
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Ubuntu-font-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        741,
+        741
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Wsuipa": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        90,
+        90
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "mplus": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        31,
+        31
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

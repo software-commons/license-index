@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 334,
+      "accepted_entities": 353,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,11 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 366,
+        "accepted": 385,
         "excluded": 1,
+        "historical": 6,
         "non-license": 2,
-        "unresolved": 471
+        "unresolved": 446
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -97,10 +98,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2194,
-      "recorded_independently_reviewed_claims": 1191,
+      "recorded_claim_revisions": 2238,
+      "recorded_independently_reviewed_claims": 1235,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1092,
+      "selected_claims": 1130,
       "status": "qualified-selection"
     },
     "research": {
@@ -121,11 +122,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims.",
   "predecessor": {
-    "commit": "bc535be214367b5b42e71a73dec517d768c7ddd3",
-    "sha256": "67a4ec321698b75133d6c0434d4b39365b2e768103a0ce13e82ac4f8a9d32f44",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json"
+    "commit": "c49f420b5ca04d6dc4b784fdd38e0bcabf2db99c",
+    "sha256": "8b305100b32452527be8b971a4744b494e8cb5abd444cfc605f9c57108f5ace6",
+    "snapshot": "registry/coverage/snapshots/2026-12-05-historical-python-license-references-0-2-54.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -241,10 +242,12 @@
       "Select 47 exact earlier Creative Commons documentary claims and add 24 provisional explanations for the reviewed editions, with existing identities, product rights, publisher text and installation unchanged.",
       "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged.",
       "Add provisional profiles for 15 exact GNU FDL identifiers and LGPL-2.1-or-later from already selected edition and identity evidence.",
-      "Admit six exact historical Python license identifiers and select their separately reviewed documentary identity and SPDX correspondence claims. Preserve existing text and installation scope."
+      "Admit six exact historical Python license identifiers and select their separately reviewed documentary identity and SPDX correspondence claims. Preserve existing text and installation scope.",
+      "Reconcile six independently verified historical SPDX exception and Nunit catalog identifiers from the reviewed predecessor.",
+      "Admit 19 exact image, X11, and font reference identities and select their separately reviewed documentary identity and SPDX correspondence claims."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-05-historical-python-license-references-0-2-54.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-image-x11-font-license-references-0-2-55.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

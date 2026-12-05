@@ -1,0 +1,173 @@
+{
+  "acquisitions": [
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_2",
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-GCC-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "505ea9b5b2817cfa944fb244976242b1dba0f03d775bf98e9709e3099ad20346",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-gcc-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_2",
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-GCC-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "505ea9b5b2817cfa944fb244976242b1dba0f03d775bf98e9709e3099ad20346",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-gcc-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_3",
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/DOCS/xml-fields.md",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "ec26e007778d0905e76097148c795898795ba9d2974d099bdc8f06544235ee6c",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-fields",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_1",
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/schema/ListedLicense.xsd",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "14cb0133bdf26c6c16944e44ae3da2d7dcb3b5ed20d2ce75d21e7c9cea546531",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-schema",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The public SPDX license-list-data commit URL resolved to the GCC legacy XML with HTTP 200. Integrity: The returned 102–260 range digest and the 1,472-byte artifact digest match the frozen inputs. Relevance: It directly identifies GPL-2.0-with-GCC-exception and its deprecation marker. Interpretation: The opening element assigns 2.0rc2 as the first deprecation version. Applicability: Supports first deprecation of this exact identifier within the pinned SPDX 3.29.0 review. Contradiction: The opening element agrees with the frozen identifier and version."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The complete replacement wrapper came from the same commit-pinned SPDX GCC XML. Integrity: The returned 267–487 range digest matches the frozen citation. Relevance: It supplies the literal default and override for this legacy GCC identifier. Interpretation: The unqualified entry preserves GPL-2.0. The selector with terminal + uses GPL-2.0-or-later. Both pair with GCC-exception-2.0. Applicability: Supports preserving both upstream entries in the historical candidate for expression maintenance. Contradiction: The wrapper agrees with both proposed mappings. A bare -only target or GCC-exception-3.1 would differ from the source."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX license-list-XML field guide resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 5392–5518 range digest matches the frozen citation. Relevance: It supplies the meaning of the fields used by the GCC record. Interpretation: The guide defines the wrapper as replacement guidance for deprecated entries and describes the version marker as first deprecation. Applicability: Explains the GCC wrapper and deprecation marker as SPDX list metadata. Contradiction: The declaration agrees with the wrapper's documentary role. Selector precedence comes from the schema. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX ListedLicense.xsd resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 8273–8528 range digest matches the citation. The algorithm continues in returned ranges 8648–8753 and 8754–9163. Relevance: It resolves how to choose between the two GCC replacements. Interpretation: Look up the short identifier's entries and prefer a matching expression selector. If none matches, use the unqualified entry. Applicability: For the GCC plus spelling the matching selector governs. For the bare spelling the unqualified value governs. Contradiction: The matching rule agrees with the frozen GCC input. The schema's separate GPL example leaves the row's literal default intact. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    }
+  ],
+  "challenge": {
+    "method": "Compare exact lexical selectors with the independently retrieved schema and literal XML, challenge adjacent GPL editions and exceptions, and test project-notice and separate-instrument extrapolation.",
+    "results": "Swapping the bare and terminal-plus mappings fails the schema's selector precedence. Adding -only changes the literal bare target, even though the schema uses -only in a separate example. Both entries retain the GPL 2.0 edition and GCC-exception-2.0. Substituting GPL 3.0 or GCC-exception-3.1 contradicts the record. The replacement entries establish neither a project grant for libgcc1.c or other GCC files nor a separate instrument or basis for merging catalog identities.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "f9c297f6961ed177747385abc2e1bffcfc452fa9282d20e5953597682fe84157",
+  "conclusion": "supported",
+  "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Applies to SPDX expression maintenance at the pinned release.",
+    "The bare XML target preserves its legacy base token. The SPDX guidance does not establish an actual project grant, a separate instrument, or applicability of the exception to unexamined files.",
+    "The protected exception correspondence identifies the historic unnumbered libgcc1.c form. It cannot be conflated with GCC-exception-3.1 or generalized to other GCC files.",
+    "SPDX 3.29.0 expression maintenance only. The historic unnumbered libgcc1.c correspondence is an operator-checked anchor outside this review. File-level applicability remains unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independently acquired XML records the two exact ordered recommendations and first deprecated version. The schema and guide establish selector and catalog scope. The proposed historical disposition preserves both recommendations and the exact prior candidate lead.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-05T01:32:59Z",
+    "execution": "01a243d3-4b4f-7410-b963-32d70788e473",
+    "harness": "codex-cli 0.171.0-alpha.13.2",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-05T01:30:49Z",
+    "trace": {
+      "path": "sces/artifacts/public-legacy-five-spdx-3290-independent/01a243d3-4b4f-7410-b963-32d70788e473-source-receipts.jsonl",
+      "sha256": "0a4d7979e9ff7153efea15c8221aec83338686f4c0edccb6242809e1d1e5f764"
+    }
+  }
+}
