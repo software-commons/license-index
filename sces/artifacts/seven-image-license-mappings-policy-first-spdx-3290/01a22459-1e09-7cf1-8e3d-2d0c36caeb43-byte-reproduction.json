@@ -1,0 +1,120 @@
+{
+  "execution": "01a22459-1e09-7cf1-8e3d-2d0c36caeb43",
+  "method": {
+    "path": "sces/artifacts/seven-image-license-mappings/executed-comparison.js",
+    "sha256": "22c1f33a40081b1f1ebbc919e4e90c20ca56684cc7881f474fcfa807618d7b0a"
+  },
+  "native_call": "call_f3f571b734854e8ea0944864068b4b84",
+  "native_script_sha256": "22c1f33a40081b1f1ebbc919e4e90c20ca56684cc7881f474fcfa807618d7b0a",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-0b5a5721-b50b-45ee-9220-2381dc366914",
+    "ijg-applied-notice-reference": "exec-7fe6c077-4fef-4c69-a09d-b9fbd33a37c3",
+    "ijg-spdx-3290-text": "exec-a52547be-e1a8-4322-9839-fba4445062cc",
+    "ijg-spdx-3290-detail": "exec-e8a0c084-1540-427a-af20-84c5500c44ce",
+    "ijg-short-applied-notice-reference": "exec-32bb48a3-e3a2-4fae-ae18-bb3a6cff77d4",
+    "ijg-short-spdx-3290-text": "exec-d42720e6-2cf6-4516-9c6f-b1148272d504",
+    "ijg-short-spdx-3290-detail": "exec-8f49a408-c3f8-45b4-848a-9dbacef8d991",
+    "jasper-2-0-applied-notice-reference": "exec-06aba50f-9126-4263-859f-f3d7e7fc7d15",
+    "jasper-2-0-spdx-3290-text": "exec-9ed97c7f-01d3-48f0-b8fa-1ca89ae0fc02",
+    "jasper-2-0-spdx-3290-detail": "exec-f3a1c910-2944-459b-a00a-91a78534f6ed",
+    "libpng-applied-notice-reference": "exec-d439a2a0-b55c-493d-9fc9-883606a02076",
+    "libpng-spdx-3290-text": "exec-62ab4023-1e22-4bfa-b0eb-2980cd4895d3",
+    "libpng-spdx-3290-detail": "exec-bc12a570-b7e8-44cd-881e-6a859fc51415",
+    "libpng-1-6-35-applied-notice-reference": "exec-aa8b0cbe-fc47-4942-a46d-a5fff98c63a1",
+    "libpng-1-6-35-spdx-3290-text": "exec-8ee1cd93-768e-4d4b-ad4d-402e301ce7cb",
+    "libpng-1-6-35-spdx-3290-detail": "exec-cfabac43-a07c-458e-96d4-bc1ef779da28",
+    "libpng-2-0-applied-notice-reference": "exec-4437c55f-3f5e-49fb-bb77-4faf9b3ac1ba",
+    "libpng-2-0-spdx-3290-text": "exec-12a28db9-f900-40c3-a4f8-d66bd3529c3c",
+    "libpng-2-0-spdx-3290-detail": "exec-f1bee6d2-9427-457b-95fb-29a4e453275c",
+    "libtiff-applied-notice-reference": "exec-bae56d51-e04a-4a06-8d89-ae5df203dd92",
+    "libtiff-spdx-3290-text": "exec-9ff76d55-9681-4c73-af0f-2260da56b74c",
+    "libtiff-spdx-3290-detail": "exec-2ffb3dce-05fa-406e-a7a4-5f498a3b12cf"
+  },
+  "replay": {
+    "IJG": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        691,
+        691
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "IJG-short": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        262,
+        262
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "JasPer-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        425,
+        425
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Libpng": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        666,
+        666
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "libpng-1.6.35": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        567,
+        567
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "libpng-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        233,
+        233
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "libtiff": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        182,
+        182
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

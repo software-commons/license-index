@@ -1,0 +1,120 @@
+{
+  "execution": "01a223c5-750f-7e53-af8e-e470d85ac691",
+  "method": {
+    "path": "sces/artifacts/cecill-qpl-and-inria-xml/executed-comparison.js",
+    "sha256": "bcfdf408e9b48bba2521fef2d85273964af5e7bef56c74afc7aead205621fb00"
+  },
+  "native_call": "call_25cf8287a5ad4067926a9146e2c96838",
+  "native_script_sha256": "bcfdf408e9b48bba2521fef2d85273964af5e7bef56c74afc7aead205621fb00",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-97ce1437-bd30-4d54-979e-6ee5ead4aaf6",
+    "cecill-2-0-applied-notice-reference": "exec-d2f24c76-28ec-4223-98a9-5ac1bd2d742c",
+    "cecill-2-0-spdx-3290-text": "exec-3dce8208-bd4e-4b77-8f12-d1faddf805e7",
+    "cecill-2-0-spdx-3290-xml": "exec-ff1fb0e4-0ec8-402a-8853-adbcb49b78c0",
+    "cecill-2-1-applied-notice-reference": "exec-c4efb445-a4d0-4a2f-8b98-d9e350b2fadb",
+    "cecill-2-1-spdx-3290-text": "exec-15a962cb-ddc5-4af4-973f-041c2effff9e",
+    "cecill-2-1-spdx-3290-xml": "exec-126bc4b7-511a-402a-90ce-c6434ef73c31",
+    "cecill-b-applied-notice-reference": "exec-072f38a0-2e3f-4dff-82fc-b8958290656f",
+    "cecill-b-spdx-3290-text": "exec-0fa4e80d-5593-4d8f-9f04-75981716aa63",
+    "cecill-b-spdx-3290-xml": "exec-3192517d-bce4-4193-ba53-109d16b48000",
+    "cecill-c-applied-notice-reference": "exec-34845f2c-55f0-452a-92ce-f300ede97cb1",
+    "cecill-c-spdx-3290-text": "exec-f454c62b-362c-439f-b943-7678880c8793",
+    "cecill-c-spdx-3290-xml": "exec-dbf2c0f1-36e9-4ec1-9f73-36a88856eda0",
+    "hpnd-inria-imag-applied-notice-reference": "exec-788520e4-dd5c-41d7-aeea-4c3122c51d69",
+    "hpnd-inria-imag-spdx-3290-text": "exec-33620179-86f8-4953-9187-38c573e020b5",
+    "hpnd-inria-imag-spdx-3290-detail": "exec-be13d611-a3e8-4f11-b140-b94616444633",
+    "qpl-1-0-applied-notice-reference": "exec-5902d5a4-161c-4781-9c14-0d12a1c395c2",
+    "qpl-1-0-spdx-3290-text": "exec-28335faf-f323-46cb-886f-28be440a8b08",
+    "qpl-1-0-spdx-3290-detail": "exec-0251abbc-a3a0-4003-bbd2-d2799b4ff548",
+    "qpl-1-0-inria-2004-applied-notice-reference": "exec-821e58b7-e38a-4577-ab32-1395d95b7d38",
+    "qpl-1-0-inria-2004-spdx-3290-text": "exec-cf476cb6-173e-467c-bede-82b94cbe1b8d",
+    "qpl-1-0-inria-2004-spdx-3290-detail": "exec-39328cae-b5cc-4db9-9ca4-bdeac77858dd"
+  },
+  "replay": {
+    "CECILL-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3401,
+        3401
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CECILL-2.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3522,
+        3522
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CECILL-B": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3412,
+        3412
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CECILL-C": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3493,
+        3493
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-INRIA-IMAG": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        89,
+        89
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "QPL-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        698,
+        698
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "QPL-1.0-INRIA-2004": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        690,
+        690
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

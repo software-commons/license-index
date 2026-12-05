@@ -1,0 +1,182 @@
+{
+  "execution": "01a22407-c910-77c2-aa20-cbd42ce2e027",
+  "phase": "independent",
+  "events_sha256": "c09c2565dce94ce17f89dd5a5378762e8ad219ed6920ae97ef3e42dd85305315",
+  "session_sha256": "1978904d1f166880c04787e5f7f6eaff8c3cf9d8973a93faa1c15c23147eaccf",
+  "source_manifest_sha256": "b7e3bdfdfa5bda74e86ae2e0d63e5807b33ae1aeda0099934229ccaed0623d9a",
+  "policy_checkpoint": [
+    "I read the SCES standard, Codex research protocol, task brief, License Index adoption manifest, and CI workflow. The manifest pins SCES-1.0 with bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the fresh inspection receipts, assess all six checks per binding, reproduce the comparison, and challenge edition boundaries and conflicting interpretations within the November 28, 2026 cutoff."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-4ca5f193-48cd-40bd-b255-3bc3b4965ec1",
+      "acquisition_id": "4259a3e292ab41958b1b461e1430f6e2"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-a2a1371e-0d76-4605-982f-563565507311",
+      "acquisition_id": "5d39abc0d3804032991daaaa3c620cf8"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-c844b72e-1e5e-4d67-a79d-99c3a61b5354",
+      "acquisition_id": "dd7c6bcc48e74bf389168540d8b3e6bb"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-b774155d-c5a9-4f63-802b-f49a693e9d4d",
+      "acquisition_id": "77ad9ad73a11442e865cd14003f24a27"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-b9ea667e-196d-4e20-b234-3b5dd32ca23f",
+      "acquisition_id": "64264d28290748aba960fca53d7ad09f"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-cd776b82-a23a-473a-9069-66c55e858323",
+      "acquisition_id": "7cdbea0e004f4d15ad53bd2d5124be8c"
+    },
+    {
+      "alias": "apsl-1-0-applied-notice-reference",
+      "url": "https://web.archive.org/web/20071001101346id_/http://www.opensource.apple.com/apsl/1.0.txt",
+      "bytes": 19408,
+      "source_sha256": "86fb9f6fbab9695cae9585c27178ebbdee411c8ada081c7a25da3ab82a76ced8",
+      "native_ordinal": 49,
+      "native_event": "exec-6272fc5c-056e-45f5-ada8-71401b649e14",
+      "acquisition_id": "49bef55ff69247079f17c29f310a5d04"
+    },
+    {
+      "alias": "apsl-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/APSL-1.0.txt",
+      "bytes": 19644,
+      "source_sha256": "54702bc17c8ac3601637577c8f92e5992be79110df72c7ff6fe20d75d4df2745",
+      "native_ordinal": 54,
+      "native_event": "exec-4c29edf3-e91c-4ac4-b9ce-ffa4c29f8ba6",
+      "acquisition_id": "0aad6c4beef441ccb9c8eeef4eb3e09b"
+    },
+    {
+      "alias": "apsl-1-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/APSL-1.0.xml",
+      "bytes": 27195,
+      "source_sha256": "fdc8395406872cda6c7c99c78b77a5f6f65125c991956e7f99b31fc3d4a46bcd",
+      "native_ordinal": 59,
+      "native_event": "exec-7dda488d-00d3-40db-a9ab-1bf26d2e300a",
+      "acquisition_id": "9711a7b6bdee48769291983669807fd0"
+    },
+    {
+      "alias": "apsl-1-1-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/apple-oss-distributions/IOSerialFamily/ed4bc21ffe5d80594cc3771ac6527ea62d50dc45/APPLE_LICENSE",
+      "bytes": 19930,
+      "source_sha256": "359a21ed59e82096455398ea10c5bc8c3ff28e7acf7935b77751d70e3630fc95",
+      "native_ordinal": 64,
+      "native_event": "exec-de0fca48-2dc0-4361-bf20-0e65afeddced",
+      "acquisition_id": "854a5262e8f74134a79eed331fdd2bb7"
+    },
+    {
+      "alias": "apsl-1-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/APSL-1.1.txt",
+      "bytes": 20151,
+      "source_sha256": "81757b1a656d5e762711d6e45395fe9772db5058fc962c8f8a1b64b9d29fb9ac",
+      "native_ordinal": 69,
+      "native_event": "exec-06afca55-28b6-44bc-be38-f6b339d0f20c",
+      "acquisition_id": "eb64264363ee42d892fcfeca2ab3e0d5"
+    },
+    {
+      "alias": "apsl-1-1-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/APSL-1.1.xml",
+      "bytes": 27547,
+      "source_sha256": "58f6ea95ee6eb347736ee81c831a752aa6c0bf193b17f8d9ac88f9e0ed3913bf",
+      "native_ordinal": 74,
+      "native_event": "exec-490565d9-8fed-4d20-872c-eecf621b7c09",
+      "acquisition_id": "3b5c477fdb32465eafa47c5c550dce1f"
+    },
+    {
+      "alias": "apsl-1-2-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/apple-oss-distributions/hfs/88aa2721f6cea15b541676d0b375531980217d21/APPLE_LICENSE",
+      "bytes": 19674,
+      "source_sha256": "addd5652908b2add7ba13bda59afa667580fa5732d41a4b65d2ce33bec6c5cb3",
+      "native_ordinal": 79,
+      "native_event": "exec-789dde5a-cbda-49ec-8960-9a0634b036de",
+      "acquisition_id": "35ab198e87e14dc7ae32b58f6d618fb1"
+    },
+    {
+      "alias": "apsl-1-2-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/APSL-1.2.txt",
+      "bytes": 19800,
+      "source_sha256": "ea3732a5beb20493cdeb61f2d4bf78f1f1434bda046cc1ca18ac9ddda22cb28b",
+      "native_ordinal": 84,
+      "native_event": "exec-1cdb179c-2d71-4a31-a7d6-665ec71bbae9",
+      "acquisition_id": "e3e55e03e34340e5a23acda6bd103b26"
+    },
+    {
+      "alias": "apsl-1-2-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/APSL-1.2.xml",
+      "bytes": 26995,
+      "source_sha256": "ff56fc9d072ef742404f2fb8bab5655cc26f92f9eb0cead4f4da2f06949649ba",
+      "native_ordinal": 89,
+      "native_event": "exec-4301e1e1-d555-4100-857b-90a16b8fb36f",
+      "acquisition_id": "30ec2d26942b4478b4465b6204535254"
+    },
+    {
+      "alias": "apsl-2-0-applied-notice-reference",
+      "url": "https://opensource.apple.com/apsl/",
+      "bytes": 26624,
+      "source_sha256": "e64f2d99e8cf9c898141dec75fe739b6c6c1fef8f1eb584815deba57c6826b26",
+      "native_ordinal": 94,
+      "native_event": "exec-ed2d7b30-b58f-4415-84db-ed99f92d071c",
+      "acquisition_id": "0f4fdfcbf97741158d4905e80b2eb2d3"
+    },
+    {
+      "alias": "apsl-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/APSL-2.0.txt",
+      "bytes": 20285,
+      "source_sha256": "2d0c12edaaf8d31fec6796fef99291b12e833b6bef28100975120a53d209e06d",
+      "native_ordinal": 99,
+      "native_event": "exec-ac35d8fd-ff8a-4fa7-8085-cfbb4d22c654",
+      "acquisition_id": "d50389f6649942169399c6fb0a652d9e"
+    },
+    {
+      "alias": "apsl-2-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/APSL-2.0.xml",
+      "bytes": 28074,
+      "source_sha256": "43e127f4c3aaa2f7b79ebc79572a3a802182a744a554bbf032ced426f313639f",
+      "native_ordinal": 104,
+      "native_event": "exec-34863035-bbcc-434c-a611-56cf5e85836c",
+      "acquisition_id": "4482d106212745208f507974ef3b394a"
+    }
+  ],
+  "conclusions": {
+    "APSL-1.0": "supported",
+    "APSL-1.1": "supported",
+    "APSL-1.2": "supported",
+    "APSL-2.0": "supported"
+  }
+}

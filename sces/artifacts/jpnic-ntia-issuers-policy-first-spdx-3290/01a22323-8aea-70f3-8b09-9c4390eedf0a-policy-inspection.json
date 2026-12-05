@@ -1,0 +1,171 @@
+{
+  "execution": "01a22323-8aea-70f3-8b09-9c4390eedf0a",
+  "phase": "research",
+  "events_sha256": "a3259573e9b51e63752ff95e304b0b24163e8b9146653dd072d044e92ccda561",
+  "session_sha256": "eb488eef7b16025e2284295d2cd6da6b876cffa9e8edcb7b3c3b869d9b928085",
+  "source_manifest_sha256": "3f7cf41435ccce2dc391b99aacb183df4bc5215af6d5ba1b8cdf119e7019f201",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match policy commit `ab26f278422772f2d9e5d4dd016407d14372a710`, which also identifies the three policy documents. I\u2019ll retain direct inspection receipts, assess all six checks per dependency, and test the notice boundaries and alternative readings at the pinned revisions. Publication requires a separate fresh review and satisfaction of the SCES gates."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-b8a43835-d1c9-4b3d-a7a2-f43ece776ac3",
+      "acquisition_id": "903c981706a94f8fbf50355ec99a95c7"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-12c1a013-fc93-4c04-8789-fb32b08a3829",
+      "acquisition_id": "ff39819ee1f64aa1ab597bf9d2b4eed0"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-f02a6893-aed6-4d79-a8a1-8cb5a10e7e9b",
+      "acquisition_id": "62401fb6233045cdac89b75dd98bf1a9"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-e63439a2-fdb4-4f4a-88f3-bb693d2ba1bd",
+      "acquisition_id": "1348f8323d004103a3e2725e1fa7fca0"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-3436fad7-3208-4307-a825-3277018799ae",
+      "acquisition_id": "de8cc799e59b4aeb8e29c367f21f74ec"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-42102735-5318-426b-969f-6e06ecf0ddbd",
+      "acquisition_id": "7d051bd68a4747e5b2fe88f35cecc0ae"
+    },
+    {
+      "alias": "jpnic-applied-notice-reference",
+      "url": "https://api.github.com/repos/isc-projects/bind9/git/blobs/fa3286793157fee4fcb3e6fb34b1528b36bd9845",
+      "bytes": 36142,
+      "source_sha256": "4778c0419feb5c6303666b8690fba9f9b46e2b659f889886b604f7862dee7b75",
+      "native_ordinal": 49,
+      "native_event": "exec-267df713-9c26-4b17-b516-a383bd58383b",
+      "acquisition_id": "e2ac8872c6f14e3bbcdb62e6346ee699"
+    },
+    {
+      "alias": "jpnic-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/JPNIC.txt",
+      "bytes": 2086,
+      "source_sha256": "656bf1cb2fd290432c8728df087a71b5daf363c6fc4863992590f2567fd58930",
+      "native_ordinal": 54,
+      "native_event": "exec-2bed99f6-5bc7-4533-b29f-582dd16ae822",
+      "acquisition_id": "739cd63146774e888d59a5f6f439555c"
+    },
+    {
+      "alias": "jpnic-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/JPNIC.json",
+      "bytes": 11450,
+      "source_sha256": "cf013a329b704945d222245ab30677c8ff90ce0b98f000e0c1b6fc32c31fdad1",
+      "native_ordinal": 59,
+      "native_event": "exec-997fee8f-e3d1-4598-857f-53a7d70cd020",
+      "acquisition_id": "540827510c7f4370b89ce4d5c0ff2131"
+    },
+    {
+      "alias": "jpnic-bind-990-commit",
+      "url": "https://api.github.com/repos/isc-projects/bind9/git/commits/3514c49b2fbcdf95b2735878e2487fce9a3ddad5",
+      "bytes": 1087,
+      "source_sha256": "0b4bf12329ae848bf60dbffa7cc5831d40c132b7bc34180702587336dedeee01",
+      "native_ordinal": 64,
+      "native_event": "exec-e997c1eb-3efe-4f8c-a21e-e72bbaaedfc8",
+      "acquisition_id": "dcf206df48944a7ebd19a1eeefd9acac"
+    },
+    {
+      "alias": "jpnic-bind-990-root-tree",
+      "url": "https://api.github.com/repos/isc-projects/bind9/git/trees/c54e496a1ca21279010186e1407c1f93b9277e45",
+      "bytes": 8632,
+      "source_sha256": "f5d6688e2ba1dcf79fbf55adbf925c0b5f37e665fcc7d643d418096710de656f",
+      "native_ordinal": 69,
+      "native_event": "exec-5b413fc6-7cc3-440c-b3d2-36f529a91b38",
+      "acquisition_id": "97abe322e07b49e59e0af5bf676a7ec5"
+    },
+    {
+      "alias": "ntia-pd-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/NTIA/itm/668e4ab0b31a7ea1e949e4824272955d63e7c731/LICENSE.md",
+      "bytes": 2087,
+      "source_sha256": "c10cae16468d839f8d4d8f0749bfde3630133f12ca283c1bcda96a6df7759022",
+      "native_ordinal": 74,
+      "native_event": "exec-1538302f-d0aa-43e8-81b1-bf2b4636e1b1",
+      "acquisition_id": "cc7963ce4c374f65a5892a6daec57088"
+    },
+    {
+      "alias": "ntia-pd-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/NTIA-PD.txt",
+      "bytes": 2086,
+      "source_sha256": "8fd9f29859c2f0263db4ba39fb22722b2acecbe235f623069cbac611fdb64f3e",
+      "native_ordinal": 79,
+      "native_event": "exec-918fbab6-78c8-4504-8ffe-b0fd3fdbe853",
+      "acquisition_id": "6bc7f580a1aa416dbadb752fc9d91e42"
+    },
+    {
+      "alias": "ntia-pd-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/NTIA-PD.json",
+      "bytes": 8428,
+      "source_sha256": "b334173301b9db6545ed3129136a66dd553bc4bb10a26c8b0e0949d87f7273cb",
+      "native_ordinal": 84,
+      "native_event": "exec-a6874a5d-c47e-48e0-8d85-44a7d617ea21",
+      "acquisition_id": "702c8446f89441149ee3533bd35c5132"
+    },
+    {
+      "alias": "ntia-itm-v14-annotated-tag",
+      "url": "https://api.github.com/repos/NTIA/itm/git/tags/68f6ae2d2ccbe68524efee1b59d7a25f78fe1c17",
+      "bytes": 647,
+      "source_sha256": "bd2120575c3ed04c62f7c8320907f8289a588bb5e12c50571e8c4e5b09e2f09a",
+      "native_ordinal": 89,
+      "native_event": "exec-d9c948e4-0149-4dcc-972b-7c18ab65d1c9",
+      "acquisition_id": "a744ae6a59474bfcbc6cd92d9f5e0577"
+    },
+    {
+      "alias": "ntia-itm-revised-title-source",
+      "url": "https://raw.githubusercontent.com/NTIA/itm/62168e686e8af4a234cf3f8067d80b543a5d52ef/LICENSE.md",
+      "bytes": 2087,
+      "source_sha256": "2e66fd45776db7cb35d0f087fbadaf193234b383ac89f6eac45fe3f1f7447147",
+      "native_ordinal": 93,
+      "native_event": "exec-e30268c4-ba71-4192-9619-63a8ba3a325e",
+      "acquisition_id": "27f951c3cb78416ba976449aea5baaa3"
+    },
+    {
+      "alias": "ntia-itm-title-correction-commit",
+      "url": "https://api.github.com/repos/NTIA/itm/commits/ebcedc338c8e55fc7b8d8524f006da0bf7b12ead",
+      "bytes": 5967,
+      "source_sha256": "d64e95a8562c1a625ad0370a2b89c377e9a22a852666526169ab9869051b2325",
+      "native_ordinal": 99,
+      "native_event": "exec-a33a1e3e-737c-4009-a98f-e6622658acd0",
+      "acquisition_id": "043512855ad4439db1fa4084ea8e70c3"
+    }
+  ],
+  "conclusions": {
+    "JPNIC": "supported",
+    "NTIA-PD": "supported"
+  }
+}

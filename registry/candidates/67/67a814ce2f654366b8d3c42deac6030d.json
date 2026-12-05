@@ -1,6 +1,11 @@
 {
-  "disposition": "unresolved",
-  "history": [],
+  "disposition": "historical",
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "67a814ce2f654366b8d3c42deac6030d",
   "origin": {
     "artifacts": {
@@ -63,5 +68,5 @@
       }
     ]
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "SPDX 3.29.0 retains GPL-3.0-with-autoconf-exception as a deprecated legacy expression identifier. Keep the exact original listing and both upstream replacement entries as historical guidance."
 }

@@ -1,0 +1,44 @@
+{
+  "execution": "01a22329-9f8b-7413-8f1d-d45e726cb2d3",
+  "method": {
+    "path": "sces/artifacts/freebsd-component-notices/executed-comparison.js",
+    "sha256": "a97d09f02c6504f639daad5ace742b31c1a69f15423e72cf8e68e6280c13d20b"
+  },
+  "native_call": "call_d74bbb8ba4dc4e3cab2655f3beef1169",
+  "native_script_sha256": "a97d09f02c6504f639daad5ace742b31c1a69f15423e72cf8e68e6280c13d20b",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-acaadeef-8ff9-4ec6-81fe-eeafd43fd7f8",
+    "libutil-david-nugent-applied-notice-reference": "exec-fd411f7b-b069-4de1-920d-56f96640a225",
+    "libutil-david-nugent-spdx-3290-text": "exec-1c9ba72d-120f-453c-9a5c-8fa762368883",
+    "libutil-david-nugent-spdx-3290-detail": "exec-cb8753d6-787e-454f-89c4-219723dab1c5",
+    "freebsd-14-3-annotated-tag": "exec-95012d28-ffcc-4f7f-82c5-579c3977ab43",
+    "martin-birgmeier-applied-notice-reference": "exec-33ed484f-d325-4ce3-aae9-7c2be35e67b4",
+    "martin-birgmeier-spdx-3290-text": "exec-2d851446-8364-40a5-9a81-5e12442023b7",
+    "martin-birgmeier-spdx-3290-detail": "exec-b4f7b409-eabd-40a8-b514-daad18a956b0"
+  },
+  "replay": {
+    "libutil-David-Nugent": {
+      "fixedRelease": true,
+      "exactPublisherRelease": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        140,
+        140
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Martin-Birgmeier": {
+      "fixedRelease": true,
+      "exactPublisherRelease": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        65,
+        65
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

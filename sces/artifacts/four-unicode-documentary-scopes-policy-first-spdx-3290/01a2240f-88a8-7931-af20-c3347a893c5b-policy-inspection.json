@@ -1,0 +1,182 @@
+{
+  "execution": "01a2240f-88a8-7931-af20-c3347a893c5b",
+  "phase": "research",
+  "events_sha256": "2022473d80c5e773e73b153c076cc64ffe9c61e75e7b0dd7dd63c4e8a497d68a",
+  "session_sha256": "78b9f23445772375c946e4807668c9dd3b3cf43fadf576e1db980573acc07cd8",
+  "source_manifest_sha256": "45fb9639f080397b1d403325f096999e73f757e945d3ef9154d772898ea07cea",
+  "policy_checkpoint": [
+    "I read the complete Evidence Standard, Codex Research Protocol, research task template, License Index adoption manifest, and CI workflow. The manifest declares SCES-1.0 with bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. The five documents establish the declared bundle digest. Recomputing it would require the complete bundle.\n\nI\u2019ll retain the direct inspection events, apply all six checks to each dependency, and challenge the notice boundaries and edition differences. This is the research execution. SCES requires a separate fresh review with direct reacquisition and independent reproduction before publication qualification."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-527e7178-49b0-4be0-a8e7-04c35aaf0d03",
+      "acquisition_id": "ba34669458304039be6137e5ff18d41a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-65ad884c-615f-4cba-895a-dbfccdaea484",
+      "acquisition_id": "ed2d0baeb7c248239855d3fabc56d420"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-a64e8fe1-0b51-4802-8bb5-056d30bf504f",
+      "acquisition_id": "33050dfb07fd4378b4eb43198e03ca65"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-6daf32b3-a74c-4ebd-a190-f7d803fe7725",
+      "acquisition_id": "d955264f5e2a4f2db175ed2837e4b42a"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-a6d7360a-06e7-43f3-a379-9f33883325ce",
+      "acquisition_id": "152c3f2eaf3f498eae77c5763f343420"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-3dc8f03c-7b9d-4c9a-9749-2f61ee3772aa",
+      "acquisition_id": "a75aced5584c43e3bfb4bff70a0175f0"
+    },
+    {
+      "alias": "unicode-3-0-applied-notice-reference",
+      "url": "https://web.archive.org/web/20231123114230if_/https://www.unicode.org/license.txt",
+      "bytes": 1995,
+      "source_sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1",
+      "native_ordinal": 49,
+      "native_event": "exec-d99b04e9-fc26-43c5-a89a-706ef525c5a9",
+      "acquisition_id": "563a07d9f1594392b8fcec3a0e264464"
+    },
+    {
+      "alias": "unicode-3-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Unicode-3.0.txt",
+      "bytes": 1995,
+      "source_sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1",
+      "native_ordinal": 54,
+      "native_event": "exec-5500fde9-84b0-4d88-8416-45779abe2264",
+      "acquisition_id": "004a1c194365497a8eb89bf06a05ceb5"
+    },
+    {
+      "alias": "unicode-3-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Unicode-3.0.json",
+      "bytes": 8004,
+      "source_sha256": "d76cb673e645f944a2fb3255be1772525761653fb6b529818b5ec2ea30581b6a",
+      "native_ordinal": 59,
+      "native_event": "exec-93a31c08-de86-4107-af23-34838c4f7987",
+      "acquisition_id": "2fb6c90883c746e58508bf8240b8c554"
+    },
+    {
+      "alias": "unicode-dfs-2015-applied-notice-reference",
+      "url": "https://web.archive.org/web/20151224134844id_/http://unicode.org/copyright.html",
+      "bytes": 17259,
+      "source_sha256": "c8136b7846815cff390e5e66544590c6aa591f99eef4d91f5ec46de8a9e37f0f",
+      "native_ordinal": 64,
+      "native_event": "exec-f757ab08-f033-4f56-a9b7-d1c210f9e76c",
+      "acquisition_id": "e493e0448e2f43f0a1d15baf90aec36d"
+    },
+    {
+      "alias": "unicode-dfs-2015-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Unicode-DFS-2015.txt",
+      "bytes": 2873,
+      "source_sha256": "89e104c664787a7e98d6ccb8c5c24fe8033ed75421ccbcfd360222732b5a3ccd",
+      "native_ordinal": 69,
+      "native_event": "exec-12c16233-9eb9-49fc-beb2-693ce1cf82aa",
+      "acquisition_id": "25fa4ee478b040ae98753bc58832c20f"
+    },
+    {
+      "alias": "unicode-dfs-2015-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Unicode-DFS-2015.json",
+      "bytes": 11370,
+      "source_sha256": "b869236f8faa73c5534fce38de0330f3e6c9f649eb4286d237e90c1a823b01f1",
+      "native_ordinal": 74,
+      "native_event": "exec-355097e9-c700-477f-8c5b-7d3e0e6254c1",
+      "acquisition_id": "549c19fca4834391b1840dd9f8c0d23e"
+    },
+    {
+      "alias": "unicode-dfs-2016-applied-notice-reference",
+      "url": "https://web.archive.org/web/20160823201924id_/http://www.unicode.org/copyright.html",
+      "bytes": 16571,
+      "source_sha256": "de57d1cc3cee5a514557ea6e79a09eea5324ac777b9e802bbb6d1da9cca9cd6d",
+      "native_ordinal": 79,
+      "native_event": "exec-3a070586-3c89-497e-8531-5054199f2501",
+      "acquisition_id": "b86e2445062441928e96546bf6a53ca2"
+    },
+    {
+      "alias": "unicode-dfs-2016-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Unicode-DFS-2016.txt",
+      "bytes": 2858,
+      "source_sha256": "1a33fc12a3abb0b3eb14db70e36ef1d0af51c93b1cc1f80f022c3bd406e9b874",
+      "native_ordinal": 84,
+      "native_event": "exec-8bf8ecc6-285f-4098-a4c4-daeb01cbc766",
+      "acquisition_id": "fa4314dc90294bc693b3c1a130612b01"
+    },
+    {
+      "alias": "unicode-dfs-2016-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Unicode-DFS-2016.json",
+      "bytes": 12777,
+      "source_sha256": "8c6281840dfb5d045b295c833ae5e8da49c26045c1208740b4440f3be224de68",
+      "native_ordinal": 89,
+      "native_event": "exec-8a629453-d7b9-423c-80e6-58d7ab182e57",
+      "acquisition_id": "ef09c29d4ace44939c2e226956712b33"
+    },
+    {
+      "alias": "unicode-tou-applied-notice-reference",
+      "url": "https://web.archive.org/web/20140704074106id_/http://www.unicode.org/copyright.html",
+      "bytes": 17596,
+      "source_sha256": "1acb7a9191dd6ba603ed9d06cc7f4f90ae3ab7bbfcb4725866046eb4970a413a",
+      "native_ordinal": 94,
+      "native_event": "exec-7065cf26-9f29-4dfc-ab9e-9b27c1126f49",
+      "acquisition_id": "e50011a7b4494806a8cc6dde7a038ed9"
+    },
+    {
+      "alias": "unicode-tou-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Unicode-TOU.txt",
+      "bytes": 6261,
+      "source_sha256": "cb6ba87a4979d8152c726eac13b4480d5bbddd206e0ade0cb91b769e5ca30025",
+      "native_ordinal": 99,
+      "native_event": "exec-5c2c8bfa-567d-4838-866c-2e73571da609",
+      "acquisition_id": "e20ae9fc078b49c28946dab8dffc986f"
+    },
+    {
+      "alias": "unicode-tou-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Unicode-TOU.json",
+      "bytes": 29621,
+      "source_sha256": "6f2c0983cb7974dbd72c7f3f00dff84f30e5a2ba098bee37264045d52baa3827",
+      "native_ordinal": 104,
+      "native_event": "exec-4cc15a5c-97f3-40d8-8461-b4fed9d954ad",
+      "acquisition_id": "9defca628fb14e3983de17616e3397bd"
+    }
+  ],
+  "conclusions": {
+    "Unicode-3.0": "supported",
+    "Unicode-DFS-2015": "supported",
+    "Unicode-DFS-2016": "supported",
+    "Unicode-TOU": "supported"
+  }
+}

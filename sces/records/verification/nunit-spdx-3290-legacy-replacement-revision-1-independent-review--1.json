@@ -1,0 +1,174 @@
+{
+  "acquisitions": [
+    {
+      "capture": "01a243ef-fa69-7890-be0b-534be30781f4:item_1",
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/Nunit.xml",
+      "retrieved_at": "2026-12-05T02:02:17Z",
+      "sha256": "af07f0b51b6dc2a0e27226e0c820655396a24421cd8d19d7151887d5d30f9784",
+      "source": {
+        "id": "spdx-3290-legacy-nunit-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243ef-fa69-7890-be0b-534be30781f4:item_1",
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-literal-replacement",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/Nunit.xml",
+      "retrieved_at": "2026-12-05T02:02:17Z",
+      "sha256": "af07f0b51b6dc2a0e27226e0c820655396a24421cd8d19d7151887d5d30f9784",
+      "source": {
+        "id": "spdx-3290-legacy-nunit-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243ef-fa69-7890-be0b-534be30781f4:item_2",
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-nunit-246-notice-context",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://docs.nunit.org/2.4.6/license.html",
+      "retrieved_at": "2026-12-05T02:02:17Z",
+      "sha256": "5aa006985e25ec79a347f97ad4c04fb51bdf448ac2bc46fff601f48bb7f51b7b",
+      "source": {
+        "id": "zlib-acknowledgement-publisher-documentary-notice",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243ef-fa69-7890-be0b-534be30781f4:item_3",
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-successor-catalog-identity",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/zlib-acknowledgement.xml",
+      "retrieved_at": "2026-12-05T02:02:17Z",
+      "sha256": "2276bf0a8f30632b546aee1af498f9a671172f1cd8dc45f4d9fff86ab0054a88",
+      "source": {
+        "id": "spdx-3290-zlib-acknowledgement-catalog-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The configured original returned HTTP 200 for the SPDX project's Nunit XML at the frozen data revision. Integrity: The reported SHA-256 for bytes [102, 198) matches the frozen citation. The range covers the complete license opening element. Relevance: Direct evidence for the exact identifier and deprecation version. Interpretation: The opening element identifies Nunit and marks it deprecated since 3.0. Applicability: Applies to the exact Nunit identifier in the frozen SPDX release scope. Contradiction: The cited header contains no competing deprecation version. The separate 1.20 value records when the entry was added."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-literal-replacement",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The configured original returned HTTP 200 for the same SPDX project Nunit XML at the frozen data revision. Integrity: The reported SHA-256 for bytes [205, 298) matches the frozen citation. The range covers the complete obsoletedBys element, including its sole child. Relevance: Direct evidence for the replacement proposition. Interpretation: The legacy entry specifies zlib-acknowledgement as the literal replacement for unqualified Nunit. Applicability: Applies to the unqualified Nunit identifier in the frozen SPDX release scope. Contradiction: The complete element contains no competing successor or explicit + override."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-nunit-246-notice-context",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The configured original returned HTTP 200 for the NUnit publisher documentation page scoped to version 2.4.6. Integrity: The reported SHA-256 for bytes [3553, 3673) matches the frozen citation. Relevance: Edition-specific publisher context with no direct evidence for the SPDX replacement proposition. Interpretation: The clause requires acknowledgement in product documentation when the software is used in a product. Applicability: Bounded to the publisher's NUnit 2.4.6 notice. The historical Fedora notice and other editions remain outside this evidence. Contradiction: The clause offers no competing SPDX replacement and leaves exact historical Fedora notice correspondence unresolved."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "nunit-spdx-3290-legacy-replacement-successor-catalog-identity",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The configured original returned HTTP 200 for the SPDX project's zlib-acknowledgement XML at the frozen data revision. Integrity: The reported SHA-256 for bytes [102, 250) matches the frozen citation. The range covers the complete license opening element. Relevance: Confirms the successor's catalog identity. The replacement relationship depends on the legacy XML. Interpretation: The header identifies a catalog entry with the exact zlib-acknowledgement identifier. Applicability: Applies to the identity of the successor catalog entry in the frozen SPDX release scope. Contradiction: The identifier agrees with the literal successor in the legacy XML. The header contains no competing mapping for Nunit."
+    }
+  ],
+  "challenge": {
+    "method": "Check the exact deprecation attribute and entire replacement wrapper, then challenge a synthetic plus override, historical notice equivalence and broader product or legal application.",
+    "results": "Different SPDX releases and data revisions fall outside the evidence. The reviewed records are scoped to License List 3.29.0 at data revision 31ba1a50e5397e00a304dbadc76531740e89ee48. The complete legacy replacement element contains a single successor and no explicit + override. A guessed mapping for Nunit+ has no basis in the cited bytes. A directional catalog replacement supports historical retention of Nunit under its exact identifier. It supplies no basis for an identity merge. The successor catalog header and publisher acknowledgement clause supply context only. They do not establish generic text equivalence, publisher equivalence, permission, or authority to install an authentic license text. The publisher citation applies as documentary context for NUnit 2.4.6 only. It establishes no general NUnit project or program-level license applicability. Exact historical Fedora notice equivalence remains unresolved.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "nunit-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "43267f6b675a2adb18d259985b9ba80110c1cfb1f0476ba432bcc72d81c9a617",
+  "conclusion": "supported",
+  "id": "nunit-spdx-3290-legacy-replacement-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Applies to historical SPDX catalog guidance for the exact Nunit identifier.",
+    "The publisher context concerns the bounded NUnit 2.4.6 notice. Exact correspondence to the historical Fedora notice remains unresolved, and no identity merge, text equivalence, permission, or general NUnit project application is established.",
+    "The historical disposition rests on the two direct legacy XML citations and is limited to the exact SPDX catalog record. The two context citations cannot independently establish the replacement.",
+    "The publisher notice is bounded to NUnit 2.4.6. No identity merge, text equivalence, publisher equivalence, permission, authentic-text installation, or license applicability is established.",
+    "The SCES-1.0 pin, qualified SCIRS scope, and protected predecessor were supplied as review boundaries. Verification of the protected entity and active claims remains with the outer reviewer."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The exact SPDX Nunit record marks deprecation since 3.0 and supplies one unqualified literal replacement. The successor catalog and bounded publisher notice add context without establishing equivalence to a historical Fedora notice, a separate instrument, or an actual grant.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-05T02:02:43Z",
+    "execution": "01a243ef-fa69-7890-be0b-534be30781f4",
+    "harness": "codex-cli 0.171.0-alpha.13.2",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-05T02:02:09Z",
+    "trace": {
+      "path": "sces/artifacts/nunit-spdx-3290-legacy-replacement-independent/01a243ef-fa69-7890-be0b-534be30781f4-source-receipts.jsonl",
+      "sha256": "d5aad0b28a38d63de159a86e08fe9392a0b275fc220972d5eec1d3087c69be1b"
+    }
+  }
+}

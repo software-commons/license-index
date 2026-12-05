@@ -1,0 +1,163 @@
+{
+  "execution": "01a22316-1bc7-78e1-b255-3674fc0e0849",
+  "phase": "independent",
+  "events_sha256": "705263f99255bc50fd4e60eb0fee08a897bb50f9b2ccfe159450291517ec03ca",
+  "session_sha256": "e704f1d779127831d7da9929115bc728d88d163f57e57abf91bcebba68806c41",
+  "source_manifest_sha256": "14607b077e995bfb307ca551a38fda071c86ef205405bfb08bc73cf138a936e7",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task brief, License Index adoption manifest, and CI workflow. The adoption manifest records bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the commit used for the three policy documents, `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the fresh inspection events, apply all six dependency checks, and reproduce and challenge each comparison within its pinned scope."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-49b6ff2b-e17e-45b1-908d-9d52abf2d003",
+      "acquisition_id": "92da809432e04d998b258fd287048f69"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-76ae5381-6c9c-45b2-a406-b9dea5b84726",
+      "acquisition_id": "197ebd5722ad4ab8be10d56fa0c39e5c"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-4b99cd23-911a-4e97-a59f-d64388eaaf90",
+      "acquisition_id": "f72997b83649421e99a7afa6404cd6f8"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-86d01c36-8cae-4526-bfc4-3c8d2c8f3ae1",
+      "acquisition_id": "02aaf742a998445ba7874d02add2fde2"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-e2418e74-2bbd-42bb-932c-0f7a0e37b799",
+      "acquisition_id": "b4dfc414491145b9b8f1a6c917af922c"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-d822756a-f024-489a-bc90-6a46b4f74ffc",
+      "acquisition_id": "d88c5819b50d428487c153e2fb808856"
+    },
+    {
+      "alias": "doc-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/DOCGroup/ACE_TAO/e3d60ee085a35bf7ab8e6078d183942722c58560/ACE/COPYING",
+      "bytes": 6056,
+      "source_sha256": "687bf9d16119e0caf6fb5c18214928fd6ea0da10df91e906255b7613af8061d8",
+      "native_ordinal": 49,
+      "native_event": "exec-72c3bf89-881a-48f7-b547-da890b8b60ce",
+      "acquisition_id": "ad3f8fb9ed954b58a32f2776a2b8f1c2"
+    },
+    {
+      "alias": "doc-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/DOC.txt",
+      "bytes": 4472,
+      "source_sha256": "de40eb797e5b9225c42d93b157a0d6f0ea5367f950adb1ed731652284207a67d",
+      "native_ordinal": 54,
+      "native_event": "exec-f021ee3a-ed5a-4660-8129-a8b1d94c5936",
+      "acquisition_id": "d1fa5d7e15604586a412db95fbc8d2b0"
+    },
+    {
+      "alias": "doc-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/DOC.json",
+      "bytes": 15544,
+      "source_sha256": "99dd87c8783f540b47be6c61cb0230bd0b1883fbb267872ff326fbad06ed872e",
+      "native_ordinal": 59,
+      "native_event": "exec-64bc36d4-ae4a-46a9-9ff2-db3949f9a3fe",
+      "acquisition_id": "e7610c77ff6643578c3914600f8a885d"
+    },
+    {
+      "alias": "doc-ace-703-annotated-tag",
+      "url": "https://api.github.com/repos/DOCGroup/ACE_TAO/git/tags/d6ecc6f1dfc8a5b510c610c8a3f11fddfa997468",
+      "bytes": 679,
+      "source_sha256": "33efed3bd25d9faf28c3334d119d19d87bbf5411df39b63e326e84667e9dc948",
+      "native_ordinal": 64,
+      "native_event": "exec-982db4f6-6cc7-4276-b5bd-a29d3865f0c8",
+      "acquisition_id": "57ed1ced3f3f41c98420cd885c4e2f31"
+    },
+    {
+      "alias": "nrl-applied-notice-reference",
+      "url": "https://web.mit.edu/network/isakmp/nrllicense.html",
+      "bytes": 3463,
+      "source_sha256": "696d5d719df3b527ce91356bc3491c84aaba402ca2d1d79c5d652038791ec1a5",
+      "native_ordinal": 69,
+      "native_event": "exec-b3c0ae04-23ff-4222-b82c-339bb4bb039d",
+      "acquisition_id": "4f3b012ddb2a44b291b755ffc854685e"
+    },
+    {
+      "alias": "nrl-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/NRL.txt",
+      "bytes": 3298,
+      "source_sha256": "f22576bb7aa46c8f188ef1289e2bb13dd8585a8ff53851b8fde834e7b43fc839",
+      "native_ordinal": 74,
+      "native_event": "exec-1bbc8188-a81d-428b-a300-3192371514be",
+      "acquisition_id": "7ad2daa74e3245fc82bec31545de4f56"
+    },
+    {
+      "alias": "nrl-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/NRL.json",
+      "bytes": 13595,
+      "source_sha256": "fc2354c01d981954cb2521e137e1112c4bc6fd473043f1be10347a49ec78baf7",
+      "native_ordinal": 79,
+      "native_event": "exec-7c360ade-e6c1-4be5-a3f8-9892017d68fa",
+      "acquisition_id": "fa7d4084a34f409e955aadc4c65dd046"
+    },
+    {
+      "alias": "wtfpl-applied-notice-reference",
+      "url": "https://www.wtfpl.net/about/",
+      "bytes": 23555,
+      "source_sha256": "de247101834d5048f544d1fc44da7eac2d39fa17d417f695d0b0d18a12e180a3",
+      "native_ordinal": 84,
+      "native_event": "exec-281dba85-43e2-4f7a-96de-4bcb038251a0",
+      "acquisition_id": "9651669e2be0459ba5e006f3ddbe42a3"
+    },
+    {
+      "alias": "wtfpl-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/WTFPL.txt",
+      "bytes": 432,
+      "source_sha256": "13d8825a59e5e546d41e8711405d0f335a9934362a47c04a3b4280fa7932dc4a",
+      "native_ordinal": 89,
+      "native_event": "exec-7adec3f1-cec0-41ce-b871-f51c1bce4fcc",
+      "acquisition_id": "431a321c7fc74988bdac47d16a97e56c"
+    },
+    {
+      "alias": "wtfpl-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/WTFPL.json",
+      "bytes": 2931,
+      "source_sha256": "d7caceba2dc30f349f1103df697f405301cf9f262b7d4503d589db651678bf68",
+      "native_ordinal": 94,
+      "native_event": "exec-d5ccdea0-3282-43af-a95f-66b87fc33ed7",
+      "acquisition_id": "afb4af126b8b44b7b31d7451f5b43561"
+    }
+  ],
+  "conclusions": {
+    "DOC": "supported",
+    "NRL": "supported",
+    "WTFPL": "supported"
+  }
+}

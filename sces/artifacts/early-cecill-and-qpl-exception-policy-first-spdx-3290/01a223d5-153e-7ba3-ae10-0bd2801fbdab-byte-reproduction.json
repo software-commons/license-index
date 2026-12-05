@@ -1,0 +1,60 @@
+{
+  "execution": "01a223d5-153e-7ba3-ae10-0bd2801fbdab",
+  "method": {
+    "path": "sces/artifacts/early-cecill-and-qpl-exception/executed-comparison.js",
+    "sha256": "60b4c7ec93fce52484a07dccd128370d05fe2c7778dd2b38f316cc3a3f1fd485"
+  },
+  "native_call": "call_b5598fba7caa41be8c1dfd78e86e2b65",
+  "native_script_sha256": "a33c86817cd100597da56dd85163a6943e93ec5ac569adae9059141d695718d9",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-b178bcd7-b9a0-4e79-aa06-16bb1eddebbd",
+    "cecill-1-0-applied-notice-reference": "exec-a8eb8506-98bb-464d-8fd6-a8f8a017815d",
+    "cecill-1-0-spdx-3290-text": "exec-9164452f-8c60-4640-86a9-503a39ab7f50",
+    "cecill-1-0-spdx-3290-xml": "exec-dd24fea2-c78b-4f1a-aac8-894e6114a673",
+    "cecill-1-1-applied-notice-reference": "exec-6b4286fb-ae44-4867-a5da-fd2a2b597510",
+    "cecill-1-1-spdx-3290-text": "exec-41e765e6-cfef-4822-8281-cd52caf5bdc5",
+    "cecill-1-1-spdx-3290-xml": "exec-b8abad8f-3ae5-41f3-85d2-7e95f0deef03",
+    "qpl-1-0-inria-2004-exception-applied-notice-reference": "exec-5988fdbb-312f-4a19-a3d0-1734e4166452",
+    "qpl-1-0-inria-2004-exception-spdx-3290-text": "exec-5e6d4d74-83cc-4188-8438-d346129c1c64",
+    "qpl-1-0-inria-2004-exception-spdx-3290-detail": "exec-a48f1715-b5a5-401e-90e2-b807763cec56"
+  },
+  "replay": {
+    "CECILL-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3434,
+        3434
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CECILL-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3453,
+        3453
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "QPL-1.0-INRIA-2004-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        55,
+        55
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

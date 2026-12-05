@@ -1,0 +1,180 @@
+{
+  "execution": "01a2234b-2df0-7610-a54c-235089032577",
+  "phase": "research",
+  "events_sha256": "9c1c6167d853e578568e5d59ab042e11948722a65c79af809268e6dcf544cb99",
+  "session_sha256": "0a57b769d4a96b601a3f81820502318b081d2c425378da5ac5d309488d0f9e98",
+  "source_manifest_sha256": "749fd2563e592943753baefab7708e8577e5cbd38adad2685082adaef0fff18c",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task brief, License Index adoption manifest, and CI workflow. The manifest lists bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI policy pins match the three policy documents\u2019 commit, `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection events, apply all six dependency checks, and test the exact release and notice boundaries. Publication requires a separate fresh review with targeted challenges and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-40cc4026-9a1b-4eba-b4c6-081f8ec01755",
+      "acquisition_id": "3bbeabaa1ac148b4991b05a1f9f06887"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-a863e9e1-e391-414b-bbc7-f18826998a80",
+      "acquisition_id": "8af225dda15c49baaa833237d6ee87ba"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-12f4049d-ee8e-460e-866d-de0e25c4382b",
+      "acquisition_id": "18bf942cd302435fa1426dc21cabb951"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-1ed7e934-6737-43d8-a14e-51dcb0c7fdb1",
+      "acquisition_id": "8659e64c729f44ba8eaed2c4a67bcc19"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-0a2364f8-20d3-410c-8a13-1e3558084aee",
+      "acquisition_id": "b26ae0f3152c4bd7a84e12bec95588ca"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-0d9a8965-0c59-4433-94f6-a5d2d575862d",
+      "acquisition_id": "f8a143cd9a2c4585babeab105d664abc"
+    },
+    {
+      "alias": "fdk-aac-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/mstorsjo/fdk-aac/2228e360595641dd906bf1773307f43d304f5b2e/NOTICE",
+      "bytes": 4448,
+      "source_sha256": "40b9ad8a1c630853bffc51bb5a46adf5c457afcc7c70d66d2ef919b1f14ccb4e",
+      "native_ordinal": 49,
+      "native_event": "exec-7a40f677-868d-4068-b074-3f2b645c3fcf",
+      "acquisition_id": "3885f7dc5b904792ae1a79124ca6a19c"
+    },
+    {
+      "alias": "fdk-aac-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FDK-AAC.txt",
+      "bytes": 4447,
+      "source_sha256": "c90edceefc6bd9352cc44912a94fcf74a683d918a3995deadefbf10a6770f6c2",
+      "native_ordinal": 54,
+      "native_event": "exec-8709c727-44a9-4bc2-8b7e-543fb6014d3a",
+      "acquisition_id": "2c2c240745a244b38f58ca91acc61e0a"
+    },
+    {
+      "alias": "fdk-aac-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FDK-AAC.json",
+      "bytes": 17094,
+      "source_sha256": "d6383823d500afd9ffcc710bb4b5c2431fefcb37dc313d0b93b2f9d357666ebf",
+      "native_ordinal": 59,
+      "native_event": "exec-88cf1694-d3c0-4873-9405-39bf996f2e8c",
+      "acquisition_id": "417638ea5c414477b5feee729612fb56"
+    },
+    {
+      "alias": "fdk-aac-2012-import",
+      "url": "https://api.github.com/repos/mstorsjo/fdk-aac/git/commits/2228e360595641dd906bf1773307f43d304f5b2e",
+      "bytes": 995,
+      "source_sha256": "bbe9c55584efe16abead33570a2de3b3ee3530a3191bc005a10f4b7bea2a63bc",
+      "native_ordinal": 64,
+      "native_event": "exec-f78e535c-ed56-4ac0-907f-6ffde26a63e7",
+      "acquisition_id": "b192e51024d845bb87aef7e4d4286269"
+    },
+    {
+      "alias": "fdk-aac-2018-notice",
+      "url": "https://raw.githubusercontent.com/mstorsjo/fdk-aac/716f4394641d53f0d79c9ddac3fa93b03a49f278/NOTICE",
+      "bytes": 4447,
+      "source_sha256": "95ec80da40b4af12ad4c4f3158c9cfb80f2479f3246e4260cb600827cc8c7836",
+      "native_ordinal": 69,
+      "native_event": "exec-b13dfc33-270b-496e-9c8c-f3bdb8792312",
+      "acquisition_id": "cff9788daf934ab2b8c2216dd2b16c43"
+    },
+    {
+      "alias": "fdk-mpeg-h-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/Fraunhofer-IIS/mpeghdec/4448b69738da2fa5f2f2f2b0ce29eea32509e046/LICENSE.txt",
+      "bytes": 3955,
+      "source_sha256": "e1453531ecba4e64a36693eaee51d76378b4ced5a2e1feb0dc427692d0cd9d47",
+      "native_ordinal": 74,
+      "native_event": "exec-e6a1b330-a154-4ddb-9d27-55cbdb4dc790",
+      "acquisition_id": "14f0cabec0b047a583c92afc6d027553"
+    },
+    {
+      "alias": "fdk-mpeg-h-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FDK-MPEG-H.txt",
+      "bytes": 3795,
+      "source_sha256": "043f61f02d02c5010e5cb7c075b8fc802fa918cb12cf81d71f9c287e434abe4f",
+      "native_ordinal": 79,
+      "native_event": "exec-bfcb1bb7-20d7-48c2-972b-b12dbd0a0017",
+      "acquisition_id": "f536159415b34274a8b9897f7335b4ba"
+    },
+    {
+      "alias": "fdk-mpeg-h-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FDK-MPEG-H.json",
+      "bytes": 18052,
+      "source_sha256": "8cc6cfdadb4f3e92373469b051e6cba72fdc081f606bd965959282acb5791e00",
+      "native_ordinal": 84,
+      "native_event": "exec-24ec64ec-394d-425f-b254-2dcd559ef6e2",
+      "acquisition_id": "8ea778157c954a46b8d75878e79791c1"
+    },
+    {
+      "alias": "fdk-mpeg-h-r4-tag",
+      "url": "https://api.github.com/repos/Fraunhofer-IIS/mpeghdec/git/tags/191eb06ca3a42daa90e368701947ec7544f93908",
+      "bytes": 655,
+      "source_sha256": "e811f1f8b1c6a050f0b357e392070b9ba2e30eba83a6edeb6a7a8ffaa4baf6b6",
+      "native_ordinal": 89,
+      "native_event": "exec-4d5d2f58-baaf-4696-9b9a-c7e3a1fa19e9",
+      "acquisition_id": "9c84c81eb6c04d318b26749067dc0eae"
+    },
+    {
+      "alias": "fdk-mpeg-h-r4-readme",
+      "url": "https://raw.githubusercontent.com/Fraunhofer-IIS/mpeghdec/4448b69738da2fa5f2f2f2b0ce29eea32509e046/README.md",
+      "bytes": 5080,
+      "source_sha256": "382915b2a33e88f7675125ed9fb5dd531507f98be02d75bf19f50a7667048d41",
+      "native_ordinal": 94,
+      "native_event": "exec-9f007672-9820-44e0-a14d-3c5995d1737d",
+      "acquisition_id": "974271a490dc4b95bea599141ed3bb3c"
+    },
+    {
+      "alias": "fdk-mpeg-h-r1-tag",
+      "url": "https://api.github.com/repos/Fraunhofer-IIS/mpeghdec/git/tags/244533d2c0bbf2f761a3d30b73119ec94016ee2e",
+      "bytes": 689,
+      "source_sha256": "5c8a53bfc8e0235edb810c1ca0468a49e763e8322415fe3a2ef775ab110fb482",
+      "native_ordinal": 99,
+      "native_event": "exec-b6d99bf8-68c3-400d-9586-e21497649e82",
+      "acquisition_id": "eeb606a9114d4c88991407f58dc2a656"
+    },
+    {
+      "alias": "fdk-mpeg-h-r1-text",
+      "url": "https://raw.githubusercontent.com/Fraunhofer-IIS/mpeghdec/70fbbde01a08406b114fbcaf6a246fbe7b97b93c/LICENSE.txt",
+      "bytes": 3955,
+      "source_sha256": "e1453531ecba4e64a36693eaee51d76378b4ced5a2e1feb0dc427692d0cd9d47",
+      "native_ordinal": 104,
+      "native_event": "exec-270a0943-c2d3-4f1d-8588-e65a49c6d423",
+      "acquisition_id": "ffa8d6cecded4df38491543a98987fa4"
+    }
+  ],
+  "conclusions": {
+    "FDK-AAC": "supported",
+    "FDK-MPEG-H": "supported"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "execution": "01a223ae-5e69-76a2-af5d-27df47d4b7d9",
+  "method": {
+    "path": "sces/artifacts/remaining-five-mit/executed-comparison.js",
+    "sha256": "14397763144b1eded9f6659aeaab12363fbfa71dca4eef8987d4e6194983f7dd"
+  },
+  "native_call": "call_7a3e5fd419b946e48a60b7609f86b6f9",
+  "native_script_sha256": "14397763144b1eded9f6659aeaab12363fbfa71dca4eef8987d4e6194983f7dd",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-b1637246-9074-452f-8356-db331ee6f34c",
+    "mit-modern-variant-applied-notice-reference": "exec-4831c3af-d84f-4847-a566-d65f6bd240ca",
+    "mit-modern-variant-spdx-3290-text": "exec-dfd1887d-b2c2-47c9-9508-24c422693361",
+    "mit-modern-variant-spdx-3290-detail": "exec-b9ee98af-4427-4d4c-b009-75a38b83030f",
+    "mit-wu-applied-notice-reference": "exec-2cfdd41b-f116-456f-be87-15abc01e9539",
+    "mit-wu-spdx-3290-text": "exec-a5b8893f-e3e9-40a4-bb6f-8bab66874c1f",
+    "mit-wu-spdx-3290-detail": "exec-bfa4e5bc-6a05-4ecb-b3f2-a5105f3fbb2e",
+    "mit-advertising-applied-notice-reference": "exec-468e22ee-4549-4a99-9e49-4ecbcd49b4a3",
+    "mit-advertising-spdx-3290-text": "exec-435b882d-c794-42ad-8294-eb97ad1eb9ae",
+    "mit-advertising-spdx-3290-detail": "exec-719c3a18-8a4c-41c7-a65d-1d83b9868e27",
+    "mit-enna-applied-notice-reference": "exec-6dd8cf7c-21cf-4293-9eec-cddf6c538f89",
+    "mit-enna-spdx-3290-text": "exec-4b4594d2-f1be-4752-a004-a6cbdb58bb38",
+    "mit-enna-spdx-3290-detail": "exec-cf712970-60ac-4562-941f-4a1008113458",
+    "mit-testregex-applied-notice-reference": "exec-9d56ba85-501b-4e00-81c6-58bb22277173",
+    "mit-testregex-spdx-3290-text": "exec-c1d01596-0e15-4fc2-bf99-f219cf41263c",
+    "mit-testregex-spdx-3290-detail": "exec-7c25e348-b593-44f3-83b5-da5732293903"
+  },
+  "replay": {
+    "MIT-Modern-Variant": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        138,
+        138
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-Wu": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        204,
+        204
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-advertising": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        197,
+        197
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-enna": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        261,
+        261
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-testregex": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        173,
+        173
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

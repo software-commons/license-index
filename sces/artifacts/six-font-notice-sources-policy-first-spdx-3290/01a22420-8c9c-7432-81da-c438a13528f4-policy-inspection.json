@@ -1,0 +1,238 @@
+{
+  "execution": "01a22420-8c9c-7432-81da-c438a13528f4",
+  "phase": "research",
+  "events_sha256": "470ed9b6632cc500a4c335e0b3bed424339c5946fc9c9059cde90a85556a60f9",
+  "session_sha256": "5f66b15dab2f9a238388ad83ed01498ce8f6842a0ea89cbe85d4596f2eb5276d",
+  "source_manifest_sha256": "108b060ba2cfaf47c98a5fd9848d98016fcb164508edc1b286d90e4f8fab8a96",
+  "policy_checkpoint": [
+    "I read the complete Evidence Standard, Research Protocol, task brief, adoption manifest, and CI workflow. The manifest declares SCES-1.0 with bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection receipts, apply all six checks to each dependency, and test the exact notice boundaries and release. Publication qualification requires a separate fresh review and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-f5a90abc-4ebb-4ac0-812e-7b068630e149",
+      "acquisition_id": "e419b009854c44ceb3d47833f63f30a6"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-d576ad64-276d-4bf4-90c3-d635305fdf08",
+      "acquisition_id": "1c87fa0b495e4feab9ed1ccd56e55c59"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-f2edf910-0b68-444b-8c96-cf0f9e9b89a2",
+      "acquisition_id": "20046811ff7a46118e9aa6b7a811875a"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-bcab208b-1b0f-41dc-979d-6a102c6f6beb",
+      "acquisition_id": "924ad1251b304721b4163562933c3935"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-9dc528e7-d141-46c4-98f9-158792dd61c9",
+      "acquisition_id": "c8e41d2e10be4a7cb222935105de32a4"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 43,
+      "native_event": "exec-f0463987-6e56-4072-ad78-248ae715c804",
+      "acquisition_id": "a749b22686744d83b58ad347edc3acfd"
+    },
+    {
+      "alias": "arphic-1999-applied-notice-reference",
+      "url": "https://ftp.gnu.org/gnu/non-gnu/chinese-fonts-truetype/LICENSE",
+      "bytes": 6959,
+      "source_sha256": "ba74a961aaa5fa7e73dc67276df2781ba405da2cb30c52c9d9eee9c200d4d11e",
+      "native_ordinal": 49,
+      "native_event": "exec-1a5b8485-b183-4f61-9c38-cb78e1ccef7d",
+      "acquisition_id": "381587769c884669a94c4d708e16cef3"
+    },
+    {
+      "alias": "arphic-1999-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Arphic-1999.txt",
+      "bytes": 6901,
+      "source_sha256": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d",
+      "native_ordinal": 54,
+      "native_event": "exec-f86d5021-aef2-4f44-94c1-7a3849df466a",
+      "acquisition_id": "543958a0d9964132a3dcef8b51fe54d7"
+    },
+    {
+      "alias": "arphic-1999-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Arphic-1999.json",
+      "bytes": 29792,
+      "source_sha256": "85e98a01b98c71fbbb7c8100aef78de6466c3c1e692a8680a849476c509c5046",
+      "native_ordinal": 59,
+      "native_event": "exec-f8fb9b74-2794-4fea-8dce-ee8ff503e47b",
+      "acquisition_id": "e48345e4371b45638a6f229509f4d043"
+    },
+    {
+      "alias": "ftl-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freetype/freetype/f1e96066a63c97ebc99ab845718327a277d74442/docs/FTL.TXT",
+      "bytes": 6743,
+      "source_sha256": "d2788ee8fbc30cda3f8237a4ce78a3c0c12ea8af0525b1bd2cd21d38442a38b2",
+      "native_ordinal": 64,
+      "native_event": "exec-666b4d0c-16af-487b-8ddc-6719d7497bf6",
+      "acquisition_id": "471bc25631424d08b7a3f8bf9d194a4d"
+    },
+    {
+      "alias": "ftl-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FTL.txt",
+      "bytes": 5979,
+      "source_sha256": "ced6622122ce451cb1ea0c3c3f507a640e2a44c075c04900ddd9fae8acb5369f",
+      "native_ordinal": 69,
+      "native_event": "exec-53b036e8-552a-4b84-961d-2c2220c56ebf",
+      "acquisition_id": "50149e1e5288418cbff3c3f2b3c064fb"
+    },
+    {
+      "alias": "ftl-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FTL.json",
+      "bytes": 26532,
+      "source_sha256": "d9b6bdf0781879fa0ec39ee95263aecf3508d1d394e52ece63f004f6d5afff08",
+      "native_ordinal": 74,
+      "native_event": "exec-6a575c79-4cec-4fdb-afc1-650da5d406ca",
+      "acquisition_id": "1ee20d106b3c43928e3301e5adbb06f5"
+    },
+    {
+      "alias": "ps-or-pdf-font-exception-20170817-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/65962e27febc3883a17e651cdb23e783668c996f/LICENSE",
+      "bytes": 440,
+      "source_sha256": "772b1b47eead8722156abaed483154e1dd1137e7035290550cea6444192a2e3f",
+      "native_ordinal": 79,
+      "native_event": "exec-7ff266de-f3c0-4d48-9aa7-074e071a9444",
+      "acquisition_id": "d90e0f1d82d84512adc78368c4826f10"
+    },
+    {
+      "alias": "ps-or-pdf-font-exception-20170817-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/PS-or-PDF-font-exception-20170817.txt",
+      "bytes": 439,
+      "source_sha256": "a50c22c8599d84e2d684a0c8ced4b024a5ef24e6e489fcff8a2e771fb49c75e2",
+      "native_ordinal": 84,
+      "native_event": "exec-d2627a52-5af4-449f-bd01-1a4d1a2cd3ec",
+      "acquisition_id": "aff7f7c19e7945c69aa048c2b271b12b"
+    },
+    {
+      "alias": "ps-or-pdf-font-exception-20170817-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/PS-or-PDF-font-exception-20170817.json",
+      "bytes": 2222,
+      "source_sha256": "b4c4f85eb9c8a7f0e5e7513a87582ac4091339009fca7bec3684e4c4a7b06d2d",
+      "native_ordinal": 89,
+      "native_event": "exec-57b6e166-55f6-45c8-b974-68f15528fb11",
+      "acquisition_id": "42546b10f62b48bdae6c6f8635188a87"
+    },
+    {
+      "alias": "ubuntu-font-1-0-applied-notice-reference",
+      "url": "https://assets.ubuntu.com/v1/81e5605d-ubuntu-font-licence-1.0.txt",
+      "bytes": 4673,
+      "source_sha256": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
+      "native_ordinal": 94,
+      "native_event": "exec-6c287e35-1b15-4289-b2f2-26073bd363fe",
+      "acquisition_id": "74dfe9ce8ed9476ea1b5d0094590391f"
+    },
+    {
+      "alias": "ubuntu-font-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Ubuntu-font-1.0.txt",
+      "bytes": 4673,
+      "source_sha256": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
+      "native_ordinal": 99,
+      "native_event": "exec-726c27f1-ab94-4c68-b9e7-a69e7b0a603c",
+      "acquisition_id": "13dcebd8def945589dbb90be2d71a4fd"
+    },
+    {
+      "alias": "ubuntu-font-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Ubuntu-font-1.0.json",
+      "bytes": 18902,
+      "source_sha256": "6a9d34079f7a7a13c9b756e8f35a849310826b39297241e0a3e0e5f005c626a3",
+      "native_ordinal": 104,
+      "native_event": "exec-23770c6b-dc8f-4b18-ae01-e940c1c57258",
+      "acquisition_id": "0829e74add3f4af5a0d556d0dd0bda42"
+    },
+    {
+      "alias": "wsuipa-applied-notice-reference",
+      "url": "https://ftp.rrze.uni-erlangen.de/ctan/fonts/wsuipa/LICENCE-wsuipa.txt",
+      "bytes": 563,
+      "source_sha256": "49ae6bba24f98d15bca9c4d184c55885117272cd780de7240da132170feef7f8",
+      "native_ordinal": 109,
+      "native_event": "exec-ceb17439-84ec-466a-81e9-5d2bc6771d2e",
+      "acquisition_id": "e13525e75f16431d91faf4bef99e9cd7"
+    },
+    {
+      "alias": "wsuipa-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Wsuipa.txt",
+      "bytes": 529,
+      "source_sha256": "f6c08f21d0b12e77ba730cab5ce6d55c2b65fd01a19c51a7c36134a6c83bc04a",
+      "native_ordinal": 114,
+      "native_event": "exec-a972bb7e-fbca-45ce-909d-36cc680dccf6",
+      "acquisition_id": "6429e682271142f4a5c5a2f3af41549a"
+    },
+    {
+      "alias": "wsuipa-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Wsuipa.json",
+      "bytes": 2713,
+      "source_sha256": "96d3593e574bd8646dad0408d3db86fb1a3c6ffff191b95a22112b72d1d53fbb",
+      "native_ordinal": 119,
+      "native_event": "exec-932c643e-bced-41b2-9abb-2f0b8ca8d2e3",
+      "acquisition_id": "2b6d909d879f49bb939f43e2c1d0fbcb"
+    },
+    {
+      "alias": "mplus-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/chrissimpkins/codeface/40538ae5ffee793c98355b2c03c30130aed51932/fonts/mplus2m/license.txt",
+      "bytes": 375,
+      "source_sha256": "3270870b8554cd394453ff27d005fa996060f3801e880fdad15aa43a6fca0745",
+      "native_ordinal": 124,
+      "native_event": "exec-c9d8d24d-6a11-4525-8efb-12b52ed35ce8",
+      "acquisition_id": "1ac4884bd498420bb790a1742abae7e9"
+    },
+    {
+      "alias": "mplus-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/mplus.txt",
+      "bytes": 226,
+      "source_sha256": "c52bd7a2a72924c78c590908416345934a7e139cde62f3141533c2e500ebd4ff",
+      "native_ordinal": 129,
+      "native_event": "exec-edadee49-2c75-4e0a-bbd9-ddff5670dbdd",
+      "acquisition_id": "c1434ec64be347999ccf8d0dd6534c5e"
+    },
+    {
+      "alias": "mplus-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/mplus.json",
+      "bytes": 1380,
+      "source_sha256": "65613ae6a133e6803e18669db7864e63e6ec406a3c8d327b9f25ed39e6e2e331",
+      "native_ordinal": 134,
+      "native_event": "exec-8e863ecc-a761-4cb9-b921-268c773d362a",
+      "acquisition_id": "501da44095ac45929b6aba32b58e95ac"
+    }
+  ],
+  "conclusions": {
+    "Arphic-1999": "supported",
+    "FTL": "supported",
+    "PS-or-PDF-font-exception-20170817": "supported",
+    "Ubuntu-font-1.0": "supported",
+    "Wsuipa": "supported",
+    "mplus": "supported"
+  }
+}

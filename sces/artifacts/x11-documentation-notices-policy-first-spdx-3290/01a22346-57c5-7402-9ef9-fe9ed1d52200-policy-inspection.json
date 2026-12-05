@@ -1,0 +1,182 @@
+{
+  "execution": "01a22346-57c5-7402-9ef9-fe9ed1d52200",
+  "phase": "independent",
+  "events_sha256": "384de2cfa99dc2fb2a1c06c410279c6ee3858796becf6b445e720148deaa70b7",
+  "session_sha256": "f4a5e1d0cb06ebc75bae0ef6766b5f76761b465de6e9a528627cd0bb082d7391",
+  "source_manifest_sha256": "3cf679f01c55a073fa6cbe341708ba60d765391757ea6f0b52a05d1f2791a77d",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, Codex protocol, task brief, License Index adoption manifest, and CI workflow. Both CI references match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. The manifest declares SCES-1.0 with bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. I\u2019ll retain the fresh inspection receipts, apply all six dependency checks, and test the notice boundaries and adjoining language against the exact SPDX release."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-74b0f396-729a-48fa-bd7e-a0710232abb4",
+      "acquisition_id": "a959ccac7130457188430a03107451c7"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-405616ce-598c-4bad-bbc2-a0621d6691a5",
+      "acquisition_id": "e7216d29c06f44fd9ca1c5e2555d12eb"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-73e43a30-f5db-4d41-82cc-eb46e6995058",
+      "acquisition_id": "90c148db451a4cc3a4b043bbfec888eb"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-ae53c15b-b123-4e24-b5ae-f13317aba49b",
+      "acquisition_id": "8be89ad623c2416e9c332148ac45bcc4"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-a2d61cc7-4549-4984-9729-7aa3fd0dc127",
+      "acquisition_id": "0f9929b8f69c42bf90195ade01384e4f"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-73b1bd0a-4883-4a75-b073-cb868c9ccf0b",
+      "acquisition_id": "c82e3c921d104d8db0543c3c00806685"
+    },
+    {
+      "alias": "hpnd-doc-applied-notice-reference",
+      "url": "https://gitlab.freedesktop.org/xorg/lib/libxext/-/raw/4770cdff013c036ba4f043b2c895d1b0bfeb0973/COPYING",
+      "bytes": 11101,
+      "source_sha256": "fd62910be4b13829d94e76c1447cf840953f0e225c4dc6c79349c84dd0557f22",
+      "native_ordinal": 49,
+      "native_event": "exec-e0891d0f-cb4b-4814-8cbd-27550c7cf7fd",
+      "acquisition_id": "71c870b8221241888b96f581da5c9f26"
+    },
+    {
+      "alias": "hpnd-doc-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/HPND-doc.txt",
+      "bytes": 443,
+      "source_sha256": "ad07be322beb4cd68f4e8f0d4038ec560f3d54c514b5710106a3846e894e51af",
+      "native_ordinal": 54,
+      "native_event": "exec-a78645ad-5d4e-4cb9-a5a2-098472f5ac6e",
+      "acquisition_id": "96c6b3088a8a4a95a8447b21f344d1bb"
+    },
+    {
+      "alias": "hpnd-doc-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/HPND-doc.json",
+      "bytes": 3529,
+      "source_sha256": "7804456a4e997cd9f2028dc3c5130a93d4afbd5ed612c00291d91ac8c94bb7ae",
+      "native_ordinal": 59,
+      "native_event": "exec-1dde7090-6897-40ef-b6c9-15d43ec06011",
+      "acquisition_id": "c2794981dba94fbc8883f99345a9f361"
+    },
+    {
+      "alias": "hpnd-doc-sell-applied-notice-reference",
+      "url": "https://gitlab.freedesktop.org/xorg/lib/libxtst/-/raw/073d116d5b1fe4c43f13181cbb6bbf9dfaad4d0d/COPYING",
+      "bytes": 5826,
+      "source_sha256": "940190489c7a0e5ae3d83fc4fcbd79e0cd1b765bf1a4efd408293c1ee0332ceb",
+      "native_ordinal": 64,
+      "native_event": "exec-a9311a4c-5d2f-4b81-ab1b-77597a28c5a2",
+      "acquisition_id": "be45eee66e7547f5a9a0ad32968636d9"
+    },
+    {
+      "alias": "hpnd-doc-sell-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/HPND-doc-sell.txt",
+      "bytes": 442,
+      "source_sha256": "b4ec6564fc15f466e4b3908098db5aa810fc2587ef4ee32e1739c9d7ca7c21ab",
+      "native_ordinal": 69,
+      "native_event": "exec-5ea82577-3781-445a-973e-957fcd97ac3b",
+      "acquisition_id": "6da4a85855894ba9875248ab6701a21c"
+    },
+    {
+      "alias": "hpnd-doc-sell-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/HPND-doc-sell.json",
+      "bytes": 3570,
+      "source_sha256": "79a86c31f686dcc7ab8cda8492bddb5d10950f085f0394e218ba781fc45338d4",
+      "native_ordinal": 74,
+      "native_event": "exec-10796247-390a-4e00-8347-d2a406abd2c8",
+      "acquisition_id": "0a4202f6af33454bbd568951f863dd82"
+    },
+    {
+      "alias": "x11-distribute-modifications-variant-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/mirror/ncurses/87c2c84cbd2332d6d94b12a1dcaf12ad1a51a938/COPYING",
+      "bytes": 1447,
+      "source_sha256": "0413b2f4ea863194c174673032f0fca84f1ea1ed4eed6476baea68c075a631ce",
+      "native_ordinal": 79,
+      "native_event": "exec-0476dfb1-851c-40a5-8022-460b8ca839d4",
+      "acquisition_id": "5cd005edc06043d1a6328f955cffcc52"
+    },
+    {
+      "alias": "x11-distribute-modifications-variant-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/X11-distribute-modifications-variant.txt",
+      "bytes": 1314,
+      "source_sha256": "472a5d3bfe4ba4289fbe4d3ff016be25ad4af4c6d7ea523d443139b56d214130",
+      "native_ordinal": 84,
+      "native_event": "exec-897ba074-1ff8-4970-9e9f-544cc1fa41fa",
+      "acquisition_id": "8ea3fa284ed14ee5b342943b82148834"
+    },
+    {
+      "alias": "x11-distribute-modifications-variant-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/X11-distribute-modifications-variant.json",
+      "bytes": 5551,
+      "source_sha256": "456700b0e42d27e32e7b597ae7c92477b943375f2d059e483dce71577470fa15",
+      "native_ordinal": 89,
+      "native_event": "exec-23372acc-7a70-4f3b-92af-095e3ee1fd00",
+      "acquisition_id": "f3891ffb37854af19a751e545fb503f4"
+    },
+    {
+      "alias": "xnet-applied-notice-reference",
+      "url": "https://lists.opensource.org/pipermail/license-discuss_lists.opensource.org/2001-August/003573.html",
+      "bytes": 4432,
+      "source_sha256": "0c3d83fa53f7a44fd6ae4400ddf7fa09b7e781efab7fc9d3380476138cb9b117",
+      "native_ordinal": 94,
+      "native_event": "exec-4a549f28-129b-4296-a453-e27c6d7b4cbf",
+      "acquisition_id": "c6cb03260b744b4093a81838082238dc"
+    },
+    {
+      "alias": "xnet-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Xnet.txt",
+      "bytes": 1250,
+      "source_sha256": "55105d933d1afe61d28605a020f065726931fe97e86dd1df5798fba08f6440c1",
+      "native_ordinal": 99,
+      "native_event": "exec-0993263f-c1a6-4479-9c8a-a9588c6ea5a9",
+      "acquisition_id": "7ea546cd93844739b53e2e67b93519a1"
+    },
+    {
+      "alias": "xnet-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Xnet.json",
+      "bytes": 5365,
+      "source_sha256": "6ef01a2bc7093b2bfbb223caa9c4a869a93b5d960ce534fed725c1fbe28a113b",
+      "native_ordinal": 104,
+      "native_event": "exec-466bbd06-5eb5-4319-88f2-a936591afd20",
+      "acquisition_id": "c18e6bb7daaf4efca8a4c82bfb8e1327"
+    }
+  ],
+  "conclusions": {
+    "HPND-doc": "supported",
+    "HPND-doc-sell": "supported",
+    "X11-distribute-modifications-variant": "supported",
+    "Xnet": "supported"
+  }
+}

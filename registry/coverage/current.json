@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 328,
+      "accepted_entities": 444,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,10 +17,11 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 360,
+        "accepted": 482,
         "excluded": 1,
+        "historical": 6,
         "non-license": 2,
-        "unresolved": 477
+        "unresolved": 349
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -97,10 +98,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2182,
-      "recorded_independently_reviewed_claims": 1179,
+      "recorded_claim_revisions": 2431,
+      "recorded_independently_reviewed_claims": 1428,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1080,
+      "selected_claims": 1323,
       "status": "qualified-selection"
     },
     "research": {
@@ -121,11 +122,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims.",
   "predecessor": {
-    "commit": "52ddedcd7a37242f28453bd95e7533d8d5e8fd8a",
-    "sha256": "3c6f01e75d59ae03b8d3aecd8b2303a0166e2eeb9f6dc27828af39bc4a8d224f",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-creative-commons-3-0-governing-clauses-0-2-53.json"
+    "commit": "92fc836d708d313c3b0e29305926dc1834225ba3",
+    "sha256": "acd13c3064e99eb78640c6066ebba6dce3126eedd2b30d9a9ff24773cdf44a15",
+    "snapshot": "registry/coverage/snapshots/2026-12-05-publisher-edition-and-network-references-0-2-58.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -240,10 +241,18 @@
       "Add provisional documentary explanations for GCC-exception-2.0 and the exact PolyForm Shield candidate, with candidate-scoped explanation and review planning.",
       "Select 47 exact earlier Creative Commons documentary claims and add 24 provisional explanations for the reviewed editions, with existing identities, product rights, publisher text and installation unchanged.",
       "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged.",
-      "Add provisional profiles for 15 exact GNU FDL identifiers and LGPL-2.1-or-later from already selected edition and identity evidence."
+      "Add provisional profiles for 15 exact GNU FDL identifiers and LGPL-2.1-or-later from already selected edition and identity evidence.",
+      "Admit six exact historical Python license identifiers and select their separately reviewed documentary identity and SPDX correspondence claims. Preserve existing text and installation scope.",
+      "Reconcile six independently verified historical SPDX exception and Nunit catalog identifiers from the reviewed predecessor.",
+      "Admit 19 exact image, X11, and font reference identities and select their separately reviewed documentary identity and SPDX correspondence claims.",
+      "Admit 22 exact GNU, toolkit, and Unicode reference identities and select their separately reviewed documentary identity and SPDX correspondence claims.",
+      "Preserve five earlier reviewed historical candidate dispositions for deprecated GNU combinations while adding their historical entity evidence.",
+      "Admit 15 exact historical and project notice identities and select their separately reviewed documentary identity and SPDX correspondence claims.",
+      "Admit 29 exact publisher edition and notice identities, with 31 candidate mappings and separately reviewed documentary identity and SPDX correspondence claims.",
+      "Admit 25 exact publisher and project documentary identities, with 34 candidate mappings and separately reviewed identity and SPDX correspondence claims; defer Sun-PPP pending complete source delivery, avoid re-admitting DOC, and defer GCC-exception-3.1 pending source-record deduplication."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-retained-mapping-reference-cohort-0-2-59.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
