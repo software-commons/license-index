@@ -1,0 +1,210 @@
+{
+  "execution": "01a223c8-9720-7d01-9e64-aa2c81b7b7a7",
+  "phase": "research",
+  "events_sha256": "4188492ba6391f5e0ec27ff473ca4fc01fbd30f3a096f098ce3cce7c0eae530a",
+  "session_sha256": "0f3aa85334725e1877d998f8ac7d36ae9ad81d3eb38bb4062f7b49ae77eb5671",
+  "source_manifest_sha256": "1b956bef92a240b3f1f9f77eb12ce2c891bc8e28cbedf14eb2937901d0864230",
+  "policy_checkpoint": [
+    "I read the complete evidence standard, research protocol, task template, License Index adoption manifest, and CI workflow. The manifest pins SCES-1.0 with bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit pins match the policy documents at `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct-inspection receipts, apply all six checks to each dependency, and test the exact edition, byte boundaries, and wording differences. This research assessment will be the input to a later independent review with fresh inspections and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d25b1f11-0ac5-4e80-b285-6e797c20b2b2",
+      "acquisition_id": "d2d9521c714342c5b679b6d60f117271"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-64e7f235-c436-47dd-9356-5d13ebd3d9f7",
+      "acquisition_id": "4d3c46932ac844c5bb42eca9cb8bf435"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-8ab3f4e3-e5a1-4586-8ffe-7a7e9eb7f177",
+      "acquisition_id": "7f5493384d0f435da0b861e30d39827d"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-21a2a428-15c4-449d-970a-a671670a2960",
+      "acquisition_id": "8bd576a364c04cc1b9f29ef6d3126cb7"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-cf84c824-db72-4ce8-b1ad-2d7e3145f65c",
+      "acquisition_id": "7f4683bd724e47838d11976a827d1479"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-6eb68326-7caf-49ac-9006-6a18e0f7494b",
+      "acquisition_id": "2f1908c237754bf6bc14243aa772f742"
+    },
+    {
+      "alias": "cern-ohl-1-1-applied-notice-reference",
+      "url": "https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/33a541feca58613f9b5b6f837f5ab62f/CERNOHLv1_1.txt",
+      "bytes": 8108,
+      "source_sha256": "1bfe1ff5d9997a187369f5f9a70a4801640f824962afbf6a72ef6189a26a0034",
+      "native_ordinal": 49,
+      "native_event": "exec-8d894425-d63a-4619-85d0-13d85ea614c5",
+      "acquisition_id": "da44b95283674e07b5569d80e111bfeb"
+    },
+    {
+      "alias": "cern-ohl-1-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CERN-OHL-1.1.txt",
+      "bytes": 8114,
+      "source_sha256": "6d1ef4fa73531fc09cb7e8dbe6d0f11dee648d3d219182f33bfd8eec9dc15f8f",
+      "native_ordinal": 54,
+      "native_event": "exec-be6c41b7-ab95-47e0-8754-dc44c9be4c04",
+      "acquisition_id": "8c34b330eeaa4625a71b5a73a651b292"
+    },
+    {
+      "alias": "cern-ohl-1-1-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CERN-OHL-1.1.json",
+      "bytes": 33579,
+      "source_sha256": "e7bbb0e4c0f97d317b572805d5cd7d0e066be1ec4197eaee9b0dffec7520ce49",
+      "native_ordinal": 59,
+      "native_event": "exec-4eed20ed-8970-4e94-af8e-74bec5f62086",
+      "acquisition_id": "9864ba1793c24910a2c64904eed894be"
+    },
+    {
+      "alias": "cern-ohl-1-2-applied-notice-reference",
+      "url": "https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/505f27c2a8a10e528b079be3c9d876c5/cern_ohl_v_1_2.txt",
+      "bytes": 9153,
+      "source_sha256": "60142a73e57a208d178a74fd43ad37badaa95d552108c13c614d8c1e26c4c366",
+      "native_ordinal": 64,
+      "native_event": "exec-17461743-4720-4e42-b536-a5feed8b1722",
+      "acquisition_id": "c188f13c140f4e08ac76df2047752265"
+    },
+    {
+      "alias": "cern-ohl-1-2-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CERN-OHL-1.2.txt",
+      "bytes": 9168,
+      "source_sha256": "e5d8c837f87ce76c91e5595e71e55e6f25595fb406617563dfe15453ec5e97c3",
+      "native_ordinal": 69,
+      "native_event": "exec-75f88122-9592-42cd-b7c8-35d2d4cc356b",
+      "acquisition_id": "375fdc647a28469d8077d67a05ad861b"
+    },
+    {
+      "alias": "cern-ohl-1-2-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CERN-OHL-1.2.json",
+      "bytes": 37199,
+      "source_sha256": "d34ef9481827584c63c912a0eb8b6ecb3a84546c794d1844ecb55d82158c12e8",
+      "native_ordinal": 74,
+      "native_event": "exec-e69f2ac8-e284-4733-8378-38c386fa9a31",
+      "acquisition_id": "1c1c8bc8bd2b457599a231fdd81aa748"
+    },
+    {
+      "alias": "cern-ohl-p-2-0-applied-notice-reference",
+      "url": "https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/3eff4154d05e7a0459f3ddbf0674cae4/cern_ohl_p_v2.txt",
+      "bytes": 8852,
+      "source_sha256": "6e471d647db50527d0c75ee5f1a55a74012ab177c73282bef0bdc7f6562b7ded",
+      "native_ordinal": 79,
+      "native_event": "exec-d93fa7b0-5add-4113-ab9c-2aa0463b1ee4",
+      "acquisition_id": "9340ed62418f47ffa320259b84fa3e84"
+    },
+    {
+      "alias": "cern-ohl-p-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CERN-OHL-P-2.0.txt",
+      "bytes": 8855,
+      "source_sha256": "eeecc593866fa1c3b80189c7e3dc0ceb77740557fa92f81771f891cc54c579cb",
+      "native_ordinal": 84,
+      "native_event": "exec-3cf7c62c-7780-46cf-8896-d80da3bc6448",
+      "acquisition_id": "6cb5b6406442476ba784be11c3da2fdf"
+    },
+    {
+      "alias": "cern-ohl-p-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CERN-OHL-P-2.0.json",
+      "bytes": 38684,
+      "source_sha256": "c9449ce592fd5d38ce6074bebe6c2c407b4690dd4d6cc20d4c2a9f5679432463",
+      "native_ordinal": 89,
+      "native_event": "exec-80491ae5-5fc5-4d76-826c-66813bc87fab",
+      "acquisition_id": "1f8a878835344d5ab6a74e035ee221ab"
+    },
+    {
+      "alias": "cern-ohl-s-2-0-applied-notice-reference",
+      "url": "https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/819d71bea3458f71fba6cf4fb0f2de6b/cern_ohl_s_v2.txt",
+      "bytes": 13419,
+      "source_sha256": "253ad3f89603e728abfa60c36fbcaf8225cf55c1eab12725f19fb3d74d647f3a",
+      "native_ordinal": 94,
+      "native_event": "exec-58e33793-a158-45dc-94e1-4ae5562d5193",
+      "acquisition_id": "b9b0edefeee74d558d97bd73d9cce7b8"
+    },
+    {
+      "alias": "cern-ohl-s-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CERN-OHL-S-2.0.txt",
+      "bytes": 13419,
+      "source_sha256": "d6475a84171f0cf7ff52667dea714df268fc65cea42f0bf328b0b70d4cd0ebab",
+      "native_ordinal": 99,
+      "native_event": "exec-2b499e3e-b836-4205-8c6f-998362a5cfdf",
+      "acquisition_id": "3e4437309d8d4530815f17217bb0e513"
+    },
+    {
+      "alias": "cern-ohl-s-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CERN-OHL-S-2.0.json",
+      "bytes": 55926,
+      "source_sha256": "28affcc44a86af69b4b45da66a6b00a05a9ed437fd2c8ef4c3c1c4ab267be7a3",
+      "native_ordinal": 104,
+      "native_event": "exec-e3f94c6b-2991-4ebe-8b9a-3da780122042",
+      "acquisition_id": "bfadc014cfbb40a3a8e5108bf6372657"
+    },
+    {
+      "alias": "cern-ohl-w-2-0-applied-notice-reference",
+      "url": "https://gitlab.com/ohwr/project/cernohl/-/wikis/uploads/82b567f43ce515395f7ddbfbad7a8806/cern_ohl_w_v2.txt",
+      "bytes": 14540,
+      "source_sha256": "9682f98d4fe43f33e618a14da9b324f7b4c170fdc811ea261041898e4e0744ce",
+      "native_ordinal": 109,
+      "native_event": "exec-7cae1282-4278-4884-92d5-7af4aa496afb",
+      "acquisition_id": "7002e36b2b2d4f519dc957c1c55ce3ec"
+    },
+    {
+      "alias": "cern-ohl-w-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CERN-OHL-W-2.0.txt",
+      "bytes": 14529,
+      "source_sha256": "c1432111d0aeefc9d1ced8105d2d4ed07d5dcb1fd43abb5d4616c4f9ef96e08f",
+      "native_ordinal": 114,
+      "native_event": "exec-a094dcb6-a399-4cdd-8fea-313ef39228e0",
+      "acquisition_id": "687cecd1da174fd492bf0b56a7776f1b"
+    },
+    {
+      "alias": "cern-ohl-w-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/CERN-OHL-W-2.0.json",
+      "bytes": 61041,
+      "source_sha256": "3b3e4f490efaf2ca207ee9ade405fe0fc56703b1ff4e2bf50762e8fb7dc36f9c",
+      "native_ordinal": 119,
+      "native_event": "exec-6b4e3ace-a7d4-4235-ac13-783d0d81ad5f",
+      "acquisition_id": "7407c4ca0d7e43a4b5bd19e2192662bd"
+    }
+  ],
+  "conclusions": {
+    "CERN-OHL-1.1": "supported",
+    "CERN-OHL-1.2": "supported",
+    "CERN-OHL-P-2.0": "supported",
+    "CERN-OHL-S-2.0": "supported",
+    "CERN-OHL-W-2.0": "supported"
+  }
+}

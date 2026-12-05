@@ -1,0 +1,75 @@
+{
+  "execution": "01a22409-9c38-74d0-8287-86541d2eab4b",
+  "method": {
+    "path": "sces/artifacts/four-solderpad-editions/executed-comparison.js",
+    "sha256": "7e743660273b4cfbbd1373fd4cc7be5f5b2ea1323fb2eb201d29ae310b7882c8"
+  },
+  "native_call": "call_7fbe7c49fab84ea9ac586bd7e9048795",
+  "native_script_sha256": "8bcac6a458be1887ca909ff8bffa9ce3a5805abe095f9b6a466b38e3da5a6727",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-b20f4989-7139-440c-b6d7-451dc26eaff7",
+    "shl-0-5-applied-notice-reference": "exec-9d4bdcab-3db5-4e66-94ad-a2862902e199",
+    "shl-0-5-spdx-3290-text": "exec-98a6fbb7-6b9a-4497-9157-03750d3a6877",
+    "shl-0-5-spdx-3290-detail": "exec-e7cb6882-5975-46bf-a404-e4016e191c84",
+    "shl-0-51-applied-notice-reference": "exec-01976604-b266-41f4-b111-893b0c481099",
+    "shl-0-51-spdx-3290-text": "exec-091402e9-8ac9-440b-acea-796f2e8c41b5",
+    "shl-0-51-spdx-3290-detail": "exec-87cfb639-d868-46d2-a834-773461952439",
+    "shl-2-0-applied-notice-reference": "exec-10f11004-fdf5-4285-a071-503d9d83954a",
+    "shl-2-0-spdx-3290-text": "exec-0a1fabb9-5bab-43b7-a377-214f34c95f10",
+    "shl-2-0-spdx-3290-detail": "exec-a408b3f6-2232-4784-9557-580ae367bd78",
+    "shl-2-1-applied-notice-reference": "exec-8781384c-4ead-4637-a63d-a9aaf27cf427",
+    "shl-2-1-spdx-3290-text": "exec-eed84b89-f113-434d-8773-6616cc07db0b",
+    "shl-2-1-spdx-3290-detail": "exec-b091c5bb-350c-45f3-afeb-aae5b1256765"
+  },
+  "replay": {
+    "SHL-0.5": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1786,
+        1786
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "SHL-0.51": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1789,
+        1789
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "SHL-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        416,
+        416
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "SHL-2.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        687,
+        687
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
