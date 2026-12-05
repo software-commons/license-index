@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "spdx-3290-zlib-acknowledgement-catalog-xml",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "SPDX XML license opening element for the successor catalog entry",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "nunit-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "nunit-spdx-3290-legacy-replacement-successor-catalog-identity",
+  "kind": "dependency",
+  "relation": "context",
+  "revision": 1
+}

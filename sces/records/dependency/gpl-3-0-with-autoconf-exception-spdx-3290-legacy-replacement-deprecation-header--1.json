@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "spdx-3290-legacy-gpl-3-0-with-autoconf-exception-xml",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "XML license opening element with licenseId and deprecatedVersion",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "gpl-3-0-with-autoconf-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "gpl-3-0-with-autoconf-exception-spdx-3290-legacy-replacement-deprecation-header",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}

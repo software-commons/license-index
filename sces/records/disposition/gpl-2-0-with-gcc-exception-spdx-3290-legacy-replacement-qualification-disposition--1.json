@@ -1,0 +1,20 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-qualification-disposition",
+  "kind": "disposition",
+  "reason": "The exact pinned research execution supports this bounded identifier-deprecation finding. Independent review and candidate admission are pending.",
+  "recorded": "2026-12-05T01:23:31Z",
+  "research": {
+    "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "gpl-2-0-with-gcc-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "source-verified"
+}
