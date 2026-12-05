@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "spdx-3290-legacy-nunit-xml",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "SPDX XML complete obsoletedBys element containing the literal replacement",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "nunit-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "nunit-spdx-3290-legacy-replacement-literal-replacement",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}
