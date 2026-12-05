@@ -1,0 +1,33 @@
+# Index lifecycle decisions for 25 small direct source representations
+
+The Index prospectively assigns an active documentary lifecycle to the exact source representations below, subject to source-bound SCES research and later independent qualification. Each digest bounds the inspected complete response. A source page can contain surrounding material; the named instrument or notice boundary must be checked in review. The table does not establish issuer-wide guidance, licensing for other works, base-license relations for exceptions, text equivalence, or redistribution rights.
+
+| Prospective entity | SPDX 3.29.0 identifier | Display name | Kind | Source digest | Bounded source |
+| --- | --- | --- | --- | --- | --- |
+| `a40d229ea8c24c06b523471ce037cdcb` | `BOLA-1.1` | Buena Onda License Agreement v1.1 | `license` | `sha256:f63d0dda28298c7c5b63282e45e17ced70b258ec3dceaf6dcef413448c59e704` | [BOLA-1.1](https://blitiri.com.ar/p/bola/) |
+| `9a7b39bfd7d94948a514c483afba7b1e` | `Bugroff` | Bugroff License | `license` | `sha256:04c9a24f76c61b55bde28f2b1d7b65186a7f3d21a87d749e76e710f141a07b89` | [Bugroff](https://tunes.org/legalese/bugroff.html) |
+| `9d9b401006704f43ad11f9969f5d6fab` | `CFITSIO` | CFITSIO License | `license` | `sha256:596ebd23fca0940525c85bb405378aff2335feb6cb223d80395064bfcfab163f` | [CFITSIO](https://heasarc.gsfc.nasa.gov/docs/software/fitsio/c/f_user/node9.html) |
+| `4e14fd1278c34b5eb0ff542a85c9d929` | `COIL-1.0` | Copyfree Open Innovation License | `license` | `sha256:468662ce418b08a970e4a6e175402504d399b0f230dd266be42f7b7b12629941` | [COIL-1.0](https://coil.apotheon.org/plaintext/01.0.txt) |
+| `9b97f8b78edf4cf8a4c763eda3160867` | `FSL-1.1-ALv2` | Functional Source License, Version 1.1, ALv2 Future License | `license` | `sha256:36b6082235c0a2105174927fc57cc6ae9c41f45a08af2bdcaee18a8dace56177` | [FSL-1.1-ALv2](https://fsl.software/FSL-1.1-ALv2.template.md) |
+| `faa57c1cafe24d7eb438d0d7ba0dc7ff` | `FSL-1.1-MIT` | Functional Source License, Version 1.1, MIT Future License | `license` | `sha256:0905af4c021cb64aff11a80aae7f25f0d7bafc69c14e97992273873d175a718b` | [FSL-1.1-MIT](https://fsl.software/FSL-1.1-MIT.template.md) |
+| `0e0fb66b608247cba1fb4b73945cc23f` | `GL2PS` | GL2PS License | `license` | `sha256:546415dff808d5ec5667e68fed0b1dd4744036cd8e3045e8975ba1637a57ad19` | [GL2PS](https://www.geuz.org/gl2ps/COPYING.GL2PS) |
+| `27189ae6122f4b51be611d381bab08ec` | `JSON` | JSON License | `license` | `sha256:8db93878b706bb9b2107fb997597c82ad722c0438c158b6a991262889ed0e12d` | [JSON](https://www.json.org/license.html) |
+| `0b65eef05b2c48928e04b374ec3d9562` | `Linux-OpenIB` | Linux Kernel Variant of OpenIB.org license | `license` | `sha256:63f9f61271fcbc3f29928c7b16ca144a6e1cad28bf527493a446a63d8dcc545e` | [Linux-OpenIB](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/infiniband/core/sa.h) |
+| `85e0fb614d354031a6bc955cb0e71001` | `OpenMDW-1.0` | OpenMDW License Agreement v1.0 | `license` | `sha256:22d5488faff30b2e34e934779d2a6f033712ec6d1eaaee7e774e9cbe0c3c7587` | [OpenMDW-1.0](https://raw.githubusercontent.com/OpenMDW/OpenMDW/refs/heads/main/1.0/LICENSE.openmdw) |
+| `d6e15ad1aa634363940042b8470fabc7` | `Symlinks` | Symlinks License | `license` | `sha256:682d3e0f5ec5083473cceadeb34e7d6260fafc53582d00404735b74392ee5df4` | [Symlinks](https://www.mail-archive.com/debian-bugs-rc@lists.debian.org/msg11494.html) |
+| `c921f6c50c5a42cdb7b1c31448aef80d` | `mif-exception` | Macros and Inline Functions Exception | `exception` | `sha256:aef281009b09dcea9f99dd1cd1df65eeb886765444acb736091f12573eee2f96` | [mif-exception](https://www.scs.stanford.edu/histar/src/lib/cppsup/exception) |
+| `9ea834b5e6084c53a3fb6d64d4cb0c90` | `swrule` | swrule License | `license` | `sha256:97a239c2682f8dfb8597782dc9567b8148adc66c87345445f182bafe6ba0fa21` | [swrule](https://ctan.math.utah.edu/ctan/tex-archive/macros/generic/misc/swrule.sty) |
+| `659641e13f514731b3e1cc2009b17fc1` | `3D-Slicer-1.0` | 3D Slicer License v1.0 | `license` | `sha256:70bf922b6b7f6adee56043a8ca056b3b5227fb1fb35ea7d57e35f4d6f0a2526f` | [3D-Slicer-1.0](https://slicer.org/LICENSE) |
+| `0a8fc4a4fd484ac384399a35d25dee07` | `BlueOak-1.0.0` | Blue Oak Model License 1.0.0 | `license` | `sha256:9e8aa13105905053981ffb7409be052617f5b98c6a9e6d2fecb82d2edba9c378` | [BlueOak-1.0.0](https://blueoakcouncil.org/license/1.0.0) |
+| `38b134319da140bf82f3375037e7a2ff` | `SMLNJ` | Standard ML of New Jersey License | `license` | `sha256:5f6e8097f742a619763d05575781b62431608198ab003f7f039bfdbbf91111ce` | [SMLNJ](https://www.smlnj.org/license.html) |
+| `fb21331389d74780a8c247045a0d93cc` | `StandardML-NJ` | Standard ML of New Jersey License | `license` | `sha256:5f6e8097f742a619763d05575781b62431608198ab003f7f039bfdbbf91111ce` | [StandardML-NJ](https://www.smlnj.org/license.html) |
+| `8a8fb6f1e3ea4afeb9651be0e81fbc96` | `eCos-exception-2.0` | eCos exception 2.0 | `exception` | `sha256:759190042e56efe011e2f8bccf03f15a6975d4b90aa140c702890980e6e3698b` | [eCos-exception-2.0](https://ecos.sourceware.org/license-overview.html) |
+| `f27e9b6203784c69915f3fc1091b4ddb` | `GD` | GD License | `license` | `sha256:06800ba65bc8acd593979a6597c80490c814b55cb51993a879d4ae11fbeab957` | [GD](https://libgd.github.io/manuals/2.3.0/files/license-txt.html) |
+| `de159f5f54a94ebf91356cf88af65d06` | `Parity-6.0.0` | The Parity Public License 6.0.0 | `license` | `sha256:ff9e048a64c197860365e3d2cf1ec2115e6478faab0b2e36a3e687adc408bdc5` | [Parity-6.0.0](https://paritylicense.com/versions/6.0.0.html) |
+| `035c1df8bebe4496b64ea22a5a1b18cd` | `EPICS` | EPICS Open License | `license` | `sha256:92db1d40df189764e3e3b096c72490d2b2ac183a6e93b3c1000449983529f8f2` | [EPICS](https://epics.anl.gov/license/open.php) |
+| `507b059dc157488b9b28210acc3baa39` | `Parity-7.0.0` | The Parity Public License 7.0.0 | `license` | `sha256:0a09a3fc469e1f997a7caca985a3f0752f48f0a5093efcd44607ef5caafb1bb1` | [Parity-7.0.0](https://paritylicense.com/versions/7.0.0.html) |
+| `7968dbcab10b49b99a18771746aa0f36` | `eCos-2.0` | eCos license version 2.0 | `license` | `sha256:23d25294eb8ff106c7a77f3b99a81a62b3859159883bc2e07b60af1421107958` | [eCos-2.0](https://www.gnu.org/licenses/ecos-license.html) |
+
+A separate identity claim and independently reviewed mapping claim are required for each accepted entity. The source token overlap used for preflight is not a claim of legal or text equivalence. Candidates whose actual source scope conflicts with the proposed identity remain unresolved.
+
+SAX-PD and SAX-PD-2.0 remain unresolved in this cohort because their cited page did not yield a direct HTTPS source response.
