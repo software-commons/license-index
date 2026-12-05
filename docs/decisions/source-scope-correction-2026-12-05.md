@@ -1,0 +1,13 @@
+# Prequalification source scope correction
+
+The consolidated 0.2.61 selection initially failed pinned SCES at `inapplicable-scope` for the Abstyles Fedora wiki identity. A complete audit found the same source-scope mismatch across the eight newly staged source cohorts. The source records and claim records had been structurally valid, and both research phases assessed the exact source bytes, but a source's formal `scope` must be contained in each selected dependent claim's `scope`.
+
+Before internal qualification, the Index corrected 274 newly introduced source records: 170 SPDX text records now carry their frozen `data-revision` and `upstream-release` scope, and 104 direct-source records now carry the exact `edition` used by their selected dependent claims. The source locators, complete-body SHA-256 digests, source titles, release labels, roles, dependencies, claim records, research, and independent review records did not change. The old source records remain in the preceding Git commit and controlled custody. The deterministic correction audit has SHA-256 `522b307d4a4d8264e99cf92364b5b2b0900beb021b3ae60f748d917fdf2ddbee` and is retained outside the public repository.
+
+Three candidate variants share one complete source representation with another candidate but have no common claim-scope key under the pinned schema: `Spencer-94`, `StandardML-NJ`, and `ANTLR-PD-fallback`. Their candidate admissions were reverted to unresolved and their unqualified entity files removed from the release branch. Their reviewed drafts and original source bytes remain in the preceding source commits and controlled custody. They require distinct scoped evidence and review before later admission.
+
+The corrected selection includes 170 documentary identities and 170 frozen SPDX correspondences from these cohorts. Source-scope applicability, independent review, original-log receipts, and all other pinned SCES gates remain required. This internal correction does not authorize public publication.
+
+## Source-role correction
+
+The targeted pinned check then found 55 exact project-file sources with `implementation` roles supporting 55 `documented` identity claims. Each file is an official project repository representation of the notice under review. Before qualification, these newly introduced source records were corrected to `official-documentation`, the permitted role for a `documented` claim. The audit found 110 affected dependencies and no remaining role mismatch in the selected cohort. Source bytes and digests, claims, dependencies, independent review records, and the pinned role policy remain unchanged. The role-only correction audit has SHA-256 `97d956d5ea9b3e1cb952bcbdc26a81eaae8c75dc54d3af9a9ccd4a7390b5d8f3` in controlled custody.
