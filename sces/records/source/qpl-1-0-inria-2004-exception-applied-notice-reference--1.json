@@ -1,1 +1,27 @@
-{"access":"public","captured_sha256":"53c647fe3a4e296eb0e995af9bbe6168387125c72fc71f2a1db2c996f492a9f8","id":"qpl-1-0-inria-2004-exception-applied-notice-reference","kind":"source","locator":"https://raw.githubusercontent.com/maranget/hevea/2b643b2a21d841c7d19e7c3df152bd1ea4916766/LICENSE","origin":"qpl-1-0-inria-2004-exception","preservation_limit":"The exact complete bytes are retained in local acquisition custody.","published":"Publication date unspecified","publisher":"HEVEA project","release":"sha256:53c647fe3a4e296eb0e995af9bbe6168387125c72fc71f2a1db2c996f492a9f8","reuse":"Use for documentary inspection and comparison.","revalidation":{"due":"2027-11-28T00:00:00Z","triggers":["Publisher revises the observed notice or SPDX corrects its representation.","New evidence changes the scope or contradicts the documentary association."]},"revision":1,"role":"primary-history","scope":{"edition":"qpl-1-0-inria-2004-exception-documentary-notice"},"title":"hevea.LICENSE","upstream":[]}
+{
+  "access": "public",
+  "captured_sha256": "53c647fe3a4e296eb0e995af9bbe6168387125c72fc71f2a1db2c996f492a9f8",
+  "id": "qpl-1-0-inria-2004-exception-applied-notice-reference",
+  "kind": "source",
+  "locator": "https://raw.githubusercontent.com/maranget/hevea/2b643b2a21d841c7d19e7c3df152bd1ea4916766/LICENSE",
+  "origin": "qpl-1-0-inria-2004-exception",
+  "preservation_limit": "The exact complete bytes are retained in local acquisition custody.",
+  "published": "Publication date unspecified",
+  "publisher": "HEVEA project",
+  "release": "sha256:53c647fe3a4e296eb0e995af9bbe6168387125c72fc71f2a1db2c996f492a9f8",
+  "reuse": "Use for documentary inspection and comparison.",
+  "revalidation": {
+    "due": "2027-11-28T00:00:00Z",
+    "triggers": [
+      "Publisher revises the observed notice or SPDX corrects its representation.",
+      "New evidence changes the scope or contradicts the documentary association."
+    ]
+  },
+  "revision": 1,
+  "role": "primary-history",
+  "scope": {
+    "edition": "qpl-1-0-inria-2004-exception-documentary-notice"
+  },
+  "title": "hevea.LICENSE (INRIA exception passage)",
+  "upstream": []
+}
