@@ -369,6 +369,9 @@ class ReceiptAuditTests(unittest.TestCase):
         if mode == "full-utf8":
             observation["body_encoding"] = "utf-8"
             del observation["body_base64"]
+        elif mode == "full-base64":
+            observation["body_encoding"] = "base64"
+            del observation["source_text"]
         observation.update(observation_changes or {})
         content = [{"type": "text", "text": observation_text or json.dumps(observation)}]
         call = {"server": "fixed_public_source", "tool": "open_original_source",
@@ -405,6 +408,14 @@ class ReceiptAuditTests(unittest.TestCase):
         self.first[1].write_bytes(self.first[1].read_bytes().replace(b"Publisher text", b"Different text"))
         with self.assertRaisesRegex(DataError, "matching Codex CLI source-byte tool completion"):
             audit_receipts(self.registry, [self.first, self.second])
+
+    def test_checks_complete_base64_delivery_in_both_executions(self):
+        self.use_byte_receipt(mode="full-base64")
+        self.use_byte_receipt("independent-review", mode="full-base64",
+                              observation_changes={"acquisition_id": "2" * 32})
+        checked = audit_receipts(self.registry, [self.first, self.second])
+        self.assertEqual(checked["status"], "recorded-source-receipts-match-supplied-codex-logs")
+        self.assertEqual(checked["unique_acquisitions"], 2)
 
     def test_checks_lossless_utf8_delivery_in_both_executions(self):
         self.use_byte_receipt(mode="full-utf8")

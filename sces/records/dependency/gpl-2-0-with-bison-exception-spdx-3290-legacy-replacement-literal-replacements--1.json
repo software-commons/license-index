@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "spdx-3290-legacy-gpl-2-0-with-bison-exception-xml",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "Complete XML obsoletedBys wrapper and expression attributes",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-literal-replacements",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}
