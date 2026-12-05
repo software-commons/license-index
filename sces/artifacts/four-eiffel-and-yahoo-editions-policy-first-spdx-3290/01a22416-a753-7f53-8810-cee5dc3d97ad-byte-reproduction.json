@@ -1,0 +1,75 @@
+{
+  "execution": "01a22416-a753-7f53-8810-cee5dc3d97ad",
+  "method": {
+    "path": "sces/artifacts/four-eiffel-and-yahoo-editions/executed-comparison.js",
+    "sha256": "d046d71738914330f895c0bea86859aa7540eb19bdcbc5e51e0e031b34f6ac70"
+  },
+  "native_call": "call_fd8435b6c18b45e8a3c15d9205879859",
+  "native_script_sha256": "8272a07f0d003958905cd42ea1f3b592d485c4e265e72ed704996355acfc08bc",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-a525522b-c815-430e-9d0a-191e61e561ad",
+    "efl-1-0-applied-notice-reference": "exec-1b8a1b9e-28f8-442a-b347-798436086127",
+    "efl-1-0-spdx-3290-text": "exec-f5cebb48-cdc2-4579-9d1c-6f2796fbaae6",
+    "efl-1-0-spdx-3290-detail": "exec-152c62d4-6c35-4f4a-adb1-7a635f17fe09",
+    "efl-2-0-applied-notice-reference": "exec-e2b3d99c-a85d-4722-b777-502a6488c9ea",
+    "efl-2-0-spdx-3290-text": "exec-825116a5-3ae9-4c87-a167-d437888d0e5a",
+    "efl-2-0-spdx-3290-detail": "exec-381a93c4-288a-4428-b5c2-80e4c26a7621",
+    "ypl-1-0-applied-notice-reference": "exec-013636f7-6e90-42f2-b71d-82a3cce45d79",
+    "ypl-1-0-spdx-3290-text": "exec-097508cd-4b95-4117-8690-91fee77b8a1e",
+    "ypl-1-0-spdx-3290-detail": "exec-bbb9853a-d647-4db0-b81c-d315218d11c5",
+    "ypl-1-1-applied-notice-reference": "exec-a96696e2-f9c6-4eb5-91ba-b61936d20838",
+    "ypl-1-1-spdx-3290-text": "exec-3f792b05-9b5e-4726-9624-aec0b83bbb45",
+    "ypl-1-1-spdx-3290-detail": "exec-bc2d9eff-c7ba-49eb-9708-e64ca5177b46"
+  },
+  "replay": {
+    "EFL-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        139,
+        139
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "EFL-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        142,
+        142
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "YPL-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1466,
+        1466
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "YPL-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1465,
+        1465
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
