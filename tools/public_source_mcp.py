@@ -44,7 +44,7 @@ def source_spec(row):
     require(isinstance(url, str), "expected a fixed public source URL")
     validate_url(url)
     mode = row.get("mode", "full")
-    require(mode in ("full", "full-utf8", "excerpts"), "unknown source delivery mode")
+    require(mode in ("full", "full-utf8", "full-base64", "excerpts"), "unknown source delivery mode")
     maximum = MAX_RESPONSE if mode == "excerpts" else MAX_FULL
     limit = row.get("max_bytes", maximum)
     validate_count(limit)
@@ -56,6 +56,9 @@ def source_spec(row):
     expected_sha256 = row.get("expected_sha256")
     if expected_sha256 is not None:
         validate_digest(expected_sha256)
+    if mode == "full-base64":
+        require(expected_bytes is not None and expected_sha256 is not None,
+                "full-base64 delivery requires exact byte count and SHA-256 pins")
     spans = row.get("ranges", [])
     require(isinstance(spans, list) and len(spans) <= MAX_SOURCES
             and all(isinstance(span, list) and len(span) == 2 for span in spans), "invalid source ranges")
@@ -103,6 +106,9 @@ def acquire(name, source):
             {"start": start, "end": end, "text": content[start:end].decode("utf-8")}
             for start, end in source.ranges
         ]
+    elif source.mode == "full-base64":
+        result["body_encoding"] = "base64"
+        result["body_base64"] = b64encode(content).decode("ascii")
     else:
         result["source_text"] = content.decode("utf-8")
         if source.mode == "full-utf8":
