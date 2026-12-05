@@ -1,0 +1,125 @@
+{
+  "execution": "01a22330-1b68-7023-a3bd-1e37f9dace73",
+  "phase": "research",
+  "events_sha256": "6cd82180b9f470c416ccc60244ae8991a710d83db69edc6ca4cbf75c2fa8ce93",
+  "session_sha256": "1a0591342f4a90e7cb04ed5d53a99f0bb3aa00d9be39898657bf0494608981da",
+  "source_manifest_sha256": "c8db5a2443a6fadf6f0a947d95327f46c70910be5bbc3fc6d37e2e6df0292d6e",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, Codex protocol, task brief, adoption manifest, and CI workflow. The manifest declares SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the three policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain direct inspection receipts, apply all six checks to each binding, and test the notice boundaries and historical spelling. Publication requires a separate fresh review with targeted challenges and independent reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-8aef6732-9728-41be-ad5d-132d0d4fa71f",
+      "acquisition_id": "d7c2138b79fc4ec198c7e78b3f8a227d"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-2c69281b-bae3-4f85-a064-416d91340b90",
+      "acquisition_id": "6baa454f6d634283b5107ad02eb2a543"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-8e3caa39-9825-407e-aa77-401b7463a521",
+      "acquisition_id": "006e27c6f8e8424da8a865649f1f9bea"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-eca97dea-8935-4e0b-97f3-9a21ada5d810",
+      "acquisition_id": "71b8ceaaa9af4be4bb9595f3e0188845"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-283a9c94-68da-4873-802d-7c89483e77ae",
+      "acquisition_id": "71ea932f625b4863a250db46c0409c82"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-a8131da2-ed38-4257-b324-0c80d77476c0",
+      "acquisition_id": "cfc1aa4296714a1fbea3f91d64787414"
+    },
+    {
+      "alias": "isc-veillard-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/83fce0a3f9ef22c90a980b03bb90cbd364d5c9ab/dict.c",
+      "bytes": 23294,
+      "source_sha256": "60843fa5cc2c48ac7bc472742f2891d054f5e22c954722da2ee8782e00230b6a",
+      "native_ordinal": 49,
+      "native_event": "exec-8d3ec6c9-f723-4c78-8777-89378892ec76",
+      "acquisition_id": "1f7bf63b76734d499e81e39f14ddf2a1"
+    },
+    {
+      "alias": "isc-veillard-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/ISC-Veillard.txt",
+      "bytes": 522,
+      "source_sha256": "f9449d12f6aa6cf4a86ec893bd0ed3b397e57ad7f2d78aab2d680ceb38068c3f",
+      "native_ordinal": 54,
+      "native_event": "exec-b8192349-2951-4fea-bace-cebf638e7c23",
+      "acquisition_id": "929d03f3586e40c598c135f51f727571"
+    },
+    {
+      "alias": "isc-veillard-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/ISC-Veillard.json",
+      "bytes": 3603,
+      "source_sha256": "29ae01f450cabb4db0b72eb79c835829a519383e1ded810be98c1bd6a8c1b16c",
+      "native_ordinal": 59,
+      "native_event": "exec-7786b804-ac5d-4c7f-ad4f-d1b761d9c696",
+      "acquisition_id": "bd9f793b1fae450bbc58fc2fdf4d1fc6"
+    },
+    {
+      "alias": "libxml2-v2-12-8-tag",
+      "url": "https://api.github.com/repos/GNOME/libxml2/git/tags/251d8617d7768e81d00d57a6257e8668deb19285",
+      "bytes": 661,
+      "source_sha256": "57b57814b0055157897e7e53c88307ee1c0b3349872ca18e64d22d003899e143",
+      "native_ordinal": 64,
+      "native_event": "exec-35dfeb08-7630-4a93-a556-1f78860b46ed",
+      "acquisition_id": "23d33791cd654642baadb709ac2c7b53"
+    },
+    {
+      "alias": "libxml2-v2-9-0-tag",
+      "url": "https://api.github.com/repos/GNOME/libxml2/git/tags/64ff9c0b6c1428b22139e96e9c8a6073cb13621c",
+      "bytes": 1245,
+      "source_sha256": "85de7d8e37c99323f35737a98d809e3982b7e8defc08cfe6b10dad52822aba31",
+      "native_ordinal": 69,
+      "native_event": "exec-2324d4f2-45e0-46ff-a323-a4eca64b138a",
+      "acquisition_id": "ca007922e0a84ffb95e5d3c5a2b1ff0e"
+    },
+    {
+      "alias": "libxml2-v2-9-0-dict-control",
+      "url": "https://raw.githubusercontent.com/GNOME/libxml2/38bbd3412d1c2a2016cf5a1a221ad4010216d28e/dict.c",
+      "bytes": 30011,
+      "source_sha256": "a1caf997e3796a39036e828dc8244ca86a88018f4f363e8649a2926bad90cd2a",
+      "native_ordinal": 74,
+      "native_event": "exec-2971a9ff-eda5-41af-ac93-e681b3be4bf6",
+      "acquisition_id": "a0dd04aec48844d4ba0f2bcef3bbdd3e"
+    }
+  ],
+  "conclusions": {
+    "ISC-Veillard": "supported"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "execution": "01a22430-f34b-7690-8235-e1f15001ff65",
+  "phase": "research",
+  "events_sha256": "2bff23b5ed707342dac391bead922036da36771a174a2857b7186f26564539f1",
+  "session_sha256": "f69a68c7125e9f4d7bb95948983051cc64f1237d7e2c8ffb413c57101b44cc64",
+  "source_manifest_sha256": "9a336c8f64c5cbcb9514250be51f1ea92e020ff657ce42471064d101b87c4302",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection receipts, check all six evidence criteria for every dependency, and test the notice boundaries and alternative readings. Publication requires a separate fresh review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-9d8cb7f3-5812-4ae6-99dd-d7d4747de9d9",
+      "acquisition_id": "2c888ce00e3649cdb0f971a66fd76c40"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-21fe0d07-a181-4fb8-aa44-68151faf20bc",
+      "acquisition_id": "5f66e93b02c4404ebed1e31a5620419f"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-1994927a-737a-420d-8a65-b501b39c3221",
+      "acquisition_id": "f6ab200826784f4b977c0f1c58f6aae6"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-07d51c4c-e438-432a-8ffb-466612f8ab1d",
+      "acquisition_id": "d443815d40e646f69ae6592712bf738b"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-4c959b94-83a3-4957-9845-70c5f072eafd",
+      "acquisition_id": "d839abb678d3478a825c48e6ef5ed999"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-ab446324-ec19-4043-8eb8-d9904ecb20a3",
+      "acquisition_id": "f3f4e02bc7904e6e86f9ae2a015672da"
+    },
+    {
+      "alias": "sun-ppp-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/ppp-project/ppp/4dc474cacfa045d1ee1b10c388d8c864e3ed3b30/pppd/eap.c",
+      "bytes": 55170,
+      "source_sha256": "db0909757fd1401eb70172d59616ef98db79b78ce465aa2ae5bfa616996b67a2",
+      "native_ordinal": 49,
+      "native_event": "exec-a00cc978-d608-4e68-9dee-f404958c882b",
+      "acquisition_id": "3b4db4af7b1845ef879ff4a82e32fb64"
+    },
+    {
+      "alias": "sun-ppp-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Sun-PPP.txt",
+      "bytes": 616,
+      "source_sha256": "059d4483c8805533d6d0835631c9055e06ee1162af496d2014b3e8829289c0a4",
+      "native_ordinal": 54,
+      "native_event": "exec-34548a33-b0bd-4002-a5d4-416da2ade398",
+      "acquisition_id": "aa1e36d80cdd44f68bb918e9a9881ac8"
+    },
+    {
+      "alias": "sun-ppp-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Sun-PPP.json",
+      "bytes": 3004,
+      "source_sha256": "4a888136894a3c8222ddfe214be2c8149c69fef8ba95b48ffbf398fde1dea7bc",
+      "native_ordinal": 59,
+      "native_event": "exec-878be8fc-52e5-4060-9af4-555d1f8113c5",
+      "acquisition_id": "57f950c19b004f55b0715c779bb24bed"
+    },
+    {
+      "alias": "sun-ppp-2000-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/ppp-project/ppp/4fb319056f168bb8379865b91b4fd3e1ada73f1e/modules/ppp_ahdlc.c",
+      "bytes": 22828,
+      "source_sha256": "c666bfac880a3491ef8a50acd09a6d547898647ce8845d81f19c4cf5e88dcd1d",
+      "native_ordinal": 64,
+      "native_event": "exec-1bd09c10-c111-45ff-a868-e11db9df624c",
+      "acquisition_id": "623f6b88215e45b694d11b71d132a0c9"
+    },
+    {
+      "alias": "sun-ppp-2000-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Sun-PPP-2000.txt",
+      "bytes": 613,
+      "source_sha256": "f6a7697354c7d77cb22f779070d5d0b08a7b9b138a5343152380964d3bfde8c8",
+      "native_ordinal": 69,
+      "native_event": "exec-4439e453-c6d3-468d-8a4e-e36dc7fd7f3f",
+      "acquisition_id": "321e47b6bf2d412799e1ae037360ad04"
+    },
+    {
+      "alias": "sun-ppp-2000-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Sun-PPP-2000.json",
+      "bytes": 2977,
+      "source_sha256": "91bc2fc0c02e839e09d4a5c9109b7eb63288d3224e6c6e919eae1003b0264f36",
+      "native_ordinal": 74,
+      "native_event": "exec-87ae2c8f-4d9a-4d32-a6ce-df93553470de",
+      "acquisition_id": "c42462ac80bf4997997dffcf93343e38"
+    },
+    {
+      "alias": "sunpro-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/4ba6fd2ef5a739b6fdc955890d27e07ae8794fb3/lib/msun/src/e_acosh.c",
+      "bytes": 1550,
+      "source_sha256": "ed606964f11a669f547bfe428bef579bb3c0ad7314f02fc8bcbb440f5dda4827",
+      "native_ordinal": 79,
+      "native_event": "exec-f651496c-31b2-45ae-a3a1-14c2ed692ca5",
+      "acquisition_id": "486f050ac391406097858d9c3af713c8"
+    },
+    {
+      "alias": "sunpro-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/SunPro.txt",
+      "bytes": 246,
+      "source_sha256": "f5ab1c2763182c84a0b991a82d57b4176df0d109ca5d485d8446585696b26894",
+      "native_ordinal": 84,
+      "native_event": "exec-e84f55c1-c1ef-4e57-9b5b-fdd5cd33c44c",
+      "acquisition_id": "783547269dfe424fbaccf0f788343c1f"
+    },
+    {
+      "alias": "sunpro-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/SunPro.json",
+      "bytes": 2381,
+      "source_sha256": "cd55ac6dc684d2ad2a73f938e35fc4a3e06e8cad7608f266cc4d6bcf1697c846",
+      "native_ordinal": 89,
+      "native_event": "exec-ed6c9d6e-f98e-43a5-840c-f3898bc2e0a7",
+      "acquisition_id": "193f0ed6382445b2bda8b34f34538281"
+    }
+  ],
+  "conclusions": {
+    "Sun-PPP": "supported",
+    "Sun-PPP-2000": "supported",
+    "SunPro": "supported"
+  }
+}

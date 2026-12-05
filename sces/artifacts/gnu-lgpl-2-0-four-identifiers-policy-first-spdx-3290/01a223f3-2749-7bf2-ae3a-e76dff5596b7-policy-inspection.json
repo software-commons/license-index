@@ -1,0 +1,155 @@
+{
+  "execution": "01a223f3-2749-7bf2-ae3a-e76dff5596b7",
+  "phase": "research",
+  "events_sha256": "4f7e34aa962a320d14bc457343a0df4fccc2fbc984e057582bc2a66fdbec7323",
+  "session_sha256": "cd02efc8c2c4908e87039e7ceb0f20cf21e2bbdd222ce7bc0d1c426611c49c9d",
+  "source_manifest_sha256": "9308480c33f78697c8b9066e7c90c74bf5e858f54af5efbb70e24ed8cb3df593",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task brief template, License Index adoption manifest, and CI workflow. The manifest pins SCES-1.0 bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit references match the three policy document URLs at `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain direct inspection receipts, assess all six checks for each dependency, and challenge the notice boundaries and identifier wording. Publication requires a separate fresh review with its own inspections and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-e530a11b-4c3a-40b4-9ac5-8740dff9766f",
+      "acquisition_id": "8f71d95b640b45ca9b365398c1e91fca"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-9b37f13a-ea6f-4ed8-82bc-4b370b1098d2",
+      "acquisition_id": "96c2201f8e9e4eedad683da5ea0a7fc5"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-71344833-6827-41d9-aaeb-8cb2b183d583",
+      "acquisition_id": "e72f34aff56d4e68a7d7b0db2aadb7b4"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-101a2e1b-0470-4f93-905c-9159d837a769",
+      "acquisition_id": "b82bd3fe673d4826806e3b94f1826cc6"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-dd007a62-c952-4333-9cdc-df9cc0c9cdab",
+      "acquisition_id": "157467c3f80e46f599128b77f6d6a3cd"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-57efb5aa-48f8-4209-a653-5a4c4a6a492d",
+      "acquisition_id": "4e757242c67c4818ac29c85dd93ad523"
+    },
+    {
+      "alias": "gnu-lgpl-2-0-fsf-publisher-reference",
+      "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt",
+      "bytes": 25270,
+      "source_sha256": "cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24",
+      "native_ordinal": 49,
+      "native_event": "exec-a1b0940f-614f-4b20-ab4c-13243b67c41c",
+      "acquisition_id": "692dd190e2f745a98a579c9df2ec442f"
+    },
+    {
+      "alias": "lgpl-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_LGPL-2.0.txt",
+      "bytes": 24877,
+      "source_sha256": "86dc99d7e5060915ab1dfc1378b7dd351c62088bfa74067e8aa1868c6fdba7d8",
+      "native_ordinal": 54,
+      "native_event": "exec-861514ad-b785-47aa-b06c-7f97261e0204",
+      "acquisition_id": "e4865298cb6a419ca9f4a910e1f207a9"
+    },
+    {
+      "alias": "lgpl-2-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/LGPL-2.0.xml",
+      "bytes": 32749,
+      "source_sha256": "4ed98401f95ca846b6d67f50677ed2bd2a34ad11b076a21ba0faed849a8a0cb1",
+      "native_ordinal": 58,
+      "native_event": "exec-531af75a-434c-4713-86e1-600c162dbd2b",
+      "acquisition_id": "d2aeb6feb02c4e17a8bd3614053e52d7"
+    },
+    {
+      "alias": "lgpl-2-0-plus-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_LGPL-2.0+.txt",
+      "bytes": 24963,
+      "source_sha256": "1e163e200a15212ea59aa2825628e1ef1283c99d549bb64986bdf158c0cb74cd",
+      "native_ordinal": 64,
+      "native_event": "exec-ea3216a7-644f-4f06-893d-fb769bd1aa0a",
+      "acquisition_id": "fa4c18c2eed3404c894972cf2d5ba9d5"
+    },
+    {
+      "alias": "lgpl-2-0-plus-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/LGPL-2.0+.xml",
+      "bytes": 31614,
+      "source_sha256": "7a21c5e7eebcccd8a9dea4175fff11c7188875806d249755e2034789f3c3ffa5",
+      "native_ordinal": 69,
+      "native_event": "exec-632de4bc-02b6-48ca-9f92-c6c4992115a3",
+      "acquisition_id": "b1c7945c7c3946ea8e13237364a443e2"
+    },
+    {
+      "alias": "lgpl-2-0-only-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/LGPL-2.0-only.txt",
+      "bytes": 24877,
+      "source_sha256": "86dc99d7e5060915ab1dfc1378b7dd351c62088bfa74067e8aa1868c6fdba7d8",
+      "native_ordinal": 74,
+      "native_event": "exec-2b0c7905-3693-4c70-84d5-130fa36524e5",
+      "acquisition_id": "2fdcd7b6b3604daa83ce9138df928d9d"
+    },
+    {
+      "alias": "lgpl-2-0-only-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/LGPL-2.0-only.xml",
+      "bytes": 32998,
+      "source_sha256": "585df3e60643515e243e00b23c46594a68fb118951cf1a894a763c0ec5af346d",
+      "native_ordinal": 79,
+      "native_event": "exec-bff22ae3-9ec2-498b-a9ae-4264e21e8cca",
+      "acquisition_id": "01f75ee33ac74375b3b0b8255219230a"
+    },
+    {
+      "alias": "lgpl-2-0-or-later-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/LGPL-2.0-or-later.txt",
+      "bytes": 24877,
+      "source_sha256": "86dc99d7e5060915ab1dfc1378b7dd351c62088bfa74067e8aa1868c6fdba7d8",
+      "native_ordinal": 84,
+      "native_event": "exec-87ffafe4-1a2c-4ed6-809a-8285ac5eb5a0",
+      "acquisition_id": "85494a0f215c4807a130c2baed3bfacd"
+    },
+    {
+      "alias": "lgpl-2-0-or-later-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/LGPL-2.0-or-later.xml",
+      "bytes": 32434,
+      "source_sha256": "dfb5caa79ecab3fab5327dce576e48bb3ff225cd7e74ff6d12254ab878438f1f",
+      "native_ordinal": 89,
+      "native_event": "exec-2e4e9b27-76f4-46ae-b153-d6dfa627bfb9",
+      "acquisition_id": "cde14e22da4e441f95ec1b729dcdc625"
+    }
+  ],
+  "conclusions": {
+    "LGPL-2.0": "supported",
+    "LGPL-2.0+": "supported",
+    "LGPL-2.0-only": "supported",
+    "LGPL-2.0-or-later": "supported"
+  }
+}

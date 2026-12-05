@@ -1,0 +1,45 @@
+{
+  "execution": "01a22443-0915-74d3-bad7-756cf11e943c",
+  "method": {
+    "path": "sces/artifacts/two-osi-network-licenses/executed-comparison.js",
+    "sha256": "109f364678dba6f658ce2417bbba16d8c8db90bd97a603855cf33404b2355dd0"
+  },
+  "native_call": "call_8d6e78ea511f43d8bb1b6400ecb996f6",
+  "native_script_sha256": "109f364678dba6f658ce2417bbba16d8c8db90bd97a603855cf33404b2355dd0",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-8c2dcc64-ad6d-4489-b2f4-336c449a0bdf",
+    "rpl-1-1-applied-notice-reference": "exec-363ee299-cd87-4aab-9342-7fdea3e343b4",
+    "rpl-1-1-spdx-3290-text": "exec-3f86848d-ae61-4d72-b5ee-42f00ab6b36f",
+    "rpl-1-1-spdx-3290-xml": "exec-5f00f9a3-d373-4c5d-903f-213db1751ac3",
+    "watcom-1-0-applied-notice-reference": "exec-60af13a6-4aa3-44f4-9e59-a98bd4e2ebca",
+    "watcom-1-0-spdx-3290-text": "exec-3b407342-c6ec-4b6c-86b5-53b1b7ffb64e",
+    "watcom-1-0-spdx-3290-xml": "exec-35fcf50d-ad52-4b94-b187-661df7a3be1b"
+  },
+  "replay": {
+    "RPL-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        5396,
+        5396
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Watcom-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3400,
+        3400
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

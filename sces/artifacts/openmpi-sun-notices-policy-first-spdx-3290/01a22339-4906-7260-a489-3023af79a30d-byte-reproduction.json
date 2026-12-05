@@ -1,0 +1,45 @@
+{
+  "execution": "01a22339-4906-7260-a489-3023af79a30d",
+  "method": {
+    "path": "sces/artifacts/openmpi-sun-notices/executed-comparison.js",
+    "sha256": "75a404b7c9e4e0c730a8b09fe3c9fe85ee3e53152ac6e1ad2c196d1c45692398"
+  },
+  "native_call": "call_f72c7901c387461fb6d9b2fbfba33ba4",
+  "native_script_sha256": "75a404b7c9e4e0c730a8b09fe3c9fe85ee3e53152ac6e1ad2c196d1c45692398",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-0debe502-379f-4079-8459-60f3ebdc3bfd",
+    "bsd-3-clause-open-mpi-applied-notice-reference": "exec-6a382049-2c69-4bf3-9548-552dc50b7427",
+    "bsd-3-clause-open-mpi-spdx-3290-text": "exec-7abc7e41-f6f9-408a-8a3e-ba3a74b08a03",
+    "bsd-3-clause-open-mpi-spdx-3290-detail": "exec-8ad03b8e-6820-478e-ac07-574917095b49",
+    "bsd-3-clause-sun-applied-notice-reference": "exec-27f25ad3-e777-4457-a0a5-2613f2f8acfe",
+    "bsd-3-clause-sun-spdx-3290-text": "exec-b0e9dbdb-4118-4267-9519-9710b40a5d9a",
+    "bsd-3-clause-sun-spdx-3290-detail": "exec-73b769a7-0c70-4264-96b5-e4c271659fc5"
+  },
+  "replay": {
+    "BSD-3-Clause-Open-MPI": {
+      "fixedRelease": true,
+      "exactPublisherRevision": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        270,
+        270
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-3-Clause-Sun": {
+      "fixedRelease": true,
+      "exactPublisherRevision": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        238,
+        238
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
