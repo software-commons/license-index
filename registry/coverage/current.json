@@ -19,8 +19,9 @@
       "candidate_dispositions": {
         "accepted": 360,
         "excluded": 1,
+        "historical": 6,
         "non-license": 2,
-        "unresolved": 477
+        "unresolved": 471
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -97,8 +98,8 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2182,
-      "recorded_independently_reviewed_claims": 1179,
+      "recorded_claim_revisions": 2188,
+      "recorded_independently_reviewed_claims": 1185,
       "recorded_invalidated_claim_revisions": 920,
       "selected_claims": 1080,
       "status": "qualified-selection"
@@ -123,9 +124,9 @@
   "cutoff": "2026-11-25",
   "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "52ddedcd7a37242f28453bd95e7533d8d5e8fd8a",
-    "sha256": "3c6f01e75d59ae03b8d3aecd8b2303a0166e2eeb9f6dc27828af39bc4a8d224f",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-creative-commons-3-0-governing-clauses-0-2-53.json"
+    "commit": "bc535be214367b5b42e71a73dec517d768c7ddd3",
+    "sha256": "67a4ec321698b75133d6c0434d4b39365b2e768103a0ce13e82ac4f8a9d32f44",
+    "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -240,10 +241,11 @@
       "Add provisional documentary explanations for GCC-exception-2.0 and the exact PolyForm Shield candidate, with candidate-scoped explanation and review planning.",
       "Select 47 exact earlier Creative Commons documentary claims and add 24 provisional explanations for the reviewed editions, with existing identities, product rights, publisher text and installation unchanged.",
       "Select 15 exact Creative Commons governing-clause claims and add 15 provisional explanations for the reviewed editions. Existing candidate dispositions, product rights, publisher text, installation, and documentation remain unchanged.",
-      "Add provisional profiles for 15 exact GNU FDL identifiers and LGPL-2.1-or-later from already selected edition and identity evidence."
+      "Add provisional profiles for 15 exact GNU FDL identifiers and LGPL-2.1-or-later from already selected edition and identity evidence.",
+      "Record five independently verified historical SPDX GNU exception-expression identifiers and Nunit in the candidate catalog."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-legacy-spdx-gnu-and-nunit-catalog-findings.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

@@ -1,0 +1,29 @@
+{
+  "access": "public",
+  "captured_sha256": "832feaf6844fc5e90d91f1bc23dd1b36163db4f9174a9802db4963eadb489e61",
+  "id": "spdx-3290-legacy-gpl-2-0-with-classpath-exception-xml",
+  "kind": "source",
+  "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-classpath-exception.xml",
+  "origin": "spdx-license-list",
+  "preservation_limit": "No complete license-text body is included in this intake. Reopen the immutable public representation and verify the whole digest and exact selected ranges.",
+  "published": "Version 3.29.0 release; individual file date unspecified",
+  "publisher": "SPDX project",
+  "release": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+  "reuse": "Exact public SPDX metadata inspection and bounded documentary citation. Source-body republication is a separate decision.",
+  "revalidation": {
+    "due": "2027-12-04T00:00:00Z",
+    "triggers": [
+      "The pinned SPDX record, replacement field documentation, or schema changes.",
+      "A protected identity anchor, exact source citation, or registry scope changes."
+    ]
+  },
+  "revision": 1,
+  "role": "official-documentation",
+  "scope": {
+    "authority": "spdx-project",
+    "spdx-id": "GPL-2.0-with-classpath-exception",
+    "upstream-release": "3.29.0"
+  },
+  "title": "SPDX 3.29.0 generated XML for GPL-2.0-with-classpath-exception",
+  "upstream": []
+}

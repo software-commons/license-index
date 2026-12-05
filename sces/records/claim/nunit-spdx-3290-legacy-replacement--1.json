@@ -1,0 +1,34 @@
+{
+  "category": "documented",
+  "conditions": [],
+  "corroboration_required": false,
+  "id": "nunit-spdx-3290-legacy-replacement",
+  "kind": "claim",
+  "limitations": [
+    "Applies to historical SPDX catalog guidance for the exact Nunit identifier.",
+    "The publisher context concerns the bounded NUnit 2.4.6 notice. Exact correspondence to the historical Fedora notice remains unresolved, and no identity merge, text equivalence, permission, or general NUnit project application is established."
+  ],
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "identifier-deprecation",
+  "revalidation": {
+    "due": "2027-12-04T00:00:00Z",
+    "triggers": [
+      "The exact SPDX release record or selected documentary identity changes.",
+      "The provenance or scope of the historical Fedora notice is separately resolved."
+    ]
+  },
+  "revision": 1,
+  "risks": [
+    "identity-merge"
+  ],
+  "scope": {
+    "authority": "spdx-project",
+    "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+    "spdx-id": "Nunit",
+    "upstream-release": "3.29.0"
+  },
+  "statement": "SPDX License List 3.29.0 records Nunit as deprecated since 3.0 and specifies zlib-acknowledgement as its replacement for the unqualified identifier.",
+  "subject": "c-7554c6dab85f4077bafcaf278e032301",
+  "value": "deprecated-identifier-with-literal-replacement"
+}
