@@ -1073,6 +1073,51 @@
     ],
     "summary": "Source redistribution conditions for Aspell-RU."
   },
+  "Autoconf-exception-2.0": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Autoconf 2.59 autoconf.m4 header and configure-output exception | controlled capture ranges [190,2512) sha256:e2ba971923ebe5ab3fea899bef2bcaa1e4e58cb70588195f9c8bed75a8f7ea18",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/99a48ad6c1e3f446717e1f8fec2fb1ae76b09f2e/lib/autoconf/autoconf.m4"
+          }
+        ],
+        "state": "documented",
+        "text": "The Autoconf 2.59 autoconf.m4 header declares GPL version 2 or any later version and separately states the FSF configure-script output exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Autoconf 2.59 autoconf.m4 header and configure-output exception | controlled capture ranges [190,2512) sha256:e2ba971923ebe5ab3fea899bef2bcaa1e4e58cb70588195f9c8bed75a8f7ea18",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/99a48ad6c1e3f446717e1f8fec2fb1ae76b09f2e/lib/autoconf/autoconf.m4"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "GNU Autoconf 2.59 publishes the FSF configure-script output exception with a data versus non-data distinction and a condition for carrying the exception into modified versions."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Autoconf 2.59 autoconf.m4 header and configure-output exception | controlled capture ranges [190,2512) sha256:e2ba971923ebe5ab3fea899bef2bcaa1e4e58cb70588195f9c8bed75a8f7ea18",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/99a48ad6c1e3f446717e1f8fec2fb1ae76b09f2e/lib/autoconf/autoconf.m4"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "GNU Autoconf 2.59 publishes the FSF configure-script output exception with a data versus non-data distinction and a condition for carrying the exception into modified versions."
+  },
   "Autoconf-exception-3.0": {
     "dimensions": {
       "base_license": {
@@ -1099,6 +1144,141 @@
       }
     ],
     "summary": "The Free Software Foundation’s standalone Autoconf Configure Script Exception identifies itself as version 3.0 and is dated 18 August 2009."
+  },
+  "Autoconf-exception-generic": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Autoconf 2.59 elisp-comp general license and program-inclusion exception | controlled capture ranges [129,1087) sha256:cf8360bc74fcdc17117d6729814e7c9ddccdaceb4236f165ecd136bb146be582",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/99a48ad6c1e3f446717e1f8fec2fb1ae76b09f2e/config/elisp-comp"
+          }
+        ],
+        "state": "documented",
+        "text": "The exact Autoconf 2.59 elisp-comp file declares GPL version 2 or any later version together with the generic inclusion exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Autoconf 2.59 elisp-comp general license and program-inclusion exception | controlled capture ranges [129,1087) sha256:cf8360bc74fcdc17117d6729814e7c9ddccdaceb4236f165ecd136bb146be582",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/99a48ad6c1e3f446717e1f8fec2fb1ae76b09f2e/config/elisp-comp"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "Autoconf 2.59 elisp-comp publishes the generic exception allowing inclusion of that file with a program containing an Autoconf-generated configuration script under the program's distribution terms."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Autoconf 2.59 elisp-comp general license and program-inclusion exception | controlled capture ranges [129,1087) sha256:cf8360bc74fcdc17117d6729814e7c9ddccdaceb4236f165ecd136bb146be582",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/autoconf/99a48ad6c1e3f446717e1f8fec2fb1ae76b09f2e/config/elisp-comp"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "Autoconf 2.59 elisp-comp publishes the generic exception allowing inclusion of that file with a program containing an Autoconf-generated configuration script under the program's distribution terms."
+  },
+  "Autoconf-exception-generic-3.0": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Pinned GCC mirror config.sub header through the file's GNU Config upstream locator | controlled capture ranges [11,1682) sha256:ffeab53b20c16149192ccca9850c70bb92b5d1537e8be9e71110ba69b01e7ce3",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/config.sub"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned GNU Compiler Collection mirror config.sub header declares GPL version 3 or any later version together with the inclusion exception designated under GPLv3 section 7."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Pinned GCC mirror config.sub header through the file's GNU Config upstream locator | controlled capture ranges [11,1682) sha256:ffeab53b20c16149192ccca9850c70bb92b5d1537e8be9e71110ba69b01e7ce3",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/config.sub"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The config.sub file at the pinned GNU Compiler Collection mirror object contains an FSF-attributed notice with an Autoconf inclusion exception designated as GPLv3 section 7 additional permission."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Pinned GCC mirror config.sub header through the file's GNU Config upstream locator | controlled capture ranges [11,1682) sha256:ffeab53b20c16149192ccca9850c70bb92b5d1537e8be9e71110ba69b01e7ce3",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/config.sub"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The config.sub file at the pinned GNU Compiler Collection mirror object contains an FSF-attributed notice with an Autoconf inclusion exception designated as GPLv3 section 7 additional permission."
+  },
+  "Autoconf-exception-macro": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "AX_PTHREAD license terms and the macro copyright owner's exception | controlled capture ranges [2841,4309) sha256:8fdfc770030e18058b76cd3fc6a12d5d08b8bf36480848cd4b6718f6e86cc9a8",
+            "url": "https://raw.githubusercontent.com/autoconf-archive/autoconf-archive/23fb4bfec24351cd6bdc74d4e08f538bcb721e99/m4/ax_pthread.m4"
+          }
+        ],
+        "state": "documented",
+        "text": "The inspected AX_PTHREAD source declares GPL version 3 or any later version and separately gives the macro-specific configure-output exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "AX_PTHREAD license terms and the macro copyright owner's exception | controlled capture ranges [2841,4309) sha256:8fdfc770030e18058b76cd3fc6a12d5d08b8bf36480848cd4b6718f6e86cc9a8",
+            "url": "https://raw.githubusercontent.com/autoconf-archive/autoconf-archive/23fb4bfec24351cd6bdc74d4e08f538bcb721e99/m4/ax_pthread.m4"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The GNU Autoconf Archive publishes AX_PTHREAD with a macro copyright owner's exception for configure scripts produced when Autoconf processes that macro."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "AX_PTHREAD license terms and the macro copyright owner's exception | controlled capture ranges [2841,4309) sha256:8fdfc770030e18058b76cd3fc6a12d5d08b8bf36480848cd4b6718f6e86cc9a8",
+            "url": "https://raw.githubusercontent.com/autoconf-archive/autoconf-archive/23fb4bfec24351cd6bdc74d4e08f538bcb721e99/m4/ax_pthread.m4"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The GNU Autoconf Archive publishes AX_PTHREAD with a macro copyright owner's exception for configure scripts produced when Autoconf processes that macro."
   },
   "BSD-2-Clause": {
     "dimensions": {
@@ -1389,6 +1569,51 @@
       }
     ],
     "summary": "The GNU Bison parser skeleton notice attributes an output-use exception to Bison version 1.24."
+  },
+  "Bison-exception-2.2": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Pinned yacc.c skeleton header through the exception grant and explicit 2.2 attribution | controlled capture ranges [290,4772) sha256:bff9036bfc576931bc413a6bae3fab840b973fb5fc1874a2c757accb0ea1f0b5",
+            "url": "https://raw.githubusercontent.com/akimd/bison/193d7c7054ba7197b0789e14965b739162319b5e/data/yacc.c"
+          }
+        ],
+        "state": "documented",
+        "text": "The exact GNU Bison yacc.c specimen cited by SPDX declares GPL version 2 or any later version and carries the 2.2-attributed parser-skeleton exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Pinned yacc.c skeleton header through the exception grant and explicit 2.2 attribution | controlled capture ranges [290,4772) sha256:bff9036bfc576931bc413a6bae3fab840b973fb5fc1874a2c757accb0ea1f0b5",
+            "url": "https://raw.githubusercontent.com/akimd/bison/193d7c7054ba7197b0789e14965b739162319b5e/data/yacc.c"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "GNU Bison's Yacc skeleton identifies the later parser-skeleton exception as introduced by the FSF in version 2.2 and scopes its grant to larger works subject to a parser-generator exclusion."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Pinned yacc.c skeleton header through the exception grant and explicit 2.2 attribution | controlled capture ranges [290,4772) sha256:bff9036bfc576931bc413a6bae3fab840b973fb5fc1874a2c757accb0ea1f0b5",
+            "url": "https://raw.githubusercontent.com/akimd/bison/193d7c7054ba7197b0789e14965b739162319b5e/data/yacc.c"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "GNU Bison's Yacc skeleton identifies the later parser-skeleton exception as introduced by the FSF in version 2.2 and scopes its grant to larger works subject to a parser-generator exclusion."
   },
   "CC-BY-1.0": {
     "dimensions": {
@@ -3692,6 +3917,59 @@
     ],
     "summary": "This exception permits a specified combination with independent modules when applied by the relevant copyright holders to the base license."
   },
+  "Classpath-exception-2.0-short": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "GNU Library General Public License title and June 1991 version in the same release | controlled capture ranges [0,68) sha256:4ba9d8eb0dcc69e386cde764a007dc0c712110efd29f4672b6cf2e76c53fab41",
+            "url": "https://gitlab.com/freepascal.org/lazarus/lazarus/-/raw/b51eb6f0e87da578205ddcc993fe0674a8766178/COPYING.LGPL.txt"
+          },
+          {
+            "locator": "Lazarus notice introduction and complete operative paragraph, including the referenced COPYING.LGPL and file-header scope | controlled capture ranges [0,1097) sha256:cbe3c05504c1a888a4451866a7a92168a27f637ea896bc3ce238c5ef27024e7e",
+            "url": "https://gitlab.com/freepascal.org/lazarus/lazarus/-/raw/b51eb6f0e87da578205ddcc993fe0674a8766178/COPYING.modifiedLGPL.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Lazarus notice refers to the accompanying COPYING.LGPL text, which is headed GNU Library General Public License version 2, June 1991."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Lazarus notice introduction and complete operative paragraph, including the referenced COPYING.LGPL and file-header scope | controlled capture ranges [0,1097) sha256:cbe3c05504c1a888a4451866a7a92168a27f637ea896bc3ce238c5ef27024e7e",
+            "url": "https://gitlab.com/freepascal.org/lazarus/lazarus/-/raw/b51eb6f0e87da578205ddcc993fe0674a8766178/COPYING.modifiedLGPL.txt"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Lazarus COPYING.modifiedLGPL.txt publishes a linking exception for independent modules and scopes its notice to covered Lazarus units."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "GNU Library General Public License title and June 1991 version in the same release | controlled capture ranges [0,68) sha256:4ba9d8eb0dcc69e386cde764a007dc0c712110efd29f4672b6cf2e76c53fab41",
+            "url": "https://gitlab.com/freepascal.org/lazarus/lazarus/-/raw/b51eb6f0e87da578205ddcc993fe0674a8766178/COPYING.LGPL.txt"
+          },
+          {
+            "locator": "Lazarus notice introduction and complete operative paragraph, including the referenced COPYING.LGPL and file-header scope | controlled capture ranges [0,1097) sha256:cbe3c05504c1a888a4451866a7a92168a27f637ea896bc3ce238c5ef27024e7e",
+            "url": "https://gitlab.com/freepascal.org/lazarus/lazarus/-/raw/b51eb6f0e87da578205ddcc993fe0674a8766178/COPYING.modifiedLGPL.txt"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The pinned Lazarus COPYING.modifiedLGPL.txt publishes a linking exception for independent modules and scopes its notice to covered Lazarus units."
+  },
   "CryptoSwift": {
     "dimensions": {
       "application_scope": {
@@ -4625,6 +4903,87 @@
     ],
     "summary": "The GCC Runtime Library Exception 3.1 is a GPLv3 additional permission for qualifying compiled combinations with covered runtime files."
   },
+  "GFDL-1.1": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "§§1 and 3",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Cover Texts are passages identified in the document’s notice. For more than 100 printed copies, §3 requires the specified Cover Texts when the notice calls for them. Use the designated front and back covers."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "§1, Transparent and Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "Section 1 defines Transparent and Opaque copies and includes PostScript and PDF among its examples of Opaque formats."
+      },
+      "identifier_choice": {
+        "sources": [
+          {
+            "locator": "Pinned SPDX 3.29.0 deprecated GFDL-1.1 xml record",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GFDL-1.1.xml"
+          },
+          {
+            "locator": "Pinned SPDX 3.29.0 deprecated GFDL-1.1 text record",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GFDL-1.1.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "SPDX 3.29.0 marks GFDL-1.1 deprecated. The legacy identifier names the edition without deciding a work's only versus or-later version choice or whether its notice designates Invariant Sections or Cover Texts."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "§1 and §4(G), §4(L)",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Use the document’s notice to identify any designated Invariant Sections. For Modified Versions, §4 requires keeping those sections’ text and titles and carrying forward the required lists in the notice."
+      },
+      "source_availability": {
+        "sources": [
+          {
+            "locator": "§3, Opaque copying in quantity",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Publishing or distributing more than 100 Opaque copies requires a machine-readable Transparent copy with each, or naming in or with each copy a network location for the complete Transparent copy without added material. The network option requires anonymous access without charge through public-standard protocols. When distribution starts, take reasonably prudent steps to keep it accessible for at least one year after the last public distribution of that edition."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 9 provides for automatic termination for copying, modification, sublicensing, or distribution outside the license. It preserves licenses of downstream recipients who remain in full compliance."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Distributing a large batch of printed manuals",
+        "sources": [
+          {
+            "locator": "§§1 and 3",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.1.txt"
+          }
+        ],
+        "text": "Check the actual license notice and count. Assess both the printed Cover Text condition and the separate Opaque-copy condition before deciding how to package the batch."
+      }
+    ],
+    "summary": "GFDL-1.1 is a deprecated SPDX 3.29.0 edition-level identifier. Check the work's authorized notice for version choice and optional features. The edition terms above describe the publisher document."
+  },
   "GFDL-1.1-invariants-only": {
     "dimensions": {
       "cover_texts": {
@@ -5086,6 +5445,87 @@
       }
     ],
     "summary": "This SPDX entry describes a GNU FDL version 1.1 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.1 governs the activity."
+  },
+  "GFDL-1.2": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "§3, Cover Texts",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media commonly having printed covers, follow §3’s front- and back-cover requirements if the notice calls for Cover Texts."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "§1, Transparent and Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "Section 1 includes PostScript and PDF designed for human modification as examples of potentially Transparent formats and gives output-only versions as examples of Opaque formats. Classify using the definition and how the actual file was made."
+      },
+      "identifier_choice": {
+        "sources": [
+          {
+            "locator": "Pinned SPDX 3.29.0 deprecated GFDL-1.2 xml record",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GFDL-1.2.xml"
+          },
+          {
+            "locator": "Pinned SPDX 3.29.0 deprecated GFDL-1.2 text record",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GFDL-1.2.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "SPDX 3.29.0 marks GFDL-1.2 deprecated. The legacy identifier names the edition without deciding a work's only versus or-later version choice or whether its notice designates Invariant Sections or Cover Texts."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "§1, Secondary and Invariant Sections, §4(G) and §4(L)",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "An Invariant Section must qualify as a Secondary Section and be designated in the notice. Preserve the titles and text of existing Invariant Sections in Modified Versions. The notice can identify zero Invariant Sections."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 9 provides for automatic termination for copying, modification, sublicensing, or distribution outside the license. It preserves licenses of downstream recipients who remain in full compliance."
+      },
+      "warranty_notices": {
+        "sources": [
+          {
+            "locator": "§1, §4(O), §5",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 4 requires preserving Warranty Disclaimers for Modified Versions, and §5 requires preserving them when combining documents. Section 1 describes their role and limits."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Selecting the editable copy for a PDF distribution",
+        "sources": [
+          {
+            "locator": "§§1 and 3",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.2.txt"
+          }
+        ],
+        "text": "Use the §1 editability criteria and assess the actual PDF. If issuing more than 100 Opaque copies, plan to accompany each with a Transparent copy or use the public network option on the terms in §3."
+      }
+    ],
+    "summary": "GFDL-1.2 is a deprecated SPDX 3.29.0 edition-level identifier. Check the work's authorized notice for version choice and optional features. The edition terms above describe the publisher document."
   },
   "GFDL-1.2-invariants-only": {
     "dimensions": {
@@ -5598,6 +6038,97 @@
       }
     ],
     "summary": "This SPDX entry describes a GNU FDL version 1.2 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.2 governs the activity."
+  },
+  "GFDL-1.3": {
+    "dimensions": {
+      "cover_texts": {
+        "sources": [
+          {
+            "locator": "§§1 and 3",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "When publishing more than 100 printed copies or copies on media that commonly have printed covers, §3 requires the Front- and Back-Cover Texts specified by the document’s notice."
+      },
+      "format_classification": {
+        "sources": [
+          {
+            "locator": "§1, Transparent and Opaque copies",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "Section 1 distinguishes machine-readable copies suitable for straightforward revision from Opaque formats. It lists PostScript and PDF designed for human modification as suitable examples and gives output-only versions as Opaque examples."
+      },
+      "historical_relicensing": {
+        "sources": [
+          {
+            "locator": "§11, eligibility and deadline",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 11 allowed a Massive Multiauthor Collaboration Site operator to republish an eligible collaboration on that same site under the defined CC BY-SA terms before 1 August 2009. Eligibility required the collaboration to be licensed under this License. Works first published elsewhere under this License and later incorporated had to lack Cover Texts and Invariant Sections and be incorporated before 1 November 2008."
+      },
+      "identifier_choice": {
+        "sources": [
+          {
+            "locator": "Pinned SPDX 3.29.0 deprecated GFDL-1.3 xml record",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GFDL-1.3.xml"
+          },
+          {
+            "locator": "Pinned SPDX 3.29.0 deprecated GFDL-1.3 text record",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GFDL-1.3.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "SPDX 3.29.0 marks GFDL-1.3 deprecated. The legacy identifier names the edition without deciding a work's only versus or-later version choice or whether its notice designates Invariant Sections or Cover Texts."
+      },
+      "invariant_sections": {
+        "sources": [
+          {
+            "locator": "§1 and §4(G), §4(L)",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "An Invariant Section is a qualifying Secondary Section designated by title in the document’s notice. Preserve existing Invariant Sections and listed Cover Texts as directed for Modified Versions."
+      },
+      "termination": {
+        "sources": [
+          {
+            "locator": "§9, termination and reinstatement",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 9 automatically terminates rights for the specified acts outside the license. After all violations cease, reinstatement is assessed by copyright holder. It is provisional unless and until the holder explicitly and finally terminates. It becomes permanent if the holder fails to give reasonable notice before 60 days after cessation. It is also permanent if reasonable notice is the first from that holder for any work under this license and you cure the violation before 30 days have passed after receiving the notice."
+      },
+      "version_choice": {
+        "sources": [
+          {
+            "locator": "§10",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "state": "condition",
+        "text": "Section 10 bases a later-version choice on the document’s authorized grant. It separately addresses a grant that specifies no version and the public acceptance of a future version by a document-designated proxy."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Assessing reinstatement after a breach",
+        "sources": [
+          {
+            "locator": "§9",
+            "url": "https://ftp.gnu.org/pub/gnu/Licenses/fdl-1.3.txt"
+          }
+        ],
+        "text": "Record when all violations ceased. Check each copyright holder’s notice history, any final termination, and whether you cured the violation before the first-notice deadline."
+      }
+    ],
+    "summary": "GFDL-1.3 is a deprecated SPDX 3.29.0 edition-level identifier. Check the work's authorized notice for version choice and optional features. The edition terms above describe the publisher document."
   },
   "GFDL-1.3-invariants-only": {
     "dimensions": {
@@ -6211,6 +6742,51 @@
     ],
     "summary": "This SPDX entry describes a GNU FDL version 1.3 or later grant. Use the document's authorized notice to confirm the grant. The publisher clauses below apply when GNU FDL 1.3 governs the activity."
   },
+  "GNU-compiler-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "GNU Libiberty base grant and separate linking-with-GNU-compiled-files paragraph | controlled capture ranges [128,1201) sha256:a57ba2943b2b1963ba1e8e768a29c75f85972e9561c9135cdde4350774bafb21",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/unlink-if-ordinary.c"
+          }
+        ],
+        "state": "documented",
+        "text": "The exact GNU GCC 14.2.0 libiberty unlink-if-ordinary.c specimen declares GNU GPL version 2 or any later version together with the GNU compiler exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "GNU Libiberty base grant and separate linking-with-GNU-compiled-files paragraph | controlled capture ranges [128,1201) sha256:a57ba2943b2b1963ba1e8e768a29c75f85972e9561c9135cdde4350774bafb21",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/unlink-if-ordinary.c"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "GNU GCC 14.2.0 libiberty contains a GNU compiler exception that addresses linking this library with files compiled using a GNU compiler while preserving other reasons an executable could be covered."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "GNU Libiberty base grant and separate linking-with-GNU-compiled-files paragraph | controlled capture ranges [128,1201) sha256:a57ba2943b2b1963ba1e8e768a29c75f85972e9561c9135cdde4350774bafb21",
+            "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/04696df09633baf97cdbbdd6e9929b9d472161d3/libiberty/unlink-if-ordinary.c"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "GNU GCC 14.2.0 libiberty contains a GNU compiler exception that addresses linking this library with files compiled using a GNU compiler while preserving other reasons an executable could be covered."
+  },
   "GPL-1.0-only": {
     "dimensions": {
       "modification": {
@@ -6722,6 +7298,104 @@
     ],
     "summary": "This profile covers the GPLv3 later-version election. GPLv3 terms govern when the recipient follows version 3. A later-version election requires examining the chosen version's own terms."
   },
+  "GStreamer-exception-2005": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Original Totem 1.0.5 src/totem.h GPL notice and GStreamer permission in the same header | controlled capture ranges [159,1058) sha256:a92d61fef8a4a9574704987dc0713ad141876599f2666c8bbe71c75cd7f5df9d",
+            "url": "https://raw.githubusercontent.com/GNOME/totem/a15e486a6b50b80b782af1cb896a70fa5d200024/src/totem.h"
+          }
+        ],
+        "state": "documented",
+        "text": "Totem 1.0.5 src/totem.h expressly states GNU GPL version 2 or any later version and includes the Totem GStreamer exception in the same header."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Exact release tag lineage | controlled capture ranges [0,327) sha256:f44676451b380917540cfba3eb9b66a015c96234442f3c799fd55517170e8218",
+            "url": "https://api.github.com/repos/GNOME/totem/git/ref/tags/V_1_0_5"
+          },
+          {
+            "locator": "Exact release tag lineage | controlled capture ranges [0,642) sha256:a1bce66edccff58553c7c574a6231210d9baab45048cea64c55dfee4a01ffcf5",
+            "url": "https://api.github.com/repos/GNOME/totem/git/tags/d567bad46355faef72f0e1c8ac82068a5bba6cfe"
+          },
+          {
+            "locator": "Original Totem 1.0.5 src/totem.h GPL notice and GStreamer permission in the same header | controlled capture ranges [159,1058) sha256:a92d61fef8a4a9574704987dc0713ad141876599f2666c8bbe71c75cd7f5df9d",
+            "url": "https://raw.githubusercontent.com/GNOME/totem/a15e486a6b50b80b782af1cb896a70fa5d200024/src/totem.h"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "Totem 1.0.5 publishes an exception in src/totem.h permitting the specified use and distribution of non-GPL-compatible GStreamer plugins with GStreamer and Totem."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Original Totem 1.0.5 src/totem.h GPL notice and GStreamer permission in the same header | controlled capture ranges [159,1058) sha256:a92d61fef8a4a9574704987dc0713ad141876599f2666c8bbe71c75cd7f5df9d",
+            "url": "https://raw.githubusercontent.com/GNOME/totem/a15e486a6b50b80b782af1cb896a70fa5d200024/src/totem.h"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "Totem 1.0.5 publishes an exception in src/totem.h permitting the specified use and distribution of non-GPL-compatible GStreamer plugins with GStreamer and Totem."
+  },
+  "GStreamer-exception-2008": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Totem 43.0 COPYING lines 1–5 and 350–355, including the opening notice, GPL edition heading and appended GStreamer exception | controlled capture ranges [0,18545) sha256:9262fa514d3f0f810d5a0d34d1e991463c2f9e0655f2c4ea62bbbe2345e8adfc",
+            "url": "https://raw.githubusercontent.com/GNOME/totem/7bb879e1f6746ca19f99629794e918cdbbd06008/COPYING"
+          }
+        ],
+        "state": "documented",
+        "text": "Totem 43.0 COPYING says that it adds an exception at the end of the GNU GPL version 2 text and appends the documented GStreamer permission there."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Totem 43.0 COPYING lines 1–5 and 350–355, including the opening notice, GPL edition heading and appended GStreamer exception | controlled capture ranges [0,18545) sha256:9262fa514d3f0f810d5a0d34d1e991463c2f9e0655f2c4ea62bbbe2345e8adfc",
+            "url": "https://raw.githubusercontent.com/GNOME/totem/7bb879e1f6746ca19f99629794e918cdbbd06008/COPYING"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "Totem 43.0 publishes in its pinned COPYING the GStreamer permission variant with generic project wording and an express option to omit the exception from a modified version."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Totem 43.0 COPYING lines 1–5 and 350–355, including the opening notice, GPL edition heading and appended GStreamer exception | controlled capture ranges [0,18545) sha256:9262fa514d3f0f810d5a0d34d1e991463c2f9e0655f2c4ea62bbbe2345e8adfc",
+            "url": "https://raw.githubusercontent.com/GNOME/totem/7bb879e1f6746ca19f99629794e918cdbbd06008/COPYING"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "Totem 43.0 publishes in its pinned COPYING the GStreamer permission variant with generic project wording and an express option to omit the exception from a modified version."
+  },
   "ISC": {
     "dimensions": {
       "copyright_grant": {
@@ -6800,6 +7474,59 @@
       }
     ],
     "summary": "The ISC grant allows use, copying, modification and distribution, including for a fee, with a notice condition."
+  },
+  "Independent-modules-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Free Pascal COPYING.FPC introduction, RTL and packages scope, referenced COPYING and complete operative paragraph | controlled capture ranges [0,1064) sha256:bd5b13e03f6b1ea4b3fa486276c8e75bae8b5a87ebbf0296d6652c6bb4c0dc17",
+            "url": "https://gitlab.com/freepascal.org/fpc/source/-/raw/0d122c49534b480be9284c21bd60b53d99904346/rtl/COPYING.FPC"
+          },
+          {
+            "locator": "GNU Lesser General Public License title and February 1999 version in the same RTL revision | controlled capture ranges [0,73) sha256:6fb3cfb3d5471e2ed282262b92af674e9b62cfe0d9381ee78917ebb4cd5abc1c",
+            "url": "https://gitlab.com/freepascal.org/fpc/source/-/raw/0d122c49534b480be9284c21bd60b53d99904346/rtl/COPYING.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Free Pascal RTL notice refers to COPYING in the same RTL directory, where COPYING.txt is headed GNU Lesser General Public License version 2.1, February 1999."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Free Pascal COPYING.FPC introduction, RTL and packages scope, referenced COPYING and complete operative paragraph | controlled capture ranges [0,1064) sha256:bd5b13e03f6b1ea4b3fa486276c8e75bae8b5a87ebbf0296d6652c6bb4c0dc17",
+            "url": "https://gitlab.com/freepascal.org/fpc/source/-/raw/0d122c49534b480be9284c21bd60b53d99904346/rtl/COPYING.FPC"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Free Pascal COPYING.FPC notice publishes an independent-modules linking exception for the identified Free Pascal RTL and packages."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Free Pascal COPYING.FPC introduction, RTL and packages scope, referenced COPYING and complete operative paragraph | controlled capture ranges [0,1064) sha256:bd5b13e03f6b1ea4b3fa486276c8e75bae8b5a87ebbf0296d6652c6bb4c0dc17",
+            "url": "https://gitlab.com/freepascal.org/fpc/source/-/raw/0d122c49534b480be9284c21bd60b53d99904346/rtl/COPYING.FPC"
+          },
+          {
+            "locator": "GNU Lesser General Public License title and February 1999 version in the same RTL revision | controlled capture ranges [0,73) sha256:6fb3cfb3d5471e2ed282262b92af674e9b62cfe0d9381ee78917ebb4cd5abc1c",
+            "url": "https://gitlab.com/freepascal.org/fpc/source/-/raw/0d122c49534b480be9284c21bd60b53d99904346/rtl/COPYING.txt"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The pinned Free Pascal COPYING.FPC notice publishes an independent-modules linking exception for the identified Free Pascal RTL and packages."
   },
   "Kazlib": {
     "dimensions": {
@@ -7245,6 +7972,100 @@
       }
     ],
     "summary": "Publisher notice for the sampled LZMA SDK 9.11 and 9.20 release files."
+  },
+  "LZMA-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Bounded NSIS Appendix I.6 (original bytes [16766, 17344), SHA-256 0207a187e73f986a0d2f337cc09c050cdbccfd7746a16b9d24b14769b29288e1)",
+            "url": "https://nsis.sourceforge.io/Docs/AppendixI.html"
+          }
+        ],
+        "state": "documented",
+        "text": "NSIS Appendix I.6 names Common Public License version 1.0 as the base license for the linking exception for the named NSIS LZMA compression module. The same clause places modifications and additions to the module's files under Common Public License version 1.0."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Bounded NSIS Appendix I.6 (original bytes [16766, 17344), SHA-256 0207a187e73f986a0d2f337cc09c050cdbccfd7746a16b9d24b14769b29288e1)",
+            "url": "https://nsis.sourceforge.io/Docs/AppendixI.html"
+          },
+          {
+            "locator": "e21285f8c9d848f09d1721125849077e row in Reference classifications (original bytes [541, 768), SHA-256 a238aa3d5a0e8e7221092a928de4ba793a883dfd42efeaacff96c27e2e2e1c97)",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/08b403e4d594a53570faee7b3bb56d3bc653c5ea/docs/decisions/compression-license-reference-classifications-2026-11-28.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The License Index identifies the exact bounded text in the pinned source as NSIS LZMA compression-module linking exception, with documentary edition lzma-exception-documentary-notice. The Index assigns instrument kind exception and documentary state active to that reference."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Bounded NSIS Appendix I.6 (original bytes [16766, 17344), SHA-256 0207a187e73f986a0d2f337cc09c050cdbccfd7746a16b9d24b14769b29288e1)",
+            "url": "https://nsis.sourceforge.io/Docs/AppendixI.html"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The License Index identifies the exact bounded text in the pinned source as NSIS LZMA compression-module linking exception, with documentary edition lzma-exception-documentary-notice. The Index assigns instrument kind exception and documentary state active to that reference."
+  },
+  "Libtool-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "GNU Libtool 2.4.7 source tag HACKING §9.4, generated-script GPL header with exception | controlled capture ranges [13039,14173) sha256:03e21c060f080a757c921464fdbc6a5e1a09a937c40589a810858b516c5639dc",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/libtool/6d7ce133ce54898cf28abd89d167cccfbc3c9b2b/HACKING"
+          }
+        ],
+        "state": "documented",
+        "text": "The GNU Libtool 2.4.7 source tag HACKING section 9.4 generated-script template declares GPL version 2 or any later version together with the Libtool distribution exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Exact release tag lineage | controlled capture ranges [0,351) sha256:6f8f2b3cf837f52325549366a190273be0d08ebbbbc5e865b4d06c3bd6e0d137",
+            "url": "https://api.github.com/repos/autotools-mirror/libtool/git/ref/tags/v2.4.7"
+          },
+          {
+            "locator": "Exact release tag lineage | controlled capture ranges [0,2260) sha256:c648f4d9b7b2a88c819811d3b8dbbcfb76c7bbc9c3bdd1e7bf2986955c6e310f",
+            "url": "https://api.github.com/repos/autotools-mirror/libtool/git/tags/0d18e66e92dc80bfaf6cabdc5efbffc504e779df"
+          },
+          {
+            "locator": "GNU Libtool 2.4.7 source tag HACKING §9.4, generated-script GPL header with exception | controlled capture ranges [13039,14173) sha256:03e21c060f080a757c921464fdbc6a5e1a09a937c40589a810858b516c5639dc",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/libtool/6d7ce133ce54898cf28abd89d167cccfbc3c9b2b/HACKING"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "GNU Libtool's maintenance instructions at the 2.4.7 source tag name the Libtool exception clause and supply a GPL template governing distribution of a covered file with a program or library built using GNU Libtool."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "GNU Libtool 2.4.7 source tag HACKING §9.4, generated-script GPL header with exception | controlled capture ranges [13039,14173) sha256:03e21c060f080a757c921464fdbc6a5e1a09a937c40589a810858b516c5639dc",
+            "url": "https://raw.githubusercontent.com/autotools-mirror/libtool/6d7ce133ce54898cf28abd89d167cccfbc3c9b2b/HACKING"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "GNU Libtool's maintenance instructions at the 2.4.7 source tag name the Libtool exception clause and supply a GPL template governing distribution of a covered file with a program or library built using GNU Libtool."
   },
   "Linux-man-pages-copyleft": {
     "dimensions": {
@@ -8042,6 +8863,51 @@
       }
     ],
     "summary": "Documentary reference for Norwegian Licence for Open Government Data (NLOD) 2.0."
+  },
+  "OCaml-LGPL-linking-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "LICENSE at OCaml commit 8eb41f72ded84df884c3671734c947f612091f84, lines 1–19, defining the Core System and stating the LGPL version and special linking exception | controlled capture ranges [0,1124) sha256:3ae3988dfcf5927e00757321a32acad95c6718b4c16ed71803be34ba1241b54e",
+            "url": "https://raw.githubusercontent.com/ocaml/ocaml/8eb41f72ded84df884c3671734c947f612091f84/LICENSE"
+          }
+        ],
+        "state": "documented",
+        "text": "The OCaml LICENSE at commit 8eb41f72ded84df884c3671734c947f612091f84 expressly places the defined Core System under GNU LGPL version 2.1 and states a special linking exception qualified by reference to clause 6 of that license."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "LICENSE at OCaml commit 8eb41f72ded84df884c3671734c947f612091f84, lines 1–19, defining the Core System and stating the LGPL version and special linking exception | controlled capture ranges [0,1124) sha256:3ae3988dfcf5927e00757321a32acad95c6718b4c16ed71803be34ba1241b54e",
+            "url": "https://raw.githubusercontent.com/ocaml/ocaml/8eb41f72ded84df884c3671734c947f612091f84/LICENSE"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The OCaml LICENSE at commit 8eb41f72ded84df884c3671734c947f612091f84 states a special linking exception for the publicly distributed OCaml Core System and defines the Core System as the files marked Copyright INRIA in that distribution."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "LICENSE at OCaml commit 8eb41f72ded84df884c3671734c947f612091f84, lines 1–19, defining the Core System and stating the LGPL version and special linking exception | controlled capture ranges [0,1124) sha256:3ae3988dfcf5927e00757321a32acad95c6718b4c16ed71803be34ba1241b54e",
+            "url": "https://raw.githubusercontent.com/ocaml/ocaml/8eb41f72ded84df884c3671734c947f612091f84/LICENSE"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The OCaml LICENSE at commit 8eb41f72ded84df884c3671734c947f612091f84 states a special linking exception for the publicly distributed OCaml Core System and defines the Core System as the files marked Copyright INRIA in that distribution."
   },
   "ODbL-1.0": {
     "dimensions": {
@@ -10329,6 +11195,51 @@
     ],
     "summary": "Documentary reference for Scheme Widget Library Software License Agreement."
   },
+  "Swift-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "The Runtime Library Exception to the Apache 2.0 License heading and the following compiler-output attribution paragraph in the pinned LICENSE.txt | controlled capture ranges [11387,11756) sha256:001196d79cd4cb54dccfc73e5888a19f13b8dda6e1c0e00b563c70235e06ca43",
+            "url": "https://raw.githubusercontent.com/apple/swift-package-manager/7ab2275f447a5eb37497ed63a9340f8a6d1e488b/LICENSE.txt"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Swift Package Manager notice identifies the Apache License, Version 2.0, as the base addressed by its Runtime Library Exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "The Runtime Library Exception to the Apache 2.0 License heading and the following compiler-output attribution paragraph in the pinned LICENSE.txt | controlled capture ranges [11387,11756) sha256:001196d79cd4cb54dccfc73e5888a19f13b8dda6e1c0e00b563c70235e06ca43",
+            "url": "https://raw.githubusercontent.com/apple/swift-package-manager/7ab2275f447a5eb37497ed63a9340f8a6d1e488b/LICENSE.txt"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned Swift Package Manager license publishes the identified Swift Runtime Library Exception as a separate section."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "The Runtime Library Exception to the Apache 2.0 License heading and the following compiler-output attribution paragraph in the pinned LICENSE.txt | controlled capture ranges [11387,11756) sha256:001196d79cd4cb54dccfc73e5888a19f13b8dda6e1c0e00b563c70235e06ca43",
+            "url": "https://raw.githubusercontent.com/apple/swift-package-manager/7ab2275f447a5eb37497ed63a9340f8a6d1e488b/LICENSE.txt"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The pinned Swift Package Manager license publishes the identified Swift Runtime Library Exception as a separate section."
+  },
   "Texinfo-exception": {
     "dimensions": {
       "copyright_grant": {
@@ -10881,6 +11792,59 @@
     ],
     "summary": "Selected findings address permitted purpose and recipient notices in PolyForm Shield License 1.0.0."
   },
+  "cryptsetup-OpenSSL-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Cryptsetup v2.7.5 COPYING closing OpenSSL exception | controlled capture ranges [18099,18801) sha256:4db66ccc59a2a11c58fdc76d04e0546fe5ef3049674200b765bef42b70147bd7",
+            "url": "https://gitlab.com/cryptsetup/cryptsetup/-/raw/3c3a8210e4927b5ce06481f91468c6ad9779b3aa/COPYING"
+          },
+          {
+            "locator": "Cryptsetup v2.7.5 lib/crypto_backend/crypto_openssl.c line 1 | controlled capture ranges [0,79) sha256:15f9baf7b86b87f8d26880bbeffd83344960b125fdd822e43a7e48afde55c408",
+            "url": "https://gitlab.com/cryptsetup/cryptsetup/-/raw/3c3a8210e4927b5ce06481f91468c6ad9779b3aa/lib/crypto_backend/crypto_openssl.c"
+          }
+        ],
+        "state": "documented",
+        "text": "Cryptsetup v2.7.5 explicitly declares LGPL-2.1-or-later WITH cryptsetup-OpenSSL-exception on lib/crypto_backend/crypto_openssl.c."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Cryptsetup v2.7.5 COPYING closing OpenSSL exception | controlled capture ranges [18099,18801) sha256:4db66ccc59a2a11c58fdc76d04e0546fe5ef3049674200b765bef42b70147bd7",
+            "url": "https://gitlab.com/cryptsetup/cryptsetup/-/raw/3c3a8210e4927b5ce06481f91468c6ad9779b3aa/COPYING"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "Cryptsetup v2.7.5 publishes an OpenSSL exception for designated portions of the program and refers to conditions in individual source files."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Cryptsetup v2.7.5 COPYING closing OpenSSL exception | controlled capture ranges [18099,18801) sha256:4db66ccc59a2a11c58fdc76d04e0546fe5ef3049674200b765bef42b70147bd7",
+            "url": "https://gitlab.com/cryptsetup/cryptsetup/-/raw/3c3a8210e4927b5ce06481f91468c6ad9779b3aa/COPYING"
+          },
+          {
+            "locator": "Cryptsetup v2.7.5 lib/crypto_backend/crypto_openssl.c line 1 | controlled capture ranges [0,79) sha256:15f9baf7b86b87f8d26880bbeffd83344960b125fdd822e43a7e48afde55c408",
+            "url": "https://gitlab.com/cryptsetup/cryptsetup/-/raw/3c3a8210e4927b5ce06481f91468c6ad9779b3aa/lib/crypto_backend/crypto_openssl.c"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "Cryptsetup v2.7.5 publishes an OpenSSL exception for designated portions of the program and refers to conditions in individual source files."
+  },
   "fmt-exception": {
     "dimensions": {
       "exception_scope": {
@@ -11009,6 +11973,51 @@
       }
     ],
     "summary": "Documentary reference for Jove License."
+  },
+  "kvirc-openssl-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "KVIrc ABOUT-LICENSE OpenSSL Exception, definitions and permission | controlled capture ranges [1471,2770) sha256:e0c744e4c7441fe274426d393e20665aa3bcdb8eb57573a97a72c3af85b5d5d1",
+            "url": "https://raw.githubusercontent.com/kvirc/KVIrc/ba18690abb4f5ce77bb10164ee0835cc150f4a2a/doc/ABOUT-LICENSE"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned KVIrc exception defines KVIrc software as licensed under GNU GPL version 2 or any later version, with scope also covering works based on that software and licensed under the GPL."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "KVIrc ABOUT-LICENSE OpenSSL Exception, definitions and permission | controlled capture ranges [1471,2770) sha256:e0c744e4c7441fe274426d393e20665aa3bcdb8eb57573a97a72c3af85b5d5d1",
+            "url": "https://raw.githubusercontent.com/kvirc/KVIrc/ba18690abb4f5ce77bb10164ee0835cc150f4a2a/doc/ABOUT-LICENSE"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned KVIrc ABOUT-LICENSE publishes an OpenSSL exception for specified combinations of KVIrc and OpenSSL."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "KVIrc ABOUT-LICENSE OpenSSL Exception, definitions and permission | controlled capture ranges [1471,2770) sha256:e0c744e4c7441fe274426d393e20665aa3bcdb8eb57573a97a72c3af85b5d5d1",
+            "url": "https://raw.githubusercontent.com/kvirc/KVIrc/ba18690abb4f5ce77bb10164ee0835cc150f4a2a/doc/ABOUT-LICENSE"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The pinned KVIrc ABOUT-LICENSE publishes an OpenSSL exception for specified combinations of KVIrc and OpenSSL."
   },
   "mxml-exception": {
     "dimensions": {
@@ -11232,6 +12241,104 @@
       }
     ],
     "summary": "The selected documentary relationship concerns the sqlitestudio-3-4-21 specimen."
+  },
+  "stunnel-exception": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Stunnel COPYING.md version choice and full combined-work exception | controlled capture ranges [278,1766) sha256:1e021dfc90db7f5c4033d2e42208435c86c42f8eb1f98ae9b3f7c06369e8a5ef",
+            "url": "https://raw.githubusercontent.com/mtrojnar/stunnel/b611485e29e96e71404967fbaba1ecff15ff0c4c/COPYING.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned stunnel COPYING.md identifies version 2 of the GNU GPL or a later version at the recipient’s option as the license for stunnel, alongside its special exception."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Stunnel COPYING.md version choice and full combined-work exception | controlled capture ranges [278,1766) sha256:1e021dfc90db7f5c4033d2e42208435c86c42f8eb1f98ae9b3f7c06369e8a5ef",
+            "url": "https://raw.githubusercontent.com/mtrojnar/stunnel/b611485e29e96e71404967fbaba1ecff15ff0c4c/COPYING.md"
+          },
+          {
+            "locator": "Index lifecycle decision exact table row",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/318db58e06be8f6682a6cb1520f0300df7ebd2c4/docs/decisions/documentary-exception-lifecycle-2026-11-26.md"
+          },
+          {
+            "locator": "License exception taxonomy",
+            "url": "https://raw.githubusercontent.com/software-commons/license-index/cdff8aeed68bf1f9c62d8c86159c7dc08b2d75d7/docs/SCOPE.md"
+          }
+        ],
+        "state": "documented",
+        "text": "The pinned stunnel COPYING.md publishes an exception concerning combinations with programs or libraries released under the GNU LGPL and with qualifying OpenSSL code."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Stunnel COPYING.md version choice and full combined-work exception | controlled capture ranges [278,1766) sha256:1e021dfc90db7f5c4033d2e42208435c86c42f8eb1f98ae9b3f7c06369e8a5ef",
+            "url": "https://raw.githubusercontent.com/mtrojnar/stunnel/b611485e29e96e71404967fbaba1ecff15ff0c4c/COPYING.md"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The pinned stunnel COPYING.md publishes an exception concerning combinations with programs or libraries released under the GNU LGPL and with qualifying OpenSSL code."
+  },
+  "u-boot-exception-2.0": {
+    "dimensions": {
+      "base_license": {
+        "sources": [
+          {
+            "locator": "Exact source byte ranges [0, 627) SHA-256 3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2016.01/Licenses/Exceptions"
+          },
+          {
+            "locator": "Exact source byte ranges [0, 627) SHA-256 3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2020.01/Licenses/Exceptions"
+          }
+        ],
+        "state": "documented",
+        "text": "The historical U-Boot 2016.01 and 2020.01 exception documents identify GPL version 2 and GPL version 2 or later as project licence forms and address normal use of the specified standalone interface and unmodified headers."
+      },
+      "documentary_identity": {
+        "sources": [
+          {
+            "locator": "Exact source byte ranges [0, 627) SHA-256 3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2016.01/Licenses/Exceptions"
+          },
+          {
+            "locator": "Exact source byte ranges [0, 627) SHA-256 3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2020.01/Licenses/Exceptions"
+          },
+          {
+            "locator": "Exact source byte ranges [0, 674) SHA-256 ef1e9499f4a4f2a7a3bf35f18f5f9b0174eba9d6ec5489c4b73dc3889b304477",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2025.01/Licenses/Exceptions"
+          }
+        ],
+        "state": "documented",
+        "text": "The U-Boot project notice in 2016.01 and 2020.01 identifies the version with the jump table and two named unmodified interface header patterns. The 2025.01 specimen documents a separately revised file list."
+      }
+    },
+    "scenarios": [
+      {
+        "situation": "Checking the named exception in a specific file or release",
+        "sources": [
+          {
+            "locator": "Exact source byte ranges [0, 627) SHA-256 3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2016.01/Licenses/Exceptions"
+          },
+          {
+            "locator": "Exact source byte ranges [0, 627) SHA-256 3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65",
+            "url": "https://raw.githubusercontent.com/u-boot/u-boot/v2020.01/Licenses/Exceptions"
+          }
+        ],
+        "text": "Inspect the file's authorized licence notice and the cited exception specimen. Record the base edition and exception form declared for that file or release."
+      }
+    ],
+    "summary": "The U-Boot project notice in 2016.01 and 2020.01 identifies the version with the jump table and two named unmodified interface header patterns. The 2025.01 specimen documents a separately revised file list."
   },
   "x11vnc-openssl-exception": {
     "dimensions": {
