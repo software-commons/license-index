@@ -1,8 +1,8 @@
-# Prospective documentary decisions for nine exact original sources
+# Internal documentary decisions for nine exact original sources
 
-This internal table assigns prospective active Index identities to the exact complete source responses below. Admission remains subject to separate fresh source-bound research, independent challenge review, original-log custody audit, and pinned SCES qualification. Each SHA-256 identifies one complete response; the cited notice is bounded within its source file.
+As an internal documentary decision effective with this commit, the Index assigns an active lifecycle and the named identities to the exact complete source responses below. Selection into a qualified release remains subject to separate fresh source-bound research, independent challenge review, original-log custody audit, and pinned SCES qualification. Each SHA-256 identifies one complete response; the cited notice is bounded within its source file.
 
-| Prospective entity | SPDX 3.29.0 identifier | Display name | Kind | Source SHA-256 | Exact source |
+| Entity | SPDX 3.29.0 identifier | Display name | Kind | Source SHA-256 | Exact source |
 | --- | --- | --- | --- | --- | --- |
 | `2291019ca8165b7db743c2d7f74a5814` | `Gmsh-exception` | Gmsh exception | `exception` | `sha256:32085d8c954e2e22dc667c089f360049e8f1af955f946fb0a18f29d70390276a` | [Gmsh-exception](https://raw.githubusercontent.com/gmsh-project/gmsh/839368ab160631dfe3204404889f44739e8d0f5c/LICENSE.txt) |
 | `abd29b56965558f6bd073b9a0bf1af7c` | `ISO-permission` | ISO permission notice | `license` | `sha256:856104a33e4c6b3d7218480a70123c5b669ab8b0b2fd5559871210800c28db10` | [ISO-permission](https://gitlab.com/agmartin/linuxdoc-tools/-/raw/1fd4881619496f4ee8e89f2f026d11e4cb0389b9/iso-entities/COPYING) |
