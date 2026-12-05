@@ -1,0 +1,120 @@
+{
+  "execution": "01a2241c-0c28-7dd3-b0c1-a23e70230e3c",
+  "method": {
+    "path": "sces/artifacts/seven-legacy-gnu-compositions/executed-comparison.js",
+    "sha256": "e66f0ca35b324c54499c7f909b08d38e7afe9b35069c73ec0581001e3e627a75"
+  },
+  "native_call": "call_c78b7c958c114196a037bfbb6bbd011d",
+  "native_script_sha256": "4f858d6399485d7005a280f3d68b4e6f2ccd6518b1b4acad3ef354f028bc2ff7",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-027de61c-7745-4bf1-b9c1-9117f3cd3d82",
+    "gpl-2-0-with-gcc-exception-applied-notice-reference": "exec-7c694dc1-148c-4203-b3aa-e640c937ef42",
+    "gpl-2-0-with-gcc-exception-spdx-3290-text": "exec-1c048306-f33a-4a7c-9e08-4c0a0f7fe2c0",
+    "gpl-2-0-with-gcc-exception-spdx-3290-detail": "exec-dd0a9c7b-2a83-449b-bd9d-657953585aba",
+    "gpl-2-0-with-autoconf-exception-applied-notice-reference": "exec-77807f20-7b8c-48e0-8ecc-4af5bfb43269",
+    "gpl-2-0-with-autoconf-exception-spdx-3290-text": "exec-72996265-6d84-4039-99bb-1369065ec27d",
+    "gpl-2-0-with-autoconf-exception-spdx-3290-detail": "exec-b211be71-fe70-42e0-af5b-66af23f26276",
+    "gpl-2-0-with-bison-exception-applied-notice-reference": "exec-50fb400f-3076-4ded-b822-b28242d1ce95",
+    "gpl-2-0-with-bison-exception-spdx-3290-text": "exec-fdd9064b-a9f2-4b21-8b2f-a6d7c77b9e6d",
+    "gpl-2-0-with-bison-exception-spdx-3290-detail": "exec-6ac32e7a-ed5e-4cdd-b342-93d81c316024",
+    "gpl-2-0-with-classpath-exception-applied-notice-reference": "exec-7c59d25d-e8f8-48ca-b0e2-648b844a63b7",
+    "gpl-2-0-with-classpath-exception-spdx-3290-text": "exec-a34fb80a-084a-4f13-abad-022eec894e41",
+    "gpl-2-0-with-classpath-exception-spdx-3290-detail": "exec-8e6d6829-7698-4625-9669-c0ef0d9fdc92",
+    "gpl-2-0-with-font-exception-applied-notice-reference": "exec-25300caf-1cd7-44ac-8ff1-71480f75fb08",
+    "gpl-2-0-with-font-exception-spdx-3290-text": "exec-6d61d160-d4e3-4a1e-955f-54f634789b0f",
+    "gpl-2-0-with-font-exception-spdx-3290-detail": "exec-34ec9542-7012-4be8-bba4-090f190e01e1",
+    "gpl-3-0-with-gcc-exception-applied-notice-reference": "exec-25e7f6bf-c04c-440b-b12f-c4c011ff1ab8",
+    "gpl-3-0-with-gcc-exception-spdx-3290-text": "exec-d2f7894d-a992-4c78-b3ba-b765a56c174e",
+    "gpl-3-0-with-gcc-exception-spdx-3290-detail": "exec-4d915024-b903-4ab3-a098-ba4ba708697f",
+    "gpl-3-0-with-autoconf-exception-applied-notice-reference": "exec-1dd4382f-3ac0-4939-bed9-84ef0fcba42f",
+    "gpl-3-0-with-autoconf-exception-spdx-3290-text": "exec-cad0315c-c217-47e3-bb15-8be87426a88b",
+    "gpl-3-0-with-autoconf-exception-spdx-3290-detail": "exec-16634f87-9f22-457c-8dc1-0a85c1dd2405"
+  },
+  "replay": {
+    "GPL-2.0-with-GCC-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        74,
+        74
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-2.0-with-autoconf-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        266,
+        266
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-2.0-with-bison-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        113,
+        113
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-2.0-with-classpath-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        154,
+        154
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-2.0-with-font-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        105,
+        105
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-3.0-with-GCC-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        535,
+        535
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-3.0-with-autoconf-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        296,
+        296
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

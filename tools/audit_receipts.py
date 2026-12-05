@@ -275,17 +275,18 @@ def check_byte_delivery(run, index, text):
 
 
 def retained_source_bytes(observation):
-    if "body_encoding" in observation and observation["body_encoding"] == "base64":
+    if observation.get("body_encoding") == "base64":
         require(observation.keys() == {"source", "url", "http_status", "retrieved_at", "acquisition_id",
                                        "bytes", "sha256", "ranges", "body_encoding", "body_base64"}
                 and isinstance(observation["body_base64"], str),
                 "source-byte tool returned an invalid Base64 observation")
+        encoded = observation["body_base64"]
         try:
-            raw = b64decode(observation["body_base64"], validate=True)
+            raw = b64decode(encoded, validate=True)
         except (Base64Error, ValueError) as error:
             raise DataError("source-byte tool returned invalid base64") from error
-        require(raw and b64encode(raw).decode("ascii") == observation["body_base64"],
-                "source-byte tool returned noncanonical or empty base64")
+        require(raw and b64encode(raw).decode("ascii") == encoded,
+                "source-byte tool returned noncanonical or empty Base64")
         return raw
     if "body_encoding" in observation:
         require(observation.keys() == {"source", "url", "http_status", "retrieved_at", "acquisition_id",

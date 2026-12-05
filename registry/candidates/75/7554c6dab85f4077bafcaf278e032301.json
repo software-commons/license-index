@@ -1,9 +1,13 @@
 {
-  "disposition": "unresolved",
+  "disposition": "historical",
   "history": [
     {
       "disposition": "unresolved",
       "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    },
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX identifies a successor for the deprecated Nunit entry. Retained NUnit release references vary in their attribution and examples, and the current wording changes the grant. The successor metadata and release comparisons leave exact correspondence to the historical Fedora notice unresolved."
     }
   ],
   "id": "7554c6dab85f4077bafcaf278e032301",
@@ -65,5 +69,5 @@
       }
     ]
   },
-  "reason": "SPDX identifies a successor for the deprecated Nunit entry. Retained NUnit release references vary in their attribution and examples, and the current wording changes the grant. The successor metadata and release comparisons leave exact correspondence to the historical Fedora notice unresolved."
+  "reason": "Retain deprecated Nunit as a historical SPDX catalog entry with the literal successor zlib-acknowledgement. Exact correspondence to the historical Fedora notice remains unresolved. The separately identified NUnit 2.4.6 notice stays bounded to that edition."
 }

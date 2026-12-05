@@ -1,0 +1,210 @@
+{
+  "execution": "01a223aa-69d1-7f01-b8ca-cadd3aa5976b",
+  "phase": "research",
+  "events_sha256": "e5793e817c32f30303417e2fffacc3858e64cee5c105e2854ccf83c46f648afd",
+  "session_sha256": "2b9f4c21db7e17532e06b99ce1bb9a0123beed445f8e39659d752e912c93e59d",
+  "source_manifest_sha256": "600d19ff3a1a8940105be143492cb77fecac523d8369587959b75b1592da9d83",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task template, adoption manifest, and CI workflow. The manifest records SCES-1.0 bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct inspection receipts, apply all six dependency checks, and test the exact notice boundaries and release. Publication requires a fresh independent review with separate receipts and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-981160e6-c751-4ca4-a3da-307cc3f0c147",
+      "acquisition_id": "20cd7a9fa29744ab9a329d787a17ebbb"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6cd52d83-f577-4570-85a7-e2f49add7b47",
+      "acquisition_id": "a0f34d028c81442c81542a70be5024dc"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-00831766-fa53-4f21-ade8-35673b92ab45",
+      "acquisition_id": "083fdd2c02c348eba98be2f4aac342f0"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 31,
+      "native_event": "exec-f49bc859-d043-4b41-ad11-565eae89a8b9",
+      "acquisition_id": "b2788d3e01c848a7874cc6d14aa09b88"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-f488d629-1776-4d00-9d81-77387a9cde84",
+      "acquisition_id": "e7e17f47d5fa4b93bc7330093ee6f513"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-7cc24441-1007-4473-b563-84edd4aec85a",
+      "acquisition_id": "974916d3046b46508cd42db1449c186c"
+    },
+    {
+      "alias": "mit-modern-variant-applied-notice-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing:MIT",
+      "bytes": 47128,
+      "source_sha256": "dc09c763cb089dd22c10b46db1528c82077824217b6f17657237917ce08a1df8",
+      "native_ordinal": 49,
+      "native_event": "exec-5c667122-6318-47c6-b018-7ac1fa85c903",
+      "acquisition_id": "0aa2408a6ed64d5c9925e4b2d33b6a4f"
+    },
+    {
+      "alias": "mit-modern-variant-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-Modern-Variant.txt",
+      "bytes": 917,
+      "source_sha256": "d7366190045ad81a5e612799b8f4eef242f9b389a0040836aad61bebe9849647",
+      "native_ordinal": 54,
+      "native_event": "exec-bd093471-73d0-487c-a473-3916ec6f6380",
+      "acquisition_id": "0baabdccd0cb44e4974323e6f01d775d"
+    },
+    {
+      "alias": "mit-modern-variant-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-Modern-Variant.json",
+      "bytes": 6148,
+      "source_sha256": "d6977bfddaf193d84b2d60d8bc332a29aaf3330f37b83871974a1371e4a784f2",
+      "native_ordinal": 59,
+      "native_event": "exec-b9427acb-b5d5-4edd-8f41-70b9ccf5a40c",
+      "acquisition_id": "87157bef362443e2bd47b41e60b90a72"
+    },
+    {
+      "alias": "mit-wu-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/chromium/octane/570ad1ccfe86e3eecba0636c8f932ac08edec517/crypto.js",
+      "bytes": 48052,
+      "source_sha256": "b01b6b3fe534327fdef05131162927bc5508f100a3208e185d0c5a4efb200a39",
+      "native_ordinal": 64,
+      "native_event": "exec-2808eced-a949-4e60-9b40-c99790afde69",
+      "acquisition_id": "a88510e1ecf242359bc6b74a13b099cc"
+    },
+    {
+      "alias": "mit-wu-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-Wu.txt",
+      "bytes": 1295,
+      "source_sha256": "c0cb8b3ce560f5e3dc4d55e65e3da650e76ae45863066fa5f5d5a1439db5e153",
+      "native_ordinal": 69,
+      "native_event": "exec-9bea0f26-c574-4980-9e35-46997e54870f",
+      "acquisition_id": "b8801f43cb5f489fa2b1a4ce09e629e0"
+    },
+    {
+      "alias": "mit-wu-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-Wu.json",
+      "bytes": 5083,
+      "source_sha256": "36f6052ad6d84afe7b58cfb28bcb2dcd1cf31ac1660c4b94a93fa09ed2633035",
+      "native_ordinal": 74,
+      "native_event": "exec-a052ae56-dee3-48d5-838a-0944fae0a056",
+      "acquisition_id": "cb1ee74f2b2b491d955611952533dd57"
+    },
+    {
+      "alias": "mit-advertising-applied-notice-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing/MIT_With_Advertising",
+      "bytes": 5539,
+      "source_sha256": "6ff562397a17a11c09a0e94c9838555d89dd17d10a7f53938359c69f875eb207",
+      "native_ordinal": 79,
+      "native_event": "exec-6fa8bcef-e152-4b20-bbe6-70b97e48853a",
+      "acquisition_id": "0a18204986794b5f92ee679361806815"
+    },
+    {
+      "alias": "mit-advertising-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-advertising.txt",
+      "bytes": 1270,
+      "source_sha256": "9c81f1a97e353c75c4eb5ea689a88ef72b55eea49ed370729872b96af0ffb1ed",
+      "native_ordinal": 84,
+      "native_event": "exec-b93753ba-04c8-478f-bf1f-aa9ffe27d31d",
+      "acquisition_id": "0833b118877344539a7f5b9f84d1f9a8"
+    },
+    {
+      "alias": "mit-advertising-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-advertising.json",
+      "bytes": 5242,
+      "source_sha256": "d65cb8da3f0c378644d8c2dd99efb6d38011ae693d30fac81559ff60dee2a494",
+      "native_ordinal": 89,
+      "native_event": "exec-a18ff3ea-ee23-4161-9935-ba83ac201ec3",
+      "acquisition_id": "df5c0fceb71949649adcb92ac8814494"
+    },
+    {
+      "alias": "mit-enna-applied-notice-reference",
+      "url": "https://fedoraproject.org/wiki/Special:Export/Licensing:MIT",
+      "bytes": 47128,
+      "source_sha256": "dc09c763cb089dd22c10b46db1528c82077824217b6f17657237917ce08a1df8",
+      "native_ordinal": 94,
+      "native_event": "exec-08415bb6-c928-4881-a46f-56f7c1597532",
+      "acquisition_id": "797102fabb9043de8493614f76e08889"
+    },
+    {
+      "alias": "mit-enna-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-enna.txt",
+      "bytes": 1668,
+      "source_sha256": "f9a92117b604caf0373ca5dfd120a3ce0aae882faba6c6b70b0991df6492227e",
+      "native_ordinal": 99,
+      "native_event": "exec-5c7353f1-5f3f-4072-89a3-ef0ff078278e",
+      "acquisition_id": "2e4b4a96f02b4ee6b3c2f68745746bf6"
+    },
+    {
+      "alias": "mit-enna-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-enna.json",
+      "bytes": 6221,
+      "source_sha256": "b5f41d89bfc45bee67677effd4d7156616bf2bb5b9b2357bec4597d1284c4aec",
+      "native_ordinal": 104,
+      "native_event": "exec-98c4a1bc-bfba-4722-bca5-fdc728fb7e42",
+      "acquisition_id": "8d92c734fd374972907f235a5275d057"
+    },
+    {
+      "alias": "mit-testregex-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/dotnet/runtime/55e1ac7c07df62c4108d4acedf78f77574470ce5/src/libraries/System.Text.RegularExpressions/tests/FunctionalTests/AttRegexTests.cs",
+      "bytes": 36914,
+      "source_sha256": "3321467fa473dbaec2886b5561053377a6112e1c57464ae01bbf3b1253b79ce6",
+      "native_ordinal": 109,
+      "native_event": "exec-706e9513-dba1-4915-b848-345918641655",
+      "acquisition_id": "081e7bd77a494e0da78c01c824db19eb"
+    },
+    {
+      "alias": "mit-testregex-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MIT-testregex.txt",
+      "bytes": 1134,
+      "source_sha256": "6f24234c5af1086db34e47ad721d10335aa3f32f65e11aa94637399a387e5adb",
+      "native_ordinal": 114,
+      "native_event": "exec-e07c07f0-9556-493a-a918-a1fe24721e06",
+      "acquisition_id": "a3f87da0b0524d53ac5cd10b3a306698"
+    },
+    {
+      "alias": "mit-testregex-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MIT-testregex.json",
+      "bytes": 4691,
+      "source_sha256": "80e2d55d4123327e6d1c1ea585af5befe199814c3b518c14177455224f0422f7",
+      "native_ordinal": 119,
+      "native_event": "exec-2a03236e-7d03-415d-baf1-3b6e935057b1",
+      "acquisition_id": "e5888076443e425e907a8340364bb6ef"
+    }
+  ],
+  "conclusions": {
+    "MIT-Modern-Variant": "supported",
+    "MIT-Wu": "supported",
+    "MIT-advertising": "supported",
+    "MIT-enna": "supported",
+    "MIT-testregex": "supported"
+  }
+}

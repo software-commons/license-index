@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "zlib-acknowledgement-publisher-documentary-notice",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "NUnit 2.4.6 notice acknowledgement clause for edition-specific context",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "nunit-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "nunit-spdx-3290-legacy-replacement-nunit-246-notice-context",
+  "kind": "dependency",
+  "relation": "context",
+  "revision": 1
+}

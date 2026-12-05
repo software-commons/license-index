@@ -1,0 +1,154 @@
+{
+  "execution": "01a22404-a74e-7822-8c81-17abdf8d92f7",
+  "phase": "independent",
+  "events_sha256": "7286a06cd7b5b951f84ab8d67a0140532bfc85a013c1c8cfff066c1f1cd808b8",
+  "session_sha256": "1f94561255183f6827c756fc63fe0b94346a07796ba3e587c3929769092f74ae",
+  "source_manifest_sha256": "b6e5961a50a6dae79136d2ec3bf4f14c22d70340423c9ab7e636173c116ca7dc",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, Codex protocol, task brief template, adoption manifest, and CI workflow. The manifest records SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. For each binding, I\u2019ll assess authenticity, integrity, relevance, interpretation, applicability, and contradiction. I\u2019ll retain the inspection receipts, reproduce the comparison, and challenge the notice boundaries and edition differences as of November 28, 2026."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-ef0f8244-be5b-4605-8f29-1209bd83870d",
+      "acquisition_id": "b69ca8f8004341379f46f8b7bcb00fbc"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-65e730da-75e4-4411-9904-3e85038a7802",
+      "acquisition_id": "dc8ccfdc401841879a6c76f17d18544f"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-78c01d9c-4162-46bd-b1cf-1358883c4f6c",
+      "acquisition_id": "dcdf0bf950f2418f8f8142666294e5d3"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-fe2480c1-3c72-4bb7-9c35-a9b007229b0e",
+      "acquisition_id": "51c294f2815a4b81b803bce40f670498"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-a18f9731-f860-483d-821e-4e70af4cce19",
+      "acquisition_id": "7a6f2faba60d4f318e0cbce4da195d28"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-531b6a3f-5192-4fd7-be6c-d2fb63647535",
+      "acquisition_id": "06a805ad63bb4e00954facb183098e9b"
+    },
+    {
+      "alias": "apache-1-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/apache/httpd/3ed18253969134c39c56d9c91c77238e80d7f046/LICENSE",
+      "bytes": 2848,
+      "source_sha256": "1f879a5e91a7dcd657a065ed6e6e3fa171d60b8cce735757257131aaf5330c5c",
+      "native_ordinal": 49,
+      "native_event": "exec-80564ea5-e8a4-41b2-9929-53f2a37aa5cb",
+      "acquisition_id": "997ddc01f8904a6ca06fab71e91281aa"
+    },
+    {
+      "alias": "apache-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Apache-1.0.txt",
+      "bytes": 2507,
+      "source_sha256": "bea91cd78ce2cd6df0b21e83981a293d195b4ff53aec1cfecbd88d9de786315d",
+      "native_ordinal": 54,
+      "native_event": "exec-503aabe6-8d0f-44f3-a34c-1e5069df9018",
+      "acquisition_id": "a0facc64da554e63aea1f0c08e8937c8"
+    },
+    {
+      "alias": "apache-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Apache-1.0.json",
+      "bytes": 14119,
+      "source_sha256": "bd1e973ab955044f8fe79b1baed29cbd83a09d65e6bf2b80ead9854691f4f32e",
+      "native_ordinal": 58,
+      "native_event": "exec-8d000912-fb63-4862-a2a6-32340462c679",
+      "acquisition_id": "39fc5443aab34e40a846a1b6e6c48fdd"
+    },
+    {
+      "alias": "php-3-0-applied-notice-reference",
+      "url": "https://www.php.net/license/3_0.txt",
+      "bytes": 3746,
+      "source_sha256": "19eaaa202d35b5bedbdc114b87c07dc7fcd2d39aeffdf68745798ba48bbb2cfc",
+      "native_ordinal": 64,
+      "native_event": "exec-f51534e9-0490-4815-8c3a-4d026e697233",
+      "acquisition_id": "5111bbbea870491185c4412a0dc961fe"
+    },
+    {
+      "alias": "php-3-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/PHP-3.0.txt",
+      "bytes": 2846,
+      "source_sha256": "8c18adf2c052e52aa8376d40a445a840af2edab91aa5892a78bddf9421cf0a9d",
+      "native_ordinal": 69,
+      "native_event": "exec-7110ab06-6f0d-4f0b-99f9-1f11a75f28c4",
+      "acquisition_id": "4f6203ea882d4e72a28e342cc1dc8a73"
+    },
+    {
+      "alias": "php-3-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/PHP-3.0.json",
+      "bytes": 12697,
+      "source_sha256": "defeaea9eddc173527942262dfaebd27dc12a455fde415f37313b7e9c102a7ea",
+      "native_ordinal": 74,
+      "native_event": "exec-990ea3b5-3b7b-41e0-974a-67e4c60c62b0",
+      "acquisition_id": "90a5b5dfbc42473a8ae00a76ed3b4e6b"
+    },
+    {
+      "alias": "php-3-01-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/php/php-src/76b580d87afcbdd170853194ffcb80cee45894bd/LICENSE",
+      "bytes": 3218,
+      "source_sha256": "24e8e3a9529204ead9422fa17cf3ddd75d292a8763b87fdb20591964f2e6ebe0",
+      "native_ordinal": 79,
+      "native_event": "exec-ccee1f08-cecb-4aef-b6a5-af5ac0e93dbf",
+      "acquisition_id": "3bbf0595ca954ee5a68c180fd7dc2505"
+    },
+    {
+      "alias": "php-3-01-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/PHP-3.01.txt",
+      "bytes": 2855,
+      "source_sha256": "c288e228ae7ccd27a39a7d4011057c85769a85e5fa38e91e31cec1f5549b1e7e",
+      "native_ordinal": 84,
+      "native_event": "exec-05e5e214-71a9-47fc-8713-78e9a144daf1",
+      "acquisition_id": "ae8fd8d70b7949ff86651711736a4ff2"
+    },
+    {
+      "alias": "php-3-01-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/PHP-3.01.json",
+      "bytes": 12786,
+      "source_sha256": "b6e7e2b7e8cf874c0e957a49b2e507acd57f8c9b54d6252d0a054dfdab865d2f",
+      "native_ordinal": 89,
+      "native_event": "exec-3db7b88e-44bc-493b-9e4d-0a98fc6b16da",
+      "acquisition_id": "3bccf40e7af34a50bc9cfb273e0ada4b"
+    }
+  ],
+  "conclusions": {
+    "Apache-1.0": "supported",
+    "PHP-3.0": "supported",
+    "PHP-3.01": "supported"
+  }
+}

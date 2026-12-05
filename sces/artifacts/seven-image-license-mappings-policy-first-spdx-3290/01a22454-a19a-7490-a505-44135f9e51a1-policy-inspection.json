@@ -1,0 +1,266 @@
+{
+  "execution": "01a22454-a19a-7490-a505-44135f9e51a1",
+  "phase": "research",
+  "events_sha256": "c0227e607431f1584e5bbe1a0221bba4adcdc3aa82348809b1e72209d73bb7e3",
+  "session_sha256": "51e729f8cfe324a8f4465ac12983ab6a77dc84a03205dd1bb7072af3324ccfd8",
+  "source_manifest_sha256": "dc336f9f0ddec00bd663173d8b07dbccaa2396f1dfa201bb3977d86c716658b8",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task brief, adoption manifest and CI workflow. The manifest declares SCES-1.0 bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection receipts, apply all six checks to each dependency, and test the notice boundaries and wording differences. Publication requires a fresh independent review with separate receipts and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-b5461d00-404f-44a9-8da9-c9fd600f37a1",
+      "acquisition_id": "bc745d08def640939528354dc7831455"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-e44863b7-f876-45c2-89d5-4bace52cc05a",
+      "acquisition_id": "c3f461f788eb4137bcdfc9095d604a7b"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-c43ccb85-c457-496d-a2d0-76c9a96c810b",
+      "acquisition_id": "f6d7d526683040489bd69544b66cf761"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-f8b12e9a-5967-472d-9142-927ed703920c",
+      "acquisition_id": "4368fd4ad47d49d185f90bb67f9cfe35"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-62677e42-7644-42c8-859f-81e3ce24be8e",
+      "acquisition_id": "fe2536a9b63e41828402726a10673fdb"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-e65d53eb-13df-422d-9f82-bac4d0c41fd7",
+      "acquisition_id": "bfc21977b2db48f0be86b092facf78fb"
+    },
+    {
+      "alias": "ijg-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/libjpeg-turbo/ijg/5ead57a34a398aa798f35bd7a6abad19b2e453e2/README",
+      "bytes": 19945,
+      "source_sha256": "4cf9c190f184019b61c36bcc49d4a24ffeb2a838c6f1690d6c4db14cfb2d0478",
+      "native_ordinal": 49,
+      "native_event": "exec-a957ca3b-3408-44b2-b068-035a1914a1b5",
+      "acquisition_id": "addef9a5915e4476ad3943f1c98971ec"
+    },
+    {
+      "alias": "ijg-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/IJG.txt",
+      "bytes": 4244,
+      "source_sha256": "7658542977bfdced9e1059a6c934ce4281de76d103b831007b825917dc62511a",
+      "native_ordinal": 54,
+      "native_event": "exec-991ccd97-25e7-4d24-9dad-5d6e07feeeaa",
+      "acquisition_id": "cded1169ae40498ebd756c96c99b05a0"
+    },
+    {
+      "alias": "ijg-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/IJG.json",
+      "bytes": 18076,
+      "source_sha256": "0676e450a46355ff8f2cb68a483bfd62115a171416cfcce11cf9551ca1688c27",
+      "native_ordinal": 59,
+      "native_event": "exec-b03ef963-ef1c-4e44-a895-ead77d5d59e1",
+      "acquisition_id": "f5d65437eb7249c4a81235de2a621fff"
+    },
+    {
+      "alias": "ijg-short-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/libjpeg-turbo/ijg/cc7150e281999ac2642e21f13e2c160f68b1d675/README",
+      "bytes": 21281,
+      "source_sha256": "4d1aa851151800f7582481384cfa19bbab8fa29f3227a5e00cf840d14af61fe9",
+      "native_ordinal": 64,
+      "native_event": "exec-d9caa606-b1c9-4467-966f-4c94a989f98f",
+      "acquisition_id": "760a337d717c45f6bad6c8eef0301d56"
+    },
+    {
+      "alias": "ijg-short-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/IJG-short.txt",
+      "bytes": 1640,
+      "source_sha256": "fb29aceaac2fbe300b6d0791b007efb5a54844c971752ffb771779b49106eeae",
+      "native_ordinal": 69,
+      "native_event": "exec-0c469ce5-91db-427c-8a50-12013cd4d639",
+      "acquisition_id": "38724516f572431f9b7be7155151dc5d"
+    },
+    {
+      "alias": "ijg-short-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/IJG-short.json",
+      "bytes": 7192,
+      "source_sha256": "24778dd105e1044c057870ae754b4c4ff1bf11e2ab99542bd7274f5b16a81edf",
+      "native_ordinal": 74,
+      "native_event": "exec-85a30a70-de52-47ca-a39d-4a1e7e077154",
+      "acquisition_id": "82f64179790840ffac1c5a5bc67e3637"
+    },
+    {
+      "alias": "jasper-2-0-applied-notice-reference",
+      "url": "https://www.ece.uvic.ca/~frodo/jasper/LICENSE",
+      "bytes": 2744,
+      "source_sha256": "edf9f4257cc33a1f396f9b062ca4a01dca7c79747c7d85b8947e603e5166760e",
+      "native_ordinal": 79,
+      "native_event": "exec-95562e20-4d05-4bb6-87a8-f16abd66be9d",
+      "acquisition_id": "048f27e4c6b84d8d87584aea0d6d78ee"
+    },
+    {
+      "alias": "jasper-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/JasPer-2.0.txt",
+      "bytes": 2741,
+      "source_sha256": "c9911ffd3e0d18770b1fcdba9fb7cc1ecf942cf924771440e35872c40ae9e3e4",
+      "native_ordinal": 84,
+      "native_event": "exec-3b37d577-4ee8-4f36-bcc8-0a73ada25c4c",
+      "acquisition_id": "0eaffffdd05b441588a165ffeb501ee3"
+    },
+    {
+      "alias": "jasper-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/JasPer-2.0.json",
+      "bytes": 10462,
+      "source_sha256": "371d92c1238979bc70ef54b8e94f4305893428ae43f9ecbf182550117f9e1400",
+      "native_ordinal": 89,
+      "native_event": "exec-75464a65-981c-464d-85ba-2f11c76efa69",
+      "acquisition_id": "8964c72f1d7e4cb988237c8954c94a9b"
+    },
+    {
+      "alias": "libpng-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/pnggroup/libpng/df68ef4d5e1fc90a4def8a52f87096a2d95d7530/LICENSE",
+      "bytes": 4200,
+      "source_sha256": "eb1dc1541f3053633b737185e0fa24d5a5ed69e7c4a93d4db3235c436dbc6033",
+      "native_ordinal": 94,
+      "native_event": "exec-b66c9d25-8e0a-42d7-82b1-010ecfd0c929",
+      "acquisition_id": "85a19af5b22d4d3989993d40048faad9"
+    },
+    {
+      "alias": "libpng-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Libpng.txt",
+      "bytes": 4218,
+      "source_sha256": "7667a8c88c7a63690244988d626bcddd27ed895526e2c3ab1a9adb463a5fa287",
+      "native_ordinal": 99,
+      "native_event": "exec-b514ef17-1eb6-48d8-910f-196360165d83",
+      "acquisition_id": "d35671f82192486fa57227a31ec26d60"
+    },
+    {
+      "alias": "libpng-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Libpng.json",
+      "bytes": 16103,
+      "source_sha256": "461b60f8f35de085fbc446cfb9a5b4aeb43b727c4d01ff5831bfc63e0d175e52",
+      "native_ordinal": 104,
+      "native_event": "exec-ab9ce61a-d85f-43e3-bc06-e594d2af70f9",
+      "acquisition_id": "0593496e273e4f1ebc11f612c02f49ee"
+    },
+    {
+      "alias": "libpng-1-6-35-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/pnggroup/libpng/eddf9023206dc40974c26f589ee2ad63a4227a1e/LICENSE",
+      "bytes": 5338,
+      "source_sha256": "142da07fb4b0cceb861b2e69fe7e5b602f25ec7adc85b0a426133d9ee0d2e116",
+      "native_ordinal": 109,
+      "native_event": "exec-5d895ee5-b928-44d8-a733-ca96fdc5434d",
+      "acquisition_id": "189981104e644c4ab7a7ede3c6de8a43"
+    },
+    {
+      "alias": "libpng-1-6-35-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/libpng-1.6.35.txt",
+      "bytes": 3702,
+      "source_sha256": "215a4f10038a1103980ac5b30e88136a6431da726f19cc4ec6019cbbb9abd413",
+      "native_ordinal": 114,
+      "native_event": "exec-2ef2f496-32fe-495f-bf75-ef4d10e58f85",
+      "acquisition_id": "678e071a282f43d48d97d0baa634a70e"
+    },
+    {
+      "alias": "libpng-1-6-35-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/libpng-1.6.35.json",
+      "bytes": 15307,
+      "source_sha256": "021a48710e36b38d90bd3f0190b3a0f0dcd95009cdba64922294a915104c4707",
+      "native_ordinal": 119,
+      "native_event": "exec-4429078c-e2b4-4d1a-8849-aeb110681ce7",
+      "acquisition_id": "4bc35ddfe1be4f83b8907bc601768a9a"
+    },
+    {
+      "alias": "libpng-2-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/pnggroup/libpng/eddf9023206dc40974c26f589ee2ad63a4227a1e/LICENSE",
+      "bytes": 5338,
+      "source_sha256": "142da07fb4b0cceb861b2e69fe7e5b602f25ec7adc85b0a426133d9ee0d2e116",
+      "native_ordinal": 124,
+      "native_event": "exec-926e932c-561d-48d8-ae92-0892390d02d8",
+      "acquisition_id": "c6bd5ec427674815ab93ae6f15dcc92b"
+    },
+    {
+      "alias": "libpng-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/libpng-2.0.txt",
+      "bytes": 1551,
+      "source_sha256": "f207d0f7375b977f76ce2437962c1c12a646f15cda3df48d5472ac95eb68e8ff",
+      "native_ordinal": 129,
+      "native_event": "exec-23674baf-7796-46f5-9d62-b034e69a4e99",
+      "acquisition_id": "a995b624d2c34097b06b5b24e86c662d"
+    },
+    {
+      "alias": "libpng-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/libpng-2.0.json",
+      "bytes": 7186,
+      "source_sha256": "2dc40ea04eb5b09f135bf418a4634f408b894bd3c218342fd23542dc99c3bb85",
+      "native_ordinal": 134,
+      "native_event": "exec-c1522fb9-efbe-4673-8bb2-6a9403b5133b",
+      "acquisition_id": "f0238495ee744fe39db0300d7f8864c4"
+    },
+    {
+      "alias": "libtiff-applied-notice-reference",
+      "url": "https://gitlab.com/libtiff/libtiff/-/raw/b2dbe7cbc86860d25acecf658047f46d65959b16/LICENSE.md",
+      "bytes": 2416,
+      "source_sha256": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade",
+      "native_ordinal": 139,
+      "native_event": "exec-65204df0-512d-4da3-8d80-d5521b1e9701",
+      "acquisition_id": "4e19757fb9ff4ac1b7024cbb226b29dc"
+    },
+    {
+      "alias": "libtiff-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/libtiff.txt",
+      "bytes": 1139,
+      "source_sha256": "a6ecaa20c8c1b7a8215ed05e5f58764f821596e36d31acc05282c6154cf0dc44",
+      "native_ordinal": 144,
+      "native_event": "exec-5a324b4f-f326-40c9-b5e4-f377c2d851bd",
+      "acquisition_id": "00620283f5ea49a4b38ff4becbf53731"
+    },
+    {
+      "alias": "libtiff-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/libtiff.json",
+      "bytes": 4532,
+      "source_sha256": "59fc688c63f464b3e4df32344fdec79ff4bd7f61861d541e9a6bf2ff5b1d8446",
+      "native_ordinal": 149,
+      "native_event": "exec-e45b10e5-a37d-40f4-8fc4-f91deb7694da",
+      "acquisition_id": "2803a7551bfd4709bc895e364550a920"
+    }
+  ],
+  "conclusions": {
+    "IJG": "supported",
+    "IJG-short": "supported",
+    "JasPer-2.0": "supported",
+    "Libpng": "supported",
+    "libpng-1.6.35": "supported",
+    "libpng-2.0": "supported",
+    "libtiff": "supported"
+  }
+}
