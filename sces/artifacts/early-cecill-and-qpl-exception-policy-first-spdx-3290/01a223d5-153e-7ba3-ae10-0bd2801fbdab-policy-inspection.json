@@ -1,0 +1,154 @@
+{
+  "execution": "01a223d5-153e-7ba3-ae10-0bd2801fbdab",
+  "phase": "research",
+  "events_sha256": "a0c085486a3089103160151836abf7c17835b69edbe81ed9862a24dfdbcf9162",
+  "session_sha256": "e9fadcf1ec6aacd31d12ddfba2dc4fe1619e6f10b3f6168ceb80931c893f6248",
+  "source_manifest_sha256": "457ee1c8e1c90475fc617077f75cb387542fd1e36e614fb46f05dd3b678bba9b",
+  "policy_checkpoint": [
+    "I read the SCES-1.0 standard, research protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct inspection events, apply all six dependency checks, and test the exact edition, boundaries, and release. Publication qualification requires a separate fresh review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-81886984-6f4f-42db-8c3f-4bdd44576a8b",
+      "acquisition_id": "2ac2c229c08a4ed7badfb6b7675dfc97"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-7fab36cd-b912-4941-a601-45e13e5d2df5",
+      "acquisition_id": "7035aba941c4470aa90cce4212c49240"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-e01cd73c-bab6-43d9-8dd0-b08053e08112",
+      "acquisition_id": "a90b0600d38e4213824bb4a779d96a82"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-4aeb41be-17ef-4599-9eb2-26ef1a61668b",
+      "acquisition_id": "75f46eb5347e4d7b8f610390d1e1db47"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-fa2b6b30-150f-4d4a-99b0-2c316016eb85",
+      "acquisition_id": "0f68aac96a164f46a58b283063b6f123"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-b178bcd7-b9a0-4e79-aa06-16bb1eddebbd",
+      "acquisition_id": "e2d8bbf1f32e4a53b97cb54628f91cbd"
+    },
+    {
+      "alias": "cecill-1-0-applied-notice-reference",
+      "url": "https://cecill.info/licences/Licence_CeCILL_V1-fr.html",
+      "bytes": 31282,
+      "source_sha256": "d1e0fc2ef2484421a046e14b40fe028aeeffe485a318c970506a724541f2d13f",
+      "native_ordinal": 49,
+      "native_event": "exec-a8eb8506-98bb-464d-8fd6-a8f8a017815d",
+      "acquisition_id": "5744e146ac474065bc5d612e446ced41"
+    },
+    {
+      "alias": "cecill-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CECILL-1.0.txt",
+      "bytes": 21842,
+      "source_sha256": "39f0f3429a386e4ea95a3316187005a82678a640a79903e26da99fdf58a5c623",
+      "native_ordinal": 54,
+      "native_event": "exec-9164452f-8c60-4640-86a9-503a39ab7f50",
+      "acquisition_id": "f887f17fa6f44882b70296f86cc27f37"
+    },
+    {
+      "alias": "cecill-1-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/CECILL-1.0.xml",
+      "bytes": 30514,
+      "source_sha256": "c0bd0507ee2bb138a6d46fa1fe5aba496ddb9e163e3c8918b531ebc2ad791f06",
+      "native_ordinal": 59,
+      "native_event": "exec-dd24fea2-c78b-4f1a-aac8-894e6114a673",
+      "acquisition_id": "6f8639f4c5ba4b8fb49ae843b6087691"
+    },
+    {
+      "alias": "cecill-1-1-applied-notice-reference",
+      "url": "https://cecill.info/licences/Licence_CeCILL_V1.1-US.txt",
+      "bytes": 22744,
+      "source_sha256": "af3bb8a8586da53c2c1ee42ef1362a251068630026676797fbd399177af60e8e",
+      "native_ordinal": 64,
+      "native_event": "exec-6b4286fb-ae44-4867-a5da-fd2a2b597510",
+      "acquisition_id": "0ab8a8c6d86d412ba5ab2fb3df58d458"
+    },
+    {
+      "alias": "cecill-1-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/CECILL-1.1.txt",
+      "bytes": 21219,
+      "source_sha256": "f6e7067cb4f0ce195cc66767bad5f527aec66be5e29142c9fad984efb7aadc73",
+      "native_ordinal": 69,
+      "native_event": "exec-41e765e6-cfef-4822-8281-cd52caf5bdc5",
+      "acquisition_id": "b37d5754cbf34fc2829e7bd55533e6e1"
+    },
+    {
+      "alias": "cecill-1-1-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/CECILL-1.1.xml",
+      "bytes": 32906,
+      "source_sha256": "13be3f09010b7d319d0624b0ed1a1d33729f0932d595bcfd1ce754c7e09c8948",
+      "native_ordinal": 74,
+      "native_event": "exec-b8abad8f-3ae5-41f3-85d2-7e95f0deef03",
+      "acquisition_id": "48f138e5f8b74fc5aa99b2c7e288277c"
+    },
+    {
+      "alias": "qpl-1-0-inria-2004-exception-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/maranget/hevea/2b643b2a21d841c7d19e7c3df152bd1ea4916766/LICENSE",
+      "bytes": 30867,
+      "source_sha256": "53c647fe3a4e296eb0e995af9bbe6168387125c72fc71f2a1db2c996f492a9f8",
+      "native_ordinal": 79,
+      "native_event": "exec-5988fdbb-312f-4a19-a3d0-1734e4166452",
+      "acquisition_id": "6d263acf390f44679678f6072039f7cf"
+    },
+    {
+      "alias": "qpl-1-0-inria-2004-exception-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/QPL-1.0-INRIA-2004-exception.txt",
+      "bytes": 334,
+      "source_sha256": "083e76ab5c9be947fba231b640a4984f294b7a65df4fffae2845ef86e256908f",
+      "native_ordinal": 84,
+      "native_event": "exec-5e6d4d74-83cc-4188-8438-d346129c1c64",
+      "acquisition_id": "f80f02b44e3d426796dce9f144256d9c"
+    },
+    {
+      "alias": "qpl-1-0-inria-2004-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/QPL-1.0-INRIA-2004-exception.json",
+      "bytes": 1910,
+      "source_sha256": "8b1c69a844b79899655c553bae71a113465eef6113f33b3c128dd07574f5dc58",
+      "native_ordinal": 89,
+      "native_event": "exec-a48f1715-b5a5-401e-90e2-b807763cec56",
+      "acquisition_id": "9c313fbdf59a4de2a0a082e2cb5bc772"
+    }
+  ],
+  "conclusions": {
+    "CECILL-1.0": "supported",
+    "CECILL-1.1": "supported",
+    "QPL-1.0-INRIA-2004-exception": "supported"
+  }
+}
