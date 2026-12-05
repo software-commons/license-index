@@ -1,6 +1,6 @@
 # Prospective documentary decisions for ten bounded source representations
 
-This internal decision table assigns prospective active Index identities to the exact source responses below, subject to separate fresh source-bound research, independent challenge review, custody audit, and pinned SCES qualification. Each SHA-256 bounds a complete captured response. A source page can contain other terms; review must confirm the exact named instrument boundary.
+The Index prospectively assigns an active documentary lifecycle and the named identities to the exact source responses below, subject to separate fresh source-bound research, independent challenge review, custody audit, and pinned SCES qualification. Each SHA-256 bounds a complete captured response. A source page can contain other terms; review must confirm the exact named instrument boundary.
 
 | Prospective entity | SPDX 3.29.0 identifier | Display name | Kind | Exact source SHA-256 | Source |
 | --- | --- | --- | --- | --- | --- |
