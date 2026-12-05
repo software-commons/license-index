@@ -1,0 +1,135 @@
+{
+  "execution": "01a222dd-4620-7231-b8df-737d758ac04d",
+  "phase": "research",
+  "events_sha256": "9a491a0d0ab3b3391e601df201753f9a0af6048dc58287b3454007bcc3d01665",
+  "session_sha256": "d7ce46d764aeebd0d13f1916a361bb1c5ff5b97ee6e660a78ce8aaeb4892cecc",
+  "source_manifest_sha256": "71562c8b8c01ce0a1839f0714231b7a3b9cbcaeeafbc572fca40e2ac64af1a15",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, Codex protocol, task brief, Index adoption manifest, and CI workflow. The manifest records SCES-1.0 bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit pins match `ab26f278422772f2d9e5d4dd016407d14372a710`, the revision of the three policy originals. I\u2019ll retain direct-inspection receipts, apply the six evidence checks to each dependency, and test the exact edition and release boundaries. SCES requires a separate fresh review before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-f25c3038-2b84-4336-ac2a-ff32959e3ef9",
+      "acquisition_id": "ddb3d8a7713747abbf0827d7973b8366"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-2ccaf42d-22b3-48d6-a498-a172be88ac73",
+      "acquisition_id": "80779cdfbda0468fbfaefc2d57f8c740"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-8e4b3496-90e7-43ae-bf23-83c3d4a192fd",
+      "acquisition_id": "0d4925b0c6a34c09b44496b5df693ddb"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-acb3bb51-1157-434d-878d-4341afebaf87",
+      "acquisition_id": "5325390756b14fbeb1f0e2bfd9b01f69"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-b8e444d8-24a1-464a-ba33-c3e7088cc03d",
+      "acquisition_id": "76535aa75e6e45e2a56a51b74719ad41"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "fcl-1-0-mit-candidate",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/registry/candidates/01/017c988ca62b4c5fa607e86aa1a10b4a.json",
+      "bytes": 1194,
+      "source_sha256": "799b855c3885ebec7a7f32340a5b2d1eea8954b16a3d37a0581b6affd7fefd1a",
+      "native_ordinal": 44,
+      "native_event": "exec-158521a9-0178-40f9-97c1-bb20868c148f",
+      "acquisition_id": "c91c29ab632a4597bb583ccc84a5a3e7"
+    },
+    {
+      "alias": "fcl-1-0-mit-template",
+      "url": "https://raw.githubusercontent.com/keygen-sh/fcl.dev/df535ee89b52fbc2a43530b47096b24db908e8e4/FCL-1.0-MIT.md",
+      "bytes": 4686,
+      "source_sha256": "7f96651038a80c680bb67a11e9e9e6007e5b1cb6ef02660b5fe5fb60daa3ad05",
+      "native_ordinal": 49,
+      "native_event": "exec-c73ce6d9-3989-49d6-8a6b-6a574bfdc77b",
+      "acquisition_id": "61335a52e6b8484fb2e37d0b97767ab9"
+    },
+    {
+      "alias": "fcl-1-0-mit-applied",
+      "url": "https://raw.githubusercontent.com/flipt-io/flipt/8e168c86dc43c89de1841f464528ca307d8e1c48/LICENSE",
+      "bytes": 4687,
+      "source_sha256": "88f7af9b7462e61593c3af8422cffac974fbe7c0c66c748d3fb8c94b6c12c0c9",
+      "native_ordinal": 54,
+      "native_event": "exec-388510a4-4c13-41c2-9055-7058314dc151",
+      "acquisition_id": "4ad82ec405a54e59b33243a25e1a3371"
+    },
+    {
+      "alias": "fcl-1-0-mit-fsl-control",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FSL-1.1-MIT.txt",
+      "bytes": 4219,
+      "source_sha256": "0905af4c021cb64aff11a80aae7f25f0d7bafc69c14e97992273873d175a718b",
+      "native_ordinal": 59,
+      "native_event": "exec-60308d47-e9e6-49de-b8bb-ef66d2f85199",
+      "acquisition_id": "749938a72642437485c1972de286b51e"
+    },
+    {
+      "alias": "fcl-1-0-alv2-candidate",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/registry/candidates/40/4013dad1ba30417e9448cedd6e2d7d70.json",
+      "bytes": 1262,
+      "source_sha256": "b1c0b43aca17933975a3ddb5312a75d7b01e231877be3591486d9f9061ca13d2",
+      "native_ordinal": 63,
+      "native_event": "exec-f4dcbd04-4927-49e7-9c1d-2da86ba85a4f",
+      "acquisition_id": "a2ec6d68601045a6a2f0eab9dc7905ed"
+    },
+    {
+      "alias": "fcl-1-0-alv2-template",
+      "url": "https://raw.githubusercontent.com/keygen-sh/fcl.dev/df535ee89b52fbc2a43530b47096b24db908e8e4/FCL-1.0-ALv2.md",
+      "bytes": 4218,
+      "source_sha256": "11a2f863cd696c2f45187446d235d57e897d02f839f3f93abfa5185af7d3cbe3",
+      "native_ordinal": 69,
+      "native_event": "exec-943f3355-ac51-4135-818d-48e795c18eb1",
+      "acquisition_id": "0cba5b2509d34943a770ceacb2b07f9e"
+    },
+    {
+      "alias": "fcl-1-0-alv2-applied",
+      "url": "https://raw.githubusercontent.com/keygen-sh/keygen-api/2f2bdba0a9b53257c545c4cabdbba40960cda903/LICENSE.md",
+      "bytes": 4217,
+      "source_sha256": "d363c888471a1e0f6c7adadd1d27407bbecaae40f8fac3032fa6cb495ef5ee6b",
+      "native_ordinal": 74,
+      "native_event": "exec-5874b7b8-e7d6-414d-a694-dc23845c3af6",
+      "acquisition_id": "31b482e02b6847fa9453f5c7e58e3b16"
+    },
+    {
+      "alias": "fcl-1-0-alv2-fsl-control",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FSL-1.1-ALv2.txt",
+      "bytes": 3751,
+      "source_sha256": "36b6082235c0a2105174927fc57cc6ae9c41f45a08af2bdcaee18a8dace56177",
+      "native_ordinal": 79,
+      "native_event": "exec-96cea1e5-d8c8-4f3b-ad64-4424c1029dae",
+      "acquisition_id": "849f4907d9964804b338ebe5d0a72a1e"
+    }
+  ],
+  "conclusions": {
+    "Keygen FCL-1.0-MIT": "supported",
+    "Keygen FCL-1.0-ALv2": "supported"
+  }
+}

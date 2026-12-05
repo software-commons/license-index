@@ -1,0 +1,85 @@
+{
+  "execution": "01a222f0-c09e-7230-9aac-adba471eccdf",
+  "method": {
+    "path": "sces/artifacts/polyform-publisher-mappings/executed-comparison.js",
+    "sha256": "837bad0c44708b135f3c4668c61283b3f6045a123d2f4df84dc9bb0e506a2aa4"
+  },
+  "native_call": "call_f8475ae314934177802ad7e7a5d69e72",
+  "native_script_sha256": "837bad0c44708b135f3c4668c61283b3f6045a123d2f4df84dc9bb0e506a2aa4",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "polyform-strict-candidate": "exec-491a7822-f744-462a-976d-ab4bb83b9749",
+    "polyform-strict-template": "exec-799746d3-851b-410c-a265-a661b5852247",
+    "polyform-strict-applied": "exec-bae4d0b5-5345-4be1-81c0-937188f77473",
+    "polyform-free-trial-candidate": "exec-a5293adf-1ee7-4ffc-b823-1095d14d12f4",
+    "polyform-free-trial-template": "exec-1ea0a5c7-f613-4382-940b-659fb1b0da06",
+    "polyform-free-trial-applied": "exec-5904f08b-4c0b-4872-a78c-aeb14ffbde17",
+    "polyform-internal-use-candidate": "exec-e658dbe4-b676-4ee4-a12c-f7f10266472f",
+    "polyform-internal-use-template": "exec-4875d2bc-65ab-4576-8a76-81bf04946990",
+    "polyform-internal-use-applied": "exec-1cb50198-3d11-46ac-97c3-0f70ebcf8546",
+    "polyform-published-text-scope": "exec-ce6a1844-b2d6-4987-9e9f-758995701d4e",
+    "polyform-published-text-terms": "exec-5375c96e-e086-4921-8d9f-f54a9887c411"
+  },
+  "replay": {
+    "PolyForm Project Strict 1.0.0": {
+      "sourceAndEditionMatch": true,
+      "bothContainEditionClause": true,
+      "distinctRawRepresentations": true,
+      "tokenCounts": [
+        559,
+        559
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "polyform-strict-1-0-0-document-reuse": {
+      "samePublisherCommit": true,
+      "publishedFormListed": true,
+      "textLicenseApplies": true,
+      "contributorCopyrightGrant": true,
+      "removalConditionAppliesToChanges": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "PolyForm Project Free Trial 1.0.0": {
+      "sourceAndEditionMatch": true,
+      "bothContainEditionClause": true,
+      "distinctRawRepresentations": true,
+      "tokenCounts": [
+        514,
+        514
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "polyform-free-trial-1-0-0-document-reuse": {
+      "samePublisherCommit": true,
+      "publishedFormListed": true,
+      "textLicenseApplies": true,
+      "contributorCopyrightGrant": true,
+      "removalConditionAppliesToChanges": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "PolyForm Project Internal Use 1.0.0": {
+      "sourceAndEditionMatch": true,
+      "bothContainEditionClause": true,
+      "distinctRawRepresentations": true,
+      "tokenCounts": [
+        541,
+        541
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "polyform-internal-use-1-0-0-document-reuse": {
+      "samePublisherCommit": true,
+      "publishedFormListed": true,
+      "textLicenseApplies": true,
+      "contributorCopyrightGrant": true,
+      "removalConditionAppliesToChanges": true,
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

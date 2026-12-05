@@ -1,0 +1,32 @@
+{
+  "execution": "01a22292-c10a-7c11-9f49-1b25ee5086ac",
+  "method": {
+    "path": "sces/artifacts/cpol-issuer-page/executed-comparison.js",
+    "sha256": "6958df1df4e0b380fd3e9c709422f900eedefde6b6953e3236c8d4756ad3b1e1"
+  },
+  "native_call": "call_4e69fa2d34cc4f82a661c4d98ae26903",
+  "native_script_sha256": "6958df1df4e0b380fd3e9c709422f900eedefde6b6953e3236c8d4756ad3b1e1",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-82167b13-5c74-40c3-9a86-89f32a6af8de",
+    "cpol-1-02-applied-notice-reference": "exec-1fec7d1f-cc56-48f3-9ce0-bcdc080f0108",
+    "cpol-1-02-spdx-3290-text": "exec-7f3a9f03-d6f8-431d-854a-3bd99b47bf82",
+    "cpol-1-02-spdx-3290-detail": "exec-ff7cde6e-1196-476e-9ce2-368968a42698"
+  },
+  "replay": {
+    "CPOL-1.02": {
+      "identifierMatches": true,
+      "nondeprecated": true,
+      "detailTextMatches": true,
+      "exactRelease": true,
+      "issuerHeadingAndHistory": true,
+      "singleContextualVariant": true,
+      "tokenCounts": [
+        1880,
+        1880
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
