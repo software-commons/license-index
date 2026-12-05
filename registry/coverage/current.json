@@ -8,7 +8,7 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 353,
+      "accepted_entities": 375,
       "beyond_spdx_dispositions": {
         "accepted": 2,
         "excluded": 1,
@@ -17,11 +17,11 @@
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 385,
+        "accepted": 402,
         "excluded": 1,
         "historical": 6,
         "non-license": 2,
-        "unresolved": 446
+        "unresolved": 429
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -98,10 +98,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2238,
-      "recorded_independently_reviewed_claims": 1235,
+      "recorded_claim_revisions": 2282,
+      "recorded_independently_reviewed_claims": 1279,
       "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1130,
+      "selected_claims": 1174,
       "status": "qualified-selection"
     },
     "research": {
@@ -122,11 +122,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims.",
   "predecessor": {
-    "commit": "c49f420b5ca04d6dc4b784fdd38e0bcabf2db99c",
-    "sha256": "8b305100b32452527be8b971a4744b494e8cb5abd444cfc605f9c57108f5ace6",
-    "snapshot": "registry/coverage/snapshots/2026-12-05-historical-python-license-references-0-2-54.json"
+    "commit": "1b6f9b354346010d82b07027740bc33e31bad68c",
+    "sha256": "561d523e4e3b698356b9a05a4a6fde96e95351975c3c9f41bc0740503ec416a9",
+    "snapshot": "registry/coverage/snapshots/2026-12-05-image-x11-font-license-references-0-2-55.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -244,10 +244,12 @@
       "Add provisional profiles for 15 exact GNU FDL identifiers and LGPL-2.1-or-later from already selected edition and identity evidence.",
       "Admit six exact historical Python license identifiers and select their separately reviewed documentary identity and SPDX correspondence claims. Preserve existing text and installation scope.",
       "Reconcile six independently verified historical SPDX exception and Nunit catalog identifiers from the reviewed predecessor.",
-      "Admit 19 exact image, X11, and font reference identities and select their separately reviewed documentary identity and SPDX correspondence claims."
+      "Admit 19 exact image, X11, and font reference identities and select their separately reviewed documentary identity and SPDX correspondence claims.",
+      "Admit 22 exact GNU, toolkit, and Unicode reference identities and select their separately reviewed documentary identity and SPDX correspondence claims.",
+      "Preserve five earlier reviewed historical candidate dispositions for deprecated GNU combinations while adding their historical entity evidence."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-05-image-x11-font-license-references-0-2-55.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-gnu-toolkit-unicode-license-references-0-2-56.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
