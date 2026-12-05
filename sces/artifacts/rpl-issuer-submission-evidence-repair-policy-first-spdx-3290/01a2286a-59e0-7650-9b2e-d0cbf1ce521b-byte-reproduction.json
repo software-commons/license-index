@@ -1,0 +1,33 @@
+{
+  "execution": "01a2286a-59e0-7650-9b2e-d0cbf1ce521b",
+  "method": {
+    "path": "sces/artifacts/rpl-issuer-submission-xml/executed-comparison.js",
+    "sha256": "58e755c7ae4658e5fd69a6a6f1fa32e6c3c0ac8d6f948039ac479291bb5e44e7"
+  },
+  "native_call": "call_2b29d97f9eb842a49c5dc313016b0af9",
+  "native_script_sha256": "58e755c7ae4658e5fd69a6a6f1fa32e6c3c0ac8d6f948039ac479291bb5e44e7",
+  "replay": {
+    "RPL-1.5": {
+      "alteredControlRejected": true,
+      "exactRelease": true,
+      "identifierMatches": true,
+      "issuerEditionAndExhibit": true,
+      "issuerSubmissionLinked": true,
+      "normalizedMatch": true,
+      "tokenCounts": [
+        5085,
+        5085
+      ],
+      "wrappingExplained": true,
+      "xmlEditionAndExhibit": true
+    }
+  },
+  "source_captures": {
+    "rpl-1-5-applied-notice-reference": "exec-ffa37c83-d5f2-4714-a57d-b5abb0cc7f25",
+    "rpl-1-5-spdx-3290-text": "exec-0406e86b-3c36-43e6-9744-a202c736b96c",
+    "rpl-1-5-spdx-3290-xml": "exec-857577a2-8f8e-4a65-81d0-8589ab8560e2",
+    "rpl-issuer-approval-submission": "exec-6ec774da-7a04-498c-bc2a-b1780456ea36",
+    "spdx-3290-data-release-tag": "exec-9f4fdee8-eadb-44fc-ad8f-7e57ac096b15"
+  },
+  "terminal_newline_differs": false
+}

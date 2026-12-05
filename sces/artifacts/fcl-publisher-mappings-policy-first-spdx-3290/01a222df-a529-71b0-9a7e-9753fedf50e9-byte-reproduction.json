@@ -1,0 +1,48 @@
+{
+  "execution": "01a222df-a529-71b0-9a7e-9753fedf50e9",
+  "method": {
+    "path": "sces/artifacts/fcl-publisher-mappings/executed-comparison.js",
+    "sha256": "3ca4153249428599609710eccdf3af89fffd251f0386dd771ac72c12799edb75"
+  },
+  "native_call": "call_511bb2f57449456998ff9ff7a36f06a1",
+  "native_script_sha256": "3ca4153249428599609710eccdf3af89fffd251f0386dd771ac72c12799edb75",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "fcl-1-0-mit-candidate": "exec-39a86f64-4733-494f-b202-2f59c666e020",
+    "fcl-1-0-mit-template": "exec-0191c383-b786-45f4-a6e6-4559d667b37d",
+    "fcl-1-0-mit-applied": "exec-bb1a3784-6051-4212-b943-5947a5addd29",
+    "fcl-1-0-mit-fsl-control": "exec-c5fd87ee-c371-45fc-9c6c-bf1c6990a169",
+    "fcl-1-0-alv2-candidate": "exec-2ef625e8-f41a-4cfd-b3fd-ae120b4782fb",
+    "fcl-1-0-alv2-template": "exec-8007d36b-a974-443f-a575-8abfc131227e",
+    "fcl-1-0-alv2-applied": "exec-af950f4d-f7ca-40ee-8182-150bb516aa47",
+    "fcl-1-0-alv2-fsl-control": "exec-a411a9ed-fdde-47f0-b4b4-19534c3941f2"
+  },
+  "replay": {
+    "Keygen FCL-1.0-MIT": {
+      "candidateMatches": true,
+      "exactEditionAndAbbreviation": true,
+      "identicalCommonTermsDifferentFutureGrant": true,
+      "fixedFslDiffersInKeyClause": true,
+      "openingNoticeExcluded": true,
+      "tokenCounts": [
+        709,
+        709
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Keygen FCL-1.0-ALv2": {
+      "candidateMatches": true,
+      "exactEditionAndAbbreviation": true,
+      "identicalCommonTermsDifferentFutureGrant": true,
+      "fixedFslDiffersInKeyClause": true,
+      "openingNoticeExcluded": true,
+      "tokenCounts": [
+        638,
+        638
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

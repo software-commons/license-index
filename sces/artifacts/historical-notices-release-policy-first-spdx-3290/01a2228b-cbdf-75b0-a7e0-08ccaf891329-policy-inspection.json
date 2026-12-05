@@ -1,0 +1,144 @@
+{
+  "execution": "01a2228b-cbdf-75b0-a7e0-08ccaf891329",
+  "phase": "independent",
+  "events_sha256": "e69076b1c0cf8e29a9bdaa2204b475e9131381b59f8751b98ecad044a138ee5b",
+  "session_sha256": "74e77a66bb56895aafd2e73c70e82e7eeac93747af4850916e48420c084720ff",
+  "source_manifest_sha256": "164797d4bded5f872d3b24d5676aac154583f668d89cff361a78fcec5743da5f",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, Codex protocol, task brief, License Index adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy document revision `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct inspection events, apply all six dependency checks, reproduce the comparison, and challenge the notice boundaries, modifiers, and release applicability within the November 28, 2026 cutoff."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d71b6542-2ece-42a8-b1b5-b71a524a2fd4",
+      "acquisition_id": "3c5c2a5ebb8c49e6994153a1aa510abc"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-2f88c97e-83a7-4d78-9266-5061c012ebe8",
+      "acquisition_id": "889695ac1c404baba62a477c585e9110"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-aebb9339-a121-40df-bdd5-df271147a6b3",
+      "acquisition_id": "b6da1478d08f4fb08a728e30250adccc"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-da23a78d-b968-4921-84ec-fd30291b7f0c",
+      "acquisition_id": "408943fb88fe4a95b8422d961a9a4436"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-fb89aa3b-e8db-47ad-a16e-bf0bb6b90d16",
+      "acquisition_id": "546993f88c604e3d8403f004b0f9d4ab"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-e0ce36b1-7aeb-49fe-93be-6564d850d832",
+      "acquisition_id": "9d0e112e87ed4d7bb1570d6cdc826894"
+    },
+    {
+      "alias": "mitnfa-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/npm/cli/db46dd1cdd9db597cf42a52ebbab5ad580d26670/LICENSE",
+      "bytes": 2769,
+      "source_sha256": "d0761f28a03203c3a2c3f0b2f7053563ddd909a4e21bb79b399553aadbf7ee1c",
+      "native_ordinal": 49,
+      "native_event": "exec-3e1bd26d-f918-47d0-a562-d4a2a95766a1",
+      "acquisition_id": "717740cc40d14be1b001fe1f5e25b722"
+    },
+    {
+      "alias": "mitnfa-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/MITNFA.txt",
+      "bytes": 1531,
+      "source_sha256": "d436716f7a05466f52443893079761c8a88f4967d0ef490fabc0a1c9ef1c3a1d",
+      "native_ordinal": 54,
+      "native_event": "exec-fd7450b8-1022-48ef-a9ba-df1cb8025d15",
+      "acquisition_id": "bed8dd364410451e985d6fca424e236e"
+    },
+    {
+      "alias": "mitnfa-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/MITNFA.json",
+      "bytes": 5502,
+      "source_sha256": "d4f559c02d7d71383234dfcd087ba54fbfd109458049da589315fdaaa9907660",
+      "native_ordinal": 59,
+      "native_event": "exec-0af3449c-5eb1-44fc-b734-824635a84868",
+      "acquisition_id": "422d02fd50a744e0b14b4ddce75cd658"
+    },
+    {
+      "alias": "npm-v132-annotated-tag",
+      "url": "https://api.github.com/repos/npm/cli/git/tags/c66c3297bd978eaa7b427cb20f8f96d9c0785722",
+      "bytes": 1758,
+      "source_sha256": "ef436fa3c5d6465e8ec4c795610a194d2eef280db312095baf892ea8b676ba62",
+      "native_ordinal": 64,
+      "native_event": "exec-b2d2b1e2-9f12-423a-8733-9a5389780829",
+      "acquisition_id": "4a9533511c6b4182878ddc37faae26c1"
+    },
+    {
+      "alias": "hpnd-netrek-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/lkundrak/koules/15828dc231ff84e15a19d66a182e6cf74aadcf77/copyright.h",
+      "bytes": 770,
+      "source_sha256": "cbd4a10c626ddf9e94b17b504e2bbffe94d0decbe60d9a0b4bd2c1c7586061a1",
+      "native_ordinal": 69,
+      "native_event": "exec-9a884394-a925-44d4-ad53-e3ecdd058925",
+      "acquisition_id": "75fd6d268e8d4d6ca0233a35d1d6615c"
+    },
+    {
+      "alias": "hpnd-netrek-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/HPND-Netrek.txt",
+      "bytes": 496,
+      "source_sha256": "f64ff9591b7369fdeb9d52ea7966121b81176155d95001b3a41b5fac553891ec",
+      "native_ordinal": 74,
+      "native_event": "exec-fcac34fb-ad5d-4628-87bd-ced439c206bd",
+      "acquisition_id": "c13fbbe0f2734be194f10ef8e4f66b39"
+    },
+    {
+      "alias": "hpnd-netrek-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/HPND-Netrek.json",
+      "bytes": 2296,
+      "source_sha256": "72de1727be06b632842f76ca2e265355466d25a6245e23c50656fcefc52a4e63",
+      "native_ordinal": 79,
+      "native_event": "exec-23f16f29-c785-4b87-a89c-c23bacecb160",
+      "acquisition_id": "69ea7673c53743e9910fe4624d181dc6"
+    },
+    {
+      "alias": "koules-14-import-commit",
+      "url": "https://api.github.com/repos/lkundrak/koules/git/commits/15828dc231ff84e15a19d66a182e6cf74aadcf77",
+      "bytes": 848,
+      "source_sha256": "e64645eff81367a031b98937c4f17ef0df0f9ecbd8e10196febafe87a72d4a4c",
+      "native_ordinal": 84,
+      "native_event": "exec-9a7aa935-caa5-49a8-8ce5-cf3d469fe9ac",
+      "acquisition_id": "9771c478a64442f49df06eb031b2e72b"
+    }
+  ],
+  "conclusions": {
+    "MITNFA": "supported",
+    "HPND-Netrek": "supported"
+  }
+}

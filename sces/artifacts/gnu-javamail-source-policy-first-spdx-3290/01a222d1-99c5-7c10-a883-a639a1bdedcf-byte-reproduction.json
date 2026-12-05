@@ -1,0 +1,36 @@
+{
+  "execution": "01a222d1-99c5-7c10-a883-a639a1bdedcf",
+  "method": {
+    "path": "sces/artifacts/gnu-javamail-source/executed-comparison.js",
+    "sha256": "732d143ce7c6f9b60fc935ffaec3f1fb6ee65a90a07483915f46cb2fd72c6311"
+  },
+  "native_call": "call_e60b8c0969314a429cb2b539b6e4e9f6",
+  "native_script_sha256": "732d143ce7c6f9b60fc935ffaec3f1fb6ee65a90a07483915f46cb2fd72c6311",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-b5c43920-4c0d-4918-b229-6cf23586b705",
+    "gnu-javamail-exception-applied-notice-reference": "exec-181a1423-9c58-4034-9c1c-167c31e590c9",
+    "gnu-javamail-exception-spdx-3290-text": "exec-7c94b047-db0a-485d-8d3f-ec1f999a6930",
+    "gnu-javamail-exception-spdx-3290-detail": "exec-fb8c5861-3a11-4a71-9465-aa743a9ea801",
+    "gnu-javamail-read-only-message-reference": "exec-8e7f1f8e-21fc-473c-8b87-4a9ce50255e5",
+    "gnu-javamail-publisher-release": "exec-14ddad20-aaf3-471d-87c9-df71e5c8fadf"
+  },
+  "replay": {
+    "gnu-javamail-exception": {
+      "identifierMatches": true,
+      "nondeprecated": true,
+      "detailTextMatches": true,
+      "exactRelease": true,
+      "upstreamIdentifiesRelease": true,
+      "bothSpecimensUseGpl2OrLaterWording": true,
+      "disclaimerReferencesDiffer": true,
+      "tokenCounts": [
+        57,
+        57,
+        57
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}
