@@ -1,0 +1,126 @@
+{
+  "execution": "01a22445-5e52-7582-89fb-eeab28029086",
+  "phase": "independent",
+  "events_sha256": "979511a46aeea94d5779d20a7a3e34dfebe4f7426edbcf1e25d8461bcceb8217",
+  "session_sha256": "28fe51a1afc394394ca753517f50641c95023e0f4ff6e902f2745972cea58670",
+  "source_manifest_sha256": "d611ff67852cff751f8805d78b87aa26c8130811f0743bef17175c4a8e8310bb",
+  "policy_checkpoint": [
+    "I read the complete Evidence Standard, Codex Research Protocol, task template, adoption manifest, and CI workflow. The manifest declares SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the fresh inspection receipts, apply all six dependency checks, reproduce the comparison for the pinned SPDX release, and challenge the notice boundaries and modifiers."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-c7dc7e68-ba2c-42de-8fa7-84582fe8c0c0",
+      "acquisition_id": "3bf07e3413874278a32ae505ff4443ff"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-22f54188-2684-473d-bc73-fd8e6f6b23b5",
+      "acquisition_id": "245b7e49203e4b7f82c106fbe2f1e115"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-72b20546-40a3-4439-a88b-51f998196294",
+      "acquisition_id": "85777883191f442d8ee07c74281c5c38"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-aa9d77e2-590d-42c7-a083-526a4ebfa85a",
+      "acquisition_id": "9cb437dd51724f7dbbc564ebb15cac46"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-bcc7be0e-e787-4a8a-a06d-e5d026003adf",
+      "acquisition_id": "05bb3bfdd77e41e1866eecc6f259009e"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-fecaf1d9-4e2f-4323-b76c-fa1f903f6e04",
+      "acquisition_id": "c1d3b4291d1442878c3055ae794468f0"
+    },
+    {
+      "alias": "rpl-1-1-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/412",
+      "bytes": 40797,
+      "source_sha256": "d4b159c288d1bdce21cf48befbb74f1e14427575909755a26fd34f79a7042f51",
+      "native_ordinal": 49,
+      "native_event": "exec-8aa061ab-cdd9-4416-bac4-87702c540d18",
+      "acquisition_id": "4da3343a52164f90a3bdd6e4e9530d72"
+    },
+    {
+      "alias": "rpl-1-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/RPL-1.1.txt",
+      "bytes": 33931,
+      "source_sha256": "ea8d9811a051e7de6b7404ea1795dc4233a95d92950cb8c213e0f4245f181cac",
+      "native_ordinal": 54,
+      "native_event": "exec-3075a5c8-6d52-4b17-b7e8-f16e023853e2",
+      "acquisition_id": "25395d7d8c8b4e60aa8eda0801b42c20"
+    },
+    {
+      "alias": "rpl-1-1-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/RPL-1.1.xml",
+      "bytes": 45189,
+      "source_sha256": "55348f12b61ae9cba4b89098a35de104efb6b030e2a92b64e80506a1cc195c9e",
+      "native_ordinal": 59,
+      "native_event": "exec-90326d37-5bde-46d0-8428-55927de63d09",
+      "acquisition_id": "7f228d46340b4e6da7c35459208521f0"
+    },
+    {
+      "alias": "watcom-1-0-applied-notice-reference",
+      "url": "https://opensource.org/wp-json/wp/v2/license/417",
+      "bytes": 26735,
+      "source_sha256": "adec519a2dd9aa8787e29b73b94a63d688301ca2b646a767cfc0e73ceeb122c8",
+      "native_ordinal": 64,
+      "native_event": "exec-cc01828d-1277-4d63-905f-0fdbc778a3d7",
+      "acquisition_id": "2a1edef5f1c84b50a09ff4a7c02affea"
+    },
+    {
+      "alias": "watcom-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Watcom-1.0.txt",
+      "bytes": 20972,
+      "source_sha256": "6aae307240e425f74bdf26242e08e170f701a5c97db796c363200b4a231ee680",
+      "native_ordinal": 69,
+      "native_event": "exec-11e114ac-6f19-45b2-ad31-4f9d79367aa0",
+      "acquisition_id": "d96fe2144f1940f7879b86e4a703942b"
+    },
+    {
+      "alias": "watcom-1-0-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/Watcom-1.0.xml",
+      "bytes": 29622,
+      "source_sha256": "98de0bc591f3e5cc8f5ca4beee2807ee6b7d2d050985e76bdcc6c4dd850ca329",
+      "native_ordinal": 74,
+      "native_event": "exec-8db136fe-c988-48ee-9fcb-159f25c1266b",
+      "acquisition_id": "1fc553b668f84d7fb4a10f3ce782cb50"
+    }
+  ],
+  "conclusions": {
+    "RPL-1.1": "supported",
+    "Watcom-1.0": "supported"
+  }
+}

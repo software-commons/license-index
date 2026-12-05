@@ -1,0 +1,125 @@
+{
+  "execution": "01a22353-243b-7013-9a83-0f3a8f54a258",
+  "phase": "research",
+  "events_sha256": "cfb24783fa1f1fd13e7c887b8d223e61c292741d37219e83adac19433f0f1757",
+  "session_sha256": "670ad5e2fc58d535edcc220706fd0fe9227e021ff69b201373dd509d3c63293f",
+  "source_manifest_sha256": "f1f49ef90425b1bf6bd3d94f7d661a7194a65c2c473c3d02ea805acbe1019b46",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, research protocol, task brief, adoption manifest, and CI workflow. The manifest declares SCES-1.0 bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy document commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the direct-inspection receipts and check each binding for authenticity, integrity, relevance, interpretation, applicability, and contradiction. Canonical publication requires a separate fresh review, including targeted challenges and reproduction of the comparison."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-b470c711-1db0-46b0-b0ee-81810b8efb26",
+      "acquisition_id": "94b1ba121e244046a2aa22df0a604f1a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-1cbae872-8ae6-4e34-a222-5b79e1410609",
+      "acquisition_id": "2c6c551e35e34c5fb45cb965a0659d16"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-d67f50ad-a1ed-45b4-a6bf-8af5de220f2b",
+      "acquisition_id": "03d40b30305a4aee9af982419dfdcd0f"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-2ba554d2-b138-4bf3-88e9-12f44f200947",
+      "acquisition_id": "3d57a1b3f95a4ee984ede9d799324bbd"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-cfccf573-0b00-4d1b-9752-0204152af1d2",
+      "acquisition_id": "7a6e98f7aad44c309e4a4e01979ff117"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-18c423b9-acf0-4b95-aac0-f3d64214e1a5",
+      "acquisition_id": "e880fe18f6c7478eb4ddb7daf92f00ef"
+    },
+    {
+      "alias": "google-patent-webm-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/webmproject/libvpx/9f9b7e9ba2eb9d01640a9e69a3d655866265cf7f/PATENTS",
+      "bytes": 1436,
+      "source_sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+      "native_ordinal": 49,
+      "native_event": "exec-dbb033b8-34e9-4354-b880-6be031655670",
+      "acquisition_id": "571ddbf8fa3548d69194a99e427b7394"
+    },
+    {
+      "alias": "google-patent-webm-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Google-Patent-WebM.txt",
+      "bytes": 1435,
+      "source_sha256": "a112fb94d7307940b35ca32dd71f09f63a008ff6fe287d96b5fbb50a02e9ef85",
+      "native_ordinal": 54,
+      "native_event": "exec-75d2ad7a-c9ab-48c6-bc36-d5fba488ea63",
+      "acquisition_id": "db46640c9f4d42b9938fd2d4bc55f6cd"
+    },
+    {
+      "alias": "google-patent-webm-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/Google-Patent-WebM.json",
+      "bytes": 4940,
+      "source_sha256": "0373e5a41186eff66e097a8c43e3ab0527094d10ae2c073a1be63b4c1d686193",
+      "native_ordinal": 59,
+      "native_event": "exec-bdde975a-1df6-4680-b16b-0c0d5a3f0a58",
+      "acquisition_id": "1f842b2ddffb4c89b046a5f518ec5135"
+    },
+    {
+      "alias": "webm-libvpx-v1-15-0-tag",
+      "url": "https://api.github.com/repos/webmproject/libvpx/git/tags/5a65405dde363f5c50b568cf85bd7d6d874ce145",
+      "bytes": 10047,
+      "source_sha256": "9101935e0c55f88c560340e6b36aeea19d41d76324f9b05dacdd69be05ba265a",
+      "native_ordinal": 64,
+      "native_event": "exec-0f1e36c1-4261-46a0-b1dd-19ed2c9e1c15",
+      "acquisition_id": "9b0058208050452e92c84fe788b54249"
+    },
+    {
+      "alias": "webm-libvpx-copyright-notice",
+      "url": "https://raw.githubusercontent.com/webmproject/libvpx/9f9b7e9ba2eb9d01640a9e69a3d655866265cf7f/LICENSE",
+      "bytes": 1537,
+      "source_sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615",
+      "native_ordinal": 69,
+      "native_event": "exec-62fb2f75-0ab9-4f70-b300-f347dfe75922",
+      "acquisition_id": "a185ce16b6074e5fb2ff1e13218c94a0"
+    },
+    {
+      "alias": "webm-libvpx-source-header",
+      "url": "https://raw.githubusercontent.com/webmproject/libvpx/9f9b7e9ba2eb9d01640a9e69a3d655866265cf7f/webmenc.cc",
+      "bytes": 3694,
+      "source_sha256": "8ba924691ef41268c93e7c7edb5895362c24a2a5e9a235247a20abe5c70dff3b",
+      "native_ordinal": 74,
+      "native_event": "exec-8a7bd3fe-5ae3-400a-80a0-a0ef624ff3e2",
+      "acquisition_id": "aa6b639261a6414d989f52fc3e40117c"
+    }
+  ],
+  "conclusions": {
+    "Google-Patent-WebM": "supported"
+  }
+}

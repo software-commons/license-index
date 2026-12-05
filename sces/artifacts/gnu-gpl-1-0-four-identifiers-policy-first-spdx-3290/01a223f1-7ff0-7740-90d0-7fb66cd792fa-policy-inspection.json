@@ -1,0 +1,155 @@
+{
+  "execution": "01a223f1-7ff0-7740-90d0-7fb66cd792fa",
+  "phase": "independent",
+  "events_sha256": "019092b8b02b1d8d1ce58c4c659a0eee7a2406c5fbd181faabd656687de06fee",
+  "session_sha256": "163c1f1ca3aafc04ed9effe1518e5df8912eaa192454dbf2e92d5f3ca1c2202c",
+  "source_manifest_sha256": "80718e1a65d4453789b007c561d5c4fc2f449f69d8fcf6b173f3e0056b3e14ad",
+  "policy_checkpoint": [
+    "I read the complete Evidence Standard, Codex Research Protocol, task brief, License Index adoption manifest, and CI workflow. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. The adoption manifest declares SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. I\u2019ll retain the inspection events, apply all six checks to each dependency, reproduce the bounded comparison, and challenge notice boundaries and catalog modifiers within the pinned release."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-39c755bc-3672-41a6-b663-fc481e028592",
+      "acquisition_id": "7738c44d1af94dfc985d99a74964202a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 21,
+      "native_event": "exec-68f04c76-796a-4b93-80e0-a891736c4728",
+      "acquisition_id": "224a6e766e864f86ac9e49d18752ebb5"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-44cc2164-80aa-4ddf-a75d-e122f6cf01b8",
+      "acquisition_id": "124ea8159d1f43c6a0453910992f1573"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-3fc581cd-39fa-4daf-9641-0b55520fdd4a",
+      "acquisition_id": "0cba7b0fc583435381aaf017340ab007"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-d8d4dbf9-6efd-4d27-9938-e10df9376b50",
+      "acquisition_id": "f0daca907acd4c418541a4584c4f0865"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-364dff28-5dbe-4cbf-951d-f6ac4c709180",
+      "acquisition_id": "705e85d1d83e4d4aaf6c12b14c5810e5"
+    },
+    {
+      "alias": "gnu-gpl-1-0-fsf-publisher-reference",
+      "url": "https://www.gnu.org/licenses/old-licenses/gpl-1.0.txt",
+      "bytes": 12527,
+      "source_sha256": "49c007bafb5ad6dd9f9d4dae4d3ac0461975498150c05d684c551f0914ab486c",
+      "native_ordinal": 49,
+      "native_event": "exec-9f59b97a-ddc2-48ae-b1b1-33f8d6ae0da6",
+      "acquisition_id": "35f38281f17f41d4966173cda1082ab9"
+    },
+    {
+      "alias": "gpl-1-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GPL-1.0.txt",
+      "bytes": 12235,
+      "source_sha256": "da37ffd5fcdf0a7d76af862a4330ea1076e1443b51782b2f912148357b7acabe",
+      "native_ordinal": 54,
+      "native_event": "exec-70b8601b-99a8-44bc-ad4c-1881d6372e34",
+      "acquisition_id": "53e1a3e9226f4d0aa0c8b1c34687d2fb"
+    },
+    {
+      "alias": "gpl-1-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/GPL-1.0.json",
+      "bytes": 50572,
+      "source_sha256": "4fbd05314e2ef1347bf497557c0033ef6c78826b7f6a37d05e7caf4985563676",
+      "native_ordinal": 59,
+      "native_event": "exec-30080a7a-3874-426a-abe1-1548a699be6f",
+      "acquisition_id": "ab516eacec6d440b8411388c7bfa6d6a"
+    },
+    {
+      "alias": "gpl-1-0-plus-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/deprecated_GPL-1.0+.txt",
+      "bytes": 12247,
+      "source_sha256": "f7f0960498d8c8fa8c3c16aa491c5dde74e097a759c03451c89b5e3e63c6b9fb",
+      "native_ordinal": 64,
+      "native_event": "exec-a5eb4a2f-da02-4262-9ba9-b0c7367bf58f",
+      "acquisition_id": "e7f2b91421ee4c8d9dbbfc384ea5a793"
+    },
+    {
+      "alias": "gpl-1-0-plus-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/GPL-1.0+.json",
+      "bytes": 51310,
+      "source_sha256": "1216883feb9e178e3758c2f1ff829fe0a8f86a437034c6dc0bca63aa081ec113",
+      "native_ordinal": 69,
+      "native_event": "exec-79987ad9-2847-41a1-820f-ac9660e68c71",
+      "acquisition_id": "9166e0fe772144bb81dddf5b1a70670d"
+    },
+    {
+      "alias": "gpl-1-0-only-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GPL-1.0-only.txt",
+      "bytes": 12235,
+      "source_sha256": "da37ffd5fcdf0a7d76af862a4330ea1076e1443b51782b2f912148357b7acabe",
+      "native_ordinal": 74,
+      "native_event": "exec-2c89e749-85f7-4e95-9d91-d02e5310c245",
+      "acquisition_id": "1a9f14deeff84029bea95a14233da0e9"
+    },
+    {
+      "alias": "gpl-1-0-only-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/GPL-1.0-only.json",
+      "bytes": 51787,
+      "source_sha256": "112fcdebd22d3d67bd40e9aa8722bed6656e90b8ee78e0668c67bcab3a048563",
+      "native_ordinal": 79,
+      "native_event": "exec-f6ddcfc0-bda6-4db2-a49c-28f8c6362f28",
+      "acquisition_id": "ca0e8fce66d743dd8b46ddc79d30b9db"
+    },
+    {
+      "alias": "gpl-1-0-or-later-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/GPL-1.0-or-later.txt",
+      "bytes": 12235,
+      "source_sha256": "da37ffd5fcdf0a7d76af862a4330ea1076e1443b51782b2f912148357b7acabe",
+      "native_ordinal": 84,
+      "native_event": "exec-d2bffe07-957c-4eea-b604-794c407e8a67",
+      "acquisition_id": "fd2ca1fc6cad4be38b3b2575dae9e7c8"
+    },
+    {
+      "alias": "gpl-1-0-or-later-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/GPL-1.0-or-later.json",
+      "bytes": 52789,
+      "source_sha256": "a8ee3445ce06e36ae4b4430e7f0e1d51af69afe8ca08d1e61a6035d5bd1c6479",
+      "native_ordinal": 89,
+      "native_event": "exec-e0d6f3f1-ecd4-4ff4-ba7f-be867bb3a37a",
+      "acquisition_id": "c6ac09a23cff4cd6a624c7ad9db1e43d"
+    }
+  ],
+  "conclusions": {
+    "GPL-1.0": "supported",
+    "GPL-1.0+": "supported",
+    "GPL-1.0-only": "supported",
+    "GPL-1.0-or-later": "supported"
+  }
+}
