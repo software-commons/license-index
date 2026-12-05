@@ -4,7 +4,7 @@ This internal decision table assigns prospective Index identities to the exact s
 
 | Prospective entity | SPDX 3.29.0 identifier | Display name | Kind | Exact source SHA-256 | Source |
 | --- | --- | --- | --- | --- | --- |
-| `764c30920b13477f9876f54f34eb9d47` | `AMPAS` | Academy of Motion Picture Arts and Sciences BSD | `license` | `sha256:526fc066bb17041b369afe48edde730c5b6614831354f8884178448a86fee448` | [AMPAS](https://fedoraproject.org/wiki/Licensing/BSD) |
+| `764c30920b13477f9876f54f34eb9d47` | `AMPAS` | Academy of Motion Picture Arts and Sciences BSD | `license` | `sha256:21fa9944025616c52caf3af64a3edd27f4380d34b3a8d980bba61ded6c753a98` | [AMPAS](https://fedoraproject.org/wiki/Special:Export/Licensing:BSD) |
 | `093d2a330eb747e98ca3837199c618e1` | `BUSL-1.1` | Business Source License 1.1 | `license` | `sha256:fb8b230e0dbc7825d68c90e657ca7195941264e15c135f6b1c5a045c5afddf57` | [BUSL-1.1](https://raw.githubusercontent.com/mariadb-corporation/MaxScale/24.02/licenses/LICENSE2106.TXT) |
 | `a6cd063495324890826cce1683ef9fc7` | `EPICS` | EPICS Open License | `license` | `sha256:92db1d40df189764e3e3b096c72490d2b2ac183a6e93b3c1000449983529f8f2` | [EPICS](https://epics.anl.gov/license/open.php) |
 | `4247a99272334555a51e05f1e2135962` | `Elastic-2.0` | Elastic License 2.0 | `license` | `sha256:48255018b41fc0e965b1115af7e6779bc218bb8a6747d561da800d5022622aa2` | [Elastic-2.0](https://raw.githubusercontent.com/elastic/elasticsearch/main/licenses/ELASTIC-LICENSE-2.0.txt) |
