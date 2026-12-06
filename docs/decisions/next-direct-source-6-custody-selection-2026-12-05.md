@@ -1,0 +1,7 @@
+# Six complete-source references selected from the eight-source decision — 2026-12-05
+
+The [eight-source decision](next-direct-source-8-2026-12-05.md) and its [active-reference correction](next-direct-source-8-active-correction-2026-12-05.md) remain the research boundary. Fresh research and independent review supported the corrected identity and frozen SPDX association for all eight draft references. The original-log receipt audit could independently verify complete source bytes for six of them: `Community-Spec-1.0`, `MulanPSL-1.0`, `OGC-1.0`, `OPL-1.0`, `TAPR-OHL-1.0`, and `Zimbra-1.4`. Their twelve selected claims have 60 matching source acquisition bindings and zero unverified dependencies.
+
+`NAIST-2003` and `hyphen-bulgarian` remain unresolved. Their original source tools returned excerpt responses for 80,135-byte and 106,100-byte files. Those responses pin the full-file hashes and contain the reviewed spans, but do not retain the complete file bytes required by the original-log receipt auditor. Their reviewed drafts and source captures remain in controlled custody; no claim or entity for either candidate is installed or selected in this cohort. A smaller complete documentary source requires a new exact-source decision and fresh source-bound review before either candidate can be admitted.
+
+This selection does not broaden the identity, origin, text reuse, cross-edition, product licensing, compatibility, or publication authority asserted by the earlier decisions.
