@@ -1,9 +1,13 @@
 {
-  "disposition": "unresolved",
+  "disposition": "excluded",
   "history": [
     {
       "disposition": "unresolved",
       "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    },
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX 3.29.0 limits OFL-1.0-no-RFN to cases with no Reserved Font Name. SIL's version 1.0 definition includes the user-visible font name, and SIL dates the change in default reservation to version 1.1. The reviewed evidence leaves the absence of Reserved Font Names unresolved for a specific font distribution."
     }
   ],
   "id": "a5a68c5f873e436d8d267218b15822ea",
@@ -51,5 +55,5 @@
     "release": "3.29.0",
     "source": "31ba1a50e5397e00a304dbadc76531740e89ee48"
   },
-  "reason": "SPDX 3.29.0 limits OFL-1.0-no-RFN to cases with no Reserved Font Name. SIL's version 1.0 definition includes the user-visible font name, and SIL dates the change in default reservation to version 1.1. The reviewed evidence leaves the absence of Reserved Font Names unresolved for a specific font distribution."
+  "reason": "The identifier requires a version 1.0 font distribution with no Reserved Font Name. SIL OFL 1.0 defines the user-visible Font Software name as a Reserved Font Name by default; SIL says default name reservation ended only in version 1.1. No qualifying no-RFN version 1.0 source can be established under that text. Retain the exact SPDX 3.29.0 origin without admitting this contradictory variant; reopen only on controlling contrary issuer evidence."
 }
