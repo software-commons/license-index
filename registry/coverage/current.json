@@ -8,20 +8,20 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 669,
+      "accepted_entities": 710,
       "beyond_spdx_dispositions": {
-        "accepted": 7,
+        "accepted": 9,
         "excluded": 1,
         "non-license": 1,
-        "unresolved": 5
+        "unresolved": 3
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 707,
+        "accepted": 748,
         "excluded": 1,
         "historical": 6,
         "non-license": 2,
-        "unresolved": 124
+        "unresolved": 83
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -98,10 +98,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 2891,
-      "recorded_independently_reviewed_claims": 1887,
-      "recorded_invalidated_claim_revisions": 920,
-      "selected_claims": 1773,
+      "recorded_claim_revisions": 3009,
+      "recorded_independently_reviewed_claims": 1969,
+      "recorded_invalidated_claim_revisions": 956,
+      "selected_claims": 1855,
       "status": "qualified-selection"
     },
     "research": {
@@ -122,11 +122,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims. The 11-source follow-up uses exact original source receipts and independently reviewed claims. Eight original-source cohorts admit 170 exact documentary identities with separate research, independent review, and original-log receipt audits. Three original-source cohorts admit 31 exact documentary identities with separate research, independent review, and original-log receipt audits. Thirteen exact source references have separate fresh Codex research, independent review, and original-log receipt audits.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims. The 11-source follow-up uses exact original source receipts and independently reviewed claims. Eight original-source cohorts admit 170 exact documentary identities with separate research, independent review, and original-log receipt audits. Three original-source cohorts admit 31 exact documentary identities with separate research, independent review, and original-log receipt audits. Thirteen exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-nine exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Six exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Six exact source references have separate fresh Codex research, independent review, and original-log receipt audits.",
   "predecessor": {
-    "commit": "350f15730a6bab720cb267145644326af810e930",
-    "sha256": "6a905501f66ede1fc3c798e0b33642aa1674bbd87f43fb62675b344eb01852d6",
-    "snapshot": "registry/coverage/snapshots/2026-12-05-bounded-source-followup-0-2-62.json"
+    "commit": "8404d07580352f0c7b1c83d9ce8c4e994b57d622",
+    "sha256": "a1e51b2f138ffa5b91406f8b369ba66ebc9103ae0c959e29609942705fb9d6f1",
+    "snapshot": "registry/coverage/snapshots/2026-12-05-direct-source-six-0-2-65.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -253,10 +253,13 @@
       "Admit 11 exact publisher or project documentary identities and their 11 SPDX mappings; defer four leads whose original-source scope or custody did not qualify.",
       "Admit 170 exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits; defer three shared-source variants requiring separate scopes.",
       "Admit 31 exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
-      "Admit thirteen exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits."
+      "Admit thirteen exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
+      "Admit twenty-nine exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits; eighteen entity IDs were corrected under recorded supersession.",
+      "Admit six exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
+      "Admit six exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-05-issuer-short-source-cohort-0-2-63.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-05-source-recovery-six-0-2-66.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
