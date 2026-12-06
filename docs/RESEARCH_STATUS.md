@@ -2,11 +2,17 @@
 
 Stage 1 investigation is complete for all 840 candidates in the frozen discovery census. The [completion record](../research/campaigns/stage1/README.md) links the frozen ledger, independent audit, and protected evidence custody.
 
-The discovery census cutoff is 2026-11-25. The SCES qualification cutoff is 2026-11-28T13:06:50Z (UTC). The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the generated data, XML source, archive digest and summary manifests. The [coverage snapshot](../registry/coverage/current.json) separates the catalog, text, installation, research and qualification measures.
+## Current qualified selection
+
+The frozen 840-candidate census now has 830 accepted, six historical, two excluded, and two non-license dispositions; none remain unresolved. The catalog has 792 accepted entities. Internal release 0.2.70 selects 2,019 claims with 4,038 recorded research and independent-review verifications. The pinned SCES validator passed gates A through E for the [qualification report](../sces/releases/bulk-source-73-0-2-70/qualification.json). The [current coverage record](../registry/coverage/current.json) gives the canonical counts. This internal qualification does not authorize a public release.
+
+The 177 provisional explanations and 110 unresolved dimension assessments remain bounded educational research. The development snapshot below is retained for historical comparison.
+
+In the retained development snapshot, the discovery census cutoff is 2026-11-25. The SCES qualification cutoff is 2026-11-28T13:06:50Z (UTC). The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the generated data, XML source, archive digest and summary manifests. The [coverage snapshot](../registry/coverage/current.json) separates the catalog, text, installation, research and qualification measures.
 
 The [coverage cutoff correction](DOCUMENTARY_EXCEPTION_CUTOFF_CORRECTION.md) gives the exact UTC qualification cutoff for each of four retained documentary exception archives.
 
-| Measure | Development snapshot |
+| Measure | Retained development snapshot |
 | --- | --- |
 | Catalog completeness | 740 SPDX license entries and 86 exception entries. Includes 32 deprecated license identifiers and one deprecated exception identifier. SPDX supplies replacement guidance for 30 deprecated entries. There are 14 publisher leads outside SPDX. The 840 discovery records include 641 unresolved, 197 accepted, one excluded, and one non-license. |
 | Text coverage | Forty-five identifiers map to twenty-three offline publisher texts. The discovery ledger also records 826 pinned generated SPDX text references, 826 distinct matching-template references, and 93 nonblank header references. |

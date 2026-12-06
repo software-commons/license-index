@@ -8,20 +8,18 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 772,
+      "accepted_entities": 792,
       "beyond_spdx_dispositions": {
-        "accepted": 9,
+        "accepted": 12,
         "excluded": 1,
-        "non-license": 1,
-        "unresolved": 3
+        "non-license": 1
       },
       "beyond_spdx_leads": 14,
       "candidate_dispositions": {
-        "accepted": 810,
-        "excluded": 1,
+        "accepted": 830,
+        "excluded": 2,
         "historical": 6,
-        "non-license": 2,
-        "unresolved": 21
+        "non-license": 2
       },
       "spdx_deprecated_exceptions": 1,
       "spdx_deprecated_licenses": 32,
@@ -98,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3143,
-      "recorded_independently_reviewed_claims": 2093,
+      "recorded_claim_revisions": 3183,
+      "recorded_independently_reviewed_claims": 2133,
       "recorded_invalidated_claim_revisions": 956,
-      "selected_claims": 1979,
+      "selected_claims": 2019,
       "status": "qualified-selection"
     },
     "research": {
@@ -122,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims. The 11-source follow-up uses exact original source receipts and independently reviewed claims. Eight original-source cohorts admit 170 exact documentary identities with separate research, independent review, and original-log receipt audits. Three original-source cohorts admit 31 exact documentary identities with separate research, independent review, and original-log receipt audits. Thirteen exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-nine exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Six exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Six exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-six pinned source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-one additional pinned source references have separate fresh Codex research, independent review, and original-log receipt audits. Fifteen additional pinned source references have separate fresh Codex research, independent review, and original-log receipt audits.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-12-04T06:44:53Z (UTC). The retained SPDX manifest pins the census population. The historical Python admission uses the frozen six-identity source commit and exact selected claims. The 19-reference admission uses the frozen source commit and exact selected claims. The 22-reference admission uses the frozen source commit and exact selected claims. The 15-reference admission uses the frozen source commit and exact selected claims. The 29-edition admission uses the frozen source commit and exact selected claims. The 25-identity admission uses the frozen source commit and exact selected claims. The 11-source follow-up uses exact original source receipts and independently reviewed claims. Eight original-source cohorts admit 170 exact documentary identities with separate research, independent review, and original-log receipt audits. Three original-source cohorts admit 31 exact documentary identities with separate research, independent review, and original-log receipt audits. Thirteen exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-nine exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Six exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Six exact source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-six pinned source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty-one additional pinned source references have separate fresh Codex research, independent review, and original-log receipt audits. Fifteen additional pinned source references have separate fresh Codex research, independent review, and original-log receipt audits. Twenty additional pinned source references have separate fresh Codex research, independent review, and original-log receipt audits.",
   "predecessor": {
-    "commit": "6b8e29afab4fd7919e6c1b35e00fef5ac78f5832",
-    "sha256": "d05cc2c83a579bb2094b4ad902f2d12ec031f44df09b2f92c88b3c7a818a466a",
-    "snapshot": "registry/coverage/snapshots/2026-12-06-bulk-source-47-0-2-68.json"
+    "commit": "c9e929d06003e405c4758213cc1a1b1b03c07d75",
+    "sha256": "012b9b4851eb7c3afaea635e79b565f653ae06918c1b6c4cb0ea4d8c3ad7ddf8",
+    "snapshot": "registry/coverage/snapshots/2026-12-06-bulk-source-53-0-2-69.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -259,10 +257,11 @@
       "Admit six exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
       "Admit twenty-six exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
       "Admit twenty-one additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
-      "Admit fifteen additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits."
+      "Admit fifteen additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
+      "Admit twenty additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-06-bulk-source-53-0-2-69.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-06-bulk-source-73-0-2-70.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
