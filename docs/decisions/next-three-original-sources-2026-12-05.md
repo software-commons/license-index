@@ -9,3 +9,9 @@ This internal decision assigns an **active documentary reference** to each row, 
 | `ef78463ab8eb4aea9176c8f851af0d3c` `Ferguson-Twofish` | `fcee990eec4446079b90eb548047a29a` | [ZRTPCPP pinned `twofish.c`](https://raw.githubusercontent.com/wernerd/ZRTPCPP/6b3cd8e6783642292bad0c21e3e5e5ce45ff3e03/cryptcommon/twofish.c), 66,980 bytes | `5715ddd857b8f5ec4e3d8416f18af852d308473637b80619c06c9ee0494bf260` | The pinned downstream source reproduces Niels Ferguson's version 0.3 grant, including the full frozen SPDX passage. Review delivery uses exact byte range `[0,8300)` from the full-file hash, covering the copyright, grant, and neighboring disclaimer. The original upstream release and other implementations remain unverified. |
 
 The Index's active state is an internal lifecycle designation. These bounded references do not establish another work's licensing, text redistribution rights, compatibility, legal effect, or public release authority. Candidate dispositions remain unresolved until their exact claims and crosswalks pass the adopted qualification workflow.
+
+## Qualification outcome
+
+The two complete-source references, `fwlw` and `mpi-permissive`, passed the exact research and fresh independent review runs, original-log receipt audit, and pinned SCES checks. Their claims and canonical entities are recorded in this branch.
+
+`Ferguson-Twofish` remains unresolved. The fixed-source acquisition delivered an excerpt with the full-file hash because the 66,980-byte source exceeded its complete-response limit. The repository receipt auditor requires retained complete source bytes for this acquisition mode, so the excerpt-only claim cannot pass the adopted custody gate. The failed three-candidate packet and both original execution logs are preserved in the local qualification archive. No Ferguson claim or entity from that packet is installed here.
