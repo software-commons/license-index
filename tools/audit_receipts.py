@@ -310,6 +310,44 @@ def retained_source_bytes(observation):
     return raw
 
 
+def retained_source_excerpts(observation):
+    """Check every delivered excerpt against its exact reported byte range.
+
+    The source tool checks the complete response against its manifest pin before
+    emitting excerpts. The native receipt retains the full size/digest claim and
+    the actual bytes for each cited range, but not the undisclosed body.
+    """
+    require(observation.keys() == {"source", "url", "http_status", "retrieved_at",
+                                   "acquisition_id", "bytes", "sha256", "ranges", "excerpts"}
+            and type(observation["bytes"]) is int and 0 < observation["bytes"] <= 1024 * 1024
+            and isinstance(observation["sha256"], str)
+            and re.fullmatch(r"[0-9a-f]{64}", observation["sha256"])
+            and isinstance(observation["ranges"], list) and observation["ranges"]
+            and isinstance(observation["excerpts"], list)
+            and len(observation["ranges"]) == len(observation["excerpts"]),
+            "source-byte tool returned invalid bounded excerpts")
+    observed = []
+    previous_end = 0
+    for area, excerpt in zip(observation["ranges"], observation["excerpts"], strict=True):
+        require(isinstance(area, dict) and area.keys() == {"start", "end", "sha256"}
+                and isinstance(excerpt, dict) and excerpt.keys() == {"start", "end", "text"},
+                "source-byte tool returned an invalid excerpt range")
+        start, end = area["start"], area["end"]
+        require(type(start) is int and type(end) is int and previous_end <= start < end <= observation["bytes"]
+                and excerpt["start"] == start and excerpt["end"] == end
+                and isinstance(excerpt["text"], str),
+                "source-byte tool returned an invalid excerpt boundary")
+        try:
+            body = excerpt["text"].encode("utf-8")
+        except UnicodeEncodeError as error:
+            raise DataError("source-byte tool returned invalid excerpt UTF-8") from error
+        require(len(body) == end - start and sha256(body).hexdigest() == area["sha256"],
+                "source-byte tool excerpt differs from its reported range digest")
+        observed.append({"start": start, "end": end, "sha256": area["sha256"]})
+        previous_end = end
+    return {"bytes": observation["bytes"], "sha256": observation["sha256"], "ranges": observed}
+
+
 def check_byte_acquisition(run, index, row, recorded, dependencies):
     event = row["payload"]
     item = event["item"]
@@ -336,7 +374,8 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
     except (DataError, ValueError, RecursionError) as error:
         raise DataError("source-byte tool returned invalid observation JSON") from error
     require(isinstance(observation, dict), "source-byte tool returned invalid observation JSON")
-    raw = retained_source_bytes(observation)
+    excerpts = "excerpts" in observation
+    raw = None if excerpts else retained_source_bytes(observation)
     require(observation["source"] == arguments["source"] and observation["url"] == recorded["locator"]
             and type(observation["http_status"]) is int and observation["http_status"] == 200
             and observation["retrieved_at"] == recorded["retrieved_at"]
@@ -353,7 +392,8 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
             "byte receipt is outside the recorded tool call")
     ranges = observation["ranges"]
     require(isinstance(ranges, list), "source-byte tool returned invalid citation ranges")
-    observed = fingerprints(raw, [(area["start"], area["end"]) for area in ranges])
+    observed = (retained_source_excerpts(observation) if excerpts else
+                fingerprints(raw, [(area["start"], area["end"]) for area in ranges]))
     require(type(observation["bytes"]) is int and {field: observation[field] for field in observed} == observed
             and recorded.get("sha256") == observed["sha256"],
             "recorded source byte or range digest differs from the retained bytes")
@@ -366,7 +406,7 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
     required_range = {field: citation[field] for field in ("start", "end", "sha256") if field in citation}
     require(not required_range or required_range in observed["ranges"],
             "source-byte tool result lacks the exact SCES dependency citation range")
-    return native["id"], observation["acquisition_id"]
+    return native["id"], observation["acquisition_id"], excerpts
 
 
 def check_acquisition(run, recorded, dependencies, byte_bindings=None):
@@ -376,13 +416,13 @@ def check_acquisition(run, recorded, dependencies, byte_bindings=None):
                  and row["payload"]["item"]["id"] == recorded["capture"]]
     if mcp_items:
         index, row = one(mcp_items, "native source-byte tool event")
-        native_id, acquisition_id = check_byte_acquisition(run, index, row, recorded, dependencies)
+        native_id, acquisition_id, excerpts = check_byte_acquisition(run, index, row, recorded, dependencies)
         if byte_bindings is not None:
             owner = (run["execution"], recorded["capture"])
             for key in (("cli", run["execution"], native_id), ("acquisition", acquisition_id)):
                 require(byte_bindings.setdefault(key, owner) == owner,
                         "source-byte tool completion or acquisition was reused across captures")
-        return "source-bytes"
+        return "source-excerpts" if excerpts else "source-bytes"
     check_web_acquisition(run, recorded)
     return "web-open"
 
@@ -481,7 +521,7 @@ def audit_receipts(registry, executions):
             used.add(run["execution"])
         claims.append(row["claim"])
     require(claims and used == runs.keys(), "supplied executions must form complete recorded eligible claim pairs")
-    status = ("recorded-source-receipts-match-supplied-codex-logs" if "source-bytes" in methods
+    status = ("recorded-source-receipts-match-supplied-codex-logs" if methods & {"source-bytes", "source-excerpts"}
               else "recorded-web-receipts-match-supplied-codex-logs")
     if unverified_dependency_findings:
         status = "source-receipts-match-with-unverified-dependency-findings"
