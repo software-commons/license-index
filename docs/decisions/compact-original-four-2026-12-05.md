@@ -1,6 +1,6 @@
 # Four compact original-source references — 2026-12-05
 
-These are proposed internal documentary references. Each source was acquired twice with identical complete bytes under the 64 KiB source-delivery limit. The frozen SPDX 3.29.0 text is a separate source. Admission requires exact-claim research, a fresh independent challenge, original-log receipt audit, canonical binding, and pinned SCES qualification.
+This internal decision assigns an **active internal documentary reference** to each row, subject to exact-claim research, a fresh independent challenge, original-log receipt audit, canonical binding, and pinned SCES qualification. Each source was acquired twice with identical complete bytes under the 64 KiB source-delivery limit. The frozen SPDX 3.29.0 text is a separate source.
 
 | Candidate | New UUIDv4 entity | Pinned original representation | Source SHA-256 | Bounded decision |
 | --- | --- | --- | --- | --- |
