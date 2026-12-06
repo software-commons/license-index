@@ -420,9 +420,12 @@ def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
         unmatched = set(entity["candidate_ids"])
         list_kind = {"license": "license", "related-instrument": "license", "exception": "exception"}.get(entity["kind"])
         for crosswalk in entity["crosswalks"]:
+            source_list_kind = crosswalk.get("scope", {}).get("upstream-list-kind", list_kind)
+            require(source_list_kind in {"license", "exception"},
+                    f"{identity}: invalid SPDX upstream list kind")
             matched = {
                 candidate_id for candidate_id in entity["candidate_ids"]
-                if any(_matches_discovery_crosswalk(crosswalk, candidate_id, origin, list_kind)
+                if any(_matches_discovery_crosswalk(crosswalk, candidate_id, origin, source_list_kind)
                        for origin in candidates[candidate_id])
             }
             if crosswalk["origin"] == "spdx":
