@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "gnu-agpl-v3-spdx-xml-fields",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "SPDX field guide description of obsoletedBys",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-xml-field-guide",
+  "kind": "dependency",
+  "relation": "context",
+  "revision": 1
+}

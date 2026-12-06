@@ -1,0 +1,35 @@
+{
+  "category": "documented",
+  "conditions": [],
+  "corroboration_required": false,
+  "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement",
+  "kind": "claim",
+  "limitations": [
+    "Applies to SPDX expression maintenance at the pinned release.",
+    "The bare XML target preserves its legacy base token. The SPDX guidance does not establish an actual project grant, a separate instrument, or applicability of the exception to unexamined files.",
+    "The protected correspondence identifies the Autoconf 2.59 configure-output notice. It is distinct from the standalone 3.0 exception and cannot establish a generated file’s own terms."
+  ],
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "identifier-deprecation",
+  "revalidation": {
+    "due": "2027-12-04T00:00:00Z",
+    "triggers": [
+      "The pinned SPDX record, replacement field documentation, or schema changes.",
+      "A protected identity anchor, exact source citation, or registry scope changes."
+    ]
+  },
+  "revision": 1,
+  "risks": [
+    "identity-merge"
+  ],
+  "scope": {
+    "authority": "spdx-project",
+    "data-revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
+    "spdx-id": "GPL-2.0-with-autoconf-exception",
+    "upstream-release": "3.29.0"
+  },
+  "statement": "SPDX License List 3.29.0 records GPL-2.0-with-autoconf-exception as deprecated since 2.0rc2. Its XML gives GPL-2.0 WITH Autoconf-exception-2.0 as the replacement for the bare identifier and GPL-2.0-or-later WITH Autoconf-exception-2.0 specifically for GPL-2.0-with-autoconf-exception+.",
+  "subject": "c-bb099a699f6842d59479699a311074c9",
+  "value": "deprecated-legacy-expression-with-distinct-bare-and-plus-guidance"
+}

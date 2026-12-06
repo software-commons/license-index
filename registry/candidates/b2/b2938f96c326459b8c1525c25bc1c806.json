@@ -1,6 +1,11 @@
 {
-  "disposition": "unresolved",
-  "history": [],
+  "disposition": "historical",
+  "history": [
+    {
+      "disposition": "unresolved",
+      "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+    }
+  ],
   "id": "b2938f96c326459b8c1525c25bc1c806",
   "origin": {
     "artifacts": {
@@ -63,5 +68,5 @@
       }
     ]
   },
-  "reason": "SPDX list entry awaiting Software Commons identity and source qualification."
+  "reason": "SPDX 3.29.0 retains GPL-2.0-with-GCC-exception as a deprecated legacy expression identifier. Keep the exact original listing and both upstream replacement entries as historical guidance."
 }
