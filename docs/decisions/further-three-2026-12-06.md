@@ -1,6 +1,6 @@
 # Three pinned source notices — 2026-12-06
 
-The Software Commons License Index selects two exact source-file license notices and one exact source-file exception notice. It proposes internal lifecycle **state `active`** and each row's stated kind only for the bounded documentary representation. Complete pinned source files and the frozen SPDX License List Data 3.29.0 artifacts were each reacquired twice with matching SHA-256 values. The source review tool verifies every complete source file and delivers only the bounded comment excerpt.
+The Software Commons License Index selects two exact source-file license notices and one exact source-file exception notice. It assigns internal lifecycle **state `active`** and each row's stated kind only to the bounded documentary representation for review. Complete pinned source files and the frozen SPDX License List Data 3.29.0 artifacts were each reacquired twice with matching SHA-256 values. The source review tool verifies every complete source file and delivers only the bounded comment excerpt.
 
 | Candidate | Entity | Exact source bound |
 | --- | --- | --- |
