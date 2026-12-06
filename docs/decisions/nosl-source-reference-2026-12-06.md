@@ -1,0 +1,9 @@
+# Netizen Open Source License 1.0 source reference
+
+Date: 2026-12-06. Scope: one bounded historical internal reference proposed for independent review. Admission depends on completed SCES qualification.
+
+The original publisher URL `http://bits.netizen.com.au/licenses/NOSL/nosl.txt` is preserved at `https://web.archive.org/web/20071213162537id_/http://bits.netizen.com.au/licenses/NOSL/nosl.txt` (27,595 bytes, SHA-256 `488cdbf656501383d308aabc8087fed6e867ffc3c5be832e1fb28872c6d6a71a`). The complete captured page identifies `NETIZEN OPEN SOURCE LICENSE Version 1.0`, contains the numbered terms, and reaches Exhibit A. Its HTML wrapper adds a linked publisher name but does not replace the license body.
+
+Frozen SPDX 3.29.0 `NOSL` text is 24,490 bytes, SHA-256 `c85abab0d02c1df3940601b5ccafa1e01a8aa9bfafbdaa9bfcf77d717f617e9c`. After extracting the publisher page text and normalizing words, 3,929 of its 3,930 frozen word tokens align in order. The single discrepancy is that frozen SPDX section 3.7 says `single LEDs product`, while the original publisher capture says `single product`. The Index proposes an historical version 1.0 publisher reference and a bounded frozen SPDX correspondence that preserves that discrepancy; it does not assert byte identity or adopt the stray SPDX word as the original term. Historical describes the exact archived representation, not a claim that the issuer formally withdrew the license. This reference does not merge NOSL with Xen Open Source License or another modified version.
+
+The full original and frozen representations are pinned by URL and digest. The reference establishes no applicability to particular code, license compatibility, independent text reuse rights, or public release authority. Fresh research and independent review must inspect the complete source deliveries and challenge publisher provenance and the wording difference before admission.
