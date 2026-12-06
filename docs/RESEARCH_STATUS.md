@@ -1,18 +1,18 @@
 # Research status
 
-Stage 1 investigation is complete for all 840 candidates in the frozen discovery census. The [completion record](../research/campaigns/stage1/README.md) links the frozen ledger, independent audit, and protected evidence custody.
+The frozen discovery census covers all 840 candidates. Their current dispositions are 830 accepted, six historical, two excluded and two non-license, with no unresolved candidate. The [stage 1 completion record](../research/campaigns/stage1/README.md) retains the original ledger, independent audit and custody; later reviewed source cohorts and corrections are reflected in the [current coverage checkpoint](../registry/coverage/current.json).
 
-The discovery census cutoff is 2026-11-25. The SCES qualification cutoff is 2026-11-28T13:06:50Z (UTC). The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the generated data, XML source, archive digest and summary manifests. The [coverage snapshot](../registry/coverage/current.json) separates the catalog, text, installation, research and qualification measures.
+The discovery census cutoff is 2026-11-25. The inherited SCES research cutoff of 2026-12-04T06:44:53Z applies to its historical checkpoint; the complete recorded inventory in this checkpoint is pinned to Git commit dac8d384404d11464ed26dd2959e7aa26b974022 and the frozen 0.2.70 source commit 67e12653ef71835d9c977b66eb3e7c6ce61dbfa2. The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the upstream data and archive. The [coverage cutoff correction](DOCUMENTARY_EXCEPTION_CUTOFF_CORRECTION.md) retains the exact cutoffs for four older documentary exception archives.
 
-The [coverage cutoff correction](DOCUMENTARY_EXCEPTION_CUTOFF_CORRECTION.md) gives the exact UTC qualification cutoff for each of four retained documentary exception archives.
-
-| Measure | Development snapshot |
+| Measure | Consolidated internal selection |
 | --- | --- |
-| Catalog completeness | 740 SPDX license entries and 86 exception entries. Includes 32 deprecated license identifiers and one deprecated exception identifier. SPDX supplies replacement guidance for 30 deprecated entries. There are 14 publisher leads outside SPDX. The 840 discovery records include 641 unresolved, 197 accepted, one excluded, and one non-license. |
-| Text coverage | Forty-five identifiers map to twenty-three offline publisher texts. The discovery ledger also records 826 pinned generated SPDX text references, 826 distinct matching-template references, and 93 nonblank header references. |
-| Installation support | Forty-two identifiers have ordinary offline unchanged-copy recipes. Two additional LGPLv3 identifiers verify an existing exact GPLv3 companion before writing the supplement offline. MIT has a hash-verified input and narrowly scoped notice substitution recipe. |
-| Explanatory research depth | 42 provisional profiles with 207 dimensions and 62 scenarios, covering 37 current license identifiers, four exception identifiers and one deprecated license identifier. Eleven dimensions remain unresolved, and two are assessed as inapplicable. See [educational research](../research/campaigns/educational-research.md) for limitations and disconfirming questions. |
-| Claim qualification | Of the 861 claim revisions, 564 have a supported, independently reviewed disposition. Another 254 have an invalidated disposition, including 252 marked superseded and two marked insufficient. The count marked superseded and unverified is 18. The remaining 25 have no recorded disposition and are provisional. The active selection includes 463 claims and binds 176 accepted canonical entities. [Qualification report](../sces/releases/project-documentary-notices-policy-bound-0-2-22/qualification.json) |
+| Catalog completeness | 740 SPDX license and 86 exception entries, plus 14 publisher leads outside SPDX. All 840 discovery candidates have dispositions: 830 accepted, six historical, two excluded and two non-license. There are 792 accepted canonical entities. |
+| Text coverage | 59 identifiers map to 37 bundled publisher text files. The inventory also has 826 pinned SPDX text references, 826 matching-template references and 93 nonblank header references. |
+| Installation support | 56 identifiers have ordinary offline unchanged-copy recipes. Two LGPLv3 identifiers require a verified GPLv3 companion. MIT requires a verified SPDX input. |
+| Explanatory research depth | 371 provisional profiles contain 1,058 assessed dimensions and 468 scenarios. There are 110 unresolved and two inapplicable dimension assessments. These explanations remain provisional. |
+| Claim qualification | 3,186 claim revisions are recorded; 2,133 claims have an independently reviewed disposition, and 959 claim revisions have invalidated dispositions. The internal 0.2.70 selection contains 2,019 qualified claims. [Pinned qualification](../sces/releases/bulk-source-73-0-2-70/qualification.json) |
+
+The six previously recorded historical claims were requalified through fresh research and independent review under a precommitted SCES task brief. Their unchanged claim meanings, native source-call traces, audit, and D-drive custody manifest are retained in the [gate remediation record](../research/campaigns/legacy-six-policy-requalification-result-20261206.md). Public release remains separately controlled.
 
 The LaTeX campaign adds five publisher references and their scoped SPDX correspondences. The LPPL 1.3c crosswalk is an Index documentary discovery association. The SPDX entry cites a different publisher path and an OSI page. [Campaign and receipts](../research/campaigns/lppl-reference-identities.md).
 
