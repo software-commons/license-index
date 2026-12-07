@@ -60,6 +60,7 @@ def _responses():
     domain_jobs = [
         _job("Registry validation", 201, domain), _job("Tests on ubuntu-24.04", 202, domain),
         _job("Tests on windows-2025", 203, domain), _job("Tests on macos-15-intel", 204, domain),
+        _job("Release staging validation", 205, domain),
     ]
     sces_job = _job("Evidence / SCES validation", 301, sces)
     checks = [*(_check(job, 1001) for job in domain_jobs), _check(sces_job, 1002)]
@@ -98,11 +99,12 @@ class QueueObservationTests(unittest.TestCase):
         domain = result["workflows"][DOMAIN_PATH]
         self.assertEqual((domain["id"], domain["run_attempt"], domain["check_suite_id"]), (11, 2, 1001))
         self.assertEqual(domain["jobs"]["Tests on windows-2025"], {"job_id": 203, "check_run_id": 203})
+        self.assertEqual(domain["jobs"]["Release staging validation"], {"job_id": 205, "check_run_id": 205})
         self.assertEqual(result["workflows"][SCES_PATH]["jobs"], {
             "Evidence / SCES validation": {"job_id": 301, "check_run_id": 301},
         })
         self.assertEqual(github.calls, [SCES_RUN, REF_API, RUN_LIST, DOMAIN_JOBS,
-                                        *(_check_path(number) for number in range(201, 205)),
+                                        *(_check_path(number) for number in range(201, 206)),
                                         SCES_JOBS, _check_path(301), RUN_LIST, REF_API])
         self.assertIsInstance(dumps(result), str)
 
@@ -204,10 +206,12 @@ class QueueObservationTests(unittest.TestCase):
                 responses = _responses()
                 responses[DOMAIN_JOBS]["jobs"][0].update(changes)
                 self.capture(responses)
-        responses = _responses()
-        responses[DOMAIN_JOBS] = _rows("jobs", responses[DOMAIN_JOBS]["jobs"][:-1])
-        with self.assertRaises(SnapshotError):
-            self.capture(responses)
+        for missing in ("Release staging validation", "Tests on macos-15-intel"):
+            responses = _responses()
+            responses[DOMAIN_JOBS] = _rows("jobs", [job for job in responses[DOMAIN_JOBS]["jobs"]
+                                                   if job["name"] != missing])
+            with self.subTest(missing=missing), self.assertRaises(SnapshotError):
+                self.capture(responses)
 
     def test_rejects_wrong_or_failed_linked_check_despite_other_contexts(self):
         for changes in ({"id": 801}, {"id": 201.0}, {"head_sha": PULL.merge}, {"app": {"id": 18}}, {"app": None},
