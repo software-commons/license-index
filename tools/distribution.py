@@ -13,7 +13,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 from .coverage_context import COVERAGE, SNAPSHOTS, validate_coverage_context
 from .li_install import LGPL_V3_IDS, LGPL_V3_SUPPLEMENT, write_license
-from .qualification import _blob_hash, _exact_file, _git, _git_blobs, _qualified_historical, check_history, qualified
+from .qualification import _blob_hash, _exact_file, _git, _git_blobs, _qualified_historical, _validate_policy, check_history, qualified
 from .reconcile import RELEASE
 from .records import (
     COVERAGE_VERSION, COVERAGE_VERSIONS, DATA_COMMIT, DIMENSION_STATES, HEX_256, LEGACY_COVERAGE_VERSION,
@@ -608,8 +608,8 @@ def _incoming_snapshot_origins(root, base, head, tracked, prior):
     return origins
 
 
-def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True):
-    key = ("historical-qualification", baseline, commit, active)
+def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True, recorded=False):
+    key = ("historical-qualification", baseline, commit, active, recorded)
     if key in cache:
         return cache[key]
     algorithm = _git(root, "rev-parse", "--show-object-format").decode("ascii").strip()
@@ -635,6 +635,20 @@ def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=T
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as stream:
                 stream.write(raw)
+        if not active and not recorded:
+            # A development source may add provisional identities, but it may not
+            # rewrite any trusted canonical identity or claim a coverage cutoff.
+            prior = _git_blobs(root, baseline, "registry/entities")
+            current = _git_blobs(root, commit, "registry/entities")
+            require(all(current.get(name) == oid for name, oid in prior.items()),
+                    f"{commit}: advised development withdrawal changed trusted canonical bytes")
+            require(not (view / "sces/publication.json").exists(),
+                    f"{commit}: advised development withdrawal retained a publication")
+            timestamp = _git(root, "show", "-s", "--format=%ct", commit).decode("ascii").strip()
+            require(timestamp.isdecimal(), f"{commit}: invalid historical Git commit time")
+            _validate_policy(view, policy, baseline, historical_timestamp=int(timestamp))
+            cache[key] = ()
+            return ()
         report, claims = _qualified_historical(Catalog(view), policy, base=baseline, commit=commit)
         if active:
             require(report and claims, f"{commit}: historical SCES release transition was not qualified")
@@ -669,21 +683,14 @@ def _checked_historical_claims(root, base, commit, policy, cache):
                 release_trees[parent] = _git_blobs(root, parent, "sces/releases", "sces/publication.json")
             parent_trees.append(release_trees[parent])
         changed = not any(current == previous for previous in parent_trees)
-        # A development checkpoint can temporarily remove the active pointer
-        # while preparing a replacement release. It cannot introduce or change
-        # a release report without qualification at that exact commit.
-        if changed and "sces/publication.json" not in current:
-            releases = {name: oid for name, oid in current.items() if name.startswith("sces/releases/")}
-            inherited = any(releases == {name: oid for name, oid in previous.items()
-                                         if name.startswith("sces/releases/")} for previous in parent_trees)
-            if inherited:
-                changed = False
         if not changed and revision != commit:
             continue
         ancestors = [trusted for trusted in reversed(qualified)
                      if trusted in _git(root, "merge-base", "--all", trusted, revision).decode("ascii").splitlines()]
         require(ancestors, f"{revision}: no qualified historical SCES predecessor")
-        claims = _replay_historical_claims(root, ancestors[0], revision, policy, cache)
+        inactive = "sces/publication.json" not in current
+        claims = _replay_historical_claims(root, ancestors[0], revision, policy, cache,
+                                           active=not inactive, recorded=inactive and revision == commit)
         if changed:
             qualified.append(revision)
     require(claims is not None, f"{commit}: historical SCES selection was not replayed")
@@ -749,16 +756,8 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         historical_texts = _read_git_blobs(root, {path: texts[path] for path in text_paths}, cache)
         validate_texts(historic, historical_texts.__getitem__, rights_reader=rights_reader, archived=True)
         validate_profiles(historic)
-        if SCES_PUBLICATION in inputs:
-            claims = _checked_historical_claims(root, base, commit, policy, cache)
-        else:
-            claims = ()
-            if _git_blobs(root, commit, "sces/releases"):
-                require(policy is not None, "inactive historical SCES state requires --policy with the pinned bundle")
-                lineage = _git(root, "rev-list", "--parents", "-n", "1", commit).decode("ascii").split()
-                require(len(lineage) == 2 and lineage[0] == commit,
-                        f"{commit}: inactive historical SCES snapshot must have one Git parent")
-                _replay_historical_claims(root, lineage[1], commit, policy, cache, active=False)
+        claims = (_checked_historical_claims(root, base, commit, policy, cache)
+                  if SCES_PUBLICATION in inputs or _git_blobs(root, commit, "sces/releases") else ())
         expected = historic.coverage(claims, schema_version=version)
         installation = expected["installation"]
         # The v1 discovery format originally omitted this field when there were no companions.

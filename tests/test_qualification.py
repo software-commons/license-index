@@ -1106,6 +1106,43 @@ class GitHistoryTests(unittest.TestCase):
             validate_incoming_snapshots(self.root, frozen, policy=self.root)
         self.assertEqual(seen, [active, inactive])
 
+    def test_intermediate_unadvised_withdrawal_cannot_be_hidden_by_restoration(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        source = "research/sources/fixture.json"
+        self.write(source, {"data_commit": SOURCE, "xml_commit": SOURCE, "manifests": {},
+                            "population": dict.fromkeys((
+                                "licenses", "exceptions", "deprecated_licenses", "deprecated_exceptions",
+                                "missing_text", "missing_template",
+                            ), 0)})
+        self.commit("Freeze the qualified source")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected)
+        active_publication = (self.root / "sces/publication.json").read_bytes()
+        (self.root / "sces/publication.json").unlink()
+        self.commit("Withdraw the qualified release without an advisory")
+        (self.root / "sces/publication.json").write_bytes(active_publication)
+        self.commit("Restore the qualified release")
+        archive = "registry/coverage/snapshots/restored.json"
+        snapshot = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source,
+                    "snapshot": archive, "assessment": Catalog(self.root).coverage(selected)}
+        self.write(archive, snapshot)
+        self.write(COVERAGE, snapshot)
+        self.commit("Record a truthful restored coverage cutoff")
+        def check_withdrawal(view, policy, base, *, historical_timestamp):
+            self.assertEqual(policy, self.root)
+            self.assertEqual(base, frozen)
+            self.assertGreater(historical_timestamp, 0)
+            if not (view / "sces/publication.json").exists():
+                raise DataError("checked withdrawal missing advisory")
+
+        with patch("tools.qualification._validate_policy"), patch(
+                "tools.distribution._validate_policy", side_effect=check_withdrawal):
+            with self.assertRaisesRegex(DataError, "checked withdrawal"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
     def test_historical_release_uses_shared_protected_fork_after_base_advances(self):
         crosswalk = self.publisher_crosswalk()
         row = {**self.row, "crosswalks": [crosswalk]}
