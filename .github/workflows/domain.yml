@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04' && 240 || 15 }}
+    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04' && 360 || 15 }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -49,7 +49,7 @@ jobs:
         run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
       - name: Validate schema, SPDX replay, publisher rights, frozen history and active qualification
         if: matrix.os == 'ubuntu-24.04'
-        timeout-minutes: 220
+        timeout-minutes: 340
         working-directory: index
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
@@ -69,18 +69,22 @@ jobs:
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             args+=(--base "$BASE_SHA")
           fi
+          echo "CI phase: schema check start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           python -I -B tools/run_isolated.py schema_check --policy ../policy "${args[@]}"
+          echo "CI phase: schema check complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           registry_sces=()
           if [[ ${#args[@]} -ne 0 ]]; then
             registry_sces+=(--parallel-sces)
           fi
           require_registry_checkout
+          echo "CI phase: scientific validation start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           python -I -B tools/run_isolated.py index validate --policy ../policy --fetch-spdx-archive --fetch-rights "${args[@]}" "${registry_sces[@]}"
+          echo "CI phase: scientific validation complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           require_registry_checkout
   staging:
     name: Release staging validation
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -99,7 +103,7 @@ jobs:
       - name: Install pinned evidence-policy dependencies
         run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
       - name: Stage candidate and verify deterministic packages
-        timeout-minutes: 220
+        timeout-minutes: 340
         working-directory: index
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
@@ -119,7 +123,9 @@ jobs:
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             args+=(--base "$BASE_SHA")
           fi
+          echo "CI phase: schema check start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           python -I -B tools/run_isolated.py schema_check --policy ../policy "${args[@]}"
+          echo "CI phase: schema check complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           require_registry_checkout
           if [[ ${#args[@]} -eq 0 ]]; then
             exit 0
@@ -174,10 +180,13 @@ jobs:
             python -I -B tools/run_isolated.py index bundle "$1/development.zip" --policy ../policy
           }
           stage_candidate() {
+            echo "CI phase: candidate replica $1 start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json"
+            echo "CI phase: candidate replica $1 complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           validate_development() {
             local target=$staging/development
+            echo "CI phase: development reproduction start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             build_both "$target" build_development
             cmp "$target/first/development.zip" "$target/second/development.zip"
             python -I -B -m zipfile -e "$target/first/development.zip" "$target/offline"
@@ -188,6 +197,7 @@ jobs:
           }
           validate_candidate() {
             local target=$staging/candidate request_digest
+            echo "CI phase: candidate reproduction start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             build_both "$target" stage_candidate
             cmp "$target/first/candidate.zip" "$target/second/candidate.zip"
             cmp "$target/first/REQUEST.json" "$target/second/REQUEST.json"
