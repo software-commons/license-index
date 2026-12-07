@@ -327,13 +327,12 @@ def retained_source_excerpts(observation):
             and len(observation["ranges"]) == len(observation["excerpts"]),
             "source-byte tool returned invalid bounded excerpts")
     observed = []
-    previous_end = 0
     for area, excerpt in zip(observation["ranges"], observation["excerpts"], strict=True):
         require(isinstance(area, dict) and area.keys() == {"start", "end", "sha256"}
                 and isinstance(excerpt, dict) and excerpt.keys() == {"start", "end", "text"},
                 "source-byte tool returned an invalid excerpt range")
         start, end = area["start"], area["end"]
-        require(type(start) is int and type(end) is int and previous_end <= start < end <= observation["bytes"]
+        require(type(start) is int and type(end) is int and 0 <= start < end <= observation["bytes"]
                 and excerpt["start"] == start and excerpt["end"] == end
                 and isinstance(excerpt["text"], str),
                 "source-byte tool returned an invalid excerpt boundary")
@@ -344,7 +343,6 @@ def retained_source_excerpts(observation):
         require(len(body) == end - start and sha256(body).hexdigest() == area["sha256"],
                 "source-byte tool excerpt differs from its reported range digest")
         observed.append({"start": start, "end": end, "sha256": area["sha256"]})
-        previous_end = end
     return {"bytes": observation["bytes"], "sha256": observation["sha256"], "ranges": observed}
 
 

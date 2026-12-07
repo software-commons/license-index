@@ -100,6 +100,23 @@ class PublicSourceTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(DataError):
                 retained_source_excerpts({**data, **change})
 
+    def test_bounded_excerpt_receipt_accepts_independently_pinned_caller_order(self):
+        ranges = [[11, len(BODY)], [3, 11]]
+        sources = {"control": source_spec({"url": URL, "mode": "excerpts",
+                                           "expected_bytes": len(BODY), "expected_sha256": SHA,
+                                           "ranges": ranges})}
+        with patch("tools.public_source_mcp.download", return_value=(BODY, "text/plain")):
+            result = respond(open_source("control"), sources)["result"]
+        self.assertFalse(result["isError"])
+        data = json.loads(result["content"][0]["text"])
+        self.assertEqual([area["start"] for area in data["ranges"]], [11, 3])
+        self.assertEqual(retained_source_excerpts(data),
+                         {"bytes": len(BODY), "sha256": SHA, "ranges": data["ranges"]})
+        altered = json.loads(json.dumps(data))
+        altered["excerpts"][0]["text"] = "e\r\n"
+        with self.assertRaises(DataError):
+            retained_source_excerpts(altered)
+
     def test_rejects_model_overrides_and_duplicate_fields_without_fetching(self):
         sources = {"publisher": source_spec({"url": URL})}
         override = rpc("tools/call", 2, {"name": "open_original_source",

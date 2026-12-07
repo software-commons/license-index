@@ -608,17 +608,10 @@ def _incoming_snapshot_origins(root, base, head, tracked, prior):
     return origins
 
 
-def _checked_historical_claims(root, base, commit, policy, cache):
-    require(policy is not None, "historical SCES selection requires --policy with the pinned bundle")
-    # Replay the exact historical transition recorded by this snapshot.  A
-    # campaign can contain several individually qualified releases after the
-    # protected base; comparing every later snapshot to that original base
-    # would misclassify inherited releases as new unqualified history.
-    lineage = _git(root, "rev-list", "--parents", "-n", "1", commit).decode("ascii").split()
-    require(len(lineage) == 2 and lineage[0] == commit,
-            f"{commit}: historical coverage snapshot must have one Git parent")
-    predecessor = lineage[1]
-    _git(root, "merge-base", "--is-ancestor", base, predecessor)
+def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True):
+    key = ("historical-qualification", baseline, commit, active)
+    if key in cache:
+        return cache[key]
     algorithm = _git(root, "rev-parse", "--show-object-format").decode("ascii").strip()
     object_store = Path(_git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects")
                         .decode("utf-8").strip()).resolve(strict=True)
@@ -642,9 +635,59 @@ def _checked_historical_claims(root, base, commit, policy, cache):
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as stream:
                 stream.write(raw)
-        report, claims = _qualified_historical(Catalog(view), policy, base=predecessor, commit=commit)
-        require(report and claims, f"{commit}: historical SCES selection was not qualified")
+        report, claims = _qualified_historical(Catalog(view), policy, base=baseline, commit=commit)
+        if active:
+            require(report and claims, f"{commit}: historical SCES release transition was not qualified")
+        else:
+            require(report is None and not claims, f"{commit}: inactive historical SCES state has a publication")
+        cache[key] = claims
         return claims
+
+
+def _checked_historical_claims(root, base, commit, policy, cache):
+    require(policy is not None, "historical SCES selection requires --policy with the pinned bundle")
+    # The protected base may advance after this snapshot was recorded on a side
+    # branch. Only the shared ancestor is a trusted baseline for that branch.
+    forks = _git(root, "merge-base", "--all", base, commit).decode("ascii").splitlines()
+    require(len(forks) == 1, f"{commit}: historical SCES branch needs one shared protected baseline")
+    fork = forks[0]
+    _git(root, "merge-base", "--is-ancestor", fork, commit)
+    revisions = _git(root, "rev-list", "--topo-order", "--reverse", "--parents",
+                     f"{fork}..{commit}").decode("ascii").splitlines()
+    require(revisions, f"{commit}: historical SCES selection is not incoming")
+    release_trees = {fork: _git_blobs(root, fork, "sces/releases", "sces/publication.json")}
+    qualified = [fork]
+    claims = None
+    for entry in revisions:
+        revision, *parents = entry.split()
+        if revision not in release_trees:
+            release_trees[revision] = _git_blobs(root, revision, "sces/releases", "sces/publication.json")
+        current = release_trees[revision]
+        parent_trees = []
+        for parent in parents:
+            if parent not in release_trees:
+                release_trees[parent] = _git_blobs(root, parent, "sces/releases", "sces/publication.json")
+            parent_trees.append(release_trees[parent])
+        changed = not any(current == previous for previous in parent_trees)
+        # A development checkpoint can temporarily remove the active pointer
+        # while preparing a replacement release. It cannot introduce or change
+        # a release report without qualification at that exact commit.
+        if changed and "sces/publication.json" not in current:
+            releases = {name: oid for name, oid in current.items() if name.startswith("sces/releases/")}
+            inherited = any(releases == {name: oid for name, oid in previous.items()
+                                         if name.startswith("sces/releases/")} for previous in parent_trees)
+            if inherited:
+                changed = False
+        if not changed and revision != commit:
+            continue
+        ancestors = [trusted for trusted in reversed(qualified)
+                     if trusted in _git(root, "merge-base", "--all", trusted, revision).decode("ascii").splitlines()]
+        require(ancestors, f"{revision}: no qualified historical SCES predecessor")
+        claims = _replay_historical_claims(root, ancestors[0], revision, policy, cache)
+        if changed:
+            qualified.append(revision)
+    require(claims is not None, f"{commit}: historical SCES selection was not replayed")
+    return claims
 
 
 def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=None, policy=None):
@@ -706,7 +749,16 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         historical_texts = _read_git_blobs(root, {path: texts[path] for path in text_paths}, cache)
         validate_texts(historic, historical_texts.__getitem__, rights_reader=rights_reader, archived=True)
         validate_profiles(historic)
-        claims = _checked_historical_claims(root, base, commit, policy, cache) if SCES_PUBLICATION in inputs else ()
+        if SCES_PUBLICATION in inputs:
+            claims = _checked_historical_claims(root, base, commit, policy, cache)
+        else:
+            claims = ()
+            if _git_blobs(root, commit, "sces/releases"):
+                require(policy is not None, "inactive historical SCES state requires --policy with the pinned bundle")
+                lineage = _git(root, "rev-list", "--parents", "-n", "1", commit).decode("ascii").split()
+                require(len(lineage) == 2 and lineage[0] == commit,
+                        f"{commit}: inactive historical SCES snapshot must have one Git parent")
+                _replay_historical_claims(root, lineage[1], commit, policy, cache, active=False)
         expected = historic.coverage(claims, schema_version=version)
         installation = expected["installation"]
         # The v1 discovery format originally omitted this field when there were no companions.
