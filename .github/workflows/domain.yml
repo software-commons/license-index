@@ -181,7 +181,7 @@ jobs:
           }
           stage_candidate() {
             echo "CI phase: candidate replica $1 start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json"
+            python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json" || return $?
             echo "CI phase: candidate replica $1 complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           validate_development() {
