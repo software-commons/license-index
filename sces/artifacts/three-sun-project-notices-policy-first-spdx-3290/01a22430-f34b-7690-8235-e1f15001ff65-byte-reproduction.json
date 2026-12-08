@@ -1,0 +1,63 @@
+{
+  "execution": "01a22430-f34b-7690-8235-e1f15001ff65",
+  "method": {
+    "path": "sces/artifacts/three-sun-project-notices/executed-comparison.js",
+    "sha256": "6f56123d95654c339c1a26410e749bb234a8153bcfbea86f1efa8bfd00d360a0"
+  },
+  "native_call": "call_c062957503744c7c931a8946694433ad",
+  "native_script_sha256": "6f56123d95654c339c1a26410e749bb234a8153bcfbea86f1efa8bfd00d360a0",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-ab446324-ec19-4043-8eb8-d9904ecb20a3",
+    "sun-ppp-applied-notice-reference": "exec-a00cc978-d608-4e68-9dee-f404958c882b",
+    "sun-ppp-spdx-3290-text": "exec-34548a33-b0bd-4002-a5d4-416da2ade398",
+    "sun-ppp-spdx-3290-detail": "exec-878be8fc-52e5-4060-9af4-555d1f8113c5",
+    "sun-ppp-2000-applied-notice-reference": "exec-1bd09c10-c111-45ff-a868-e11db9df624c",
+    "sun-ppp-2000-spdx-3290-text": "exec-4439e453-c6d3-468d-8a4e-e36dc7fd7f3f",
+    "sun-ppp-2000-spdx-3290-detail": "exec-87ae2c8f-4d9a-4d32-a6ce-df93553470de",
+    "sunpro-applied-notice-reference": "exec-f651496c-31b2-45ae-a3a1-14c2ed692ca5",
+    "sunpro-spdx-3290-text": "exec-e84f55c1-c1ef-4e57-9b5b-fdd5cd33c44c",
+    "sunpro-spdx-3290-detail": "exec-ed6c9d6e-f98e-43a5-840c-f3898bc2e0a7"
+  },
+  "replay": {
+    "Sun-PPP": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        96,
+        96
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "Sun-PPP-2000": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        93,
+        93
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "SunPro": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        36,
+        36
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    }
+  }
+}

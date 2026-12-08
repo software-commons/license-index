@@ -1,0 +1,90 @@
+{
+  "execution": "01a223c8-9720-7d01-9e64-aa2c81b7b7a7",
+  "method": {
+    "path": "sces/artifacts/cern-five-editions/executed-comparison.js",
+    "sha256": "06ae5f532c3b5d98141f3f624dcfaa309d1ea0147555d6818909e75a684a8555"
+  },
+  "native_call": "call_d97f91bf563d4606aff589bdb5d5068c",
+  "native_script_sha256": "06ae5f532c3b5d98141f3f624dcfaa309d1ea0147555d6818909e75a684a8555",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-6eb68326-7caf-49ac-9006-6a18e0f7494b",
+    "cern-ohl-1-1-applied-notice-reference": "exec-8d894425-d63a-4619-85d0-13d85ea614c5",
+    "cern-ohl-1-1-spdx-3290-text": "exec-be6c41b7-ab95-47e0-8754-dc44c9be4c04",
+    "cern-ohl-1-1-spdx-3290-detail": "exec-4eed20ed-8970-4e94-af8e-74bec5f62086",
+    "cern-ohl-1-2-applied-notice-reference": "exec-17461743-4720-4e42-b536-a5feed8b1722",
+    "cern-ohl-1-2-spdx-3290-text": "exec-75f88122-9592-42cd-b7c8-35d2d4cc356b",
+    "cern-ohl-1-2-spdx-3290-detail": "exec-e69f2ac8-e284-4733-8378-38c386fa9a31",
+    "cern-ohl-p-2-0-applied-notice-reference": "exec-d93fa7b0-5add-4113-ab9c-2aa0463b1ee4",
+    "cern-ohl-p-2-0-spdx-3290-text": "exec-3cf7c62c-7780-46cf-8896-d80da3bc6448",
+    "cern-ohl-p-2-0-spdx-3290-detail": "exec-80491ae5-5fc5-4d76-826c-66813bc87fab",
+    "cern-ohl-s-2-0-applied-notice-reference": "exec-58e33793-a158-45dc-94e1-4ae5562d5193",
+    "cern-ohl-s-2-0-spdx-3290-text": "exec-2b499e3e-b836-4205-8c6f-998362a5cfdf",
+    "cern-ohl-s-2-0-spdx-3290-detail": "exec-e3f94c6b-2991-4ebe-8b9a-3da780122042",
+    "cern-ohl-w-2-0-applied-notice-reference": "exec-7cae1282-4278-4884-92d5-7af4aa496afb",
+    "cern-ohl-w-2-0-spdx-3290-text": "exec-a094dcb6-a399-4cdd-8fea-313ef39228e0",
+    "cern-ohl-w-2-0-spdx-3290-detail": "exec-6b4e3ace-a7d4-4235-ac13-783d0d81ad5f"
+  },
+  "replay": {
+    "CERN-OHL-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1282,
+        1282
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CERN-OHL-1.2": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1448,
+        1448
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CERN-OHL-P-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        1361,
+        1361
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CERN-OHL-S-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        2043,
+        2043
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "CERN-OHL-W-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        2216,
+        2216
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

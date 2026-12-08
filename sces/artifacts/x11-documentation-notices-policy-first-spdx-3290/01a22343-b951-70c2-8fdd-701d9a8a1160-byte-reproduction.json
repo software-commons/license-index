@@ -1,0 +1,75 @@
+{
+  "execution": "01a22343-b951-70c2-8fdd-701d9a8a1160",
+  "method": {
+    "path": "sces/artifacts/x11-documentation-notices/executed-comparison.js",
+    "sha256": "e3c5b24a4ecd49ffe953261c4063b7322bf6e8204d163a911502bcf2c8dfa578"
+  },
+  "native_call": "call_ef52e79bff7b4b19a97392a73e59b60f",
+  "native_script_sha256": "e3c5b24a4ecd49ffe953261c4063b7322bf6e8204d163a911502bcf2c8dfa578",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-92cc1ed2-cda2-4ae8-8400-3f36fa937f17",
+    "hpnd-doc-applied-notice-reference": "exec-65ba5169-1aa6-4342-9113-8783abed5501",
+    "hpnd-doc-spdx-3290-text": "exec-25d3b20f-9861-4c1f-953e-b0fbcd70fefd",
+    "hpnd-doc-spdx-3290-detail": "exec-85ba342b-2c05-441c-8a1c-e971a1d1f798",
+    "hpnd-doc-sell-applied-notice-reference": "exec-1650ac74-dd32-4c3c-a15c-1cb1b1b9d58e",
+    "hpnd-doc-sell-spdx-3290-text": "exec-2c2f3ad9-5709-4dc1-91b4-2c6cfb437bed",
+    "hpnd-doc-sell-spdx-3290-detail": "exec-7467860a-63b6-4296-afcf-66c0b784d372",
+    "x11-distribute-modifications-variant-applied-notice-reference": "exec-6e42630b-61e8-49fa-b41c-90ceff8a5bd5",
+    "x11-distribute-modifications-variant-spdx-3290-text": "exec-38872761-3e10-4a42-ab37-e378e018be4b",
+    "x11-distribute-modifications-variant-spdx-3290-detail": "exec-cd8072b5-eaa6-402a-8868-099f15cfbb66",
+    "xnet-applied-notice-reference": "exec-4eebaa4e-1ab4-4940-a777-a9a64069056a",
+    "xnet-spdx-3290-text": "exec-bf890e4d-a4dc-4877-8c8f-68b570455eeb",
+    "xnet-spdx-3290-detail": "exec-5191e95f-2523-4fa2-a854-4c3f03360552"
+  },
+  "replay": {
+    "HPND-doc": {
+      "fixedRelease": true,
+      "exactScope": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        60,
+        60
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-doc-sell": {
+      "fixedRelease": true,
+      "exactScope": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        60,
+        60
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "X11-distribute-modifications-variant": {
+      "fixedRelease": true,
+      "exactScope": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        202,
+        202
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Xnet": {
+      "fixedRelease": true,
+      "exactScope": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        199,
+        199
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

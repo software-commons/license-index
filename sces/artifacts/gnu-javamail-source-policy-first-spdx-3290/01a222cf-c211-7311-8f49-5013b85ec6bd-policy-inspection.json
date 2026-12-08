@@ -1,0 +1,116 @@
+{
+  "execution": "01a222cf-c211-7311-8f49-5013b85ec6bd",
+  "phase": "research",
+  "events_sha256": "09ab352047a94ff8ca8f7db3805ae65ca456e1b331aca5559d1b22fb7ea500d2",
+  "session_sha256": "bf7180cfd2e9f613565fffe6cd0cb7e1f7317038b5d791b1c11ae1648cf884e0",
+  "source_manifest_sha256": "f55b191210cb31fa303f1bcaf4369e6f8f7ab7ff280d8e348227a29fb971b5ef",
+  "policy_checkpoint": [
+    "I read SCES-1.0, the Codex Research Protocol, the research task template, the License Index adoption manifest, and the CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the commit used to retrieve the three policy documents, `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll apply the six dependency checks to the pinned release and exact notice boundaries, preserve the inspection receipts, and test the neighboring language and altered wording. Publication requires a separate fresh review."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-f23413ef-ab06-4cbf-8ba5-9b96f3a05e5d",
+      "acquisition_id": "50a9c4a855724e6c969720ef9aed3487"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6d256467-dab6-4029-a7d1-9f4350a96542",
+      "acquisition_id": "46dc8745a1b7485db5c9ffb2ac7e16b5"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-65efc0f3-127a-424c-b605-7c875cd08a9b",
+      "acquisition_id": "053b12fff21e4f23aadd1eca198b51e6"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-633074d4-bd7a-40da-9f4f-05352c56611d",
+      "acquisition_id": "cc74238e4ac3450ea1520bb5fc44588c"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-f8a3a267-6cc2-4b57-8b3e-2783df1658af",
+      "acquisition_id": "6592c4bf9aab4faa9b7fbd23593d9269"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-326b6644-5ee8-412b-b60f-a1faf727b705",
+      "acquisition_id": "12346af3e6664506bce960e9a5b653ac"
+    },
+    {
+      "alias": "gnu-javamail-exception-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/libg/libgnumail-java/1.1.2-10/source/gnu/mail/handler/Application.java",
+      "bytes": 4805,
+      "source_sha256": "9b33adba3ccbbd6c76025fee1a1d44687277178dd964e8ba9eb9172af39bab44",
+      "native_ordinal": 49,
+      "native_event": "exec-1a0e491b-c1a3-4b02-8773-5d6be0724157",
+      "acquisition_id": "5f10f69c9146417ea38aa5d03b1fd145"
+    },
+    {
+      "alias": "gnu-javamail-exception-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/gnu-javamail-exception.txt",
+      "bytes": 341,
+      "source_sha256": "b84fab2e47558745f5b77c7047a0178f13d44cbcd9a96f08bc453e2bd64cb609",
+      "native_ordinal": 54,
+      "native_event": "exec-32321977-9fff-4027-b541-a5fff4f7bece",
+      "acquisition_id": "545383881edc4b6eb175cd41d7767531"
+    },
+    {
+      "alias": "gnu-javamail-exception-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/gnu-javamail-exception.json",
+      "bytes": 1482,
+      "source_sha256": "706a98b5ba6e9406df5b7f85102afede86bf746d7f666da57f195d3565fc5742",
+      "native_ordinal": 59,
+      "native_event": "exec-1a41f5d7-26d7-4415-8a08-c21fd8e822ac",
+      "acquisition_id": "74f1a4b2c7c64ad08a55ecee5839e37f"
+    },
+    {
+      "alias": "gnu-javamail-read-only-message-reference",
+      "url": "https://sources.debian.org/data/main/libg/libgnumail-java/1.1.2-10/source/gnu/mail/providers/ReadOnlyMessage.java",
+      "bytes": 3372,
+      "source_sha256": "6a1fb939276cfd0a456d34547f9e2481f3071ff6d6307df16047def1c06f9c2b",
+      "native_ordinal": 64,
+      "native_event": "exec-e268b068-b7d8-41a9-855c-dd30ea1f4302",
+      "acquisition_id": "234a2678105d4b359ff2998a9a4aeeb8"
+    },
+    {
+      "alias": "gnu-javamail-publisher-release",
+      "url": "https://www.gnu.org/software/classpathx/javamail/javamail.html",
+      "bytes": 5152,
+      "source_sha256": "277fd59e558ae07cc30e97f3a5c403f29b1db6ff47122ef6cf5c976383779d86",
+      "native_ordinal": 69,
+      "native_event": "exec-6acfba3d-bfd8-4762-b7fa-5ec8fd466440",
+      "acquisition_id": "dc3f60da23df44159930657df62103cf"
+    }
+  ],
+  "conclusions": {
+    "gnu-javamail-exception": "supported"
+  }
+}

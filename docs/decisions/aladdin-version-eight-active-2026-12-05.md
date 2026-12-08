@@ -1,0 +1,5 @@
+# Aladdin version 8 active reference — 2026-12-05
+
+The Software Commons License Index assigns entity `ed8d349d758e4dabab20656cc5a33e4f` an internal documentary lifecycle **state of `active`** and **kind `license`** for the Aladdin Free Public License **version 8** representation at [the pinned university archive](https://depinfo.u-bourgogne.fr/doc/ARCHIVES/ghostscript/Public.htm), 13,332 bytes, SHA-256 `42b7abacc4e67d0886b3c9b0ec0aecae9555bab9e53468f33cd4938c707dfdb5`. This supplements the edition correction decision and expressly records the Index lifecycle choice it omitted.
+
+The archive names Aladdin Ghostscript and Aladdin Enterprises. The frozen SPDX 3.29.0 `Aladdin` specimen identifies the same version 8 edition, subject to the separately reviewed crosswalk. Version 9, AFPL Ghostscript, GNU Ghostscript, original issuer publication bytes, other work licensing, text reuse, compatibility, and public release remain outside this active reference. Candidate `bab4629d9703477089d73042ea2397a5` remains unresolved until exact-claim research, fresh independent review, complete source custody, canonical binding, and pinned SCES qualification are complete.

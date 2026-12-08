@@ -1,0 +1,31 @@
+{
+  "execution": "01a222a1-9a1c-72d1-9f37-354f68a8c96b",
+  "method": {
+    "path": "sces/artifacts/apple-cdl-issuer-page/executed-comparison.js",
+    "sha256": "31f09ae33f56c94eb4c8ba548e8df12b53029d7696a21ae97c15e9afc7872191"
+  },
+  "native_call": "call_ca281ca568dd4a4da3240702dee236ac",
+  "native_script_sha256": "31f09ae33f56c94eb4c8ba548e8df12b53029d7696a21ae97c15e9afc7872191",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-ef67956a-8fca-425e-b1ef-2765032da604",
+    "cdl-1-0-applied-notice-reference": "exec-0e6589fd-02be-4f9e-9b5d-c54ef1f3799d",
+    "cdl-1-0-spdx-3290-text": "exec-680618b6-0833-4b3d-ad6b-6d02eb03469c",
+    "cdl-1-0-spdx-3290-detail": "exec-dd37623c-3af9-43a9-a53e-b9f969568736"
+  },
+  "replay": {
+    "CDL-1.0": {
+      "identifierMatches": true,
+      "nondeprecated": true,
+      "detailTextMatches": true,
+      "exactRelease": true,
+      "issuerEditionAndExhibit": true,
+      "tokenCounts": [
+        1400,
+        1400
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "execution": "01a22316-1bc7-78e1-b255-3674fc0e0849",
+  "method": {
+    "path": "sces/artifacts/doc-nrl-wtfpl/executed-comparison.js",
+    "sha256": "5cfca132d230c0dfb0c354cb058f382fd208ad40d511a8844b514459dcfbaf1d"
+  },
+  "native_call": "call_b5d203a1d6424fd59fd9448fbd53567b",
+  "native_script_sha256": "5cfca132d230c0dfb0c354cb058f382fd208ad40d511a8844b514459dcfbaf1d",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-d822756a-f024-489a-bc90-6a46b4f74ffc",
+    "doc-applied-notice-reference": "exec-72c3bf89-881a-48f7-b547-da890b8b60ce",
+    "doc-spdx-3290-text": "exec-f021ee3a-ed5a-4660-8129-a8b1d94c5936",
+    "doc-spdx-3290-detail": "exec-64bc36d4-ae4a-46a9-9ff2-db3949f9a3fe",
+    "doc-ace-703-annotated-tag": "exec-982db4f6-6cc7-4276-b5bd-a29d3865f0c8",
+    "nrl-applied-notice-reference": "exec-b3c0ae04-23ff-4222-b82c-339bb4bb039d",
+    "nrl-spdx-3290-text": "exec-1bbc8188-a81d-428b-a300-3192371514be",
+    "nrl-spdx-3290-detail": "exec-7c360ade-e6c1-4be5-a3f8-9892017d68fa",
+    "wtfpl-applied-notice-reference": "exec-281dba85-43e2-4f7a-96de-4bcb038251a0",
+    "wtfpl-spdx-3290-text": "exec-7adec3f1-cec0-41ce-b871-f51c1bce4fcc",
+    "wtfpl-spdx-3290-detail": "exec-d5ccdea0-3282-43af-a95f-66b87fc33ed7"
+  },
+  "replay": {
+    "DOC": {
+      "exactSpdxRelease": true,
+      "detailMatches": true,
+      "datedSourceAnchor": true,
+      "tokenCounts": [
+        696,
+        696
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "NRL": {
+      "exactSpdxRelease": true,
+      "detailMatches": true,
+      "datedSourceAnchor": true,
+      "tokenCounts": [
+        497,
+        497
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "WTFPL": {
+      "exactSpdxRelease": true,
+      "detailMatches": true,
+      "datedSourceAnchor": true,
+      "tokenCounts": [
+        75,
+        75
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

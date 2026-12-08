@@ -1,0 +1,182 @@
+{
+  "execution": "01a2240d-5a8a-7c70-8a8e-1e22cb86032a",
+  "phase": "independent",
+  "events_sha256": "cc634afd595f73ee8b741e28356c1d51a23d58f4df5a416098bf9885fad0cab9",
+  "session_sha256": "fc2db0ca1717814a1e2cb659ca14fb93a66c9f8eef6744049f1bfb570e3e9379",
+  "source_manifest_sha256": "9610d1a326544968259cb24197ab5a330be0125c0b17410e18bd6a3787326e15",
+  "policy_checkpoint": [
+    "I read the complete SCES-1.0 standard, research protocol, task template, License Index adoption manifest, and CI workflow. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. I\u2019ll retain fresh inspection receipts, apply all six checks to each dependency, reproduce the bounded comparison, and challenge adjacent notices and wording differences."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-c82d5a34-441f-4296-853c-7d46b2322c92",
+      "acquisition_id": "7e355798f9fc4865bf5e2d6724cb617e"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-09fedc76-6e0a-4fdb-a1cf-fdd41cf3b61b",
+      "acquisition_id": "56929b9c45d9479fac184760dd2c0552"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-151ddf74-ab34-4b54-a685-f9b5ac5d7ac2",
+      "acquisition_id": "52e14a9697fc4792bd3bf423ae8b3edc"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-a7ad521d-8b5f-4833-8a20-b6c99a82167b",
+      "acquisition_id": "656e89e8b21e430cbaf47f3be43a2c0b"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 36,
+      "native_event": "exec-aaf3cea9-07ae-4d12-8687-7a27f73c1c1d",
+      "acquisition_id": "fb36d3d1f876432da59be5da3be7d7e8"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-2ae15d11-3733-49ac-b118-5c7cc653aa47",
+      "acquisition_id": "57206c5419b94317a1a8c698670cdb07"
+    },
+    {
+      "alias": "shl-0-5-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/fossi-foundation/solderpad-website/36d1da1e4576a5365b49af3ac1f5117f010daeac/_pages/licenses/SHL-0.5.md",
+      "bytes": 11627,
+      "source_sha256": "ef9c124015680b5e76a9809e03683412e02c1e6c1f5df824f3b93859c54b004e",
+      "native_ordinal": 49,
+      "native_event": "exec-f8f4adff-ea71-4c8d-abb2-962684b8710d",
+      "acquisition_id": "1fc3ae8c028b4691adb2b032c9dab7c1"
+    },
+    {
+      "alias": "shl-0-5-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/SHL-0.5.txt",
+      "bytes": 11386,
+      "source_sha256": "e6e27c5b0e01fadc487f39caa237935b7365891bde56b6962188846f1eec6ad2",
+      "native_ordinal": 54,
+      "native_event": "exec-d3143717-aab9-49f4-8332-68c269a1d9c0",
+      "acquisition_id": "c61efb508adb495ba1fdfaee5dd589a5"
+    },
+    {
+      "alias": "shl-0-5-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/SHL-0.5.json",
+      "bytes": 40084,
+      "source_sha256": "0630edcfc4cf111aa2deafbbb99e769a4f0270d4036b9a217dbfacc2e4744a65",
+      "native_ordinal": 59,
+      "native_event": "exec-8210c87a-8d0b-4ccf-a33b-90dc606c58b5",
+      "acquisition_id": "1863b288920741c2808f2ca496c2c1c0"
+    },
+    {
+      "alias": "shl-0-51-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/fossi-foundation/solderpad-website/36d1da1e4576a5365b49af3ac1f5117f010daeac/_pages/licenses/SHL-0.51.md",
+      "bytes": 11620,
+      "source_sha256": "4ee9f0136860d9eb918348dddfca1231add60a08217d4398912b8545d7c6acde",
+      "native_ordinal": 64,
+      "native_event": "exec-18dcb316-6df5-4de7-89e1-9395366ca153",
+      "acquisition_id": "d6bc10d5a83240a9bc1d0a71b2077500"
+    },
+    {
+      "alias": "shl-0-51-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/SHL-0.51.txt",
+      "bytes": 11399,
+      "source_sha256": "3a8703a66bc3ac9a0c001549499b2528b01bc0e5a12c6fd968f7551e5b320448",
+      "native_ordinal": 69,
+      "native_event": "exec-28befaf2-39bf-44ee-b9ef-603de201aadc",
+      "acquisition_id": "5b7a6793f995477aab1b6707a1ad3933"
+    },
+    {
+      "alias": "shl-0-51-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/SHL-0.51.json",
+      "bytes": 43841,
+      "source_sha256": "8ed29d1d39b745391a0fa26adaa9bb7b812a8be1f8bdd29123592067e72c5944",
+      "native_ordinal": 74,
+      "native_event": "exec-021c8774-f60f-4045-b737-e0babe12b6d5",
+      "acquisition_id": "539bcaa586e84586afde674f06ff32c2"
+    },
+    {
+      "alias": "shl-2-0-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/fossi-foundation/solderpad-website/36d1da1e4576a5365b49af3ac1f5117f010daeac/_pages/licenses/SHL-2.0.md",
+      "bytes": 3056,
+      "source_sha256": "3d12a446512a2043ceba418812c15cba0fd37e4d12c243f605dc7d46605af754",
+      "native_ordinal": 79,
+      "native_event": "exec-bb30fc39-1d63-49c1-8a68-fdbea2a635b3",
+      "acquisition_id": "7b8eb3408eab4ccb91da737345d11624"
+    },
+    {
+      "alias": "shl-2-0-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/SHL-2.0.txt",
+      "bytes": 2750,
+      "source_sha256": "0d4bb5faca4b9bb1b22a56369bc7f3380a8ee5a2d228f0ebcd2fe95d8b10a62f",
+      "native_ordinal": 84,
+      "native_event": "exec-d9225101-dd63-4beb-a739-2741b5c8c4ec",
+      "acquisition_id": "9356c2a6c8534d97aee16f459a3b2be5"
+    },
+    {
+      "alias": "shl-2-0-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/SHL-2.0.json",
+      "bytes": 10339,
+      "source_sha256": "1ab1e9400794d644682cd331411b3ecfd9f16c470c68da79cf0f0ad3eed17d8c",
+      "native_ordinal": 89,
+      "native_event": "exec-c3b0fc72-e094-45fc-8b4f-3679e191bc0a",
+      "acquisition_id": "a769ef419fed445b981cf62a022a5e09"
+    },
+    {
+      "alias": "shl-2-1-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/fossi-foundation/solderpad-website/0b2c0f0f296670f1a3169c683cb0b1513399bae1/_pages/licenses/SHL-2.1.md",
+      "bytes": 4546,
+      "source_sha256": "d8fb4d5c6cd6e3cd4eea5a6e0888a95b5a6f72efc83d99a8cac32136dd967a73",
+      "native_ordinal": 94,
+      "native_event": "exec-bc12d359-78c6-4542-acaa-0ea6825624e4",
+      "acquisition_id": "96523f31b71647e48a3d54c02ad677b3"
+    },
+    {
+      "alias": "shl-2-1-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/SHL-2.1.txt",
+      "bytes": 4484,
+      "source_sha256": "6fa7fc99563ae8b86d910c33820be9af08052b7c527bd61d5661b0c2cbd623e9",
+      "native_ordinal": 99,
+      "native_event": "exec-146e0b56-0584-4fe1-9edd-a56d4d708b53",
+      "acquisition_id": "623aa4497a984c75b8c00656694c993c"
+    },
+    {
+      "alias": "shl-2-1-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/exceptions/SHL-2.1.json",
+      "bytes": 16540,
+      "source_sha256": "f717f42770db5537d35d6e5b6035568b1d8a63bf496b5eebd8fc3bc0cd7a833e",
+      "native_ordinal": 104,
+      "native_event": "exec-551ac8a6-c037-44d2-b998-a25ae005e192",
+      "acquisition_id": "e8556768fc4a4e4b89c15f53fb5758f0"
+    }
+  ],
+  "conclusions": {
+    "SHL-0.5": "supported",
+    "SHL-0.51": "supported",
+    "SHL-2.0": "supported",
+    "SHL-2.1": "supported"
+  }
+}

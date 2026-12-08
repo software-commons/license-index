@@ -1,0 +1,120 @@
+{
+  "execution": "01a223e1-2b6d-7da0-a64a-0e63cfc400c8",
+  "method": {
+    "path": "sces/artifacts/seven-toolkit-exceptions/executed-comparison.js",
+    "sha256": "1b7579c597b3a5e79e5bc455c277d4cab8724780afc18231e4e3b8180743af18"
+  },
+  "native_call": "call_d632dfd608c94abcb034fe76100c0d97",
+  "native_script_sha256": "7cec6382e15989fddb449a6999b43962bd3d40110e4e81e5caa9c8d88df9ec21",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-3fc57384-17e4-4fda-81f0-2af6699bcc1e",
+    "digia-qt-lgpl-exception-1-1-applied-notice-reference": "exec-e8908d1a-ba4b-4f01-a07b-cba370b1cae2",
+    "digia-qt-lgpl-exception-1-1-spdx-3290-text": "exec-7af69258-7f09-4473-a556-fbb93f83db45",
+    "digia-qt-lgpl-exception-1-1-spdx-3290-detail": "exec-144904a4-7772-492d-82aa-4b5a05eab7fb",
+    "fltk-exception-applied-notice-reference": "exec-6bf23d81-b170-4a38-afff-c562c3eee1b4",
+    "fltk-exception-spdx-3290-text": "exec-04ae0627-ca47-4367-98a0-4ff5653ab23c",
+    "fltk-exception-spdx-3290-detail": "exec-ef1190be-24ce-4d04-9aa8-ff7fb6963dbd",
+    "nokia-qt-exception-1-1-applied-notice-reference": "exec-437c1565-8038-4235-914e-ffc2fa709573",
+    "nokia-qt-exception-1-1-spdx-3290-text": "exec-cda03bb2-f784-4b3b-b61a-7cbfafabb74e",
+    "nokia-qt-exception-1-1-spdx-3290-detail": "exec-6da5e7c7-376b-44e1-9e37-0cb6533ce1d9",
+    "qt-gpl-exception-1-0-applied-notice-reference": "exec-e90387d0-f811-4f4b-b65f-926b3e58d2d0",
+    "qt-gpl-exception-1-0-spdx-3290-text": "exec-37b2dd72-0974-43fe-be0e-2f1d4300f3c9",
+    "qt-gpl-exception-1-0-spdx-3290-detail": "exec-a0e5f47c-78f0-42df-b9f1-b5fb0bbdea29",
+    "qt-lgpl-exception-1-1-applied-notice-reference": "exec-fd431e91-7239-43f2-aa55-f8349e46570d",
+    "qt-lgpl-exception-1-1-spdx-3290-text": "exec-90457538-3583-4501-a0f5-4fbde9e53597",
+    "qt-lgpl-exception-1-1-spdx-3290-detail": "exec-896a493c-71d4-4d3c-8428-d5dec8649e19",
+    "qwt-exception-1-0-applied-notice-reference": "exec-1e00c958-da2a-43ee-8126-b8a93283d926",
+    "qwt-exception-1-0-spdx-3290-text": "exec-74fe4887-0986-4548-aa67-e2eb05732ec9",
+    "qwt-exception-1-0-spdx-3290-detail": "exec-f2fa3ef0-6c9b-41cd-9584-2908ddcb09b3",
+    "wxwindows-exception-3-1-applied-notice-reference": "exec-0d4b0989-1522-48d7-b675-f2e50c0f3f78",
+    "wxwindows-exception-3-1-spdx-3290-text": "exec-75af0ce7-5d54-44ef-bdc2-122f3cd7f01d",
+    "wxwindows-exception-3-1-spdx-3290-detail": "exec-0785d9da-9187-44d9-b0e6-947c7c03fa57"
+  },
+  "replay": {
+    "Digia-Qt-LGPL-exception-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        91,
+        91
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "FLTK-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        248,
+        248
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Nokia-Qt-exception-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        187,
+        187
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Qt-GPL-exception-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        162,
+        162
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Qt-LGPL-exception-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        189,
+        189
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "Qwt-exception-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        210,
+        210
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "WxWindows-exception-3.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        219,
+        219
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

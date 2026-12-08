@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from tools.audit_claims import audit_claims
 from tools.coverage_context import validate_coverage_context
-from tools.distribution import COVERAGE, validate, validate_discovery, validate_incoming_snapshots
+from tools.distribution import COVERAGE, _checked_historical_claims, validate, validate_discovery, validate_incoming_snapshots
 from tools.index import execute, parser
 from tools.qualification import (
     POLICY_COMMIT, POLICY_DIGEST, _bind_payload, _claim_value, _run, _validate_policy, check_history, qualified,
@@ -457,6 +457,16 @@ class GitHistoryTests(unittest.TestCase):
             exported_report, bound = qualified(Catalog(self.root), self.root)
             self.assertEqual(exported_report, report)
             self.assertCountEqual(bound, payload)
+
+    def test_family_publisher_crosswalk_does_not_require_an_spdx_list_kind(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "kind": "family", "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze a publisher-origin family crosswalk")
+        payload = [identity_claim(row), self.publisher_binding(crosswalk)]
+        report = self.select_fixture(self.git("rev-parse", "HEAD").strip(), payload)
+        with patch("tools.qualification._validate_policy"):
+            self.assertEqual(qualified(Catalog(self.root), self.root), (report, payload))
 
     def test_active_publisher_candidate_requires_exact_origin_and_candidate_fingerprint(self):
         crosswalk = self.publisher_crosswalk()
@@ -1063,17 +1073,251 @@ class GitHistoryTests(unittest.TestCase):
         (self.root / "sces/publication.json").unlink()
         record_coverage("inactive", [])
 
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
+        seen = []
+
         def check_policy(view, policy, base, *, historical_timestamp):
             self.assertNotEqual(view, self.root)
-            self.assertEqual((view / ".git/HEAD").read_text(encoding="ascii").strip(), active)
-            self.assertTrue((view / "sces/publication.json").is_file())
-            self.assertEqual((policy, base, historical_timestamp), (self.root, frozen, timestamp))
+            commit = (view / ".git/HEAD").read_text(encoding="ascii").strip()
+            seen.append(commit)
+            expected = (frozen, timestamp) if commit == active else (active, inactive_timestamp)
+            self.assertEqual((base, historical_timestamp), expected)
+            self.assertEqual(policy, self.root)
+            self.assertEqual((view / "sces/publication.json").is_file(), commit == active)
 
         with self.assertRaisesRegex(DataError, "historical SCES selection requires --policy"):
             validate_incoming_snapshots(self.root, frozen)
-        with patch("tools.qualification._validate_policy", side_effect=check_policy) as check:
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "checked withdrawal"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+        self.assertEqual(seen, [active, inactive])
+
+        # Amend the same recorded cutoff with an advisory: replay must accept the
+        # qualified withdrawal while preserving the canonical baseline bytes.
+        self.write("sces/advisories/synthetic-fixture.json", {"fixture": True})
+        self.git("add", "-A")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--amend", "--quiet", "--no-edit")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
+        seen.clear()
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
             validate_incoming_snapshots(self.root, frozen, policy=self.root)
-            check.assert_called_once()
+        self.assertEqual(seen, [active, inactive])
+
+        # A withdrawal cannot add successor identities in the same transition.
+        successor = {**entity(OTHER, name="Successor Fixture"),
+                     "candidate_ids": ["456789abcdef4f01a123456789abcdef"]}
+        self.write(f"registry/entities/{OTHER[:2]}/{OTHER}.json", successor)
+        self.git("add", "-A")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--amend", "--quiet", "--no-edit")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "withdrawal must retain exact trusted canonical entity bytes"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
+        # Removing every entity must fail before an empty catalog skips the policy helper.
+        (self.root / f"registry/entities/{OTHER[:2]}/{OTHER}.json").unlink()
+        self.path.unlink()
+        self.git("add", "-A")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--amend", "--quiet", "--no-edit")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "withdrawal must retain exact trusted canonical entity bytes"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
+    def test_intermediate_unadvised_withdrawal_cannot_be_hidden_by_restoration(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        source = "research/sources/fixture.json"
+        self.write(source, {"data_commit": SOURCE, "xml_commit": SOURCE, "manifests": {},
+                            "population": dict.fromkeys((
+                                "licenses", "exceptions", "deprecated_licenses", "deprecated_exceptions",
+                                "missing_text", "missing_template",
+                            ), 0)})
+        self.commit("Freeze the qualified source")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected)
+        active_publication = (self.root / "sces/publication.json").read_bytes()
+        (self.root / "sces/publication.json").unlink()
+        self.commit("Withdraw the qualified release without an advisory")
+        (self.root / "sces/publication.json").write_bytes(active_publication)
+        self.commit("Restore the qualified release")
+        archive = "registry/coverage/snapshots/restored.json"
+        snapshot = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source,
+                    "snapshot": archive, "assessment": Catalog(self.root).coverage(selected)}
+        self.write(archive, snapshot)
+        self.write(COVERAGE, snapshot)
+        self.commit("Record a truthful restored coverage cutoff")
+        def check_withdrawal(view, policy, base, *, historical_timestamp):
+            self.assertEqual(policy, self.root)
+            self.assertEqual(base, frozen)
+            self.assertGreater(historical_timestamp, 0)
+            if not (view / "sces/publication.json").exists():
+                raise DataError("checked withdrawal missing advisory")
+
+        with patch("tools.qualification._validate_policy"), patch(
+                "tools.distribution._validate_policy", side_effect=check_withdrawal):
+            with self.assertRaisesRegex(DataError, "checked withdrawal"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
+    def test_entity_only_historical_cutoff_requires_a_checked_withdrawal(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        source = "research/sources/fixture.json"
+        self.write(source, {"data_commit": SOURCE, "xml_commit": SOURCE, "manifests": {},
+                            "population": dict.fromkeys((
+                                "licenses", "exceptions", "deprecated_licenses", "deprecated_exceptions",
+                                "missing_text", "missing_template",
+                            ), 0)})
+        self.commit("Freeze the source before an unqualified entity cutoff")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        archived = "registry/coverage/snapshots/entity-only.json"
+        inactive = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source,
+                    "snapshot": archived, "assessment": Catalog(self.root).coverage([])}
+        self.write(archived, inactive)
+        self.write(COVERAGE, inactive)
+        self.commit("Record entity files without an active release or withdrawal")
+        selected = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected)
+        current = "registry/coverage/snapshots/qualified-later.json"
+        active = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source,
+                  "snapshot": current, "assessment": Catalog(self.root).coverage(selected)}
+        self.write(current, active)
+        self.write(COVERAGE, active)
+        self.commit("Record a later valid qualified release")
+        with patch("tools.qualification._validate_policy"):
+            with self.assertRaisesRegex(DataError, "canonical identities require an active"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
+    def test_historical_release_uses_shared_protected_fork_after_base_advances(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze synthetic crosswalk")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected_claims = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.write("unrelated-protected.txt", {"note": "base advanced"})
+        self.commit("Advance protected main separately")
+        advanced = self.git("rev-parse", "HEAD").strip()
+        self.git("checkout", "--detach", frozen)
+        self.select_fixture(frozen, selected_claims)
+        self.commit("Qualify release on the older branch")
+        selected = self.git("rev-parse", "HEAD").strip()
+        seen = []
+
+        def check_policy(view, policy, baseline, *, historical_timestamp):
+            seen.append((baseline, self.git("rev-parse", selected).strip()))
+            self.assertEqual(baseline, frozen)
+            self.assertEqual((view / ".git/HEAD").read_text(encoding="ascii").strip(), selected)
+
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
+            claims = _checked_historical_claims(self.root, advanced, selected, self.root, {})
+        self.assertEqual(len(claims), 2)
+        self.assertEqual(len(seen), 1)
+
+    def test_historical_release_at_merge_commit_replays_both_parents(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze synthetic crosswalk")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected_claims = [identity_claim(row), self.publisher_binding(crosswalk)]
+        main_branch = self.git("branch", "--show-current").strip()
+        self.git("branch", "fixture-side", frozen)
+        self.write("fixture-main.txt", {"side": "main"})
+        self.commit("Advance main branch")
+        self.git("checkout", "fixture-side")
+        self.write("fixture-side.txt", {"side": "other"})
+        self.commit("Advance side branch")
+        self.git("checkout", main_branch)
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "merge", "--quiet", "--no-ff", "--no-commit", "fixture-side")
+        self.select_fixture(frozen, selected_claims)
+        self.commit("Record qualified release on merge commit")
+        selected = self.git("rev-parse", "HEAD").strip()
+        self.assertEqual(len(self.git("rev-list", "--parents", "-n", "1", selected).split()), 3)
+        with patch("tools.qualification._validate_policy") as check:
+            claims = _checked_historical_claims(self.root, frozen, selected, self.root, {})
+        self.assertEqual(len(claims), 2)
+        self.assertEqual(check.call_args.args[2], frozen)
+
+    def test_merge_cannot_hide_unadvised_withdrawal_from_active_parent(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze synthetic crosswalk")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected_claims = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected_claims)
+        self.commit("Qualify active release on first parent")
+        active = self.git("rev-parse", "HEAD").strip()
+        active_tree = self.git("rev-parse", "HEAD^{tree}").strip()
+
+        self.git("checkout", "--quiet", "--detach", frozen)
+        self.write("fixture-side.txt", {"side": "inactive publication"})
+        self.commit("Advance inactive second parent")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        merge = self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                         "-c", "commit.gpgsign=false", "commit-tree", inactive_tree,
+                         "-p", active, "-p", inactive, "-m", "Merge using inactive publication").strip()
+        restored = self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit-tree", active_tree,
+                            "-p", merge, "-m", "Restore active publication").strip()
+        self.git("checkout", "--quiet", "--detach", restored)
+        seen = []
+
+        def check_policy(view, policy, baseline, *, historical_timestamp):
+            revision = (view / ".git/HEAD").read_text(encoding="ascii").strip()
+            seen.append((revision, baseline))
+            if revision == merge:
+                self.assertEqual(baseline, active)
+                raise DataError("checked withdrawal missing advisory")
+
+        with patch("tools.qualification._validate_policy", side_effect=check_policy), patch(
+                "tools.distribution._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "checked withdrawal missing advisory"):
+                _checked_historical_claims(self.root, frozen, restored, self.root, {})
+        self.assertEqual(seen, [(active, frozen), (merge, active)])
+
+    def test_transient_unqualified_release_is_rejected_before_later_snapshot(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze synthetic crosswalk")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected_claims = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected_claims)
+        self.commit("Introduce unqualified report")
+        unqualified = self.git("rev-parse", "HEAD").strip()
+        (self.root / "sces/publication.json").unlink()
+        (self.root / "sces/releases/synthetic-fixture/qualification.json").unlink()
+        (self.root / "sces/releases/synthetic-fixture/claims.json").unlink()
+        self.commit("Remove the unqualified report")
+        self.select_fixture(frozen, selected_claims)
+        self.commit("Add a later selected report")
+        selected = self.git("rev-parse", "HEAD").strip()
+        seen = []
+
+        def reject_first(view, policy, baseline, *, historical_timestamp):
+            revision = (view / ".git/HEAD").read_text(encoding="ascii").strip()
+            seen.append(revision)
+            if revision == unqualified:
+                raise DataError("unqualified release transition")
+
+        with patch("tools.qualification._validate_policy", side_effect=reject_first):
+            with self.assertRaisesRegex(DataError, "unqualified release transition"):
+                _checked_historical_claims(self.root, frozen, selected, self.root, {})
+        self.assertEqual(seen, [unqualified])
 
     def test_recorded_coverage_uses_exact_current_review_state(self):
         claim = {"kind": "claim", "id": "fixture", "revision": 1}

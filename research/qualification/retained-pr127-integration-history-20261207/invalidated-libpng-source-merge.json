@@ -1,0 +1,36 @@
+{
+  "correction_commit": "ab900f237fb214369cbb726c75bfa6c04eddf386",
+  "correction_entities_tree": "e549bfeb66ca22d8b64c0d7efd0007a87f7c24f1",
+  "correction_source_blobs": [
+    "a3111f04c155a31e1697fb295bab39f237c259cc",
+    "272d88a576a5ac3c80e4404f9efde05007f0b342"
+  ],
+  "correction_tree": "2379960e137ed34608097f22f0fb0946e1b579d9",
+  "inherited_release_source": "5dc2e28a76bd70d05985044f1894a1ed94bad991",
+  "inherited_source_entities_tree": "2ef0cfdb190c1df1a3b26226af3478e255700a67",
+  "origin": "0ed7fcb140b28f94f0ecbca94108b6260d0e45bd",
+  "origin_source_blobs": [
+    "a3111f04c155a31e1697fb295bab39f237c259cc",
+    "e20449503c3d3ab6907dac14eb4a189aaa7f0a10"
+  ],
+  "origin_tree": "ac3a670fa1f244c6b6a9ca862b2731ac3f9c369f",
+  "parents": [
+    "3e25b5b4734a208c015bd53061dd5b5c0834eeb3",
+    "c49f420b5ca04d6dc4b784fdd38e0bcabf2db99c"
+  ],
+  "precursor_tree": "3ef63bf5546bb146f02390a24ffdfc8ae6f0ee1c",
+  "publication_blob": "7edd353fdb8a5d33c894d77d6aeb3768ec2d5cb9",
+  "qualification_commit": "1b6f9b354346010d82b07027740bc33e31bad68c",
+  "qualification_publication_blob": "4f97f8a74d4713782ebf262b205c30726d4b356f",
+  "qualification_release_tree": "ce8d974f9279c513c3b44549b874d062c9ec3266",
+  "qualification_snapshot": "registry/coverage/snapshots/2026-12-05-image-x11-font-license-references-0-2-55.json",
+  "qualification_snapshot_blob": "2dc3beff4ea04c3475156f29f95f52623d1a67dc",
+  "qualification_tree": "f41ea872f6751cc3e09d020b8d214cf3b638a3d2",
+  "release_tree": "a6690207cc47b959b43a1adc33e0184857bc04cf",
+  "source_paths": [
+    "sces/records/source/libpng-1-6-35-applied-notice-reference--1.json",
+    "sces/records/source/libpng-2-0-applied-notice-reference--1.json"
+  ],
+  "status": "invalidated-integration-merge",
+  "version": 1
+}

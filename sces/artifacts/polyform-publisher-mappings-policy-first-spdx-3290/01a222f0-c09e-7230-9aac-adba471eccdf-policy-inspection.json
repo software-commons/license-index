@@ -1,0 +1,166 @@
+{
+  "execution": "01a222f0-c09e-7230-9aac-adba471eccdf",
+  "phase": "independent",
+  "events_sha256": "3804615d5f5b64ef80d082dfc80a722425ce4f0e7c87c7dee022d9845eadc00a",
+  "session_sha256": "a358314ce9e5be5b9991d91d1ad791292be7aeed3c1c5f80558f3c40bad84583",
+  "source_manifest_sha256": "78008e67e6785cf421ccf4d4c42b30e8b4a4ef8c1c48fc169b57bfa4bba8cb94",
+  "policy_checkpoint": [
+    "I read the complete SCES standard, Codex protocol, research task template, adoption manifest, and CI workflow. The manifest declares bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both the workflow reference and `policy-ref` match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. The five files establish the declared pins. Recomputing the bundle digest would require the full bundle. I\u2019ll retain the inspection receipts, assess all six checks per dependency, and challenge each exact-edition claim within the November 28, 2026 cutoff. SCES requires separate research and review executions before publication."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-78a4ec63-71aa-4e94-8ce6-0f6b1b682629",
+      "acquisition_id": "71450c8c110e423d9870e6cbf6a6ff5a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-a907ae05-7b87-4821-a6c2-95e0f234af3a",
+      "acquisition_id": "8c95bb6a885f4eb2a857189d27ba5467"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-e2c0c60e-6736-48c2-a8aa-9a57a13050b3",
+      "acquisition_id": "585bbbb993c64e64a33f2c481d1e1a2c"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-86645e86-d12d-415d-bf36-eabef3a447a8",
+      "acquisition_id": "fdbc6f233b334996bdbc60cf60f99c6d"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-c5bd490b-023c-4840-896d-f7ce06b20982",
+      "acquisition_id": "052fe191d0a744399634082ad2868a7f"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "polyform-strict-candidate",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/registry/candidates/09/0902b3067e244d53ab3f833525b9e158.json",
+      "bytes": 1169,
+      "source_sha256": "af9d99221b79c342211ed8fa6b08acf456e1bd1ee2f775fb32001c77995cd2fb",
+      "native_ordinal": 44,
+      "native_event": "exec-491a7822-f744-462a-976d-ab4bb83b9749",
+      "acquisition_id": "cdc4e3705b964ab49ea2e5074b9fd474"
+    },
+    {
+      "alias": "polyform-strict-template",
+      "url": "https://polyformproject.org/licenses/strict/1.0.0.txt",
+      "bytes": 3593,
+      "source_sha256": "e2361f52ad5be22b937a6e983c824a534c5cffa454b6c34af2f8ce0c2cdf7c1a",
+      "native_ordinal": 49,
+      "native_event": "exec-799746d3-851b-410c-a265-a661b5852247",
+      "acquisition_id": "9bb19bf9a986467dbc63fa4bc977bb09"
+    },
+    {
+      "alias": "polyform-strict-applied",
+      "url": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Strict-1.0.0.md",
+      "bytes": 3593,
+      "source_sha256": "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e",
+      "native_ordinal": 54,
+      "native_event": "exec-bae4d0b5-5345-4be1-81c0-937188f77473",
+      "acquisition_id": "2f19b4adfd7048bdb79fba37764cf2f8"
+    },
+    {
+      "alias": "polyform-free-trial-candidate",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/registry/candidates/c2/c20a92f4381d4cf2940a098e294a1a3a.json",
+      "bytes": 1186,
+      "source_sha256": "5df0dd332cf9270bb4604d2d455d266a0060b5c5d3602a21e96b305730628a9c",
+      "native_ordinal": 59,
+      "native_event": "exec-a5293adf-1ee7-4ffc-b823-1095d14d12f4",
+      "acquisition_id": "318c90f1ba9f46cfabf1fa0c20a85abe"
+    },
+    {
+      "alias": "polyform-free-trial-template",
+      "url": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "bytes": 3130,
+      "source_sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "native_ordinal": 64,
+      "native_event": "exec-1ea0a5c7-f613-4382-940b-659fb1b0da06",
+      "acquisition_id": "afefe4d9569240ae8a82b2463584bb3d"
+    },
+    {
+      "alias": "polyform-free-trial-applied",
+      "url": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Free-Trial-1.0.0.md",
+      "bytes": 3130,
+      "source_sha256": "f7f8e69e861304f3ef16d862ad22be905182dc91beb9bedfda3ba475d404c883",
+      "native_ordinal": 69,
+      "native_event": "exec-5904f08b-4c0b-4872-a78c-aeb14ffbde17",
+      "acquisition_id": "882c012641aa4977b981069e4a94604c"
+    },
+    {
+      "alias": "polyform-internal-use-candidate",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/registry/candidates/dd/dd1442b21853463ba6f1c19a2adfc548.json",
+      "bytes": 1208,
+      "source_sha256": "abad035e367adfc9d8933c76199e476d753cd3327aedaf01fa202b9afa301ea2",
+      "native_ordinal": 74,
+      "native_event": "exec-e658dbe4-b676-4ee4-a12c-f7f10266472f",
+      "acquisition_id": "999aa72bb5504618a1a0b1556a5d727e"
+    },
+    {
+      "alias": "polyform-internal-use-template",
+      "url": "https://polyformproject.org/licenses/internal-use/1.0.0.txt",
+      "bytes": 3314,
+      "source_sha256": "120ae34213c742ce7e844ce534e383c42c900b688b1061e4b2c08e1840ceacf2",
+      "native_ordinal": 79,
+      "native_event": "exec-4875d2bc-65ab-4576-8a76-81bf04946990",
+      "acquisition_id": "ccf9b1a18df741719366c012add0000a"
+    },
+    {
+      "alias": "polyform-internal-use-applied",
+      "url": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Internal-Use-1.0.0.md",
+      "bytes": 3314,
+      "source_sha256": "3a4a1539d3e265d98a43af998a13e28d4f04fcc35c283bec1e9bf7a86b266ef7",
+      "native_ordinal": 84,
+      "native_event": "exec-1cb50198-3d11-46ac-97c3-0f70ebcf8546",
+      "acquisition_id": "78aff8e7b72b47c08cf21e8d99b6ace6"
+    },
+    {
+      "alias": "polyform-published-text-scope",
+      "url": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/README.md",
+      "bytes": 2249,
+      "source_sha256": "54be4076fed31798cde6dc99a519336f8d06b5ab7fc320582223d06956f8f185",
+      "native_ordinal": 89,
+      "native_event": "exec-ce6a1844-b2d6-4987-9e9f-758995701d4e",
+      "acquisition_id": "167101e422614476b3f07938945f6382"
+    },
+    {
+      "alias": "polyform-published-text-terms",
+      "url": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/LICENSE.md",
+      "bytes": 475,
+      "source_sha256": "d04a8527e90a7f7fe36083fa1fd25db16b0e43c2244f4f6880f7a2c5d18c631e",
+      "native_ordinal": 94,
+      "native_event": "exec-5375c96e-e086-4921-8d9f-f54a9887c411",
+      "acquisition_id": "034c87366a9846e9886dd3378ca790e0"
+    }
+  ],
+  "conclusions": {
+    "PolyForm Project Strict 1.0.0": "supported",
+    "PolyForm Project Free Trial 1.0.0": "supported",
+    "PolyForm Project Internal Use 1.0.0": "supported",
+    "polyform-strict-1-0-0-document-reuse": "supported",
+    "polyform-free-trial-1-0-0-document-reuse": "supported",
+    "polyform-internal-use-1-0-0-document-reuse": "supported"
+  }
+}

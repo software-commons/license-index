@@ -356,19 +356,24 @@ class ReceiptAuditTests(unittest.TestCase):
 
     def use_byte_receipt(self, phase="research", *, retrieved=RETRIEVED, observation_text=None,
                          mode="full", observation_changes=None):
-        raw = b'\xef\xbb\xbfPublisher "quoted" e\xcc\x81 \x00\r\n' if mode == "full-utf8" else b"Publisher text\n"
+        raw = (b"Publisher \xa9 text\n" if mode == "full-base64" else
+               b'\xef\xbb\xbfPublisher "quoted" e\xcc\x81 \x00\r\n'
+               if mode == "full-utf8" else b"Publisher text\n")
         digest = sha256(raw).hexdigest()
         citation = {"start": 0, "end": 9, "sha256": sha256(raw[:9]).hexdigest()}
         observation = {
             "source": "publisher", "url": LOCATOR, "http_status": 200,
             "retrieved_at": retrieved, "acquisition_id": "1" * 32,
-            "body_base64": b64encode(raw).decode("ascii"), "source_text": raw.decode("utf-8"),
+            "body_base64": b64encode(raw).decode("ascii"),
+            **({} if mode == "full-base64" else {"source_text": raw.decode("utf-8")}),
             "sha256": digest, "bytes": len(raw),
             "ranges": [citation],
         }
         if mode == "full-utf8":
             observation["body_encoding"] = "utf-8"
             del observation["body_base64"]
+        elif mode == "full-base64":
+            observation["body_encoding"] = "base64"
         observation.update(observation_changes or {})
         content = [{"type": "text", "text": observation_text or json.dumps(observation)}]
         call = {"server": "fixed_public_source", "tool": "open_original_source",
@@ -406,12 +411,40 @@ class ReceiptAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "matching Codex CLI source-byte tool completion"):
             audit_receipts(self.registry, [self.first, self.second])
 
+    def test_checks_complete_base64_delivery_in_both_executions(self):
+        self.use_byte_receipt(mode="full-base64")
+        self.use_byte_receipt("independent-review", mode="full-base64",
+                              observation_changes={"acquisition_id": "2" * 32})
+        checked = audit_receipts(self.registry, [self.first, self.second])
+        self.assertEqual(checked["status"], "recorded-source-receipts-match-supplied-codex-logs")
+        self.assertEqual(checked["unique_acquisitions"], 2)
+
     def test_checks_lossless_utf8_delivery_in_both_executions(self):
         self.use_byte_receipt(mode="full-utf8")
         self.use_byte_receipt("independent-review", mode="full-utf8", observation_changes={"acquisition_id": "2" * 32})
         checked = audit_receipts(self.registry, [self.first, self.second])
         self.assertEqual(checked["status"], "recorded-source-receipts-match-supplied-codex-logs")
         self.assertEqual(checked["unique_acquisitions"], 2)
+
+    def test_checks_complete_non_utf8_base64_delivery_in_both_executions(self):
+        self.use_byte_receipt(mode="full-base64")
+        self.use_byte_receipt("independent-review", mode="full-base64",
+                              observation_changes={"acquisition_id": "2" * 32})
+        checked = audit_receipts(self.registry, [self.first, self.second])
+        self.assertEqual(checked["status"], "recorded-source-receipts-match-supplied-codex-logs")
+        self.assertEqual(checked["unique_acquisitions"], 2)
+
+    def test_rejects_changed_or_incomplete_base64_delivery(self):
+        for changes, expected in (
+            ({"body_base64": b64encode(b"Publisher X text\n").decode("ascii")},
+             "digest differs from the retained bytes"),
+            ({"body_base64": "YW="}, "invalid base64"),
+            ({"source_text": "forged"}, "invalid Base64 observation"),
+        ):
+            with self.subTest(changes=changes):
+                self.use_byte_receipt(mode="full-base64", observation_changes=changes)
+                with self.assertRaisesRegex(DataError, expected):
+                    audit_receipts(self.registry, [self.first, self.second])
 
     def test_rejects_self_consistent_tool_results_without_the_exact_cited_span(self):
         different_range = {"start": 0, "end": 8, "sha256": sha256(b"Publishe").hexdigest()}
@@ -433,6 +466,30 @@ class ReceiptAuditTests(unittest.TestCase):
         self.use_byte_receipt(observation_changes={"ranges": []})
         dependency = self.registry["claims"][0]["recorded_dependencies"][0]
         dependency["citation"] = {"locator": "publisher record without a preserved byte-range dependency"}
+        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
+
+    def test_excerpt_only_receipt_requires_a_cited_range_or_the_full_source(self):
+        raw = b"Publisher text\n"
+        citation = {"start": 0, "end": 9, "sha256": sha256(raw[:9]).hexdigest()}
+        observation = {
+            "source": "publisher", "url": LOCATOR, "http_status": 200,
+            "retrieved_at": RETRIEVED, "acquisition_id": "1" * 32,
+            "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+            "ranges": [citation],
+            "excerpts": [{"start": 0, "end": 9, "text": "Publisher"}],
+        }
+        self.use_byte_receipt(observation_text=json.dumps(observation))
+        dependency = self.registry["claims"][0]["recorded_dependencies"][0]
+        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
+
+        dependency["citation"] = {"locator": LOCATOR}
+        with self.assertRaisesRegex(DataError, "without a cited range omits source bytes"):
+            audit_receipts(self.registry, [self.first, self.second])
+
+        observation["ranges"] = [{"start": 0, "end": len(raw), "sha256": sha256(raw).hexdigest()}]
+        observation["excerpts"] = [{"start": 0, "end": len(raw), "text": raw.decode("utf-8")}]
+        self.use_byte_receipt(observation_text=json.dumps(observation))
+        self.registry["claims"][0]["recorded_dependencies"][0]["citation"] = {"locator": LOCATOR}
         self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
 
     def test_rejects_invalid_or_changed_utf8_byte_receipts(self):

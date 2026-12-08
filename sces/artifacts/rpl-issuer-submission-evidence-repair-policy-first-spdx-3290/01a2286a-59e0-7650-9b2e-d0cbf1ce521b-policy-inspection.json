@@ -1,0 +1,107 @@
+{
+  "execution": "01a2286a-59e0-7650-9b2e-d0cbf1ce521b",
+  "phase": "independent",
+  "events_sha256": "c97fa04af6e19b3c88264e87d56cc78a199c00e03cc067d02906841cc760551a",
+  "session_sha256": "ce8163250aadd13e38206f9bc579cc522161df86c13efbe747e030bc73d8428f",
+  "source_manifest_sha256": "5c3b53c9b867d8660863aef9e9ff43feb19872bf2679a4d84371e806451836db",
+  "policy_checkpoint": [
+    "I read all five policy records. The adoption manifest declares SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the three policy document URLs at `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the fresh inspection receipts, apply the six evidence checks to each dependency, reproduce the bounded comparison, and challenge the edition, release, and text boundaries."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-fe1d8880-3858-4833-be68-a37513f3bc3a",
+      "acquisition_id": "67bf40a775ac4684b8fde62ff1d87fd3"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6547dffe-45b5-474e-936a-57de7d88a320",
+      "acquisition_id": "f1c418cb2f014764a4dcc71bb964a1cd"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-ca366cda-8936-4c02-b2a2-97021c190333",
+      "acquisition_id": "dc433d3e1f994faca321f0bb5854ffcd"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-85d8303f-eb06-4e1f-b029-f4c4b6fabce8",
+      "acquisition_id": "6054c2e59eeb4ffb80c0e20e74fa79a9"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-f8099536-cfcc-4edb-acc1-f290f1feb71d",
+      "acquisition_id": "31a6a30cd2d94c2799a7c587c59e2015"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-9f4fdee8-eadb-44fc-ad8f-7e57ac096b15",
+      "acquisition_id": "a9da0b82cf2847e8bbf89818fef15b85"
+    },
+    {
+      "alias": "rpl-1-5-applied-notice-reference",
+      "url": "https://lists.opensource.org/pipermail/license-discuss_lists.opensource.org/attachments/20070724/6944e582/attachment.txt",
+      "bytes": 32328,
+      "source_sha256": "d46e4d012f618a4a0e972afac9b723dab9f74e334c48bcee71ada76d0a6063d3",
+      "native_ordinal": 49,
+      "native_event": "exec-ffa37c83-d5f2-4714-a57d-b5abb0cc7f25",
+      "acquisition_id": "89d289788685486fa5feba7f81076159"
+    },
+    {
+      "alias": "rpl-1-5-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/RPL-1.5.txt",
+      "bytes": 32009,
+      "source_sha256": "9bdb5f2d585451eb429d69f48ae0b7c6bd3954eb6431b3d644a7cbec074e9ecc",
+      "native_ordinal": 54,
+      "native_event": "exec-0406e86b-3c36-43e6-9744-a202c736b96c",
+      "acquisition_id": "491df1fe2f8e4e0a8894645fe7c4b6f0"
+    },
+    {
+      "alias": "rpl-1-5-spdx-3290-xml",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/RPL-1.5.xml",
+      "bytes": 42176,
+      "source_sha256": "010674590ee374adc677b0a925790166ba043aca7beb478fe14830b3d081d1c9",
+      "native_ordinal": 59,
+      "native_event": "exec-857577a2-8f8e-4a65-81d0-8589ab8560e2",
+      "acquisition_id": "defe6850fb0945e5b209adf92457bd33"
+    },
+    {
+      "alias": "rpl-issuer-approval-submission",
+      "url": "https://lists.opensource.org/pipermail/license-discuss_lists.opensource.org/2007-July/013075.html",
+      "bytes": 9806,
+      "source_sha256": "235ae4ae4fd62714d6f8dda22044d7ad0b4a3186a5906beb3dc03353ae048cf8",
+      "native_ordinal": 64,
+      "native_event": "exec-6ec774da-7a04-498c-bc2a-b1780456ea36",
+      "acquisition_id": "e3072fccc19f49f9a06a9a44e8ebd9cf"
+    }
+  ],
+  "conclusions": {
+    "RPL-1.5": "supported"
+  }
+}

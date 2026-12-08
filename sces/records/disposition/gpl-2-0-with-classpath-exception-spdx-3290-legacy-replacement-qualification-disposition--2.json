@@ -1,0 +1,30 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-qualification-disposition",
+  "kind": "disposition",
+  "reason": "The separate exact-source executions support this bounded SPDX catalog mapping within its declared scope.",
+  "recorded": "2026-12-05T01:33:00Z",
+  "replaces": {
+    "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-qualification-disposition",
+    "kind": "disposition",
+    "revision": 1
+  },
+  "research": {
+    "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 2,
+  "target": {
+    "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}

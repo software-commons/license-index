@@ -1,0 +1,50 @@
+{
+  "affected": [
+    {
+      "id": "mit-osi-covered-work-redistribution-notice",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mit-osi-reference-form-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mit-osi-reference-grant-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mit-osi-reference-liability-language",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mit-osi-reference-spdx-3290-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-osi-reference-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mit-spdx-3290-plaintext-detail-byte-equality",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mit-spdx-3290-template-detail-byte-boundary",
+      "kind": "claim",
+      "revision": 3
+    }
+  ],
+  "reason": "Archive this earlier qualified report during the advised bulk successor transition. Its claim revisions, provenance, and independent review records remain retained; the successor publication must qualify its selected claims separately.",
+  "recorded": "2026-12-07T23:00:07Z",
+  "report": {
+    "path": "sces/releases/mit-reference-0-1-1/qualification.json",
+    "sha256": "8e242dc8052294a6d65469db46bb07900d09bd26d3b984aeb6700cbe3b06e45b"
+  }
+}

@@ -13,7 +13,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 from .coverage_context import COVERAGE, SNAPSHOTS, validate_coverage_context
 from .li_install import LGPL_V3_IDS, LGPL_V3_SUPPLEMENT, write_license
-from .qualification import _blob_hash, _exact_file, _git, _git_blobs, _qualified_historical, check_history, qualified
+from .qualification import _blob_hash, _exact_file, _git, _git_blobs, _qualified_historical, _validate_policy, check_history, qualified
 from .reconcile import RELEASE
 from .records import (
     COVERAGE_VERSION, COVERAGE_VERSIONS, DATA_COMMIT, DIMENSION_STATES, HEX_256, LEGACY_COVERAGE_VERSION,
@@ -561,6 +561,24 @@ _FOUNDATION_RECORDED_BLOB = "f4de218b0cdaf2c98e57da63cfc2b5302171f303"
 # The first scope-aware checkpoint fixes the end of the legacy coverage formats.
 _COVERAGE_V4_ADOPTION = "b9d2a140337d441730ece18a1c65aa8e213d661b"
 
+# This original cutoff named a release absent from its own frozen Git tree.
+_INVALIDATED_COVERAGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-bulk-source-73-0-2-70.json'
+_INVALIDATED_MERGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-libpng-source-merge.json'
+_INVALIDATED_MERGE_SHA256 = '3ebf75006a8dae2433fcc7d54d354073e3dcf7b25ef863dc7d2ad9753200ab11'
+_INVALIDATED_COVERAGE = {'archive': 'research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-73-0-2-70.json',
+ 'correction_blob': 'c588b8da846ddf45456ecaddb72cf8cc4a9b1ec4',
+ 'correction_commit': '8c93d43bd2d4de49a727663acc1614827f3288b0',
+ 'correction_snapshot': 'registry/coverage/snapshots/2026-12-06-bulk-protected-integration-0-2-70.json',
+ 'missing': ['sces/releases/bulk-source-73-0-2-70/claims.json',
+             'sces/releases/bulk-source-73-0-2-70/qualification.json'],
+ 'origin': 'f0a743c6d0996791cd6f0dc820f844c87db88208',
+ 'release': 'bulk-source-73-0-2-70',
+ 'snapshot': 'registry/coverage/snapshots/2026-12-06-bulk-source-73-0-2-70.json',
+ 'snapshot_blob': 'd1bc82bba883f615b5e06a4b68d6f690178d350f',
+ 'snapshot_sha256': 'e918ca823ed553adfd705c3b2b799a6f4f77d13a5b822867fbb37486f817a68e',
+ 'status': 'invalidated-unqualified-cutoff',
+ 'version': 1}
+
 
 def _incoming_snapshot_origins(root, base, head, tracked, prior):
     revisions = _git(root, "rev-list", "--topo-order", "--reverse", "--parents",
@@ -608,9 +626,34 @@ def _incoming_snapshot_origins(root, base, head, tracked, prior):
     return origins
 
 
-def _checked_historical_claims(root, base, commit, policy, cache):
-    require(policy is not None, "historical SCES selection requires --policy with the pinned bundle")
-    predecessor = _git(root, "merge-base", base, commit).decode("ascii").strip()
+def _check_invalidated_coverage(root, name, commit, tracked, origins, cache):
+    record = decode(_exact_file(root / _INVALIDATED_COVERAGE_RECORD))
+    require(record == _INVALIDATED_COVERAGE and name == record["snapshot"] and commit == record["origin"],
+            f"{name}: invalidated cutoff lacks its exact historical erratum")
+    raw = _read_git_blobs(root, {name: tracked[name]}, cache)[name]
+    require(tracked[name] == record["snapshot_blob"] and sha256(raw).hexdigest() == record["snapshot_sha256"],
+            f"{name}: invalidated cutoff bytes differ from the frozen snapshot")
+    require(_exact_file(root / record["archive"]) == raw,
+            f"{name}: invalidated cutoff archive differs from the frozen snapshot")
+    original = _git_blobs(root, commit, COVERAGE, name, SCES_PUBLICATION, *record["missing"])
+    require(original.get(COVERAGE) == tracked[name] and original.get(name) == tracked[name]
+            and SCES_PUBLICATION in original and not any(path in original for path in record["missing"]),
+            f"{name}: original cutoff does not have the documented missing release files")
+    publication = decode(_read_git_blobs(root, {SCES_PUBLICATION: original[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+    require(publication["release"] == record["release"], f"{name}: original release reference differs")
+    correction = record["correction_commit"]
+    _git(root, "merge-base", "--is-ancestor", commit, correction)
+    require(origins.get(record["correction_snapshot"]) == correction
+            and _git_blobs(root, correction, record["correction_snapshot"]).get(record["correction_snapshot"])
+            == record["correction_blob"]
+            and set(_git_blobs(root, correction, *record["missing"])) == set(record["missing"]),
+            f"{name}: corrected qualified cutoff is missing")
+
+
+def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True, recorded=False, withdrawal=False):
+    key = ("historical-qualification", baseline, commit, active, recorded, withdrawal)
+    if key in cache:
+        return cache[key]
     algorithm = _git(root, "rev-parse", "--show-object-format").decode("ascii").strip()
     object_store = Path(_git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects")
                         .decode("utf-8").strip()).resolve(strict=True)
@@ -634,9 +677,288 @@ def _checked_historical_claims(root, base, commit, policy, cache):
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as stream:
                 stream.write(raw)
-        report, claims = _qualified_historical(Catalog(view), policy, base=predecessor, commit=commit)
-        require(report and claims, f"{commit}: historical SCES selection was not qualified")
+        if not active and not recorded and not withdrawal:
+            # A development source may add provisional identities, but it may not
+            # rewrite any trusted canonical identity or claim a coverage cutoff.
+            prior = _git_blobs(root, baseline, "registry/entities")
+            current = _git_blobs(root, commit, "registry/entities")
+            require(all(current.get(name) == oid for name, oid in prior.items()),
+                    f"{commit}: advised development withdrawal changed trusted canonical bytes")
+            require(not (view / "sces/publication.json").exists(),
+                    f"{commit}: advised development withdrawal retained a publication")
+            timestamp = _git(root, "show", "-s", "--format=%ct", commit).decode("ascii").strip()
+            require(timestamp.isdecimal(), f"{commit}: invalid historical Git commit time")
+            _validate_policy(view, policy, baseline, historical_timestamp=int(timestamp))
+            cache[key] = ()
+            return ()
+        if withdrawal:
+            require(_git_blobs(root, commit, "registry/entities") ==
+                    _git_blobs(root, baseline, "registry/entities"),
+                    f"{commit}: withdrawal must retain exact trusted canonical entity bytes")
+        report, claims = _qualified_historical(Catalog(view), policy, base=baseline, commit=commit)
+        if active:
+            require(report and claims, f"{commit}: historical SCES release transition was not qualified")
+        else:
+            require(report is None and not claims, f"{commit}: inactive historical SCES state has a publication")
+        cache[key] = claims
         return claims
+
+
+def _checked_historical_claims(root, base, commit, policy, cache):
+    require(policy is not None, "historical SCES selection requires --policy with the pinned bundle")
+    # The protected base may advance after this snapshot was recorded on a side
+    # branch. Only the shared ancestor is a trusted baseline for that branch.
+    forks = _git(root, "merge-base", "--all", base, commit).decode("ascii").splitlines()
+    require(len(forks) == 1, f"{commit}: historical SCES branch needs one shared protected baseline")
+    fork = forks[0]
+    _git(root, "merge-base", "--is-ancestor", fork, commit)
+    revisions = _git(root, "rev-list", "--topo-order", "--reverse", "--parents",
+                     f"{fork}..{commit}").decode("ascii").splitlines()
+    require(revisions, f"{commit}: historical SCES selection is not incoming")
+    release_trees = {fork: _git_blobs(root, fork, "sces/releases", "sces/publication.json")}
+    qualified = [fork]
+    claims = None
+    pending_correction = None
+
+    def publication_lineage(blobs, *, invalidated_current=False):
+        publication = decode(_read_git_blobs(root, {SCES_PUBLICATION: blobs[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+        release = publication["release"]
+        lineage = []
+        while release:
+            require(release not in lineage, "cyclic historical SCES release predecessor")
+            lineage.append(release)
+            path = f"sces/releases/{release}/qualification.json"
+            if path not in blobs:
+                require(invalidated_current and len(lineage) == 1,
+                        f"{revision}: {path}: historical SCES predecessor report missing")
+                prior = publication.get("previous_report")
+            else:
+                report = decode(_read_git_blobs(root, {path: blobs[path]}, cache)[path])
+                prior = report.get("previous_report")
+            if prior is None:
+                break
+            match = re.fullmatch(r"sces/releases/([a-z0-9-]+)/qualification\.json", prior["path"])
+            require(match is not None, f"{path}: invalid historical SCES predecessor path")
+            release = match[1]
+        return publication, lineage
+
+    for entry in revisions:
+        revision, *parents = entry.split()
+        if revision not in release_trees:
+            release_trees[revision] = _git_blobs(root, revision, "sces/releases", "sces/publication.json")
+        current = release_trees[revision]
+        parent_trees = []
+        for parent in parents:
+            if parent not in release_trees:
+                release_trees[parent] = _git_blobs(root, parent, "sces/releases", "sces/publication.json")
+            parent_trees.append(release_trees[parent])
+        # A merge must be checked against every parent whose release state it
+        # changes. Matching one parent cannot excuse a withdrawal from another.
+        changed_parents = [parent for parent, previous in zip(parents, parent_trees)
+                           if current != previous]
+        changed = bool(changed_parents)
+        correcting_merge = pending_correction is not None and revision == pending_correction["qualification_commit"]
+        if not changed and revision != commit and not correcting_merge:
+            continue
+        if revision == "0ed7fcb140b28f94f0ecbca94108b6260d0e45bd":
+            raw = _exact_file(root / _INVALIDATED_MERGE_RECORD)
+            require(sha256(raw).hexdigest() == _INVALIDATED_MERGE_SHA256,
+                    f"{revision}: invalidated integration merge erratum changed")
+            record = decode(raw)
+            require(record["status"] == "invalidated-integration-merge" and record["version"] == 1
+                    and record["origin"] == revision and record["parents"] == parents
+                    and _git(root, "rev-parse", f"{parents[0]}^{{tree}}").decode("ascii").strip()
+                    == record["precursor_tree"]
+                    and _git(root, "rev-parse", f"{revision}^{{tree}}").decode("ascii").strip() == record["origin_tree"]
+                    and current.get(SCES_PUBLICATION) == record["publication_blob"]
+                    and _git(root, "rev-parse", f"{revision}:sces/releases").decode("ascii").strip()
+                    == record["release_tree"] and current != parent_trees[0] and current == parent_trees[1],
+                    f"{revision}: invalidated integration merge differs from the frozen erratum")
+            correction = record["correction_commit"]
+            successor = record["qualification_commit"]
+            require(_git(root, "show", "-s", "--format=%P", correction).decode("ascii").split() == [revision]
+                    and _git(root, "rev-parse", f"{correction}^{{tree}}").decode("ascii").strip()
+                    == record["correction_tree"]
+                    and _git(root, "diff", "--name-only", "--no-renames", revision, correction).decode("utf-8").splitlines()
+                    == [record["source_paths"][1]]
+                    and _git(root, "show", "-s", "--format=%P", successor).decode("ascii").split() == [correction]
+                    and _git(root, "rev-parse", f"{successor}^{{tree}}").decode("ascii").strip()
+                    == record["qualification_tree"],
+                    f"{revision}: historical source correction is not its exact successor")
+            for point, expected in ((revision, record["origin_source_blobs"]),
+                                    (parents[0], record["origin_source_blobs"]),
+                                    (correction, record["correction_source_blobs"])):
+                require([_git_blobs(root, point, path).get(path) for path in record["source_paths"]] == expected,
+                        f"{point}: historical libpng source bytes differ")
+            sources = [_read_git_blobs(root, {path: oid}, cache)[path]
+                       for path, oid in zip(record["source_paths"], record["origin_source_blobs"])]
+            first, second = (decode(source) for source in sources)
+            identity = lambda source: tuple(source[field] for field in ("publisher", "title", "release", "locator"))
+            require(first["id"] != second["id"] and identity(first) == identity(second),
+                    f"{revision}: documented duplicate SCES source identity is absent")
+            corrected = _read_git_blobs(root, {record["source_paths"][1]: record["correction_source_blobs"][1]}, cache)
+            require(identity(first) != identity(decode(corrected[record["source_paths"][1]])),
+                    f"{correction}: libpng source identity was not corrected")
+            snapshots = set(_git_blobs(root, revision, SNAPSHOTS))
+            inherited = set().union(*(set(_git_blobs(root, parent, SNAPSHOTS)) for parent in parents))
+            inherited_publication = decode(_read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+            require(snapshots <= inherited and snapshots == set(_git_blobs(root, correction, SNAPSHOTS))
+                    and inherited_publication["source_commit"] == record["inherited_release_source"]
+                    and _git(root, "rev-parse", f"{record['inherited_release_source']}:registry/entities")
+                    .decode("ascii").strip() == record["inherited_source_entities_tree"]
+                    and _git(root, "rev-parse", f"{correction}:registry/entities").decode("ascii").strip()
+                    == record["correction_entities_tree"]
+                    and record["inherited_source_entities_tree"] != record["correction_entities_tree"],
+                    f"{revision}: invalidated merge or source correction claimed a qualified cutoff")
+            _git(root, "merge-base", "--is-ancestor", successor, commit)
+            pending_correction = record
+            continue
+        if revision == _INVALIDATED_COVERAGE["origin"]:
+            record = decode(_exact_file(root / _INVALIDATED_COVERAGE_RECORD))
+            require(record == _INVALIDATED_COVERAGE
+                    and _git_blobs(root, revision, record["snapshot"]).get(record["snapshot"])
+                    == record["snapshot_blob"]
+                    and SCES_PUBLICATION in current
+                    and not any(path in current for path in record["missing"]),
+                    f"{revision}: invalidated SCES transition differs from the frozen erratum")
+            original = _read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)
+            require(decode(original[SCES_PUBLICATION])["release"] == record["release"],
+                    f"{revision}: invalidated SCES release reference differs")
+            _git(root, "merge-base", "--is-ancestor", record["correction_commit"], commit)
+            # This commit recorded a cutoff before its named release files existed.
+            # Its exact successor must still replay and qualify the release below.
+            continue
+        inactive = "sces/publication.json" not in current
+        replayed = None
+        if correcting_merge:
+            record = pending_correction
+            require(parents == [record["correction_commit"]]
+                    and current.get(SCES_PUBLICATION) == record["qualification_publication_blob"]
+                    and _git(root, "rev-parse", f"{revision}:sces/releases").decode("ascii").strip()
+                    == record["qualification_release_tree"]
+                    and _git(root, "rev-parse", f"{revision}:registry/entities").decode("ascii").strip()
+                    == record["correction_entities_tree"]
+                    and _git_blobs(root, revision, record["qualification_snapshot"]).get(record["qualification_snapshot"])
+                    == record["qualification_snapshot_blob"]
+                    and record["qualification_snapshot"] not in _git_blobs(root, parents[0], SNAPSHOTS)
+                    and decode(_read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+                    ["source_commit"] == record["correction_commit"],
+                    f"{revision}: corrected merge's first source-consistent release differs")
+            relevant_parents = pending_correction["parents"]
+            pending_correction = None
+        else:
+            relevant_parents = parents
+        if inactive:
+            replay_parents = (relevant_parents if correcting_merge else changed_parents) or parents[:1]
+        elif len(relevant_parents) == 1:
+            replay_parents = relevant_parents
+        else:
+            # SCES has one previous_report chain. Qualify the full merged tree
+            # against its selected predecessor, and authenticate every other
+            # parent's retained release in that same chain. An inactive merge
+            # above instead checks withdrawal from each active parent.
+            matching = [parent for parent in relevant_parents if release_trees[parent] == current]
+            selected = decode(_read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)
+                              [SCES_PUBLICATION])
+            selected_report = f"sces/releases/{selected['release']}/qualification.json"
+            if matching and not correcting_merge and revision != commit and selected_report not in current:
+                # The retained 0.2.70 cutoff was explicitly invalidated: its
+                # release files never existed. A merge inheriting that exact
+                # publication introduces no new selection or coverage cutoff.
+                record = _INVALIDATED_COVERAGE
+                require(selected["release"] == record["release"]
+                        and current[SCES_PUBLICATION] == _git_blobs(root, record["origin"], SCES_PUBLICATION)
+                        [SCES_PUBLICATION]
+                        and not any(path in current for path in record["missing"]),
+                        f"{revision}: undocumented missing SCES release report")
+                _git(root, "merge-base", "--is-ancestor", record["correction_commit"], commit)
+                _, lineage = publication_lineage(current, invalidated_current=True)
+                for parent in relevant_parents:
+                    state = release_trees[parent]
+                    require(all(current.get(path) == oid for path, oid in state.items()
+                                if path.startswith("sces/releases/")),
+                            f"{revision}: merged SCES history dropped a parent's release bytes")
+                    if SCES_PUBLICATION in state and state[SCES_PUBLICATION] != current[SCES_PUBLICATION]:
+                        prior = decode(_read_git_blobs(root, {SCES_PUBLICATION: state[SCES_PUBLICATION]}, cache)
+                                       [SCES_PUBLICATION])
+                        require(prior["release"] in lineage,
+                                f"{revision}: invalidated selection did not retain its active predecessor")
+                continue
+            publication, lineage = publication_lineage(current)
+            parent_publications = {}
+            for parent in relevant_parents:
+                state = release_trees[parent]
+                require(all(current.get(path) == oid for path, oid in state.items()
+                            if path.startswith("sces/releases/")),
+                        f"{revision}: merged SCES history dropped a parent's release bytes")
+                if SCES_PUBLICATION in state:
+                    selected = decode(_read_git_blobs(root, {SCES_PUBLICATION: state[SCES_PUBLICATION]}, cache)
+                                      [SCES_PUBLICATION])
+                    parent_publications[parent] = selected
+                    require(selected["release"] in lineage,
+                            f"{revision}: a parent's active release is outside the selected SCES chain")
+            if matching:
+                # The merge retained an already qualified selection. Incoming
+                # provisional entities are not part of its frozen source and
+                # must wait for a later recorded release to be qualified.
+                if not correcting_merge and revision != commit:
+                    continue
+                replay_parents = matching[:1]
+            else:
+                predecessor = publication.get("previous_report", {}).get("path")
+                replay_parents = [parent for parent, selected in parent_publications.items()
+                                  if predecessor == f"sces/releases/{selected['release']}/qualification.json"]
+                if predecessor is None:
+                    inactive_parents = [parent for parent in relevant_parents
+                                        if parent not in parent_publications]
+                    require(inactive_parents and all(release_trees[parent] == release_trees[inactive_parents[0]]
+                                                     for parent in inactive_parents),
+                            f"{revision}: merged initial SCES release has conflicting inactive parents")
+                    replay_parents = inactive_parents[:1]
+                require(len(replay_parents) == 1,
+                        f"{revision}: merged active SCES release has no unique qualified predecessor")
+        for parent in replay_parents:
+            ancestors = [trusted for trusted in reversed(qualified)
+                         if trusted in _git(root, "merge-base", "--all", trusted, parent).decode("ascii").splitlines()]
+            require(ancestors, f"{revision}: no qualified historical SCES predecessor")
+            baseline = ancestors[0]
+            if baseline not in release_trees:
+                release_trees[baseline] = _git_blobs(root, baseline, "sces/releases", SCES_PUBLICATION)
+            if release_trees[baseline] != release_trees[parent]:
+                # The exact invalidated 0.2.70 selection had no release files.
+                # Its report was first recorded at this retained correction;
+                # qualify that report from the last valid predecessor instead.
+                record = _INVALIDATED_COVERAGE
+                require(revision == "1ea2ad6d0ee877ef596088e054065327a9d9cf68"
+                        and parent == "2180869bb2b2ab98ba0ecd50fa2b57b966c1e650"
+                        and release_trees[parent].get(SCES_PUBLICATION) ==
+                        _git_blobs(root, record["origin"], SCES_PUBLICATION)[SCES_PUBLICATION]
+                        and all(path not in release_trees[parent] and path in current
+                                for path in record["missing"])
+                        and current.get(SCES_PUBLICATION) == release_trees[parent][SCES_PUBLICATION]
+                        and SCES_PUBLICATION in release_trees[baseline],
+                        f"{revision}: parent release state lacks a qualified historical baseline")
+                frozen = decode(_read_git_blobs(
+                    root, {SCES_PUBLICATION: release_trees[baseline][SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+                selected = decode(_read_git_blobs(
+                    root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+                require(selected["release"] == record["release"]
+                        and selected.get("previous_report", {}).get("path") ==
+                        f"sces/releases/{frozen['release']}/qualification.json",
+                        f"{revision}: corrected 0.2.70 release lacks its qualified predecessor")
+            parent_claims = _replay_historical_claims(
+                root, baseline, revision, policy, cache,
+                active=not inactive, recorded=inactive and revision == commit,
+                withdrawal=inactive and SCES_PUBLICATION in release_trees[parent])
+            require(replayed is None or replayed == parent_claims,
+                    f"{revision}: historical SCES merge parents disagree on qualified claims")
+            replayed = parent_claims
+        claims = replayed
+        if changed or correcting_merge:
+            qualified.append(revision)
+    require(pending_correction is None, f"{commit}: invalidated integration merge was not corrected")
+    require(claims is not None, f"{commit}: historical SCES selection was not replayed")
+    return claims
 
 
 def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=None, policy=None):
@@ -698,15 +1020,37 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         historical_texts = _read_git_blobs(root, {path: texts[path] for path in text_paths}, cache)
         validate_texts(historic, historical_texts.__getitem__, rights_reader=rights_reader, archived=True)
         validate_profiles(historic)
-        claims = _checked_historical_claims(root, base, commit, policy, cache) if SCES_PUBLICATION in inputs else ()
+        invalidated = name == _INVALIDATED_COVERAGE["snapshot"]
+        if invalidated:
+            _check_invalidated_coverage(root, name, commit, tracked, snapshots, cache)
+            claims = ()
+        else:
+            claims = (_checked_historical_claims(root, base, commit, policy, cache)
+                      if (SCES_PUBLICATION in inputs or _git_blobs(root, commit, "sces/releases")
+                          or any(path.startswith("registry/entities/") for path in inputs)) else ())
         expected = historic.coverage(claims, schema_version=version)
         installation = expected["installation"]
         # The v1 discovery format originally omitted this field when there were no companions.
         if (version == LEGACY_COVERAGE_VERSION and not installation["requires_verified_companion"]
                 and "requires_verified_companion" not in archived["assessment"]["installation"]):
             del installation["requires_verified_companion"]
-        require(encode(archived["assessment"]) == encode(expected),
-                f"{name}: coverage differs from historical registry inputs at {commit}")
+        if invalidated:
+            # Preserve the frozen file and check its discovery fields, but never credit
+            # qualification counts whose named release did not exist at this cutoff.
+            without_claims = lambda row: {key: value for key, value in row.items() if key != "qualification"}
+            recorded = without_claims(archived["assessment"])
+            derived = without_claims(expected)
+            require(recorded["catalog"]["accepted_entities"] == len(historic.entities),
+                    f"{name}: invalidated cutoff entity inventory differs from historical registry inputs")
+            recorded["catalog"] = {key: value for key, value in recorded["catalog"].items()
+                                   if key != "accepted_entities"}
+            derived["catalog"] = {key: value for key, value in derived["catalog"].items()
+                                  if key != "accepted_entities"}
+            require(encode(recorded) == encode(derived),
+                    f"{name}: invalidated cutoff discovery differs from historical registry inputs")
+        else:
+            require(encode(archived["assessment"]) == encode(expected),
+                    f"{name}: coverage differs from historical registry inputs at {commit}")
         if replay_spdx is not None:
             predecessor = _historical_spdx_base(root, base, commit, verified)
             try:

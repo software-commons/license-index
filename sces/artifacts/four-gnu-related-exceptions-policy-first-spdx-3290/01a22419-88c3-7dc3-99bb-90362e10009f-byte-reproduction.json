@@ -1,0 +1,75 @@
+{
+  "execution": "01a22419-88c3-7dc3-99bb-90362e10009f",
+  "method": {
+    "path": "sces/artifacts/four-gnu-related-exceptions/executed-comparison.js",
+    "sha256": "206b21f3b4f9c3854c80ddfd57630d4731b111425a7a2e2b445daee0a261f739"
+  },
+  "native_call": "call_5a95e1bf49b84a4ba05e7ac7660ffd15",
+  "native_script_sha256": "99e2dd843459d47a72b6e59bd448c66e299b80b36d6cca693a292bd937af4691",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-fd45e9a7-2842-47d4-8012-8395e17ece5d",
+    "directory-server-389-exception-applied-notice-reference": "exec-f9b08db3-687c-4096-b9bb-4f1d40ba0160",
+    "directory-server-389-exception-spdx-3290-text": "exec-ab07b4e7-3e68-454b-ba61-6167067d0a77",
+    "directory-server-389-exception-spdx-3290-detail": "exec-90423136-8abd-4cc6-91d0-71151fb98af2",
+    "gpl-3-0-389-ds-base-exception-applied-notice-reference": "exec-c2cdfb2a-431d-4849-a02e-3a5d23844208",
+    "gpl-3-0-389-ds-base-exception-spdx-3290-text": "exec-5e461c8d-aede-49c1-989f-4be6a0104b57",
+    "gpl-3-0-389-ds-base-exception-spdx-3290-detail": "exec-41b881b2-34e0-44dc-87c9-704f26e4a3c8",
+    "gpl-cc-1-0-applied-notice-reference": "exec-5257273a-eaab-448c-9912-bfd9548be1fb",
+    "gpl-cc-1-0-spdx-3290-text": "exec-b5b14dae-00b2-4092-a0fd-5005af580b7e",
+    "gpl-cc-1-0-spdx-3290-detail": "exec-b9fa68d1-3dd8-481f-901a-507920e1d9d2",
+    "lgpl-3-0-linking-exception-applied-notice-reference": "exec-4971fc28-2785-4155-b8e3-ed7a9f8f638a",
+    "lgpl-3-0-linking-exception-spdx-3290-text": "exec-5b5baf39-915c-4635-be0c-9f09343c8fe3",
+    "lgpl-3-0-linking-exception-spdx-3290-detail": "exec-d08d925f-fc88-41a2-bcdf-bd763c901985"
+  },
+  "replay": {
+    "389-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        329,
+        329
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-3.0-389-ds-base-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        88,
+        88
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "GPL-CC-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        323,
+        323
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LGPL-3.0-linking-exception": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        176,
+        176
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

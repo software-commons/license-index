@@ -1,0 +1,22 @@
+# Internal documentary decisions for ten high-overlap source representations
+
+As an internal documentary decision effective with this commit, the Index assigns an active lifecycle and the named identities to the exact source responses below. Selection into a qualified release remains subject to separate fresh source-bound research, independent challenge review, custody audit, and pinned SCES qualification. Each SHA-256 bounds the complete captured response; a file containing multiple notices must be read with the named notice boundary in view.
+
+| Entity | SPDX 3.29.0 identifier | Display name | Kind | Exact source SHA-256 | Source |
+| --- | --- | --- | --- | --- | --- |
+| `a6d7c21441255ff4b65dd147f725e9b0` | `ANTLR-PD-fallback` | ANTLR Software Rights Notice with license fallback | `license` | `sha256:72d8ba2e86ccc57b65d83f0af10ae0cade32f5305eb2b95b4aed71e1eb891752` | [source](https://www.antlr2.org/license.html) |
+| `b93f45033b92592291e4776f7deb0e8c` | `Asterisk-exception` | Asterisk exception | `exception` | `sha256:80b956f35c34e812addebfc511423748c35c41f21d9ce0e7f177e68785a70b7b` | [source](https://raw.githubusercontent.com/asterisk/libpri/7f91151e6bd10957c746c031c1f4a030e8146e9a/pri.c) |
+| `59a9adbf3c6659208be9be5653f1a3dc` | `Brian-Gladman-2-Clause` | Brian Gladman 2-Clause License | `license` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | [source](https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE) |
+| `fba8b084264051749931fb54189d5dbd` | `CMU-Mach-nodoc` | CMU    Mach - no notices-in-documentation variant | `license` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | [source](https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE) |
+| `e4b2cf7b56c752759ebbd5bd839c39d8` | `FBM` | Fuzzy Bitmap License | `license` | `sha256:7dda3541f3baea939e8c0f9c4d52b11624a0d537e8636ef99c31403db668b977` | [source](https://raw.githubusercontent.com/SWI-Prolog/packages-xpce/161a40cd82004f731ba48024f9d30af388a7edf5/src/img/gifwrite.c) |
+| `7bad20548dc958ab8f93368430af6406` | `Gutmann` | Gutmann License | `license` | `sha256:8ce8fdbf2e9b11d410b0ab4e44a6b3f89c27080113f051ec1054d230e050a0b8` | [source](https://www.cs.auckland.ac.nz/~pgut001/dumpasn1.c) |
+| `1b1008f335555a639ba0574789aec2e4` | `OpenVision` | OpenVision License | `license` | `sha256:0d5373486138cb176c063db98274b4c4ab6ef3518c4191360736384b780306c2` | [source](https://raw.githubusercontent.com/krb5/krb5/835f6e3d819beb7ee1046f01afb284b54ad54c5f/NOTICE) |
+| `23381439292f5c75a13c06a4066bb7b6` | `RSA-MD` | RSA Message-Digest License | `license` | `sha256:284a79d148400d9cd2a423211d1103b5cef0fb9256a4cbe6d7ebe5197c3149dd` | [source](https://www.rfc-editor.org/rfc/rfc1321.txt) |
+| `a2e169d077d756099fdee9d5c91e6945` | `Spencer-94` | Spencer License 94 | `license` | `sha256:142475f0266e51a4d606e022bd7108113ee5c3f2bd4487651b0eccc7bcc5f292` | [source](https://fedoraproject.org/wiki/Special:Export/Licensing/Henry_Spencer_Reg-Ex_Library_License) |
+| `1726823b01d05bfeb6c8a67db9656622` | `StandardML-NJ` | Standard ML of New Jersey License | `license` | `sha256:5f6e8097f742a619763d05575781b62431608198ab003f7f039bfdbbf91111ce` | [source](https://www.smlnj.org/license.html) |
+
+The krb5 NOTICE contains distinct Brian Gladman, CMU Mach, and OpenVision notices. Each proposed identity and frozen SPDX association is limited to its named notice within the shared, commit-pinned file. The RFC Editor's RFC 1321 text is the source representation for RSA-MD. The ANTLR and SML/NJ pages, the Fedora wiki export, the author-hosted Gutmann source, and the pinned FBM and Asterisk code files are bounded documentary representations; they do not assert terms for other works or current issuer guidance.
+
+The StandardML-NJ SPDX identifier is deprecated in the frozen upstream data; this internal documentary identity does not reverse that upstream status. The Spencer-94 Fedora page does not settle original-author year provenance. Any historical edition, fallback, or exception relationship beyond the exact cited passages requires separate evidence.
+
+These decisions do not establish text equivalence, compatibility, redistribution rights, legal effect, or public release authority. A candidate remains unresolved in the selected release until its own research, independent review, custody, and pinned qualification gates pass.

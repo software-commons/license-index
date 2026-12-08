@@ -1,0 +1,173 @@
+{
+  "acquisitions": [
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_5",
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-bison-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "a66aa98025b4d62f1425dd226b465b0433c3ead83c81d35d3e2281d295671882",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-bison-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_5",
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-bison-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "a66aa98025b4d62f1425dd226b465b0433c3ead83c81d35d3e2281d295671882",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-bison-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_3",
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/DOCS/xml-fields.md",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "ec26e007778d0905e76097148c795898795ba9d2974d099bdc8f06544235ee6c",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-fields",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_1",
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/schema/ListedLicense.xsd",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "14cb0133bdf26c6c16944e44ae3da2d7dcb3b5ed20d2ce75d21e7c9cea546531",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-schema",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The public SPDX license-list-data commit URL resolved to the Bison legacy XML with HTTP 200. Integrity: The returned 102–248 range digest and the 1,577-byte artifact digest match the frozen inputs. Relevance: It directly establishes the legacy identifier and deprecation marker. Interpretation: The Bison listing records 2.0rc2 as its first deprecation version. Applicability: Supports the first deprecation finding for the Bison legacy identifier in SPDX 3.29.0. Contradiction: The opening element agrees with the frozen Bison identifier and version."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The complete replacement wrapper came from the same commit-pinned Bison XML. Integrity: The returned 255–481 range digest matches the frozen citation. Relevance: It establishes the literal targets and terminal-plus selector for Bison. Interpretation: The default preserves GPL-2.0 and the plus form selects GPL-2.0-or-later. Each target carries Bison-exception-2.2. Applicability: Supports historical retention of both Bison expression entries. Contradiction: The proposed pair agrees with the XML. Replacing Bison-exception-2.2 would contradict both entries."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX license-list-XML field guide resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 5392–5518 range digest matches the frozen citation. Relevance: It explains the fields applied to the legacy Bison listing. Interpretation: The guide treats the wrapper as replacement guidance and the deprecation version as the first release with that status. Applicability: Supplies the meaning of the Bison deprecation marker and replacement wrapper. Contradiction: The guide's declaration agrees with the Bison row's documentary use of the wrapper. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX ListedLicense.xsd resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 8273–8528 range digest matches the citation. The algorithm continues in returned ranges 8648–8753 and 8754–9163. Relevance: It explains the effect of the Bison terminal-plus selector. Interpretation: Look up entries by short identifier, select the entry whose expression matches, and otherwise use the unqualified entry. Applicability: The Bison plus spelling uses the override. With the bare spelling the match fails and the default applies. Contradiction: The schema's precedence agrees with the two frozen Bison mappings. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    }
+  ],
+  "challenge": {
+    "method": "Compare exact lexical selectors with the independently retrieved schema and literal XML, challenge adjacent GPL editions and exceptions, and test project-notice and separate-instrument extrapolation.",
+    "results": "A terminal + matches the Bison override. Using that target for the bare form, using the default for the plus form, or inserting -only into the literal default changes the recorded mapping. The row uses the GPL 2.0 edition and Bison-exception-2.2 in both mappings. A GPL 3.0 base or any other exception is unsupported. The mapping supplies no evidence that the parser-generator exclusion disappears, that another skeleton carries the permission, or that a separate instrument or identity merge is warranted.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "6caaf1077f3d451bfe2960eeba0078a3c5314358a53a56357ace75d2ec49dae4",
+  "conclusion": "supported",
+  "id": "gpl-2-0-with-bison-exception-spdx-3290-legacy-replacement-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Applies to SPDX expression maintenance at the pinned release.",
+    "The bare XML target preserves its legacy base token. The SPDX guidance does not establish an actual project grant, a separate instrument, or applicability of the exception to unexamined files.",
+    "The protected correspondence identifies the 2.2-attributed Yacc skeleton and does not erase the parser-generator exclusion or establish the permission for other skeletons.",
+    "SPDX 3.29.0 expression maintenance only. The operator checks the 2.2-attributed Yacc skeleton correspondence separately. This review establishes no file-level permission."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independently acquired XML records the two exact ordered recommendations and first deprecated version. The schema and guide establish selector and catalog scope. The proposed historical disposition preserves both recommendations and the exact prior candidate lead.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-05T01:32:59Z",
+    "execution": "01a243d3-4b4f-7410-b963-32d70788e473",
+    "harness": "codex-cli 0.171.0-alpha.13.2",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-05T01:30:49Z",
+    "trace": {
+      "path": "sces/artifacts/public-legacy-five-spdx-3290-independent/01a243d3-4b4f-7410-b963-32d70788e473-source-receipts.jsonl",
+      "sha256": "0a4d7979e9ff7153efea15c8221aec83338686f4c0edccb6242809e1d1e5f764"
+    }
+  }
+}

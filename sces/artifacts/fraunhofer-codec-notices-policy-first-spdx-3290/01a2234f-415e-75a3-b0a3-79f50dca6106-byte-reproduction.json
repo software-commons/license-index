@@ -1,0 +1,52 @@
+{
+  "execution": "01a2234f-415e-75a3-b0a3-79f50dca6106",
+  "method": {
+    "path": "sces/artifacts/fraunhofer-codec-notices/executed-comparison.js",
+    "sha256": "4527202989349a422e3b9a1d48c7046dcac26fbf19838f4a1e0fd6db6eda4389"
+  },
+  "native_call": "call_d1e595e2ae1a420c86c7e34860f21304",
+  "native_script_sha256": "4527202989349a422e3b9a1d48c7046dcac26fbf19838f4a1e0fd6db6eda4389",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-640638e2-0b6e-4f9d-92b1-1b88b810c516",
+    "fdk-aac-applied-notice-reference": "exec-efc82da7-93c5-4a2f-970a-a1e5a2a1fbfb",
+    "fdk-aac-spdx-3290-text": "exec-7ccb3a05-6714-4461-b4f9-880e85b2073a",
+    "fdk-aac-spdx-3290-detail": "exec-9b15ad7a-c658-4079-8921-e895f990f28b",
+    "fdk-aac-2012-import": "exec-fc8b235a-85b8-442b-8b36-c268be9fa2e5",
+    "fdk-aac-2018-notice": "exec-1a90c98e-698a-412b-8e6a-60198766342a",
+    "fdk-mpeg-h-applied-notice-reference": "exec-bebdf04d-5b35-4e2b-8eaa-86eee927aa1c",
+    "fdk-mpeg-h-spdx-3290-text": "exec-66bd1e1f-5b82-4d8b-b1e4-29b8b2b26540",
+    "fdk-mpeg-h-spdx-3290-detail": "exec-e69aa9e7-3fb2-4f5d-adef-0504380524e4",
+    "fdk-mpeg-h-r4-tag": "exec-77365749-3149-4a66-b08a-91ad5b2add3e",
+    "fdk-mpeg-h-r4-readme": "exec-07e83dd1-3461-448a-b863-9ed427cf0e1d",
+    "fdk-mpeg-h-r1-tag": "exec-21fcf126-d83d-4286-944c-029ba9d86d7c",
+    "fdk-mpeg-h-r1-text": "exec-b0cfcdee-56dc-4496-9815-a2aa568ad548"
+  },
+  "replay": {
+    "FDK-AAC": {
+      "fixedRelease": true,
+      "correctDetail": true,
+      "historicalImportBinding": true,
+      "laterYearOnly": true,
+      "tokenCounts": [
+        689,
+        689
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "FDK-MPEG-H": {
+      "fixedRelease": true,
+      "correctDetail": true,
+      "exactReleaseBinding": true,
+      "byteIdenticalReleases": true,
+      "repositoryScope": true,
+      "tokenCounts": [
+        588,
+        588
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

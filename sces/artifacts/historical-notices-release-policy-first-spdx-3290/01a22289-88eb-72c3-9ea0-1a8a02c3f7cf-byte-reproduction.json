@@ -1,0 +1,45 @@
+{
+  "execution": "01a22289-88eb-72c3-9ea0-1a8a02c3f7cf",
+  "method": {
+    "path": "sces/artifacts/historical-notices/executed-comparison.js",
+    "sha256": "53c99487d58b1077b64440ef04ce3ec82bd394cd1126971c77fbdfec96b36f39"
+  },
+  "native_call": "call_36a63e1852934f359254e09992e9a696",
+  "native_script_sha256": "53c99487d58b1077b64440ef04ce3ec82bd394cd1126971c77fbdfec96b36f39",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-23e8e797-ddc6-4b47-ba57-47c9a1f6c864",
+    "mitnfa-applied-notice-reference": "exec-2641fb54-ef2e-4f54-a4b9-4772f576a4ab",
+    "mitnfa-spdx-3290-text": "exec-1a08aae2-a2c9-4308-9f53-a9d4c65e1441",
+    "mitnfa-spdx-3290-detail": "exec-f001d1b0-f913-4c32-9a18-78d02e34cc48",
+    "npm-v132-annotated-tag": "exec-b6ac039d-27de-473b-b91c-1030082445aa",
+    "hpnd-netrek-applied-notice-reference": "exec-3d698ca9-fd98-43db-9665-77429f4991ab",
+    "hpnd-netrek-spdx-3290-text": "exec-0dee71c4-36b0-4539-b191-d1a4f59ecd45",
+    "hpnd-netrek-spdx-3290-detail": "exec-abe21872-c5c5-498b-b0f2-e524bd655a83",
+    "koules-14-import-commit": "exec-216207a4-1554-4543-869f-f428a0cce5ac"
+  },
+  "replay": {
+    "MITNFA": {
+      "identifierMatches": true,
+      "nondeprecated": true,
+      "detailTextMatches": true,
+      "tokenCounts": [
+        239,
+        239
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "HPND-Netrek": {
+      "identifierMatches": true,
+      "nondeprecated": true,
+      "detailTextMatches": true,
+      "tokenCounts": [
+        78,
+        78
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

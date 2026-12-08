@@ -1,0 +1,33 @@
+{
+  "execution": "01a22353-243b-7013-9a83-0f3a8f54a258",
+  "method": {
+    "path": "sces/artifacts/webm-patent-notice/executed-comparison.js",
+    "sha256": "7eae50e37b49e2c4eddf8fc8e3aeae14aed9746a49f9450aeb5f8849a7f59c60"
+  },
+  "native_call": "call_e2718d1f044e4d6da941b892fa0e0ebe",
+  "native_script_sha256": "7eae50e37b49e2c4eddf8fc8e3aeae14aed9746a49f9450aeb5f8849a7f59c60",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-18c423b9-acf0-4b95-aac0-f3d64214e1a5",
+    "google-patent-webm-applied-notice-reference": "exec-dbb033b8-34e9-4354-b880-6be031655670",
+    "google-patent-webm-spdx-3290-text": "exec-75d2ad7a-c9ab-48c6-bc36-d5fba488ea63",
+    "google-patent-webm-spdx-3290-detail": "exec-bdde975a-1df6-4680-b16b-0c0d5a3f0a58",
+    "webm-libvpx-v1-15-0-tag": "exec-0f1e36c1-4261-46a0-b1dd-19ed2c9e1c15",
+    "webm-libvpx-copyright-notice": "exec-62fb2f75-0ab9-4f70-b300-f347dfe75922",
+    "webm-libvpx-source-header": "exec-8a7bd3fe-5ae3-400a-80a0-a0ef624ff3e2"
+  },
+  "replay": {
+    "Google-Patent-WebM": {
+      "fixedRelease": true,
+      "correctDetail": true,
+      "exactReleaseBinding": true,
+      "companionDocuments": true,
+      "tokenCounts": [
+        215,
+        215
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "execution": "01a22450-9e0b-7373-a336-3086a9c9dfb4",
+  "method": {
+    "path": "sces/artifacts/four-short-fsf-notices/executed-comparison.js",
+    "sha256": "a0d99f20bde677142bd6bc52f6fc2c8db4ca6a1ad2eceeb20f562ec69c9a9f03"
+  },
+  "native_call": "call_2487ee087eb843e18a5afaf04b6f9ae6",
+  "native_script_sha256": "a0d99f20bde677142bd6bc52f6fc2c8db4ca6a1ad2eceeb20f562ec69c9a9f03",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-4258f55c-ca8b-4896-a3f1-3a438526d533",
+    "fsfap-applied-notice-reference": "exec-1974a47d-9639-484f-8acf-f9bef6a47c6b",
+    "fsfap-spdx-3290-text": "exec-18fdd7b2-fac7-4f34-851a-3eb0e64f7bc8",
+    "fsfap-spdx-3290-detail": "exec-54e48855-557f-45b3-8870-a047bf08f2e7",
+    "fsful-applied-notice-reference": "exec-2dd37a33-2e4d-449a-9b57-cfd836c9e625",
+    "fsful-spdx-3290-text": "exec-9fbafda0-d685-4bc8-ad5b-917a1dd51010",
+    "fsful-spdx-3290-detail": "exec-7568f1ab-cdcf-4b9a-b622-699f20f6c55d",
+    "fsfullr-applied-notice-reference": "exec-90923fbf-8c84-4735-b63d-162f5b249458",
+    "fsfullr-spdx-3290-text": "exec-6a04616a-7775-422b-9f5b-07e0fbbaed4e",
+    "fsfullr-spdx-3290-detail": "exec-9ae2eef6-9a2b-4499-a012-d7ba9eb7502b",
+    "fsfullrsd-applied-notice-reference": "exec-ca38ddec-e0e4-4fbe-922d-9ba4983aa892",
+    "fsfullrsd-spdx-3290-text": "exec-319f3645-a98b-4734-bd89-f69b0041c86e",
+    "fsfullrsd-spdx-3290-detail": "exec-d49f9899-652b-467e-932e-a60cb9db30ee"
+  },
+  "replay": {
+    "FSFAP": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        35,
+        35
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "FSFUL": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        29,
+        29
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "FSFULLR": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        36,
+        36
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "FSFULLRSD": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        38,
+        38
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    }
+  }
+}

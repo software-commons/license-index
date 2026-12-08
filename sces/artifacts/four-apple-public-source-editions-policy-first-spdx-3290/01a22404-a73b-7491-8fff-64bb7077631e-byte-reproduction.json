@@ -1,0 +1,75 @@
+{
+  "execution": "01a22404-a73b-7491-8fff-64bb7077631e",
+  "method": {
+    "path": "sces/artifacts/four-apple-public-source-editions/executed-comparison.js",
+    "sha256": "3de3181c9adebf43629349cedba6280dba759bb4d5224b43557e7461dad46fad"
+  },
+  "native_call": "call_ce146d6141e341ee8a159cc9f24ad51b",
+  "native_script_sha256": "8749dfd8f8055fa909583effc7e7c693191e2dc516985b0341302b777a6c08f9",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-2309419e-ac4f-4ea3-aefc-60babbd29bbc",
+    "apsl-1-0-applied-notice-reference": "exec-7a2ea8ca-29e8-443c-bffe-190edcf074be",
+    "apsl-1-0-spdx-3290-text": "exec-b2646d7e-3f0a-4f38-b74b-835217838936",
+    "apsl-1-0-spdx-3290-xml": "exec-066f17cf-0aee-494b-afb7-7925dd3a6189",
+    "apsl-1-1-applied-notice-reference": "exec-76060a9e-cf9f-4fa6-8cc7-5c8f7ea0417b",
+    "apsl-1-1-spdx-3290-text": "exec-fd7af761-dc90-4399-a691-3150a61c44bc",
+    "apsl-1-1-spdx-3290-xml": "exec-4392aaed-fb37-4af4-b5f0-7991e304d595",
+    "apsl-1-2-applied-notice-reference": "exec-c619b6b8-8c5b-4415-a449-e039e9e9c7aa",
+    "apsl-1-2-spdx-3290-text": "exec-c32a7a94-d7d0-4ed7-8ed0-f868e4be2854",
+    "apsl-1-2-spdx-3290-xml": "exec-d34b34dc-ddb7-4881-8630-9957e0ae764e",
+    "apsl-2-0-applied-notice-reference": "exec-c8f61671-bcef-4c19-94ed-dc5e68bb8866",
+    "apsl-2-0-spdx-3290-text": "exec-60d7f9fc-db23-4ab4-8d57-c94831770d06",
+    "apsl-2-0-spdx-3290-xml": "exec-ff5082ea-9bc9-4e80-a22d-c03d7def1c4f"
+  },
+  "replay": {
+    "APSL-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3221,
+        3221
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "APSL-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3275,
+        3275
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "APSL-1.2": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3213,
+        3213
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "APSL-2.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        3273,
+        3273
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

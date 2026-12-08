@@ -1,0 +1,60 @@
+{
+  "execution": "01a22400-bb1f-7e31-a245-5090aa824160",
+  "method": {
+    "path": "sces/artifacts/apache-and-php-historical/executed-comparison.js",
+    "sha256": "49e35e26ab50a32057c0531ad0c8ca0b1765d9c2640b49614590ce08f0b19e24"
+  },
+  "native_call": "call_840edc0acef24646a15d336243e3c38d",
+  "native_script_sha256": "3dab4e5e1755e9cd7440597855de25b9b2a449305f4deb16ec3da437377ee153",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-d30ac1ce-f886-4419-94fb-faccd8e7de07",
+    "apache-1-0-applied-notice-reference": "exec-5a4125b3-0f5f-49d7-90aa-39e4f2dbb17f",
+    "apache-1-0-spdx-3290-text": "exec-e4a2aab0-2ec1-4029-ae07-7cb68e491263",
+    "apache-1-0-spdx-3290-detail": "exec-87deff44-0766-4d37-83c2-e3ff12cad5dc",
+    "php-3-0-applied-notice-reference": "exec-f1415d8a-9b5d-4c24-98da-b50184753f25",
+    "php-3-0-spdx-3290-text": "exec-6a7462e3-533d-472e-9f1a-b668cea0dea2",
+    "php-3-0-spdx-3290-detail": "exec-e2c403e9-4e2e-46de-81c8-a1d39dcac314",
+    "php-3-01-applied-notice-reference": "exec-2d971c3a-083e-4e89-bf3c-5495c16e624d",
+    "php-3-01-spdx-3290-text": "exec-34859657-e8ab-443e-abf1-cac9a0f0f68c",
+    "php-3-01-spdx-3290-detail": "exec-a1be9a14-bfe6-4c34-b47a-92127819909f"
+  },
+  "replay": {
+    "Apache-1.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        379,
+        379
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "PHP-3.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        461,
+        461
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "PHP-3.01": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        462,
+        462
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

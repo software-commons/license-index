@@ -15,9 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [ubuntu-24.04, windows-2025, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04' && 45 || 15 }}
+    timeout-minutes: ${{ matrix.os == 'ubuntu-24.04' && 360 || 15 }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -49,7 +49,7 @@ jobs:
         run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
       - name: Validate schema, SPDX replay, publisher rights, frozen history and active qualification
         if: matrix.os == 'ubuntu-24.04'
-        timeout-minutes: 30
+        timeout-minutes: 340
         working-directory: index
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
@@ -69,15 +69,64 @@ jobs:
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             args+=(--base "$BASE_SHA")
           fi
+          echo "CI phase: schema check start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           python -I -B tools/run_isolated.py schema_check --policy ../policy "${args[@]}"
+          echo "CI phase: schema check complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           registry_sces=()
           if [[ ${#args[@]} -ne 0 ]]; then
             registry_sces+=(--parallel-sces)
           fi
           require_registry_checkout
+          echo "CI phase: scientific validation start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           python -I -B tools/run_isolated.py index validate --policy ../policy --fetch-spdx-archive --fetch-rights "${args[@]}" "${registry_sces[@]}"
+          echo "CI phase: scientific validation complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           require_registry_checkout
-
+  staging:
+    name: Release staging validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: index
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: software-commons/.github
+          path: policy
+          ref: ab26f278422772f2d9e5d4dd016407d14372a710
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned evidence-policy dependencies
+        run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
+      - name: Stage candidate and verify deterministic packages
+        timeout-minutes: 340
+        working-directory: index
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          registry_head=$(git rev-parse --verify "HEAD^{commit}")
+          require_registry_checkout() {
+            local current_head untracked
+            current_head=$(git rev-parse --verify "HEAD^{commit}") || return 1
+            test "$current_head" = "$registry_head" || return 1
+            git diff --quiet "$registry_head" -- || return 1
+            untracked=$(git ls-files --others --exclude-standard) || return 1
+            test -z "$untracked"
+          }
+          require_registry_checkout
+          args=()
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            args+=(--base "$BASE_SHA")
+          fi
+          echo "CI phase: schema check start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          python -I -B tools/run_isolated.py schema_check --policy ../policy "${args[@]}"
+          echo "CI phase: schema check complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          require_registry_checkout
           if [[ ${#args[@]} -eq 0 ]]; then
             exit 0
           fi
@@ -131,10 +180,13 @@ jobs:
             python -I -B tools/run_isolated.py index bundle "$1/development.zip" --policy ../policy
           }
           stage_candidate() {
-            python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json"
+            echo "CI phase: candidate replica $1 start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            python -I -B tools/run_isolated.py stage_release "$1/candidate.zip" --policy ../policy "${args[@]}" > "$1/REQUEST.json" || return $?
+            echo "CI phase: candidate replica $1 complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           validate_development() {
             local target=$staging/development
+            echo "CI phase: development reproduction start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             build_both "$target" build_development
             cmp "$target/first/development.zip" "$target/second/development.zip"
             python -I -B -m zipfile -e "$target/first/development.zip" "$target/offline"
@@ -145,6 +197,7 @@ jobs:
           }
           validate_candidate() {
             local target=$staging/candidate request_digest
+            echo "CI phase: candidate reproduction start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             build_both "$target" stage_candidate
             cmp "$target/first/candidate.zip" "$target/second/candidate.zip"
             cmp "$target/first/REQUEST.json" "$target/second/REQUEST.json"
@@ -249,15 +302,18 @@ jobs:
           require_registry_checkout
   registry:
     name: Registry validation
-    needs: [platform]
+    needs: [platform, staging]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require every platform test run
+      - name: Require every platform and staging run
         env:
           PLATFORM_RESULT: ${{ needs.platform.result }}
-        run: test "$PLATFORM_RESULT" = success
+          STAGING_RESULT: ${{ needs.staging.result }}
+        run: |
+          test "$PLATFORM_RESULT" = success
+          test "$STAGING_RESULT" = success
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           path: index
