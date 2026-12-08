@@ -608,8 +608,8 @@ def _incoming_snapshot_origins(root, base, head, tracked, prior):
     return origins
 
 
-def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True, recorded=False):
-    key = ("historical-qualification", baseline, commit, active, recorded)
+def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True, recorded=False, withdrawal=False):
+    key = ("historical-qualification", baseline, commit, active, recorded, withdrawal)
     if key in cache:
         return cache[key]
     algorithm = _git(root, "rev-parse", "--show-object-format").decode("ascii").strip()
@@ -635,7 +635,7 @@ def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=T
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as stream:
                 stream.write(raw)
-        if not active and not recorded:
+        if not active and not recorded and not withdrawal:
             # A development source may add provisional identities, but it may not
             # rewrite any trusted canonical identity or claim a coverage cutoff.
             prior = _git_blobs(root, baseline, "registry/entities")
@@ -690,7 +690,9 @@ def _checked_historical_claims(root, base, commit, policy, cache):
         require(ancestors, f"{revision}: no qualified historical SCES predecessor")
         inactive = "sces/publication.json" not in current
         claims = _replay_historical_claims(root, ancestors[0], revision, policy, cache,
-                                           active=not inactive, recorded=inactive and revision == commit)
+                                           active=not inactive, recorded=inactive and revision == commit,
+                                           withdrawal=inactive and any(
+                                               SCES_PUBLICATION in parent for parent in parent_trees))
         if changed:
             qualified.append(revision)
     require(claims is not None, f"{commit}: historical SCES selection was not replayed")

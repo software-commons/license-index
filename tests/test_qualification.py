@@ -1106,6 +1106,19 @@ class GitHistoryTests(unittest.TestCase):
             validate_incoming_snapshots(self.root, frozen, policy=self.root)
         self.assertEqual(seen, [active, inactive])
 
+        # A withdrawal cannot add successor identities in the same transition.
+        successor = {**entity(OTHER, name="Successor Fixture"),
+                     "candidate_ids": ["456789abcdef4f01a123456789abcdef"]}
+        self.write(f"registry/entities/{OTHER[:2]}/{OTHER}.json", successor)
+        self.git("add", "-A")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--amend", "--quiet", "--no-edit")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "withdrawn canonical records must retain the exact trusted baseline bytes"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
     def test_intermediate_unadvised_withdrawal_cannot_be_hidden_by_restoration(self):
         crosswalk = self.publisher_crosswalk()
         row = {**self.row, "crosswalks": [crosswalk]}
