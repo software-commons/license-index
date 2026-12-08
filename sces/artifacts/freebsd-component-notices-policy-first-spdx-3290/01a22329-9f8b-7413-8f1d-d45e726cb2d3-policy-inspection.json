@@ -1,0 +1,135 @@
+{
+  "execution": "01a22329-9f8b-7413-8f1d-d45e726cb2d3",
+  "phase": "research",
+  "events_sha256": "136f409e54a36b308d8e1ed9f0251df4823c02016cd47e4b9b42848288b813ad",
+  "session_sha256": "44dda87ae3a2fa8bae40dea5e61e3db1bf2e3a868eaa342f14f5bec7d484f7d4",
+  "source_manifest_sha256": "fea7039d9604c1957661773cc49048d375cbcfb6ccc7197ecb49a8ebf8fdd7cf",
+  "policy_checkpoint": [
+    "I read the complete evidence standard, research protocol, task template, adoption manifest, and CI workflow. The manifest records SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI pins match the policy documents\u2019 commit `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the inspection receipts, apply the six evidence checks to each dependency, and test the notice boundaries and possible contradictions. Publication requires a fresh independent review with separate receipts and reproduction."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-d0cb8aaa-6ef5-4528-8cd1-f3482e43eb22",
+      "acquisition_id": "f413a3d8ea0f4f82a84153edc0941e2a"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-8b890c76-8a70-41f7-8a97-53aa8514fd70",
+      "acquisition_id": "e7296f30fccb46268bff4070fafead73"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-075eccd9-2bef-4298-933c-3f1f925e6561",
+      "acquisition_id": "80a359d3b2f241d299d06f933e44bc3e"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-b80378ed-6643-4521-b89a-4e2f87fcf1c3",
+      "acquisition_id": "b857f539f2c0468b8a0a3a7db07e84d1"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-34bb94e9-705b-46ba-aa58-5e5a72388591",
+      "acquisition_id": "38cbd4cf83294063af15b035efcfb191"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-acaadeef-8ff9-4ec6-81fe-eeafd43fd7f8",
+      "acquisition_id": "987d7a19957f4a2785664c676544fdb0"
+    },
+    {
+      "alias": "libutil-david-nugent-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/8c9ce319fef765890ce518cab85d3a470b669849/lib/libutil/login_ok.3",
+      "bytes": 4358,
+      "source_sha256": "1eeb4b132f1f8300f06d44091d2af626d2ced491d336dd7b7a792c0e77f619f7",
+      "native_ordinal": 49,
+      "native_event": "exec-fd411f7b-b069-4de1-920d-56f96640a225",
+      "acquisition_id": "28108c7548ec4816a39e4eeb2c2c7135"
+    },
+    {
+      "alias": "libutil-david-nugent-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/libutil-David-Nugent.txt",
+      "bytes": 915,
+      "source_sha256": "b389615248f34daef9db640576d666ef01cb81852226d74f070b73e5d86eb7de",
+      "native_ordinal": 54,
+      "native_event": "exec-1c9ba72d-120f-453c-9a5c-8fa762368883",
+      "acquisition_id": "b34bc17d2eea46b2bb4d88a5a05cff49"
+    },
+    {
+      "alias": "libutil-david-nugent-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/libutil-David-Nugent.json",
+      "bytes": 6841,
+      "source_sha256": "6af3fa8fffb347712936f6667c9363ee33b63e05aea9b538b33a1ccf9b194dff",
+      "native_ordinal": 59,
+      "native_event": "exec-cb8753d6-787e-454f-89c4-219723dab1c5",
+      "acquisition_id": "b6401c5563ae4d009368df569d9ee0db"
+    },
+    {
+      "alias": "freebsd-14-3-annotated-tag",
+      "url": "https://api.github.com/repos/freebsd/freebsd-src/git/tags/ab74684c4debaec81dd8a1e57116cbd47f593e04",
+      "bytes": 2579,
+      "source_sha256": "3f201acbf5929ddec1431e588b2a7e36164b226aa383701087b740da0abec37d",
+      "native_ordinal": 64,
+      "native_event": "exec-95012d28-ffcc-4f7f-82c5-579c3977ab43",
+      "acquisition_id": "356a9d4e910e40be9a83766ac04399d1"
+    },
+    {
+      "alias": "martin-birgmeier-applied-notice-reference",
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/8c9ce319fef765890ce518cab85d3a470b669849/lib/libc/gen/_rand48.c",
+      "bytes": 1354,
+      "source_sha256": "c1cb6591f71618b9501d78f78f7366fa73632dd071a6a4d8a160140a8b98a658",
+      "native_ordinal": 69,
+      "native_event": "exec-33ed484f-d325-4ce3-aae9-7c2be35e67b4",
+      "acquisition_id": "cfbd444ee850420f997e0f0b7f4426fe"
+    },
+    {
+      "alias": "martin-birgmeier-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/Martin-Birgmeier.txt",
+      "bytes": 407,
+      "source_sha256": "6162a9f6c4a186b562bf090cd3f57c5f1f681480eecbde75beeaffaca5bd7040",
+      "native_ordinal": 74,
+      "native_event": "exec-2d851446-8364-40a5-9a81-5e12442023b7",
+      "acquisition_id": "fa72cdc3cbda429f8f47a797cfd2bf74"
+    },
+    {
+      "alias": "martin-birgmeier-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/Martin-Birgmeier.json",
+      "bytes": 2302,
+      "source_sha256": "5e6a85fb8367abad44d508941798ea6bc61ac61b76b3d3e0de5070a4a9ce8fff",
+      "native_ordinal": 79,
+      "native_event": "exec-b4f7b409-eabd-40a8-b514-daad18a956b0",
+      "acquisition_id": "9bc9b4ee1c8345b9a99c1741a3f6cd62"
+    }
+  ],
+  "conclusions": {
+    "libutil-David-Nugent": "supported",
+    "Martin-Birgmeier": "supported"
+  }
+}

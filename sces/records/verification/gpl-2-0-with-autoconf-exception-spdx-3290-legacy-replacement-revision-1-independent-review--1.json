@@ -1,0 +1,173 @@
+{
+  "acquisitions": [
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_6",
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-autoconf-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "50a6e566eb334043ee19d88d4c43a0ead912dd9ba826b1a0348fe31a826f3740",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-autoconf-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_6",
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-autoconf-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "50a6e566eb334043ee19d88d4c43a0ead912dd9ba826b1a0348fe31a826f3740",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-autoconf-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_3",
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/DOCS/xml-fields.md",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "ec26e007778d0905e76097148c795898795ba9d2974d099bdc8f06544235ee6c",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-fields",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_1",
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/schema/ListedLicense.xsd",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "14cb0133bdf26c6c16944e44ae3da2d7dcb3b5ed20d2ce75d21e7c9cea546531",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-schema",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The public SPDX license-list-data commit URL resolved to the GPL 2.0 Autoconf XML with HTTP 200. Integrity: The returned 102–254 range digest and the 2,501-byte artifact digest match the frozen inputs. Relevance: It distinguishes the GPL 2.0 Autoconf listing from the GPL 3.0 listing. Interpretation: The first deprecation marker is 2.0rc2 for this exact identifier. Applicability: Supports first deprecation of the GPL 2.0 Autoconf identifier at the pinned release. Contradiction: The header agrees with the frozen GPL edition, exception family, and deprecation value."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The complete replacement wrapper came from the same commit-pinned GPL 2.0 Autoconf XML. Integrity: The returned 261–496 range digest matches the frozen citation. Relevance: It supplies the literal pair for this Autoconf row. Interpretation: The default carries GPL-2.0 and the plus override carries GPL-2.0-or-later. Autoconf-exception-2.0 is shared by both. Applicability: Supports retaining both exact GPL 2.0 Autoconf entries for historical expression maintenance. Contradiction: The wrapper agrees with both proposed entries. The GPL 3.0 Autoconf targets would fail literal comparison."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX license-list-XML field guide resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 5392–5518 range digest matches the frozen citation. Relevance: It supplies field semantics for the GPL 2.0 Autoconf entry. Interpretation: The wrapper records suggested replacements for a deprecated listing and the version marker identifies first deprecation. Applicability: Applies to the deprecation marker and replacement wrapper on the GPL 2.0 Autoconf row. Contradiction: Its description agrees with the row's use of the wrapper for replacement guidance. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX ListedLicense.xsd resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 8273–8528 range digest matches the citation. The algorithm continues in returned ranges 8648–8753 and 8754–9163. Relevance: It establishes which GPL 2.0 Autoconf target applies to each input spelling. Interpretation: Find the entries for the short identifier, use the value selected by a matching expression, and otherwise fall back to the unqualified value. Applicability: The GPL 2.0 Autoconf plus spelling matches its override. The bare spelling uses the default. Contradiction: A selector from the GPL 3.0 Autoconf row would fail the schema's match test here. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    }
+  ],
+  "challenge": {
+    "method": "Compare exact lexical selectors with the independently retrieved schema and literal XML, challenge adjacent GPL editions and exceptions, and test project-notice and separate-instrument extrapolation.",
+    "results": "The complete plus spelling selects the override. Reversing the mapping or normalizing the literal bare base to GPL-2.0-only fails comparison with the pinned row. Both entries use the GPL 2.0 edition and Autoconf-exception-2.0. The GPL 3.0 Autoconf row independently specifies Autoconf-exception-3.0. A reference to the Autoconf 2.59 configure-output notice cannot establish the terms of an arbitrary generated file, a separate instrument, or a catalog identity merge.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "c91d11008d971d4536dabea69f1c85638f85926dea76d173087bb2aa68e5f2d9",
+  "conclusion": "supported",
+  "id": "gpl-2-0-with-autoconf-exception-spdx-3290-legacy-replacement-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Applies to SPDX expression maintenance at the pinned release.",
+    "The bare XML target preserves its legacy base token. The SPDX guidance does not establish an actual project grant, a separate instrument, or applicability of the exception to unexamined files.",
+    "The protected correspondence identifies the Autoconf 2.59 configure-output notice. It is distinct from the standalone 3.0 exception and cannot establish a generated file’s own terms.",
+    "SPDX 3.29.0 expression maintenance only. The Autoconf 2.59 notice correspondence is outside the source review. Generated-file terms require evidence about the file."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independently acquired XML records the two exact ordered recommendations and first deprecated version. The schema and guide establish selector and catalog scope. The proposed historical disposition preserves both recommendations and the exact prior candidate lead.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-05T01:32:59Z",
+    "execution": "01a243d3-4b4f-7410-b963-32d70788e473",
+    "harness": "codex-cli 0.171.0-alpha.13.2",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-05T01:30:49Z",
+    "trace": {
+      "path": "sces/artifacts/public-legacy-five-spdx-3290-independent/01a243d3-4b4f-7410-b963-32d70788e473-source-receipts.jsonl",
+      "sha256": "0a4d7979e9ff7153efea15c8221aec83338686f4c0edccb6242809e1d1e5f764"
+    }
+  }
+}

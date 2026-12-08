@@ -1,0 +1,126 @@
+{
+  "execution": "01a22450-99b2-7d11-9909-2f8b92035f28",
+  "phase": "independent",
+  "events_sha256": "060601b8a3a13e8b1c2b2686409a065dff8f5d87b6c57d4715dd8be21ff8a587",
+  "session_sha256": "38d57e76f74291447932f6ecde911e3caeaa0d2ff635dedb2908d46f6fbcc48a",
+  "source_manifest_sha256": "fbf8c62fc27e69325ac2545527caa2492624000ed3a8d3715da63225b8c16262",
+  "policy_checkpoint": [
+    "I read the SCES standard, Codex protocol, task brief, License Index adoption manifest, and CI workflow. The manifest records SCES-1.0 bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. Both CI commit pins match the revision of the three policy documents, `ab26f278422772f2d9e5d4dd016407d14372a710`. I\u2019ll retain the fresh inspection receipts, apply all six dependency checks, reproduce the ordered-word comparison, and challenge the notice boundaries and competing interpretations."
+  ],
+  "policy_reads": [
+    {
+      "alias": "policy_standard",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md",
+      "bytes": 14088,
+      "source_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+      "native_ordinal": 17,
+      "native_event": "exec-4ebb808a-b07b-45fd-83a5-bfe695a65fba",
+      "acquisition_id": "5a564a8fe93e44a68598c81ef146fc4b"
+    },
+    {
+      "alias": "policy_protocol",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/docs/protocols/CODEX_RESEARCH_PROTOCOL.md",
+      "bytes": 6440,
+      "source_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
+      "native_ordinal": 22,
+      "native_event": "exec-6b1ae68a-838d-4721-a3dd-61c79ddc885b",
+      "acquisition_id": "175491236f7f494db88f81691c2e7ea1"
+    },
+    {
+      "alias": "policy_task_brief",
+      "url": "https://raw.githubusercontent.com/software-commons/.github/ab26f278422772f2d9e5d4dd016407d14372a710/templates/SCES_RESEARCH_TASK.md",
+      "bytes": 1219,
+      "source_sha256": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
+      "native_ordinal": 27,
+      "native_event": "exec-75d02d2e-17ac-49bc-8ade-49114ebdc5ae",
+      "acquisition_id": "a0cc1a00d4ec4c15a4d409c848a88b97"
+    },
+    {
+      "alias": "index_adoption",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/sces/adoption.json",
+      "bytes": 3235,
+      "source_sha256": "cc2833d490606d1e3bf379531b6b426b99c6f3620b14fa1066ffa6273a699054",
+      "native_ordinal": 32,
+      "native_event": "exec-aa9843fd-30ef-4596-b49d-69a49c42ea29",
+      "acquisition_id": "40a20e1d3f3b4030aafd0a67586dfc45"
+    },
+    {
+      "alias": "ci_policy_pin",
+      "url": "https://raw.githubusercontent.com/software-commons/license-index/c131b43d6fe7a4e3d40e108fcce8e2c502236a6f/.github/workflows/sces-ci.yml",
+      "bytes": 326,
+      "source_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+      "native_ordinal": 37,
+      "native_event": "exec-f19cf0c0-2c5f-4feb-9c3e-605a90f53f63",
+      "acquisition_id": "1e76166cab53437b81f1358ed9cc1820"
+    }
+  ],
+  "substantive_reads": [
+    {
+      "alias": "spdx-3290-data-release-tag",
+      "url": "https://api.github.com/repos/spdx/license-list-data/git/tags/76c9a79bb7d2bf851143b76b3935a4d7cbaa644b",
+      "bytes": 700,
+      "source_sha256": "9695bf0c0fae8f1db7f1bee44d2176c06a045a3fb62f1ab9aa4b4cef283ebd13",
+      "native_ordinal": 44,
+      "native_event": "exec-b6cadf67-0bfa-4c1e-b324-ad6e142076cc",
+      "acquisition_id": "239cfb4dfd4e4709a0078b56b69c4697"
+    },
+    {
+      "alias": "fsfap-no-warranty-disclaimer-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/w/wget/1.21.3-1%2Bdeb12u1/util/trunc.c",
+      "bytes": 2932,
+      "source_sha256": "4008dc7f483cbc171a57f18a827b9978621f0dc95b8a913a015c3b6ea15ed37a",
+      "native_ordinal": 49,
+      "native_event": "exec-7189fa99-5c6a-4ea4-b765-1f3e9221dd83",
+      "acquisition_id": "1c92002321f84b729fac598e57ab6acc"
+    },
+    {
+      "alias": "fsfap-no-warranty-disclaimer-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FSFAP-no-warranty-disclaimer.txt",
+      "bytes": 209,
+      "source_sha256": "3a40f45db703245444eb47b1ff185380c57f0c34fc1a815f9ac6be2860250147",
+      "native_ordinal": 54,
+      "native_event": "exec-d8854262-593d-4513-8e5d-30583706db4d",
+      "acquisition_id": "159e24ce97f843a58ba471cd6fc56949"
+    },
+    {
+      "alias": "fsfap-no-warranty-disclaimer-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FSFAP-no-warranty-disclaimer.json",
+      "bytes": 2269,
+      "source_sha256": "665fd697032edbb1501eec38209cf92d3fe4d33170d4e60b926c975bc7d33a7c",
+      "native_ordinal": 59,
+      "native_event": "exec-1524f633-8fc1-434c-ae96-b6723433dd32",
+      "acquisition_id": "ce8196bd7a444bb6834aac5eee2ab1fb"
+    },
+    {
+      "alias": "fsfullrwd-applied-notice-reference",
+      "url": "https://sources.debian.org/data/main/a/autoconf/2.69-14/Makefile.in",
+      "bytes": 29348,
+      "source_sha256": "3288b0fdefea144c1f9c6076dc1bbc40867062e5a2b6bd24a85554c36bfe38cf",
+      "native_ordinal": 64,
+      "native_event": "exec-10b05202-09c7-4ac7-ac45-eb4d7d28d0f1",
+      "acquisition_id": "937b95d5a8f942f7a06a4aa13d6ebadd"
+    },
+    {
+      "alias": "fsfullrwd-spdx-3290-text",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/text/FSFULLRWD.txt",
+      "bytes": 544,
+      "source_sha256": "e1d905d45b956dcf22c5a7bebd382f3c8c90256ee46148dd479fc821097522d2",
+      "native_ordinal": 69,
+      "native_event": "exec-38858173-d119-4cd7-a565-7421335e45e1",
+      "acquisition_id": "72a8586e9880463f9a5dd9e9e7e6a29a"
+    },
+    {
+      "alias": "fsfullrwd-spdx-3290-detail",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/details/FSFULLRWD.json",
+      "bytes": 3707,
+      "source_sha256": "131df7f102f31643156a4381943446c481d69be8d0fbf8d2ed512db2f87d805f",
+      "native_ordinal": 74,
+      "native_event": "exec-93739bab-3aa7-4a2d-8540-3fd7a5703a8d",
+      "acquisition_id": "81bba5fa2c4d467dafd6c42370275122"
+    }
+  ],
+  "conclusions": {
+    "FSFAP-no-warranty-disclaimer": "supported",
+    "FSFULLRWD": "supported"
+  }
+}

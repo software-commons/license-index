@@ -1,0 +1,99 @@
+{
+  "execution": "01a22341-9bd9-7cb1-a975-075b48b9243c",
+  "method": {
+    "path": "sces/artifacts/x11-scoped-notices/executed-comparison.js",
+    "sha256": "6fa59f65bff40eefb7c507c471eba18f558935e4c3be2159f7b833884428855f"
+  },
+  "native_call": "call_6c2ebf8c3c044a7f83aa66846a0b43e9",
+  "native_script_sha256": "6fa59f65bff40eefb7c507c471eba18f558935e4c3be2159f7b833884428855f",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-f0e17969-2518-404b-bbf8-2f43bc7c056c",
+    "hpnd-dec-applied-notice-reference": "exec-84cb0159-b536-46f9-aaa2-a7383cf8a4ba",
+    "hpnd-dec-spdx-3290-text": "exec-6a9296ad-b7e4-4bbe-a886-d5a2b3f14649",
+    "hpnd-dec-spdx-3290-detail": "exec-8e05e5b8-90d9-4679-b9dd-37828fc12078",
+    "mit-open-group-applied-notice-reference": "exec-2ebc127a-ff7c-4399-a7c5-45094e6eeb9c",
+    "mit-open-group-spdx-3290-text": "exec-8dcf77a5-e733-425f-8da8-b95f0bb95673",
+    "mit-open-group-spdx-3290-detail": "exec-294a4a91-8feb-425d-b311-bd85ca098a58",
+    "x11-applied-notice-reference": "exec-ff70dd36-4566-4d2b-a927-7723fdc7de5f",
+    "x11-spdx-3290-text": "exec-bd0b20f6-1510-42e0-969c-344b6186a55b",
+    "x11-spdx-3290-detail": "exec-625fdf67-68ed-4ee0-b053-2dc374a5a6cf",
+    "x11-no-permit-persons-applied-notice-reference": "exec-dd175b96-3f4f-42f7-94f8-00860df7d39d",
+    "x11-no-permit-persons-spdx-3290-text": "exec-8b828687-4bb5-42bd-b72e-70efe08c0b30",
+    "x11-no-permit-persons-spdx-3290-detail": "exec-6faaa915-f387-4ca1-b8b9-ee589f45a746",
+    "x11-swapped-applied-notice-reference": "exec-6c454302-aa29-42a7-bbcd-c7cfeab7e7ff",
+    "x11-swapped-spdx-3290-text": "exec-c9e0e340-30c7-432f-b11d-351ca8990887",
+    "x11-swapped-spdx-3290-detail": "exec-22d4a69d-2b90-4d7f-949f-7df8a33a514f",
+    "xfree86-1-1-applied-notice-reference": "exec-d472fb0a-8285-416c-9e2b-c262999c81a8",
+    "xfree86-1-1-spdx-3290-text": "exec-8c5e6001-0a5e-41cc-9d88-5007dd969155",
+    "xfree86-1-1-spdx-3290-detail": "exec-812d85fd-2e84-4e72-bba9-16508478e925"
+  },
+  "replay": {
+    "HPND-DEC": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        155,
+        155
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "MIT-open-group": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        178,
+        178
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "X11": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        215,
+        215
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "X11-no-permit-persons": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        200,
+        200
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "X11-swapped": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        209,
+        209
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "XFree86-1.1": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctDetail": true,
+      "tokenCounts": [
+        360,
+        360
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

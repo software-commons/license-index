@@ -610,7 +610,15 @@ def _incoming_snapshot_origins(root, base, head, tracked, prior):
 
 def _checked_historical_claims(root, base, commit, policy, cache):
     require(policy is not None, "historical SCES selection requires --policy with the pinned bundle")
-    predecessor = _git(root, "merge-base", base, commit).decode("ascii").strip()
+    # Replay the exact historical transition recorded by this snapshot.  A
+    # campaign can contain several individually qualified releases after the
+    # protected base; comparing every later snapshot to that original base
+    # would misclassify inherited releases as new unqualified history.
+    lineage = _git(root, "rev-list", "--parents", "-n", "1", commit).decode("ascii").split()
+    require(len(lineage) == 2 and lineage[0] == commit,
+            f"{commit}: historical coverage snapshot must have one Git parent")
+    predecessor = lineage[1]
+    _git(root, "merge-base", "--is-ancestor", base, predecessor)
     algorithm = _git(root, "rev-parse", "--show-object-format").decode("ascii").strip()
     object_store = Path(_git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects")
                         .decode("utf-8").strip()).resolve(strict=True)

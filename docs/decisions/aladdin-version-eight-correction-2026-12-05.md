@@ -1,0 +1,7 @@
+# Aladdin version 8 source correction — 2026-12-05
+
+The first four-source decision cited an archived **version 9** Aladdin Free Public License. Fresh research verified that representation but found its proposed crosswalk to the frozen SPDX `Aladdin` **version 8** specimen inconclusive. Version 9 names AFPL Ghostscript and artofcode LLC; version 8 names Aladdin Ghostscript and Aladdin Enterprises. The two editions must remain distinct.
+
+For candidate `bab4629d9703477089d73042ea2397a5`, assign UUIDv4 entity `ed8d349d758e4dabab20656cc5a33e4f` to the [archived version 8 `Public.htm`](https://depinfo.u-bourgogne.fr/doc/ARCHIVES/ghostscript/Public.htm), 13,332 complete bytes, SHA-256 `42b7abacc4e67d0886b3c9b0ec0aecae9555bab9e53468f33cd4938c707dfdb5`. The page identifies Aladdin Free Public License version 8 dated November 18, 1999 and Aladdin Ghostscript. Two independent preflight acquisitions yielded identical bytes. The frozen SPDX 3.29.0 `Aladdin` text independently identifies the same edition and named program.
+
+This is an internal documentary reference, subject to new exact-claim research, a fresh independent challenge, complete source custody, canonical binding, and pinned SCES qualification. The university archive does not independently prove the original issuer's publication bytes or application to another work. The version 9 source and its failed crosswalk remain preserved in the earlier packet. No public release or text reuse right follows from this decision.

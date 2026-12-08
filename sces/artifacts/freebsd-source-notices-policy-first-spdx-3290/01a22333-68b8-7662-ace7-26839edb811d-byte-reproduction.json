@@ -1,0 +1,46 @@
+{
+  "execution": "01a22333-68b8-7662-ace7-26839edb811d",
+  "method": {
+    "path": "sces/artifacts/freebsd-source-notices/executed-comparison.js",
+    "sha256": "cd51df97948a5dde8ce6905a8d100a1caa2638262b888e8265c1028d2696241f"
+  },
+  "native_call": "call_1eb69ea3ed234f3487611275fa260919",
+  "native_script_sha256": "cd51df97948a5dde8ce6905a8d100a1caa2638262b888e8265c1028d2696241f",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-70284ff0-7e44-4988-96db-5aca8b2e5d56",
+    "bsd-source-beginning-file-applied-notice-reference": "exec-f4a37c7c-6ecd-4846-aa25-926beaccb03a",
+    "bsd-source-beginning-file-spdx-3290-text": "exec-ebee7435-240a-43a9-8f36-0c62d610eb6e",
+    "bsd-source-beginning-file-spdx-3290-detail": "exec-d3005004-ac23-4f42-ae3e-54a462e9f8c8",
+    "freebsd-14-3-annotated-tag": "exec-f594b6aa-fcfc-4498-b156-3dfb4c385567",
+    "bsd-source-alt-gpl-applied-notice-reference": "exec-3494cfbd-29c9-4487-ad2a-f63f53ec59f9",
+    "bsd-source-alt-gpl-spdx-3290-text": "exec-30307c24-8c09-48e3-b569-8f218f01082e",
+    "bsd-source-alt-gpl-spdx-3290-detail": "exec-8b23bbc5-96f7-4af3-8cfc-bb3cb0cfcc3c"
+  },
+  "replay": {
+    "BSD-Source-beginning-file": {
+      "fixedRelease": true,
+      "exactPublisherRelease": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        196,
+        196
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "BSD-Source-alt-GPL": {
+      "fixedRelease": true,
+      "exactPublisherRelease": true,
+      "correctDetail": true,
+      "exactScope": true,
+      "tokenCounts": [
+        195,
+        195
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

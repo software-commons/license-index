@@ -1,0 +1,72 @@
+{
+  "execution": "01a223ff-5150-7ef1-8e38-ef19ed5713dc",
+  "method": {
+    "path": "sces/artifacts/gnu-lgpl-3-0-four-identifiers/executed-comparison.js",
+    "sha256": "b8affb89e804418283192f1b3ba62130691f6b232cf7266618d2ae5c3a9447e4"
+  },
+  "native_call": "call_eaf4f922d1614707903741620ae55c3b",
+  "native_script_sha256": "9d0c68126ae40c177c795c5284151e90b86d7715b4b9f1b0003e36f87f49618a",
+  "terminal_newline_differs": true,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-d1452a8d-5507-4d45-947d-b87000cb418d",
+    "gnu-lgpl-3-0-fsf-publisher-reference": "exec-4fd710a3-81f6-43f2-bedf-550ef37f86a3",
+    "lgpl-3-0-spdx-3290-text": "exec-92060552-12ed-4ff2-be14-6ef1f3da1c2b",
+    "lgpl-3-0-spdx-3290-xml": "exec-e4196cee-0bc9-4805-929e-be77b85d1746",
+    "lgpl-3-0-plus-spdx-3290-text": "exec-c219317c-c497-45c8-8604-61c249c07d0f",
+    "lgpl-3-0-plus-spdx-3290-xml": "exec-29c113dd-5a3b-4fd8-b157-3641bb185af5",
+    "lgpl-3-0-only-spdx-3290-text": "exec-7b7e1202-a02f-4742-857f-bf4e8427e49c",
+    "lgpl-3-0-only-spdx-3290-xml": "exec-23aac257-161d-4e02-98e0-0e43a878360e",
+    "lgpl-3-0-or-later-spdx-3290-text": "exec-e18df259-e640-4a52-8634-1ace4bb6fd5f",
+    "lgpl-3-0-or-later-spdx-3290-xml": "exec-2b13c9bf-3f35-4ecf-9150-63ef7937bafb"
+  },
+  "replay": {
+    "LGPL-3.0": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        6449,
+        6449
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LGPL-3.0+": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        6449,
+        6449
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LGPL-3.0-only": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        6449,
+        6449
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "LGPL-3.0-or-later": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        6449,
+        6449
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

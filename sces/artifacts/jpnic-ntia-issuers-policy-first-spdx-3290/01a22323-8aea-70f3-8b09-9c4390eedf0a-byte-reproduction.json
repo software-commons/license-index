@@ -1,0 +1,52 @@
+{
+  "execution": "01a22323-8aea-70f3-8b09-9c4390eedf0a",
+  "method": {
+    "path": "sces/artifacts/jpnic-ntia-issuers/executed-comparison.js",
+    "sha256": "b45ed2f99e8b5f497f4ed1dec39a95531342e38986794c431e0269aa31a26770"
+  },
+  "native_call": "call_c2df3a8587f44743ac11dff6e8a868bb",
+  "native_script_sha256": "b45ed2f99e8b5f497f4ed1dec39a95531342e38986794c431e0269aa31a26770",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-42102735-5318-426b-969f-6e06ecf0ddbd",
+    "jpnic-applied-notice-reference": "exec-267df713-9c26-4b17-b516-a383bd58383b",
+    "jpnic-spdx-3290-text": "exec-2bed99f6-5bc7-4533-b29f-582dd16ae822",
+    "jpnic-spdx-3290-detail": "exec-997fee8f-e3d1-4598-857f-53a7d70cd020",
+    "jpnic-bind-990-commit": "exec-e997c1eb-3efe-4f8c-a21e-e72bbaaedfc8",
+    "jpnic-bind-990-root-tree": "exec-5b413fc6-7cc3-440c-b3d2-36f529a91b38",
+    "ntia-pd-applied-notice-reference": "exec-1538302f-d0aa-43e8-81b1-bf2b4636e1b1",
+    "ntia-pd-spdx-3290-text": "exec-918fbab6-78c8-4504-8ffe-b0fd3fdbe853",
+    "ntia-pd-spdx-3290-detail": "exec-a6874a5d-c47e-48e0-8d85-44a7d617ea21",
+    "ntia-itm-v14-annotated-tag": "exec-d9c948e4-0149-4dcc-972b-7c18ab65d1c9",
+    "ntia-itm-revised-title-source": "exec-e30268c4-ba71-4192-9619-63a8ba3a325e",
+    "ntia-itm-title-correction-commit": "exec-a33a1e3e-737c-4009-a98f-e6622658acd0"
+  },
+  "replay": {
+    "JPNIC": {
+      "fixedRelease": true,
+      "correctDetail": true,
+      "exactTreeBlobBinding": true,
+      "completeBlobDecoded": true,
+      "exactJpnicAttribution": true,
+      "tokenCounts": [
+        306,
+        306
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    },
+    "NTIA-PD": {
+      "fixedRelease": true,
+      "correctDetail": true,
+      "exactPublisherTag": true,
+      "correctionRecord": true,
+      "laterTextDiffersOnlyInTitleNumber": true,
+      "tokenCounts": [
+        328,
+        328
+      ],
+      "normalizedMatch": true,
+      "alteredControlRejected": true
+    }
+  }
+}

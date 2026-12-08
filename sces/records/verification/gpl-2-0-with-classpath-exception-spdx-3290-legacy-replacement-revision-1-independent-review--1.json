@@ -1,0 +1,173 @@
+{
+  "acquisitions": [
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_7",
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-classpath-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "832feaf6844fc5e90d91f1bc23dd1b36163db4f9174a9802db4963eadb489e61",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-classpath-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_7",
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/license-list-XML/GPL-2.0-with-classpath-exception.xml",
+      "retrieved_at": "2026-12-05T01:31:00Z",
+      "sha256": "832feaf6844fc5e90d91f1bc23dd1b36163db4f9174a9802db4963eadb489e61",
+      "source": {
+        "id": "spdx-3290-legacy-gpl-2-0-with-classpath-exception-xml",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_3",
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/DOCS/xml-fields.md",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "ec26e007778d0905e76097148c795898795ba9d2974d099bdc8f06544235ee6c",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-fields",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "01a243d3-4b4f-7410-b963-32d70788e473:item_1",
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/spdx/license-list-XML/b1dbeb5c8bca21af860a90e187f71d60b84a7a40/schema/ListedLicense.xsd",
+      "retrieved_at": "2026-12-05T01:30:59Z",
+      "sha256": "14cb0133bdf26c6c16944e44ae3da2d7dcb3b5ed20d2ce75d21e7c9cea546531",
+      "source": {
+        "id": "gnu-agpl-v3-spdx-xml-schema",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-deprecation-header",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The public SPDX license-list-data commit URL resolved to the Classpath legacy XML with HTTP 200. Integrity: The returned 102–256 range digest and the 1,842-byte artifact digest match the frozen inputs. Relevance: It directly ties that value to GPL-2.0-with-classpath-exception. Interpretation: The Classpath identifier's first deprecation version is 2.0rc2. Applicability: Supports the exact Classpath first-deprecation finding at the pinned release. Contradiction: The header agrees with the frozen Classpath identifier and deprecation version."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-literal-replacements",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Authenticity: The complete replacement wrapper came from the same commit-pinned Classpath XML. Integrity: The returned 263–501 range digest matches the frozen citation. Relevance: It gives the exact Classpath replacement pair and selector. Interpretation: The unqualified value retains GPL-2.0. The plus-specific value uses GPL-2.0-or-later. Both contain Classpath-exception-2.0. Applicability: Supports retaining the Classpath pair as historical expression guidance. Contradiction: The frozen pair agrees with the wrapper. Replacing the Classpath exception in either target would contradict it."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-xml-field-guide",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX license-list-XML field guide resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 5392–5518 range digest matches the frozen citation. Relevance: It provides context for interpreting the Classpath XML fields. Interpretation: The field guide describes replacement guidance for deprecated listings and treats the version marker as first deprecation. Applicability: Explains the Classpath listing's deprecation marker and wrapper. Contradiction: The declaration agrees with the use of the wrapper to give SPDX replacements for the deprecated Classpath entry. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-xml-replacement-schema",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Authenticity: The public SPDX ListedLicense.xsd resolved at commit b1dbeb5c8bca21af860a90e187f71d60b84a7a40 with HTTP 200. Integrity: The returned 8273–8528 range digest matches the citation. The algorithm continues in returned ranges 8648–8753 and 8754–9163. Relevance: It determines the target for each of the two Classpath spellings. Interpretation: The short identifier supplies the candidate entries. A matching expression takes precedence, with the unqualified entry as fallback. Applicability: The terminal-plus Classpath spelling takes the matching override. The bare spelling takes the unqualified entry. Contradiction: Applying the override to the bare Classpath spelling would contradict the documented matching rule. This contextual source does not independently establish the candidate-specific deprecation and replacements."
+    }
+  ],
+  "challenge": {
+    "method": "Compare exact lexical selectors with the independently retrieved schema and literal XML, challenge adjacent GPL editions and exceptions, and test project-notice and separate-instrument extrapolation.",
+    "results": "The Classpath override requires the terminal + on the legacy input. Swapping the two targets or inserting -only into the bare target would misstate the pinned XML. The two targets keep the GPL 2.0 edition and Classpath-exception-2.0. Substituting another GPL edition or another exception fails literal comparison. The registry mapping cannot establish that a module is independent, that a particular linked combination qualifies, or that a separate instrument or catalog identity merge exists.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4ad6e1018dd5616d3f358729afb21fcd781116535f93d24436b81234e226828a",
+  "conclusion": "supported",
+  "id": "gpl-2-0-with-classpath-exception-spdx-3290-legacy-replacement-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Applies to SPDX expression maintenance at the pinned release.",
+    "The bare XML target preserves its legacy base token. The SPDX guidance does not establish an actual project grant, a separate instrument, or applicability of the exception to unexamined files.",
+    "The protected correspondence identifies the GNU Classpath 0.95 linking exception for independent modules. It does not demonstrate eligibility of any other module or combination.",
+    "SPDX 3.29.0 expression maintenance only. The GNU Classpath 0.95 linking-notice correspondence is outside this review. Eligibility of any module or combination remains unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independently acquired XML records the two exact ordered recommendations and first deprecated version. The schema and guide establish selector and catalog scope. The proposed historical disposition preserves both recommendations and the exact prior candidate lead.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-05T01:32:59Z",
+    "execution": "01a243d3-4b4f-7410-b963-32d70788e473",
+    "harness": "codex-cli 0.171.0-alpha.13.2",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-05T01:30:49Z",
+    "trace": {
+      "path": "sces/artifacts/public-legacy-five-spdx-3290-independent/01a243d3-4b4f-7410-b963-32d70788e473-source-receipts.jsonl",
+      "sha256": "0a4d7979e9ff7153efea15c8221aec83338686f4c0edccb6242809e1d1e5f764"
+    }
+  }
+}

@@ -1,0 +1,5095 @@
+{
+  "affected": [
+    {
+      "id": "adobe-utopia-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "adobe-utopia-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "advanced-cryptics-dictionary-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "advanced-cryptics-dictionary-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "afl-1-1-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "afl-1-1-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "afl-1-2-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "afl-1-2-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "afl-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-2-1-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "afl-2-1-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-3-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "afl-3-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-copyright",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-endorsement",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-patent-litigation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-patents",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-one-two-edition-warranty",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-copyright",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-endorsement",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-patent-litigation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-patents",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-recipient-assent",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-one-edition-warranty",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-copyright",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-endorsement",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-patent-litigation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-patents",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-recipient-assent",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "afl-two-zero-edition-warranty",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "amd-newlib-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "amd-newlib-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-1-1-acknowledgment-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-1-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-1-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-1-1-names-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-1-1-notices-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-1-1-permission-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "apache-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "apache-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "artistic-1-0-cl8-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-1-0-cl8-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-1-0-perl-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-1-0-perl-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-2-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-dist-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "artistic-dist-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "aspell-ru-archived-redistribution-condition",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "aspell-ru-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "aspell-ru-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "aswf-digital-assets-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "aswf-digital-assets-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "aswf-digital-assets-1-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "aswf-digital-assets-1-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "autoconf-exception-2-0-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "autoconf-exception-2-0-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "autoconf-exception-2-0-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "autoconf-exception-3-0-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "autoconf-exception-3-0-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "autoconf-exception-3-0-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "autoconf-exception-generic-3-0-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "autoconf-exception-generic-3-0-documented-base-license",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "autoconf-exception-generic-3-0-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "autoconf-exception-generic-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "autoconf-exception-generic-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "autoconf-exception-generic-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "autoconf-exception-macro-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "autoconf-exception-macro-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "autoconf-exception-macro-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "beerware-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "beerware-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bison-exception-1-24-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "bison-exception-1-24-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bison-exception-1-24-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bison-exception-2-2-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "bison-exception-2-2-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bison-exception-2-2-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bitstream-charter-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bitstream-charter-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bitstream-vera-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bitstream-vera-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "boehm-gc-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "boehm-gc-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "boehm-gc-without-fee-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "boehm-gc-without-fee-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-1-clause-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-1-clause-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-first-lines-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-first-lines-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-freebsd-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-freebsd-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-netbsd-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-netbsd-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-patent-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-patent-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-pkgconf-disclaimer-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-pkgconf-disclaimer-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-pos-unchanged-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-pos-unchanged-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-2-clause-views-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-2-clause-views-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-3-clause-acpica-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-acpica-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-attribution-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-attribution-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-3-clause-clear-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-clear-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-hp-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-hp-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-lbnl-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-lbnl-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-modification-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-modification-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-3-clause-no-military-license-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-military-license-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-license-2014-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-license-2014-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-license-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-license-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-warranty-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-no-nuclear-warranty-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-3-clause-tso-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-3-clause-tso-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-3reno-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-3reno-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-3tahoe-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-3tahoe-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-shortened-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-shortened-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-uc-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-4-clause-uc-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-advertising-acknowledgement-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-advertising-acknowledgement-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-ask-to-endorse-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-ask-to-endorse-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-attribution-hpnd-disclaimer-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-attribution-hpnd-disclaimer-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-darwin-binary-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-darwin-documentary-canonical-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-darwin-source-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-darwin-spdx-3290-canonical-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-flex-binary-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-flex-documentary-canonical-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-flex-source-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-flex-spdx-3290-canonical-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-inferno-nettverk-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-inferno-nettverk-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-mark-modifications-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-mark-modifications-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-openwebui-binary-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-openwebui-branding-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-openwebui-documentary-canonical-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-openwebui-source-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "bsd-openwebui-spdx-3290-canonical-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-protection-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-protection-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-source-code-no-disclaimer-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-source-code-no-disclaimer-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-source-code-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-source-code-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-systemics-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-systemics-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "bsd-systemics-w3works-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bsd-systemics-w3works-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "buddy-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "buddy-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bzip2-1-0-5-canonical-documentary-identity-publisher-release-history",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bzip2-1-0-5-release-license-documentary-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bzip2-1-0-5-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bzip2-1-0-5-spdx-deprecation",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bzip2-1-0-6-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "bzip2-1-0-6-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "c-uda-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "c-uda-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cc-by-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-2-5-au-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-2-5-au-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-at-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-at-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-au-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-au-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-igo-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-igo-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-nl-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-nl-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-3-0-us-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-3-0-us-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-4-0-adaptation-and-grant-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-4-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-4-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-4-0-sharing-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-3-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-3-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-3-0-igo-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-3-0-igo-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-3-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-4-0-adaptation-and-grant-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-4-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-4-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-4-0-sharing-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-3-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-3-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-3-0-igo-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-3-0-igo-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-3-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-4-0-adaptation-and-grant-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-4-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-nd-4-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-nd-4-0-sharing-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-fr-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-fr-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-uk-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-2-0-uk-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-3-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-3-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-3-0-igo-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-3-0-igo-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-3-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-4-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nc-sa-4-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nc-sa-4-0-sharing-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nd-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nd-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nd-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-3-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nd-3-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nd-3-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-4-0-adaptation-and-grant-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-4-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-nd-4-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-nd-4-0-sharing-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-2-0-uk-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-2-0-uk-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-2-1-jp-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-2-1-jp-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-3-0-at-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-3-0-at-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-3-0-de-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-3-0-de-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-3-0-igo-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-3-0-igo-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-3-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-4-0-adaptation-and-grant-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-4-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-by-sa-4-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-by-sa-4-0-sharing-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-pddc-1-0-us-historical-deed-application",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc-pddc-canonical-documentary-identity-publisher-retirement-software-linked",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cc-pddc-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-sa-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cc-sa-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cc0-10-canonical-identity-mapping",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "cc0-10-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cddl-1-0-as-is-warranty",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-contributor-patent-grant",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-different-executable-terms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-distributor-support-terms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-executable-source",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-initial-developer-patent-grant",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-larger-work-distribution",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-modification-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-noncompliance-termination",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-nonpatent-grants",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-patent-assertion-termination",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cddl-1-0-specified-damages-limit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-0-version-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-as-is-warranty",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-contributor-patent-grant",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-different-executable-terms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-distributor-support-terms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-executable-source",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-initial-developer-patent-grant",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-larger-work-distribution",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-modification-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-noncompliance-termination",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-nonpatent-grants",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-patent-assertion-termination",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cddl-1-1-patent-prelitigation-resolution-value",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cddl-1-1-specified-damages-limit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-1-1-version-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-10-oracle-edition-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-10-spdx-3290-edition-crosswalk",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cddl-11-oracle-edition-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cddl-11-spdx-3290-edition-crosswalk",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cdla-permissive-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cdla-permissive-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cdla-permissive-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cdla-permissive-2-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "cdla-sharing-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cdla-sharing-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "checkmk-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "checkmk-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "clartistic-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "clartistic-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "classpath-exception-2-0-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "classpath-exception-2-0-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "classpath-exception-2-0-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "classpath-exception-2-0-short-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "classpath-exception-2-0-short-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "classpath-exception-2-0-short-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "condor-1-1-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "condor-1-1-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cpl-1-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cpl-1-0-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "crossword-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "crossword-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cryptoswift-documentary-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "cryptoswift-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "cryptsetup-openssl-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "cryptsetup-openssl-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cryptsetup-openssl-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "cua-opl-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "cua-opl-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "diffmark-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "diffmark-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "dl-de-by-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "dl-de-by-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "dl-de-zero-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "dl-de-zero-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ecl-1-0-canonical-documentary-identity-authority-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ecl-1-0-copy-and-redistribution-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ecl-1-0-name-and-trademark-advertising",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ecl-1-0-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ecl-2-0-canonical-documentary-identity-corrected-authority-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ecl-2-0-documentary-derivation-from-apache-2-0",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ecl-2-0-employee-contribution-patent-conditions",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ecl-2-0-redistribution-copy-and-change-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ecl-2-0-redistribution-notice-file-attribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ecl-2-0-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "egenix-canonical-documentary-identity-current-publisher",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "egenix-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "epl-10-instrument-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-10-object-agreement-source-statement",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-10-spdx-3290-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "epl-10-unchanged-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-20-instrument-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-20-secondary-license-conditions",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "epl-20-spdx-3290-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "epl-20-unchanged-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "erlpl-1-1-canonical-documentary-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "erlpl-1-1-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "etalab-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "etalab-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "eupl-1-0-rendered-edition-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "eupl-1-0-rendered-edition-spdx-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "eupl-1-1-rendered-edition-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "eupl-1-1-rendered-edition-spdx-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "eupl-1-2-documentary-license-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "eupl-1-2-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "fair-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "fair-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "fmt-exception-canonical-documentary-identity-publisher-continuity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "fmt-exception-documentary-base-license-source-bound",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "fmt-exception-publisher-application-condition",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "fmt-exception-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "freebsd-doc-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "freebsd-doc-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "fsf-gpl-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "fsf-gpl-3-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "fsf-lgpl-2-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "fsful-configure-script-grant",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "fsful-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "fsful-spdx-3290-bounded-notice-mapping-edition-identity-fedora-publisher-continuity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "fsfullr-copying-and-distribution-with-notice",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "fsfullr-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "fsfullr-spdx-3290-bounded-notice-mapping-edition-identity-fedora-publisher-continuity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "furuseth-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "furuseth-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gcc-exception-2-0-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gcc-exception-2-0-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gcc-exception-2-0-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gcc-exception-2-0-note-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gcc-exception-2-0-note-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gcc-exception-2-0-note-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gfdl-1-1-spdx-3290-legacy-edition-catalog-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gfdl-1-2-spdx-3290-legacy-edition-catalog-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gfdl-1-3-spdx-3290-legacy-edition-catalog-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-agpl-v3-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-edition-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-0-network-conveyance-boundary",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-combine-and-convey",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-gpl-counterpart-network",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-incorporated-gpl-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-13-remote-source-offer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-section-14-later-version-election",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-agpl-v3-spdx-3290-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-agpl-v3-spdx-3290-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-compiler-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gnu-compiler-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-compiler-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-1-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-1-edition-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gnu-fdl-v1-1-invariant-section-designation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-1-markup-designed-to-discourage-modification",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-1-section-3-cover-text-threshold",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-1-spdx-3290-invariants-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-1-spdx-3290-invariants-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-1-spdx-3290-no-invariants-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-1-spdx-3290-no-invariants-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-1-spdx-3290-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-1-spdx-3290-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-2-edition-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gnu-fdl-v1-2-invariant-section-designation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-2-markup-designed-to-discourage-modification",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-2-modified-document-warranty-disclaimers",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-2-section-3-cover-text-threshold",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-spdx-3290-invariants-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-spdx-3290-invariants-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-spdx-3290-no-invariants-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-spdx-3290-no-invariants-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-spdx-3290-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-2-spdx-3290-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-3-edition-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gnu-fdl-v1-3-invariant-section-designation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-3-markup-designed-to-discourage-modification",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-3-section-10-proxy-version-choice",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-section-3-cover-text-threshold",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-section-3-opaque-copy-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-3-section-9-cessation-and-sixty-days",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-fdl-v1-3-section-9-first-notice-thirty-day-cure",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-spdx-3290-invariants-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-spdx-3290-invariants-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-spdx-3290-no-invariants-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-spdx-3290-no-invariants-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-spdx-3290-only",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-fdl-v1-3-spdx-3290-or-later",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gnu-gpl-3-0-contributor-essential-patent-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-3-0-modified-source-date-notice",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-3-0-physical-object-code-source-option",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-3-0-run-unmodified-program",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-3-0-stated-later-edition-election",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-3-0-verbatim-source-license-copy-obligation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-document-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-modified-files-dates",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-object-code-accompany-source",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-run-the-program",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-section-3c-received-offer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-section-9-later-election",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-unauthorized-copy-termination",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-gpl-v2-verbatim-source-license-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-lgpl-2-1-designated-place-source-access",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-lgpl-2-1-linked-work-library-notice",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-lgpl-2-1-modified-library-date-notice",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-lgpl-2-1-stated-later-library-edition-election",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-lgpl-2-1-suitable-shared-library-mechanism",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gnu-lgpl-2-1-verbatim-source-license-copy-obligation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gpl-2-0-only-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gpl-2-0-or-later-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gpl-2-0-plus-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "gpl-2-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "gpl-3-0-only-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gpl-3-0-or-later-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gpl-3-0-plus-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "gpl-3-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "gstreamer-exception-2005-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "gstreamer-exception-2005-documented-base-license",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gstreamer-exception-2005-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "gstreamer-exception-2008-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "gstreamer-exception-2008-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "gstreamer-exception-2008-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "harbour-exception-canonical-documentary-identity-publisher-continuity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "harbour-exception-documentary-base-license-source-bound",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "harbour-exception-publisher-application-condition",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "harbour-exception-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export-us-acknowledgement-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export-us-acknowledgement-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export-us-modify-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export-us-modify-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export-us-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export-us-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-export2-us-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-export2-us-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-fenneberg-livingston-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-fenneberg-livingston-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-intel-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-intel-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-kevlin-henney-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-kevlin-henney-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-markus-kuhn-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-markus-kuhn-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-merchantability-variant-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-merchantability-variant-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-mit-disclaimer-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-mit-disclaimer-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-pbmplus-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-pbmplus-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-sell-mit-disclaimer-xserver-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-mit-disclaimer-xserver-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-sell-regexpr-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-regexpr-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-sell-variant-critical-systems-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-variant-critical-systems-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-sell-variant-mit-disclaimer-rev-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-variant-mit-disclaimer-rev-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-variant-mit-disclaimer-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-variant-mit-disclaimer-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-variant-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-sell-variant-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-smc-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-smc-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "hpnd-uc-export-us-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-uc-export-us-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "hpnd-uc-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "hpnd-uc-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "identity-observation-aswf10-approval-statement",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "identity-observation-aswf11-approval-statement",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "identity-observation-mp1-historical-attribution",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "identity-observation-mp2-historical-attribution",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "identity-observation-mpvar-historical-attribution",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "imagemagick-2010-october-historical-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "imagemagick-2010-october-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "independent-modules-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "independent-modules-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "independent-modules-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "info-zip-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "info-zip-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "interbase-1-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "interbase-1-0-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ipa-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ipa-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ipl-1-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ipl-1-0-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "isc-reference-exact-displayed-text-reuse",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "isc-reference-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "isc-reference-software-grant",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "isc-reference-spdx-crosswalk",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "jam-documentary-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "jam-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "jove-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "jove-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "kazlib-documentary-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "kazlib-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "kvirc-openssl-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "kvirc-openssl-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "kvirc-openssl-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lgpl-2-1-only-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lgpl-2-1-or-later-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lgpl-2-1-plus-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "lgpl-2-1-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "libtool-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "libtool-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "libtool-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-1-para-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-1-para-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-copyleft-2-para-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-copyleft-2-para-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-copyleft-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-copyleft-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-copyleft-var-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "linux-man-pages-copyleft-var-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "llvm-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "llvm-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "llvm-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lpl-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lpl-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lpl-1-02-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lpl-1-02-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-0-complete-text-revision",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-0-complete-verbatim-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-0-distribution-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-0-document-copy-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-0-publisher-notice-instructions",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-0-rename-before-change",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-0-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-1-complete-text-revision",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-1-complete-verbatim-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-1-distribution-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-1-document-copy-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-1-modified-file-original-filename",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-1-publisher-notice-instructions",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-1-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-2-complete-text-revision",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-2-complete-verbatim-copy",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-2-distribution-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-2-document-copy-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-2-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-2-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-2-modified-file-original-program-access",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-2-publisher-notice-instructions",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-2-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-3a-complete-text-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-complete-verbatim-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-distribution-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-document-copy-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-nonmaintainer-compilation-distribution",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-3a-publisher-notice-instructions",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3a-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-3c-complete-text-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-complete-verbatim-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-current-maintainer-releases-updated-work",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lppl-1-3c-distribution-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-document-copy-provisional",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-publisher-notice-instructions",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lppl-1-3c-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lucida-bitmap-fonts-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lucida-bitmap-fonts-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lzma-exception-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lzma-exception-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "lzma-sdk-9-11-to-9-20-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "lzma-sdk-9-11-to-9-20-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-0-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-click-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-click-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-cmu-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-cmu-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mit-feh-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-feh-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-festival-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-festival-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-khronos-old-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-khronos-old-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-osi-covered-work-redistribution-notice",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-osi-reference-form-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "mit-osi-reference-grant-scope",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-osi-reference-liability-language",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-osi-reference-spdx-3290-crosswalk",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mit-osi-reference-warranty-disclaimer",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-spdx-3290-plaintext-detail-byte-equality",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "mit-spdx-3290-template-detail-byte-boundary",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "mit-stk-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mit-stk-spdx-3290-bounded-notice-mapping-edition-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-edition-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-faq-q25-full-license-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-publisher-plaintext-byte-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mozilla-mpl-20-section-10-4-incompatible-source-notice",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-section-3-1-covered-source-distribution",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-section-3-2-a-executable-source-access",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-section-3-2-b-executable-terms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-section-3-3-larger-work-terms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-section-3-3-secondary-license-route",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-section-3-4-notice-preservation",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mozilla-mpl-20-spdx-exhibit-b-3290-crosswalk",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mozilla-mpl-20-spdx-plaintext-byte-comparison",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mozilla-mpl-20-spdx-standard-3290-crosswalk",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mozilla-mpl-20-steward-identification",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mpl-1-0-historical-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mpl-1-0-historical-reference-spdx-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mpl-1-0-initial-grant-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mpl-1-0-notices-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mpl-1-0-source-availability-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mpl-1-1-historical-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mpl-1-1-historical-reference-spdx-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "mpl-1-1-initial-grant-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mpl-1-1-notices-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mpl-1-1-source-availability-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "mxml-exception-canonical-documentary-identity-publisher-continuity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mxml-exception-documentary-base-license-source-bound",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mxml-exception-publisher-application-condition",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "mxml-exception-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nbpl-1-0-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "nbpl-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "ncgl-uk-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ncgl-uk-2-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "newsletr-documentary-identity",
+      "kind": "claim",
+      "revision": 6
+    },
+    {
+      "id": "newsletr-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 6
+    },
+    {
+      "id": "ngrep-documentary-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "ngrep-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 6
+    },
+    {
+      "id": "nist-pd-fallback-canonical-documentary-identity-publisher-notice-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nist-pd-fallback-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nist-pd-tnt-canonical-documentary-identity-publisher-notice-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nist-pd-tnt-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nist-software-canonical-documentary-identity-branch-license-continuity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nist-software-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nlod-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "nlod-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "nlod-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "nlod-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "nlpl-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "nlpl-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "npl-1-0-historical-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "npl-1-0-historical-reference-spdx-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "npl-1-0-other-products-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "npl-1-0-third-party-exception-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "npl-1-1-alternative-licensing-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "npl-1-1-historical-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "npl-1-1-historical-reference-spdx-correspondence",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "npl-1-1-other-products-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "npl-1-1-third-party-exception-provisional",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "nposl-3-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "nposl-3-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "nsis-lzma-module-exception-for-common-public-license-1-0",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "o-uda-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "o-uda-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "ocaml-lgpl-linking-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "ocaml-lgpl-linking-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ocaml-lgpl-linking-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "odbl-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "odbl-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "odc-by-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "odc-by-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "offis-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "offis-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ofl-1-0-rfn-spdx-3290-documentary-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ofl-1-0-spdx-3290-documentary-correspondence-scope-aligned",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ofl-1-1-no-rfn-spdx-3290-documentary-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ofl-1-1-rfn-spdx-3290-documentary-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ofl-1-1-spdx-3290-documentary-correspondence-scope-aligned",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ogdl-taiwan-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ogdl-taiwan-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ogl-canada-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "ogl-canada-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ogl-uk-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "ogl-uk-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ogl-uk-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "ogl-uk-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ogl-uk-3-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "ogl-uk-3-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-1-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-1-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-1-2-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-1-2-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-1-3-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-1-3-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-1-4-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-1-4-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-0-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-0-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-0-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-0-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-2-1-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-2-1-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-recommended-credit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-1-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-2-2-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-recommended-credit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-2-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-2-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-recommended-credit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-2-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-3-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-recommended-credit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-3-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-4-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-recommended-credit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-4-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-5-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-recommended-credit",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-5-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-6-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-6-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-7-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-7-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-binary-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-covered-software-reuse",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-documentary-license-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-exact-publisher-document-revision",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-express-verbatim-document-copy",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-license-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "oldap-2-8-name-and-promotion-restriction",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-software-later-revision-election",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-source-redistribution-notices",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oldap-2-8-warranty-and-listed-damages",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oml-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "oml-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "openjdk-assembly-exception-1-0-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "openjdk-assembly-exception-1-0-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "openjdk-assembly-exception-1-0-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "openvpn-openssl-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "openvpn-openssl-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "openvpn-openssl-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "opl-uk-3-0-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "opl-uk-3-0-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "osl-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "osl-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "osl-1-1-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "osl-1-1-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "osl-2-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "osl-2-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "osl-2-1-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "osl-2-1-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "osl-3-0-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "osl-3-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "paratype-free-font-1-3-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "paratype-free-font-1-3-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "pcre2-exception-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "pcre2-exception-for-bsd-3-clause-binary-redistribution",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "pcre2-exception-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "pddl-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "pddl-1-0-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "polyform-perimeter-publisher-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "polyform-perimeter-qualified-competition-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "polyform-perimeter-recipient-notice-obligation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "polyform-perimeter-retained-publisher-crosswalk",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "polyform-shield-noncompete-scope",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "polyform-shield-publisher-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "polyform-shield-recipient-notice-obligation",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "polyform-shield-retained-publisher-crosswalk",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "polyparse-exception-canonical-documentary-identity-publisher-continuity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "polyparse-exception-documentary-base-license-source-bound",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "polyparse-exception-publisher-application-condition-version-bound",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "polyparse-exception-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "radvd-documentary-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "radvd-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "romic-exception-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "romic-exception-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "romic-section-7-exception-for-gnu-agpl-v3",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "rpsl-1-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "rpsl-1-0-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "rscpl-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "rscpl-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "rsync-linking-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "rsync-linking-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "rsync-linking-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "ruby-canonical-documentary-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ruby-pty-canonical-documentary-identity-publisher-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ruby-pty-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ruby-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "sil-ofl-1-0-documentary-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "sil-ofl-1-1-documentary-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "soundex-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "soundex-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "spl-1-0-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "spl-1-0-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "sqlitestudio-openssl-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "sqlitestudio-openssl-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "sqlitestudio-openssl-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "stunnel-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "stunnel-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "stunnel-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "swift-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "swift-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "swift-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "swl-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "swl-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "tekhvc-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "tekhvc-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "texinfo-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "texinfo-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "texinfo-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ttwl-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "ttwl-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "u-boot-exception-2-0-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "u-boot-exception-2-0-for-gpl-version-2-forms",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "u-boot-exception-2-0-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "unrar-bounded-publisher-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "unrar-spdx-3290-exact-issuer-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "vixie-cron-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "vixie-cron-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "vostrom-documentary-identity",
+      "kind": "claim",
+      "revision": 5
+    },
+    {
+      "id": "vostrom-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "vsl-1-0-reference-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "vsl-1-0-spdx-3290-documentary-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "w3c-1998-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "w3c-1998-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "w3c-2002-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "w3c-2002-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "w3c-2015-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "w3c-2015-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "widget-workshop-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "widget-workshop-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "wtfnmfpl-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "wtfnmfpl-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "wwl-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "wwl-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "x11vnc-openssl-exception-documentary-exception-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "x11vnc-openssl-exception-documented-base-license",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "x11vnc-openssl-exception-exception-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "xskat-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "xskat-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "xzoom-documentary-identity",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "xzoom-spdx-3290-correspondence",
+      "kind": "claim",
+      "revision": 4
+    },
+    {
+      "id": "zeeff-historical-documentary-identity",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zeeff-spdx-3290-historical-notice-correspondence",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zero-bsd-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zero-bsd-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "zlib-acknowledgement-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zlib-acknowledgement-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "zlib-spdx-3290-bounded-notice-mapping",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zlib-spdx-3290-bounded-notice-mapping-reference-identity",
+      "kind": "claim",
+      "revision": 3
+    },
+    {
+      "id": "zpl-1-1-advertising-acknowledgement",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "zpl-1-1-canonical-documentary-identity-pinned-project-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zpl-1-1-redistribution-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "zpl-1-1-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zpl-2-0-canonical-documentary-identity-pinned-project-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zpl-2-0-modified-file-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "zpl-2-0-redistribution-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "zpl-2-0-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zpl-2-1-canonical-documentary-identity-pinned-project-lifecycle",
+      "kind": "claim",
+      "revision": 2
+    },
+    {
+      "id": "zpl-2-1-modified-file-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "zpl-2-1-redistribution-notices",
+      "kind": "claim",
+      "revision": 1
+    },
+    {
+      "id": "zpl-2-1-spdx-3290-documentary-crosswalk",
+      "kind": "claim",
+      "revision": 2
+    }
+  ],
+  "reason": "Archive this earlier qualified report during the advised bulk successor transition. Its claim revisions, provenance, and independent review records remain retained; the successor publication must qualify its selected claims separately.",
+  "recorded": "2026-12-07T23:00:07Z",
+  "report": {
+    "path": "sces/releases/offis-identity-aspell-and-lzma-0-2-45/qualification.json",
+    "sha256": "d3e8201992b49e22b82beeff815760dc53ec84868a134210ae6c9a331bc00b03"
+  }
+}

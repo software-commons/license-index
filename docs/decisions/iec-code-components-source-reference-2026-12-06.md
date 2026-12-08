@@ -1,0 +1,11 @@
+# IEC Code Components End-user licence agreement source reference
+
+Date: 2026-12-06. Scope: one bounded historical internal license reference proposed for fresh source research and independent review. Admission depends on receipt audit and pinned SCES qualification.
+
+The IEC publisher's archived Code Components End-user licence agreement PDF is captured from `https://web.archive.org/web/20230302120312id_/https://www.iec.ch/webstore/custserv/pdf/CC-EULA.pdf` as 88,832 bytes, SHA-256 `7242b9e936f02d5134c282fa891b48f5afb3c02be69710842af89bea149d6469`. Its PDF metadata records creation on 2016-12-09. The one-page text states conditions for code components in IEC standards identified and approved for licensing, including notice retention, permitted modifications and corrections, non-endorsement, attribution, and a disclaimer. This is a historical exact source representation, not evidence that a later IEC edition is identical.
+
+The frozen SPDX 3.29.0 `IEC-Code-Components-EULA` text at commit `31ba1a50e5397e00a304dbadc76531740e89ee48` is 2,330 bytes, SHA-256 `f72284157fbc0b39b7b65491abc3012f62a81839e2d28609032df8d3d9340814`. Independently extracted PDF text and the frozen rendering share 347 normalized alphanumeric tokens in sequence; the SPDX title adds `IEC`. Bullets, line wrapping, punctuation and typography differ. The Index proposes a bounded documentary association between this PDF representation and the frozen identifier, not binary identity or unbounded equivalence.
+
+The IEC code-component conditions apply only where the relevant IEC standard identifies and approves particular components for licensing. This decision does not establish any specific standard's designation, a user's compliance, broader rights in a standard, compatibility, independent text reuse rights, or public release authority. Fresh reviewers must challenge the PDF provenance and edition, complete operative wording, frozen identifier scope, and those limits before admission.
+
+The initial acquisition attempt used a date-surrogate Wayback URL and was inconclusive because its response did not meet the pinned direct-response rules. The corrected snapshot URL above was independently reacquired as one complete 88,832-byte PDF with the same SHA-256. The failed research run remains in custody and is not used for qualification.

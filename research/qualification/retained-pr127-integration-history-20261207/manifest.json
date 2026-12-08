@@ -1,0 +1,183 @@
+{
+  "coverage_snapshots": [
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-04-accepted-exception-and-gfdl-legacy-explanations.json",
+      "bytes": 18923,
+      "git_blob": "9b87d13b9dbda93a16dcd41e3282909b844c9f7c",
+      "introducing_commit": "ccff4c9ef0b2d62e18a953edf4b02209aedb037e",
+      "original_path": "registry/coverage/snapshots/2026-12-04-accepted-exception-and-gfdl-legacy-explanations.json",
+      "sha256": "403b04abcea46be5c645f82925bfe39a3274da4582ab139ea77c2002625efd02"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-bounded-source-followup-0-2-62.json",
+      "bytes": 21500,
+      "git_blob": "2b7cc890062d5df83e4f07adf464e0fc1b99cc4e",
+      "introducing_commit": "350f15730a6bab720cb267145644326af810e930",
+      "original_path": "registry/coverage/snapshots/2026-12-05-bounded-source-followup-0-2-62.json",
+      "sha256": "6a905501f66ede1fc3c798e0b33642aa1674bbd87f43fb62675b344eb01852d6"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-direct-source-six-0-2-65.json",
+      "bytes": 22317,
+      "git_blob": "368b013cea71d0a02846a01ba0e7e449325ca909",
+      "introducing_commit": "8404d07580352f0c7b1c83d9ce8c4e994b57d622",
+      "original_path": "registry/coverage/snapshots/2026-12-05-direct-source-six-0-2-65.json",
+      "sha256": "a1e51b2f138ffa5b91406f8b369ba66ebc9103ae0c959e29609942705fb9d6f1"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-documentary-source-consolidation-0-2-61.json",
+      "bytes": 21240,
+      "git_blob": "1239febf0c6b0c26ded97116f273830f21adc0b2",
+      "introducing_commit": "37f01582623aaef0c108fd74c785de79737d5a84",
+      "original_path": "registry/coverage/snapshots/2026-12-05-documentary-source-consolidation-0-2-61.json",
+      "sha256": "7e07c79cba2d4d749df3195fad0037bfa6ed9e050448f418a04b8ee1b58b0a3b"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-documentary-source-corrected-original-0-2-64.json",
+      "bytes": 22083,
+      "git_blob": "f8e1d5b971635dd04da95818168abb23d02e4279",
+      "introducing_commit": "fc8a797b416cdc55098e47a369f0f990e480b33d",
+      "original_path": "registry/coverage/snapshots/2026-12-05-documentary-source-corrected-original-0-2-64.json",
+      "sha256": "5dd0c4337713c4decb953cf6301632fb0d22e4d2a5459de1180eed8be243e53f"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-gnu-toolkit-unicode-license-references-0-2-56.json",
+      "bytes": 19777,
+      "git_blob": "af4976b3e84e7298ff4a1160db2fe5ad75aea328",
+      "introducing_commit": "1518d87279f5ccfad366d5f7ed8666908b7c4a00",
+      "original_path": "registry/coverage/snapshots/2026-12-05-gnu-toolkit-unicode-license-references-0-2-56.json",
+      "sha256": "2c92da52ed5c6f812f8ae0a25cace82671e0bbbee6f9949a242967826d2aaa1e"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-historical-project-notice-references-0-2-57.json",
+      "bytes": 20019,
+      "git_blob": "2ced3c403d0ca9e2edcbf787aaa992d3b686fa0e",
+      "introducing_commit": "ccfa74c320ed5122c5a1b3a68b4035d43b3b8e31",
+      "original_path": "registry/coverage/snapshots/2026-12-05-historical-project-notice-references-0-2-57.json",
+      "sha256": "a1991a0adc373e4fb4e0df100a6976057546cdf489c967eaf6ef8d610c36f178"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-historical-python-license-references-0-2-54.json",
+      "bytes": 18983,
+      "git_blob": "8e593ecaaac3740e1dc8daa09b5623e2e3e5404f",
+      "introducing_commit": "c49f420b5ca04d6dc4b784fdd38e0bcabf2db99c",
+      "original_path": "registry/coverage/snapshots/2026-12-05-historical-python-license-references-0-2-54.json",
+      "sha256": "8b305100b32452527be8b971a4744b494e8cb5abd444cfc605f9c57108f5ace6"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-image-x11-font-license-references-0-2-55.json",
+      "bytes": 19377,
+      "git_blob": "2dc3beff4ea04c3475156f29f95f52623d1a67dc",
+      "introducing_commit": "1b6f9b354346010d82b07027740bc33e31bad68c",
+      "original_path": "registry/coverage/snapshots/2026-12-05-image-x11-font-license-references-0-2-55.json",
+      "sha256": "561d523e4e3b698356b9a05a4a6fde96e95351975c3c9f41bc0740503ec416a9"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-issuer-short-source-cohort-0-2-63.json",
+      "bytes": 21747,
+      "git_blob": "d12cb47be2fd5a553413384991dca18325a404ba",
+      "introducing_commit": "68a652300ec673dd4870ca89c8a1868af7de9820",
+      "original_path": "registry/coverage/snapshots/2026-12-05-issuer-short-source-cohort-0-2-63.json",
+      "sha256": "5c09ad167c2bbff38dd397d730f05f996c9a338b56ef2bfe1d24ada6c09f5034"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-legacy-spdx-gnu-and-nunit-catalog-findings.json",
+      "bytes": 18838,
+      "git_blob": "27196424573a8643a4961afb1a17bd74c56e6401",
+      "introducing_commit": "ad8bd3cea07637af9c22ec88cf9cb2dc2282aa35",
+      "original_path": "registry/coverage/snapshots/2026-12-05-legacy-spdx-gnu-and-nunit-catalog-findings.json",
+      "sha256": "694abeb9662a5c2b594385f3c103644d9ac5cc4bbe7a49de742ac23f363dfc19"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-publisher-edition-and-network-references-0-2-58.json",
+      "bytes": 20272,
+      "git_blob": "453848cae14e8aa978c34f4fbf89311725655b23",
+      "introducing_commit": "92fc836d708d313c3b0e29305926dc1834225ba3",
+      "original_path": "registry/coverage/snapshots/2026-12-05-publisher-edition-and-network-references-0-2-58.json",
+      "sha256": "acd13c3064e99eb78640c6066ebba6dce3126eedd2b30d9a9ff24773cdf44a15"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-remaining-source-reference-cohort-0-2-60.json",
+      "bytes": 20907,
+      "git_blob": "8bd0925f3ab8d76aeb3fe1e944914c93a14ceff9",
+      "introducing_commit": "33e1a2376c96054718e5c78418b340e2135fd308",
+      "original_path": "registry/coverage/snapshots/2026-12-05-remaining-source-reference-cohort-0-2-60.json",
+      "sha256": "de9d2a1ef304e21287513a6517a78b10489c1752a5c50cc08ff142a4b01797d7"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-retained-mapping-reference-cohort-0-2-59.json",
+      "bytes": 20651,
+      "git_blob": "b865b5720dbc4d8bd12ddf8995fce4e05d6afc2c",
+      "introducing_commit": "e375f8480b39e4db71755f73d38bddf57f32b0be",
+      "original_path": "registry/coverage/snapshots/2026-12-05-retained-mapping-reference-cohort-0-2-59.json",
+      "sha256": "7fb3d3ecc291dc472e1b9ecdf7992aa1980a8d46bcc65cc2aa29eec0f5764539"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-selected-documentary-license-explanations.json",
+      "bytes": 18921,
+      "git_blob": "34434a3cfeddf4b4014b810c4beacadf207d1f96",
+      "introducing_commit": "de15456335c181f03f413f7b0c385818449f7fa2",
+      "original_path": "registry/coverage/snapshots/2026-12-05-selected-documentary-license-explanations.json",
+      "sha256": "0731b964d55988482b1d54c793487acc40f508a9de1860be0f683408ad4aabf8"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-05-source-recovery-six-0-2-66.json",
+      "bytes": 22542,
+      "git_blob": "3b758a5bdad3bf7f74cf98e88f8b5d598a3e78ac",
+      "introducing_commit": "3c795ec5a8d5f88d54381f4ea29b32673d026d9e",
+      "original_path": "registry/coverage/snapshots/2026-12-05-source-recovery-six-0-2-66.json",
+      "sha256": "146b978f9ed79c9b237d6086deb6808fdfaebe66410273d7c0ee320a3f346606"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-protected-integration-0-2-70.json",
+      "bytes": 24810,
+      "git_blob": "c588b8da846ddf45456ecaddb72cf8cc4a9b1ec4",
+      "introducing_commit": "8c93d43bd2d4de49a727663acc1614827f3288b0",
+      "original_path": "registry/coverage/snapshots/2026-12-06-bulk-protected-integration-0-2-70.json",
+      "sha256": "0bfc6561d8ca1a3d389fadd2e252403430b6a3de069b00bfaa2914c47d6995e2"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-26-0-2-67.json",
+      "bytes": 22797,
+      "git_blob": "2986e5720eae9e1d689f3656a4341a21ceedfdc5",
+      "introducing_commit": "a0d95ca9077d0a837d5dc54f4032fdc1046f0230",
+      "original_path": "registry/coverage/snapshots/2026-12-06-bulk-source-26-0-2-67.json",
+      "sha256": "d7db40766ecc70f5dd184c29a16542b64a7f153e88732f7bc90d758e2bbd561e"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-47-0-2-68.json",
+      "bytes": 23072,
+      "git_blob": "896a2a719d738958e6ae7415d2a9f1486490976b",
+      "introducing_commit": "6b8e29afab4fd7919e6c1b35e00fef5ac78f5832",
+      "original_path": "registry/coverage/snapshots/2026-12-06-bulk-source-47-0-2-68.json",
+      "sha256": "d05cc2c83a579bb2094b4ad902f2d12ec031f44df09b2f92c88b3c7a818a466a"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-53-0-2-69.json",
+      "bytes": 23346,
+      "git_blob": "a14582578a6d0bad0670a4470ee3c353c1553780",
+      "introducing_commit": "c9e929d06003e405c4758213cc1a1b1b03c07d75",
+      "original_path": "registry/coverage/snapshots/2026-12-06-bulk-source-53-0-2-69.json",
+      "sha256": "012b9b4851eb7c3afaea635e79b565f653ae06918c1b6c4cb0ea4d8c3ad7ddf8"
+    },
+    {
+      "archived_path": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-73-0-2-70.json",
+      "bytes": 23568,
+      "git_blob": "d1bc82bba883f615b5e06a4b68d6f690178d350f",
+      "introducing_commit": "f0a743c6d0996791cd6f0dc820f844c87db88208",
+      "original_path": "registry/coverage/snapshots/2026-12-06-bulk-source-73-0-2-70.json",
+      "sha256": "e918ca823ed553adfd705c3b2b799a6f4f77d13a5b822867fbb37486f817a68e"
+    }
+  ],
+  "history_bundle": {
+    "advertised_head": "75a73ccfb501c5398ea4b87ffd2456ae3b1b6376",
+    "bytes": 18535750,
+    "path": "research/qualification/retained-pr127-integration-history-20261207/pr127-precorrection-history.bundle",
+    "prerequisite": "bc535be214367b5b42e71a73dec517d768c7ddd3",
+    "sha256": "f34bd0e11c4beb7564ceedfdc5bb55f113fb2e6c927aac4b19f423eded6fdfd7"
+  },
+  "original_pr_head": "75a73ccfb501c5398ea4b87ffd2456ae3b1b6376",
+  "protected_base": "bc535be214367b5b42e71a73dec517d768c7ddd3",
+  "purpose": "Preserve exact internal preparation history while admitting one cutoff-bound protected checkpoint and immutable active release.",
+  "version": 1
+}

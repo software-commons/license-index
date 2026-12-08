@@ -1,0 +1,47 @@
+{
+  "execution": "01a22450-99b2-7d11-9909-2f8b92035f28",
+  "method": {
+    "path": "sces/artifacts/two-fsf-release-notices/executed-comparison.js",
+    "sha256": "4ded1c33b41e78da2ea84142af218d4d62efd1abca135a225aa7a7e2614a1d20"
+  },
+  "native_call": "call_bad5c9ce62d04923acff01c93edd2910",
+  "native_script_sha256": "4ded1c33b41e78da2ea84142af218d4d62efd1abca135a225aa7a7e2614a1d20",
+  "terminal_newline_differs": false,
+  "source_captures": {
+    "spdx-3290-data-release-tag": "exec-b6cadf67-0bfa-4c1e-b324-ad6e142076cc",
+    "fsfap-no-warranty-disclaimer-applied-notice-reference": "exec-7189fa99-5c6a-4ea4-b765-1f3e9221dd83",
+    "fsfap-no-warranty-disclaimer-spdx-3290-text": "exec-d8854262-593d-4513-8e5d-30583706db4d",
+    "fsfap-no-warranty-disclaimer-spdx-3290-detail": "exec-1524f633-8fc1-434c-ae96-b6723433dd32",
+    "fsfullrwd-applied-notice-reference": "exec-10b05202-09c7-4ac7-ac45-eb4d7d28d0f1",
+    "fsfullrwd-spdx-3290-text": "exec-38858173-d119-4cd7-a565-7421335e45e1",
+    "fsfullrwd-spdx-3290-detail": "exec-93739bab-3aa7-4a2d-8540-3fd7a5703a8d"
+  },
+  "replay": {
+    "FSFAP-no-warranty-disclaimer": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        32,
+        32
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    },
+    "FSFULLRWD": {
+      "fixedRelease": true,
+      "exactSource": true,
+      "correctReleaseRecord": true,
+      "exactScope": true,
+      "tokenCounts": [
+        87,
+        87
+      ],
+      "normalizedMatch": true,
+      "adjacentNoticeExcluded": true,
+      "alteredControlRejected": true
+    }
+  }
+}

@@ -458,6 +458,16 @@ class GitHistoryTests(unittest.TestCase):
             self.assertEqual(exported_report, report)
             self.assertCountEqual(bound, payload)
 
+    def test_family_publisher_crosswalk_does_not_require_an_spdx_list_kind(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "kind": "family", "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze a publisher-origin family crosswalk")
+        payload = [identity_claim(row), self.publisher_binding(crosswalk)]
+        report = self.select_fixture(self.git("rev-parse", "HEAD").strip(), payload)
+        with patch("tools.qualification._validate_policy"):
+            self.assertEqual(qualified(Catalog(self.root), self.root), (report, payload))
+
     def test_active_publisher_candidate_requires_exact_origin_and_candidate_fingerprint(self):
         crosswalk = self.publisher_crosswalk()
         for case in (

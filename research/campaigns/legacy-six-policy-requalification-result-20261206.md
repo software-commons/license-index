@@ -1,0 +1,9 @@
+# Legacy six SCES gate remediation
+
+The six previously recorded SPDX legacy claims retain their exact claim revision, statement, dependency set, and original source pins. The [precommitted task brief](legacy-six-policy-requalification-20261206.md) bound the adopted SCES policy before these fresh executions. No candidate or claim was added.
+
+Fresh GNU research execution `01a24cde-5763-75d3-a45d-53649e12e28f` and later independent review `01a24ce1-0ab3-7e53-a047-29f7a05d0b48` each supported all five fixed GNU claims and their twenty dependencies. Fresh NUnit research `01a24cd9-a38a-7ca3-9727-a314dd3f43f4` and later independent review `01a24cdb-cd96-74b3-bde4-8cc1a59cdde0` supported its one claim and four dependencies. Each run reacquired the pinned policy and substantive sources through the fixed-source tool. The assembler retained the run-linked preparation, exact source receipts, native trace digests, new verification revision 2, and disposition revision 3.
+
+The independent receipt audit reported `recorded-source-receipts-match-supplied-codex-logs`: six matched claims, four executions, 48 dependency acquisition bindings, 20 unique acquisitions, and no unverified dependency findings. The complete fixed packets, native session logs, earlier inconclusive attempts, assembler, audit, and 119-file SHA-256 custody manifest remain at `D:\Projects\software-commons\evidence\license-index\legacy-six-policy-requalification-20261206`. Manifest SHA-256: `89186ff074683ba4119fcc26adb404da1c239c105d666f6b1b40250bcdda52d2`.
+
+These six claims remain outside the 0.2.70 selected-claim list. Their verification repair changes the recorded SCES inventory and remedies the review gate without changing the frozen selected source commit or publication authority.
