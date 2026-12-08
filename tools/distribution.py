@@ -649,6 +649,10 @@ def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=T
             _validate_policy(view, policy, baseline, historical_timestamp=int(timestamp))
             cache[key] = ()
             return ()
+        if withdrawal:
+            require(_git_blobs(root, commit, "registry/entities") ==
+                    _git_blobs(root, baseline, "registry/entities"),
+                    f"{commit}: withdrawal must retain exact trusted canonical entity bytes")
         report, claims = _qualified_historical(Catalog(view), policy, base=baseline, commit=commit)
         if active:
             require(report and claims, f"{commit}: historical SCES release transition was not qualified")

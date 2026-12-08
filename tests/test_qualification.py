@@ -1116,7 +1116,19 @@ class GitHistoryTests(unittest.TestCase):
         inactive = self.git("rev-parse", "HEAD").strip()
         inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
         with patch("tools.qualification._validate_policy", side_effect=check_policy):
-            with self.assertRaisesRegex(DataError, "withdrawn canonical records must retain the exact trusted baseline bytes"):
+            with self.assertRaisesRegex(DataError, "withdrawal must retain exact trusted canonical entity bytes"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
+        # Removing every entity must fail before an empty catalog skips the policy helper.
+        (self.root / f"registry/entities/{OTHER[:2]}/{OTHER}.json").unlink()
+        self.path.unlink()
+        self.git("add", "-A")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--amend", "--quiet", "--no-edit")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_timestamp = int(self.git("show", "-s", "--format=%ct", inactive))
+        with patch("tools.qualification._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "withdrawal must retain exact trusted canonical entity bytes"):
                 validate_incoming_snapshots(self.root, frozen, policy=self.root)
 
     def test_intermediate_unadvised_withdrawal_cannot_be_hidden_by_restoration(self):
