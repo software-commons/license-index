@@ -1143,6 +1143,36 @@ class GitHistoryTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "checked withdrawal"):
                 validate_incoming_snapshots(self.root, frozen, policy=self.root)
 
+    def test_entity_only_historical_cutoff_requires_a_checked_withdrawal(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        source = "research/sources/fixture.json"
+        self.write(source, {"data_commit": SOURCE, "xml_commit": SOURCE, "manifests": {},
+                            "population": dict.fromkeys((
+                                "licenses", "exceptions", "deprecated_licenses", "deprecated_exceptions",
+                                "missing_text", "missing_template",
+                            ), 0)})
+        self.commit("Freeze the source before an unqualified entity cutoff")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        archived = "registry/coverage/snapshots/entity-only.json"
+        inactive = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source,
+                    "snapshot": archived, "assessment": Catalog(self.root).coverage([])}
+        self.write(archived, inactive)
+        self.write(COVERAGE, inactive)
+        self.commit("Record entity files without an active release or withdrawal")
+        selected = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected)
+        current = "registry/coverage/snapshots/qualified-later.json"
+        active = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source,
+                  "snapshot": current, "assessment": Catalog(self.root).coverage(selected)}
+        self.write(current, active)
+        self.write(COVERAGE, active)
+        self.commit("Record a later valid qualified release")
+        with patch("tools.qualification._validate_policy"):
+            with self.assertRaisesRegex(DataError, "canonical identities require an active"):
+                validate_incoming_snapshots(self.root, frozen, policy=self.root)
+
     def test_historical_release_uses_shared_protected_fork_after_base_advances(self):
         crosswalk = self.publisher_crosswalk()
         row = {**self.row, "crosswalks": [crosswalk]}

@@ -757,7 +757,8 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         validate_texts(historic, historical_texts.__getitem__, rights_reader=rights_reader, archived=True)
         validate_profiles(historic)
         claims = (_checked_historical_claims(root, base, commit, policy, cache)
-                  if SCES_PUBLICATION in inputs or _git_blobs(root, commit, "sces/releases") else ())
+                  if (SCES_PUBLICATION in inputs or _git_blobs(root, commit, "sces/releases")
+                      or any(path.startswith("registry/entities/") for path in inputs)) else ())
         expected = historic.coverage(claims, schema_version=version)
         installation = expected["installation"]
         # The v1 discovery format originally omitted this field when there were no companions.
