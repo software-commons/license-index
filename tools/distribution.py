@@ -726,7 +726,11 @@ def _checked_historical_claims(root, base, commit, policy, cache):
             if parent not in release_trees:
                 release_trees[parent] = _git_blobs(root, parent, "sces/releases", "sces/publication.json")
             parent_trees.append(release_trees[parent])
-        changed = not any(current == previous for previous in parent_trees)
+        # A merge must be checked against every parent whose release state it
+        # changes. Matching one parent cannot excuse a withdrawal from another.
+        changed_parents = [parent for parent, previous in zip(parents, parent_trees)
+                           if current != previous]
+        changed = bool(changed_parents)
         if not changed and revision != commit:
             continue
         if revision == _INVALIDATED_COVERAGE["origin"]:
@@ -744,14 +748,20 @@ def _checked_historical_claims(root, base, commit, policy, cache):
             # This commit recorded a cutoff before its named release files existed.
             # Its exact successor must still replay and qualify the release below.
             continue
-        ancestors = [trusted for trusted in reversed(qualified)
-                     if trusted in _git(root, "merge-base", "--all", trusted, revision).decode("ascii").splitlines()]
-        require(ancestors, f"{revision}: no qualified historical SCES predecessor")
         inactive = "sces/publication.json" not in current
-        claims = _replay_historical_claims(root, ancestors[0], revision, policy, cache,
-                                           active=not inactive, recorded=inactive and revision == commit,
-                                           withdrawal=inactive and any(
-                                               SCES_PUBLICATION in parent for parent in parent_trees))
+        replayed = None
+        for parent in changed_parents or parents[:1]:
+            ancestors = [trusted for trusted in reversed(qualified)
+                         if trusted in _git(root, "merge-base", "--all", trusted, parent).decode("ascii").splitlines()]
+            require(ancestors, f"{revision}: no qualified historical SCES predecessor")
+            parent_claims = _replay_historical_claims(
+                root, ancestors[0], revision, policy, cache,
+                active=not inactive, recorded=inactive and revision == commit,
+                withdrawal=inactive and SCES_PUBLICATION in release_trees[parent])
+            require(replayed is None or replayed == parent_claims,
+                    f"{revision}: historical SCES merge parents disagree on qualified claims")
+            replayed = parent_claims
+        claims = replayed
         if changed:
             qualified.append(revision)
     require(claims is not None, f"{commit}: historical SCES selection was not replayed")

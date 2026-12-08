@@ -1250,6 +1250,45 @@ class GitHistoryTests(unittest.TestCase):
         self.assertEqual(len(claims), 2)
         self.assertEqual(check.call_args.args[2], frozen)
 
+    def test_merge_cannot_hide_unadvised_withdrawal_from_active_parent(self):
+        crosswalk = self.publisher_crosswalk()
+        row = {**self.row, "crosswalks": [crosswalk]}
+        self.write(self.path.relative_to(self.root), row)
+        self.commit("Freeze synthetic crosswalk")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        selected_claims = [identity_claim(row), self.publisher_binding(crosswalk)]
+        self.select_fixture(frozen, selected_claims)
+        self.commit("Qualify active release on first parent")
+        active = self.git("rev-parse", "HEAD").strip()
+        active_tree = self.git("rev-parse", "HEAD^{tree}").strip()
+
+        self.git("checkout", "--quiet", "--detach", frozen)
+        self.write("fixture-side.txt", {"side": "inactive publication"})
+        self.commit("Advance inactive second parent")
+        inactive = self.git("rev-parse", "HEAD").strip()
+        inactive_tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        merge = self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                         "-c", "commit.gpgsign=false", "commit-tree", inactive_tree,
+                         "-p", active, "-p", inactive, "-m", "Merge using inactive publication").strip()
+        restored = self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit-tree", active_tree,
+                            "-p", merge, "-m", "Restore active publication").strip()
+        self.git("checkout", "--quiet", "--detach", restored)
+        seen = []
+
+        def check_policy(view, policy, baseline, *, historical_timestamp):
+            revision = (view / ".git/HEAD").read_text(encoding="ascii").strip()
+            seen.append((revision, baseline))
+            if revision == merge:
+                self.assertEqual(baseline, active)
+                raise DataError("checked withdrawal missing advisory")
+
+        with patch("tools.qualification._validate_policy", side_effect=check_policy), patch(
+                "tools.distribution._validate_policy", side_effect=check_policy):
+            with self.assertRaisesRegex(DataError, "checked withdrawal missing advisory"):
+                _checked_historical_claims(self.root, frozen, restored, self.root, {})
+        self.assertEqual(seen, [(active, frozen), (merge, active)])
+
     def test_transient_unqualified_release_is_rejected_before_later_snapshot(self):
         crosswalk = self.publisher_crosswalk()
         row = {**self.row, "crosswalks": [crosswalk]}
