@@ -729,6 +729,21 @@ def _checked_historical_claims(root, base, commit, policy, cache):
         changed = not any(current == previous for previous in parent_trees)
         if not changed and revision != commit:
             continue
+        if revision == _INVALIDATED_COVERAGE["origin"]:
+            record = decode(_exact_file(root / _INVALIDATED_COVERAGE_RECORD))
+            require(record == _INVALIDATED_COVERAGE
+                    and _git_blobs(root, revision, record["snapshot"]).get(record["snapshot"])
+                    == record["snapshot_blob"]
+                    and SCES_PUBLICATION in current
+                    and not any(path in current for path in record["missing"]),
+                    f"{revision}: invalidated SCES transition differs from the frozen erratum")
+            original = _read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)
+            require(decode(original[SCES_PUBLICATION])["release"] == record["release"],
+                    f"{revision}: invalidated SCES release reference differs")
+            _git(root, "merge-base", "--is-ancestor", record["correction_commit"], commit)
+            # This commit recorded a cutoff before its named release files existed.
+            # Its exact successor must still replay and qualify the release below.
+            continue
         ancestors = [trusted for trusted in reversed(qualified)
                      if trusted in _git(root, "merge-base", "--all", trusted, revision).decode("ascii").splitlines()]
         require(ancestors, f"{revision}: no qualified historical SCES predecessor")
