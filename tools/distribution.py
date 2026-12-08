@@ -719,6 +719,25 @@ def _checked_historical_claims(root, base, commit, policy, cache):
     qualified = [fork]
     claims = None
     pending_correction = None
+
+    def publication_lineage(blobs):
+        publication = decode(_read_git_blobs(root, {SCES_PUBLICATION: blobs[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+        release = publication["release"]
+        lineage = []
+        while release:
+            require(release not in lineage, "cyclic historical SCES release predecessor")
+            lineage.append(release)
+            path = f"sces/releases/{release}/qualification.json"
+            require(path in blobs, f"{path}: historical SCES predecessor report missing")
+            report = decode(_read_git_blobs(root, {path: blobs[path]}, cache)[path])
+            prior = report.get("previous_report")
+            if prior is None:
+                break
+            match = re.fullmatch(r"sces/releases/([a-z0-9-]+)/qualification\.json", prior["path"])
+            require(match is not None, f"{path}: invalid historical SCES predecessor path")
+            release = match[1]
+        return publication, lineage
+
     for entry in revisions:
         revision, *parents = entry.split()
         if revision not in release_trees:
@@ -821,10 +840,48 @@ def _checked_historical_claims(root, base, commit, policy, cache):
                     and decode(_read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
                     ["source_commit"] == record["correction_commit"],
                     f"{revision}: corrected merge's first source-consistent release differs")
-            replay_parents = pending_correction["parents"]
+            relevant_parents = pending_correction["parents"]
             pending_correction = None
         else:
-            replay_parents = changed_parents or parents[:1]
+            relevant_parents = parents
+        if inactive:
+            replay_parents = (relevant_parents if correcting_merge else changed_parents) or parents[:1]
+        elif len(relevant_parents) == 1:
+            replay_parents = relevant_parents
+        else:
+            # SCES has one previous_report chain. Qualify the full merged tree
+            # against its selected predecessor, and authenticate every other
+            # parent's retained release in that same chain. An inactive merge
+            # above instead checks withdrawal from each active parent.
+            publication, lineage = publication_lineage(current)
+            parent_publications = {}
+            for parent in relevant_parents:
+                state = release_trees[parent]
+                require(all(current.get(path) == oid for path, oid in state.items()
+                            if path.startswith("sces/releases/")),
+                        f"{revision}: merged SCES history dropped a parent's release bytes")
+                if SCES_PUBLICATION in state:
+                    selected = decode(_read_git_blobs(root, {SCES_PUBLICATION: state[SCES_PUBLICATION]}, cache)
+                                      [SCES_PUBLICATION])
+                    parent_publications[parent] = selected
+                    require(selected["release"] in lineage,
+                            f"{revision}: a parent's active release is outside the selected SCES chain")
+            matching = [parent for parent in relevant_parents if release_trees[parent] == current]
+            if matching:
+                replay_parents = matching[:1]
+            else:
+                predecessor = publication.get("previous_report", {}).get("path")
+                replay_parents = [parent for parent, selected in parent_publications.items()
+                                  if predecessor == f"sces/releases/{selected['release']}/qualification.json"]
+                if predecessor is None:
+                    inactive_parents = [parent for parent in relevant_parents
+                                        if parent not in parent_publications]
+                    require(inactive_parents and all(release_trees[parent] == release_trees[inactive_parents[0]]
+                                                     for parent in inactive_parents),
+                            f"{revision}: merged initial SCES release has conflicting inactive parents")
+                    replay_parents = inactive_parents[:1]
+                require(len(replay_parents) == 1,
+                        f"{revision}: merged active SCES release has no unique qualified predecessor")
         for parent in replay_parents:
             ancestors = [trusted for trusted in reversed(qualified)
                          if trusted in _git(root, "merge-base", "--all", trusted, parent).decode("ascii").splitlines()]
