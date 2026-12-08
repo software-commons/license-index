@@ -561,6 +561,22 @@ _FOUNDATION_RECORDED_BLOB = "f4de218b0cdaf2c98e57da63cfc2b5302171f303"
 # The first scope-aware checkpoint fixes the end of the legacy coverage formats.
 _COVERAGE_V4_ADOPTION = "b9d2a140337d441730ece18a1c65aa8e213d661b"
 
+# This original cutoff named a release absent from its own frozen Git tree.
+_INVALIDATED_COVERAGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-bulk-source-73-0-2-70.json'
+_INVALIDATED_COVERAGE = {'archive': 'research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-73-0-2-70.json',
+ 'correction_blob': 'c588b8da846ddf45456ecaddb72cf8cc4a9b1ec4',
+ 'correction_commit': '8c93d43bd2d4de49a727663acc1614827f3288b0',
+ 'correction_snapshot': 'registry/coverage/snapshots/2026-12-06-bulk-protected-integration-0-2-70.json',
+ 'missing': ['sces/releases/bulk-source-73-0-2-70/claims.json',
+             'sces/releases/bulk-source-73-0-2-70/qualification.json'],
+ 'origin': 'f0a743c6d0996791cd6f0dc820f844c87db88208',
+ 'release': 'bulk-source-73-0-2-70',
+ 'snapshot': 'registry/coverage/snapshots/2026-12-06-bulk-source-73-0-2-70.json',
+ 'snapshot_blob': 'd1bc82bba883f615b5e06a4b68d6f690178d350f',
+ 'snapshot_sha256': 'e918ca823ed553adfd705c3b2b799a6f4f77d13a5b822867fbb37486f817a68e',
+ 'status': 'invalidated-unqualified-cutoff',
+ 'version': 1}
+
 
 def _incoming_snapshot_origins(root, base, head, tracked, prior):
     revisions = _git(root, "rev-list", "--topo-order", "--reverse", "--parents",
@@ -606,6 +622,30 @@ def _incoming_snapshot_origins(root, base, head, tracked, prior):
     missing = tracked.keys() - prior.keys() - origins.keys()
     require(not missing, f"coverage snapshots lack an original recorded cutoff: {', '.join(sorted(missing))}")
     return origins
+
+
+def _check_invalidated_coverage(root, name, commit, tracked, origins, cache):
+    record = decode(_exact_file(root / _INVALIDATED_COVERAGE_RECORD))
+    require(record == _INVALIDATED_COVERAGE and name == record["snapshot"] and commit == record["origin"],
+            f"{name}: invalidated cutoff lacks its exact historical erratum")
+    raw = _read_git_blobs(root, {name: tracked[name]}, cache)[name]
+    require(tracked[name] == record["snapshot_blob"] and sha256(raw).hexdigest() == record["snapshot_sha256"],
+            f"{name}: invalidated cutoff bytes differ from the frozen snapshot")
+    require(_exact_file(root / record["archive"]) == raw,
+            f"{name}: invalidated cutoff archive differs from the frozen snapshot")
+    original = _git_blobs(root, commit, COVERAGE, name, SCES_PUBLICATION, *record["missing"])
+    require(original.get(COVERAGE) == tracked[name] and original.get(name) == tracked[name]
+            and SCES_PUBLICATION in original and not any(path in original for path in record["missing"]),
+            f"{name}: original cutoff does not have the documented missing release files")
+    publication = decode(_read_git_blobs(root, {SCES_PUBLICATION: original[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+    require(publication["release"] == record["release"], f"{name}: original release reference differs")
+    correction = record["correction_commit"]
+    _git(root, "merge-base", "--is-ancestor", commit, correction)
+    require(origins.get(record["correction_snapshot"]) == correction
+            and _git_blobs(root, correction, record["correction_snapshot"]).get(record["correction_snapshot"])
+            == record["correction_blob"]
+            and set(_git_blobs(root, correction, *record["missing"])) == set(record["missing"]),
+            f"{name}: corrected qualified cutoff is missing")
 
 
 def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=True, recorded=False, withdrawal=False):
@@ -762,17 +802,37 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         historical_texts = _read_git_blobs(root, {path: texts[path] for path in text_paths}, cache)
         validate_texts(historic, historical_texts.__getitem__, rights_reader=rights_reader, archived=True)
         validate_profiles(historic)
-        claims = (_checked_historical_claims(root, base, commit, policy, cache)
-                  if (SCES_PUBLICATION in inputs or _git_blobs(root, commit, "sces/releases")
-                      or any(path.startswith("registry/entities/") for path in inputs)) else ())
+        invalidated = name == _INVALIDATED_COVERAGE["snapshot"]
+        if invalidated:
+            _check_invalidated_coverage(root, name, commit, tracked, snapshots, cache)
+            claims = ()
+        else:
+            claims = (_checked_historical_claims(root, base, commit, policy, cache)
+                      if (SCES_PUBLICATION in inputs or _git_blobs(root, commit, "sces/releases")
+                          or any(path.startswith("registry/entities/") for path in inputs)) else ())
         expected = historic.coverage(claims, schema_version=version)
         installation = expected["installation"]
         # The v1 discovery format originally omitted this field when there were no companions.
         if (version == LEGACY_COVERAGE_VERSION and not installation["requires_verified_companion"]
                 and "requires_verified_companion" not in archived["assessment"]["installation"]):
             del installation["requires_verified_companion"]
-        require(encode(archived["assessment"]) == encode(expected),
-                f"{name}: coverage differs from historical registry inputs at {commit}")
+        if invalidated:
+            # Preserve the frozen file and check its discovery fields, but never credit
+            # qualification counts whose named release did not exist at this cutoff.
+            without_claims = lambda row: {key: value for key, value in row.items() if key != "qualification"}
+            recorded = without_claims(archived["assessment"])
+            derived = without_claims(expected)
+            require(recorded["catalog"]["accepted_entities"] == len(historic.entities),
+                    f"{name}: invalidated cutoff entity inventory differs from historical registry inputs")
+            recorded["catalog"] = {key: value for key, value in recorded["catalog"].items()
+                                   if key != "accepted_entities"}
+            derived["catalog"] = {key: value for key, value in derived["catalog"].items()
+                                  if key != "accepted_entities"}
+            require(encode(recorded) == encode(derived),
+                    f"{name}: invalidated cutoff discovery differs from historical registry inputs")
+        else:
+            require(encode(archived["assessment"]) == encode(expected),
+                    f"{name}: coverage differs from historical registry inputs at {commit}")
         if replay_spdx is not None:
             predecessor = _historical_spdx_base(root, base, commit, verified)
             try:

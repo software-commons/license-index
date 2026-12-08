@@ -1,0 +1,17 @@
+{
+  "archive": "research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-73-0-2-70.json",
+  "correction_blob": "c588b8da846ddf45456ecaddb72cf8cc4a9b1ec4",
+  "correction_commit": "8c93d43bd2d4de49a727663acc1614827f3288b0",
+  "correction_snapshot": "registry/coverage/snapshots/2026-12-06-bulk-protected-integration-0-2-70.json",
+  "missing": [
+    "sces/releases/bulk-source-73-0-2-70/claims.json",
+    "sces/releases/bulk-source-73-0-2-70/qualification.json"
+  ],
+  "origin": "f0a743c6d0996791cd6f0dc820f844c87db88208",
+  "release": "bulk-source-73-0-2-70",
+  "snapshot": "registry/coverage/snapshots/2026-12-06-bulk-source-73-0-2-70.json",
+  "snapshot_blob": "d1bc82bba883f615b5e06a4b68d6f690178d350f",
+  "snapshot_sha256": "e918ca823ed553adfd705c3b2b799a6f4f77d13a5b822867fbb37486f817a68e",
+  "status": "invalidated-unqualified-cutoff",
+  "version": 1
+}
