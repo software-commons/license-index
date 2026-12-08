@@ -564,7 +564,7 @@ _COVERAGE_V4_ADOPTION = "b9d2a140337d441730ece18a1c65aa8e213d661b"
 # This original cutoff named a release absent from its own frozen Git tree.
 _INVALIDATED_COVERAGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-bulk-source-73-0-2-70.json'
 _INVALIDATED_MERGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-libpng-source-merge.json'
-_INVALIDATED_MERGE_SHA256 = '78bdc767e7d2c988e9ab5eada3f2d4f8f3b723cef4188c310707e8b3d432510d'
+_INVALIDATED_MERGE_SHA256 = '3ebf75006a8dae2433fcc7d54d354073e3dcf7b25ef863dc7d2ad9753200ab11'
 _INVALIDATED_COVERAGE = {'archive': 'research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-73-0-2-70.json',
  'correction_blob': 'c588b8da846ddf45456ecaddb72cf8cc4a9b1ec4',
  'correction_commit': '8c93d43bd2d4de49a727663acc1614827f3288b0',
@@ -734,7 +734,7 @@ def _checked_historical_claims(root, base, commit, policy, cache):
         changed_parents = [parent for parent, previous in zip(parents, parent_trees)
                            if current != previous]
         changed = bool(changed_parents)
-        correcting_merge = pending_correction is not None and revision == pending_correction["correction_commit"]
+        correcting_merge = pending_correction is not None and revision == pending_correction["qualification_commit"]
         if not changed and revision != commit and not correcting_merge:
             continue
         if revision == "0ed7fcb140b28f94f0ecbca94108b6260d0e45bd":
@@ -752,11 +752,15 @@ def _checked_historical_claims(root, base, commit, policy, cache):
                     == record["release_tree"] and current != parent_trees[0] and current == parent_trees[1],
                     f"{revision}: invalidated integration merge differs from the frozen erratum")
             correction = record["correction_commit"]
+            successor = record["qualification_commit"]
             require(_git(root, "show", "-s", "--format=%P", correction).decode("ascii").split() == [revision]
                     and _git(root, "rev-parse", f"{correction}^{{tree}}").decode("ascii").strip()
                     == record["correction_tree"]
                     and _git(root, "diff", "--name-only", "--no-renames", revision, correction).decode("utf-8").splitlines()
-                    == [record["source_paths"][1]],
+                    == [record["source_paths"][1]]
+                    and _git(root, "show", "-s", "--format=%P", successor).decode("ascii").split() == [correction]
+                    and _git(root, "rev-parse", f"{successor}^{{tree}}").decode("ascii").strip()
+                    == record["qualification_tree"],
                     f"{revision}: historical source correction is not its exact successor")
             for point, expected in ((revision, record["origin_source_blobs"]),
                                     (parents[0], record["origin_source_blobs"]),
@@ -774,8 +778,16 @@ def _checked_historical_claims(root, base, commit, policy, cache):
                     f"{correction}: libpng source identity was not corrected")
             snapshots = set(_git_blobs(root, revision, SNAPSHOTS))
             inherited = set().union(*(set(_git_blobs(root, parent, SNAPSHOTS)) for parent in parents))
-            require(snapshots <= inherited, f"{revision}: invalidated merge introduced a coverage cutoff")
-            _git(root, "merge-base", "--is-ancestor", correction, commit)
+            inherited_publication = decode(_read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+            require(snapshots <= inherited and snapshots == set(_git_blobs(root, correction, SNAPSHOTS))
+                    and inherited_publication["source_commit"] == record["inherited_release_source"]
+                    and _git(root, "rev-parse", f"{record['inherited_release_source']}:registry/entities")
+                    .decode("ascii").strip() == record["inherited_source_entities_tree"]
+                    and _git(root, "rev-parse", f"{correction}:registry/entities").decode("ascii").strip()
+                    == record["correction_entities_tree"]
+                    and record["inherited_source_entities_tree"] != record["correction_entities_tree"],
+                    f"{revision}: invalidated merge or source correction claimed a qualified cutoff")
+            _git(root, "merge-base", "--is-ancestor", successor, commit)
             pending_correction = record
             continue
         if revision == _INVALIDATED_COVERAGE["origin"]:
@@ -796,9 +808,19 @@ def _checked_historical_claims(root, base, commit, policy, cache):
         inactive = "sces/publication.json" not in current
         replayed = None
         if correcting_merge:
-            require(parents == [pending_correction["origin"]] and
-                    current == release_trees[pending_correction["origin"]],
-                    f"{revision}: corrected merge changed its release state")
+            record = pending_correction
+            require(parents == [record["correction_commit"]]
+                    and current.get(SCES_PUBLICATION) == record["qualification_publication_blob"]
+                    and _git(root, "rev-parse", f"{revision}:sces/releases").decode("ascii").strip()
+                    == record["qualification_release_tree"]
+                    and _git(root, "rev-parse", f"{revision}:registry/entities").decode("ascii").strip()
+                    == record["correction_entities_tree"]
+                    and _git_blobs(root, revision, record["qualification_snapshot"]).get(record["qualification_snapshot"])
+                    == record["qualification_snapshot_blob"]
+                    and record["qualification_snapshot"] not in _git_blobs(root, parents[0], SNAPSHOTS)
+                    and decode(_read_git_blobs(root, {SCES_PUBLICATION: current[SCES_PUBLICATION]}, cache)[SCES_PUBLICATION])
+                    ["source_commit"] == record["correction_commit"],
+                    f"{revision}: corrected merge's first source-consistent release differs")
             replay_parents = pending_correction["parents"]
             pending_correction = None
         else:
