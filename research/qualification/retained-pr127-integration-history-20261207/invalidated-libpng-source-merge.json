@@ -1,0 +1,27 @@
+{
+  "correction_commit": "ab900f237fb214369cbb726c75bfa6c04eddf386",
+  "correction_source_blobs": [
+    "a3111f04c155a31e1697fb295bab39f237c259cc",
+    "272d88a576a5ac3c80e4404f9efde05007f0b342"
+  ],
+  "correction_tree": "2379960e137ed34608097f22f0fb0946e1b579d9",
+  "origin": "0ed7fcb140b28f94f0ecbca94108b6260d0e45bd",
+  "origin_source_blobs": [
+    "a3111f04c155a31e1697fb295bab39f237c259cc",
+    "e20449503c3d3ab6907dac14eb4a189aaa7f0a10"
+  ],
+  "origin_tree": "ac3a670fa1f244c6b6a9ca862b2731ac3f9c369f",
+  "parents": [
+    "3e25b5b4734a208c015bd53061dd5b5c0834eeb3",
+    "c49f420b5ca04d6dc4b784fdd38e0bcabf2db99c"
+  ],
+  "precursor_tree": "3ef63bf5546bb146f02390a24ffdfc8ae6f0ee1c",
+  "publication_blob": "7edd353fdb8a5d33c894d77d6aeb3768ec2d5cb9",
+  "release_tree": "a6690207cc47b959b43a1adc33e0184857bc04cf",
+  "source_paths": [
+    "sces/records/source/libpng-1-6-35-applied-notice-reference--1.json",
+    "sces/records/source/libpng-2-0-applied-notice-reference--1.json"
+  ],
+  "status": "invalidated-integration-merge",
+  "version": 1
+}

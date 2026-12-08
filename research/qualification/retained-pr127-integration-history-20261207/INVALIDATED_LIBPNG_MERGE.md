@@ -1,0 +1,7 @@
+# Invalidated interim libpng source merge
+
+Commit 3e25b5b4734a208c015bd53061dd5b5c0834eeb3 first combined the duplicate records while retaining its parents' release state. Its descendant 0ed7fcb140b28f94f0ecbca94108b6260d0e45bd merged two prepared branches with different active release states. At both trees, the `libpng-1-6-35-applied-notice-reference` and `libpng-2-0-applied-notice-reference` source records had different IDs but the same publisher, title, release, and locator. The pinned SCES validator rejects that duplicate source identity. The later merge introduced no coverage snapshot and contributes no qualified claims.
+
+Its direct child ab900f237fb214369cbb726c75bfa6c04eddf386 changed only the libpng 2.0 source title to identify the version 2 notice in the same inspected document. The source bytes, locator, release, and all other records remain preserved. The machine-readable erratum pins both Git trees, both source blobs before and after correction, the publication and release tree, and the two merge parents.
+
+Historical replay verifies those exact pins and requires the correction to precede the selected cutoff. It does not qualify the invalid merge. It instead replays the corrected child through the pinned SCES validator against both parents of the invalid merge, including the parent whose release state differed. A missing correction, changed source, unadvised withdrawal, or failed successor qualification rejects the cutoff. The active release and its claims are accepted only from a later valid transition.

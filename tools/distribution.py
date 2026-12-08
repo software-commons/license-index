@@ -563,6 +563,8 @@ _COVERAGE_V4_ADOPTION = "b9d2a140337d441730ece18a1c65aa8e213d661b"
 
 # This original cutoff named a release absent from its own frozen Git tree.
 _INVALIDATED_COVERAGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-bulk-source-73-0-2-70.json'
+_INVALIDATED_MERGE_RECORD = 'research/qualification/retained-pr127-integration-history-20261207/invalidated-libpng-source-merge.json'
+_INVALIDATED_MERGE_SHA256 = '78bdc767e7d2c988e9ab5eada3f2d4f8f3b723cef4188c310707e8b3d432510d'
 _INVALIDATED_COVERAGE = {'archive': 'research/qualification/retained-pr127-integration-history-20261207/snapshots/2026-12-06-bulk-source-73-0-2-70.json',
  'correction_blob': 'c588b8da846ddf45456ecaddb72cf8cc4a9b1ec4',
  'correction_commit': '8c93d43bd2d4de49a727663acc1614827f3288b0',
@@ -716,6 +718,7 @@ def _checked_historical_claims(root, base, commit, policy, cache):
     release_trees = {fork: _git_blobs(root, fork, "sces/releases", "sces/publication.json")}
     qualified = [fork]
     claims = None
+    pending_correction = None
     for entry in revisions:
         revision, *parents = entry.split()
         if revision not in release_trees:
@@ -731,7 +734,49 @@ def _checked_historical_claims(root, base, commit, policy, cache):
         changed_parents = [parent for parent, previous in zip(parents, parent_trees)
                            if current != previous]
         changed = bool(changed_parents)
-        if not changed and revision != commit:
+        correcting_merge = pending_correction is not None and revision == pending_correction["correction_commit"]
+        if not changed and revision != commit and not correcting_merge:
+            continue
+        if revision == "0ed7fcb140b28f94f0ecbca94108b6260d0e45bd":
+            raw = _exact_file(root / _INVALIDATED_MERGE_RECORD)
+            require(sha256(raw).hexdigest() == _INVALIDATED_MERGE_SHA256,
+                    f"{revision}: invalidated integration merge erratum changed")
+            record = decode(raw)
+            require(record["status"] == "invalidated-integration-merge" and record["version"] == 1
+                    and record["origin"] == revision and record["parents"] == parents
+                    and _git(root, "rev-parse", f"{parents[0]}^{{tree}}").decode("ascii").strip()
+                    == record["precursor_tree"]
+                    and _git(root, "rev-parse", f"{revision}^{{tree}}").decode("ascii").strip() == record["origin_tree"]
+                    and current.get(SCES_PUBLICATION) == record["publication_blob"]
+                    and _git(root, "rev-parse", f"{revision}:sces/releases").decode("ascii").strip()
+                    == record["release_tree"] and current != parent_trees[0] and current == parent_trees[1],
+                    f"{revision}: invalidated integration merge differs from the frozen erratum")
+            correction = record["correction_commit"]
+            require(_git(root, "show", "-s", "--format=%P", correction).decode("ascii").split() == [revision]
+                    and _git(root, "rev-parse", f"{correction}^{{tree}}").decode("ascii").strip()
+                    == record["correction_tree"]
+                    and _git(root, "diff", "--name-only", "--no-renames", revision, correction).decode("utf-8").splitlines()
+                    == [record["source_paths"][1]],
+                    f"{revision}: historical source correction is not its exact successor")
+            for point, expected in ((revision, record["origin_source_blobs"]),
+                                    (parents[0], record["origin_source_blobs"]),
+                                    (correction, record["correction_source_blobs"])):
+                require([_git_blobs(root, point, path).get(path) for path in record["source_paths"]] == expected,
+                        f"{point}: historical libpng source bytes differ")
+            sources = [_read_git_blobs(root, {path: oid}, cache)[path]
+                       for path, oid in zip(record["source_paths"], record["origin_source_blobs"])]
+            first, second = (decode(source) for source in sources)
+            identity = lambda source: tuple(source[field] for field in ("publisher", "title", "release", "locator"))
+            require(first["id"] != second["id"] and identity(first) == identity(second),
+                    f"{revision}: documented duplicate SCES source identity is absent")
+            corrected = _read_git_blobs(root, {record["source_paths"][1]: record["correction_source_blobs"][1]}, cache)
+            require(identity(first) != identity(decode(corrected[record["source_paths"][1]])),
+                    f"{correction}: libpng source identity was not corrected")
+            snapshots = set(_git_blobs(root, revision, SNAPSHOTS))
+            inherited = set().union(*(set(_git_blobs(root, parent, SNAPSHOTS)) for parent in parents))
+            require(snapshots <= inherited, f"{revision}: invalidated merge introduced a coverage cutoff")
+            _git(root, "merge-base", "--is-ancestor", correction, commit)
+            pending_correction = record
             continue
         if revision == _INVALIDATED_COVERAGE["origin"]:
             record = decode(_exact_file(root / _INVALIDATED_COVERAGE_RECORD))
@@ -750,20 +795,34 @@ def _checked_historical_claims(root, base, commit, policy, cache):
             continue
         inactive = "sces/publication.json" not in current
         replayed = None
-        for parent in changed_parents or parents[:1]:
+        if correcting_merge:
+            require(parents == [pending_correction["origin"]] and
+                    current == release_trees[pending_correction["origin"]],
+                    f"{revision}: corrected merge changed its release state")
+            replay_parents = pending_correction["parents"]
+            pending_correction = None
+        else:
+            replay_parents = changed_parents or parents[:1]
+        for parent in replay_parents:
             ancestors = [trusted for trusted in reversed(qualified)
                          if trusted in _git(root, "merge-base", "--all", trusted, parent).decode("ascii").splitlines()]
             require(ancestors, f"{revision}: no qualified historical SCES predecessor")
+            baseline = ancestors[0]
+            if baseline not in release_trees:
+                release_trees[baseline] = _git_blobs(root, baseline, "sces/releases", SCES_PUBLICATION)
+            require(release_trees[baseline] == release_trees[parent],
+                    f"{revision}: parent release state lacks a qualified historical baseline")
             parent_claims = _replay_historical_claims(
-                root, ancestors[0], revision, policy, cache,
+                root, baseline, revision, policy, cache,
                 active=not inactive, recorded=inactive and revision == commit,
                 withdrawal=inactive and SCES_PUBLICATION in release_trees[parent])
             require(replayed is None or replayed == parent_claims,
                     f"{revision}: historical SCES merge parents disagree on qualified claims")
             replayed = parent_claims
         claims = replayed
-        if changed:
+        if changed or correcting_merge:
             qualified.append(revision)
+    require(pending_correction is None, f"{commit}: invalidated integration merge was not corrected")
     require(claims is not None, f"{commit}: historical SCES selection was not replayed")
     return claims
 
