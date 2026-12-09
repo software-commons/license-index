@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+import tools.schema_check
 from tools.li_install import InstallError
 from tools.qualification import POLICY_DIGEST
 from tools.records import DataError, encode
