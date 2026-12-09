@@ -6,7 +6,7 @@ from runpy import run_module
 import sys
 
 
-COMMANDS = {"index", "schema_check", "stage_release", "verify_release", "tests"}
+COMMANDS = {"index", "schema_check", "stage_release", "stage_reproduce", "verify_release", "tests"}
 
 
 def main():

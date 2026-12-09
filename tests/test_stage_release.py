@@ -12,7 +12,7 @@ from zipfile import ZipFile
 from tools.li_install import InstallError
 from tools.qualification import POLICY_DIGEST
 from tools.records import DataError, encode
-from tools.stage_release import stage
+from tools.stage_release import stage, stage_pair
 from tools.verify_release import GATES, verify
 
 
@@ -69,6 +69,47 @@ class ReleaseStageTests(unittest.TestCase):
     def git(self, *arguments):
         return subprocess.run(["git", "-C", str(self.root), *arguments], check=True,
                               capture_output=True, text=True).stdout
+
+    def test_two_replicas_match_standalone_staging_after_one_qualification(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        request, repeated = stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        self.assertEqual(request, repeated)
+        standalone = self.root / "third" / "candidate.zip"
+        standalone.parent.mkdir()
+        self.assertEqual(stage(self.catalog, self.root, standalone, base=self.base), request)
+        self.assertEqual(standalone.read_bytes(), first.read_bytes())
+        self.assertEqual(self.validate.call_count, 2)
+
+    def test_two_replicas_reject_changed_committed_input_before_writing(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        self.payload.write_bytes(self.payload.read_bytes() + b"changed")
+        with self.assertRaisesRegex(DataError, "differs from the candidate commit"):
+            stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.validate.assert_not_called()
+        self.assertFalse(first.exists())
+        self.assertFalse(second.exists())
+
+    def test_schema_failure_blocks_both_replicas_after_qualification(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        with patch("tools.schema_check.main", side_effect=DataError("schema rejected")) as check:
+            with self.assertRaisesRegex(DataError, "schema rejected"):
+                stage_pair(self.catalog, self.root, first, second, base=self.base, schema=True)
+        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root)
+        check.assert_called_once_with(["--policy", str(self.root), "--base", self.base],
+                                      checked=(self.report, self.claims), catalog=self.catalog)
+        self.assertFalse(first.exists())
+        self.assertFalse(second.exists())
 
     def test_exact_bytes_and_checksums_are_reproducible(self):
         request = stage(self.catalog, self.root, self.output, base=self.base)

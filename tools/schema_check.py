@@ -15,32 +15,33 @@ class _LocalResolver(RefResolver):
         raise DataError(f"schema reference is not in the local policy bundle: {uri}")
 
 
-def main(argv=None):
+def main(argv=None, *, checked=None, catalog=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--policy", type=Path, help="pinned SCES policy checkout for active qualification")
     parser.add_argument("--base", help="full trusted Git SHA for the SCES history check")
     args = parser.parse_args(argv)
 
-    schema = read(ROOT / "schemas/domain/registry-v1.schema.json")
+    root = catalog.root if catalog is not None else ROOT
+    schema = read(root / "schemas/domain/registry-v1.schema.json")
     Draft202012Validator.check_schema(schema)
-    catalog = Catalog(ROOT)
-    snapshots = [read(ROOT / COVERAGE), *(read(path) for path in sorted((ROOT / SNAPSHOTS).rglob("*.json")))]
+    catalog = catalog if catalog is not None else Catalog(root)
+    snapshots = [read(root / COVERAGE), *(read(path) for path in sorted((root / SNAPSHOTS).rglob("*.json")))]
     groups = {
         "candidate": catalog.candidates.values(),
         "entity": catalog.entities.values(),
         "coverage": snapshots,
-        "source": (read(local_path(ROOT, name)) for name in sorted({row["source_manifest"] for row in snapshots})),
+        "source": (read(local_path(root, name)) for name in sorted({row["source_manifest"] for row in snapshots})),
         "export": (discovery_export(catalog),),
     }
     local_schemas = {}
-    selection = ROOT / "sces/publication.json"
+    selection = root / "sces/publication.json"
     if selection.exists() or selection.is_symlink():
         if args.policy is None:
             parser.error("an active publication requires --policy with the pinned SCES bundle")
         # The standard-library CLI can project qualified data without loading the schema checker.
         from .stage_release import policy_schema
 
-        report, claims = qualified(catalog, args.policy, base=args.base)
+        report, claims = checked if checked is not None else qualified(catalog, args.policy, base=args.base)
         contracts = decode(policy_schema(args.policy))
         local_schemas[contracts["$id"]] = contracts
         exported = qualified_export(catalog, report, claims)

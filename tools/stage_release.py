@@ -89,7 +89,7 @@ def policy_schema(policy):
     return schema
 
 
-def collect(catalog, policy, base):
+def collect(catalog, policy, base, *, checked=None):
     root = catalog.root.resolve()
     publication_commit = _git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     require(DATA_COMMIT.fullmatch(publication_commit), "expected a full publication candidate commit")
@@ -97,7 +97,7 @@ def collect(catalog, policy, base):
             "use a full trusted predecessor SHA distinct from the candidate commit")
     _git(root, "merge-base", "--is-ancestor", base, publication_commit)
     verify_candidate_data(root, publication_commit)
-    report, claims = validate(catalog, base=base, policy=policy)
+    report, claims = checked if checked is not None else validate(catalog, base=base, policy=policy)
     require(report, "no active SCES-qualified release to stage")
 
     selection_bytes = committed_file(root, publication_commit, SELECTION_PATH)
@@ -132,14 +132,10 @@ def collect(catalog, policy, base):
         "assets": [{"path": name, "bytes": len(content), "sha256": sha256(content).hexdigest()}
                    for name, content in sorted(assets.items())],
     })
-    return assets, metadata
+    return assets, metadata, (report, claims)
 
 
-def stage(catalog, policy, output, base):
-    target = Path(output)
-    require(valid_archive_name(target.name), "release staging requires a GitHub-safe ZIP filename")
-    validate_build_destination(catalog.root, target)
-    assets, metadata = collect(catalog, policy, base)
+def _package(target, assets, metadata):
     archive = BytesIO()
     with ZipFile(archive, "w") as bundle:
         for name, content in sorted(assets.items()):
@@ -147,7 +143,41 @@ def stage(catalog, policy, output, base):
     content = archive.getvalue()
     require(valid_archive_size(len(content)), "release ZIP exceeds the GitHub attachment size limit")
     write_license(target, content)
-    return {**metadata, "archive": {"name": target.name, "bytes": len(content), "sha256": sha256(content).hexdigest()}}
+    request = {**metadata, "archive": {
+        "name": target.name, "bytes": len(content), "sha256": sha256(content).hexdigest(),
+    }}
+    return request, content
+
+
+def stage(catalog, policy, output, base):
+    target = Path(output)
+    require(valid_archive_name(target.name), "release staging requires a GitHub-safe ZIP filename")
+    validate_build_destination(catalog.root, target)
+    assets, metadata, _ = collect(catalog, policy, base)
+    return _package(target, assets, metadata)[0]
+
+
+def stage_pair(catalog, policy, first, second, base, *, schema=False):
+    """Qualify once, then independently collect and package the same committed inputs."""
+    first, second = Path(first), Path(second)
+    require(first != second and first.name == second.name and valid_archive_name(first.name),
+            "release replicas require distinct paths with one GitHub-safe ZIP filename")
+    for target in (first, second):
+        validate_build_destination(catalog.root, target)
+    assets, metadata, checked = collect(catalog, policy, base)
+    if schema:
+        from .schema_check import main as schema_check
+        schema_check(["--policy", str(policy), "--base", base], checked=checked, catalog=catalog)
+    request, first_bytes = _package(first, assets, metadata)
+    # A fresh catalog and a second committed-byte collection must agree with
+    # the already qualified result before the independent archive build.
+    repeated_assets, repeated_metadata, _ = collect(
+        Catalog(catalog.root), policy, base, checked=checked,
+    )
+    repeated, second_bytes = _package(second, repeated_assets, repeated_metadata)
+    require(first_bytes == second_bytes and encode(request) == encode(repeated),
+            "release replicas differ despite identical qualified inputs")
+    return request, repeated
 
 
 def main(argv=None):
