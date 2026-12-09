@@ -1,6 +1,8 @@
 """Test candidate packaging with synthetic artifacts and a mocked policy boundary."""
 
 from hashlib import sha256
+from contextlib import redirect_stderr
+from io import BytesIO, StringIO
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -13,6 +15,7 @@ from tools.li_install import InstallError
 from tools.qualification import POLICY_DIGEST
 from tools.records import DataError, encode
 from tools.stage_release import stage, stage_pair
+from tools.stage_reproduce import main as reproduce
 from tools.verify_release import GATES, verify
 
 
@@ -109,6 +112,56 @@ class ReleaseStageTests(unittest.TestCase):
         check.assert_called_once_with(self.root, self.base, (self.report, self.claims), self.catalog)
         self.assertFalse(first.exists())
         self.assertFalse(second.exists())
+
+    def test_reproduction_request_refuses_canonical_and_replica_destinations(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        preserved = self.payload.read_bytes()
+        for request in (self.payload, first, second, second.parent / ".." / "REQUEST.json"):
+            with self.subTest(request=request), redirect_stderr(StringIO()):
+                with self.assertRaises(SystemExit):
+                    reproduce([str(first), str(second), "--policy", str(self.root),
+                               "--base", self.base, "--root", str(self.root),
+                               "--second-request", str(request)])
+            self.validate.assert_not_called()
+            self.assertEqual(self.payload.read_bytes(), preserved)
+            self.assertFalse(first.exists())
+            self.assertFalse(second.exists())
+
+    def test_reproduction_request_writes_only_a_separate_new_file(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        request = second.parent / "REQUEST.json"
+        output = SimpleNamespace(buffer=BytesIO())
+        with patch("sys.stdout", output):
+            reproduce([str(first), str(second), "--policy", str(self.root),
+                       "--base", self.base, "--root", str(self.root),
+                       "--second-request", str(request)])
+        self.assertEqual(output.buffer.getvalue(), request.read_bytes())
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        self.validate.assert_called_once()
+
+    def test_reproduction_request_rejects_a_link_to_canonical_input(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        alias = self.root / "request-alias.json"
+        try:
+            alias.symlink_to(self.payload)
+        except OSError as error:
+            self.skipTest(f"file symlinks unavailable: {error}")
+        preserved = self.payload.read_bytes()
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            reproduce([str(first), str(second), "--policy", str(self.root),
+                       "--base", self.base, "--root", str(self.root),
+                       "--second-request", str(alias)])
+        self.validate.assert_not_called()
+        self.assertEqual(self.payload.read_bytes(), preserved)
 
     def test_exact_bytes_and_checksums_are_reproducible(self):
         request = stage(self.catalog, self.root, self.output, base=self.base)
