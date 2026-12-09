@@ -190,6 +190,7 @@ jobs:
               cd "$target/offline"
               python -I -B tools/run_isolated.py index validate
             )
+            echo "CI phase: development reproduction complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           validate_candidate() {
             local target=$staging/candidate request_digest
@@ -204,6 +205,7 @@ jobs:
             request_digest=$(sha256sum "$target/first/REQUEST.json" | cut -d ' ' -f 1)
             python -I -B tools/run_isolated.py verify_release "$target/first/REQUEST.json" \
               --request-sha256 "$request_digest" --zip "$target/first/candidate.zip"
+            echo "CI phase: candidate reproduction complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           if [[ -f sces/publication.json ]]; then
             export staging
