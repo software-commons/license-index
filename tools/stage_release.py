@@ -157,6 +157,11 @@ def stage(catalog, policy, output, base):
     return _package(target, assets, metadata)[0]
 
 
+def _schema_gate(policy, base, checked, catalog):
+    from .schema_check import main as schema_check
+    schema_check(["--policy", str(policy), "--base", base], checked=checked, catalog=catalog)
+
+
 def stage_pair(catalog, policy, first, second, base, *, schema=False):
     """Qualify once, then independently collect and package the same committed inputs."""
     first, second = Path(first), Path(second)
@@ -166,8 +171,7 @@ def stage_pair(catalog, policy, first, second, base, *, schema=False):
         validate_build_destination(catalog.root, target)
     assets, metadata, checked = collect(catalog, policy, base)
     if schema:
-        from .schema_check import main as schema_check
-        schema_check(["--policy", str(policy), "--base", base], checked=checked, catalog=catalog)
+        _schema_gate(policy, base, checked, catalog)
     request, first_bytes = _package(first, assets, metadata)
     # A fresh catalog and a second committed-byte collection must agree with
     # the already qualified result before the independent archive build.

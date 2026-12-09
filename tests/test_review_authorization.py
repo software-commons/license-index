@@ -12,7 +12,8 @@ from unittest.mock import Mock
 from tools.records import DataError, encode
 from tools.review_authorization import (
     GRANT_KIND, GRANT_PATH, GRANT_REPOSITORY, GRANT_SCOPE, REPOSITORY_RULESETS,
-    GRANT_ACTIONS, candidate_identity, validate_control_authorization,
+    GRANT_ACTIONS, LICENSE_REPOSITORY, VALIDATION_ACTIONS, VALIDATION_SCOPE,
+    candidate_identity, validate_control_authorization,
 )
 
 
@@ -120,6 +121,39 @@ class OwnerAuthorizationTests(unittest.TestCase):
             with self.subTest(repository=repository, number=number):
                 with self.assertRaisesRegex(DataError, "outside the signed"):
                     self.verify()
+
+    def test_narrow_validation_grant_keeps_exact_candidate_and_release_boundaries(self):
+        grant = {
+            "kind": GRANT_KIND, "scope": VALIDATION_SCOPE, "repositories": [LICENSE_REPOSITORY],
+            "rulesets": [REPOSITORY_RULESETS[LICENSE_REPOSITORY]],
+            "expiry": "completion-or-owner-revocation", "actions": VALIDATION_ACTIONS,
+            "publication_authorization": "required-separately",
+            "integration_prs": {LICENSE_REPOSITORY: [128]},
+            "issued_on": datetime.now(timezone.utc).date().isoformat(),
+        }
+        self.binding["number"] = 128
+        self.set_grant(grant)
+        self.verify()
+        for number in (127, 129):
+            self.binding["number"] = number
+            self.set_grant(grant)
+            with self.subTest(number=number), self.assertRaisesRegex(DataError, "outside the signed"):
+                self.verify()
+        self.binding.update(repository=GRANT_REPOSITORY, number=3)
+        self.set_grant(grant)
+        with self.assertRaisesRegex(DataError, "protected integration scope"):
+            self.verify()
+        self.binding.update(repository=LICENSE_REPOSITORY, number=128)
+        for changed in (
+            {**grant, "publication_authorization": "included"},
+            {**grant, "actions": [*VALIDATION_ACTIONS, "activate-verified-governance"]},
+            {**grant, "repositories": list(REPOSITORY_RULESETS)},
+            {**grant, "rulesets": list(REPOSITORY_RULESETS.values())},
+            {**grant, "scope": GRANT_SCOPE},
+        ):
+            self.set_grant(changed)
+            with self.subTest(changed=changed), self.assertRaisesRegex(DataError, "protected integration scope"):
+                self.verify()
 
     def test_missing_or_malformed_signed_request_scope_fails_closed(self):
         no_scope = {key: value for key, value in self.grant.items() if key != "integration_prs"}

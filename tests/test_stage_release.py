@@ -9,7 +9,6 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-import tools.schema_check
 from tools.li_install import InstallError
 from tools.qualification import POLICY_DIGEST
 from tools.records import DataError, encode
@@ -103,12 +102,11 @@ class ReleaseStageTests(unittest.TestCase):
         second = self.root / "second" / "candidate.zip"
         first.parent.mkdir()
         second.parent.mkdir()
-        with patch("tools.schema_check.main", side_effect=DataError("schema rejected")) as check:
+        with patch("tools.stage_release._schema_gate", side_effect=DataError("schema rejected")) as check:
             with self.assertRaisesRegex(DataError, "schema rejected"):
                 stage_pair(self.catalog, self.root, first, second, base=self.base, schema=True)
         self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root)
-        check.assert_called_once_with(["--policy", str(self.root), "--base", self.base],
-                                      checked=(self.report, self.claims), catalog=self.catalog)
+        check.assert_called_once_with(self.root, self.base, (self.report, self.claims), self.catalog)
         self.assertFalse(first.exists())
         self.assertFalse(second.exists())
 
