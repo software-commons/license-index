@@ -33,7 +33,9 @@ through an individual `git show` process. The trusted predecessor has 20,998
 SCES files, the integrated tree has 30,430, and the retained coverage history
 crosses 21 distinct SCES trees. Repeated Git process startup dominated the
 multi-hour Ubuntu and staging jobs. The policy and its digest remain unchanged.
-`tools/sces_batched_git.py` invokes that exact pinned policy and supplies its
+The counts refer to the policy's four history prefixes; they exclude the
+adoption and publication manifests. `tools/sces_batched_git.py` invokes that
+exact pinned policy and supplies its
 Git helper with one persistent `git cat-file --batch` reader for full-SHA blob
 expressions. It returns the same bytes; missing objects and all other Git calls
 use the original helper. A malformed or truncated batch response fails closed.
