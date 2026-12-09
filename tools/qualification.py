@@ -164,22 +164,6 @@ def _pinned_validator(policy):
     return root / "tools/sces/validate.py"
 
 
-_HISTORICAL_POLICY = """
-from datetime import datetime, timezone
-from pathlib import Path
-import runpy
-import sys
-
-validator, root, repository, expected_policy, base, timestamp = sys.argv[1:]
-policy = runpy.run_path(validator)
-if policy["policy_bundle"]() != expected_policy:
-    raise ValueError("SCES history policy differs from the adopted digest")
-as_of = datetime.fromtimestamp(int(timestamp), timezone.utc)
-registry = policy["Registry"](Path(root), expected_policy, as_of, repository=repository)
-registry.validate_publication(base=base or None)
-"""
-
-
 def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None):
     if base is not None:
         require(_matches(DATA_COMMIT, base), "use a full Git commit for the history base")
@@ -187,16 +171,12 @@ def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None):
     if historical_timestamp is not None:
         require(type(historical_timestamp) is int and 0 <= historical_timestamp <= time(),
                 "invalid or future SCES historical commit time")
-        _run([sys.executable, "-I", "-B", "-c", _HISTORICAL_POLICY, str(validator), str(catalog_root),
-              REPOSITORY, POLICY_DIGEST, base or "", str(historical_timestamp)])
-        return
-    arguments = [
-        sys.executable, "-I", "-B", str(validator),
-        "--repo", str(catalog_root), "--repository", REPOSITORY,
-    ]
-    if base is not None:
-        arguments.extend(["--base", base])
-    _run(arguments)
+    # The pinned Registry still performs every check. A persistent Git batch
+    # reader changes only how its exact commit:path blob bytes are retrieved.
+    runner = Path(__file__).with_name("sces_batched_git.py")
+    _run([sys.executable, "-I", "-B", str(runner), str(validator), str(catalog_root),
+          REPOSITORY, POLICY_DIGEST, base or "",
+          str(historical_timestamp) if historical_timestamp is not None else "-"])
 
 
 def _binding_specs(entity):

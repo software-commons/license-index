@@ -13,6 +13,8 @@ GRANT_REPOSITORY = "software-commons/language-index"
 GRANT_PATH = "docs/standing-commissioning-authorization.json"
 GRANT_KIND = "standing-commissioning-owner-authorization"
 GRANT_SCOPE = "commissioning-and-existing-integration"
+VALIDATION_SCOPE = "license-index-validation-performance"
+LICENSE_REPOSITORY = "software-commons/license-index"
 REPOSITORY_RULESETS = {
     "software-commons/language-index": 27874363,
     "software-commons/license-index": 27875276,
@@ -21,6 +23,7 @@ GRANT_ACTIONS = [
     "commission", "review-protected-controls", "review-revised-candidates", "activate-verified-governance",
     "merge-through-protected-queue", "clean-verified-integrated-branches",
 ]
+VALIDATION_ACTIONS = ["review-protected-controls", "merge-through-protected-queue"]
 STATE_FIELDS = {
     "version", "status", "repository", "commit", "path", "sha256", "owner_id", "owner_login",
     "signer_id", "signer_login",
@@ -99,17 +102,27 @@ def _verified_grant(github, state):
 
 
 def _grant_applies(grant, repository, number):
+    scope = grant.get("scope") if isinstance(grant, dict) else None
+    if scope == GRANT_SCOPE:
+        repositories = list(REPOSITORY_RULESETS)
+        actions = GRANT_ACTIONS
+    elif scope == VALIDATION_SCOPE:
+        repositories = [LICENSE_REPOSITORY]
+        actions = VALIDATION_ACTIONS
+    else:
+        raise DataError("the signed owner grant does not cover this protected integration scope")
     expected = {
-        "kind": GRANT_KIND, "scope": GRANT_SCOPE, "repositories": list(REPOSITORY_RULESETS),
-        "rulesets": list(REPOSITORY_RULESETS.values()), "expiry": "completion-or-owner-revocation",
-        "actions": GRANT_ACTIONS, "publication_authorization": "required-separately",
+        "kind": GRANT_KIND, "scope": scope, "repositories": repositories,
+        "rulesets": [REPOSITORY_RULESETS[name] for name in repositories],
+        "expiry": "completion-or-owner-revocation", "actions": actions,
+        "publication_authorization": "required-separately",
     }
     require(isinstance(grant, dict) and grant.keys() == {*expected, "issued_on", "integration_prs"}
             and all(grant[key] == value for key, value in expected.items())
-            and repository in REPOSITORY_RULESETS,
+            and repository in repositories,
             "the signed owner grant does not cover this protected integration scope")
     integration = grant["integration_prs"]
-    require(isinstance(integration, dict) and integration.keys() == REPOSITORY_RULESETS.keys()
+    require(isinstance(integration, dict) and integration.keys() == set(repositories)
             and all(isinstance(numbers, list) and numbers and all(map(_positive_integer, numbers))
                     and numbers == sorted(set(numbers)) for numbers in integration.values())
             and _positive_integer(number) and number in integration[repository],

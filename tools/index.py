@@ -72,6 +72,8 @@ def parser():
                                  help="retrieve and replay the pinned SPDX archive")
             sub.add_argument("--parallel-sces", action="store_true",
                              help="overlap current and historical SCES validation")
+            sub.add_argument("--schema", action="store_true",
+                             help="also check domain JSON Schema using this run's qualified result")
             rights = sub.add_mutually_exclusive_group()
             rights.add_argument("--rights-root", type=Path, help="verify publisher rights bytes from a local directory")
             rights.add_argument("--fetch-rights", action="store_true", help="verify pinned publisher rights over HTTPS")
@@ -236,6 +238,14 @@ def execute(catalog, args):
             report, claims = validate(catalog, args.base, args.policy, spdx_archive=args.spdx_archive,
                                       fetch_spdx_archive=args.fetch_spdx_archive, rights_reader=rights_reader,
                                       parallel_sces=args.parallel_sces)
+            if args.schema:
+                from .schema_check import main as schema_check
+                schema_args = []
+                if args.policy is not None:
+                    schema_args.extend(["--policy", str(args.policy)])
+                if args.base is not None:
+                    schema_args.extend(["--base", args.base])
+                schema_check(schema_args, checked=(report, claims), catalog=catalog)
             rights_status = "verified" if rights_reader is not None else "references-only"
             spdx_status = "upstream" if args.fetch_spdx_archive else ("local-current" if args.spdx_archive else "references-only")
             message = f"Valid registry (SPDX replay: {spdx_status}, pinned publisher rights digests: {rights_status})"
