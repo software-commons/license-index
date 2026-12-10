@@ -1,0 +1,26 @@
+# Adaptive licensing research packets
+
+These packets are **provisional research**, not selected SCES claims, canonical
+license facts, qualified reusable clauses, license advice, or release assets.
+The selection and generation engines do not load them. Production knowledge
+remains exclusively in the pinned qualified export, the selected mapping-claim
+manifest, and the qualified clause catalog.
+
+- `attribute-coverage-30.json` enumerates 542 active canonical license entities
+  across 30 question IDs. A zero cell means unresolved, never permission or
+  prohibition. `attribute-coverage-30-summary.md` explains the census and
+  research priorities.
+- `attribute-coverage-independent-review.md` independently recomputes the
+  census and challenges six new provisional pairings. `attribute-coverage-review-response.md`
+  records the resulting framework fix and remaining research prerequisites.
+- `attribute-priority-and-bindings.*` and the independent review document
+  record provisional claim-to-question candidates and semantic challenges.
+- The two original clause packets, composition matrix, checklist, and two
+  independent reviews document proposed text and unresolved rights, scope,
+  legal review, and SCES qualification gates.
+
+No packet is promoted by its presence here. A future production attribute
+binding requires a separately selected affirmative SCES `attribute-mapping`
+claim that cites its source claim and binds the exact normalized output.
+Production clauses require selected meaning, reuse, and composition claims,
+including exact text and interaction checks.

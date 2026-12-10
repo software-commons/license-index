@@ -1,0 +1,417 @@
+"""Versioned, qualified clause composition for generated license drafts.
+
+This module contains no legal language. A clause is usable only when its exact
+bytes, meaning and reuse references are present in a validated SCES selection.
+Synthetic fixtures exercise the mechanism but must be identified as synthetic.
+"""
+
+from __future__ import annotations
+
+from hashlib import sha256
+import json
+import re
+from typing import Mapping
+
+from .records import DataError
+
+
+class ClauseError(DataError):
+    """A clause library or composition request failed a safety gate."""
+
+
+_ID = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
+_ATTRIBUTE_ID = re.compile(r"[a-z][a-z0-9_]*\Z")
+_VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
+_HEX = re.compile(r"[0-9a-f]{64}\Z")
+_VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
+_DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
+_RULE_KINDS = {"contradiction", "risk", "require_answer"}
+_BINDING_SCHEMA = "software-commons/clause-qualification-v1"
+_MEANING_PREDICATES = {
+    "clause-meaning", "permission", "restriction", "condition", "explicit-absence",
+    "notice-obligation", "source-disclosure", "reciprocity", "attribution", "patent-grant",
+}
+
+
+def _check(condition, message):
+    if not condition:
+        raise ClauseError(message)
+
+
+def _claim_key(ref):
+    _check(isinstance(ref, dict) and ref.get("kind") == "claim"
+           and isinstance(ref.get("id"), str) and _ID.fullmatch(ref["id"])
+           and type(ref.get("revision")) is int and ref["revision"] >= 1,
+           f"invalid exact claim reference: {ref!r}")
+    return ref["id"], ref["revision"]
+
+
+def _claim_row(item):
+    _check(isinstance(item, dict), "selected claim must be an object")
+    if isinstance(item.get("claim"), dict):
+        row = {**item, **item["claim"]}
+    else:
+        row = item
+    _claim_key(row)
+    return row
+
+
+def _pair(row):
+    _check(isinstance(row, dict) and isinstance(row.get("attribute"), str)
+           and _ATTRIBUTE_ID.fullmatch(row["attribute"])
+           and row.get("decision") in _DECISIONS,
+           f"invalid clause decision binding: {row!r}")
+    return row["attribute"], row["decision"]
+
+
+def _match(conditions, decisions):
+    return all(decisions.get(attribute) == decision for attribute, decision in conditions)
+
+
+def _fingerprint(value):
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return sha256(payload).hexdigest()
+
+
+class ClauseLibrary:
+    """Validate and render a deterministic, evidence-gated clause set.
+
+    `selected_claims` must be full rows from the pinned, checked qualified
+    export. Exact references alone cannot qualify production clauses. The
+    machine-readable claim value binds its role, exact text and source.
+    """
+
+    def __init__(self, data: Mapping, *, selected_claims=(), synthetic=False):
+        _check(isinstance(data, Mapping) and data.get("schema_version") == "1.0.0",
+               "unsupported clause library schema")
+        self.version = data["schema_version"]
+        self.knowledge_revision = data.get("knowledge_revision")
+        _check(isinstance(self.knowledge_revision, str) and self.knowledge_revision,
+               "clause library requires a pinned knowledge revision")
+        self.synthetic = bool(synthetic)
+        self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
+                                for item in selected_claims}
+        self.clauses = {}
+        for raw in data.get("clauses", ()):
+            clause = self._validate_clause(raw)
+            _check(clause["id"] not in self.clauses, f"duplicate clause: {clause['id']}")
+            self.clauses[clause["id"]] = clause
+        for clause in self.clauses.values():
+            for dependency in (*clause["requires"], *clause["excludes"]):
+                _check(dependency in self.clauses,
+                       f"{clause['id']}: missing clause dependency {dependency}")
+        self._check_cycles()
+        self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
+        _check(len({row["id"] for row in self.rules}) == len(self.rules),
+               "duplicate composition rule")
+        self.equivalences = tuple(self._validate_equivalence(row)
+                                  for row in data.get("equivalences", ()))
+
+    def _selected(self, ref, label, *, role=None, target=None):
+        key = _claim_key(ref)
+        _check(key in self.selected_claims,
+               f"{label}: claim {key[0]} revision {key[1]} is not in the validated selection")
+        claim = self.selected_claims[key]
+        if self.synthetic and "predicate" not in claim:
+            return ref
+        predicates = {
+            "meaning": _MEANING_PREDICATES,
+            "reuse": {"clause-reuse", "text-redistribution"},
+            "composition": {"clause-composition"},
+            "equivalence": {"license-equivalence"},
+        }
+        _check(role in predicates and claim.get("predicate") in predicates[role],
+               f"{label}: selected claim has the wrong predicate for {role}")
+        categories = {
+            "meaning": {"normative", "derived"},
+            "reuse": {"normative", "derived", "documented"},
+            "composition": {"normative", "derived"},
+            "equivalence": {"normative", "derived"},
+        }
+        _check(claim.get("polarity") == "affirmative"
+               and claim.get("category") in categories[role],
+               f"{label}: selected claim is not an affirmative {role} finding")
+        try:
+            binding = json.loads(claim["value"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ClauseError(f"{label}: selected claim lacks a machine-readable clause binding") from error
+        _check(isinstance(binding, dict) and binding.get("schema") == _BINDING_SCHEMA
+               and binding.get("role") == role
+               and all(binding.get(field) == value for field, value in target.items()),
+               f"{label}: selected claim does not bind this exact target")
+        scope = claim.get("scope")
+        _check(isinstance(scope, dict), f"{label}: selected claim lacks clause scope")
+        if target.get("target_kind") == "clause":
+            _check(scope.get("clause-id") == target["target_id"]
+                   and scope.get("clause-version") == target["target_version"],
+                   f"{label}: selected claim scope does not match the clause")
+        if role == "reuse":
+            _check(binding.get("reuse_scope") == "compose",
+                   f"{label}: selected claim does not qualify composition rights")
+        return ref
+
+    def _validate_clause(self, raw):
+        _check(isinstance(raw, dict), "clause must be an object")
+        identifier, version = raw.get("id"), raw.get("version")
+        _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
+               and isinstance(version, str) and _VERSION.fullmatch(version),
+               "clause needs a stable ID and semantic version")
+        text = raw.get("text")
+        _check(isinstance(text, str) and text.strip() and "\x00" not in text,
+               f"{identifier}: clause text is missing or invalid")
+        digest = sha256(text.encode("utf-8")).hexdigest()
+        _check(raw.get("text_sha256") == digest,
+               f"{identifier}: clause text digest mismatch")
+        _check(raw.get("reuse_scope") == "compose",
+               f"{identifier}: exact clause composition rights are not recorded")
+        qualifications = raw.get("qualifications")
+        _check(isinstance(qualifications, dict),
+               f"{identifier}: meaning and reuse qualifications are required")
+        source = raw.get("source")
+        _check(isinstance(source, dict) and bool(source),
+               f"{identifier}: clause source provenance is required")
+        expresses = tuple(_pair(pair) for pair in raw.get("expresses", ()))
+        _check(len(expresses) == len({attribute for attribute, _ in expresses}),
+               f"{identifier}: conflicting or duplicate decision binding")
+        requires = tuple(raw.get("requires", ()))
+        excludes = tuple(raw.get("excludes", ()))
+        for value in (*requires, *excludes):
+            _check(isinstance(value, str) and _ID.fullmatch(value) and value != identifier,
+                   f"{identifier}: invalid clause dependency")
+        _check(not set(requires) & set(excludes),
+               f"{identifier}: requires and excludes the same clause")
+        order = raw.get("order")
+        _check(type(order) is int and 0 <= order <= 1_000_000,
+               f"{identifier}: invalid clause order")
+        variables = tuple(raw.get("variables", ()))
+        _check(len(variables) == len(set(variables))
+               and all(isinstance(value, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", value)
+                       for value in variables)
+               and set(variables) == set(_VARIABLE.findall(text)),
+               f"{identifier}: placeholder declaration mismatch")
+        # No free-form format expansion or hidden substitutions are permitted.
+        _check("{{" not in _VARIABLE.sub("", text)
+               and "}}" not in _VARIABLE.sub("", text),
+               f"{identifier}: malformed template placeholder")
+        applicability = raw.get("applicability", {})
+        _check(isinstance(applicability, dict)
+               and all(isinstance(key, str) and key and isinstance(value, str) and value
+                       for key, value in applicability.items()),
+               f"{identifier}: invalid applicability")
+        record_digest = _fingerprint({
+            "id": identifier, "version": version, "text": text,
+            "text_sha256": digest, "expresses": list(expresses),
+            "requires": list(requires), "excludes": list(excludes),
+            "order": order, "variables": list(variables),
+            "applicability": applicability, "source": source,
+            "reuse_scope": raw["reuse_scope"],
+        })
+        binding_target = {"target_kind": "clause", "target_id": identifier,
+                          "target_version": version, "text_sha256": digest,
+                          "record_sha256": record_digest, "source": source}
+        for role in ("meaning", "reuse"):
+            self._selected(qualifications.get(role), f"{identifier} {role}",
+                           role=role, target=binding_target)
+        return {
+            "id": identifier, "version": version, "text": text,
+            "text_sha256": digest, "record_sha256": record_digest,
+            "order": order, "expresses": expresses,
+            "requires": requires, "excludes": excludes, "variables": variables,
+            "qualifications": qualifications,
+            "source": source, "applicability": applicability,
+        }
+
+    def _validate_rule(self, raw):
+        _check(isinstance(raw, dict), "composition rule must be an object")
+        identifier = raw.get("id")
+        _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
+               and isinstance(raw.get("version"), str)
+               and _VERSION.fullmatch(raw["version"])
+               and raw.get("kind") in _RULE_KINDS
+               and isinstance(raw.get("message"), str) and raw["message"].strip(),
+               "invalid composition rule")
+        when = tuple(_pair(row) for row in raw.get("when", ()))
+        _check(when, f"rule {identifier} needs an activation condition")
+        _check(len(when) == len({attribute for attribute, _ in when}),
+               f"rule {identifier} has conflicting activation conditions")
+        question_ids = tuple(raw.get("question_ids", ()))
+        _check(all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
+                   for value in question_ids), f"rule {identifier} has invalid question IDs")
+        _check(raw["kind"] == "risk" or bool(question_ids),
+               f"rule {identifier} requires targeted question IDs")
+        rule_digest = _fingerprint({
+            "id": identifier, "version": raw["version"], "kind": raw["kind"],
+            "when": list(when), "message": raw["message"],
+            "question_ids": list(question_ids),
+        })
+        self._selected(raw.get("qualification"), f"rule {identifier}",
+                       role="composition",
+                       target={"target_kind": "composition-rule", "target_id": identifier,
+                               "target_version": raw["version"],
+                               "rule_sha256": rule_digest})
+        return {"id": identifier, "version": raw["version"], "kind": raw["kind"],
+                "when": when, "message": raw["message"],
+                "question_ids": question_ids, "qualification": raw["qualification"],
+                "rule_sha256": rule_digest}
+
+    def _validate_equivalence(self, raw):
+        _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
+               and _HEX.fullmatch(raw["spec_sha256"])
+               and isinstance(raw.get("entity_id"), str) and raw["entity_id"]
+               and isinstance(raw.get("identifier"), str) and raw["identifier"],
+               "invalid exact existing-license equivalence")
+        route = raw.get("text_route")
+        _check(isinstance(route, dict) and route.get("identifier") == raw["identifier"]
+               and isinstance(route.get("sha256"), str) and _HEX.fullmatch(route["sha256"]),
+               "existing-license equivalence needs an exact authoritative text route")
+        self._selected(raw.get("qualification"), "existing-license equivalence",
+                       role="equivalence",
+                       target={"target_kind": "license-equivalence",
+                               "target_id": raw["entity_id"],
+                               "identifier": raw["identifier"],
+                               "spec_sha256": raw["spec_sha256"],
+                               "text_route": route})
+        return dict(raw)
+
+    def _check_cycles(self):
+        pending = set()
+        done = set()
+
+        def visit(identifier):
+            _check(identifier not in pending, f"cyclic clause dependency at {identifier}")
+            if identifier in done:
+                return
+            pending.add(identifier)
+            for dependency in self.clauses[identifier]["requires"]:
+                visit(dependency)
+            pending.remove(identifier)
+            done.add(identifier)
+
+        for identifier in self.clauses:
+            visit(identifier)
+
+    def matching_rules(self, decisions):
+        return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
+
+    def compose(self, decisions: Mapping[str, str], *, variables=None, context=None):
+        """Return text and provenance, or explicit unsupported and conflict items."""
+        variables = {} if variables is None else dict(variables)
+        context = {} if context is None else dict(context)
+        _check(all(isinstance(key, str) and isinstance(value, str)
+                   and value.strip() and value == value.strip()
+                   and not any(ord(character) < 32 or ord(character) == 127
+                               for character in value)
+                   for key, value in variables.items()),
+               "template variables must be explicit, single-line text")
+        requested = {(key, value) for key, value in decisions.items()
+                     if value not in {"no_preference", "explicit_absence"}}
+        if not requested:
+            return {"text": None, "clauses": [],
+                    "unsupported": [{"reason": "No operative licensing provision was selected."}],
+                    "conflicts": []}
+        eligible = [row for row in self.clauses.values()
+                    if all(decisions.get(attribute) == decision
+                           for attribute, decision in row["expresses"])
+                    and all(context.get(key) == value
+                            for key, value in row["applicability"].items())]
+        choices = {
+            pair: tuple(sorted((row["id"] for row in eligible if pair in row["expresses"]),
+                               key=lambda identifier: (
+                                   len(set(self.clauses[identifier]["variables"]) - variables.keys()),
+                                   self.clauses[identifier]["order"], identifier)))
+            for pair in requested
+        }
+        unsupported = [
+            {"attribute": pair[0], "decision": pair[1],
+             "reason": "No qualified reusable clause expresses this decision in this scope."}
+            for pair in sorted(requested) if not choices[pair]
+        ]
+        if unsupported:
+            return {"text": None, "clauses": [], "unsupported": unsupported,
+                    "conflicts": []}
+
+        def closure(initial):
+            expanded = set(initial)
+            pending = list(initial)
+            while pending:
+                identifier = pending.pop()
+                clause = self.clauses[identifier]
+                if (any(decisions.get(attribute) != decision
+                        for attribute, decision in clause["expresses"])
+                        or any(context.get(key) != value
+                               for key, value in clause["applicability"].items())):
+                    return None
+                for dependency in clause["requires"]:
+                    if dependency not in expanded:
+                        expanded.add(dependency)
+                        pending.append(dependency)
+            if any(set(self.clauses[identifier]["excludes"]) & expanded
+                   for identifier in expanded):
+                return None
+            return frozenset(expanded)
+
+        failed = set()
+        visits = 0
+        exhausted = False
+
+        def search(selected):
+            nonlocal visits, exhausted
+            if selected in failed:
+                return None
+            visits += 1
+            if visits > 50_000:
+                exhausted = True
+                return None
+            covered = {pair for identifier in selected
+                       for pair in self.clauses[identifier]["expresses"]}
+            remaining = requested - covered
+            if not remaining:
+                return selected
+            pair = min(remaining, key=lambda item: (len(choices[item]), item))
+            for identifier in choices[pair]:
+                expanded = closure(selected | {identifier})
+                if expanded is None:
+                    continue
+                result = search(expanded)
+                if result is not None:
+                    return result
+                if exhausted:
+                    break
+            failed.add(selected)
+            return None
+
+        expanded = search(frozenset())
+        if expanded is None:
+            if exhausted:
+                return {"text": None, "clauses": [],
+                        "unsupported": [{"reason": "Qualified clause search limit reached; narrow the specification."}],
+                        "conflicts": []}
+            return {"text": None, "clauses": [], "unsupported": [],
+                    "conflicts": [{"attributes": sorted(attribute for attribute, _ in requested),
+                                   "reason": "No compatible qualified clause composition expresses all decisions."}]}
+        ordered = sorted((self.clauses[identifier] for identifier in expanded),
+                         key=lambda row: (row["order"], row["id"]))
+        missing_variables = sorted({variable for clause in ordered
+                                    for variable in clause["variables"] if variable not in variables})
+        if missing_variables:
+            unsupported.append({"variables": missing_variables,
+                                "reason": "Required license text fields have not been supplied."})
+        if unsupported:
+            return {"text": None, "clauses": [], "unsupported": unsupported,
+                    "conflicts": []}
+        def fill(match):
+            return variables[match.group(1)]
+        rendered = []
+        for clause in ordered:
+            filled = _VARIABLE.sub(fill, clause["text"])
+            rendered.append({
+                "id": clause["id"], "version": clause["version"],
+                "text_sha256": clause["text_sha256"],
+                "record_sha256": clause["record_sha256"],
+                "rendered_sha256": sha256(filled.encode("utf-8")).hexdigest(),
+                "qualifications": clause["qualifications"], "source": clause["source"],
+                "applicability": clause["applicability"], "text": filled,
+            })
+        text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
+        return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": []}

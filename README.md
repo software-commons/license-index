@@ -19,8 +19,12 @@ Use Python 3.11 or newer. Clone the repository at the revision you want or unpac
 .\license-index.cmd expression "GPL-2.0-only WITH Classpath-exception-2.0"
 .\license-index.cmd sources MIT --json
 .\license-index.cmd coverage --json
+.\license-index.cmd choose --policy "D:\Path\To\Pinned\SCES"
+.\license-index.cmd generate --policy "D:\Path\To\Pinned\SCES" --json
 ```
 
 MIT requires a verified pinned SPDX text input and explicit holder and year when writing. Supply the extracted archive directory with `--artifact-root`, or use `--fetch` to retrieve the exact pinned file. Bundled texts work offline. Select `--force` to replace an existing regular target intentionally. On Linux and macOS, a successful replacement preserves the previous file at the reported path.
 
 See [CLI and offline data](docs/CLI.md), [scope and identity](docs/SCOPE.md), [maintenance](docs/MAINTENANCE.md), [source assessment](research/sources/predecessor-assessment.md), [research status](docs/RESEARCH_STATUS.md), and [publication controls](docs/PUBLICATION.md). The repository adopts [SCES-1.0](https://github.com/software-commons/.github/blob/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md) and [SCIRS-1.0](https://github.com/software-commons/.github/blob/f23ffb93c5ad8d6b96d8652186ba20befee3bca8/docs/standards/INDEX_REPOSITORY_STANDARD.md).
+
+The adaptive `choose` and `generate` engines share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.

@@ -1,0 +1,80 @@
+"""CLI presentation tests with explicitly synthetic engine inputs."""
+
+from argparse import Namespace
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from tools.index import parser
+from tools.licensing_cli import choose_command, generate_command
+from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
+
+
+ROOT = Path(__file__).resolve().parent.parent
+REVISION = "bulk-protected-integration-0-2-71"
+
+
+class LicensingCliTests(unittest.TestCase):
+    def test_parser_exposes_both_engine_commands(self):
+        self.assertEqual(parser().parse_args(["choose", "--json"]).command, "choose")
+        self.assertEqual(parser().parse_args(["generate", "--json"]).command, "generate")
+
+    def test_choose_replays_answers_and_reports_evidence_tiers(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "Synthetic B", "facts": {"use_software": "prohibit"}},
+        ))
+        action = {"attribute_id": "use_software", "state": "permit", "strength": "mandatory"}
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    action, {"action": "revise", "attribute_id": "use_software",
+                             "state": "permit"}]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["recommended"]["id"], "a")
+        self.assertEqual(result["answers"][0]["strength"], "mandatory")
+        self.assertIn("1 excluded", human)
+
+    def test_generate_replays_choices_and_reports_unqualified_text(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        actions = [
+            {"question_id": "category:usage", "decision": "specify"},
+            {"question_id": "use_software", "decision": "permit"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, {"claims": []})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, human = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertIsNone(result["package"]["LICENSE"])
+        self.assertTrue(any(row.get("attribute") == "use_software"
+                            for row in result["package"]["review.json"]["unsupported_provisions"]))
+        self.assertIn("Generation status: incomplete", human)
+
+    def test_generate_replay_can_remove_an_answer(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        actions = [
+            {"question_id": "category:usage", "decision": "specify"},
+            {"question_id": "use_software", "decision": "permit"},
+            {"action": "remove", "question_id": "use_software"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, {"claims": []})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertFalse(result["package"]["license.json"]["decisions"])
+        self.assertEqual(result["next_question"]["id"], "use_software")
+
+
+if __name__ == "__main__":
+    unittest.main()

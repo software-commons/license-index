@@ -1,0 +1,301 @@
+"""CLI presentation for the evidence-qualified licensing engines."""
+
+from __future__ import annotations
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                  load_category_prompts, load_definitions)
+from .records import DataError, encode, require
+from .selection_engine import SelectionSession
+
+
+DEFINITIONS = "licensing/attributes/v1.json"
+BINDINGS = "licensing/attribute-bindings/v1.json"
+ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
+ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
+ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
+
+
+def load_knowledge(catalog, policy):
+    """Load checked local SCES data or an integrity-checked offline projection."""
+    definitions = load_definitions(catalog.root / DEFINITIONS)
+    if policy is not None:
+        from .distribution import qualified_export, validate
+        report, claims = validate(catalog, policy=policy)
+        require(report, "no active SCES-qualified release")
+        export = qualified_export(catalog, report, claims)
+        bindings = load_attribute_bindings(catalog.root / BINDINGS, report["release"])
+        return KnowledgeSnapshot.from_qualified_export(
+            export, definitions, validated=True, bindings=bindings,
+            bindings_reviewed=True), {
+            "release": report, "claims": claims,
+        }
+    snapshot_path = catalog.root / ARCHIVED_SNAPSHOT
+    manifest_path = catalog.root / ARCHIVED_MANIFEST
+    require(snapshot_path.is_file() and manifest_path.is_file(),
+            "active publication requires --policy with the pinned SCES checkout; "
+            "offline bundles need a checked qualified snapshot")
+    raw = snapshot_path.read_bytes()
+    claims_raw = (catalog.root / ARCHIVED_CLAIMS).read_bytes()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    require(manifest.get("schema_version") == "1.0.0"
+            and manifest.get("status") == "checked-development-projection"
+            and manifest.get("sha256") == sha256(raw).hexdigest()
+            and manifest.get("selected_claims_sha256") == sha256(claims_raw).hexdigest()
+            and manifest.get("definitions_sha256")
+            == sha256((catalog.root / DEFINITIONS).read_bytes()).hexdigest()
+            and manifest.get("bindings_sha256")
+            == sha256((catalog.root / BINDINGS).read_bytes()).hexdigest(),
+            "offline qualified snapshot integrity check failed")
+    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
+    load_attribute_bindings(catalog.root / BINDINGS, snapshot.revision)
+    require(snapshot.qualification == "selected-sces" and snapshot.revision == manifest.get("release")
+            and snapshot.source_commit == manifest.get("source_commit")
+            and snapshot.definitions == definitions
+            and isinstance(json.loads(claims_raw), list),
+            "offline qualified snapshot release mismatch")
+    return snapshot, {"release": {"release": snapshot.revision},
+                      "claims": json.loads(claims_raw)}
+
+
+def _answer_actions(path):
+    if path is None:
+        return []
+    raw = sys.stdin.buffer.read() if str(path) == "-" else Path(path).read_bytes()
+    try:
+        data = json.loads(raw)
+    except (ValueError, UnicodeError) as error:
+        raise DataError(f"invalid answers JSON: {error}") from error
+    if isinstance(data, list):
+        return data
+    require(isinstance(data, dict) and isinstance(data.get("answers"), list),
+            "answers must be a list or an object with an answers list")
+    return data["answers"]
+
+
+def _print_line(value=""):
+    sys.stdout.buffer.write((value + "\n").encode("utf-8"))
+    sys.stdout.buffer.flush()
+
+
+def _read_line(prompt):
+    _print_line(prompt)
+    value = sys.stdin.readline()
+    if not value:
+        raise EOFError("input ended")
+    return value.strip()
+
+
+def _option_choice(question, response):
+    options = question["options"]
+    if response.isdecimal() and 1 <= int(response) <= len(options):
+        return options[int(response) - 1]
+    require(response in options, f"choose one of: {', '.join(options)}")
+    return response
+
+
+def _present_question(question, count):
+    _print_line(f"{count} candidates remain under consideration.")
+    _print_line(question["question"])
+    for number, option in enumerate(question["options"], 1):
+        label = question.get("option_labels", {}).get(option, option.replace("_", " "))
+        consequence = question.get("consequences", {}).get(option)
+        _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
+
+
+def _format_selection(result):
+    lines = [f"Knowledge release: {result['knowledge_revision']}",
+             f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
+    tiers = result["tiers"]
+    lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
+    if result["status"] == "no_substantive_answers":
+        lines.append("No licensing requirement or preference has been recorded.")
+    if result["status"] == "no_candidate":
+        lines.append("No candidate satisfies every mandatory requirement on selected evidence.")
+        if result["conflicting_requirements"]:
+            lines.append("Reconsider: " + ", ".join(result["conflicting_requirements"]))
+        lines.append("You can revise answers or use license-index generate.")
+        return "\n".join(lines)
+    recommended = result.get("recommended")
+    if recommended:
+        lines.append(("Recommended: " if result["unique"] else "Best supported candidate: ")
+                     + recommended["name"] + (f" ({recommended['edition']})" if recommended["edition"] else ""))
+        lines.append("Identity: " + recommended["id"])
+        if recommended["identifiers"]:
+            lines.append("Documented SPDX crosswalks: " + ", ".join(recommended["identifiers"]))
+        for attribute_id, evaluation in recommended["evaluations"].items():
+            if evaluation["outcome"] == "skipped":
+                continue
+            lines.append(f"{attribute_id}: {evaluation['outcome']} — {evaluation['reason']}")
+            for evidence in evaluation["evidence"]:
+                claim = evidence.get("claim") or {}
+                lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}: "
+                             + evidence.get("statement", ""))
+                mapping = evidence.get("projection", {}).get("mapping_claim")
+                if mapping:
+                    lines.append(f"  Selected SCES attribute mapping {mapping['id']}@{mapping['revision']}")
+                for limitation in evidence.get("limitations", ()):
+                    lines.append("  Limit: " + limitation)
+        lines.append(f"Inspect: license-index show --qualified --policy PATH {recommended['id']}")
+        lines.append(f"Compare with alternatives: license-index compare ID ID (provisional profiles)")
+        if recommended["identifiers"]:
+            lines.append("Retrieve exact text: license-index text " + recommended["identifiers"][0])
+            lines.append("Check installation recipe: license-index add " + recommended["identifiers"][0]
+                         + " --dry-run")
+    else:
+        lines.append("No unique recommendation is justified by the selected evidence.")
+        for item in result.get("best_supported", ())[:3]:
+            assessed = [f"{key}: {value['outcome']}" for key, value in item["evaluations"].items()
+                        if value["outcome"] != "skipped"]
+            if assessed:
+                lines.append(f"Candidate {item['name']} ({item['id']}) [{item['tier']}]: "
+                             + ", ".join(assessed))
+    if result["uncertain_alternatives_count"]:
+        lines.append(f"{result['uncertain_alternatives_count']} candidates still have material uncertainty.")
+    if result["front_runners"] and len(result["front_runners"]) > 1:
+        lines.append("Indistinguishable leaders: " + ", ".join(item["name"] for item in result["front_runners"][:10]))
+    if result["alternatives"]:
+        lines.append("Other candidates: " + ", ".join(
+            f"{item['name']} [{item['tier']}]" for item in result["alternatives"][:10]))
+    return "\n".join(lines)
+
+
+def choose_command(catalog, args):
+    snapshot, _ = load_knowledge(catalog, args.policy)
+    session = SelectionSession(snapshot)
+    for action in _answer_actions(args.answers):
+        require(isinstance(action, dict), "answer action must be an object")
+        operation = action.get("action", "answer")
+        attribute_id = action.get("attribute_id")
+        if operation == "remove":
+            session.remove(attribute_id)
+        else:
+            require(operation in {"answer", "revise"}, f"unknown answer action: {operation}")
+            if operation == "revise":
+                supplied = {key: action[key] for key in ("strength", "conditions", "context")
+                            if key in action}
+                session.revise(attribute_id, action.get("state"), **supplied)
+            else:
+                session.answer(attribute_id, action.get("state"),
+                               strength=action.get("strength", "preference"),
+                               conditions=action.get("conditions", ()), context=action.get("context"))
+    if args.answers is None and not args.json:
+        _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE', 'remove ATTRIBUTE', or 'done'.")
+        while (question := session.next_question()) is not None:
+            _present_question(question, session.progress()["candidate_count"])
+            response = _read_line("Choice:")
+            if response == "done":
+                break
+            if response.startswith("revise "):
+                pieces = response.split(maxsplit=2)
+                require(len(pieces) == 3, "use: revise ATTRIBUTE STATE")
+                session.revise(pieces[1], pieces[2])
+                continue
+            if response.startswith("remove "):
+                session.remove(response.split(maxsplit=1)[1])
+                continue
+            state = _option_choice(question, response)
+            conditions = ()
+            if state == "conditional":
+                detail = _read_line("What exact condition should apply? Leave blank if undecided:")
+                if detail:
+                    conditions = (detail,)
+            strength = "preference"
+            if state != "no_preference":
+                reply = _read_line("Is this mandatory? [y/N]").casefold()
+                require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
+                strength = "mandatory" if reply in {"y", "yes"} else "preference"
+            progress = session.answer(question["id"], state, strength=strength,
+                                      conditions=conditions)
+            _print_line(f"{progress['candidate_count']} candidates remain.")
+    result = session.result()
+    return result, _format_selection(result)
+
+
+def generate_command(catalog, args):
+    from .generation_engine import GenerationSession
+    from .clause_library import ClauseLibrary
+    snapshot, provenance = load_knowledge(catalog, args.policy)
+    library_data = json.loads((catalog.root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+    library = ClauseLibrary(library_data, selected_claims=provenance["claims"])
+    session = GenerationSession(
+        snapshot, library,
+        category_prompts=load_category_prompts(catalog.root / DEFINITIONS),
+    )
+    for action in _answer_actions(args.answers):
+        require(isinstance(action, dict), "answer action must be an object")
+        question_id = action.get("question_id", action.get("attribute_id"))
+        operation = action.get("action", "answer")
+        if operation == "remove":
+            session.remove(question_id)
+            continue
+        require(operation in {"answer", "revise"}, f"unknown generation action: {operation}")
+        method = session.revise if operation == "revise" else session.answer
+        method(question_id, action.get("decision", action.get("state", action.get("value"))),
+               parameters=action.get("parameters"))
+    if args.answers is None and not args.json:
+        _print_line("Answer with a number or state. Type 'remove QUESTION' to withdraw an answer, or 'done' to preview.")
+        while (question := session.next_question()) is not None:
+            _print_line(question.get("text", question.get("question", "")))
+            if question.get("kind") in {"resolution", "unsupported"}:
+                targets = question.get("question_ids", ())
+                if targets:
+                    _print_line("Revise one of: " + ", ".join(targets))
+                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', or 'done':")
+                if response == "done":
+                    break
+                if response.startswith("remove "):
+                    session.remove(response.split(maxsplit=1)[1])
+                    continue
+                pieces = response.split(maxsplit=2)
+                require(len(pieces) == 3 and pieces[0] == "revise",
+                        "use: revise QUESTION STATE")
+                session.revise(pieces[1], pieces[2])
+                continue
+            for number, option in enumerate(question.get("options", ()), 1):
+                label = question.get("option_labels", {}).get(option, option.replace("_", " "))
+                _print_line(f"  {number}. {label}")
+            response = _read_line("Choice or value (or done):")
+            if response == "done":
+                break
+            if response.startswith("remove "):
+                session.remove(response.split(maxsplit=1)[1])
+                continue
+            if question.get("options"):
+                decision = _option_choice(question, response)
+            elif question.get("type") in {"integer", "number"}:
+                try:
+                    decision = int(response) if question["type"] == "integer" else float(response)
+                except ValueError as error:
+                    raise DataError("enter a number for this detail") from error
+            else:
+                decision = response
+            update = session.answer(question["id"], decision)
+            for notice in update["new_notifications"]:
+                _print_line("Review: " + notice["message"])
+    package = session.package()
+    result = {"package": package, "next_question": session.next_question(),
+              "knowledge_revision": snapshot.revision}
+    if args.write:
+        if args.archive is not None:
+            result["installation"] = session.install_archive(args.archive, force=args.force)
+        else:
+            result["installation"] = session.install_package(args.output, force=args.force)
+    elif args.archive is not None:
+        raise DataError("--archive requires --write")
+    sections = [f"Generation status: {package['status']}",
+                f"Knowledge release: {snapshot.revision}"]
+    for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
+        value = package[name]
+        sections.append(f"--- {name} ---\n"
+                        + (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)))
+    if package.get("existing_alternatives"):
+        sections.append("Existing qualified alternatives: "
+                        + json.dumps(package["existing_alternatives"], ensure_ascii=False))
+    if "installation" in result:
+        sections.append("Installation: " + json.dumps(result["installation"], ensure_ascii=False))
+    return result, "\n\n".join(sections)
