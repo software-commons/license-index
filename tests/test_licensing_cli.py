@@ -58,6 +58,22 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["recommended"]["id"], "a")
         self.assertEqual(result["answers"][0]["strength"], "mandatory")
         self.assertIn("1 excluded", human)
+        self.assertNotIn("No further question can distinguish", human)
+
+    def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
+        snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference")),), (
+            {"id": "a", "name": "Synthetic A", "facts": {}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertIsNone(result["next_question"])
+        self.assertIn("No further question can distinguish", human)
 
     def test_generate_replays_choices_and_reports_unqualified_text(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")

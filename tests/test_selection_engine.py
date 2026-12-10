@@ -93,6 +93,8 @@ class FrameworkTests(unittest.TestCase):
         session.answer("use_software", "conditional", strength="mandatory",
                        conditions=["include notice"])
         self.assertEqual(session.result()["recommended"]["id"], "a")
+        self.assertIn("does not verify a particular work",
+                      session.result()["recommended"]["evaluations"]["use_software"]["reason"])
 
     def test_binding_manifest_is_release_pinned(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attribute-bindings/v1.json"

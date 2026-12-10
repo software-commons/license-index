@@ -103,7 +103,13 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
         outcome = "unknown"
         reason = "Selected facts disagree or differ in applicability."
     elif "supported" in outcomes:
-        outcome, reason = "supported", "A selected claim supports this choice."
+        conditional_match = any(result == "supported" and
+                                (fact.state == "conditional" or fact.conditions)
+                                for fact, result in zip(facts, outcomes))
+        reason = ("The requested condition matches a selected conditional term; "
+                  "this does not verify a particular work meets it."
+                  if conditional_match else "A selected claim supports this choice.")
+        outcome = "supported"
     elif "conditional" in outcomes:
         outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
     elif "conflict" in outcomes:

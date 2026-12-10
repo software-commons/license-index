@@ -140,6 +140,8 @@ def _format_selection(result):
     lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
     if result["status"] == "no_substantive_answers":
         lines.append("No licensing requirement or preference has been recorded.")
+    if result.get("next_question") is None and result["candidate_count"] > 1:
+        lines.append("No further question can distinguish these candidates using selected evidence.")
     if result["status"] == "no_candidate":
         lines.append("No candidate satisfies every mandatory requirement on selected evidence.")
         if result["conflicting_requirements"]:
