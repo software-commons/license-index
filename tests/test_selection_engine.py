@@ -4,6 +4,7 @@ No fixture in this module represents a claim about an actual license.
 """
 
 import json
+import random
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -459,6 +460,33 @@ class SelectionTests(unittest.TestCase):
             session.answer("notice", "require", strength="preference")
             return session.result()
         self.assertEqual(run(), run())
+
+    def test_seeded_revision_property_and_unknown_preservation(self):
+        """Generated answer paths must equal replay from the final answer."""
+        generator = random.Random(20261210)
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "permitted", "name": "Permitted", "facts": {"use": "permit"}},
+            {"id": "prohibited", "name": "Prohibited", "facts": {"use": "prohibit"}},
+            {"id": "unknown", "name": "Unknown", "facts": {}},
+        ])
+        states = ("permit", "prohibit", "conditional", "no_preference")
+        for _ in range(200):
+            earlier = generator.choice(states)
+            final = generator.choice(states)
+            strength = generator.choice(("mandatory", "preference"))
+            session = SelectionSession(snapshot)
+            session.answer("use", earlier,
+                           strength="preference" if earlier == "no_preference" else strength)
+            session.revise("use", final,
+                           strength="preference" if final == "no_preference" else strength)
+            replay = SelectionSession(snapshot)
+            replay.answer("use", final,
+                          strength="preference" if final == "no_preference" else strength)
+            self.assertEqual(session.inspect_candidates(), replay.inspect_candidates())
+            rows = {row["id"]: row for row in session.inspect_candidates()}
+            self.assertNotEqual(rows["unknown"]["tier"], "excluded")
+            if final == "no_preference":
+                self.assertEqual(session.progress()["candidate_count"], 3)
 
 
 if __name__ == "__main__":
