@@ -1,0 +1,146 @@
+{
+  "claim_sha256": "01516b63b2b9b05d72bc8ca72fb1eda5f1ad2cd63515dc34d568c94b73b80f23",
+  "distinct_executions_and_captures": true,
+  "independent_review": {
+    "assessment_sha256": "57eba1916493c9b31c7a88831c863e950fcf5452bd33c35b60471ab7fc424e37",
+    "completed": "2026-12-10T23:22:09Z",
+    "execution": "01a26232-a21e-7362-8066-f450a02ffbfe",
+    "native_sha256": "f812245189159ca7ef635d61b0dadfbbcc481651f7fe8289a602036d665180b8",
+    "session_sha256": "f8b65349e84f85f7340245343143bf1d33aa980795d1f7a7a9c37df0ca65938a",
+    "sources": [
+      {
+        "acquisition_id": "babc23f903fd4cb19daec00d247509a6",
+        "bytes": 475,
+        "event_index": 20,
+        "item": "item_9",
+        "name": "publisher_rights",
+        "passages": [
+          {
+            "end": 135,
+            "sha256": "d1bddf4ac401fb4d8653c022765272626dd4ab1c4fd0aca410cd113fd65e94ea",
+            "start": 0
+          },
+          {
+            "end": 255,
+            "sha256": "cb7ed54d322367e5c7091771aed3380e67e5ddd2ae2073f3e867ab81356d4d5e",
+            "start": 137
+          }
+        ],
+        "retrieved_at": "2026-12-10T23:04:26Z",
+        "sha256": "d04a8527e90a7f7fe36083fa1fd25db16b0e43c2244f4f6880f7a2c5d18c631e"
+      },
+      {
+        "acquisition_id": "25312a89060049328242a25e92c760d3",
+        "bytes": 2249,
+        "event_index": 22,
+        "item": "item_10",
+        "name": "publisher_scope",
+        "passages": [
+          {
+            "end": 1630,
+            "sha256": "023c199fc15c64c83c1a41e37203c989b7c3ecfa95f3d62d5ceb4f209c4795a0",
+            "start": 1571
+          },
+          {
+            "end": 2000,
+            "sha256": "689968f90eb9269a131a02d3fe0ebaafa97e399e00d55836de4a1a82835fc7f4",
+            "start": 1916
+          }
+        ],
+        "retrieved_at": "2026-12-10T23:04:28Z",
+        "sha256": "54be4076fed31798cde6dc99a519336f8d06b5ab7fc320582223d06956f8f185"
+      },
+      {
+        "acquisition_id": "972f7754539a4751bc4fcafc68731398",
+        "bytes": 4563,
+        "event_index": 24,
+        "item": "item_11",
+        "name": "publisher_edition",
+        "passages": [
+          {
+            "end": 38,
+            "sha256": "9649ef7a59f5158d0181037b6d591f0a3f8af90ef0fbdde67fe4a415ae3beecd",
+            "start": 0
+          }
+        ],
+        "retrieved_at": "2026-12-10T23:04:30Z",
+        "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5"
+      }
+    ],
+    "started": "2026-12-10T23:03:35Z",
+    "trace_path": "sces/artifacts/polyform-nc-published-text-reuse/independent-review-receipts.jsonl",
+    "trace_sha256": "da89c45836f4bfe10605f31d4e380dc42dcd9de5bff54ac16a9cae98af3d6012"
+  },
+  "independent_source_first": true,
+  "manifest_sha256": "81f30e0f175a1cee035ae67ce95509ef4a02138b4268ecb3ef3657890fd12bcc",
+  "research": {
+    "assessment_sha256": "d84fdd13c6c50e759868f1a121c6e6ee51c7167d8203c5fc0555e8a77ce1ee0c",
+    "completed": "2026-12-10T22:55:12Z",
+    "execution": "01a26229-16f4-7973-bb4a-33b59bed1eef",
+    "native_sha256": "8017a364bcfcfb3934346415e9c4ded45fa7cdad635f5e1f3fa3d1e3ec9a1d4c",
+    "session_sha256": "c5851a15612f1eb9e02d1062cfdf7b5332c5a7eff676c4338a5a8cecac4ab591",
+    "sources": [
+      {
+        "acquisition_id": "8d02db9bc29243229028418964ac223a",
+        "bytes": 475,
+        "event_index": 18,
+        "item": "item_8",
+        "name": "publisher_rights",
+        "passages": [
+          {
+            "end": 135,
+            "sha256": "d1bddf4ac401fb4d8653c022765272626dd4ab1c4fd0aca410cd113fd65e94ea",
+            "start": 0
+          },
+          {
+            "end": 255,
+            "sha256": "cb7ed54d322367e5c7091771aed3380e67e5ddd2ae2073f3e867ab81356d4d5e",
+            "start": 137
+          }
+        ],
+        "retrieved_at": "2026-12-10T22:53:48Z",
+        "sha256": "d04a8527e90a7f7fe36083fa1fd25db16b0e43c2244f4f6880f7a2c5d18c631e"
+      },
+      {
+        "acquisition_id": "36fddc50a1564345aee290b0c27713e2",
+        "bytes": 2249,
+        "event_index": 20,
+        "item": "item_9",
+        "name": "publisher_scope",
+        "passages": [
+          {
+            "end": 1630,
+            "sha256": "023c199fc15c64c83c1a41e37203c989b7c3ecfa95f3d62d5ceb4f209c4795a0",
+            "start": 1571
+          },
+          {
+            "end": 2000,
+            "sha256": "689968f90eb9269a131a02d3fe0ebaafa97e399e00d55836de4a1a82835fc7f4",
+            "start": 1916
+          }
+        ],
+        "retrieved_at": "2026-12-10T22:53:48Z",
+        "sha256": "54be4076fed31798cde6dc99a519336f8d06b5ab7fc320582223d06956f8f185"
+      },
+      {
+        "acquisition_id": "ff0f5f1a05f845369eb76157b3d6d7b9",
+        "bytes": 4563,
+        "event_index": 22,
+        "item": "item_10",
+        "name": "publisher_edition",
+        "passages": [
+          {
+            "end": 38,
+            "sha256": "9649ef7a59f5158d0181037b6d591f0a3f8af90ef0fbdde67fe4a415ae3beecd",
+            "start": 0
+          }
+        ],
+        "retrieved_at": "2026-12-10T22:53:48Z",
+        "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5"
+      }
+    ],
+    "started": "2026-12-10T22:53:10Z",
+    "trace_path": "sces/artifacts/polyform-nc-published-text-reuse/research-receipts.jsonl",
+    "trace_sha256": "161d123f03437c825f3a30307aae2d64e3bb08056c88340bd0e9513c66185f50"
+  }
+}
