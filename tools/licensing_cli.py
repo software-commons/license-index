@@ -19,6 +19,15 @@ ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
 ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
 ARCHIVED_ENTITIES = "licensing/qualified-entities-v1.json"
 ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
+_DEFAULT_OPTION_LABELS = {
+    "permit": "Allow this",
+    "prohibit": "Do not allow this",
+    "restrict": "Restrict this",
+    "require": "Make this required",
+    "conditional": "Set conditions for this",
+    "explicit_absence": "Leave this provision out",
+    "no_preference": "No preference; skip",
+}
 
 
 def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None):
@@ -127,8 +136,12 @@ def _option_choice(question, response):
 def _present_question(question, count):
     _print_line(f"{count} candidates remain under consideration.")
     _print_line(question["question"])
+    if question.get("scoped_candidates"):
+        _print_line("Some selected evidence applies only in specific contexts; "
+                    "your answer may leave those candidates conditional.")
     for number, option in enumerate(question["options"], 1):
-        label = question.get("option_labels", {}).get(option, option.replace("_", " "))
+        label = question.get("option_labels", {}).get(
+            option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         consequence = question.get("consequences", {}).get(option)
         _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
 
@@ -202,6 +215,18 @@ def _format_selection(result):
             if assessed:
                 lines.append(f"Candidate {item['name']} ({item['id']}) [{item['tier']}]: "
                              + ", ".join(assessed))
+                for evaluation in item["evaluations"].values():
+                    for evidence in evaluation["evidence"]:
+                        claim = evidence.get("claim") or {}
+                        if not claim:
+                            continue
+                        lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@"
+                                     f"{claim.get('revision', '?')}: "
+                                     + evidence.get("statement", ""))
+                        for condition in evidence.get("conditions", ()):
+                            lines.append("  Condition: " + condition)
+                        for limitation in evidence.get("limitations", ()):
+                            lines.append("  Limit: " + limitation)
     if result["uncertain_alternatives_count"]:
         lines.append(f"{result['uncertain_alternatives_count']} candidates still have material uncertainty.")
     if result["front_runners"] and len(result["front_runners"]) > 1:
@@ -239,20 +264,45 @@ def choose_command(catalog, args):
                                strength=action.get("strength", "preference"),
                                conditions=action.get("conditions", ()), context=action.get("context"))
     if args.answers is None and not args.json:
-        _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE', 'remove ATTRIBUTE', or 'done'.")
-        while (question := session.next_question()) is not None:
-            _present_question(question, session.progress()["candidate_count"])
-            response = _read_line("Choice:")
+        _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
+                    "'remove ATTRIBUTE', or 'done'.")
+        while True:
+            question = session.next_question()
+            if question is not None:
+                _present_question(question, session.progress()["candidate_count"])
+                response = _read_line("Choice:")
+            elif session.answers:
+                _print_line(f"{session.progress()['candidate_count']} candidates remain. "
+                            "No further selected question separates them.")
+                response = _read_line("Revise an answer, remove it, or type done:")
+            else:
+                break
             if response == "done":
                 break
             if response.startswith("revise "):
-                pieces = response.split(maxsplit=2)
-                require(len(pieces) == 3, "use: revise ATTRIBUTE STATE")
-                session.revise(pieces[1], pieces[2])
+                pieces = response.split(maxsplit=3)
+                require(len(pieces) in {3, 4},
+                        "use: revise ATTRIBUTE STATE [mandatory|preference]")
+                prior = session.answers.get(pieces[1])
+                require(prior is not None, f"no earlier answer for {pieces[1]}")
+                conditions = prior.conditions if pieces[2] == "conditional" else ()
+                if pieces[2] == "conditional":
+                    detail = _read_line("What exact condition should apply? "
+                                        "Leave blank to keep the earlier condition:")
+                    if detail:
+                        conditions = (detail,)
+                progress = session.revise(
+                    pieces[1], pieces[2],
+                    strength=pieces[3] if len(pieces) == 4 else prior.strength,
+                    conditions=conditions,
+                )
+                _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
             if response.startswith("remove "):
-                session.remove(response.split(maxsplit=1)[1])
+                progress = session.remove(response.split(maxsplit=1)[1])
+                _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
+            require(question is not None, "type revise, remove, or done")
             state = _option_choice(question, response)
             conditions = ()
             if state == "conditional":
@@ -294,8 +344,33 @@ def generate_command(catalog, args):
         method(question_id, action.get("decision", action.get("state", action.get("value"))),
                parameters=action.get("parameters"))
     if args.answers is None and not args.json:
-        _print_line("Answer with a number or state. Type 'remove QUESTION' to withdraw an answer, or 'done' to preview.")
-        while (question := session.next_question()) is not None:
+        _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
+                    "'remove QUESTION', or 'done' to preview.")
+
+        def apply_revision_command(response):
+            if response.startswith("remove "):
+                update = session.remove(response.split(maxsplit=1)[1])
+            elif response.startswith("revise "):
+                pieces = response.split(maxsplit=2)
+                require(len(pieces) == 3, "use: revise QUESTION STATE")
+                update = session.revise(pieces[1], pieces[2])
+            else:
+                return False
+            for notice in update["new_notifications"]:
+                _print_line("Review: " + notice["message"])
+            return True
+
+        while True:
+            question = session.next_question()
+            if question is None:
+                if not (session.answers or session.category_answers):
+                    break
+                response = _read_line("No further question. Revise, remove, or type done:")
+                if response == "done":
+                    break
+                require(apply_revision_command(response),
+                        "type revise QUESTION STATE, remove QUESTION, or done")
+                continue
             _print_line(question.get("text", question.get("question", "")))
             if question.get("kind") in {"resolution", "unsupported"}:
                 targets = question.get("question_ids", ())
@@ -304,22 +379,17 @@ def generate_command(catalog, args):
                 response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', or 'done':")
                 if response == "done":
                     break
-                if response.startswith("remove "):
-                    session.remove(response.split(maxsplit=1)[1])
-                    continue
-                pieces = response.split(maxsplit=2)
-                require(len(pieces) == 3 and pieces[0] == "revise",
-                        "use: revise QUESTION STATE")
-                session.revise(pieces[1], pieces[2])
+                require(apply_revision_command(response),
+                        "type revise QUESTION STATE, remove QUESTION, or done")
                 continue
             for number, option in enumerate(question.get("options", ()), 1):
-                label = question.get("option_labels", {}).get(option, option.replace("_", " "))
+                label = question.get("option_labels", {}).get(
+                    option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
                 _print_line(f"  {number}. {label}")
             response = _read_line("Choice or value (or done):")
             if response == "done":
                 break
-            if response.startswith("remove "):
-                session.remove(response.split(maxsplit=1)[1])
+            if apply_revision_command(response):
                 continue
             if question.get("options"):
                 decision = _option_choice(question, response)

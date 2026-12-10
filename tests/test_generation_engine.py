@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from itertools import product
+from random import Random
 import json
 from pathlib import Path
 import unittest
@@ -490,6 +491,28 @@ class PackageTests(unittest.TestCase):
         current.answer("commercial_use", "conditional", parameters={"threshold": 100})
         current.answer("commercial_redistribution", "no_preference")
         return current
+
+    def test_package_depends_on_final_decisions_not_edit_history(self):
+        expected = self.ready().package()
+        current = self.ready()
+        choices = Random(707)
+        for _ in range(32):
+            operation = choices.randrange(4)
+            if operation == 0:
+                current.revise("commercial_use", "conditional",
+                               parameters={"threshold": choices.randint(1, 10_000)})
+                current.revise("commercial_use", "conditional",
+                               parameters={"threshold": 100})
+            elif operation == 1:
+                current.revise("usage", "no_preference")
+                current.revise("usage", "permit")
+            elif operation == 2:
+                current.revise("category:commercial", "no_preference")
+                current.revise("category:commercial", "specify")
+            else:
+                current.revise("category:warranty", "explicit_absence")
+                current.revise("category:warranty", "no_preference")
+            self.assertEqual(current.package(), expected)
 
     def test_complete_deterministic_preview_and_install(self):
         current = self.ready()

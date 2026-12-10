@@ -19,6 +19,8 @@ manifest, and the qualified clause catalog.
   independent reviews document proposed text and unresolved rights, scope,
   legal review, and SCES qualification gates.
 
+The 0.2.72 selection separately qualifies two scoped normalized attribute claims. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts.
+
 No packet is promoted by its presence here. A future production attribute
 binding requires a separately selected affirmative SCES `attribute-mapping`
 claim that cites its source claim and binds the exact normalized output.

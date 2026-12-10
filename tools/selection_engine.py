@@ -247,13 +247,19 @@ class SelectionSession:
         if len(candidates) <= 1:
             return None
         states = []
+        scoped_candidates = 0
         by_id = {item.id: item for item in self.snapshot.candidates}
         for record in candidates:
             candidate = by_id[record["id"]]
             facts = candidate.facts.get(definition.id, ())
-            values = {fact.state for fact in facts
-                      if fact.state not in {"unresolved", "inapplicable"}
-                      and _usable_for_default_question(fact)}
+            qualified = [fact for fact in facts
+                         if fact.state not in {"unresolved", "inapplicable"}]
+            # Narrow qualified facts may distinguish a candidate even when a
+            # generic answer can establish only a conditional match.
+            values = {fact.state for fact in qualified}
+            if qualified and all(not _usable_for_default_question(fact)
+                                 for fact in qualified):
+                scoped_candidates += 1
             states.append(next(iter(values)) if len(values) == 1 else None)
         total_pairs = len(states) * (len(states) - 1) / 2
         counts = Counter(state for state in states if state is not None)
@@ -273,6 +279,7 @@ class SelectionSession:
             "unknown_candidates": sum(value is None for value in states),
             "distinct_known_states": len({value for value in states if value is not None}),
             "complexity": definition.complexity,
+            "scoped_candidates": scoped_candidates,
         }
 
     def next_question(self):
@@ -296,7 +303,8 @@ class SelectionSession:
                 "selection_score": round(chosen["score"], 8),
                 "known_candidates": chosen["known_candidates"],
                 "unknown_candidates": chosen["unknown_candidates"],
-                "distinct_known_states": chosen["distinct_known_states"]}
+                "distinct_known_states": chosen["distinct_known_states"],
+                "scoped_candidates": chosen["scoped_candidates"]}
 
     def progress(self):
         records = self.inspect_candidates()

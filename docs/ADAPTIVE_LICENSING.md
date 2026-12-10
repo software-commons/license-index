@@ -13,7 +13,7 @@ license-index generate --policy PATH_TO_SCES_POLICY
 
 The offline ZIP contains a deterministic projection made only after pinned policy validation. Its `choose` and `generate` commands read the archive's release and digest-bound snapshot without a policy checkout. The ZIP itself remains a development distribution unless separately published under the repository's release process.
 
-Both commands accept `--json` for machine output. Without `--answers`, JSON returns current state and the next question without prompting. `--answers FILE` replays a JSON action list; `--answers -` reads it from standard input. Interactive `choose` asks one question at a time and reports the candidate count after every answer. Its prompt accepts a numbered choice, `revise ATTRIBUTE STATE`, `remove ATTRIBUTE`, or `done`. For each substantive choice it asks whether the answer is mandatory. Interactive `generate` first establishes whether a category matters, then asks its relevant details and reports new contextual notifications. A dependent answer whose prerequisite changed must be revised or removed; `remove QUESTION` works even after that answer becomes inactive. `done` previews the current package.
+Both commands accept `--json` for machine output. Without `--answers`, JSON returns current state and the next question without prompting. `--answers FILE` replays a JSON action list; `--answers -` reads it from standard input. Interactive `choose` asks one question at a time and reports the candidate count after every answer. Its prompt accepts a numbered choice, `revise ATTRIBUTE STATE [mandatory|preference]`, `remove ATTRIBUTE`, or `done`; revision remains available after the last useful question. For each substantive choice it asks whether the answer is mandatory. Interactive `generate` first establishes whether a category matters, then asks its relevant details and reports new contextual notifications. A dependent answer whose prerequisite changed must be revised or removed; `revise QUESTION STATE` and `remove QUESTION` remain available after the last useful question. `done` previews the current package.
 
 Example machine input for selection:
 
@@ -45,7 +45,7 @@ An excerpt from the current qualified `choose` session illustrates the knowledge
 
 ```text
 $ license-index choose --policy PATH_TO_SCES_POLICY
-Knowledge release: bulk-protected-integration-0-2-71
+Knowledge release: adaptive-attribute-reference-0-2-72
 Candidates remaining: 542 of 542
 Evidence: 0 demonstrated, 0 conditional, 0 unresolved, 542 unassessed, 0 excluded
 No licensing requirement or preference has been recorded.
@@ -63,10 +63,10 @@ Do you want to set terms for how people may use the software?
 Choice or value (or done):
 1
 Should recipients be allowed to run and use the software?
-  1. permit
-  2. prohibit
-  3. conditional
-  4. no preference
+  1. Allow this
+  2. Do not allow this
+  3. Set conditions for this
+  4. No preference; skip
 ```
 
 With the current empty qualified clause catalog, choosing an operative provision leads to an `unsupported` preview identifying the missing qualified clause. No legal text is invented.
@@ -82,6 +82,7 @@ Qualified attribute facts retain `permit`, `prohibit`, `require`, `conditional`,
 The production loader consumes a pinned-policy-validated `qualified_export`. It projects an attribute only when a selected SCES claim explicitly tags `scope.licensing-attribute` with a defined ID and carries the versioned `software-commons/license-attribute-v1` value, or when `licensing/attribute-bindings/v1.json` pairs an exact selected term claim with a separately selected, affirmative SCES `attribute-mapping` claim. The latter must carry the exact versioned `software-commons/attribute-binding-v1` output and cite the source claim as a dependency; a self-declared review string is insufficient. The binding manifest is pinned to the active knowledge release and its bytes are checked in offline bundles. Existing prose profiles, discovery candidates, and unreviewed mappings cannot supply production facts. Each candidate lacking a relevant fact remains in the unresolved tier; mandatory conflicts exclude only candidates with affirmative contrary evidence. Unknowns can prevent a unique recommendation, even when a best supported candidate exists.
 
 The active canonical population is every entity whose kind is `license` and state is `active`. Exceptions, retired or historical entities, and discovery-only records do not enter the standalone candidate set. The question scorer estimates distinctions among remaining known states, discounts known-versus-unknown comparisons, and applies a complexity cost. Questions with no distinction stop. Revisions recompute all tiers and scores from the original immutable snapshot. Ties and uncertainty are reported rather than resolved by alphabetical order.
+Scoped qualified facts can cause a question to be asked when they distinguish candidates, but a generic answer leaves those candidates conditional until exact applicability is established. The CLI flags such questions, and the machine interface accepts explicit answer context.
 
 An existing-license result includes exact identity, edition, selected claim statements and limitations, evidence tiers, remaining alternatives, and commands for qualified lookup, comparison, text retrieval, and installation preview. `explain` and `compare` currently expose provisional research; their output is labeled as such and does not replace the selected evidence shown by `choose`.
 
@@ -89,7 +90,7 @@ An existing-license result includes exact identity, edition, selected claim stat
 
 `licensing/clauses/v1.json` is the versioned clause catalog. It starts empty until reusable text and its composition rules qualify. Each operative clause needs an accepted active `clause` entity with a stable `clause_key`, an exact text digest, stable version, source, applicability, expressed decisions, dependencies and exclusions. Selected `clause-meaning`, `clause-reuse`, and `clause-composition` claims must share that entity's exact subject and bind the full clause record digest. A text redistribution finding alone does not qualify editing and assembly. Whole-catalog rules require an accepted `composition-profile` entity and its selected identity and `rule-composition` claims, scoped to the exact profile and rule versions and rule digest. Existing-license equivalences likewise require exact selected claims. The renderer has no free-form language model path and refuses unsupported decisions, unresolved placeholders, contradictory dependencies, and missing prerequisites.
 
-The current 0.2.71 publication pins `sces/adoption.json`, so clause predicates are kept as an unselected [successor proposal](../research/adaptive-engines/clause-predicate-proposal.json). A future source commit and selected successor release must adopt those scopes before any clause claim can enter the production catalog.
+The current 0.2.72 publication pins `sces/adoption.json`, so clause predicates are kept as an unselected [successor proposal](../research/adaptive-engines/clause-predicate-proposal.json). A future source commit and selected successor release must adopt those scopes before any clause claim can enter the production catalog.
 
 A nonempty production clause catalog must match the exact bytes at the qualified release's frozen `source_commit`. An offline bundle carries digest-bound clause catalog bytes and the eligible clause and composition-profile entity rows. Older offline manifests can load only an empty clause catalog.
 
@@ -107,6 +108,6 @@ The machine interfaces are `KnowledgeSnapshot`, `SelectionSession`, `ClauseLibra
 
 ## Current qualification boundary
 
-This checkout's active publication has 542 active canonical licenses and 30 questions, or 16,260 possible license–attribute cells. Only 83 licenses have any selected term claim, and existing selected prose claims do not yet carry normalized attribute tags. A research census records 157 provisional candidate pairings across 35 entities, with the other 48 term-claim entities awaiting material-scope review. An independent semantic challenge review exists for the first cohort, but no mapping is production eligible without formal SCES execution receipts and exact source checks. Two clause packets and independent challenge reviews likewise remain research only; text reuse authority and complete instrument review are unresolved. The production clause catalog has no selected composable text. The engines therefore operate and report uncertainty or unsupported construction; current results cannot establish that all 542 licenses have been compared on every requested dimension or produce an arbitrary custom legal draft. The synthetic fixtures test engine behavior only and never enter the production snapshot or clause catalog.
+This checkout's active publication has 542 active canonical licenses and 30 questions, or 16,260 possible license–attribute cells. Two cells now have selected, narrowly conditional normalized findings: the GNU GPLv3 contributor essential-patent grant and OpenLDAP Public License 2.8 source-redistribution notice duty. The other 16,258 cells remain unresolved at the normalized layer; 540 licenses have no selected normalized attribute fact. Only 83 licenses have any selected term claim. A research census records 157 provisional candidate pairings across 35 entities, with the other 48 term-claim entities awaiting material-scope review. Those provisional leads are not production facts. The clause catalog has no selected composable text. The engines therefore report uncertainty or unsupported construction; they cannot establish a unique choice among the 542 licenses or produce an arbitrary custom legal draft. Synthetic fixtures test algorithm behavior only and never enter production knowledge.
 
 The [provisional research packet](../research/adaptive-engines/README.md) preserves the census, source challenges, and candidate clause work separately from production knowledge.

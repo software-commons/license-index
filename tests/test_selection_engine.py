@@ -98,7 +98,7 @@ class FrameworkTests(unittest.TestCase):
 
     def test_binding_manifest_is_release_pinned(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attribute-bindings/v1.json"
-        self.assertEqual(load_attribute_bindings(path, "bulk-protected-integration-0-2-71"), ())
+        self.assertEqual(load_attribute_bindings(path, json.loads(path.read_text(encoding="utf-8"))["knowledge_revision"]), ())
         with self.assertRaisesRegex(DataError, "mismatched"):
             load_attribute_bindings(path, "another-release")
         with patch.object(Path, "read_text", return_value=json.dumps({
@@ -434,6 +434,24 @@ class SelectionTests(unittest.TestCase):
         session.revise("use", "permit", strength="mandatory",
                        context={"territory": "zone-b"})
         self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
+
+    def test_scoped_fact_can_prompt_without_generalizing_it(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "conditional", "conditions": ["covered source use"],
+                "applicability": {"activity": "redistribute-source",
+                                  "material": "covered-source"}}}},
+            {"id": "b", "name": "B"},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "use")
+        self.assertEqual(question["scoped_candidates"], 1)
+        progress = session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(progress["candidate_count"], 2)
+        self.assertEqual({item["tier"] for item in session.inspect_candidates()},
+                         {"conditional", "unresolved"})
+        self.assertIsNone(session.result()["recommended"])
 
     def test_simple_question_wins_comparable_information(self):
         snapshot = KnowledgeSnapshot.from_fixture((

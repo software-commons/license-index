@@ -16,7 +16,7 @@ from tools.records import DataError
 
 
 ROOT = Path(__file__).resolve().parent.parent
-REVISION = "bulk-protected-integration-0-2-71"
+REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="utf-8"))["knowledge_revision"]
 
 
 class LicensingCliTests(unittest.TestCase):
@@ -74,6 +74,41 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 2)
         self.assertIsNone(result["next_question"])
         self.assertIn("No further question can distinguish", human)
+
+    def test_choose_can_revise_strength_after_last_question(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "Synthetic B", "facts": {"use_software": "prohibit"}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "permit", "y", "revise use_software permit preference", "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        self.assertEqual(result["answers"][0]["strength"], "preference")
+        self.assertEqual(result["candidate_count"], 2)
+
+    def test_generate_can_revise_after_skipping_last_category(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A"},
+        ), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, {"claims": []})), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"synthetic": "Set use terms?"}), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "2", "revise category:synthetic specify", "permit", "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
     def test_generate_replays_choices_and_reports_unqualified_text(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
