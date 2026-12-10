@@ -307,6 +307,8 @@ class SelectionTests(unittest.TestCase):
         result = session.result()
         self.assertEqual(result["recommended"]["id"], "a")
         self.assertTrue(result["unique"])
+        self.assertEqual([item["id"] for item in result["alternatives"]], ["b"])
+        self.assertEqual(result["recommended"]["known_terms"]["use"][0]["state"], "permit")
 
     def test_full_active_population_and_adaptive_question(self):
         session = SelectionSession(fixture())

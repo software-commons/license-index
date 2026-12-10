@@ -319,6 +319,12 @@ class SelectionSession:
             front_runners = [item for item in demonstrated if _rank_key(item)[:4] == top]
         unique = substantive and len(front_runners) == 1 and not uncertain
         recommended = front_runners[0] if unique else None
+        if recommended is not None:
+            candidate = next(item for item in self.snapshot.candidates
+                             if item.id == recommended["id"])
+            recommended = {**recommended,
+                           "known_terms": {key: [fact.to_dict() for fact in values]
+                                           for key, values in sorted(candidate.facts.items())}}
         conflicts = []
         if not eligible:
             for key, answer in active.items():
@@ -345,7 +351,8 @@ class SelectionSession:
             "front_runners": front_runners,
             "best_supported": sorted(eligible, key=_rank_key)[:10] if substantive else [],
             "uncertain_alternatives_count": len(uncertain),
-            "alternatives": sorted((item for item in eligible if item is not recommended),
+            "alternatives": sorted((item for item in eligible
+                                    if recommended is None or item["id"] != recommended["id"]),
                                    key=_rank_key)[:10],
             "conflicting_requirements": conflicts,
             "reconsideration": ("Revise a mandatory answer or consider custom generation."

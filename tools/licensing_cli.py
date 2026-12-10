@@ -166,8 +166,28 @@ def _format_selection(result):
                     lines.append(f"  Selected SCES attribute mapping {mapping['id']}@{mapping['revision']}")
                 for limitation in evidence.get("limitations", ()):
                     lines.append("  Limit: " + limitation)
+        remaining_terms = {key: value for key, value in recommended.get("known_terms", {}).items()
+                           if key not in recommended["evaluations"]}
+        for attribute_id, facts in remaining_terms.items():
+            for fact in facts:
+                claim = fact.get("claim") or {}
+                lines.append(f"Other selected term, {attribute_id}: {fact['state']} — "
+                             + fact.get("statement", ""))
+                lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
+                for condition in fact.get("conditions", ()):
+                    lines.append("  Condition: " + condition)
+                for limitation in fact.get("limitations", ()):
+                    lines.append("  Limit: " + limitation)
+        lines.append("Other terms may lack selected evidence; inspect the full license text before use.")
         lines.append(f"Inspect: license-index show --qualified --policy PATH {recommended['id']}")
-        lines.append(f"Compare with alternatives: license-index compare ID ID (provisional profiles)")
+        if recommended["identifiers"]:
+            lines.append("Read provisional explanation, if available: license-index explain "
+                         + recommended["identifiers"][0])
+        alternative = next((item for item in result.get("alternatives", ())
+                            if item.get("identifiers")), None)
+        if alternative and recommended["identifiers"]:
+            lines.append("Compare provisional profiles: license-index compare "
+                         + recommended["identifiers"][0] + " " + alternative["identifiers"][0])
         if recommended["identifiers"]:
             lines.append("Retrieve exact text: license-index text " + recommended["identifiers"][0])
             lines.append("Check installation recipe: license-index add " + recommended["identifiers"][0]
@@ -187,6 +207,13 @@ def _format_selection(result):
     if result["alternatives"]:
         lines.append("Other candidates: " + ", ".join(
             f"{item['name']} [{item['tier']}]" for item in result["alternatives"][:10]))
+        if recommended:
+            for item in result["alternatives"][:3]:
+                differences = [f"{key}: {value['outcome']}"
+                               for key, value in item["evaluations"].items()
+                               if value["outcome"] != recommended["evaluations"].get(key, {}).get("outcome")]
+                if differences:
+                    lines.append(f"Alternative {item['name']}: " + ", ".join(differences))
     return "\n".join(lines)
 
 
