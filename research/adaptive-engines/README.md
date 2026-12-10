@@ -24,3 +24,5 @@ binding requires a separately selected affirmative SCES `attribute-mapping`
 claim that cites its source claim and binds the exact normalized output.
 Production clauses require selected meaning, reuse, and composition claims,
 including exact text and interaction checks.
+
+The owner's scoped grant is preserved at `sces/artifacts/adaptive-six-original-clauses-v2/owner-grant--1.json` and two unselected SCES source records pin the exact grant and v2 packet bytes. `clause-rights-formal-handoff.md` summarizes fresh Codex research/review captures. Rights chain, clause meaning, and admission remain unresolved; none of these files enters the production clause catalog.
