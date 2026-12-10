@@ -96,8 +96,8 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3186,
-      "recorded_independently_reviewed_claims": 2133,
+      "recorded_claim_revisions": 3188,
+      "recorded_independently_reviewed_claims": 2135,
       "recorded_invalidated_claim_revisions": 959,
       "selected_claims": 2019,
       "status": "qualified-selection"
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,019-claim SCES selection at research cutoff 2026-12-06T19:07:32Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts; this checkpoint reports the active qualified selection.",
+  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,019-claim SCES selection at research cutoff 2026-12-06T19:07:32Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts; this checkpoint reports the active qualified selection. Two later independently reviewed attribute claims are retained as unselected evidence; the 0.2.71 selection is unchanged.",
   "predecessor": {
-    "commit": "a2e182203b71c9c41e8b92f01bfe80e6e873fb5b",
-    "sha256": "67a4ec321698b75133d6c0434d4b39365b2e768103a0ce13e82ac4f8a9d32f44",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json"
+    "commit": "e84abe93b112502171d391caf6bcd792791fc7b0",
+    "sha256": "62a9f0cba17144580e8874f8b3220994cf608ab987918c8cfa3762036cb514a5",
+    "snapshot": "registry/coverage/snapshots/2026-12-07-bulk-protected-integration-qualified-0-2-71.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -259,10 +259,11 @@
       "Admit twenty-one additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
       "Admit fifteen additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
       "Admit twenty additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
-      "Select the existing 2,019 independently reviewed claims in the distinct 0.2.71 SCES release, pinned to source checkpoint 7ac62f4e75751d06e0f58e79c55f87c6349d154e. All 840 candidate dispositions and 371 provisional explanations remain in the source checkpoint. The invalid intermediate coverage checkpoint is retained in the exact rejected-PR history bundle; earlier SCES release histories remain in their evidence archives. The prior active selection is explicitly withdrawn at the advised source checkpoint before this successor qualifies the prepared entities."
+      "Select the existing 2,019 independently reviewed claims in the distinct 0.2.71 SCES release, pinned to source checkpoint 7ac62f4e75751d06e0f58e79c55f87c6349d154e. All 840 candidate dispositions and 371 provisional explanations remain in the source checkpoint. The invalid intermediate coverage checkpoint is retained in the exact rejected-PR history bundle; earlier SCES release histories remain in their evidence archives. The prior active selection is explicitly withdrawn at the advised source checkpoint before this successor qualifies the prepared entities.",
+      "Record independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims without selecting either. Preserve the 2,019-claim 0.2.71 release, all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-07-bulk-protected-integration-qualified-0-2-71.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-10-reviewed-unselected-attribute-claims.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

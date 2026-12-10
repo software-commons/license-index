@@ -52,6 +52,12 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         return "unknown"
     if fact.state == "inapplicable":
         return "inapplicable"
+    # Metadata is not required for a generic question, but a caller that
+    # supplies it must not match a fact from a different exact edition or
+    # representation.
+    for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
+        if key in fact.scope and answer.context[key] != fact.scope[key]:
+            return "inapplicable"
     for key, expected in fact.applicability.items():
         actual = answer.context.get(key)
         if actual is None:

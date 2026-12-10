@@ -245,6 +245,33 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_explicit_edition_context_cannot_match_another_edition(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "edition-two", "name": "Edition Two", "edition": "v2",
+             "facts": {"use": {"state": "permit", "scope": {"edition": "v2"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory",
+                       context={"material": "software", "edition": "v1"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+        session.revise("use", "permit", context={"material": "software", "edition": "v2"})
+        self.assertEqual(session.result()["recommended"]["id"], "edition-two")
+
+    def test_wrong_edition_is_inapplicable_before_missing_activity(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "edition-two", "name": "Edition Two", "edition": "v2",
+             "facts": {"use": {"state": "conditional", "conditions": ["for covered use"],
+                                "scope": {"edition": "v2"},
+                                "applicability": {"activity": "covered-use"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "conditional", strength="mandatory",
+                       conditions=("for covered use",),
+                       context={"material": "software", "edition": "v1"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+
     def test_new_scope_dimensions_default_to_uncertainty(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), (
             {"id": "a", "name": "Synthetic A", "facts": {
