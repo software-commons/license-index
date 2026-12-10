@@ -1,14 +1,18 @@
 """CLI presentation tests with explicitly synthetic engine inputs."""
 
 from argparse import Namespace
+from hashlib import sha256
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from tools.index import parser
-from tools.licensing_cli import choose_command, generate_command
+from tools.licensing_cli import (_checked_offline_clause_provenance,
+                                 choose_command, generate_command)
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
+from tools.records import DataError
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,6 +20,21 @@ REVISION = "bulk-protected-integration-0-2-71"
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
+        catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
+        entities = json.dumps([{"id": "accepted-clause", "kind": "clause"}]).encode()
+        manifest = {"clauses_sha256": sha256(catalog).hexdigest(),
+                    "qualified_entities_sha256": sha256(entities).hexdigest()}
+        self.assertEqual(_checked_offline_clause_provenance(manifest, catalog, entities),
+                         json.loads(entities))
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance(manifest, catalog + b" ", entities)
+        with self.assertRaisesRegex(DataError, "entity integrity"):
+            _checked_offline_clause_provenance(manifest, catalog, entities + b" ")
+        self.assertEqual(_checked_offline_clause_provenance({}, catalog), [])
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance({}, b'{"clauses":[{}]}')
+
     def test_parser_exposes_both_engine_commands(self):
         self.assertEqual(parser().parse_args(["choose", "--json"]).command, "choose")
         self.assertEqual(parser().parse_args(["generate", "--json"]).command, "generate")

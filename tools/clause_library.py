@@ -12,7 +12,7 @@ import json
 import re
 from typing import Mapping
 
-from .records import DataError
+from .records import DataError, OPAQUE_ID
 
 
 class ClauseError(DataError):
@@ -27,10 +27,7 @@ _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
 _RULE_KINDS = {"contradiction", "risk", "require_answer"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
-_MEANING_PREDICATES = {
-    "clause-meaning", "permission", "restriction", "condition", "explicit-absence",
-    "notice-obligation", "source-disclosure", "reciprocity", "attribution", "patent-grant",
-}
+_MEANING_PREDICATES = {"clause-meaning"}
 
 
 def _check(condition, message):
@@ -82,7 +79,7 @@ class ClauseLibrary:
     machine-readable claim value binds its role, exact text and source.
     """
 
-    def __init__(self, data: Mapping, *, selected_claims=(), synthetic=False):
+    def __init__(self, data: Mapping, *, selected_claims=(), eligible_entities=(), synthetic=False):
         _check(isinstance(data, Mapping) and data.get("schema_version") == "1.0.0",
                "unsupported clause library schema")
         self.version = data["schema_version"]
@@ -92,6 +89,7 @@ class ClauseLibrary:
         self.synthetic = bool(synthetic)
         self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
                                 for item in selected_claims}
+        self.eligible_entities = {row["id"]: row for row in eligible_entities}
         self.clauses = {}
         for raw in data.get("clauses", ()):
             clause = self._validate_clause(raw)
@@ -108,7 +106,7 @@ class ClauseLibrary:
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
 
-    def _selected(self, ref, label, *, role=None, target=None):
+    def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
         _check(key in self.selected_claims,
                f"{label}: claim {key[0]} revision {key[1]} is not in the validated selection")
@@ -117,15 +115,19 @@ class ClauseLibrary:
             return ref
         predicates = {
             "meaning": _MEANING_PREDICATES,
-            "reuse": {"clause-reuse", "text-redistribution"},
-            "composition": {"clause-composition"},
+            "reuse": {"clause-reuse"},
+            "composition": ({"rule-composition"}
+                            if target.get("target_kind") == "composition-rule"
+                            else {"clause-composition"}),
             "equivalence": {"license-equivalence"},
         }
         _check(role in predicates and claim.get("predicate") in predicates[role],
                f"{label}: selected claim has the wrong predicate for {role}")
+        _check(subject is not None and claim.get("subject") == subject,
+               f"{label}: selected claim has the wrong subject")
         categories = {
             "meaning": {"normative", "derived"},
-            "reuse": {"normative", "derived", "documented"},
+            "reuse": {"normative", "derived"},
             "composition": {"normative", "derived"},
             "equivalence": {"normative", "derived"},
         }
@@ -146,6 +148,26 @@ class ClauseLibrary:
             _check(scope.get("clause-id") == target["target_id"]
                    and scope.get("clause-version") == target["target_version"],
                    f"{label}: selected claim scope does not match the clause")
+            if role == "meaning":
+                _check(scope.get("text-revision") == target["text_sha256"]
+                       and all(isinstance(scope.get(field), str) and scope[field]
+                               for field in ("material", "activity")),
+                       f"{label}: selected meaning scope is incomplete")
+            elif role == "reuse":
+                _check(scope.get("text-revision") == target["text_sha256"]
+                       and scope.get("reuse-action") == "compose"
+                       and isinstance(scope.get("rights-holder"), str)
+                       and bool(scope["rights-holder"]),
+                       f"{label}: selected reuse scope is incomplete")
+        if role == "composition":
+            _check(scope.get("spec-revision") == target.get("record_sha256", target.get("rule_sha256")),
+                   f"{label}: selected composition scope does not match the record")
+            if target.get("target_kind") == "composition-rule":
+                _check(scope.get("profile-key") == target["profile_key"]
+                       and scope.get("profile-version") == target["profile_version"]
+                       and scope.get("rule-id") == target["target_id"]
+                       and scope.get("rule-version") == target["target_version"],
+                       f"{label}: selected composition rule scope does not match the profile")
         if role == "reuse":
             _check(binding.get("reuse_scope") == "compose",
                    f"{label}: selected claim does not qualify composition rights")
@@ -165,6 +187,31 @@ class ClauseLibrary:
                f"{identifier}: clause text digest mismatch")
         _check(raw.get("reuse_scope") == "compose",
                f"{identifier}: exact clause composition rights are not recorded")
+        if self.synthetic:
+            entity = raw.get("synthetic_entity")
+            _check(isinstance(entity, dict) and entity.get("kind") == "clause"
+                   and entity.get("clause_key") == identifier
+                   and entity.get("state") == "active"
+                   and isinstance(entity.get("id"), str) and entity["id"],
+                   f"{identifier}: explicit synthetic clause entity is required")
+            subject = f"e-{entity['id']}"
+        else:
+            entity_id = raw.get("entity_id")
+            _check(isinstance(entity_id, str) and OPAQUE_ID.fullmatch(entity_id),
+                   f"{identifier}: accepted clause entity ID is required")
+            entity = self.eligible_entities.get(entity_id)
+            _check(isinstance(entity, dict) and entity.get("kind") == "clause"
+                   and entity.get("state") == "active"
+                   and entity.get("clause_key") == identifier,
+                   f"{identifier}: no matching accepted clause entity")
+            identity_ref = entity.get("identity_claim")
+            identity_key = _claim_key(identity_ref)
+            identity = self.selected_claims.get(identity_key)
+            _check(isinstance(identity, dict) and identity.get("subject") == f"e-{entity_id}"
+                   and identity.get("predicate") == "clause-identity"
+                   and identity.get("polarity") == "affirmative",
+                   f"{identifier}: accepted clause identity is not selected")
+            subject = f"e-{entity_id}"
         qualifications = raw.get("qualifications")
         _check(isinstance(qualifications, dict),
                f"{identifier}: meaning and reuse qualifications are required")
@@ -206,13 +253,14 @@ class ClauseLibrary:
             "order": order, "variables": list(variables),
             "applicability": applicability, "source": source,
             "reuse_scope": raw["reuse_scope"],
+            "entity_id": raw.get("entity_id", entity["id"]),
         })
         binding_target = {"target_kind": "clause", "target_id": identifier,
                           "target_version": version, "text_sha256": digest,
                           "record_sha256": record_digest, "source": source}
-        for role in ("meaning", "reuse"):
+        for role in ("meaning", "reuse", "composition"):
             self._selected(qualifications.get(role), f"{identifier} {role}",
-                           role=role, target=binding_target)
+                           role=role, target=binding_target, subject=subject)
         return {
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,
@@ -220,6 +268,7 @@ class ClauseLibrary:
             "requires": requires, "excludes": excludes, "variables": variables,
             "qualifications": qualifications,
             "source": source, "applicability": applicability,
+            "entity_id": entity["id"],
         }
 
     def _validate_rule(self, raw):
@@ -240,20 +289,49 @@ class ClauseLibrary:
                    for value in question_ids), f"rule {identifier} has invalid question IDs")
         _check(raw["kind"] == "risk" or bool(question_ids),
                f"rule {identifier} requires targeted question IDs")
+        profile_key, profile_version = raw.get("profile_key"), raw.get("profile_version")
+        if not self.synthetic:
+            _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
+                   and isinstance(profile_version, str) and _VERSION.fullmatch(profile_version),
+                   f"rule {identifier}: exact composition profile key and version are required")
         rule_digest = _fingerprint({
             "id": identifier, "version": raw["version"], "kind": raw["kind"],
             "when": list(when), "message": raw["message"],
             "question_ids": list(question_ids),
+            "profile_key": profile_key, "profile_version": profile_version,
+            "profile_entity_id": raw.get("profile_entity_id"),
         })
+        subject = None
+        if not self.synthetic:
+            profile_id = raw.get("profile_entity_id")
+            _check(isinstance(profile_id, str) and OPAQUE_ID.fullmatch(profile_id),
+                   f"rule {identifier}: accepted composition profile is required")
+            profile = self.eligible_entities.get(profile_id)
+            _check(isinstance(profile, dict) and profile.get("kind") == "composition-profile"
+                   and profile.get("state") == "active"
+                   and profile.get("profile_key") == profile_key,
+                   f"rule {identifier}: no matching accepted composition profile")
+            identity = self.selected_claims.get(_claim_key(profile.get("identity_claim")))
+            _check(isinstance(identity, dict) and identity.get("subject") == f"e-{profile_id}"
+                   and identity.get("predicate") == "composition-profile-identity"
+                   and identity.get("polarity") == "affirmative",
+                   f"rule {identifier}: composition profile identity is not selected")
+            subject = f"e-{profile_id}"
         self._selected(raw.get("qualification"), f"rule {identifier}",
                        role="composition",
                        target={"target_kind": "composition-rule", "target_id": identifier,
                                "target_version": raw["version"],
-                               "rule_sha256": rule_digest})
+                               "rule_sha256": rule_digest,
+                               "profile_entity_id": raw.get("profile_entity_id"),
+                               "profile_key": profile_key,
+                               "profile_version": profile_version},
+                       subject=subject)
         return {"id": identifier, "version": raw["version"], "kind": raw["kind"],
                 "when": when, "message": raw["message"],
                 "question_ids": question_ids, "qualification": raw["qualification"],
-                "rule_sha256": rule_digest}
+                "rule_sha256": rule_digest,
+                "profile_key": profile_key, "profile_version": profile_version,
+                "profile_entity_id": raw.get("profile_entity_id")}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
@@ -265,13 +343,19 @@ class ClauseLibrary:
         _check(isinstance(route, dict) and route.get("identifier") == raw["identifier"]
                and isinstance(route.get("sha256"), str) and _HEX.fullmatch(route["sha256"]),
                "existing-license equivalence needs an exact authoritative text route")
+        entity = self.eligible_entities.get(raw["entity_id"])
+        if not self.synthetic:
+            _check(isinstance(entity, dict) and entity.get("kind") == "license"
+                   and entity.get("state") == "active",
+                   "existing-license equivalence requires an accepted license entity")
         self._selected(raw.get("qualification"), "existing-license equivalence",
                        role="equivalence",
                        target={"target_kind": "license-equivalence",
                                "target_id": raw["entity_id"],
                                "identifier": raw["identifier"],
                                "spec_sha256": raw["spec_sha256"],
-                               "text_route": route})
+                               "text_route": route},
+                       subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
         return dict(raw)
 
     def _check_cycles(self):

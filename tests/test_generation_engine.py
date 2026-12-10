@@ -12,14 +12,16 @@ from io import BytesIO
 from tools.clause_library import ClauseError, ClauseLibrary
 from tools.generation_engine import GenerationError, GenerationSession
 from tools.li_install import InstallError
-from tools.licensing_framework import AttributeDefinition, load_definitions
+from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
+from tools.qualification import _binding_specs, _validate_entities
 from tools.records import encode
 
 
 MEANING = {"kind": "claim", "id": "synthetic-meaning", "revision": 1}
 REUSE = {"kind": "claim", "id": "synthetic-reuse", "revision": 1}
+COMPOSITION = {"kind": "claim", "id": "synthetic-composition", "revision": 1}
 INTERACTION = {"kind": "claim", "id": "synthetic-interaction", "revision": 1}
-SELECTED = [MEANING, REUSE, INTERACTION]
+SELECTED = [MEANING, REUSE, COMPOSITION, INTERACTION]
 REVISION = "synthetic-qualification-fixture-v1"
 
 
@@ -31,8 +33,11 @@ def clause(identifier, text, expressions, *, requires=(), excludes=(), order=10)
             "requires": list(requires), "excludes": list(excludes),
             "variables": ["COMMERCIAL_USE_THRESHOLD"]
                          if "{{COMMERCIAL_USE_THRESHOLD}}" in text else [],
-            "qualifications": {"meaning": MEANING, "reuse": REUSE},
-            "reuse_scope": "compose", "source": {"kind": "synthetic-test"}}
+            "qualifications": {"meaning": MEANING, "reuse": REUSE,
+                               "composition": COMPOSITION},
+            "reuse_scope": "compose", "source": {"kind": "synthetic-test"},
+            "synthetic_entity": {"id": f"synthetic-{identifier}", "kind": "clause",
+                                 "clause_key": identifier, "state": "active"}}
 
 
 def definitions():
@@ -279,13 +284,20 @@ class ClauseTests(unittest.TestCase):
 
     def test_production_clause_requires_exact_structured_selected_claims(self):
         record = clause("test-clause", "Synthetic text.", [("usage", "permit")])
+        entity_id = "123456789abc4def8abc123456789abc"
+        record["entity_id"] = entity_id
+        entity = {"id": entity_id, "kind": "clause", "state": "active",
+                  "clause_key": record["id"],
+                  "identity_claim": {"kind": "claim", "id": "test-clause-identity", "revision": 1}}
+        identity = {**entity["identity_claim"], "subject": f"e-{entity_id}",
+                    "predicate": "clause-identity", "polarity": "affirmative"}
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": [record], "rules": []}
         with self.assertRaises(ClauseError):
             ClauseLibrary(data, selected_claims=[MEANING, REUSE])
 
         def selected_row(ref, role, predicate, *, digest=None):
-            record_digest = ClauseLibrary(data, selected_claims=[MEANING, REUSE],
+            record_digest = ClauseLibrary(data, selected_claims=[MEANING, REUSE, COMPOSITION],
                                           synthetic=True).clauses[record["id"]]["record_sha256"]
             binding = {"schema": "software-commons/clause-qualification-v1",
                        "role": role, "target_kind": "clause", "target_id": record["id"],
@@ -297,29 +309,125 @@ class ClauseTests(unittest.TestCase):
                 binding["reuse_scope"] = "compose"
             return {**ref, "predicate": predicate, "category": "normative",
                     "polarity": "affirmative", "value": json.dumps(binding),
+                    "subject": f"e-{entity_id}",
                     "scope": {"clause-id": record["id"],
-                              "clause-version": record["version"]}}
+                              "clause-version": record["version"],
+                              **({"text-revision": record["text_sha256"],
+                                  "material": "software", "activity": "use"}
+                                 if role == "meaning" else {}),
+                              **({"text-revision": record["text_sha256"],
+                                  "rights-holder": "synthetic-owner", "reuse-action": "compose"}
+                                 if role == "reuse" else {}),
+                              **({"spec-revision": record_digest} if role == "composition" else {})}}
 
-        meaning = selected_row(MEANING, "meaning", "permission")
-        reuse = selected_row(REUSE, "reuse", "text-redistribution")
-        self.assertIn("test-clause", ClauseLibrary(data, selected_claims=[meaning, reuse]).clauses)
+        meaning = selected_row(MEANING, "meaning", "clause-meaning")
+        reuse = selected_row(REUSE, "reuse", "clause-reuse")
+        composition = selected_row(COMPOSITION, "composition", "clause-composition")
+        selected = [identity, meaning, reuse, composition]
+        def checked(rows=selected, entities=(entity,)):
+            return ClauseLibrary(data, selected_claims=rows, eligible_entities=entities)
+        self.assertIn("test-clause", checked().clauses)
         with self.assertRaisesRegex(ClauseError, "affirmative"):
-            ClauseLibrary(data, selected_claims=[{**meaning, "polarity": "negative"}, reuse])
+            checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
-            ClauseLibrary(data, selected_claims=[meaning, {**reuse, "category": "descriptive"}])
+            checked([identity, meaning, {**reuse, "category": "descriptive"}, composition])
         with self.assertRaises(ClauseError):
-            ClauseLibrary(data, selected_claims=[meaning,
-                                                selected_row(REUSE, "reuse", "permission")])
+            checked([identity, meaning, selected_row(REUSE, "reuse", "permission"), composition])
         with self.assertRaises(ClauseError):
-            ClauseLibrary(data, selected_claims=[meaning,
-                                                selected_row(REUSE, "reuse", "text-redistribution",
-                                                             digest="0" * 64)])
-        altered = selected_row(REUSE, "reuse", "text-redistribution")
+            checked([identity, meaning, selected_row(REUSE, "reuse", "clause-reuse",
+                                                     digest="0" * 64), composition])
+        altered = selected_row(REUSE, "reuse", "clause-reuse")
         value = json.loads(altered["value"])
         value["record_sha256"] = "0" * 64
         altered["value"] = json.dumps(value)
         with self.assertRaises(ClauseError):
-            ClauseLibrary(data, selected_claims=[meaning, altered])
+            checked([identity, meaning, altered, composition])
+        with self.assertRaisesRegex(ClauseError, "not in the validated selection"):
+            checked([identity, meaning, reuse])
+        with self.assertRaisesRegex(ClauseError, "wrong subject"):
+            checked([identity, {**meaning, "subject": "e-00000000000040008000000000000000"},
+                     reuse, composition])
+        with self.assertRaisesRegex(ClauseError, "wrong subject"):
+            checked([identity, meaning, reuse,
+                     {**composition, "subject": "e-00000000000040008000000000000000"}])
+        stale = {**composition, "value": json.dumps({**json.loads(composition["value"]),
+                                                     "record_sha256": "0" * 64})}
+        with self.assertRaisesRegex(ClauseError, "exact target"):
+            checked([identity, meaning, reuse, stale])
+        with self.assertRaisesRegex(ClauseError, "matching accepted clause entity"):
+            checked(entities=({**entity, "kind": "license"},))
+        with self.assertRaisesRegex(ClauseError, "matching accepted clause entity"):
+            checked(entities=())
+        record["order"] += 1
+        with self.assertRaisesRegex(ClauseError, "exact target"):
+            checked()
+
+    def test_clause_entities_are_distinct_from_license_candidates(self):
+        def entity(identifier, kind, key=None):
+            row = {"id": identifier, "kind": kind, "name": kind,
+                   "state": "active", "identity_claim": {"kind": "claim",
+                   "id": f"identity-{kind}", "revision": 1},
+                   "candidate_ids": [identifier] if kind == "license" else [], "aliases": [],
+                   "crosswalks": [], "relations": []}
+            if key is not None:
+                row["clause_key" if kind == "clause" else "profile_key"] = key
+            return row
+        license_entity = entity("11111111111141118111111111111111", "license")
+        clause_entity = entity("22222222222242228222222222222222", "clause", "usage-grant")
+        profile_entity = entity("33333333333343338333333333333333",
+                                "composition-profile", "basic-profile")
+        rows = [license_entity, clause_entity, profile_entity]
+        _validate_entities({row["id"]: row for row in rows})
+        self.assertEqual(next(_binding_specs(clause_entity))[1], "clause-identity")
+        self.assertEqual(next(_binding_specs(profile_entity))[1],
+                         "composition-profile-identity")
+        snapshot = KnowledgeSnapshot.from_qualified_export(
+            {"release": {"repository": "software-commons/license-index",
+                         "synthetic": False, "outcome": "qualified",
+                         "release": REVISION, "source_commit": "a" * 40},
+             "entities": rows, "claims": []},
+            definitions(), validated=True)
+        self.assertEqual([row.id for row in snapshot.candidates], [license_entity["id"]])
+
+    def test_global_rule_uses_profile_subject_and_distinct_scope(self):
+        profile_id = "44444444444444448444444444444444"
+        identity_ref = {"kind": "claim", "id": "profile-identity", "revision": 1}
+        profile = {"id": profile_id, "kind": "composition-profile", "state": "active",
+                   "profile_key": "basic-profile", "identity_claim": identity_ref}
+        identity = {**identity_ref, "subject": f"e-{profile_id}",
+                    "predicate": "composition-profile-identity", "polarity": "affirmative"}
+        rule = {"id": "usage-rule", "version": "1.0.0", "kind": "require_answer",
+                "when": [{"attribute": "usage", "decision": "permit"}],
+                "question_ids": ["usage"], "message": "Review usage.",
+                "profile_entity_id": profile_id, "profile_key": "basic-profile",
+                "profile_version": "1.0.0", "qualification": INTERACTION}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [], "rules": [rule]}
+        digest = ClauseLibrary(data, selected_claims=[INTERACTION],
+                               synthetic=True).rules[0]["rule_sha256"]
+        binding = {"schema": "software-commons/clause-qualification-v1",
+                   "role": "composition", "target_kind": "composition-rule",
+                   "target_id": rule["id"], "target_version": rule["version"],
+                   "rule_sha256": digest, "profile_entity_id": profile_id,
+                   "profile_key": rule["profile_key"],
+                   "profile_version": rule["profile_version"]}
+        selected = {**INTERACTION, "subject": f"e-{profile_id}",
+                    "predicate": "rule-composition", "category": "normative",
+                    "polarity": "affirmative", "value": json.dumps(binding),
+                    "scope": {"profile-key": "basic-profile", "profile-version": "1.0.0",
+                              "rule-id": "usage-rule", "rule-version": "1.0.0",
+                              "spec-revision": digest}}
+        def checked(claim=selected):
+            return ClauseLibrary(data, selected_claims=[identity, claim],
+                                 eligible_entities=[profile])
+        self.assertEqual(checked().rules[0]["id"], "usage-rule")
+        with self.assertRaisesRegex(ClauseError, "wrong predicate"):
+            checked({**selected, "predicate": "clause-composition"})
+        with self.assertRaisesRegex(ClauseError, "wrong subject"):
+            checked({**selected, "subject": "e-00000000000040008000000000000000"})
+        with self.assertRaisesRegex(ClauseError, "rule scope"):
+            checked({**selected, "scope": {**selected["scope"],
+                                           "profile-version": "2.0.0"}})
 
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])

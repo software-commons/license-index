@@ -1157,10 +1157,18 @@ def validate_licensing_inputs(catalog, report, claims):
             "licensing question and clause catalogs are required")
     definitions = load_definitions(definitions_path)
     load_category_prompts(definitions_path)
-    library = ClauseLibrary(read(library_path), selected_claims=claims)
+    library = ClauseLibrary(read(library_path), selected_claims=claims,
+                            eligible_entities=(qualified_export(catalog, report, claims)["entities"]
+                                               if report is not None else ()))
     if report is not None:
         require(library.knowledge_revision == report["release"],
                 "clause library knowledge revision differs from qualified release")
+        if library.clauses or library.rules or library.equivalences:
+            path = "licensing/clauses/v1.json"
+            frozen = _git_blobs(catalog.root, report["source_commit"], path).get(path)
+            require(frozen is not None and _git(catalog.root, "cat-file", "blob", frozen)
+                    == _exact_file(library_path),
+                    "clause catalog differs from the frozen qualified source")
         bindings = load_attribute_bindings(bindings_path, report["release"])
         KnowledgeSnapshot.from_qualified_export(
             qualified_export(catalog, report, claims), definitions,
@@ -1270,6 +1278,8 @@ def bundle(catalog, output, *, policy=None):
                 validated=True, bindings=bindings, bindings_reviewed=True)
             payload = encode(projection.to_dict())
             claims_payload = encode(checked_claims)
+            entities_payload = encode([row for row in catalog.entities.values()
+                                       if row["kind"] in {"clause", "composition-profile"}])
             manifest = {
                 "schema_version": "1.0.0", "status": "checked-development-projection",
                 "release": report["release"], "source_commit": report["source_commit"],
@@ -1277,9 +1287,12 @@ def bundle(catalog, output, *, policy=None):
                 "definitions_sha256": sha256(_exact_file(root / "licensing/attributes/v1.json")).hexdigest(),
                 "bindings_sha256": sha256(_exact_file(root / "licensing/attribute-bindings/v1.json")).hexdigest(),
                 "selected_claims_sha256": sha256(claims_payload).hexdigest(),
+                "qualified_entities_sha256": sha256(entities_payload).hexdigest(),
+                "clauses_sha256": sha256(_exact_file(root / "licensing/clauses/v1.json")).hexdigest(),
             }
             archive_entry(archive, "licensing/qualified-snapshot-v1.json", payload)
             archive_entry(archive, "licensing/selected-claims-v1.json", claims_payload)
+            archive_entry(archive, "licensing/qualified-entities-v1.json", entities_payload)
             archive_entry(archive, "licensing/qualified-snapshot-manifest-v1.json", encode(manifest))
         for name in sorted(files):
             archive_entry(archive, name, _exact_file(local_path(root, name)))

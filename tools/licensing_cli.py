@@ -17,7 +17,29 @@ DEFINITIONS = "licensing/attributes/v1.json"
 BINDINGS = "licensing/attribute-bindings/v1.json"
 ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
 ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
+ARCHIVED_ENTITIES = "licensing/qualified-entities-v1.json"
 ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
+
+
+def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None):
+    clause_digest = manifest.get("clauses_sha256")
+    if clause_digest is None:
+        catalog = json.loads(clauses_raw)
+        require(not catalog.get("clauses") and not catalog.get("rules")
+                and not catalog.get("equivalences"),
+                "offline clause catalog integrity check failed")
+    else:
+        require(sha256(clauses_raw).hexdigest() == clause_digest,
+                "offline clause catalog integrity check failed")
+    entities_digest = manifest.get("qualified_entities_sha256")
+    if entities_digest is None:
+        require(entities_raw is None, "offline qualified entity manifest is missing")
+        return []
+    require(entities_raw is not None and sha256(entities_raw).hexdigest() == entities_digest,
+            "offline qualified entity integrity check failed")
+    entities = json.loads(entities_raw)
+    require(isinstance(entities, list), "invalid offline qualified entities")
+    return entities
 
 
 def load_knowledge(catalog, policy):
@@ -32,7 +54,7 @@ def load_knowledge(catalog, policy):
         return KnowledgeSnapshot.from_qualified_export(
             export, definitions, validated=True, bindings=bindings,
             bindings_reviewed=True), {
-            "release": report, "claims": claims,
+            "release": report, "claims": claims, "entities": export["entities"],
         }
     snapshot_path = catalog.root / ARCHIVED_SNAPSHOT
     manifest_path = catalog.root / ARCHIVED_MANIFEST
@@ -42,6 +64,10 @@ def load_knowledge(catalog, policy):
     raw = snapshot_path.read_bytes()
     claims_raw = (catalog.root / ARCHIVED_CLAIMS).read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    clause_bytes = (catalog.root / "licensing/clauses/v1.json").read_bytes()
+    entities_raw = ((catalog.root / ARCHIVED_ENTITIES).read_bytes()
+                    if manifest.get("qualified_entities_sha256") is not None else None)
+    entities = _checked_offline_clause_provenance(manifest, clause_bytes, entities_raw)
     require(manifest.get("schema_version") == "1.0.0"
             and manifest.get("status") == "checked-development-projection"
             and manifest.get("sha256") == sha256(raw).hexdigest()
@@ -59,7 +85,7 @@ def load_knowledge(catalog, policy):
             and isinstance(json.loads(claims_raw), list),
             "offline qualified snapshot release mismatch")
     return snapshot, {"release": {"release": snapshot.revision},
-                      "claims": json.loads(claims_raw)}
+                      "claims": json.loads(claims_raw), "entities": entities}
 
 
 def _answer_actions(path):
@@ -221,7 +247,8 @@ def generate_command(catalog, args):
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
     library_data = json.loads((catalog.root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-    library = ClauseLibrary(library_data, selected_claims=provenance["claims"])
+    library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
+                            eligible_entities=provenance.get("entities", ()))
     session = GenerationSession(
         snapshot, library,
         category_prompts=load_category_prompts(catalog.root / DEFINITIONS),
