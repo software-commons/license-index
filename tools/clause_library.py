@@ -513,7 +513,11 @@ class ClauseLibrary:
                                "spec_sha256": raw["spec_sha256"],
                                "text_route": route},
                        subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
-        return deepcopy(raw)
+        try:
+            # JSON normalization strips caller-defined copy hooks and nested aliases.
+            return json.loads(json.dumps(raw, sort_keys=True, allow_nan=False))
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("invalid exact existing-license equivalence") from error
 
     def _check_cycles(self):
         pending = set()

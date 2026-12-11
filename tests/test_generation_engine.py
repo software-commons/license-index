@@ -780,10 +780,14 @@ class PackageTests(unittest.TestCase):
         digest = sha256(encode({"decisions": spec["decisions"],
                                 "category_decisions": spec["category_decisions"],
                                 "context": spec["context"]})).hexdigest()
+        class StickyRoute(dict):
+            def __deepcopy__(self, memo):
+                return self
+
         alternative = {
             "spec_sha256": digest, "entity_id": "synthetic-existing-instrument",
             "identifier": "Synthetic-1.0", "qualification": INTERACTION,
-            "text_route": {"identifier": "Synthetic-1.0", "sha256": "a" * 64},
+            "text_route": StickyRoute(identifier="Synthetic-1.0", sha256="a" * 64),
         }
         current.library = library(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)

@@ -6,7 +6,6 @@ facts. The separate clause library is the sole authority for emitted legal text.
 
 from __future__ import annotations
 
-from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -641,9 +640,10 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
-        equivalents = deepcopy(sorted((row for row in self.library.equivalences
-                                       if row["spec_sha256"] == semantic_fingerprint),
-                                      key=lambda row: (row["identifier"], row["entity_id"])))
+        equivalents = json.loads(encode(sorted(
+            (row for row in self.library.equivalences
+             if row["spec_sha256"] == semantic_fingerprint),
+            key=lambda row: (row["identifier"], row["entity_id"]))))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
