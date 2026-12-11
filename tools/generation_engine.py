@@ -161,7 +161,8 @@ class GenerationSession:
                              "qualification": "structural-logic"})
         effective = set(self._active_records())
         for identifier in sorted(recorded.keys() - effective):
-            parents = sorted(self.by_id[identifier].activate_when)
+            parents = sorted(set(self.by_id[identifier].activate_when)
+                             | set(self.by_id[identifier].activate_any))
             rows.append({
                 "id": f"inactive-dependent-{identifier}", "kind": "contradiction",
                 "message": (f"The earlier answer for {identifier.replace('_', ' ')} no longer "
@@ -435,6 +436,13 @@ class GenerationSession:
                 if parent in records and records[parent]["decision"] in states:
                     relationships["conditions"].append({
                         "term": definition.id, "qualifies": parent,
+                    })
+            if definition.activate_any:
+                matched = sorted(parent for parent, states in definition.activate_any.items()
+                                 if parent in records and records[parent]["decision"] in states)
+                if matched:
+                    relationships["conditions"].append({
+                        "term": definition.id, "qualifies_any": matched,
                     })
             if definition.category == "exceptions":
                 relationships["exceptions"].append(definition.id)

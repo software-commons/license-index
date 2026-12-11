@@ -541,14 +541,16 @@ class ClauseLibrary:
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
         applied_profile = None
         if profiles:
-            expanded = None
             eligible_ids = {row["id"] for row in eligible}
-            for profile in profiles:
-                fixed = frozenset(profile["clauses"])
-                if fixed <= eligible_ids and closure(fixed) == fixed:
-                    expanded = fixed
-                    applied_profile = profile
-                    break
+            viable = [profile for profile in profiles
+                      if frozenset(profile["clauses"]) <= eligible_ids
+                      and closure(frozenset(profile["clauses"])) == frozenset(profile["clauses"])]
+            if len(viable) > 1:
+                return {"text": None, "clauses": [], "unsupported": [],
+                        "conflicts": [{"rules": [rule["id"] for rule in viable],
+                                       "reason": "Multiple qualified whole-license profiles match; the request needs a distinguishing decision."}]}
+            expanded = frozenset(viable[0]["clauses"]) if viable else None
+            applied_profile = viable[0] if viable else None
         elif not self.synthetic or any(rule["kind"] == "allow-composition"
                                        for rule in self.rules):
             return {"text": None, "clauses": [],
@@ -567,11 +569,25 @@ class ClauseLibrary:
                                    "reason": "No compatible qualified clause composition expresses all decisions."}]}
         ordered = sorted((self.clauses[identifier] for identifier in expanded),
                          key=lambda row: (row["order"], row["id"]))
+        if applied_profile is not None:
+            current_template = ("\n\n".join(row["text"].rstrip() for row in ordered)
+                                .rstrip() + "\n")
+            if (tuple(row["id"] for row in ordered) != applied_profile["clauses"]
+                    or sha256(current_template.encode("utf-8")).hexdigest()
+                    != applied_profile["template_sha256"]):
+                return {"text": None, "clauses": [], "unsupported": [],
+                        "conflicts": [{"rule": applied_profile["id"],
+                                       "reason": "Qualified whole-license template changed after validation."}]}
         missing_variables = sorted({variable for clause in ordered
                                     for variable in clause["variables"] if variable not in variables})
         if missing_variables:
             unsupported.append({"variables": missing_variables,
                                 "reason": "Required license text fields have not been supplied."})
+        unused_variables = sorted(set(variables) -
+                                  {name for clause in ordered for name in clause["variables"]})
+        if applied_profile is not None and unused_variables:
+            unsupported.append({"variables": unused_variables,
+                                "reason": "Supplied license text fields are not used by this qualified composition."})
         if unsupported:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
