@@ -412,7 +412,7 @@ class ClauseLibrary:
                                and set(item) == {"attribute", "scope"}
                                and isinstance(item["attribute"], str)
                                and any(attribute == item["attribute"]
-                                       for attribute, _ in when)
+                                       for attribute, _ in (*when, *omissions))
                                and isinstance(item["scope"], str)
                                and item["scope"].strip() == item["scope"]
                                and item["scope"] for item in limits)

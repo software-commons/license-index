@@ -899,6 +899,35 @@ class ProfileDisclosureTests(unittest.TestCase):
         self.assertNotIn("Should synthetic use be permitted?", package["summary.txt"])
         self.assertNotIn("qualifies_any", str(package["license.json"]["relationships"]["conditions"]))
         self.assertIn("A recipient needs both independent facts.", package["summary.txt"])
+        author_credit = AttributeDefinition(
+            id="author_credit", category="attribution", complexity=1,
+            question="Should distributors give separate author credit?",
+            options=("require", "explicit_absence", "no_preference"))
+        scoped_rule = json.loads(json.dumps(rule))
+        scoped_rule["omissions"] = [
+            {"attribute": "author_credit", "decision": "explicit_absence"}]
+        scoped_rule["profile_disclosures"][0]["attribute_limits"].append({
+            "attribute": "author_credit",
+            "scope": ("No separate affirmative credit duty is added; a required "
+                      "supplied notice containing credit must still accompany a copy.")})
+        scoped_library = ClauseLibrary({**data, "rules": [scoped_rule]},
+                                       selected_claims=SELECTED, synthetic=True)
+        scoped_session = GenerationSession(
+            (*definitions, author_credit), scoped_library,
+            knowledge_revision=REVISION, allow_synthetic=True)
+        for category in ("usage", "distribution", "attribution"):
+            scoped_session.answer(f"category:{category}", "specify")
+        scoped_session.answer("use", "permit")
+        scoped_session.answer("copy_notice", "require")
+        scoped_session.answer("author_credit", "explicit_absence")
+        scoped_package = scoped_session.package()
+        self.assertEqual(scoped_package["status"], "synthetic-test-only")
+        self.assertIn("author_credit", scoped_package["license.json"]
+                      ["relationships"]["explicit_omissions"])
+        self.assertIn("Qualified profile scope: No separate affirmative credit duty",
+                      scoped_package["summary.txt"])
+        self.assertNotIn("Should distributors give separate author credit?",
+                         scoped_package["summary.txt"])
         conditional_definitions = (
             AttributeDefinition(id="use", category="usage", complexity=1,
                                 question="May recipients use it under a condition?",
