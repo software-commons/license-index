@@ -293,6 +293,9 @@ class ClauseLibrary:
         template_sha256 = None
         omissions = ()
         omitted_categories = ()
+        disclosures = ()
+        _check(raw["kind"] == "allow-composition" or not raw.get("profile_disclosures"),
+               f"rule {identifier}: only a whole-license profile may disclose composed effects")
         if raw["kind"] == "allow-composition":
             omission_rows = raw.get("omissions", ())
             _check(isinstance(omission_rows, (list, tuple)),
@@ -340,6 +343,47 @@ class ClauseLibrary:
             _check(set(when) == expressed
                    and all(decision != "explicit_absence" for _, decision in when),
                    f"rule {identifier}: profile decisions differ from clauses")
+            disclosure_rows = raw.get("profile_disclosures", ())
+            _check(isinstance(disclosure_rows, (list, tuple)),
+                   f"rule {identifier}: profile disclosures must be a list")
+            disclosures = tuple(disclosure_rows)
+            _check(len({row.get("id") for row in disclosures if isinstance(row, dict)})
+                   == len(disclosures),
+                   f"rule {identifier}: duplicate or malformed profile disclosure")
+            for disclosure in disclosures:
+                _check(isinstance(disclosure, dict)
+                       and set(disclosure) == {"id", "trigger_any", "requires_all",
+                                               "summary", "consequence",
+                                               "application_prerequisites"}
+                       and isinstance(disclosure["id"], str)
+                       and _ID.fullmatch(disclosure["id"]),
+                       f"rule {identifier}: invalid profile disclosure")
+                triggers = disclosure["trigger_any"]
+                requirements = disclosure["requires_all"]
+                prerequisites = disclosure["application_prerequisites"]
+                _check(isinstance(triggers, list) and bool(triggers)
+                       and all(isinstance(attribute, str)
+                               and _ATTRIBUTE_ID.fullmatch(attribute)
+                               for attribute in triggers)
+                       and len(triggers) == len(set(triggers))
+                       and all(any((attribute, decision) in when
+                                   for decision in ("permit", "conditional"))
+                               for attribute in triggers)
+                       and isinstance(requirements, list) and bool(requirements)
+                       and all(isinstance(attribute, str)
+                               and _ATTRIBUTE_ID.fullmatch(attribute)
+                               for attribute in requirements)
+                       and len(requirements) == len(set(requirements))
+                       and all((attribute, "require") in when for attribute in requirements)
+                       and set(triggers).isdisjoint(requirements)
+                       and isinstance(prerequisites, list)
+                       and all(isinstance(item, str) and item.strip() == item and item
+                               for item in prerequisites)
+                       and all(isinstance(disclosure[field], str)
+                               and disclosure[field].strip() == disclosure[field]
+                               and disclosure[field]
+                               for field in ("summary", "consequence")),
+                       f"rule {identifier}: disclosure differs from exact profile decisions")
         profile_key, profile_version = raw.get("profile_key"), raw.get("profile_version")
         if not self.synthetic:
             _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
@@ -355,7 +399,8 @@ class ClauseLibrary:
         if raw["kind"] == "allow-composition":
             rule_record.update(clauses=refs, template_sha256=template_sha256,
                                omissions=list(omissions),
-                               omitted_categories=list(omitted_categories))
+                               omitted_categories=list(omitted_categories),
+                               profile_disclosures=list(disclosures))
         rule_digest = _fingerprint(rule_record)
         subject = None
         if not self.synthetic:
@@ -389,7 +434,8 @@ class ClauseLibrary:
                 "profile_key": profile_key, "profile_version": profile_version,
                 "profile_entity_id": raw.get("profile_entity_id"),
                 "clauses": profile_clauses, "template_sha256": template_sha256,
-                "omissions": omissions, "omitted_categories": omitted_categories}
+                "omissions": omissions, "omitted_categories": omitted_categories,
+                "profile_disclosures": disclosures}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)

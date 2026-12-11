@@ -1,0 +1,32 @@
+{
+  "kind": "unselected-profile-disclosure-proposal",
+  "schema_version": "1.0.0",
+  "status": "unselected-research",
+  "profile_key": "core-permissive",
+  "profile_version": "0.1.3",
+  "framework_version": "1.1.0",
+  "framework_sha256": "974f95937be13e95249e06466c84da976aa9f65fb550cc75cc7576f1b043b9bc",
+  "unfilled_text_sha256": "951e37f3120ba2b4eec18ae47e2cdd0a3d5797758c18e2b85f8f0ea0724ad860",
+  "qualification": "No SCES clause, rights, meaning or composition claim is selected by this proposal.",
+  "profile_disclosures": [
+    {
+      "id": "core-permissive-copy-delivery",
+      "trigger_any": [
+        "redistribute_binary",
+        "redistribute_source"
+      ],
+      "requires_all": [
+        "pass_on_original_offer_notice",
+        "provide_license_text_with_copies",
+        "preserve_copyright_notice"
+      ],
+      "summary": "For each distribution of a covered copy or adaptation, provide the complete license text, the original offer notice naming the offeror, any different copyright holder and covered portions, and the applicable supplied copyright notices. Each item must accompany the copy or be accessible in clearly linked accompanying documentation. Hosted use alone has no copy-delivery duty.",
+      "consequence": "A distribution missing a required item falls outside the grant for that act. A later compliant distribution has prospective effect only; other qualifying acts retain their permission.",
+      "application_prerequisites": [
+        "Identify the actual offeror, any different holder, and authority for each covered copyright or third-party portion.",
+        "Identify each version, file or portion designated by the original offer notice, including any separately authorized additions.",
+        "Verify that all three required items are available to each recipient and clearly linked to that recipient’s covered copy."
+      ]
+    }
+  ]
+}

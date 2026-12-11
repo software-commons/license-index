@@ -777,5 +777,77 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(current.next_question()["kind"], "unsupported")
 
 
+class ProfileDisclosureTests(unittest.TestCase):
+    def test_applied_whole_profile_binds_combined_duty_and_application_checks(self):
+        definitions = (
+            AttributeDefinition(id="use", category="usage", complexity=1,
+                                question="May recipients use it?",
+                                options=("permit", "no_preference")),
+            AttributeDefinition(id="copy_notice", category="distribution", complexity=1,
+                                question="Must a notice accompany copies?",
+                                options=("require", "no_preference")),
+        )
+        parts = [clause("use-grant", "Synthetic use grant.", [("use", "permit")], order=1),
+                 clause("copy-duty", "Synthetic copy duty.",
+                        [("copy_notice", "require")], order=2)]
+        base = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                              "clauses": parts, "rules": []},
+                             selected_claims=SELECTED, synthetic=True)
+        ordered = [base.clauses[part["id"]] for part in parts]
+        rule = {"id": "combined-duty", "version": "1.0.0",
+                "kind": "allow-composition", "message": "Exact synthetic profile.",
+                "when": [{"attribute": "use", "decision": "permit"},
+                         {"attribute": "copy_notice", "decision": "require"}],
+                "question_ids": [], "qualification": INTERACTION,
+                "clauses": [{key: part[key] for key in
+                             ("id", "version", "text_sha256", "record_sha256")}
+                            for part in ordered],
+                "template_sha256": sha256(
+                    "Synthetic use grant.\n\nSynthetic copy duty.\n".encode()).hexdigest(),
+                "profile_disclosures": [{
+                    "id": "copy-delivery", "trigger_any": ["use"],
+                    "requires_all": ["copy_notice"],
+                    "summary": "A notice accompanies each covered copy.",
+                    "consequence": "A copy without the notice is outside this grant for that act.",
+                    "application_prerequisites": ["Identify the covered copy and its notice."],
+                }]}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": parts, "rules": [rule]}
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        digest = checked.rules[0]["rule_sha256"]
+        current = GenerationSession(definitions, checked,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("use", "permit")
+        current.answer("category:distribution", "specify")
+        current.answer("copy_notice", "require")
+        package = current.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual(package["provenance.json"]["composition_rules"][0]["rule_sha256"],
+                         digest)
+        self.assertEqual(package["license.json"]["profile_disclosures"][0]["requires_all"],
+                         ["copy_notice"])
+        self.assertIn("copy-delivery", str(package["license.json"]["relationships"]["conditions"]))
+        self.assertIn("A notice accompanies each covered copy.", package["summary.txt"])
+        self.assertEqual(package["review.json"]["application_prerequisites"][0]["check"],
+                         "Identify the covered copy and its notice.")
+        altered = {**rule, "profile_disclosures": [
+            {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}
+        changed = ClauseLibrary({**data, "rules": [altered]},
+                                selected_claims=SELECTED, synthetic=True)
+        self.assertNotEqual(changed.rules[0]["rule_sha256"], digest)
+        invalid = {**rule, "profile_disclosures": [
+            {**rule["profile_disclosures"][0], "requires_all": ["use"]}]}
+        with self.assertRaisesRegex(ClauseError, "disclosure differs"):
+            ClauseLibrary({**data, "rules": [invalid]},
+                          selected_claims=SELECTED, synthetic=True)
+        current.revise("copy_notice", "no_preference")
+        withdrawn = current.package()
+        self.assertIsNone(withdrawn["LICENSE"])
+        self.assertEqual(withdrawn["license.json"]["profile_disclosures"], [])
+        self.assertEqual(withdrawn["review.json"]["application_prerequisites"], [])
+
+
+
 if __name__ == "__main__":
     unittest.main()

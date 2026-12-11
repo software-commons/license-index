@@ -409,7 +409,7 @@ class GenerationSession:
         relationships = {"grants": [], "restrictions": [], "requirements": [],
                          "conditional_terms": [], "explicit_omissions": [],
                          "definitions": [], "conditions": [], "exceptions": [],
-                         "remedies": []}
+                         "remedies": [], "application_prerequisites": []}
         bucket = {"permit": "grants", "prohibit": "restrictions",
                   "require": "requirements", "conditional": "conditional_terms",
                   "explicit_absence": "explicit_omissions"}
@@ -448,6 +448,29 @@ class GenerationSession:
                 relationships["exceptions"].append(definition.id)
             if definition.category == "termination":
                 relationships["remedies"].append(definition.id)
+        profile_disclosures = []
+        unanswered_categories = [category for category in self.categories
+                                 if category not in self.category_answers]
+        if not unanswered_categories:
+            composition = self._compose({row["attribute"]: row["decision"]
+                                         for row in decisions})
+            if composition["text"] is not None and composition.get("applied_rule"):
+                for disclosure in composition["applied_rule"]["profile_disclosures"]:
+                    detail = dict(disclosure)
+                    profile_disclosures.append(detail)
+                    relationships["conditions"].append({
+                        "profile_disclosure": detail["id"],
+                        "trigger_any": list(detail["trigger_any"]),
+                        "requires_all": list(detail["requires_all"]),
+                        "statement": detail["summary"],
+                    })
+                    relationships["remedies"].append({
+                        "profile_disclosure": detail["id"],
+                        "consequence": detail["consequence"],
+                    })
+                    relationships["application_prerequisites"].extend(
+                        {"profile_disclosure": detail["id"], "check": check}
+                        for check in detail["application_prerequisites"])
         return {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
@@ -456,8 +479,8 @@ class GenerationSession:
                     for category in self.categories if category in self.category_answers],
                 "decisions": decisions,
                 "relationships": relationships,
-                "unanswered_categories": [category for category in self.categories
-                                          if category not in self.category_answers]}
+                "profile_disclosures": profile_disclosures,
+                "unanswered_categories": unanswered_categories}
 
     def analyze(self):
         decisions = self._effective_decisions()
@@ -566,6 +589,11 @@ class GenerationSession:
         for category in self.categories:
             if self.category_answers.get(category) == "explicit_absence":
                 lines.append(f"No provision requested for {category.replace('_', ' ')}.")
+        for disclosure in specification["profile_disclosures"]:
+            lines.append(f"Combined condition: {disclosure['summary']}")
+            lines.append(f"  Consequence: {disclosure['consequence']}")
+            for check in disclosure["application_prerequisites"]:
+                lines.append(f"  Application check: {check}")
         return "\n".join(lines).rstrip() + "\n"
 
     def package(self):
@@ -617,6 +645,7 @@ class GenerationSession:
             "unanswered_attributes": unanswered,
             "unsupported_provisions": composition["unsupported"],
             "clause_conflicts": composition["conflicts"],
+            "application_prerequisites": spec["relationships"]["application_prerequisites"],
             "compatibility": "Not assessed for this custom draft.",
             "enforceability": "Not assessed; jurisdiction-specific professional review may be needed.",
             "external_recognition": "No SPDX identifier, OSI approval, or other recognition is asserted.",
