@@ -1,0 +1,7 @@
+Scope and grant
+
+This license applies when a person or entity authorized to license the copyrights supplies the software with the complete license text and an original accompanying notice. The notice must identify the party making the offer, the copyright holder if different, and the software or portions offered under this license. The party making that authorized offer is the licensor, and the material it designates is the covered software. A license file included in a bundle is insufficient by itself to designate any material in the bundle.
+
+Each recipient receives a copyright license directly from the licensor, on a nonexclusive basis and free of any license fee. It covers running, using, copying, modifying and distributing the covered software and its adaptations, in source or compiled form, for commercial or other purposes. For distribution, the permission depends on the condition below.
+
+The grant reaches only copyrights within the licensor's authority. For third-party material and additions by others, the grant applies only if the licensor has separate authority over those copyrights and includes the material in the offer.

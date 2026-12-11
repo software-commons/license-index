@@ -1,0 +1,11 @@
+Distribution notices
+
+If you distribute a copy of the covered software or an adaptation under this license, you must provide all three items with each copy.
+
+- The complete text of this license.
+- The licensor's original accompanying notice identifying the copyright holder and the software or portions offered.
+- The supplied copyright notices that apply to the covered material in the copy.
+
+Each item may travel with the copy itself or in accompanying documentation accessible to its recipient. Make clear which copy the items accompany.
+
+A distribution that fails this condition falls outside this license's permission for that act. The failure alone leaves permission for other qualifying acts in place. A recipient of a deficient copy may rely on the direct grant only if evidence independent of that delivery establishes the licensor's authorized offer and that the material in question falls within it. You may rely on the grant for a later distribution that meets the condition. Later compliance gives no permission for the earlier deficient act.
