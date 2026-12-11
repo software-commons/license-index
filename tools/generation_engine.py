@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 from io import BytesIO
+import json
 import math
 from pathlib import Path
 import re
@@ -455,7 +456,8 @@ class GenerationSession:
             composition = self._compose({row["attribute"]: row["decision"]
                                          for row in decisions})
             if composition["text"] is not None and composition.get("applied_rule"):
-                for disclosure in composition["applied_rule"]["profile_disclosures"]:
+                for disclosure in json.loads(
+                        composition["applied_rule"]["profile_disclosures"]):
                     detail = dict(disclosure)
                     profile_disclosures.append(detail)
                     relationships["conditions"].append({

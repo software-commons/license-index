@@ -831,6 +831,9 @@ class ProfileDisclosureTests(unittest.TestCase):
         self.assertIn("A notice accompanies each covered copy.", package["summary.txt"])
         self.assertEqual(package["review.json"]["application_prerequisites"][0]["check"],
                          "Identify the covered copy and its notice.")
+        rule["profile_disclosures"][0]["summary"] = "Unreviewed post-load drift."
+        self.assertIn("A notice accompanies each covered copy.", current.package()["summary.txt"])
+        self.assertNotIn("Unreviewed post-load drift.", current.package()["summary.txt"])
         altered = {**rule, "profile_disclosures": [
             {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}
         changed = ClauseLibrary({**data, "rules": [altered]},

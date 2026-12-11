@@ -435,7 +435,9 @@ class ClauseLibrary:
                 "profile_entity_id": raw.get("profile_entity_id"),
                 "clauses": profile_clauses, "template_sha256": template_sha256,
                 "omissions": omissions, "omitted_categories": omitted_categories,
-                "profile_disclosures": disclosures}
+                "profile_disclosures": json.dumps(list(disclosures), sort_keys=True,
+                                                  separators=(",", ":"),
+                                                  ensure_ascii=False, allow_nan=False)}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
