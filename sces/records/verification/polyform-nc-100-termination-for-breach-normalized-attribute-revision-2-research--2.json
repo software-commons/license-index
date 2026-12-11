@@ -1,0 +1,68 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-a86b8b55-4e4a-4404-a5cc-7ad924c0935a",
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T08:02:14Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency revision 2 binds the exact claim to governing source polyform-nc-100-publisher-terms@1. The official PolyForm Project repository, pinned commit, versioned heading, and in-text edition URL match the governed source record and establish authority for the publisher form. The HTTPS acquisition returned HTTP 200 at 2026-12-11T08:02:14Z with acquisition ID ef610890fc6a470a9641068d647ea52b. I recomputed SHA-256 for the acquired body and the frozen artifact. Both are 4,563 bytes with digest c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5, matching the full [0,4563) binding. Violations directly supports the conditional termination mapping, and Patent Defense and Definitions confirm its boundaries. The claim scope matches the exact edition and software actually offered under that form, subject to acceptance. The reviewed provisions do not contradict the scoped wording."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "9b49ddf94f2a261cfdec5f13360d4c51624f3ea1a71aae8847616feadf8aa611",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-research",
+  "kind": "verification",
+  "limitations": [
+    "The finding covers only the publisher form and the named shared termination question. Work-specific adoption, enforceability, and legal effects beyond the text remain unassessed.",
+    "The mapping concerns conditional continuation. It establishes no reinstatement rule after termination. Any fair-use rights available under law remain preserved, and the form grants no implied licenses.",
+    "This is a research-phase finding. Independent review and release qualification remain pending."
+  ],
+  "phase": "research",
+  "reasoning": "The frozen revision-2 claim at commit 628376866516274f1d731912007a2de68c6af2f1 recomputes to the stated claim digest. The SCES adoption manifest records the specified bundle digest, and the CI caller pins the same policy commit used for the standard and protocol acquisitions. The shared question asks whether license rights should end when a recipient breaks the terms. The conditional state fits because the publisher text ties possible continuation to what the recipient does within 32 days of receiving the first written notice. The frozen statement expressly makes that receipt the trigger for either kind of conduct, resolving the defect identified in revision 1.",
+  "revision": 2,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:03:24Z",
+    "execution": "01a2641f-b184-7e00-80c9-87501890e3b0",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:02:08Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-termination-correction/01a2641f-b184-7e00-80c9-87501890e3b0-publisher-receipt.jsonl",
+      "sha256": "743131da567f274d75a6db98bdd9f512fe6450513a0b4ca6e76d2d31989161cc"
+    }
+  }
+}
