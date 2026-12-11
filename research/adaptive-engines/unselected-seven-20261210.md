@@ -1,10 +1,11 @@
 # Seven reviewed, unselected research claims
 
-This checkpoint records seven independently reviewed SCES claim revisions after
-the frozen 0.2.72 source commit. They are **not selected** by
-`sces/publication.json`. The production chooser still has only the two scoped
-normalized facts selected in 0.2.72; the production clause catalog remains
-empty.
+This historical checkpoint records seven independently reviewed SCES claim
+revisions after the frozen 0.2.72 source commit. They were **not selected
+in 0.2.72**. The later 0.2.73 release selected the six normalized facts
+for the chooser. The published-text rights finding remains unselected because
+its legacy subject is not a canonical registry identity. The production clause
+catalog remains empty.
 
 | Claim | Exact researched boundary |
 | --- | --- |
@@ -26,6 +27,6 @@ before copying 31, 30, and 15 exact files. The active selection, attribute
 bindings, clause catalog, canonical entities, and discovery dispositions were
 not changed by this research integration.
 
-Future selection requires a new frozen source commit, a successor SCES release,
-and an updated coverage checkpoint. The PolyForm rights finding does not by
+The 0.2.73 selection used a new frozen source commit, a successor SCES release,
+and an updated coverage checkpoint. The unselected PolyForm rights finding does not by
 itself qualify a reusable clause, its legal meaning, or any custom combination.
