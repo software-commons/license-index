@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-32a30571-8b2e-4e33-9f5a-a567b79f1fc6",
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 3
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:33:44Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 3
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency @3 binds the exact @3 claim to governing source @1, the authenticated publisher Markdown, and the recomputed range. The claim matches every source scope key. Violations supports conditional continuation for licenses granted under these terms. Patent Defense confirms the boundary of this reading."
+    }
+  ],
+  "challenge": {
+    "method": "Test a breach or uncovered act before written notice, oral notice, receipt of first written notice about either kind of conduct, partial or late cure, later written notice, and qualifying written patent allegations by the recipient or its company.",
+    "results": "Receipt of the first written notice starts the 32 days for either kind of conduct. Both full compliance and practical steps to correct past violations must occur within that period for the licenses to continue. Otherwise the clause says all licenses under the form end immediately. Later notice supplies no new first-notice period. Patent Defense supplies a distinct immediate patent-license trigger and limits the company allegation case to work on the company's behalf. These tests independently support the separate research conclusion on @3.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 3
+  },
+  "claim_sha256": "05ba8731615938835acc5fa4ec3f1aa0fd2f0e167f3a023d331c043c72aab375",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-3-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding concerns continuation under the Violations clause. Post-termination reinstatement, work-specific adoption, and enforceability remain unassessed.",
+    "The rejected @1 wording and the source applicability defect in @2 remain historical findings."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen @3 digest matched. Its wording makes an uncovered act a subject of the first written notice and makes receipt the trigger. The exact governing scope also matches, including the authority, representation, and revision absent from @2.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:36:09Z",
+    "execution": "01a26586-123d-7373-b4cf-1d1a3550dd87",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:33:35Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26586-123d-7373-b4cf-1d1a3550dd87-publisher-receipt.jsonl",
+      "sha256": "6a1ca519da54278dffb758a668649a94b9fb264f3412ca83add9c4288f589db2"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-32a30571-8b2e-4e33-9f5a-a567b79f1fc6",
+      "dependency": {
+        "id": "polyform-nc-100-copyright-grant-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:33:44Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-copyright-grant-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency @2 identifies claim @2, the authenticated governing Markdown at source @1, and the recomputed range. The five source scope values match. Acceptance, Copyright License, Distribution License, and Changes and New Works License establish express grants and their boundaries."
+    }
+  ],
+  "challenge": {
+    "method": "Test copying for a permitted purpose, making changes, distributing changed software, and relying on the copyright grant for third-party rights.",
+    "results": "The general grant covers acts otherwise infringing the licensor's copyright for a permitted purpose. Changes and distribution must be evaluated through their separate grants. Definitions and No Other Rights provide no basis to extend the copyright grant to third-party rights. The separate research conclusion remains supported.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-copyright-grant-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "194ac2e3509cb05f5068e31bba7835e625b67a9aba8e597e464a140094d822b9",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-copyright-grant-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The mapping covers the form's express copyright grants. Work-specific adoption, ownership, and enforceability remain unassessed."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen digest matched. The value preserves the express conditional copyright grant and the distinct terms governing modification and distribution.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:36:09Z",
+    "execution": "01a26586-123d-7373-b4cf-1d1a3550dd87",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:33:35Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26586-123d-7373-b4cf-1d1a3550dd87-publisher-receipt.jsonl",
+      "sha256": "6a1ca519da54278dffb758a668649a94b9fb264f3412ca83add9c4288f589db2"
+    }
+  }
+}
