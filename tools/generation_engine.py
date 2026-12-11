@@ -220,25 +220,6 @@ class GenerationSession:
                     "text": parameter["prompt"], "attribute": identifier,
                     "parameter": name, "type": parameter["type"],
                     "reason": "This detail is needed to express your conditional choice."}
-        for identifier, record in sorted(self._active_records().items()):
-            if record["decision"] != "conditional" or record["parameters"]:
-                continue
-            details = [definition for definition in self.definitions
-                       if identifier in definition.activate_when
-                       and "conditional" in definition.activate_when[identifier]
-                       and self.category_answers.get(definition.category) == "specify"
-                       and definition.applies(decisions)]
-            if details and any(definition.id not in self._active_records()
-                               for definition in details):
-                continue
-            if not any(definition.id in self._active_records()
-                       and self._active_records()[definition.id]["decision"]
-                           not in {"no_preference", "explicit_absence"}
-                       for definition in details):
-                return {"id": f"condition:{identifier}", "kind": "condition",
-                        "attribute": identifier,
-                        "text": "What exact condition or scope should apply to this choice?",
-                        "reason": "A conditional provision needs a stated condition."}
         eligible = [definition for definition in self.definitions
                     if self.category_answers.get(definition.category) == "specify"
                     and definition.id not in self._active_records()
@@ -265,12 +246,33 @@ class GenerationSession:
             definition = min(eligible, key=lambda item: (item.complexity,
                                                         self.categories.index(item.category), item.id))
             return self._question(definition)
+        composition = self._compose(decisions)
+        qualified_conditions = self._profile_condition_attributes(composition)
+        for identifier, record in sorted(self._active_records().items()):
+            if (record["decision"] != "conditional" or record["parameters"]
+                    or identifier in qualified_conditions):
+                continue
+            details = [definition for definition in self.definitions
+                       if identifier in definition.activate_when
+                       and "conditional" in definition.activate_when[identifier]
+                       and self.category_answers.get(definition.category) == "specify"
+                       and definition.applies(decisions)]
+            if details and any(definition.id not in self._active_records()
+                               for definition in details):
+                continue
+            if not any(definition.id in self._active_records()
+                       and self._active_records()[definition.id]["decision"]
+                           not in {"no_preference", "explicit_absence"}
+                       for definition in details):
+                return {"id": f"condition:{identifier}", "kind": "condition",
+                        "attribute": identifier,
+                        "text": "What exact condition or scope should apply to this choice?",
+                        "reason": "A conditional provision needs a stated condition."}
         for rule in self.library.matching_rules(decisions):
             if rule["kind"] == "contradiction":
                 return {"id": f"resolve:{rule['id']}", "kind": "resolution",
                         "text": rule["message"], "question_ids": list(rule["question_ids"]),
                         "options": ["revise"]}
-        composition = self._compose(decisions)
         for item in composition["unsupported"]:
             missing = item.get("variables", ())
             if missing:
@@ -429,7 +431,7 @@ class GenerationSession:
                     "term": f"{definition.id}.{name}", "value": value,
                     "used_by": definition.id,
                 })
-            if record["decision"] == "conditional":
+            if record["decision"] == "conditional" and record["parameters"]:
                 relationships["conditions"].append({
                     "term": definition.id,
                     "parameters": dict(sorted(record["parameters"].items())),
@@ -503,6 +505,15 @@ class GenerationSession:
         spec, _ = self._specification_with_composition()
         return spec
 
+    @staticmethod
+    def _profile_condition_attributes(composition):
+        if composition["text"] is None or not composition.get("applied_rule"):
+            return set()
+        return {attribute
+                for disclosure in json.loads(
+                    composition["applied_rule"]["profile_disclosures"])
+                for attribute in disclosure["related_answers"]}
+
     def analyze(self):
         decisions = self._effective_decisions()
         issues = self._structural_issues()
@@ -512,6 +523,7 @@ class GenerationSession:
                            "parameter": name, "message": rule["prompt"],
                            "question_ids": [f"parameter:{identifier}:{name}"]})
         active = self._active_records()
+        qualified_conditions = self._profile_condition_attributes(self._compose(decisions))
         for identifier, record in active.items():
             relevant_detail = any(
                 identifier in definition.activate_when
@@ -522,7 +534,7 @@ class GenerationSession:
                 for definition in self.definitions
             )
             if (record["decision"] == "conditional" and not record["parameters"]
-                    and not relevant_detail):
+                    and not relevant_detail and identifier not in qualified_conditions):
                 issues.append({"kind": "ambiguous-condition", "attribute": identifier,
                                "message": "Specify the condition or scope of this choice.",
                                "question_ids": [identifier]})

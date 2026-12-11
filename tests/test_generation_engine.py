@@ -899,6 +899,54 @@ class ProfileDisclosureTests(unittest.TestCase):
         self.assertNotIn("Should synthetic use be permitted?", package["summary.txt"])
         self.assertNotIn("qualifies_any", str(package["license.json"]["relationships"]["conditions"]))
         self.assertIn("A recipient needs both independent facts.", package["summary.txt"])
+        conditional_definitions = (
+            AttributeDefinition(id="use", category="usage", complexity=1,
+                                question="May recipients use it under a condition?",
+                                options=("conditional", "no_preference")),
+            definitions[1],
+        )
+        conditional_parts = [clause("use-grant", "Synthetic use grant.",
+                                    [("use", "conditional")], order=1), parts[1]]
+        conditional_base = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": conditional_parts, "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        conditional_rule = json.loads(json.dumps(rule))
+        conditional_rule["when"][0]["decision"] = "conditional"
+        conditional_rule["clauses"] = [
+            {key: conditional_base.clauses[part["id"]][key]
+             for key in ("id", "version", "text_sha256", "record_sha256")}
+            for part in conditional_parts]
+        without_profile = GenerationSession(
+            conditional_definitions, conditional_base,
+            knowledge_revision=REVISION, allow_synthetic=True)
+        without_profile.answer("category:usage", "specify")
+        without_profile.answer("use", "conditional")
+        without_profile.answer("category:distribution", "specify")
+        without_profile.answer("copy_notice", "require")
+        self.assertEqual(without_profile.next_question()["id"], "condition:use")
+        self.assertTrue(any(issue["kind"] == "ambiguous-condition"
+                            for issue in without_profile.analyze()["issues"]))
+        conditional_library = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": conditional_parts, "rules": [conditional_rule]},
+            selected_claims=SELECTED, synthetic=True)
+        conditional_session = GenerationSession(
+            conditional_definitions, conditional_library,
+            knowledge_revision=REVISION, allow_synthetic=True)
+        conditional_session.answer("category:usage", "specify")
+        conditional_session.answer("use", "conditional")
+        self.assertEqual(conditional_session.next_question()["id"],
+                         "category:distribution")
+        conditional_session.answer("category:distribution", "specify")
+        conditional_session.answer("copy_notice", "require")
+        self.assertIsNone(conditional_session.next_question())
+        conditional_package = conditional_session.package()
+        self.assertEqual(conditional_package["status"], "synthetic-test-only")
+        self.assertIn("use", conditional_package["license.json"]["relationships"]
+                      ["conditional_terms"])
+        self.assertFalse(any(issue["kind"] == "ambiguous-condition"
+                             for issue in conditional_package["review.json"]["issues"]))
         rule["profile_disclosures"][0]["summary"] = "Unreviewed post-load drift."
         self.assertIn("A notice accompanies each covered copy.", current.package()["summary.txt"])
         self.assertNotIn("Unreviewed post-load drift.", current.package()["summary.txt"])
