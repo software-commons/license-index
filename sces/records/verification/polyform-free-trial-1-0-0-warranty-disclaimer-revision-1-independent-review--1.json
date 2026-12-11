@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-warranty-disclaimer-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-warranty-disclaimer-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The exact publisher form governs the disclaimer. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [2026,3130), which contains the complete disclaimer and defines the covered software."
+    }
+  ],
+  "challenge": {
+    "method": "Read the opening qualifier of No Liability through the warranty and damages language. Tested a jurisdiction that mandates a warranty or condition and checked whether the damages provision changes the disclaimer.",
+    "results": "As far as the law allows governs the as-is and no-warranty-or-condition language. A mandatory warranty or condition can limit its effect. The damages language addresses a separate consequence.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "6d256b035bf53210d8c0fa92fd5afd1f42859a8a2718154f3b08449d11da0c51",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Particular-work adoption and jurisdiction-specific effect remain unverified.",
+    "The shared warranty question about draft content requires a separate assessment."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen claim preserves the as-is wording, the disclaimer of warranty or condition, and the express qualification by applicable law.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "f1c5a3280c3dacf69c99090db98de92355001ea0d6ec55e79da9bfc783c2f6f5"
+    }
+  }
+}

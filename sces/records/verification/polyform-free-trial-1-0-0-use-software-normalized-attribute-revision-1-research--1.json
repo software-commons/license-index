@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-a5c497d1-425c-45a1-8b6a-fd67e36f0b51",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:33:33Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The governing Free Trial 1.0.0 publisher response was verified under acquisition 83854dc0175e4e22b6927113ef5178cd. The revision 2 blob at the frozen commit hashed to af4855d3c65012ec7bab84617db8b85852574f4ff5540d36aac2e640f9d43eef. Recomputed [94,3130) SHA-256 matched the locator at fbdc2344dc4116e25c32e72082912fdbed3d64d07123c7e6ed028f59de0d9bce. Acceptance, Copyright License, Free Trial, and Definitions directly support the affirmative evaluation permission. Fair Use, Patent License, and No Other Rights were checked for effects on the stated scope."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "d890f6e7e9e7aeaae392bc67b5854facdc9993f0199d30a24a110c4ce017cbe0",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Support covers the affirmative evaluation activity in the frozen scope. A projection to general use permission, commercial use, or a rule deciding patent-only use outside evaluation exceeds the finding.",
+    "A particular work's adoption and enforceability remain unverified."
+  ],
+  "phase": "research",
+  "reasoning": "The shared question asks whether recipients can run and use the software. Conditional captures the permitted evaluation activity for a recipient agreeing to this exact form on software actually offered under it. Your company includes organizations the recipient works for and their controlling, controlled, or commonly controlled organizations. Control may be direct or indirect through ownership of substantially all assets or power to direct management and policies. The adopted schema accepted the direct tag, and the actual consumer preserved the edition, material, duration, purpose, and beneficiary qualifiers.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:36:01Z",
+    "execution": "01a26405-65f2-7d31-adf3-3e0256ee6333",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:33:25Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-mapping/01a26405-65f2-7d31-adf3-3e0256ee6333-publisher-receipt.jsonl",
+      "sha256": "632c68c8078857c864f273ad809c68d96fd76278b133fb08a1f499bc535904c5"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-termination-for-breach-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-termination-for-breach-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The exact publisher form governs the grants at issue. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [1039,3130), covering the termination clauses and definitions. Acceptance earlier in the response confirms the agreement condition."
+    }
+  ],
+  "challenge": {
+    "method": "Compared both Violations triggers with Patent Defense, Fair Use, and the definition of Your licenses. Tested whether the text supplies a cure period or reaches a license granted separately.",
+    "results": "Either Violations trigger ends all grants under this form immediately. Patent Defense expressly ends the patent grant and distinguishes recipient assertions from company assertions. Violations supplies no cure or reinstatement mechanism, and the form preserves fair-use rights available under law.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-termination-for-breach",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "8faaffdc4920c67ee07870381250f2f7045985feb954863f6803c73f6a8410c0",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-termination-for-breach-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The review establishes no actual violation, termination event, adoption by a particular work, or enforceability.",
+    "The shared breach-termination question requires a separate assessment."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Violations states an immediate consequence for a violation or an uncovered act with the software. Your licenses confines that consequence to grants made under the form.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "f1c5a3280c3dacf69c99090db98de92355001ea0d6ec55e79da9bfc783c2f6f5"
+    }
+  }
+}

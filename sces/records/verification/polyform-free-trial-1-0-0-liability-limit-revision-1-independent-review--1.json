@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-liability-limit-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-liability-limit-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The publisher’s exact 1.0.0 text is governing for the stated form. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [2026,3130), which contains the damages language and the definitions of the parties and software."
+    }
+  ],
+  "challenge": {
+    "method": "Parsed both parts of No Liability and tested a claim by someone other than the recipient, damages unrelated to the terms or software, and mandatory law that limits exclusions.",
+    "results": "The text addresses the licensor’s liability to the recipient for damages connected to the terms or the software’s use or nature. The opening legal qualifier covers the damages provision, including its reference to any kind of legal claim.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-liability-limit",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "9c6d0aa4fbc61e0556a5364e9774189a7039d3aec6b605bc611a57b57952d727",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-liability-limit-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Actual adoption, enforceability under applicable law, other parties, and other remedies remain open.",
+    "The shared liability question requires a separate assessment."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen claim preserves the parties, the connection required for the specified damages, and the express limit imposed by applicable law.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "f1c5a3280c3dacf69c99090db98de92355001ea0d6ec55e79da9bfc783c2f6f5"
+    }
+  }
+}

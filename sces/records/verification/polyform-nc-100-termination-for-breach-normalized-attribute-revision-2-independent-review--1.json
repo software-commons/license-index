@@ -1,0 +1,73 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-4c68067e-0fb7-4487-81c9-1f3816a63677",
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T08:03:58Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency revision 2 binds the claim to governing source polyform-nc-100-publisher-terms@1. The publisher repository, pinned revision a2316cfa35d3947fdc5af4bcc1f321662bfd79d8, edition heading, and versioned edition URL match the governed source record. The direct HTTPS acquisition returned HTTP 200 at 2026-12-11T08:03:58Z with acquisition ID ed8ee675e3d94ade8dcdd63c0191e524. The reacquired UTF-8 body and frozen Git artifact each hash to c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5 over all 4,563 bytes, matching [0,4563). Violations directly answers the shared question about whether license rights end for breach. Acceptance and Definitions bound the finding to recipients who agree to the exact form and to licenses granted for software actually offered under it. Patent Defense, Fair Use, and No Other Rights are consistent with the scoped wording."
+    }
+  ],
+  "challenge": {
+    "method": "Compared the frozen revision-2 statement, conditions, limitations, and shared termination question with the independently reacquired publisher text. Used the revision-1 rejection as a lead. Tested conduct before written notice, first written notice covering either kind of conduct, partial or late cure, later notices, and written patent allegations by the recipient or the recipient’s company. Compared the research conclusion with those results after inspecting the source.",
+    "results": "In Violations, both a term violation and an act with the software outside the licenses are grounds described by the first written notice. Receipt starts the 32-day period, so either kind of conduct alone leaves that period unstarted. Continuation requires full compliance and practical steps to correct past violations within that period. If either requirement is unmet, Violations says all licenses under the terms for that software end immediately. Later notices give no fresh first-notice period. Patent Defense separately ends the patent license immediately when the recipient makes a qualifying written patent infringement allegation. A qualifying written allegation by the recipient’s company ends that patent license immediately for work on behalf of the company. These cases support the frozen wording and the research conclusion.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "9b49ddf94f2a261cfdec5f13360d4c51624f3ea1a71aae8847616feadf8aa611",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The conclusion covers the exact PolyForm Noncommercial 1.0.0 publisher form and the shared termination-for-breach question. Work-specific adoption and enforceability remain unassessed.",
+    "The mapping addresses conditional continuation and leaves reinstatement after termination unresolved. The form preserves fair-use rights available under law and implies no other licenses.",
+    "This is an independent claim review. Release qualification and execution provenance validation remain separate gates."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The revision-2 record at commit 628376866516274f1d731912007a2de68c6af2f1 hashes to the requested claim digest. The adoption manifest matches the specified SCES bundle digest, and the CI caller pins the same policy commit used to retrieve the standard and protocol. The shared question allows a conditional state, which fits the publisher’s rule for continuation after first written notice. Revision 2 makes receipt the trigger for notices concerning either kind of conduct and resolves the ambiguity that defeated revision 1.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:05:14Z",
+    "execution": "01a26421-4811-7451-b1d3-a8b140f2398e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:03:53Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-termination-correction/01a26421-4811-7451-b1d3-a8b140f2398e-publisher-receipt.jsonl",
+      "sha256": "11521581d75cf493551aab90012df5bc55b39227168e8ece33dbc8a5b83819f8"
+    }
+  }
+}
