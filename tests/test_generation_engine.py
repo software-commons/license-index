@@ -582,6 +582,33 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "invalid or conflicting explicit omissions"):
             library(rules=(invalid,))
 
+    def test_unused_variables_and_ambiguous_profiles_fail_closed(self):
+        part = library().clauses["usage-grant"]
+        base = {
+            "version": "1.0.0", "kind": "allow-composition",
+            "message": "Exact synthetic whole-license profile.",
+            "when": [{"attribute": "usage", "decision": "permit"}],
+            "question_ids": [], "qualification": INTERACTION,
+            "clauses": [{key: part[key] for key in
+                         ("id", "version", "text_sha256", "record_sha256")}],
+            "template_sha256": sha256((part["text"].rstrip() + "\n").encode()).hexdigest(),
+        }
+        one = {**base, "id": "profile-one"}
+        checked = library(rules=(one,))
+        extra = checked.compose({"usage": "permit"}, variables={"UNUSED": "extra"})
+        self.assertIsNone(extra["text"])
+        self.assertIn("not used", extra["unsupported"][0]["reason"])
+        drifted = library(rules=(one,))
+        drifted.clauses["usage-grant"]["text"] = "Post-validation change."
+        changed = drifted.compose({"usage": "permit"})
+        self.assertIsNone(changed["text"])
+        self.assertIn("template changed", changed["conflicts"][0]["reason"])
+        two = {**base, "id": "profile-two"}
+        ambiguous = library(rules=(one, two)).compose({"usage": "permit"})
+        self.assertIsNone(ambiguous["text"])
+        self.assertEqual(ambiguous["conflicts"][0]["rules"],
+                         ["profile-one", "profile-two"])
+
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])
         two = clause("two", "Two.", [], requires=["one"])
