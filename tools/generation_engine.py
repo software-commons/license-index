@@ -410,7 +410,8 @@ class GenerationSession:
         relationships = {"grants": [], "restrictions": [], "requirements": [],
                          "conditional_terms": [], "explicit_omissions": [],
                          "definitions": [], "conditions": [], "exceptions": [],
-                         "remedies": [], "application_prerequisites": []}
+                         "remedies": [], "application_prerequisites": [],
+                         "act_specific_effects": [], "recipient_reliance": []}
         bucket = {"permit": "grants", "prohibit": "restrictions",
                   "require": "requirements", "conditional": "conditional_terms",
                   "explicit_absence": "explicit_omissions"}
@@ -462,17 +463,27 @@ class GenerationSession:
                     profile_disclosures.append(detail)
                     relationships["conditions"].append({
                         "profile_disclosure": detail["id"],
-                        "trigger_any": list(detail["trigger_any"]),
+                        "applies_to": dict(detail["applies_to"]),
+                        "related_answers": list(detail["related_answers"]),
                         "requires_all": list(detail["requires_all"]),
+                        "delivery_alternatives": list(detail["delivery_alternatives"]),
                         "statement": detail["summary"],
                     })
-                    relationships["remedies"].append({
+                    relationships["act_specific_effects"].append({
                         "profile_disclosure": detail["id"],
                         "consequence": detail["consequence"],
+                    })
+                    relationships["recipient_reliance"].append({
+                        "profile_disclosure": detail["id"],
+                        **detail["recipient_reliance"],
                     })
                     relationships["application_prerequisites"].extend(
                         {"profile_disclosure": detail["id"], "check": check}
                         for check in detail["application_prerequisites"])
+                    for limit in detail["attribute_limits"]:
+                        for decision in decisions:
+                            if decision["attribute"] == limit["attribute"]:
+                                decision["profile_scope"] = limit["scope"]
         return {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
@@ -584,8 +595,10 @@ class GenerationSession:
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
             consequence = definition.consequences.get(row["decision"])
             lines.append(f"{definition.question} {label}.")
-            if consequence:
+            if consequence and "profile_scope" not in row:
                 lines.append(f"  Intended effect: {consequence}")
+            if "profile_scope" in row:
+                lines.append(f"  Qualified profile scope: {row['profile_scope']}")
             for key, value in row["parameters"].items():
                 lines.append(f"  {key.replace('_', ' ').title()}: {value}")
         for category in self.categories:
@@ -593,7 +606,10 @@ class GenerationSession:
                 lines.append(f"No provision requested for {category.replace('_', ' ')}.")
         for disclosure in specification["profile_disclosures"]:
             lines.append(f"Combined condition: {disclosure['summary']}")
-            lines.append(f"  Consequence: {disclosure['consequence']}")
+            lines.append(f"  Act-specific consequence: {disclosure['consequence']}")
+            reliance = disclosure["recipient_reliance"]
+            lines.append(f"  Deficient-copy reliance: {reliance['effect']}")
+            lines.append(f"  Onward distribution: {reliance['onward_distribution']}")
             for check in disclosure["application_prerequisites"]:
                 lines.append(f"  Application check: {check}")
         return "\n".join(lines).rstrip() + "\n"
@@ -648,6 +664,8 @@ class GenerationSession:
             "unsupported_provisions": composition["unsupported"],
             "clause_conflicts": composition["conflicts"],
             "application_prerequisites": spec["relationships"]["application_prerequisites"],
+            "recipient_reliance": spec["relationships"]["recipient_reliance"],
+            "act_specific_effects": spec["relationships"]["act_specific_effects"],
             "compatibility": "Not assessed for this custom draft.",
             "enforceability": "Not assessed; jurisdiction-specific professional review may be needed.",
             "external_recognition": "No SPDX identifier, OSI approval, or other recognition is asserted.",
