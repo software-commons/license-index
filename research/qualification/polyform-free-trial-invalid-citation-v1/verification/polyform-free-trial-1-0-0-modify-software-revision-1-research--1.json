@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-dfc925c2-e36e-4c88-8b2c-8ae5f0ccfb4b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:55:41Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official 1.0.0 text matches the source record and recomputed whole and range digests. The additional grant, acceptance, purpose, and definitions apply to making changes to software actually offered under this form. The no-copy clause is compatible with the distinct act of making changes."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-modify-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "224696657a2d88c6e3cb4ff30203040d4b917046a329688200b187e237174491",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-modify-software-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The shared question about sharing changed versions requires separate analysis. Adoption and enforceability for a particular work remain unverified."
+  ],
+  "phase": "research",
+  "reasoning": "The form expressly grants an additional copyright license to make changes and new works based on the software for a permitted purpose.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T06:57:56Z",
+    "execution": "01a263e2-c9be-7583-952c-8adfa5cb3440",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:55:37Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e2-c9be-7583-952c-8adfa5cb3440-publisher-receipt.jsonl",
+      "sha256": "c57494421af3b6cf78122c988915bb51f04ecbaf6e2c617661b93298a55319ff"
+    }
+  }
+}

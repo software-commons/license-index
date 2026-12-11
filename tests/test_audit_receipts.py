@@ -446,14 +446,24 @@ class ReceiptAuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, expected):
                     audit_receipts(self.registry, [self.first, self.second])
 
-    def test_rejects_self_consistent_tool_results_without_the_exact_cited_span(self):
+    def test_full_source_bytes_verify_unrequested_exact_cited_span(self):
         different_range = {"start": 0, "end": 8, "sha256": sha256(b"Publishe").hexdigest()}
-        for ranges in ([], [different_range]):
-            with self.subTest(ranges=ranges):
-                self.use_byte_receipt(observation_changes={"ranges": ranges})
-                with self.assertRaisesRegex(DataError, "lacks the exact SCES dependency citation range"):
-                    audit_receipts(self.registry, [self.first, self.second])
+        for mode in ("full", "full-utf8", "full-base64"):
+            for ranges in (([], [different_range]) if mode == "full" else ([],)):
+                with self.subTest(mode=mode, ranges=ranges):
+                    self.use_byte_receipt(mode=mode, observation_changes={"ranges": ranges})
+                    self.assertEqual(audit_receipts(self.registry, [self.first, self.second])
+                                     ["claims"], [CLAIM])
+        self.use_byte_receipt(observation_changes={"ranges": []})
+        dependency = self.registry["claims"][0]["recorded_dependencies"][0]
+        dependency["citation"]["sha256"] = "c" * 64
+        with self.assertRaisesRegex(DataError, "citation range digest differs from retained bytes"):
+            audit_receipts(self.registry, [self.first, self.second])
+        dependency["citation"].update(sha256=sha256(b"Publisher").hexdigest(), end=999)
+        with self.assertRaisesRegex(DataError, "invalid SCES dependency citation range"):
+            audit_receipts(self.registry, [self.first, self.second])
 
+    def test_rejects_mismatched_dependency_and_retains_locator_only_route(self):
         receipt = self.use_byte_receipt()
         with patch.dict(receipt, {"dependency": {**receipt["dependency"], "revision": 2}}):
             with self.assertRaisesRegex(DataError, "expected one exact SCES dependency"):
