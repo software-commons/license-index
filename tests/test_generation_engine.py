@@ -480,6 +480,10 @@ class ClauseTests(unittest.TestCase):
         exact = checked.compose({"usage": "permit", "warranty": "explicit_absence"},
                                 omitted_categories=("commercial",))
         self.assertIn("Recipients may run", exact["text"])
+        self.assertEqual(exact["applied_rule"]["id"], rule["id"])
+        with self.assertRaisesRegex(ClauseError, "invalid explicit category omissions"):
+            checked.compose({"usage": "permit", "warranty": "explicit_absence"},
+                            omitted_categories=("commercial", "commercial"))
         for decisions, omitted in (
                 ({"usage": "permit", "warranty": "no_preference"}, ("commercial",)),
                 ({"usage": "permit", "warranty": "explicit_absence"}, ()),
@@ -497,9 +501,14 @@ class ClauseTests(unittest.TestCase):
         current.answer("category:commercial", "explicit_absence")
         current.answer("category:warranty", "specify")
         current.answer("warranty", "explicit_absence")
-        self.assertEqual(current.package()["status"], "synthetic-test-only")
+        ready = current.package()
+        self.assertEqual(ready["status"], "synthetic-test-only")
+        self.assertEqual(ready["provenance.json"]["composition_rules"][0]["id"], rule["id"])
         current.revise("category:commercial", "no_preference")
-        self.assertEqual(current.package()["status"], "unsupported")
+        rejected = current.package()
+        self.assertEqual(rejected["status"], "unsupported")
+        self.assertEqual(rejected["provenance.json"]["composition_rules"], [])
+        self.assertIsNone(rejected["provenance.json"]["license_sha256"])
         invalid = {**rule, "omissions": [
             {"attribute": "usage", "decision": "explicit_absence"}]}
         with self.assertRaisesRegex(ClauseError, "invalid or conflicting explicit omissions"):
