@@ -8,6 +8,7 @@ Synthetic fixtures exercise the mechanism but must be identified as synthetic.
 from __future__ import annotations
 
 from hashlib import sha256
+from copy import deepcopy
 import json
 import re
 from typing import Mapping
@@ -86,7 +87,7 @@ class ClauseLibrary:
         self.knowledge_revision = data.get("knowledge_revision")
         _check(isinstance(self.knowledge_revision, str) and self.knowledge_revision,
                "clause library requires a pinned knowledge revision")
-        self.synthetic = bool(synthetic)
+        self._synthetic_mode = bool(synthetic)
         self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
                                 for item in selected_claims}
         self.eligible_entities = {row["id"]: row for row in eligible_entities}
@@ -100,12 +101,19 @@ class ClauseLibrary:
                 _check(dependency in self.clauses,
                        f"{clause['id']}: missing clause dependency {dependency}")
         self._check_cycles()
+        self._clause_inventory_pin = _fingerprint(self.clauses)
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
                "duplicate composition rule")
         self._rule_pins = {row["id"]: row["rule_sha256"] for row in self.rules}
+        self._rule_inventory_pin = _fingerprint(self.rules)
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
+
+    @property
+    def synthetic(self):
+        """The qualification mode is fixed when the library is validated."""
+        return self._synthetic_mode
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
@@ -505,7 +513,11 @@ class ClauseLibrary:
                                "spec_sha256": raw["spec_sha256"],
                                "text_route": route},
                        subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
-        return dict(raw)
+        try:
+            # JSON normalization strips caller-defined copy hooks and nested aliases.
+            return json.loads(json.dumps(raw, sort_keys=True, allow_nan=False))
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("invalid exact existing-license equivalence") from error
 
     def _check_cycles(self):
         pending = set()
@@ -524,8 +536,18 @@ class ClauseLibrary:
         for identifier in self.clauses:
             visit(identifier)
 
+    def _check_rule_inventory_pin(self):
+        """Keep validated rule records and claim bindings fixed after load."""
+        try:
+            current = _fingerprint(self.rules)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("validated composition rule inventory changed") from error
+        _check(current == self._rule_inventory_pin,
+               "validated composition rule inventory changed")
+
     def matching_rules(self, decisions):
-        return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
+        self._check_rule_inventory_pin()
+        return [deepcopy(rule) for rule in self.rules if _match(rule["when"], decisions)]
 
     def _check_profile_rule_pin(self, rule):
         """Reject live record changes after its exact SCES binding was checked."""
@@ -554,6 +576,13 @@ class ClauseLibrary:
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 omitted_categories=()):
         """Return text and provenance, or explicit unsupported and conflict items."""
+        self._check_rule_inventory_pin()
+        try:
+            current_clauses = _fingerprint(self.clauses)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("validated clause inventory changed") from error
+        _check(current_clauses == self._clause_inventory_pin,
+               "validated clause inventory changed")
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
         _check(isinstance(omitted_categories, (list, tuple, set, frozenset))
@@ -718,9 +747,10 @@ class ClauseLibrary:
                 "text_sha256": clause["text_sha256"],
                 "record_sha256": clause["record_sha256"],
                 "rendered_sha256": sha256(filled.encode("utf-8")).hexdigest(),
-                "qualifications": clause["qualifications"], "source": clause["source"],
-                "applicability": clause["applicability"], "text": filled,
+                "qualifications": deepcopy(clause["qualifications"]),
+                "source": deepcopy(clause["source"]),
+                "applicability": deepcopy(clause["applicability"]), "text": filled,
             })
         text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
         return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": [],
-                "applied_rule": applied_profile}
+                "applied_rule": deepcopy(applied_profile)}

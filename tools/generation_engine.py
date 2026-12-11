@@ -404,7 +404,7 @@ class GenerationSession:
             composition["clauses"] = []
         return composition
 
-    def specification(self):
+    def _specification_with_composition(self):
         records = self._active_records()
         decisions = []
         relationships = {"grants": [], "restrictions": [], "requirements": [],
@@ -447,16 +447,18 @@ class GenerationSession:
                         relationships["questionnaire_dependencies"].append({
                             "term": definition.id, "qualifies_any": matched,
                         })
-            if definition.category == "exceptions":
+            if (definition.category == "exceptions"
+                    and record["decision"] != "explicit_absence"):
                 relationships["exceptions"].append(definition.id)
-            if definition.category == "termination":
+            if (definition.category == "termination"
+                    and record["decision"] != "explicit_absence"):
                 relationships["remedies"].append(definition.id)
         profile_disclosures = []
         unanswered_categories = [category for category in self.categories
                                  if category not in self.category_answers]
+        composition = self._compose({row["attribute"]: row["decision"]
+                                     for row in decisions})
         if not unanswered_categories:
-            composition = self._compose({row["attribute"]: row["decision"]
-                                         for row in decisions})
             if composition["text"] is not None and composition.get("applied_rule"):
                 for disclosure in json.loads(
                         composition["applied_rule"]["profile_disclosures"]):
@@ -485,7 +487,7 @@ class GenerationSession:
                         for decision in decisions:
                             if decision["attribute"] == limit["attribute"]:
                                 decision["profile_scope"] = limit["scope"]
-        return {"schema_version": "1.0.0", "kind": "custom-license-draft",
+        spec = {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
                 "category_decisions": [
@@ -495,6 +497,11 @@ class GenerationSession:
                 "relationships": relationships,
                 "profile_disclosures": profile_disclosures,
                 "unanswered_categories": unanswered_categories}
+        return spec, composition
+
+    def specification(self):
+        spec, _ = self._specification_with_composition()
+        return spec
 
     def analyze(self):
         decisions = self._effective_decisions()
@@ -618,10 +625,8 @@ class GenerationSession:
 
     def package(self):
         """Preview all package content without writing files."""
-        spec = self.specification()
+        spec, composition = self._specification_with_composition()
         analysis = self.analyze()
-        decisions = {row["attribute"]: row["decision"] for row in spec["decisions"]}
-        composition = self._compose(decisions)
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
                       and definition.applies(self._effective_decisions())
@@ -635,9 +640,10 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
-        equivalents = sorted((row for row in self.library.equivalences
-                              if row["spec_sha256"] == semantic_fingerprint),
-                             key=lambda row: (row["identifier"], row["entity_id"]))
+        equivalents = json.loads(encode(sorted(
+            (row for row in self.library.equivalences
+             if row["spec_sha256"] == semantic_fingerprint),
+            key=lambda row: (row["identifier"], row["entity_id"]))))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
