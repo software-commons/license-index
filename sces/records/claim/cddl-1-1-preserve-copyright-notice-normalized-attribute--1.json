@@ -1,0 +1,45 @@
+{
+  "kind": "claim",
+  "id": "cddl-1-1-preserve-copyright-notice-normalized-attribute",
+  "revision": 1,
+  "subject": "e-8e9f11d369f54e8c91db782b6c146b25",
+  "category": "derived",
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "notice-obligation",
+  "scope": {
+    "activity": "prepare-covered-modifications",
+    "authority": "oracle-open-source",
+    "edition": "cddl-1-1",
+    "material": "modifications-and-existing-covered-software-notices",
+    "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+    "licensing-attribute": "preserve_copyright_notice"
+  },
+  "statement": "CDDL-1.1 section 3.3 requires a contributor-identifying notice in each Modification and preservation of existing copyright, patent, trademark and license notices and attribution text in Covered Software. For the shared preserve_copyright_notice question, this conditional finding is limited to that exact activity, scope, and its exceptions.",
+  "value": "{\"applicability\":{\"activity\":\"prepare-covered-modifications\",\"material\":\"modifications-and-existing-covered-software-notices\"},\"conditions\":[\"The exact CDDL-1-1 edition governs the covered material and the activity falls within the cited section.\",\"The material comes within the license's definitions of Modifications or Covered Software, as applicable.\"],\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}",
+  "conditions": [
+    "The exact CDDL-1-1 edition governs the covered material and the activity falls within the cited section.",
+    "The material comes within the license's definitions of Modifications or Covered Software, as applicable."
+  ],
+  "limitations": [
+    "Keeping a trademark notice and receiving rights to use the trademark are distinct questions.",
+    "This does not determine whether a particular work is governed by this edition or whether any provision is enforceable.",
+    "No finding for another CDDL edition, activity, or material is implied."
+  ],
+  "risks": [
+    "normative-semantics"
+  ],
+  "corroboration_required": false,
+  "derivation": "Version 1 of the shared CDDL follow-on rule maps one exact selected term premise and the separate publisher edition to a conditional shared-question state.",
+  "method": {
+    "path": "sces/artifacts/attribute-mapping-v1/cddl-family-followon-three-attributes-rule.json",
+    "sha256": "5020fe5b37843453ec3c3b723273172d34b84ff44e9083de14b80fc86109cc0a"
+  },
+  "revalidation": {
+    "due": "2027-05-25T00:00:00Z",
+    "triggers": [
+      "The selected premise or exact Oracle source changes.",
+      "The question vocabulary, mapping rule or consumer semantics changes."
+    ]
+  }
+}
