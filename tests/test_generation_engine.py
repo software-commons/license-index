@@ -186,8 +186,13 @@ class QuestionnaireTests(unittest.TestCase):
             current.answer(duty.id, "require")
         current.revise("redistribute_source", "permit")
         current.answer(duty.id, "require")
+        current.answer(notice.id, "require")
+        current.answer("category:attribution", "specify")
+        current.answer("preserve_copyright_notice", "require")
         spec = current.specification()
-        self.assertIn(duty.id, spec["relationships"]["requirements"])
+        self.assertTrue({duty.id, notice.id, "preserve_copyright_notice"}
+                        <= set(spec["relationships"]["requirements"]))
+        self.assertIn("copyright holder if different", current.package()["summary.txt"])
         self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_source"]},
                       spec["relationships"]["conditions"])
         self.assertIn("does not authorize sharing", current.package()["summary.txt"])
