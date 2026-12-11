@@ -418,6 +418,8 @@ class ClauseTests(unittest.TestCase):
         def checked(rows=selected, entities=(entity,)):
             return ClauseLibrary(data, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
+        with self.assertRaises(AttributeError):
+            checked().synthetic = True
         unapproved = checked().compose({"usage": "permit"})
         self.assertIsNone(unapproved["text"])
         self.assertIn("whole-license composition profile",
@@ -785,6 +787,15 @@ class PackageTests(unittest.TestCase):
         }
         current.library = library(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)
+        returned = current.package()
+        returned["existing_alternative"]["text_route"]["sha256"] = "0" * 64
+        self.assertEqual(current.package()["existing_alternative"]["text_route"]["sha256"],
+                         "a" * 64)
+        alternative["text_route"]["sha256"] = "b" * 64
+        self.assertEqual(current.package()["existing_alternative"]["text_route"]["sha256"],
+                         "a" * 64)
+        with self.assertRaises(TypeError):
+            current.specification(_composition={"text": "forged"})
         current.revise("commercial_use", "conditional", parameters={"threshold": 200})
         self.assertEqual(current.package()["existing_alternatives"], [])
 
@@ -911,6 +922,9 @@ class ProfileDisclosureTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "validated clause inventory changed"):
             current.package()
         checked.clauses["use-grant"]["qualifications"]["meaning"] = saved_claim
+        self.assertEqual(current.package()["status"], "synthetic-test-only")
+        with self.assertRaises(AttributeError):
+            checked.synthetic = False
         self.assertEqual(current.package()["status"], "synthetic-test-only")
         altered = {**rule, "profile_disclosures": [
             {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}

@@ -6,6 +6,7 @@ facts. The separate clause library is the sole authority for emitted legal text.
 
 from __future__ import annotations
 
+from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -404,7 +405,7 @@ class GenerationSession:
             composition["clauses"] = []
         return composition
 
-    def specification(self, *, _composition=None):
+    def _specification_with_composition(self):
         records = self._active_records()
         decisions = []
         relationships = {"grants": [], "restrictions": [], "requirements": [],
@@ -456,10 +457,9 @@ class GenerationSession:
         profile_disclosures = []
         unanswered_categories = [category for category in self.categories
                                  if category not in self.category_answers]
+        composition = self._compose({row["attribute"]: row["decision"]
+                                     for row in decisions})
         if not unanswered_categories:
-            composition = (_composition if _composition is not None else
-                           self._compose({row["attribute"]: row["decision"]
-                                          for row in decisions}))
             if composition["text"] is not None and composition.get("applied_rule"):
                 for disclosure in json.loads(
                         composition["applied_rule"]["profile_disclosures"]):
@@ -488,7 +488,7 @@ class GenerationSession:
                         for decision in decisions:
                             if decision["attribute"] == limit["attribute"]:
                                 decision["profile_scope"] = limit["scope"]
-        return {"schema_version": "1.0.0", "kind": "custom-license-draft",
+        spec = {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
                 "category_decisions": [
@@ -498,6 +498,11 @@ class GenerationSession:
                 "relationships": relationships,
                 "profile_disclosures": profile_disclosures,
                 "unanswered_categories": unanswered_categories}
+        return spec, composition
+
+    def specification(self):
+        spec, _ = self._specification_with_composition()
+        return spec
 
     def analyze(self):
         decisions = self._effective_decisions()
@@ -621,13 +626,7 @@ class GenerationSession:
 
     def package(self):
         """Preview all package content without writing files."""
-        records = self._active_records()
-        decisions = {definition.id: records[definition.id]["decision"]
-                     for definition in self.definitions
-                     if definition.id in records
-                     and records[definition.id]["decision"] != "no_preference"}
-        composition = self._compose(decisions)
-        spec = self.specification(_composition=composition)
+        spec, composition = self._specification_with_composition()
         analysis = self.analyze()
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
@@ -642,9 +641,9 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
-        equivalents = sorted((row for row in self.library.equivalences
-                              if row["spec_sha256"] == semantic_fingerprint),
-                             key=lambda row: (row["identifier"], row["entity_id"]))
+        equivalents = deepcopy(sorted((row for row in self.library.equivalences
+                                       if row["spec_sha256"] == semantic_fingerprint),
+                                      key=lambda row: (row["identifier"], row["entity_id"])))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,

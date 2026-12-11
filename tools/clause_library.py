@@ -87,7 +87,7 @@ class ClauseLibrary:
         self.knowledge_revision = data.get("knowledge_revision")
         _check(isinstance(self.knowledge_revision, str) and self.knowledge_revision,
                "clause library requires a pinned knowledge revision")
-        self.synthetic = bool(synthetic)
+        self._synthetic_mode = bool(synthetic)
         self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
                                 for item in selected_claims}
         self.eligible_entities = {row["id"]: row for row in eligible_entities}
@@ -109,6 +109,11 @@ class ClauseLibrary:
         self._rule_inventory_pin = _fingerprint(self.rules)
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
+
+    @property
+    def synthetic(self):
+        """The qualification mode is fixed when the library is validated."""
+        return self._synthetic_mode
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
@@ -508,7 +513,7 @@ class ClauseLibrary:
                                "spec_sha256": raw["spec_sha256"],
                                "text_route": route},
                        subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
-        return dict(raw)
+        return deepcopy(raw)
 
     def _check_cycles(self):
         pending = set()
