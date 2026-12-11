@@ -1,0 +1,596 @@
+{
+  "status": "provisional-source-group-research-input",
+  "source": "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1",
+  "source_url": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+  "source_bytes": 2214,
+  "source_sha256": "310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569",
+  "candidate_count": 9,
+  "candidates": [
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "liability_limit",
+      "proposed_option": "conditional",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-warranty-and-listed-damages",
+        "revision": 2
+      },
+      "prior_status": "unreviewed_candidate",
+      "triage_route": "mapping-research-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "receive-or-use-covered-software",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The text applies to the covered software and the listed parties and damages."
+      ],
+      "limitations": [
+        "This states the instrument’s wording. The effect of a disclaimer or limitation in a particular jurisdiction requires separate assessment."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-warranty-and-listed-damages-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE warranty and limitation-of-liability paragraph (passage 1) bytes [870,1687), SHA-256 45366007a87318d9f272264abbda73743de2f0291919dfa1bdd92eaf9f8a75a7",
+            "modality": "conditional"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "modify_software",
+      "proposed_option": "permit",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "prior_status": "unreviewed_candidate",
+      "triage_route": "mapping-research-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "use-or-redistribute-with-or-without-modification",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The instrument applies to the identified software or associated documentation.",
+        "Comply with the applicable license conditions."
+      ],
+      "limitations": [
+        "The scope covers the instrument’s Software definition. The authority to license particular material and permission to copy the license document require separate evidence."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-covered-software-reuse-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE opening grant preceding condition 1 (passage 1) bytes [59,235), SHA-256 cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda",
+            "modality": "permitted"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "preserve_copyright_notice",
+      "proposed_option": "conditional",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-binary-redistribution-notices",
+        "revision": 2
+      },
+      "prior_status": "independent_semantic_support_only",
+      "triage_route": "formal-mapping-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "redistribute-binaries",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "You redistribute covered software in binary form under this edition."
+      ],
+      "limitations": [
+        "The binary notice obligations and the general verbatim-copy condition both apply to binary redistribution under this edition."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-binary-redistribution-notices-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE conditions 2 and 3 (passage 1) bytes [319,557), SHA-256 be7d7676f21bf471c3b0c957635097d9152b1a9099c83124960c00b6e26260b3; Exact publisher LICENSE conditions 2 and 3 (passage 2) bytes [557,622), SHA-256 a540d7b8d2a5dd01bff469af75df1736ae0f73956702b96857301abae398db40",
+            "modality": "required"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "preserve_copyright_notice",
+      "proposed_option": "conditional",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-source-redistribution-notices",
+        "revision": 2
+      },
+      "prior_status": "independent_semantic_support_only",
+      "triage_route": "formal-mapping-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "redistribute-source",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "You redistribute covered software in source form under this edition."
+      ],
+      "limitations": [
+        "Binary redistribution has separate notice triggers. The claim addresses the exact printed source condition and the copy clause within its stated scope."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-source-redistribution-notices-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE conditions 1 and 3 (passage 1) bytes [235,319), SHA-256 567ec3593a2bcae87920f20a6b19f799485ea612891061d7ce28f8d0df753ab8; Exact publisher LICENSE conditions 1 and 3 (passage 2) bytes [557,622), SHA-256 a540d7b8d2a5dd01bff469af75df1736ae0f73956702b96857301abae398db40",
+            "modality": "required"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "promotional_name_use",
+      "proposed_option": "prohibit",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-name-and-promotion-restriction",
+        "revision": 2
+      },
+      "prior_status": "revised_question_unreviewed",
+      "triage_route": "interpretation-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "use-names-in-the-cited-promotional-or-product-scope",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The use falls within the exact named activity and the stated prior written permission is absent."
+      ],
+      "limitations": [
+        "The printed restriction applies to the activities it lists. Independent trademark, naming and endorsement issues require their own evidence."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-name-and-promotion-restriction-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE edition-specific endorsement, marketing or product naming clause (passage 1) bytes [1689,1883), SHA-256 0f3e9b3e2b51e3f75c7555f525fa78be976ea25fe52f8056ebaa901f08f69f8b",
+            "modality": "prohibited"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "redistribute_source",
+      "proposed_option": "conditional",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "prior_status": "unreviewed_candidate",
+      "triage_route": "mapping-research-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "use-or-redistribute-with-or-without-modification",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The instrument applies to the identified software or associated documentation.",
+        "Comply with the applicable license conditions."
+      ],
+      "limitations": [
+        "The scope covers the instrument’s Software definition. The authority to license particular material and permission to copy the license document require separate evidence."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-covered-software-reuse-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE opening grant preceding condition 1 (passage 1) bytes [59,235), SHA-256 cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda",
+            "modality": "permitted"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "share_modifications",
+      "proposed_option": "conditional",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "prior_status": "unreviewed_candidate",
+      "triage_route": "mapping-research-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "use-or-redistribute-with-or-without-modification",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The instrument applies to the identified software or associated documentation.",
+        "Comply with the applicable license conditions."
+      ],
+      "limitations": [
+        "The scope covers the instrument’s Software definition. The authority to license particular material and permission to copy the license document require separate evidence."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-covered-software-reuse-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE opening grant preceding condition 1 (passage 1) bytes [59,235), SHA-256 cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda",
+            "modality": "permitted"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "use_software",
+      "proposed_option": "permit",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-covered-software-reuse",
+        "revision": 2
+      },
+      "prior_status": "unreviewed_candidate",
+      "triage_route": "mapping-research-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "use-or-redistribute-with-or-without-modification",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The instrument applies to the identified software or associated documentation.",
+        "Comply with the applicable license conditions."
+      ],
+      "limitations": [
+        "The scope covers the instrument’s Software definition. The authority to license particular material and permission to copy the license document require separate evidence."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-covered-software-reuse-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE opening grant preceding condition 1 (passage 1) bytes [59,235), SHA-256 cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda",
+            "modality": "permitted"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    },
+    {
+      "entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "attribute": "warranty_disclaimer",
+      "proposed_option": "conditional",
+      "selected_premise": {
+        "kind": "claim",
+        "id": "oldap-2-8-warranty-and-listed-damages",
+        "revision": 2
+      },
+      "prior_status": "unreviewed_candidate",
+      "triage_route": "mapping-research-and-independent-review",
+      "source_refs": [
+        "source:oldap-2-8-verbatim-document-copy-publisher-mirror@1"
+      ],
+      "scope": {
+        "activity": "receive-or-use-covered-software",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "conditions": [
+        "The text applies to the covered software and the listed parties and damages."
+      ],
+      "limitations": [
+        "This states the instrument’s wording. The effect of a disclaimer or limitation in a particular jurisdiction requires separate assessment."
+      ],
+      "source_inventory": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-warranty-and-listed-damages-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE warranty and limitation-of-liability paragraph (passage 1) bytes [870,1687), SHA-256 45366007a87318d9f272264abbda73743de2f0291919dfa1bdd92eaf9f8a75a7",
+            "modality": "conditional"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "decision": "pending-fresh-research-and-review"
+    }
+  ],
+  "questions": [
+    {
+      "id": "use_software",
+      "category": "usage",
+      "complexity": 1,
+      "question": "Should recipients be allowed to run and use the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "consequences": {
+        "prohibit": "The license would not grant ordinary use rights.",
+        "conditional": "Use would depend on stated conditions."
+      }
+    },
+    {
+      "id": "modify_software",
+      "category": "modification",
+      "complexity": 1,
+      "question": "Should recipients be allowed to change the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ]
+    },
+    {
+      "id": "share_modifications",
+      "category": "modification",
+      "complexity": 2,
+      "question": "Should recipients be allowed to share their changed versions?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "activate_when": {
+        "modify_software": [
+          "permit",
+          "conditional"
+        ]
+      }
+    },
+    {
+      "id": "redistribute_source",
+      "category": "distribution",
+      "complexity": 1,
+      "question": "Should recipients be allowed to share source code?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ]
+    },
+    {
+      "id": "preserve_copyright_notice",
+      "category": "attribution",
+      "complexity": 1,
+      "question": "Should people keep existing copyright notices when they share the software?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ]
+    },
+    {
+      "id": "promotional_name_use",
+      "category": "intellectual_property",
+      "complexity": 3,
+      "question": "Should recipients be allowed to use authors' or copyright holders' names to promote the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "explicit_absence": "No clause about promotional name use would be written; other rights or restrictions may still apply."
+      }
+    },
+    {
+      "id": "warranty_disclaimer",
+      "category": "warranty",
+      "complexity": 1,
+      "question": "Should the draft expressly say the software comes without warranties?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "explicit_absence": "Omitting a disclaimer can change the licensor's risk; the effect depends on law."
+      }
+    },
+    {
+      "id": "liability_limit",
+      "category": "liability",
+      "complexity": 1,
+      "question": "Should the draft expressly limit the licensor's liability for losses?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "explicit_absence": "Omitting a liability limit can change exposure; the effect depends on law."
+      }
+    }
+  ],
+  "limitations": [
+    "These are candidate interpretations, not new SCES claims.",
+    "The source must be reopened and inspected in each fresh research/review execution.",
+    "A single selected premise may support multiple questions only with separately reviewed scope."
+  ]
+}
