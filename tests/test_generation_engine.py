@@ -213,6 +213,22 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertNotIn(duty.id, [row["term"] for row in
                                     omitted["questionnaire_dependencies"]])
 
+    def test_explicit_absence_is_not_an_exception_or_remedy(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:termination", "specify")
+        current.answer("termination_for_breach", "explicit_absence")
+        current.answer("category:exceptions", "specify")
+        current.answer("special_exception", "explicit_absence")
+        links = current.specification()["relationships"]
+        self.assertEqual(links["remedies"], [])
+        self.assertEqual(links["exceptions"], [])
+        self.assertTrue({"termination_for_breach", "special_exception"}
+                        <= set(links["explicit_omissions"]))
+
     def test_category_gate_and_skip(self):
         current = session()
         self.assertEqual(current.next_question()["kind"], "category")
@@ -406,6 +422,10 @@ class ClauseTests(unittest.TestCase):
         self.assertIsNone(unapproved["text"])
         self.assertIn("whole-license composition profile",
                       unapproved["unsupported"][0]["reason"])
+        changed_inventory = checked()
+        changed_inventory.rules = ({"id": "rogue"},)
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            changed_inventory.compose({"usage": "permit"})
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
@@ -606,9 +626,8 @@ class ClauseTests(unittest.TestCase):
         self.assertIn("not used", extra["unsupported"][0]["reason"])
         drifted = library(rules=(one,))
         drifted.clauses["usage-grant"]["text"] = "Post-validation change."
-        changed = drifted.compose({"usage": "permit"})
-        self.assertIsNone(changed["text"])
-        self.assertIn("template changed", changed["conflicts"][0]["reason"])
+        with self.assertRaisesRegex(ClauseError, "validated clause inventory changed"):
+            drifted.compose({"usage": "permit"})
         two = {**base, "id": "profile-two"}
         ambiguous = library(rules=(one, two)).compose({"usage": "permit"})
         self.assertIsNone(ambiguous["text"])
@@ -870,9 +889,29 @@ class ProfileDisclosureTests(unittest.TestCase):
         self.assertNotIn("Unreviewed post-load drift.", current.package()["summary.txt"])
         pinned_disclosure = checked.rules[0]["profile_disclosures"]
         checked.rules[0]["profile_disclosures"] = "[]"
-        with self.assertRaisesRegex(ClauseError, "validated whole-license profile rule changed"):
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
             current.package()
         checked.rules[0]["profile_disclosures"] = pinned_disclosure
+        clean = current.package()
+        clean["provenance.json"]["composition_rules"][0]["qualification"]["id"] = "mutated"
+        self.assertNotEqual(current.package()["provenance.json"]["composition_rules"][0]
+                            ["qualification"]["id"], "mutated")
+        saved_rules = checked.rules
+        checked.rules = ()
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            current.package()
+        checked.rules = saved_rules
+        saved_kind = checked.rules[0]["kind"]
+        checked.rules[0]["kind"] = "risk"
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            current.package()
+        checked.rules[0]["kind"] = saved_kind
+        saved_claim = checked.clauses["use-grant"]["qualifications"]["meaning"]
+        checked.clauses["use-grant"]["qualifications"]["meaning"] = {**saved_claim, "id": "mutated"}
+        with self.assertRaisesRegex(ClauseError, "validated clause inventory changed"):
+            current.package()
+        checked.clauses["use-grant"]["qualifications"]["meaning"] = saved_claim
+        self.assertEqual(current.package()["status"], "synthetic-test-only")
         altered = {**rule, "profile_disclosures": [
             {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}
         changed = ClauseLibrary({**data, "rules": [altered]},

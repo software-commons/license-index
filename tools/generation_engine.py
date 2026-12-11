@@ -404,7 +404,7 @@ class GenerationSession:
             composition["clauses"] = []
         return composition
 
-    def specification(self):
+    def specification(self, *, _composition=None):
         records = self._active_records()
         decisions = []
         relationships = {"grants": [], "restrictions": [], "requirements": [],
@@ -447,16 +447,19 @@ class GenerationSession:
                         relationships["questionnaire_dependencies"].append({
                             "term": definition.id, "qualifies_any": matched,
                         })
-            if definition.category == "exceptions":
+            if (definition.category == "exceptions"
+                    and record["decision"] != "explicit_absence"):
                 relationships["exceptions"].append(definition.id)
-            if definition.category == "termination":
+            if (definition.category == "termination"
+                    and record["decision"] != "explicit_absence"):
                 relationships["remedies"].append(definition.id)
         profile_disclosures = []
         unanswered_categories = [category for category in self.categories
                                  if category not in self.category_answers]
         if not unanswered_categories:
-            composition = self._compose({row["attribute"]: row["decision"]
-                                         for row in decisions})
+            composition = (_composition if _composition is not None else
+                           self._compose({row["attribute"]: row["decision"]
+                                          for row in decisions}))
             if composition["text"] is not None and composition.get("applied_rule"):
                 for disclosure in json.loads(
                         composition["applied_rule"]["profile_disclosures"]):
@@ -618,10 +621,14 @@ class GenerationSession:
 
     def package(self):
         """Preview all package content without writing files."""
-        spec = self.specification()
-        analysis = self.analyze()
-        decisions = {row["attribute"]: row["decision"] for row in spec["decisions"]}
+        records = self._active_records()
+        decisions = {definition.id: records[definition.id]["decision"]
+                     for definition in self.definitions
+                     if definition.id in records
+                     and records[definition.id]["decision"] != "no_preference"}
         composition = self._compose(decisions)
+        spec = self.specification(_composition=composition)
+        analysis = self.analyze()
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
                       and definition.applies(self._effective_decisions())
