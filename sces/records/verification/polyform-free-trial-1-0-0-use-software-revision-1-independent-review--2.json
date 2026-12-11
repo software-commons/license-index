@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The exact publisher form governs the stated permitted purpose. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [94,3130), including Free Trial, the operative grants, and Definitions."
+    }
+  ],
+  "challenge": {
+    "method": "Tested qualifying evaluation at 31 and 32 consecutive calendar days, ordinary production use within 31 days, evaluation for an unrelated third party, and evaluation on behalf of a qualifying control affiliate.",
+    "results": "A 31-day evaluation can satisfy the duration condition, while exactly 32 days fails. Duration alone supplies no permission for production use or evaluation on behalf of an unrelated third party. The company definition reaches organizations the recipient works for and direct or indirect control affiliates. Fair-use rights available under law are preserved.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-use-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "c2ee0e7d1d6af4ff9191afc87ad9b6d4986fd55267c93c911cd77f7905019371",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-use-software-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "This finding concerns affirmative permission for the stated evaluation. Patent-only use outside that purpose remains unresolved.",
+    "Actual adoption and enforceability remain unverified. The shared ordinary-use question requires a separate assessment."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Free Trial identifies license-requiring evaluation for a particular application as a permitted purpose when the duration and beneficiary conditions are satisfied.",
+  "revision": 2,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "f1c5a3280c3dacf69c99090db98de92355001ea0d6ec55e79da9bfc783c2f6f5"
+    }
+  }
+}
