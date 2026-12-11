@@ -64,6 +64,14 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
             except (ValueError, UnicodeError):
                 trace_errors.append({"path": relative, "error": "jsonl", "line": index})
                 break
+    support_edges = defaultdict(list)
+    for identity, row in records.items():
+        if identity[0] == "dependency" and row.get("relation") in {
+                "support", "corroboration", "premise"}:
+            target = row.get("claim", {})
+            support_edges[(target.get("kind"), target.get("id"),
+                           target.get("revision"))].append(row)
+    scope_mismatches = []
     missing_reproduction = []
     missing_claims = []
     missing_dispositions = []
@@ -79,6 +87,18 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
             missing_claims.append(ref)
             continue
         checked.append(ref)
+        for edge in support_edges[("claim", identifier, revision)]:
+            basis_ref = edge.get("basis", {})
+            basis = records.get((basis_ref.get("kind"), basis_ref.get("id"),
+                                 basis_ref.get("revision")))
+            if basis is None:
+                continue
+            required_scope = basis.get("scope", {})
+            mismatched = [name for name, value in required_scope.items()
+                          if claim.get("scope", {}).get(name) != value]
+            if mismatched:
+                scope_mismatches.append({"claim": ref, "edge": edge["id"],
+                                         "dimensions": sorted(mismatched)})
         matching = [row for (kind, _, _), row in records.items()
                     if kind == "disposition" and row.get("target")
                     == {"kind": "claim", "id": identifier, "revision": revision}
@@ -103,6 +123,7 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
         "revision_gaps": gaps,
         "run_identity_conflicts": run_conflicts,
         "trace_jsonl_errors": trace_errors,
+        "scope_mismatches": scope_mismatches,
         "missing_claims": missing_claims,
         "missing_supported_review": missing_dispositions,
         "missing_reproduction": missing_reproduction,
@@ -118,7 +139,7 @@ def main(argv=None):
     result = inspect(args.root.resolve(), args.claim)
     print(json.dumps(result, sort_keys=True))
     return int(any(result[name] for name in (
-        "malformed", "revision_gaps", "run_identity_conflicts", "trace_jsonl_errors", "missing_claims", "missing_supported_review",
+        "malformed", "revision_gaps", "run_identity_conflicts", "trace_jsonl_errors", "scope_mismatches", "missing_claims", "missing_supported_review",
         "missing_reproduction")))
 
 

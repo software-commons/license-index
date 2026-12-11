@@ -83,5 +83,23 @@ class BatchPreflightTests(unittest.TestCase):
                             "path": relative, "sha256": sha256(compact).hexdigest()}})
             self.assertEqual(inspect(root, [])["trace_jsonl_errors"], [])
 
+    def test_source_scope_must_be_contained_in_claim_scope(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = {"kind": "claim", "id": "mapped", "revision": 1}
+            source = {"kind": "source", "id": "publisher", "revision": 1}
+            self.record(root, "claim", "mapped", 1, scope={"edition": "one"})
+            self.record(root, "source", "publisher", 1,
+                        scope={"edition": "one", "authority": "publisher"})
+            self.record(root, "dependency", "mapping-source", 1, claim=target,
+                        basis=source, relation="support")
+            mismatch = inspect(root, ["mapped@1"])["scope_mismatches"]
+            self.assertEqual(mismatch, [{
+                "claim": "mapped@1", "edge": "mapping-source",
+                "dimensions": ["authority"]}])
+            self.record(root, "claim", "mapped", 1,
+                        scope={"edition": "one", "authority": "publisher"})
+            self.assertEqual(inspect(root, ["mapped@1"])["scope_mismatches"], [])
+
 if __name__ == "__main__":
     unittest.main()
