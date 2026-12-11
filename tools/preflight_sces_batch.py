@@ -26,6 +26,19 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
     gaps = [{"kind": kind, "id": identifier, "revisions": sorted(values)}
             for (kind, identifier), values in sorted(revisions.items())
             if min(values) != 1 or max(values) != len(values)]
+    runs = {}
+    run_conflicts = []
+    for identity, row in sorted(records.items()):
+        if identity[0] != "verification" or not isinstance(row.get("run"), dict):
+            continue
+        run = row["run"]
+        execution = run.get("execution")
+        if execution in runs and runs[execution][0] != run:
+            run_conflicts.append({"execution": execution,
+                                  "first": runs[execution][1],
+                                  "other": row["id"]})
+        elif execution not in runs:
+            runs[execution] = (run, row["id"])
     missing_reproduction = []
     missing_claims = []
     missing_dispositions = []
@@ -63,6 +76,7 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
         "claims_checked": checked,
         "malformed": malformed,
         "revision_gaps": gaps,
+        "run_identity_conflicts": run_conflicts,
         "missing_claims": missing_claims,
         "missing_supported_review": missing_dispositions,
         "missing_reproduction": missing_reproduction,
@@ -78,7 +92,7 @@ def main(argv=None):
     result = inspect(args.root.resolve(), args.claim)
     print(json.dumps(result, sort_keys=True))
     return int(any(result[name] for name in (
-        "malformed", "revision_gaps", "missing_claims", "missing_supported_review",
+        "malformed", "revision_gaps", "run_identity_conflicts", "missing_claims", "missing_supported_review",
         "missing_reproduction")))
 
 

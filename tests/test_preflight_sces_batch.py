@@ -52,5 +52,16 @@ class BatchPreflightTests(unittest.TestCase):
                              ["mapped@1"])
 
 
+    def test_shared_execution_must_have_one_run_identity(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.record(root, "verification", "first", 1,
+                        run={"execution": "native-1", "trace": {"path": "source-a"}})
+            self.record(root, "verification", "second", 1,
+                        run={"execution": "native-1", "trace": {"path": "source-b"}})
+            conflicts = inspect(root, [])["run_identity_conflicts"]
+            self.assertEqual(len(conflicts), 1)
+            self.assertEqual(conflicts[0]["execution"], "native-1")
+
 if __name__ == "__main__":
     unittest.main()
