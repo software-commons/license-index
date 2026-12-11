@@ -1,0 +1,13 @@
+{
+  "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+  "event": "direct-inspection",
+  "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+  "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+  "retrieved_at": "2026-12-11T07:53:19Z",
+  "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+  "source": {
+    "id": "polyform-nc-100-publisher-terms",
+    "kind": "source",
+    "revision": 1
+  }
+}

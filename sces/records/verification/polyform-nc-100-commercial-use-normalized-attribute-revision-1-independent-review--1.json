@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified full range of the governing publisher text contains both the permitted-purpose restriction and the separate Personal Uses and Noncommercial Organizations provisions. Their differing conditions support the candidate's bounded conditional state."
+    }
+  ],
+  "challenge": {
+    "method": "Test ordinary commercial product development, a hobby project with anticipated commercialization, and use by a listed institution under a commercial funding agreement.",
+    "results": "The general grant supplies no ordinary commercial-purpose permission. Anticipated commercialization defeats reliance on Personal Uses. The funding agreement alone does not defeat use within the listed-organization provision. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-commercial-use-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "bb2f75e7a7ab16bfd23acb3bd4dc25b471f01625161ccc4d495edd16215982ab",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-commercial-use-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding does not classify a particular activity or user, establish work-level adoption, or resolve enforceability."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The copyright grant turns on permitted purposes. The organizational provision makes use by the enumerated organizations a permitted purpose regardless of funding source or resulting obligations. The anticipated-commercial-application condition belongs to the listed personal uses.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "38dfa3af5d67659078e494e4e0500b19da805b0d59d1b3bfdd1595213b418f3c"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-40f825b5-96ee-4fca-870a-03608557662f",
+      "dependency": {
+        "id": "polyform-nc-100-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:50:47Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified No Liability paragraph expressly provides the software as is without any warranty or condition, as far as the law allows."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-warranty-disclaimer-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "f96c0319805faf5f81f7c0b84d6789c798591b29a6ca16c9dcd9ae3c3ca7f1a4",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-warranty-disclaimer-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Particular-work adoption and the effect of mandatory law in a concrete jurisdiction remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The shared warranty question asks whether the form expressly disclaims warranties. The clause does so, and the opening legal qualifier supports the frozen conditional answer.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:52:46Z",
+    "execution": "01a26415-38d0-7f80-aca8-a91292eddb14",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:50:42Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26415-38d0-7f80-aca8-a91292eddb14-publisher-receipt.jsonl",
+      "sha256": "861123114257e36e878ca6403b7807ee680449be7a778852424c4a5940195a8c"
+    }
+  }
+}

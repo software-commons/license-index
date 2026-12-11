@@ -1,0 +1,25 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "polyform-nc-100-liability-limit-normalized-attribute-reviewed-20261211",
+  "kind": "disposition",
+  "reason": "Exact PolyForm Noncommercial 1.0.0 publisher terms support this scoped normalized question claim after source-first research and fresh independent review. No license-work adoption is inferred.",
+  "recorded": "2026-12-11T07:55:21Z",
+  "research": {
+    "id": "polyform-nc-100-liability-limit-normalized-attribute-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "polyform-nc-100-liability-limit-normalized-attribute-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "polyform-nc-100-liability-limit-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}
