@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The matching official response contains the express disclaimer in No Liability. It directly answers the warranty question in the exact offered-form scope, and the opening qualifier supports the conditional state."
+    }
+  ],
+  "challenge": {
+    "method": "Tested the express disclaimer against a situation in which applicable law limits disclaimer of a warranty or condition.",
+    "results": "No Liability says the software comes as is without warranty or condition, as far as the law allows. The proposed mapping preserves the legal qualifier.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-warranty-disclaimer-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "ea5aa10ddbc7a554c963ab0cc66b010c29dd7f99311e1d956e91103cd034a96b",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-warranty-disclaimer-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The text establishes the form's disclaimer, with its effect under applicable law and adoption by any particular work unresolved."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independent interpretation confirms the research conclusion on the qualified warranty disclaimer.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "9659aa9fce1d90cb1bd364a1189b1800216879ed0e260dc1deb004ca27738c45"
+    }
+  }
+}

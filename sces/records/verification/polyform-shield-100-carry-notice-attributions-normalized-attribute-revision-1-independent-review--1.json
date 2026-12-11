@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The matching official response directly addresses the shared attribution question in Notices. The attribution duty is mandatory when a covered copy is passed and the licensor supplied the specified lines. The adjacent terms-or-URL duty is compatible with that conditional mapping."
+    }
+  ],
+  "challenge": {
+    "method": "Tested recipients of partial copies, an offer with no supplied Required Notice lines, and a distributor who supplies only the URL when Required Notice lines exist.",
+    "results": "Each recipient of any covered part must get the terms or their URL. Supplied plain-text Required Notice lines must accompany that delivery when they exist. With no such lines, the terms-or-URL duty still applies.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "059e4a8219882d1411d8e321b4837030f9953c87e3ee186b4877fa9e2b9466ec",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-carry-notice-attributions-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The example in the form supplies no work-specific notice. Actual notices, packaging compliance and enforceability remain unassessed."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independent review confirms the research conclusion for the supplied-attribution question. Both the recipient trigger and actual provision of applicable lines are present in the frozen conditions.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "9659aa9fce1d90cb1bd364a1189b1800216879ed0e260dc1deb004ca27738c45"
+    }
+  }
+}

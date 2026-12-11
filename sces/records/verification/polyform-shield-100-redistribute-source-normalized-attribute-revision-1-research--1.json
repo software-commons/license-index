@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-07832654-64c9-43a5-84ea-6bacc0880514",
+      "dependency": {
+        "id": "polyform-shield-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:11:05Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The exact publisher response matches the locator. Distribution License covers copies of the software, Definitions ties the software to what the licensor makes available under the terms, and Notices applies to copies of any part."
+    }
+  ],
+  "claim": {
+    "id": "polyform-shield-100-redistribute-source-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "b0da9a8cc792841a80d773428352ab1121a572e9b96cb026c6a4fb526be54cb3",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-redistribute-source-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Source coverage and availability require work-specific evidence. The finding concerns permission to redistribute covered source. Enforceability remains unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The source redistribution question maps to conditional permission because the general copy grant can reach covered source and the record preserves the actual-offer, permitted-purpose, and notice conditions.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:13:39Z",
+    "execution": "01a26427-d113-76b2-94f3-9d6b4f16ffe6",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:11:01Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a26427-d113-76b2-94f3-9d6b4f16ffe6-publisher-receipt.jsonl",
+      "sha256": "e534579a944aaf518b05ea5d800b6c121b3aadf230898be07c2bdd04c5e1301a"
+    }
+  }
+}

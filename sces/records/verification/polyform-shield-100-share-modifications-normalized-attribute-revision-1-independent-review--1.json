@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The matching official edition binds Distribution License, Changes and New Works License, Notices and Noncompete to the exact activity. Their combined terms support the conditional mapping and provide no contrary grant for changes outside the separate changes license."
+    }
+  ],
+  "challenge": {
+    "method": "Tested sharing a permitted changed copy, a change outside the changes grant, and a copy sent with the license URL but without supplied Required Notice lines.",
+    "results": "The distribution grant expressly reaches copies with permitted changes and new works. A URL satisfies the terms-delivery alternative, and the recipient must also receive the licensor-supplied Required Notice lines.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-share-modifications-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "e6487139a258f188e2ee7fd6ccdde1b9cc1968852ed2505a1d0cbedb27508aec",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-share-modifications-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The mapping establishes a form-level permission. It leaves coverage of a particular modified work and enforceability open."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independent reading confirms the research conclusion because the record carries both the changes-grant boundary and the recipient notice duty.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "9659aa9fce1d90cb1bd364a1189b1800216879ed0e260dc1deb004ca27738c45"
+    }
+  }
+}

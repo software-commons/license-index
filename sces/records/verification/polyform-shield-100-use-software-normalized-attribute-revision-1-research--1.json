@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-07832654-64c9-43a5-84ea-6bacc0880514",
+      "dependency": {
+        "id": "polyform-shield-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:11:05Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The PolyForm Project's versioned HTTPS response identifies Shield 1.0.0 and matches the governing source polyform-shield-live@1. Acquisition 23b39346eeb04c25a7fbf369afd98d29 at 2026-12-11T08:11:05Z returned HTTP 200 at https://polyformproject.org/licenses/shield/1.0.0.txt. Recomputing the UTF-8 body yielded 5,748 bytes and SHA-256 67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6. The locator binds that complete response, including the affirmative Copyright License and the permitted-purpose restrictions."
+    }
+  ],
+  "claim": {
+    "id": "polyform-shield-100-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "a794b8392df22c545d872f7e03647e352969acd2a0b1b0876226294072a2b752",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-use-software-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Applies to software actually offered under this exact form. Work-specific adoption, competition facts, and enforceability remain unassessed.",
+    "Research-phase assessment only. Independent review and release qualification remain pending for this unselected cohort."
+  ],
+  "phase": "research",
+  "reasoning": "The use question maps to conditional permission because Acceptance and the permitted-purpose rule govern licensed use. The earlier qualified noncompete and notice claims served as leads. I recomputed all 11 candidate claim digests from commit 2bdfe34eb371ae3b0e81ecee6dd76c9bc8e67d48 and checked each dependency's locator-embedded range and digest against the same acquisition. The policy acquisitions and CI caller pin ab26f278422772f2d9e5d4dd016407d14372a710, and the adoption manifest records bundle SHA-256 14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:13:39Z",
+    "execution": "01a26427-d113-76b2-94f3-9d6b4f16ffe6",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:11:01Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a26427-d113-76b2-94f3-9d6b4f16ffe6-publisher-receipt.jsonl",
+      "sha256": "e534579a944aaf518b05ea5d800b6c121b3aadf230898be07c2bdd04c5e1301a"
+    }
+  }
+}

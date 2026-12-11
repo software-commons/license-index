@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official, versioned PolyForm Project response identifies Shield 1.0.0 and matches polyform-shield-live@1. Acquisition 82aaf8b2be9a4eb59c55e73d835570a8 independently recomputed to 5,748 bytes and SHA-256 67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6. Acceptance, Copyright License, Noncompete and Definitions support conditional licensed use in the exact scope. Fair Use preserves independent rights and supplies no contrary reading of the grant."
+    }
+  ],
+  "challenge": {
+    "method": "Tested ordinary licensed use, continued use after licensor-created competition, upgrades after that event, and entry into a discontinued line of business.",
+    "results": "New Products protects continued use of versions already available under the terms before the licensor or affiliate created competition. Later versions fall outside that protection. Discontinued Products permits beginning to compete after the licensor or affiliate stops providing the product or service, subject to a supplied Licensor Line of Business line naming that business.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "a794b8392df22c545d872f7e03647e352969acd2a0b1b0876226294072a2b752",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-use-software-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The review addresses the publisher form. Adoption by a particular work and legal enforceability remain unassessed.",
+    "The candidates were unselected. Release qualification and the pinned validator were outside this review."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independent comparison supports the research conclusion for use requiring the form's licenses. All 11 frozen claim digests recomputed from commit 2bdfe34eb371ae3b0e81ecee6dd76c9bc8e67d48. Each dependency points to polyform-shield-live@1 and embeds the matching whole-response range [0,5748) and digest in its locator. The SCES documents were reacquired at the CI policy pin, and the adoption manifest records the specified bundle digest. The qualified competition and notice claims served as leads.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "9659aa9fce1d90cb1bd364a1189b1800216879ed0e260dc1deb004ca27738c45"
+    }
+  }
+}
