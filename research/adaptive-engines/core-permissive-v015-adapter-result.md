@@ -12,3 +12,7 @@ The three controlled legal units and their order are unchanged. The assembled `L
 - Shared attribute framework: SHA-256 `974f95937be13e95249e06466c84da976aa9f65fb550cc75cc7576f1b043b9bc` (unchanged).
 
 This is a synthetic conformance and output correction, not a qualification receipt. Exact public/downstream reuse rights, accepted clause and profile entities, claim-bound research and fresh independent review of these successor bytes, SCES source freeze, and protected selection remain open. `source_disclosure` remains inapplicable under conditional binary distribution in the frozen framework and is not represented as an explicit omission. The public clause catalog remains empty.
+
+## Synthetic preview label correction
+
+The policy-first independent v0.1.5 review reproduced the exact body and supported the corrected author-credit scope, while observing that `summary.txt` still called a synthetic fixture's scoped row “Qualified profile scope.” The generic renderer now says “Synthetic profile scope” when the clause library is synthetic and reserves “Qualified profile scope” for a selected SCES library. A regression and the private 37-question replay verify that no qualified label appears in the synthetic package. This presentation change leaves the clause text, framework, proposal, disclosure, and unselected rule fingerprints above unchanged. It is an engineering correction, not a new SCES selection.

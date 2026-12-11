@@ -607,7 +607,7 @@ class GenerationSession:
                    if category not in self.category_answers]
         return {"pending_categories": pending, "answered_attributes": len(self._active_records())}
 
-    def _summary(self, specification):
+    def _summary(self, specification, *, qualification):
         lines = ["Custom license draft — plain-language decision summary",
                  "This summary describes your choices, not a legal interpretation.", ""]
         for row in specification["decisions"]:
@@ -615,7 +615,9 @@ class GenerationSession:
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
             consequence = definition.consequences.get(row["decision"])
             if "profile_scope" in row:
-                lines.append(f"Qualified profile scope: {row['profile_scope']}")
+                scope_label = ("Synthetic profile scope" if qualification == "synthetic"
+                               else "Qualified profile scope")
+                lines.append(f"{scope_label}: {row['profile_scope']}")
             else:
                 lines.append(f"{definition.question} {label}.")
                 if consequence:
@@ -648,7 +650,8 @@ class GenerationSession:
         status = "incomplete" if incomplete else ("unsupported" if unsupported else "ready")
         if self.library.synthetic and status == "ready":
             status = "synthetic-test-only"
-        summary = self._summary(spec)
+        summary = self._summary(
+            spec, qualification="synthetic" if self.library.synthetic else "selected-sces")
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()

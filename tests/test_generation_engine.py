@@ -894,8 +894,9 @@ class ProfileDisclosureTests(unittest.TestCase):
                               package["license.json"]["decisions"]
                               if row["attribute"] == "use"),
                          "Only covered synthetic material.")
-        self.assertIn("Qualified profile scope: Only covered synthetic material.",
+        self.assertIn("Synthetic profile scope: Only covered synthetic material.",
                       package["summary.txt"])
+        self.assertNotIn("Qualified profile scope:", package["summary.txt"])
         self.assertNotIn("Should synthetic use be permitted?", package["summary.txt"])
         self.assertNotIn("qualifies_any", str(package["license.json"]["relationships"]["conditions"]))
         self.assertIn("A recipient needs both independent facts.", package["summary.txt"])
@@ -924,7 +925,7 @@ class ProfileDisclosureTests(unittest.TestCase):
         self.assertEqual(scoped_package["status"], "synthetic-test-only")
         self.assertIn("author_credit", scoped_package["license.json"]
                       ["relationships"]["explicit_omissions"])
-        self.assertIn("Qualified profile scope: No separate affirmative credit duty",
+        self.assertIn("Synthetic profile scope: No separate affirmative credit duty",
                       scoped_package["summary.txt"])
         self.assertNotIn("Should distributors give separate author credit?",
                          scoped_package["summary.txt"])
