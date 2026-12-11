@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "fail",
+        "integrity": "pass",
+        "interpretation": "fail",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "opposes",
+      "reasoning": "Violations in the verified publisher range makes first written notice the trigger and ties the deadline to receipt. A violation of the terms and conduct outside the licenses are alternative subjects of that notice."
+    }
+  ],
+  "challenge": {
+    "method": "Compare an uncovered act before written notice, first written notice of either kind of violation, incomplete cure, a later notice, and a written patent allegation by the recipient or the recipient's company.",
+    "results": "Receipt of the first written notice starts the 32 days for either underlying event. Continuation requires both full compliance and practical corrective steps within that period. The clause provides no fresh cure window on later notice. Patent Defense separately ends the patent license immediately for the recipient's written allegation, or for work on behalf of the company when the company makes the allegation. The research explanation correctly identifies these source rules. I disagree with its support for the frozen statement because the statement presents the uncovered act itself as an alternative trigger.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "6a86552e769d95184dfab06193754334ed7f58145f12a49c82eb9aa071745cd6",
+  "conclusion": "rejected",
+  "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The conditional state is defensible for a statement that preserves the notice trigger. This review concerns the frozen wording and makes no work-level adoption or legal-effect determination."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen statement says the continuation rule applies on a first written violation notice or uncovered act. Its conditions mention first written notice, but the statement still presents an uncovered act as a separate trigger. That difference changes when the cure period can begin and prevents support for this exact mapping.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "38dfa3af5d67659078e494e4e0500b19da805b0d59d1b3bfdd1595213b418f3c"
+    }
+  }
+}

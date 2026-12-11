@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-40f825b5-96ee-4fca-870a-03608557662f",
+      "dependency": {
+        "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:50:47Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified Notices clause explicitly joins the terms-or-URL choice to a separate duty to provide copies of licensor-supplied plain-text lines beginning with the specified Required Notice marker."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "a279e6733c094a1311526b5cd6b0b125ea25bb88d9fee8fbef246be851dfd14a",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "This mapping concerns the specified lines when supplied. The actual notices for a particular work, work-specific adoption, and enforceability remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The shared attribution-notice question is supported for the specified lines whenever someone receives a copy of any part of the software from the distributor. The form's example illustrates the marker and supplies no evidence of an actual notice for any particular software.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:52:46Z",
+    "execution": "01a26415-38d0-7f80-aca8-a91292eddb14",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:50:42Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26415-38d0-7f80-aca8-a91292eddb14-publisher-receipt.jsonl",
+      "sha256": "861123114257e36e878ca6403b7807ee680449be7a778852424c4a5940195a8c"
+    }
+  }
+}

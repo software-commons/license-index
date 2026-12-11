@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-40f825b5-96ee-4fca-870a-03608557662f",
+      "dependency": {
+        "id": "polyform-nc-100-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:50:47Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-commercial-use-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The verified full-range publisher text ties the copyright grant to permitted purposes and gives listed organizations a separately stated permission. No Other Rights confirms that the terms imply no additional licenses."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-commercial-use-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "bb2f75e7a7ab16bfd23acb3bd4dc25b471f01625161ccc4d495edd16215982ab",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-commercial-use-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The conditional answer expresses the exact form's bounded permission. Classification of a concrete activity or organization, work-specific adoption, separate permissions, and legal effect remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The shared commercial-use question admits a conditional answer because the form limits the general grant to permitted purposes while expressly permitting use by the enumerated organizations regardless of funding source or resulting obligations. The no-anticipated-commercial-application condition belongs to the Personal Uses clause. The conditions in the frozen claim are read across those separate routes.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:52:46Z",
+    "execution": "01a26415-38d0-7f80-aca8-a91292eddb14",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:50:42Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26415-38d0-7f80-aca8-a91292eddb14-publisher-receipt.jsonl",
+      "sha256": "861123114257e36e878ca6403b7807ee680449be7a778852424c4a5940195a8c"
+    }
+  }
+}
