@@ -1,0 +1,86 @@
+"""Fast structural preflight for an SCES cohort; never substitutes for the pinned validator."""
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+import sys
+
+
+def inspect(root: Path, claim_refs: list[str]) -> dict:
+    records = {}
+    revisions = defaultdict(set)
+    malformed = []
+    for path in sorted((root / "sces/records").rglob("*.json")):
+        try:
+            row = json.loads(path.read_bytes())
+            identity = (row["kind"], row["id"], row["revision"])
+            expected = root / "sces/records" / row["kind"] / f"{row['id']}--{row['revision']}.json"
+            if path != expected or identity in records:
+                malformed.append(path.relative_to(root).as_posix())
+            records[identity] = row
+            revisions[identity[:2]].add(identity[2])
+        except (ValueError, KeyError, TypeError):
+            malformed.append(path.relative_to(root).as_posix())
+    gaps = [{"kind": kind, "id": identifier, "revisions": sorted(values)}
+            for (kind, identifier), values in sorted(revisions.items())
+            if min(values) != 1 or max(values) != len(values)]
+    missing_reproduction = []
+    missing_claims = []
+    missing_dispositions = []
+    checked = []
+    for ref in claim_refs:
+        identifier, separator, revision_text = ref.rpartition("@")
+        if not separator or not revision_text.isdecimal():
+            missing_claims.append(ref)
+            continue
+        revision = int(revision_text)
+        claim = records.get(("claim", identifier, revision))
+        if claim is None:
+            missing_claims.append(ref)
+            continue
+        checked.append(ref)
+        matching = [row for (kind, _, _), row in records.items()
+                    if kind == "disposition" and row.get("target")
+                    == {"kind": "claim", "id": identifier, "revision": revision}
+                    and row.get("evidence") == "supported"
+                    and row.get("verification") == "independently-reviewed"]
+        if len(matching) != 1:
+            missing_dispositions.append(ref)
+            continue
+        review_ref = matching[0]["review"]
+        review = records.get(("verification", review_ref["id"], review_ref["revision"]))
+        if review is None or review.get("claim") != {"kind": "claim", "id": identifier,
+                                                      "revision": revision}:
+            missing_dispositions.append(ref)
+            continue
+        if "method" in claim and review.get("reproduction", {}).get("result") not in {
+                "reproduced", "infeasible"}:
+            missing_reproduction.append(ref)
+    return {
+        "records": len(records),
+        "claims_checked": checked,
+        "malformed": malformed,
+        "revision_gaps": gaps,
+        "missing_claims": missing_claims,
+        "missing_supported_review": missing_dispositions,
+        "missing_reproduction": missing_reproduction,
+        "authoritative": False,
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--claim", action="append", default=[], metavar="ID@REV")
+    args = parser.parse_args(argv)
+    result = inspect(args.root.resolve(), args.claim)
+    print(json.dumps(result, sort_keys=True))
+    return int(any(result[name] for name in (
+        "malformed", "revision_gaps", "missing_claims", "missing_supported_review",
+        "missing_reproduction")))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
