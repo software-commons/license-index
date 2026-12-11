@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-80e086ce-c915-4536-a1cf-23c819e98f33",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:36:38Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Fresh acquisition 8c8e7a13f0d945e2b1283bbc76b3f808 recovered the versioned PolyForm Project governing text and matched the independently recomputed full 3,130-byte identity. The frozen claim hash matched. Dependency revision 2 at b31826cc97092b7ee580a0d5afc6f89a5c403581 hashed to af4855d3c65012ec7bab84617db8b85852574f4ff5540d36aac2e640f9d43eef. Bytes [94,3130) reproduced locator digest fbdc2344dc4116e25c32e72082912fdbed3d64d07123c7e6ed028f59de0d9bce. Free Trial and Definitions supply the express evaluation permission and its boundaries."
+    }
+  ],
+  "challenge": {
+    "method": "Compared the run-and-use question with Free Trial, Copyright License, Acceptance, Fair Use, No Other Rights, Patent License, and Definitions. Tested exactly 32 consecutive calendar days, routine production within the interval, evaluation on behalf of a controlled affiliate or an unrelated party, and patent-only operation outside evaluation.",
+    "results": "Exactly 32 consecutive calendar days fails the stated limit. The purpose must be evaluating suitability for a particular application, and the beneficiary must be the recipient or its defined company. Direct and indirect control can qualify an affiliate. The consumer retained four conditions and the scoped statement in the direct-tagged conditional fact. The separate patent grant leaves the outer boundary of patent-only operation unresolved.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "d890f6e7e9e7aeaae392bc67b5854facdc9993f0199d30a24a110c4ce017cbe0",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Support is confined to the affirmative evaluation finding. Reading the use condition as a universal restriction on every separately granted patent right would exceed the evidence.",
+    "The finding establishes neither general commercial permission nor actual adoption or enforceability. Statutory fair use remains preserved."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Conditional answers the general use question only as scoped to the accepted form’s express permitted evaluation purpose. The company definition reaches organizations the recipient works for and their controlling, controlled, or commonly controlled organizations. The schema permits the scope value and the actual consumer retains the duration, beneficiary, and evaluation conditions.",
+  "revision": 2,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:39:20Z",
+    "execution": "01a26408-48cc-7a92-9789-8900a743fa56",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:36:34Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-mapping/01a26408-48cc-7a92-9789-8900a743fa56-publisher-receipt.jsonl",
+      "sha256": "8c86eae2601145b3ba9337b5bdc1f2ece61dd3b41cf29fc6cd920fd6af832cdc"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-a5c497d1-425c-45a1-8b6a-fd67e36f0b51",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:33:33Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The PolyForm Project's versioned HTTPS response identifies its governing Free Trial 1.0.0 form. Acquisition 83854dc0175e4e22b6927113ef5178cd returned 3,130 bytes. Recomputed SHA-256 was e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6. The exact revision 2 Git blob at b31826cc97092b7ee580a0d5afc6f89a5c403581 hashed to d897a3f3885f53ece9420dff815c33552f235f891eaf60992e49be59512e70e4. The recomputed response digest for [94,3130) matched the locator at fbdc2344dc4116e25c32e72082912fdbed3d64d07123c7e6ed028f59de0d9bce. The changes grant, acceptance terms, trial clause, and definitions support the scoped permission. Fair Use and No Other Rights preserve its boundaries."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "57496b2970084d26067f199199c2462f4d5967d4f9917daab3008c94604d5901",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "A particular work's adoption, an artifact's status as a covered copy, and enforceability remain unverified.",
+    "Support is for the complete conditional fact. A projection that drops acceptance, trial purpose, duration, or beneficiary scope would overstate the grant.",
+    "This is the research disposition for an unselected claim. Independent review and release qualification remain separate gates."
+  ],
+  "phase": "research",
+  "reasoning": "The permission depends on acceptance and actual offering under this edition. The purpose is evaluating suitability for a particular application for less than 32 consecutive calendar days on behalf of the recipient or their defined company, including qualifying direct or indirect control relationships. The adopted contract accepted all four frozen claim and dependency pairs. Its scope-key pattern accepts licensing-attribute, and its scope-value pattern permits underscores. The actual consumer projected all four exact records in an in-memory fixture and preserved their conditions, applicability, scope, statements, and limitations. The fixture exercised the consumer only. The adoption digest and CI commit pin matched the supplied SCES identifiers, and both policy originals were acquired at that commit under events 6846ab3f7d004b8f88fe4807ab92ec92 and be67766579a74814af728feba37b83f5.",
+  "revision": 2,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:36:01Z",
+    "execution": "01a26405-65f2-7d31-adf3-3e0256ee6333",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:33:25Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-mapping/01a26405-65f2-7d31-adf3-3e0256ee6333-publisher-receipt.jsonl",
+      "sha256": "632c68c8078857c864f273ad809c68d96fd76278b133fb08a1f499bc535904c5"
+    }
+  }
+}

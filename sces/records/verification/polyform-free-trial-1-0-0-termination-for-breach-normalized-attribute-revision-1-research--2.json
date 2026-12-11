@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-a5c497d1-425c-45a1-8b6a-fd67e36f0b51",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:33:33Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The governing Free Trial 1.0.0 publisher response was verified under acquisition 83854dc0175e4e22b6927113ef5178cd. The revision 2 blob at the frozen commit hashed to 8c8919a6b9529d0bd01b07fb773695ff2018c2604ca420b22011d3ea993dc8e8. Recomputed [1039,3130) SHA-256 matched the locator at 5f2a2367b16098eafccd219442438c515734746778988885ac71c1368c7ddd5f. Violations and Definitions establish the exact consequence and its scope, while Fair Use and Patent Defense delimit adjacent rights and triggers. Acceptance was checked in the full verified response."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "eb140d1facb0a274a91457ba480baa5ae4859532bcf0758443ac54344bdf0c9c",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Actual adoption, whether particular conduct falls outside the licenses or violates a term, statutory rights, and enforceability require separate evidence.",
+    "The state alone omits the additional uncovered-act trigger and immediate timing. The supported projection retains the complete fact."
+  ],
+  "phase": "research",
+  "reasoning": "The shared question is answered by require because the consequence is stated as immediate whenever either trigger occurs, for software actually offered under the form and a recipient agreeing to it. The adopted schema accepted the exact direct tag. The actual consumer projected require with the trigger conditions, the full statement, and the separate Patent Defense limitation intact.",
+  "revision": 2,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:36:01Z",
+    "execution": "01a26405-65f2-7d31-adf3-3e0256ee6333",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:33:25Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-mapping/01a26405-65f2-7d31-adf3-3e0256ee6333-publisher-receipt.jsonl",
+      "sha256": "632c68c8078857c864f273ad809c68d96fd76278b133fb08a1f499bc535904c5"
+    }
+  }
+}
