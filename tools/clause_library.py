@@ -103,6 +103,7 @@ class ClauseLibrary:
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
                "duplicate composition rule")
+        self._rule_pins = {row["id"]: row["rule_sha256"] for row in self.rules}
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
 
@@ -352,31 +353,45 @@ class ClauseLibrary:
                    f"rule {identifier}: duplicate or malformed profile disclosure")
             for disclosure in disclosures:
                 _check(isinstance(disclosure, dict)
-                       and set(disclosure) == {"id", "trigger_any", "requires_all",
+                       and set(disclosure) == {"id", "related_answers", "requires_all",
+                                               "applies_to", "delivery_alternatives",
                                                "summary", "consequence",
-                                               "application_prerequisites"}
+                                               "application_prerequisites", "attribute_limits",
+                                               "recipient_reliance"}
                        and isinstance(disclosure["id"], str)
                        and _ID.fullmatch(disclosure["id"]),
                        f"rule {identifier}: invalid profile disclosure")
-                triggers = disclosure["trigger_any"]
+                related = disclosure["related_answers"]
                 requirements = disclosure["requires_all"]
+                delivery = disclosure["delivery_alternatives"]
                 prerequisites = disclosure["application_prerequisites"]
-                _check(isinstance(triggers, list) and bool(triggers)
+                applicability = disclosure["applies_to"]
+                limits = disclosure["attribute_limits"]
+                reliance = disclosure["recipient_reliance"]
+                _check(isinstance(related, list) and bool(related)
                        and all(isinstance(attribute, str)
                                and _ATTRIBUTE_ID.fullmatch(attribute)
-                               for attribute in triggers)
-                       and len(triggers) == len(set(triggers))
+                               for attribute in related)
+                       and len(related) == len(set(related))
                        and all(any((attribute, decision) in when
                                    for decision in ("permit", "conditional"))
-                               for attribute in triggers)
+                               for attribute in related)
                        and isinstance(requirements, list) and bool(requirements)
                        and all(isinstance(attribute, str)
                                and _ATTRIBUTE_ID.fullmatch(attribute)
                                for attribute in requirements)
                        and len(requirements) == len(set(requirements))
                        and all((attribute, "require") in when for attribute in requirements)
-                       and set(triggers).isdisjoint(requirements)
-                       and isinstance(prerequisites, list)
+                       and set(related).isdisjoint(requirements)
+                       and isinstance(applicability, dict)
+                       and set(applicability) == {"event", "quantifier", "material"}
+                       and all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
+                               for value in applicability.values())
+                       and isinstance(delivery, list) and bool(delivery)
+                       and all(isinstance(item, str) and _ATTRIBUTE_ID.fullmatch(item)
+                               for item in delivery)
+                       and len(delivery) == len(set(delivery))
+                       and isinstance(prerequisites, list) and bool(prerequisites)
                        and all(isinstance(item, str) and item.strip() == item and item
                                for item in prerequisites)
                        and all(isinstance(disclosure[field], str)
@@ -384,6 +399,34 @@ class ClauseLibrary:
                                and disclosure[field]
                                for field in ("summary", "consequence")),
                        f"rule {identifier}: disclosure differs from exact profile decisions")
+                _check(isinstance(limits, list)
+                       and all(isinstance(item, dict)
+                               and set(item) == {"attribute", "scope"}
+                               and isinstance(item["attribute"], str)
+                               and any(attribute == item["attribute"]
+                                       for attribute, _ in when)
+                               and isinstance(item["scope"], str)
+                               and item["scope"].strip() == item["scope"]
+                               and item["scope"] for item in limits)
+                       and len({item["attribute"] for item in limits}) == len(limits),
+                       f"rule {identifier}: invalid profile attribute limit")
+                _check(isinstance(reliance, dict)
+                       and set(reliance) == {"when", "evidence_source", "requires_all",
+                                             "effect", "onward_distribution"}
+                       and all(isinstance(reliance[field], str)
+                               and _ATTRIBUTE_ID.fullmatch(reliance[field])
+                               for field in ("when", "evidence_source"))
+                       and isinstance(reliance["requires_all"], list)
+                       and bool(reliance["requires_all"])
+                       and all(isinstance(item, str) and _ATTRIBUTE_ID.fullmatch(item)
+                               for item in reliance["requires_all"])
+                       and len(reliance["requires_all"])
+                           == len(set(reliance["requires_all"]))
+                       and all(isinstance(reliance[field], str)
+                               and reliance[field].strip() == reliance[field]
+                               and reliance[field]
+                               for field in ("effect", "onward_distribution")),
+                       f"rule {identifier}: invalid recipient reliance condition")
         profile_key, profile_version = raw.get("profile_key"), raw.get("profile_version")
         if not self.synthetic:
             _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
@@ -435,7 +478,9 @@ class ClauseLibrary:
                 "profile_entity_id": raw.get("profile_entity_id"),
                 "clauses": profile_clauses, "template_sha256": template_sha256,
                 "omissions": omissions, "omitted_categories": omitted_categories,
-                "profile_disclosures": disclosures}
+                "profile_disclosures": json.dumps(list(disclosures), sort_keys=True,
+                                                  separators=(",", ":"),
+                                                  ensure_ascii=False, allow_nan=False)}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
@@ -481,6 +526,30 @@ class ClauseLibrary:
 
     def matching_rules(self, decisions):
         return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
+
+    def _check_profile_rule_pin(self, rule):
+        """Reject live record changes after its exact SCES binding was checked."""
+        try:
+            record = {
+                "id": rule["id"], "version": rule["version"], "kind": rule["kind"],
+                "when": list(rule["when"]), "message": rule["message"],
+                "question_ids": list(rule["question_ids"]),
+                "profile_key": rule["profile_key"],
+                "profile_version": rule["profile_version"],
+                "profile_entity_id": rule["profile_entity_id"],
+                "clauses": [{key: self.clauses[identifier][key] for key in
+                             ("id", "version", "text_sha256", "record_sha256")}
+                            for identifier in rule["clauses"]],
+                "template_sha256": rule["template_sha256"],
+                "omissions": list(rule["omissions"]),
+                "omitted_categories": list(rule["omitted_categories"]),
+                "profile_disclosures": json.loads(rule["profile_disclosures"]),
+            }
+        except (KeyError, TypeError, ValueError, IndexError) as error:
+            raise ClauseError("validated whole-license profile rule changed") from error
+        _check(rule["rule_sha256"] == self._rule_pins.get(rule["id"])
+               and _fingerprint(record) == self._rule_pins[rule["id"]],
+               "validated whole-license profile rule changed")
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 omitted_categories=()):
@@ -587,6 +656,8 @@ class ClauseLibrary:
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
         applied_profile = None
         if profiles:
+            for profile in profiles:
+                self._check_profile_rule_pin(profile)
             eligible_ids = {row["id"] for row in eligible}
             viable = [profile for profile in profiles
                       if frozenset(profile["clauses"]) <= eligible_ids

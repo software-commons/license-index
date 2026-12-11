@@ -194,7 +194,7 @@ class QuestionnaireTests(unittest.TestCase):
                         <= set(spec["relationships"]["requirements"]))
         self.assertIn("copyright holder if different", current.package()["summary.txt"])
         self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_source"]},
-                      spec["relationships"]["conditions"])
+                      spec["relationships"]["questionnaire_dependencies"])
         self.assertIn("does not authorize sharing", current.package()["summary.txt"])
         current.revise("redistribute_source", "prohibit")
         self.assertNotIn(duty.id, [item["attribute"]
@@ -205,7 +205,13 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertIn(duty.id, [item["attribute"]
                                 for item in current.specification()["decisions"]])
         self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_binary"]},
-                      current.specification()["relationships"]["conditions"])
+                      current.specification()["relationships"]["questionnaire_dependencies"])
+        current.revise(duty.id, "explicit_absence")
+        omitted = current.specification()["relationships"]
+        self.assertIn(duty.id, omitted["explicit_omissions"])
+        self.assertNotIn(duty.id, [row["term"] for row in omitted["conditions"]])
+        self.assertNotIn(duty.id, [row["term"] for row in
+                                    omitted["questionnaire_dependencies"]])
 
     def test_category_gate_and_skip(self):
         current = session()
@@ -805,11 +811,22 @@ class ProfileDisclosureTests(unittest.TestCase):
                 "template_sha256": sha256(
                     "Synthetic use grant.\n\nSynthetic copy duty.\n".encode()).hexdigest(),
                 "profile_disclosures": [{
-                    "id": "copy-delivery", "trigger_any": ["use"],
+                    "id": "copy-delivery", "related_answers": ["use"],
+                    "applies_to": {"event": "actual_distribution", "quantifier": "each_copy",
+                                   "material": "covered_software"},
                     "requires_all": ["copy_notice"],
+                    "delivery_alternatives": ["with_copy", "accessible_documentation"],
                     "summary": "A notice accompanies each covered copy.",
                     "consequence": "A copy without the notice is outside this grant for that act.",
                     "application_prerequisites": ["Identify the covered copy and its notice."],
+                    "attribute_limits": [
+                        {"attribute": "use", "scope": "Only covered synthetic material."}],
+                    "recipient_reliance": {
+                        "when": "deficient_copy", "evidence_source": "independent_evidence",
+                        "requires_all": ["authorized_offer", "material_coverage"],
+                        "effect": "A recipient needs both independent facts.",
+                        "onward_distribution": "A later copy still needs the notice.",
+                    },
                 }]}
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": parts, "rules": [rule]}
@@ -827,10 +844,35 @@ class ProfileDisclosureTests(unittest.TestCase):
                          digest)
         self.assertEqual(package["license.json"]["profile_disclosures"][0]["requires_all"],
                          ["copy_notice"])
-        self.assertIn("copy-delivery", str(package["license.json"]["relationships"]["conditions"]))
+        condition = package["license.json"]["relationships"]["conditions"][-1]
+        self.assertEqual(condition["applies_to"]["event"], "actual_distribution")
+        self.assertEqual(condition["related_answers"], ["use"])
+        self.assertEqual(condition["delivery_alternatives"],
+                         ["with_copy", "accessible_documentation"])
+        self.assertEqual(package["license.json"]["relationships"]["recipient_reliance"][0]
+                         ["requires_all"], ["authorized_offer", "material_coverage"])
         self.assertIn("A notice accompanies each covered copy.", package["summary.txt"])
         self.assertEqual(package["review.json"]["application_prerequisites"][0]["check"],
                          "Identify the covered copy and its notice.")
+        self.assertEqual(package["review.json"]["recipient_reliance"][0]["evidence_source"],
+                         "independent_evidence")
+        self.assertEqual(next(row["profile_scope"] for row in
+                              package["license.json"]["decisions"]
+                              if row["attribute"] == "use"),
+                         "Only covered synthetic material.")
+        self.assertIn("Qualified profile scope: Only covered synthetic material.",
+                      package["summary.txt"])
+        self.assertNotIn("Should synthetic use be permitted?", package["summary.txt"])
+        self.assertNotIn("qualifies_any", str(package["license.json"]["relationships"]["conditions"]))
+        self.assertIn("A recipient needs both independent facts.", package["summary.txt"])
+        rule["profile_disclosures"][0]["summary"] = "Unreviewed post-load drift."
+        self.assertIn("A notice accompanies each covered copy.", current.package()["summary.txt"])
+        self.assertNotIn("Unreviewed post-load drift.", current.package()["summary.txt"])
+        pinned_disclosure = checked.rules[0]["profile_disclosures"]
+        checked.rules[0]["profile_disclosures"] = "[]"
+        with self.assertRaisesRegex(ClauseError, "validated whole-license profile rule changed"):
+            current.package()
+        checked.rules[0]["profile_disclosures"] = pinned_disclosure
         altered = {**rule, "profile_disclosures": [
             {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}
         changed = ClauseLibrary({**data, "rules": [altered]},
@@ -838,6 +880,11 @@ class ProfileDisclosureTests(unittest.TestCase):
         self.assertNotEqual(changed.rules[0]["rule_sha256"], digest)
         invalid = {**rule, "profile_disclosures": [
             {**rule["profile_disclosures"][0], "requires_all": ["use"]}]}
+        wrong_event = {**rule, "profile_disclosures": [
+            {**rule["profile_disclosures"][0], "applies_to": {"event": "", "quantifier": "each_copy", "material": "covered_software"}}]}
+        with self.assertRaisesRegex(ClauseError, "disclosure differs"):
+            ClauseLibrary({**data, "rules": [wrong_event]},
+                          selected_claims=SELECTED, synthetic=True)
         with self.assertRaisesRegex(ClauseError, "disclosure differs"):
             ClauseLibrary({**data, "rules": [invalid]},
                           selected_claims=SELECTED, synthetic=True)
