@@ -1,0 +1,167 @@
+{
+  "phase": "source-group-research",
+  "source_inspected": true,
+  "source_sha256": "310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569",
+  "assessments": [
+    {
+      "attribute": "liability_limit",
+      "selected_premise_id": "oldap-2-8-warranty-and-listed-damages",
+      "conclusion": "needs-narrowing",
+      "reasoning": "The warranty-and-listed-damages publisher dependency at bytes [870,1687) contains an express exclusion of liability. The question’s generic reference to the licensor and losses obscures which parties, damages, and causal connection the text specifies. The paragraph states an exclusion rather than a monetary cap.",
+      "scope_limit": "The text covers the Foundation, its contributors, and the software’s authors or owners for direct, indirect, incidental, special, exemplary, or consequential damages arising out of use of covered Software. It expressly spans theories of liability and applies even if advised of possible damage. Jurisdiction-specific effect remains unresolved.",
+      "counterexample": "An unrelated contractual payment dispute involving a distributor cannot be resolved by the exclusion merely because the distributor supplied a copy.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "fail",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "modify_software",
+      "selected_premise_id": "oldap-2-8-covered-software-reuse",
+      "conclusion": "supported",
+      "reasoning": "The covered-software-reuse publisher dependency at bytes [59,235) permits use and redistribution with or without modification. That wording supports an activity-specific permission to make changes in the context of the covered Software grant. The numbered conditions address redistribution.",
+      "scope_limit": "Changes to software and associated documentation governed by this edition. Distribution of a changed version triggers the corresponding notice and verbatim-copy duties.",
+      "counterexample": "Editing the license document itself falls outside the Software modification mapping. The closing paragraph grants copying and distribution of verbatim copies of that document.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "preserve_copyright_notice",
+      "selected_premise_id": "oldap-2-8-binary-redistribution-notices",
+      "conclusion": "supported",
+      "reasoning": "The binary-redistribution-notices publisher dependency at bytes [319,557) and [557,622) supports a mandatory notice duty triggered by binary redistribution. Condition 2 requires reproduction in accompanying documentation or other provided materials. Condition 3 independently requires a verbatim copy of the license document in the redistribution.",
+      "scope_limit": "Binary redistribution of covered Software. Reproduce applicable copyright statements and notices, the list of conditions, and the disclaimer in the documentation or other materials provided with the distribution, and include a verbatim copy of the license document.",
+      "counterexample": "Copying only the copyright line into a binary package’s README leaves the conditions and disclaimer requirements unsatisfied.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "preserve_copyright_notice",
+      "selected_premise_id": "oldap-2-8-source-redistribution-notices",
+      "conclusion": "supported",
+      "reasoning": "The source-redistribution-notices publisher dependency at bytes [235,319) and [557,622) supports a mandatory duty to retain copyright statements and notices upon source redistribution and a separate duty to include a verbatim license copy.",
+      "scope_limit": "Source redistribution of covered Software. Condition 1 supplies the retention duty, condition 3 supplies the verbatim-copy duty, and condition 2 governs any binary redistribution.",
+      "counterexample": "Adding a verbatim license copy while deleting existing copyright statements from the redistributed source leaves condition 1 unsatisfied.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "promotional_name_use",
+      "selected_premise_id": "oldap-2-8-name-and-promotion-restriction",
+      "conclusion": "needs-narrowing",
+      "reasoning": "The name-and-promotion publisher dependency at bytes [1689,1883) supports prohibition within the packet’s no-permission condition. The shared answer must carry that condition because the clause expressly allows specific written prior permission. The adjacent trademark statement identifies a registered mark and supplies no trademark grant.",
+      "scope_limit": "Use of authors’ or copyright holders’ names in advertising or otherwise to promote the sale, use, or other dealing in covered Software, absent specific written prior permission. General product naming, nonpromotional attribution, and independent trademark rights require separate analysis.",
+      "counterexample": "An advertisement within the scope of specific written prior permission defeats an unconditional prohibition. An attribution notice alone does not establish promotional use.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "fail",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "redistribute_source",
+      "selected_premise_id": "oldap-2-8-covered-software-reuse",
+      "conclusion": "supported",
+      "reasoning": "The covered-software-reuse publisher dependency at bytes [59,235) supplies redistribution permission. Conditions 1 and 3 at [235,319) and [557,622) supply the direct source-form trigger and conditions. A distinct source permission claim can cite all three passages.",
+      "scope_limit": "Source redistribution of covered Software, modified or unmodified, with copyright statements and notices retained and a verbatim copy of this license included.",
+      "counterexample": "A source release that omits the verbatim license copy fails the stated conditions even when it retains all copyright notices.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "share_modifications",
+      "selected_premise_id": "oldap-2-8-covered-software-reuse",
+      "conclusion": "supported",
+      "reasoning": "The covered-software-reuse publisher dependency at bytes [59,235) expressly permits redistribution with modification. Conditions 1 through 3 supply the applicable distribution duties. The shared question asks about permission to share changed versions, and the redistribution clauses impose duties only when their triggers occur.",
+      "scope_limit": "Redistribution of changed versions of covered Software, subject to the source or binary notice duties for each form distributed and the common verbatim-copy condition. The text supplies no affirmative duty to publish changes or furnish source upon binary redistribution.",
+      "counterexample": "A recipient can keep a private modification without triggering a redistribution duty. A modified binary release without the required accompanying notices fails condition 2.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "use_software",
+      "selected_premise_id": "oldap-2-8-covered-software-reuse",
+      "conclusion": "supported",
+      "reasoning": "The covered-software-reuse publisher dependency at bytes [59,235) expressly permits use. The grant refers to the conditions that follow, and each numbered condition has a redistribution trigger. Ordinary running and use alone satisfy the shared permit mapping without triggering those duties.",
+      "scope_limit": "Ordinary use of Software governed by this edition, including use of a modified copy. Accompanying redistribution and covered promotional name use invoke their own clauses.",
+      "counterexample": "Running a package that also contains an independently licensed component does not establish that OLDAP 2.8 authorizes use of that component.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    },
+    {
+      "attribute": "warranty_disclaimer",
+      "selected_premise_id": "oldap-2-8-warranty-and-listed-damages",
+      "conclusion": "needs-narrowing",
+      "reasoning": "The warranty-and-listed-damages publisher dependency at bytes [870,1687) expressly supplies an as-is disclaimer. The shared question asks whether the draft should expressly include such a clause. The proposed conditional answer lacks a textual trigger for inclusion, and the packet’s listed-damages qualification belongs to the separate liability sentence.",
+      "scope_limit": "The Foundation and its contributors provide the covered Software as is and disclaim express and implied warranties, including merchantability and fitness for a particular purpose. Enforceability and separate warranty undertakings require separate evidence.",
+      "counterexample": "An independently purchased warranty from a reseller requires assessment of that undertaking. The governing text’s disclaimer alone does not determine its effect.",
+      "claim_ready": true,
+      "six_checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "fail",
+        "applicability": "pass",
+        "contradiction": "pass"
+      }
+    }
+  ],
+  "limitations": [
+    "The fixed public source tool returned the complete 2,214-byte LICENSE for openldap/openldap at commit 22fe35c6b4098e3ad166469f9574c79832c42952. The full SHA-256 and all six unique cited byte-range digests were recomputed from the returned text and matched the frozen packet. The native tool event records the acquisition.",
+    "The inspected SCES protocol and Evidence Standard came from commit ab26f278422772f2d9e5d4dd016407d14372a710, matching the CI caller. The adoption manifest’s bundle SHA-256 matched AGENTS.md. The full policy bundle digest was not independently recomputed.",
+    "The checks concern the cited edition and the packet’s instrument-level scope. Exact applicability to any particular file, package, release, or third-party component remains inconclusive until its applied notices, provenance, and licensing authority are inspected. The text expressly permits use under subsequent revisions, so these findings are specific to an election of version 2.8.",
+    "Interpretation failures concern the proposed shared-question answer. Contradiction passes concern the bounded clause reading against the complete acquired text. The assessment establishes no broader absence of conflicting legal authority.",
+    "Claim readiness means the source supports constructing a distinct bounded claim, with the narrowing stated where required. All nine findings remain provisional research leads pending separate independent review and the applicable SCES gates."
+  ]
+}
