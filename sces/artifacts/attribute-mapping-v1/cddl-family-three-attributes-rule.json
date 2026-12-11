@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "status": "candidate-rule-pending-independent-review",
+  "vocabulary_version": "1.1.0",
+  "vocabulary_sha256": "974f95937be13e95249e06466c84da976aa9f65fb550cc75cc7576f1b043b9bc",
+  "rules": [
+    {
+      "edition": "cddl-1-0",
+      "attribute": "liability_limit",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-0-specified-damages-limit",
+        "revision": 2
+      },
+      "premise_sha256": "38625885717ac6d8b8149d39c8cad47584b413757b4d23d3a360b0cf55c4d957",
+      "activity": "assess-liability-for-specified-damages",
+      "material": "covered-software",
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 7. up to heading 8. bytes [13769,14762), SHA-256 c4ecfc9edc715edc258c508ac769576a407cc47b102e4a8afa795c378123a98f",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "Keep all parties, covered material, triggers, exclusions and applicable-law caveats in the selected premise. No claim about enforceability or a particular work."
+    },
+    {
+      "edition": "cddl-1-0",
+      "attribute": "termination_for_breach",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-0-noncompliance-termination",
+        "revision": 2
+      },
+      "premise_sha256": "e7d7ca74f9f6b2169c44ea9e4f86512f6f9a7465043dac6234099f58558d2ed6",
+      "activity": "fail-to-cure-known-noncompliance",
+      "material": "license-and-granted-rights",
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 6.1. up to heading 6.2. bytes [12134,12455), SHA-256 9cf557ec24d8b1570bd78304a9eabd5c8ddd9ca2a093ef4241be1dcc22ba8851",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "Keep all parties, covered material, triggers, exclusions and applicable-law caveats in the selected premise. No claim about enforceability or a particular work."
+    },
+    {
+      "edition": "cddl-1-0",
+      "attribute": "warranty_disclaimer",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-0-as-is-warranty",
+        "revision": 2
+      },
+      "premise_sha256": "4e2d58aa60dea240536d220ec583e64ff357a8b670d09b40e307c2c28ec17102",
+      "activity": "use-covered-software-under-the-license",
+      "material": "covered-software",
+      "source_sha256": "80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 5. up to heading 6. bytes [11353,12111), SHA-256 b04e338a8a044b61a59fd5d783dd4086b15cf368418d99f4b452111d8c957dd9",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "Keep all parties, covered material, triggers, exclusions and applicable-law caveats in the selected premise. No claim about enforceability or a particular work."
+    },
+    {
+      "edition": "cddl-1-1",
+      "attribute": "liability_limit",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-1-specified-damages-limit",
+        "revision": 2
+      },
+      "premise_sha256": "9ce630558366a59e29bc9e8d2631069b00312f4c90bb09447f47d9fb816133fc",
+      "activity": "assess-liability-for-specified-damages",
+      "material": "covered-software",
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 7. up to heading 8. bytes [14250,15270), SHA-256 aefa85e99a23a6ef99aeb78f614f11351410bf98062aaac293ed17cf0c17490d",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "Keep all parties, covered material, triggers, exclusions and applicable-law caveats in the selected premise. No claim about enforceability or a particular work."
+    },
+    {
+      "edition": "cddl-1-1",
+      "attribute": "termination_for_breach",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-1-noncompliance-termination",
+        "revision": 2
+      },
+      "premise_sha256": "47a4a10d7fa5538f509000c487a9e17bf0f648029896a5cf4fdd04694381baf6",
+      "activity": "fail-to-cure-known-noncompliance",
+      "material": "license-and-granted-rights",
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 6.1. up to heading 6.2. bytes [12068,12397), SHA-256 cb0f173803bb52af99fbbdf4a46987d122f78a41dd241ef3c8d570d35bddefba",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "Keep all parties, covered material, triggers, exclusions and applicable-law caveats in the selected premise. No claim about enforceability or a particular work."
+    },
+    {
+      "edition": "cddl-1-1",
+      "attribute": "warranty_disclaimer",
+      "state": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "cddl-1-1-as-is-warranty",
+        "revision": 2
+      },
+      "premise_sha256": "919f5b8087a8016d9cf68742a40ebe8305e3f0892fab9c521149635e4c3fc347",
+      "activity": "use-covered-software-under-the-license",
+      "material": "covered-software",
+      "source_sha256": "d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+      "source_citations": [
+        {
+          "locator": "Publisher text from heading 5. up to heading 6. bytes [11270,12051), SHA-256 85253340eeae48ef3f33c7bdf200a44d3e1ab6282beaba3b2967612128c8390e",
+          "modality": "conditional"
+        }
+      ],
+      "mapping_limit": "Keep all parties, covered material, triggers, exclusions and applicable-law caveats in the selected premise. No claim about enforceability or a particular work."
+    }
+  ],
+  "limits": [
+    "The two CDDL editions remain separate.",
+    "Only an exact selected premise with the recorded scope is eligible.",
+    "The output conditional state does not imply another permission, obligation, or legal enforceability."
+  ]
+}

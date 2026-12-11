@@ -1,0 +1,16 @@
+{
+  "kind": "dependency",
+  "id": "cddl-1-1-liability-limit-normalized-attribute-premise",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "cddl-1-1-liability-limit-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "claim",
+    "id": "cddl-1-1-specified-damages-limit",
+    "revision": 2
+  },
+  "relation": "premise"
+}
