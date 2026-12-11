@@ -1,13 +1,1 @@
-{
-  "capture": "exec-a86b8b55-4e4a-4404-a5cc-7ad924c0935a",
-  "event": "direct-inspection",
-  "execution": "01a2641f-b184-7e00-80c9-87501890e3b0",
-  "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
-  "retrieved_at": "2026-12-11T08:02:14Z",
-  "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
-  "source": {
-    "id": "polyform-nc-100-publisher-terms",
-    "kind": "source",
-    "revision": 1
-  }
-}
+{"capture":"exec-a86b8b55-4e4a-4404-a5cc-7ad924c0935a","event":"direct-inspection","execution":"01a2641f-b184-7e00-80c9-87501890e3b0","locator":"https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md","retrieved_at":"2026-12-11T08:02:14Z","sha256":"c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5","source":{"id":"polyform-nc-100-publisher-terms","kind":"source","revision":1}}
