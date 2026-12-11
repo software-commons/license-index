@@ -63,5 +63,25 @@ class BatchPreflightTests(unittest.TestCase):
             self.assertEqual(len(conflicts), 1)
             self.assertEqual(conflicts[0]["execution"], "native-1")
 
+    def test_execution_trace_requires_exact_jsonl_bytes(self):
+        from hashlib import sha256
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = "sces/artifacts/trace.jsonl"
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            pretty = b'{\n  "capture": "real"\n}\n'
+            path.write_bytes(pretty)
+            self.record(root, "verification", "review", 1,
+                        run={"execution": "native-1", "trace": {
+                            "path": relative, "sha256": sha256(pretty).hexdigest()}})
+            self.assertEqual(inspect(root, [])["trace_jsonl_errors"][0]["error"], "jsonl")
+            compact = b'{"capture":"real"}\n'
+            path.write_bytes(compact)
+            self.record(root, "verification", "review", 1,
+                        run={"execution": "native-1", "trace": {
+                            "path": relative, "sha256": sha256(compact).hexdigest()}})
+            self.assertEqual(inspect(root, [])["trace_jsonl_errors"], [])
+
 if __name__ == "__main__":
     unittest.main()

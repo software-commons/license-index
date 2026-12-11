@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -39,6 +40,30 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
                                   "other": row["id"]})
         elif execution not in runs:
             runs[execution] = (run, row["id"])
+    traces = {}
+    for identity, row in records.items():
+        if identity[0] == "verification":
+            descriptor = row.get("run", {}).get("trace", {})
+            if isinstance(descriptor, dict) and "path" in descriptor:
+                traces[descriptor["path"]] = descriptor.get("sha256")
+    trace_errors = []
+    for relative, expected_digest in sorted(traces.items()):
+        path = root / relative
+        if not path.is_file():
+            trace_errors.append({"path": relative, "error": "missing"})
+            continue
+        payload = path.read_bytes()
+        if sha256(payload).hexdigest() != expected_digest:
+            trace_errors.append({"path": relative, "error": "digest"})
+        lines = payload.splitlines()
+        if not lines:
+            trace_errors.append({"path": relative, "error": "empty"})
+        for index, line in enumerate(lines, 1):
+            try:
+                json.loads(line)
+            except (ValueError, UnicodeError):
+                trace_errors.append({"path": relative, "error": "jsonl", "line": index})
+                break
     missing_reproduction = []
     missing_claims = []
     missing_dispositions = []
@@ -77,6 +102,7 @@ def inspect(root: Path, claim_refs: list[str]) -> dict:
         "malformed": malformed,
         "revision_gaps": gaps,
         "run_identity_conflicts": run_conflicts,
+        "trace_jsonl_errors": trace_errors,
         "missing_claims": missing_claims,
         "missing_supported_review": missing_dispositions,
         "missing_reproduction": missing_reproduction,
@@ -92,7 +118,7 @@ def main(argv=None):
     result = inspect(args.root.resolve(), args.claim)
     print(json.dumps(result, sort_keys=True))
     return int(any(result[name] for name in (
-        "malformed", "revision_gaps", "run_identity_conflicts", "missing_claims", "missing_supported_review",
+        "malformed", "revision_gaps", "run_identity_conflicts", "trace_jsonl_errors", "missing_claims", "missing_supported_review",
         "missing_reproduction")))
 
 
