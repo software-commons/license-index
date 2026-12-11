@@ -46,6 +46,26 @@
         {
           "attribute": "preserve_copyright_notice",
           "scope": "Only supplied copyright notices applicable to covered material in the distributed copy must be provided, with that copy or accessible clearly linked accompanying documentation."
+        },
+        {
+          "attribute": "commercial_redistribution",
+          "scope": "Commercial redistribution is permitted only for covered software or an adaptation within the enumerated copyright acts. Each distributed covered copy must satisfy all three copy-delivery duties; unrelated product material is outside this grant."
+        },
+        {
+          "attribute": "share_modifications",
+          "scope": "A recipient may distribute an adaptation of covered software within the enumerated copyright acts. Each distributed covered copy must satisfy all three copy-delivery duties; independent additions are covered only when separately authorized and included in the offer."
+        },
+        {
+          "attribute": "redistribute_binary",
+          "scope": "A recipient may distribute compiled covered software or an adaptation within the grant. Each distributed covered copy must satisfy all three copy-delivery duties, whether supplied with the copy or through recipient-accessible clearly linked accompanying documentation."
+        },
+        {
+          "attribute": "redistribute_source",
+          "scope": "A recipient may distribute source for covered software or an adaptation within the grant. Each distributed covered copy must satisfy all three copy-delivery duties, whether supplied with the copy or through recipient-accessible clearly linked accompanying documentation."
+        },
+        {
+          "attribute": "copyright_grant",
+          "scope": "The express grant covers only the copyright acts enumerated in the text for software and portions identified in an authorized offer, subject to the copy-delivery condition for each distribution. It does not grant rights in unrelated material."
         }
       ],
       "recipient_reliance": {

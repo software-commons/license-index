@@ -194,7 +194,7 @@ class QuestionnaireTests(unittest.TestCase):
                         <= set(spec["relationships"]["requirements"]))
         self.assertIn("copyright holder if different", current.package()["summary.txt"])
         self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_source"]},
-                      spec["relationships"]["conditions"])
+                      spec["relationships"]["questionnaire_dependencies"])
         self.assertIn("does not authorize sharing", current.package()["summary.txt"])
         current.revise("redistribute_source", "prohibit")
         self.assertNotIn(duty.id, [item["attribute"]
@@ -205,7 +205,13 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertIn(duty.id, [item["attribute"]
                                 for item in current.specification()["decisions"]])
         self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_binary"]},
-                      current.specification()["relationships"]["conditions"])
+                      current.specification()["relationships"]["questionnaire_dependencies"])
+        current.revise(duty.id, "explicit_absence")
+        omitted = current.specification()["relationships"]
+        self.assertIn(duty.id, omitted["explicit_omissions"])
+        self.assertNotIn(duty.id, [row["term"] for row in omitted["conditions"]])
+        self.assertNotIn(duty.id, [row["term"] for row in
+                                    omitted["questionnaire_dependencies"]])
 
     def test_category_gate_and_skip(self):
         current = session()
@@ -856,10 +862,17 @@ class ProfileDisclosureTests(unittest.TestCase):
                          "Only covered synthetic material.")
         self.assertIn("Qualified profile scope: Only covered synthetic material.",
                       package["summary.txt"])
+        self.assertNotIn("Should synthetic use be permitted?", package["summary.txt"])
+        self.assertNotIn("qualifies_any", str(package["license.json"]["relationships"]["conditions"]))
         self.assertIn("A recipient needs both independent facts.", package["summary.txt"])
         rule["profile_disclosures"][0]["summary"] = "Unreviewed post-load drift."
         self.assertIn("A notice accompanies each covered copy.", current.package()["summary.txt"])
         self.assertNotIn("Unreviewed post-load drift.", current.package()["summary.txt"])
+        pinned_disclosure = checked.rules[0]["profile_disclosures"]
+        checked.rules[0]["profile_disclosures"] = "[]"
+        with self.assertRaisesRegex(ClauseError, "validated whole-license profile rule changed"):
+            current.package()
+        checked.rules[0]["profile_disclosures"] = pinned_disclosure
         altered = {**rule, "profile_disclosures": [
             {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}
         changed = ClauseLibrary({**data, "rules": [altered]},

@@ -103,6 +103,7 @@ class ClauseLibrary:
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
                "duplicate composition rule")
+        self._rule_pins = {row["id"]: row["rule_sha256"] for row in self.rules}
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
 
@@ -526,6 +527,30 @@ class ClauseLibrary:
     def matching_rules(self, decisions):
         return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
 
+    def _check_profile_rule_pin(self, rule):
+        """Reject live record changes after its exact SCES binding was checked."""
+        try:
+            record = {
+                "id": rule["id"], "version": rule["version"], "kind": rule["kind"],
+                "when": list(rule["when"]), "message": rule["message"],
+                "question_ids": list(rule["question_ids"]),
+                "profile_key": rule["profile_key"],
+                "profile_version": rule["profile_version"],
+                "profile_entity_id": rule["profile_entity_id"],
+                "clauses": [{key: self.clauses[identifier][key] for key in
+                             ("id", "version", "text_sha256", "record_sha256")}
+                            for identifier in rule["clauses"]],
+                "template_sha256": rule["template_sha256"],
+                "omissions": list(rule["omissions"]),
+                "omitted_categories": list(rule["omitted_categories"]),
+                "profile_disclosures": json.loads(rule["profile_disclosures"]),
+            }
+        except (KeyError, TypeError, ValueError, IndexError) as error:
+            raise ClauseError("validated whole-license profile rule changed") from error
+        _check(rule["rule_sha256"] == self._rule_pins.get(rule["id"])
+               and _fingerprint(record) == self._rule_pins[rule["id"]],
+               "validated whole-license profile rule changed")
+
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 omitted_categories=()):
         """Return text and provenance, or explicit unsupported and conflict items."""
@@ -631,6 +656,8 @@ class ClauseLibrary:
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
         applied_profile = None
         if profiles:
+            for profile in profiles:
+                self._check_profile_rule_pin(profile)
             eligible_ids = {row["id"] for row in eligible}
             viable = [profile for profile in profiles
                       if frozenset(profile["clauses"]) <= eligible_ids

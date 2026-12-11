@@ -409,7 +409,7 @@ class GenerationSession:
         decisions = []
         relationships = {"grants": [], "restrictions": [], "requirements": [],
                          "conditional_terms": [], "explicit_omissions": [],
-                         "definitions": [], "conditions": [], "exceptions": [],
+                         "definitions": [], "conditions": [], "questionnaire_dependencies": [], "exceptions": [],
                          "remedies": [], "application_prerequisites": [],
                          "act_specific_effects": [], "recipient_reliance": []}
         bucket = {"permit": "grants", "prohibit": "restrictions",
@@ -434,18 +434,19 @@ class GenerationSession:
                     "term": definition.id,
                     "parameters": dict(sorted(record["parameters"].items())),
                 })
-            for parent, states in definition.activate_when.items():
-                if parent in records and records[parent]["decision"] in states:
-                    relationships["conditions"].append({
-                        "term": definition.id, "qualifies": parent,
-                    })
-            if definition.activate_any:
-                matched = sorted(parent for parent, states in definition.activate_any.items()
-                                 if parent in records and records[parent]["decision"] in states)
-                if matched:
-                    relationships["conditions"].append({
-                        "term": definition.id, "qualifies_any": matched,
-                    })
+            if record["decision"] != "explicit_absence":
+                for parent, states in definition.activate_when.items():
+                    if parent in records and records[parent]["decision"] in states:
+                        relationships["questionnaire_dependencies"].append({
+                            "term": definition.id, "qualifies": parent,
+                        })
+                if definition.activate_any:
+                    matched = sorted(parent for parent, states in definition.activate_any.items()
+                                     if parent in records and records[parent]["decision"] in states)
+                    if matched:
+                        relationships["questionnaire_dependencies"].append({
+                            "term": definition.id, "qualifies_any": matched,
+                        })
             if definition.category == "exceptions":
                 relationships["exceptions"].append(definition.id)
             if definition.category == "termination":
@@ -594,11 +595,12 @@ class GenerationSession:
             definition = self.by_id[row["attribute"]]
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
             consequence = definition.consequences.get(row["decision"])
-            lines.append(f"{definition.question} {label}.")
-            if consequence and "profile_scope" not in row:
-                lines.append(f"  Intended effect: {consequence}")
             if "profile_scope" in row:
-                lines.append(f"  Qualified profile scope: {row['profile_scope']}")
+                lines.append(f"Qualified profile scope: {row['profile_scope']}")
+            else:
+                lines.append(f"{definition.question} {label}.")
+                if consequence:
+                    lines.append(f"  Intended effect: {consequence}")
             for key, value in row["parameters"].items():
                 lines.append(f"  {key.replace('_', ' ').title()}: {value}")
         for category in self.categories:
