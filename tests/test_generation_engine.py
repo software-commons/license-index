@@ -5,6 +5,7 @@ from itertools import product
 from random import Random
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -15,7 +16,7 @@ from tools.generation_engine import GenerationError, GenerationSession
 from tools.li_install import InstallError
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
 from tools.qualification import _binding_specs, _validate_entities
-from tools.records import encode
+from tools.records import DataError, encode
 
 
 MEANING = {"kind": "claim", "id": "synthetic-meaning", "revision": 1}
@@ -138,6 +139,68 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertTrue(any(row["id"] == "inactive-dependent-grandchild"
                             for row in current.analyze()["issues"]))
         self.assertEqual(current.next_question()["kind"], "resolution")
+
+    def test_either_route_requires_version_and_acyclic_parents(self):
+        rows = [
+            {"id": "a", "category": "example", "question": "A?", "complexity": 1,
+             "options": ["permit", "no_preference"],
+             "activate_any": {"b": ["permit"]}},
+            {"id": "b", "category": "example", "question": "B?", "complexity": 1,
+             "options": ["permit", "no_preference"],
+             "activate_any": {"a": ["permit"]}},
+        ]
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attributes.json"
+            path.write_text(json.dumps({"version": "1.0.0", "attributes": rows}),
+                            encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "requires question framework 1.1.0"):
+                load_definitions(path)
+            path.write_text(json.dumps({"version": "1.1.0", "attributes": rows}),
+                            encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "cyclic licensing question activation"):
+                load_definitions(path)
+
+    def test_either_redistribution_route_activates_copy_duties(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        by_id = {item.id: item for item in shared}
+        self.assertEqual(len(shared), 32)
+        duty = by_id["provide_license_text_with_copies"]
+        notice = by_id["pass_on_original_offer_notice"]
+        for definition in (duty, notice):
+            self.assertFalse(definition.applies({
+                "redistribute_source": "prohibit", "redistribute_binary": "prohibit"}))
+            self.assertTrue(definition.applies({
+                "redistribute_source": "permit", "redistribute_binary": "prohibit"}))
+            self.assertTrue(definition.applies({
+                "redistribute_source": "prohibit", "redistribute_binary": "conditional"}))
+            self.assertFalse(definition.applies({
+                "redistribute_source": "no_preference", "redistribute_binary": "no_preference"}))
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:distribution", "specify")
+        current.answer("redistribute_source", "prohibit")
+        current.answer("redistribute_binary", "prohibit")
+        with self.assertRaisesRegex(GenerationError, "not currently applicable"):
+            current.answer(duty.id, "require")
+        current.revise("redistribute_source", "permit")
+        current.answer(duty.id, "require")
+        spec = current.specification()
+        self.assertIn(duty.id, spec["relationships"]["requirements"])
+        self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_source"]},
+                      spec["relationships"]["conditions"])
+        self.assertIn("does not authorize sharing", current.package()["summary.txt"])
+        current.revise("redistribute_source", "prohibit")
+        self.assertNotIn(duty.id, [item["attribute"]
+                                   for item in current.specification()["decisions"]])
+        self.assertIn(f"inactive-dependent-{duty.id}",
+                      {item["id"] for item in current.analyze()["issues"]})
+        current.revise("redistribute_binary", "conditional")
+        self.assertIn(duty.id, [item["attribute"]
+                                for item in current.specification()["decisions"]])
+        self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_binary"]},
+                      current.specification()["relationships"]["conditions"])
 
     def test_category_gate_and_skip(self):
         current = session()
