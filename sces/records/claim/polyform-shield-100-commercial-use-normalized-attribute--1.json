@@ -1,0 +1,42 @@
+{
+  "category": "normative",
+  "conditions": [
+    "The licensor must actually make the software available under this exact publisher form.",
+    "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
+    "The activity must be a permitted purpose under the Noncompete clause, including any applicable New Products or Discontinued Products exception.",
+    "Commercial activity cannot provide a product competing with the covered software or a licensor or affiliate product using it, unless a stated exception applies."
+  ],
+  "corroboration_required": false,
+  "id": "polyform-shield-100-commercial-use-normalized-attribute",
+  "kind": "claim",
+  "limitations": [
+    "The form preserves fair-use rights under law and grants no other implied licenses.",
+    "Applicability to a particular work and legal enforceability are unproven.",
+    "This is a bounded direct mapping to the named shared question.",
+    "The licensor, affiliate, and buyer competition scope and grandfathered/discontinued-product exceptions can materially affect a particular use."
+  ],
+  "modality": "conditional",
+  "polarity": "affirmative",
+  "predicate": "condition",
+  "revalidation": {
+    "due": "2027-05-25T00:00:00Z",
+    "triggers": [
+      "The publisher changes the exact edition, source bytes, or applied notice.",
+      "Material counterevidence changes applicability or shared-question interpretation."
+    ]
+  },
+  "revision": 1,
+  "risks": [
+    "normative-semantics"
+  ],
+  "scope": {
+    "activity": "using-for-commercial-purpose",
+    "edition": "polyform-shield-1.0.0",
+    "licensing-attribute": "commercial_use",
+    "material": "software-actually-offered-under-the-publisher-form",
+    "provenance": "sha256:67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6"
+  },
+  "statement": "For the exact PolyForm Shield 1.0.0 publisher form, commercial_use maps to the scoped state recorded in value: The form permits commercial use that does not provide a competing product; competition is assessed across goods and services, interfaces, platforms, and even free offerings, subject to stated exceptions.",
+  "subject": "e-287adfa284d54124a873da34e089eef2",
+  "value": "{\"applicability\":{\"edition\":\"polyform-shield-1.0.0\",\"material\":\"software-actually-offered-under-the-publisher-form\"},\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}"
+}
