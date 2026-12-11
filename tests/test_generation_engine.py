@@ -463,6 +463,48 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "profile clause bytes or record changed"):
             ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
 
+    def test_whole_profile_binds_explicit_attribute_and_category_omissions(self):
+        part = library().clauses["usage-grant"]
+        rule = {
+            "id": "usage-with-omissions", "version": "1.0.0",
+            "kind": "allow-composition", "message": "Exact reviewed omissions.",
+            "when": [{"attribute": "usage", "decision": "permit"}],
+            "omissions": [{"attribute": "warranty", "decision": "explicit_absence"}],
+            "omitted_categories": ["commercial"],
+            "question_ids": [], "qualification": INTERACTION,
+            "clauses": [{key: part[key] for key in
+                         ("id", "version", "text_sha256", "record_sha256")}],
+            "template_sha256": sha256((part["text"].rstrip() + "\n").encode()).hexdigest(),
+        }
+        checked = library(rules=(rule,))
+        exact = checked.compose({"usage": "permit", "warranty": "explicit_absence"},
+                                omitted_categories=("commercial",))
+        self.assertIn("Recipients may run", exact["text"])
+        for decisions, omitted in (
+                ({"usage": "permit", "warranty": "no_preference"}, ("commercial",)),
+                ({"usage": "permit", "warranty": "explicit_absence"}, ()),
+                ({"usage": "permit", "warranty": "explicit_absence"},
+                 ("commercial", "liability"))):
+            with self.subTest(decisions=decisions, omitted=omitted):
+                result = checked.compose(decisions, omitted_categories=omitted)
+                self.assertIsNone(result["text"])
+                self.assertIn("whole-license composition profile",
+                              result["unsupported"][0]["reason"])
+        current = GenerationSession(definitions(), checked,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("category:commercial", "explicit_absence")
+        current.answer("category:warranty", "specify")
+        current.answer("warranty", "explicit_absence")
+        self.assertEqual(current.package()["status"], "synthetic-test-only")
+        current.revise("category:commercial", "no_preference")
+        self.assertEqual(current.package()["status"], "unsupported")
+        invalid = {**rule, "omissions": [
+            {"attribute": "usage", "decision": "explicit_absence"}]}
+        with self.assertRaisesRegex(ClauseError, "invalid or conflicting explicit omissions"):
+            library(rules=(invalid,))
+
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])
         two = clause("two", "Two.", [], requires=["one"])

@@ -377,8 +377,11 @@ class GenerationSession:
         return variables
 
     def _compose(self, decisions):
-        composition = self.library.compose(decisions, variables=self._all_variables(),
-                                           context=self.context)
+        composition = self.library.compose(
+            decisions, variables=self._all_variables(), context=self.context,
+            omitted_categories=tuple(category for category, choice in
+                                     self.category_answers.items()
+                                     if choice == "explicit_absence"))
         if composition["text"] is None:
             return composition
         declared = {name for row in composition["clauses"]

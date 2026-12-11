@@ -291,7 +291,26 @@ class ClauseLibrary:
                f"rule {identifier} requires targeted question IDs")
         profile_clauses = ()
         template_sha256 = None
+        omissions = ()
+        omitted_categories = ()
         if raw["kind"] == "allow-composition":
+            omission_rows = raw.get("omissions", ())
+            _check(isinstance(omission_rows, (list, tuple)),
+                   f"rule {identifier}: omissions must be a list")
+            omissions = tuple(_pair(row) for row in omission_rows)
+            _check(all(decision == "explicit_absence" for _, decision in omissions)
+                   and len(omissions) == len({attribute for attribute, _ in omissions})
+                   and {attribute for attribute, _ in omissions}.isdisjoint(
+                       attribute for attribute, _ in when),
+                   f"rule {identifier}: invalid or conflicting explicit omissions")
+            category_rows = raw.get("omitted_categories", ())
+            _check(isinstance(category_rows, (list, tuple))
+                   and all(isinstance(category, str)
+                           and _ATTRIBUTE_ID.fullmatch(category)
+                           for category in category_rows)
+                   and len(category_rows) == len(set(category_rows)),
+                   f"rule {identifier}: invalid omitted categories")
+            omitted_categories = tuple(category_rows)
             refs = raw.get("clauses")
             _check(isinstance(refs, list) and bool(refs)
                    and all(isinstance(ref, dict)
@@ -334,7 +353,9 @@ class ClauseLibrary:
             "profile_entity_id": raw.get("profile_entity_id"),
         }
         if raw["kind"] == "allow-composition":
-            rule_record.update(clauses=refs, template_sha256=template_sha256)
+            rule_record.update(clauses=refs, template_sha256=template_sha256,
+                               omissions=list(omissions),
+                               omitted_categories=list(omitted_categories))
         rule_digest = _fingerprint(rule_record)
         subject = None
         if not self.synthetic:
@@ -367,7 +388,8 @@ class ClauseLibrary:
                 "rule_sha256": rule_digest,
                 "profile_key": profile_key, "profile_version": profile_version,
                 "profile_entity_id": raw.get("profile_entity_id"),
-                "clauses": profile_clauses, "template_sha256": template_sha256}
+                "clauses": profile_clauses, "template_sha256": template_sha256,
+                "omissions": omissions, "omitted_categories": omitted_categories}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
@@ -414,10 +436,19 @@ class ClauseLibrary:
     def matching_rules(self, decisions):
         return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
 
-    def compose(self, decisions: Mapping[str, str], *, variables=None, context=None):
+    def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
+                omitted_categories=()):
         """Return text and provenance, or explicit unsupported and conflict items."""
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
+        _check(isinstance(omitted_categories, (list, tuple, set, frozenset))
+               and all(isinstance(category, str)
+                       and _ATTRIBUTE_ID.fullmatch(category)
+                       for category in omitted_categories),
+               "invalid explicit category omissions")
+        category_omissions = set(omitted_categories)
+        attribute_omissions = {(key, value) for key, value in decisions.items()
+                               if value == "explicit_absence"}
         _check(all(isinstance(key, str) and isinstance(value, str)
                    and value.strip() and value == value.strip()
                    and not any(ord(character) < 32 or ord(character) == 127
@@ -503,7 +534,9 @@ class ClauseLibrary:
 
         profiles = sorted((rule for rule in self.rules
                            if rule["kind"] == "allow-composition"
-                           and set(rule["when"]) == requested),
+                           and set(rule["when"]) == requested
+                           and set(rule["omissions"]) == attribute_omissions
+                           and set(rule["omitted_categories"]) == category_omissions),
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
         if profiles:
             expanded = None
