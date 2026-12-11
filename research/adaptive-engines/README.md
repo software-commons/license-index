@@ -19,7 +19,7 @@ manifest, and the qualified clause catalog.
   independent reviews document proposed text and unresolved rights, scope,
   legal review, and SCES qualification gates.
 
-The 0.2.73 selection qualifies eight scoped normalized attribute claims. A later [CDDL 1.0 research result](../campaigns/foundational-three-v2-result-20261211.md) is independently reviewed and receipt audited but remains unselected, so it does not change that count. A separately reviewed PolyForm published-text reuse-rights claim remains unselected because its legacy subject is not a canonical registry identity. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. The [seven-claim checkpoint](unselected-seven-20261210.md) preserves their earlier unselected state; the text-rights claim is not a composable clause qualification.
+The 0.2.74 selection qualifies nine scoped normalized attribute claims. The [CDDL 1.0 research result](../campaigns/foundational-three-v2-result-20261211.md) passed independent review and receipt audit, then entered the selected successor with its Executable-form conditions. A separately reviewed PolyForm published-text reuse-rights claim remains unselected because its legacy subject is not a canonical registry identity. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. The [seven-claim checkpoint](unselected-seven-20261210.md) preserves their earlier unselected state; the text-rights claim is not a composable clause qualification.
 
 No packet is promoted by its presence here. A future production attribute
 binding requires a separately selected affirmative SCES `attribute-mapping`

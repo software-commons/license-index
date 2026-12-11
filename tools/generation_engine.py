@@ -597,9 +597,10 @@ class GenerationSession:
                 {"id": rule["id"], "version": rule["version"],
                  "rule_sha256": rule["rule_sha256"],
                  "qualification": rule["qualification"]}
-                for rule in self.library.matching_rules(decisions)],
+                for rule in (composition.get("applied_rule"),)
+                if rule is not None and status in {"ready", "synthetic-test-only"}],
             "license_sha256": sha256(composition["text"].encode("utf-8")).hexdigest()
-                              if composition["text"] and not incomplete else None,
+                              if status in {"ready", "synthetic-test-only"} else None,
         }
         report = {
             "schema_version": "1.0.0", "status": status,

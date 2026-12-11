@@ -444,7 +444,8 @@ class ClauseLibrary:
         _check(isinstance(omitted_categories, (list, tuple, set, frozenset))
                and all(isinstance(category, str)
                        and _ATTRIBUTE_ID.fullmatch(category)
-                       for category in omitted_categories),
+                       for category in omitted_categories)
+               and len(set(omitted_categories)) == len(omitted_categories),
                "invalid explicit category omissions")
         category_omissions = set(omitted_categories)
         attribute_omissions = {(key, value) for key, value in decisions.items()
@@ -538,6 +539,7 @@ class ClauseLibrary:
                            and set(rule["omissions"]) == attribute_omissions
                            and set(rule["omitted_categories"]) == category_omissions),
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
+        applied_profile = None
         if profiles:
             expanded = None
             eligible_ids = {row["id"] for row in eligible}
@@ -545,6 +547,7 @@ class ClauseLibrary:
                 fixed = frozenset(profile["clauses"])
                 if fixed <= eligible_ids and closure(fixed) == fixed:
                     expanded = fixed
+                    applied_profile = profile
                     break
         elif not self.synthetic or any(rule["kind"] == "allow-composition"
                                        for rule in self.rules):
@@ -586,4 +589,5 @@ class ClauseLibrary:
                 "applicability": clause["applicability"], "text": filled,
             })
         text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
-        return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": []}
+        return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": [],
+                "applied_rule": applied_profile}
