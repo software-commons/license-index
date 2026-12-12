@@ -611,7 +611,7 @@ class ClauseTests(unittest.TestCase):
                          "composition-profile-identity")
         snapshot = KnowledgeSnapshot.from_qualified_export(
             {"release": {"repository": "software-commons/license-index",
-                         "synthetic": False, "outcome": "qualified",
+                         "synthetic": False, "outcome": "structure-and-recorded-review-qualified",
                          "release": REVISION, "source_commit": "a" * 40},
              "entities": rows, "claims": []},
             definitions(), validated=True)

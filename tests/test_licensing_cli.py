@@ -44,7 +44,7 @@ class LicensingCliTests(unittest.TestCase):
             changed["attributes"][0]["question"] = "Question from an unvalidated checkout"
             vocabulary.write_bytes(encode(changed))
             report = {"repository": "software-commons/license-index",
-                      "synthetic": False, "outcome": "qualified",
+                      "synthetic": False, "outcome": "structure-and-recorded-review-qualified",
                       "release": REVISION, "source_commit": "d" * 40}
             export = {"release": report, "entities": [], "claims": []}
             with patch("tools.distribution.validate", return_value=(report, [])), \
@@ -59,6 +59,9 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(provenance["definitions_bytes"], frozen[names[0]])
 
     def test_qualified_question_vocabulary_must_match_frozen_source(self):
+        names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                 "licensing/clauses/v1.json")
+        blobs = {name: character * 40 for name, character in zip(names, "abc")}
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
@@ -66,13 +69,14 @@ class LicensingCliTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / "licensing" / name).read_bytes())
             vocabulary = root / "licensing/attributes/v1.json"
-            frozen = vocabulary.read_bytes()
-            changed = json.loads(frozen)
+            frozen = {name: (root / name).read_bytes() for name in names}
+            changed = json.loads(frozen[names[0]])
             changed["attributes"][0]["question"] = "A different practical question?"
             vocabulary.write_bytes(encode(changed))
-            with patch("tools.distribution._git_blobs", return_value={
-                    "licensing/attributes/v1.json": "a" * 40}), \
-                    patch("tools.distribution._git", return_value=frozen):
+            with patch("tools.distribution._git_blobs", return_value=blobs), \
+                    patch("tools.distribution._git",
+                          side_effect=lambda _root, *_args: frozen[next(
+                              name for name, oid in blobs.items() if oid == _args[-1])]):
                 with self.assertRaisesRegex(DataError, "question vocabulary differs"):
                     validate_licensing_inputs(SimpleNamespace(root=root),
                                               {"source_commit": "b" * 40}, [])
@@ -93,7 +97,7 @@ class LicensingCliTests(unittest.TestCase):
                     frozen[blobs[name]] = target.read_bytes()
                 frozen[blobs[changed_name]] = b'{"previously-qualified-record":"removed"}\n'
                 with patch("tools.distribution._git_blobs",
-                           side_effect=lambda _root, _commit, name: {name: blobs[name]}), \
+                           return_value=blobs), \
                         patch("tools.distribution._git",
                               side_effect=lambda _root, *_args: frozen[_args[-1]]):
                     with self.assertRaisesRegex(DataError, label + " differs"):

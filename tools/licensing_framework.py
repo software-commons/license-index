@@ -437,7 +437,7 @@ class KnowledgeSnapshot:
         report = export.get("release", {})
         require(report.get("repository") == "software-commons/license-index"
                 and report.get("synthetic") is False
-                and "qualified" in report.get("outcome", "")
+                and report.get("outcome") == "structure-and-recorded-review-qualified"
                 and isinstance(export.get("entities"), list)
                 and isinstance(export.get("claims"), list),
                 "invalid qualified License Index export")

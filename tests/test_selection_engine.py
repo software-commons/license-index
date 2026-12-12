@@ -66,7 +66,7 @@ class FrameworkTests(unittest.TestCase):
                  "statement": "Synthetic document-only grant.",
                  "conditions": [], "limitations": []}
         export = {"release": {"repository": "software-commons/license-index",
-                              "synthetic": False, "outcome": "qualified", "release": "fixture",
+                              "synthetic": False, "outcome": "structure-and-recorded-review-qualified", "release": "fixture",
                               "source_commit": "a" * 40},
                   "entities": [{"id": identifier, "name": "Synthetic",
                                 "kind": "license", "state": "active",
@@ -169,6 +169,12 @@ class FrameworkTests(unittest.TestCase):
         }], "claims": [tagged, legacy]}
         with self.assertRaises(DataError):
             KnowledgeSnapshot.from_qualified_export(export, (definition("commercial_use"),))
+        for outcome in ("unqualified", "provisionally-qualified", "qualified"):
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(
+                    DataError, "invalid qualified License Index export"):
+                KnowledgeSnapshot.from_qualified_export(
+                    {**export, "release": {**report, "outcome": outcome}},
+                    (definition("commercial_use"),), validated=True)
         snapshot = KnowledgeSnapshot.from_qualified_export(
             export, (definition("commercial_use"),), validated=True)
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].claim["revision"], 2)
@@ -208,7 +214,7 @@ class FrameworkTests(unittest.TestCase):
     def test_predicate_state_mismatch_is_rejected(self):
         identifier = uuid4().hex
         export = {"release": {"repository": "software-commons/license-index",
-                              "synthetic": False, "outcome": "qualified", "release": "fixture",
+                              "synthetic": False, "outcome": "structure-and-recorded-review-qualified", "release": "fixture",
                               "source_commit": "a" * 40},
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
                                 "name": "Fixture", "identity_scope": {}, "crosswalks": []}],
@@ -243,7 +249,7 @@ class FrameworkTests(unittest.TestCase):
                          "scope": {}, "value": json.dumps(mapping_value),
                          "statement": "Synthetic selected mapping."}
         export = {"release": {"repository": "software-commons/license-index",
-                              "synthetic": False, "outcome": "qualified", "release": "fixture",
+                              "synthetic": False, "outcome": "structure-and-recorded-review-qualified", "release": "fixture",
                               "source_commit": "a" * 40},
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
                                 "name": "Fixture", "identity_scope": {}, "crosswalks": []}],
