@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/software-commons/license-index/schemas/domain/generated-license-review-v1.schema.json",
+  "title": "License Index custom license review report",
+  "description": "Contract for generated review.json. Risk and uncertainty entries are contextual notices, not legal certification.",
+  "type": "object",
+  "required": ["schema_version", "status", "issues", "risks", "unanswered_categories", "unanswered_attributes", "unsupported_provisions", "clause_conflicts", "compatibility", "enforceability", "external_recognition"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "status": {"enum": ["incomplete", "unsupported", "ready", "synthetic-test-only"]},
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/notice"}},
+    "risks": {"type": "array", "items": {"$ref": "#/$defs/notice"}},
+    "unanswered_categories": {"$ref": "#/$defs/stringArray"},
+    "unanswered_attributes": {"$ref": "#/$defs/stringArray"},
+    "unsupported_provisions": {
+      "type": "array", "items": {
+        "type": "object", "required": ["reason"],
+        "properties": {"reason": {"type": "string", "minLength": 1}}
+      }
+    },
+    "clause_conflicts": {
+      "type": "array", "items": {
+        "type": "object", "required": ["reason"],
+        "properties": {"reason": {"type": "string", "minLength": 1}}
+      }
+    },
+    "compatibility": {"type": "string", "minLength": 1},
+    "enforceability": {"type": "string", "minLength": 1},
+    "external_recognition": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "notice": {
+      "type": "object", "required": ["kind", "message"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

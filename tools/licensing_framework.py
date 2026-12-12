@@ -1,0 +1,627 @@
+"""Shared, evidence-aware attributes for license selection and construction.
+
+The SCES payload is the authority for production facts. This module only projects
+explicitly tagged, selected claims; it never infers normative meaning from prose.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import json
+import math
+from pathlib import Path
+import re
+from types import MappingProxyType
+from typing import Mapping, Sequence
+
+from .records import DataError, OPAQUE_ID, require
+
+
+ATTRIBUTE_SCHEMA = "software-commons/license-attribute-v1"
+ATTRIBUTE_BINDING_SCHEMA = "software-commons/attribute-binding-v1"
+ATTRIBUTE_STATES = frozenset({
+    "permit", "prohibit", "require", "conditional", "explicit_absence",
+    "unresolved", "inapplicable",
+})
+DECISION_STATES = ATTRIBUTE_STATES - {"unresolved", "inapplicable"} | {"no_preference"}
+_ID = re.compile(r"[a-z][a-z0-9_]*")
+_PREDICATE_STATES = {
+    "permission": {"permit", "conditional"},
+    "restriction": {"prohibit", "conditional"},
+    "condition": {"require", "conditional"},
+    "notice-obligation": {"require", "conditional"},
+    "source-disclosure": {"require", "conditional"},
+    "reciprocity": {"require", "conditional"},
+    "attribution": {"require", "conditional"},
+    "patent-grant": {"permit", "conditional"},
+    "explicit-absence": {"explicit_absence", "inapplicable"},
+}
+
+
+def _nonempty(value, label):
+    require(isinstance(value, str) and bool(value.strip()), f"invalid {label}")
+    return value
+
+
+def _freeze(value):
+    """Detach nested input collections so selected facts cannot change in place."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _plain(value):
+    """Return ordinary JSON-compatible copies at the public serialization edge."""
+    if isinstance(value, Mapping):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
+
+
+@dataclass(frozen=True)
+class AttributeDefinition:
+    id: str
+    category: str
+    question: str
+    complexity: int
+    options: tuple[str, ...]
+    activate_when: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    option_labels: Mapping[str, str] = field(default_factory=dict)
+    consequences: Mapping[str, str] = field(default_factory=dict)
+    parameters: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
+
+    def __post_init__(self):
+        require(bool(_ID.fullmatch(self.id)), f"invalid attribute ID: {self.id!r}")
+        _nonempty(self.category, "attribute category")
+        _nonempty(self.question, "attribute question")
+        require(type(self.complexity) is int and 1 <= self.complexity <= 10,
+                f"invalid complexity for {self.id}")
+        require(bool(self.options) and len(set(self.options)) == len(self.options)
+                and set(self.options) <= DECISION_STATES and "no_preference" in self.options,
+                f"invalid options for {self.id}")
+        require(all(_ID.fullmatch(key) and values and set(values) <= DECISION_STATES
+                    for key, values in self.activate_when.items()),
+                f"invalid activation rule for {self.id}")
+        require(set(self.option_labels) <= set(self.options)
+                and all(isinstance(value, str) and value.strip()
+                        for value in self.option_labels.values()),
+                f"invalid option labels for {self.id}")
+        require(set(self.consequences) <= set(self.options)
+                and all(isinstance(value, str) and value.strip()
+                        for value in self.consequences.values()),
+                f"invalid consequences for {self.id}")
+        for name, rule in self.parameters.items():
+            require(bool(_ID.fullmatch(name)) and isinstance(rule, dict)
+                    and rule.keys() <= {"type", "required_when", "prompt", "min", "max", "pattern"}
+                    and rule.get("type") in {"string", "number", "integer"}
+                    and isinstance(rule.get("prompt"), str) and rule["prompt"].strip()
+                    and isinstance(rule.get("required_when", []), (tuple, list))
+                    and set(rule.get("required_when", ())) <= set(self.options),
+                    f"invalid parameter rule for {self.id}.{name}")
+            lower, upper = rule.get("min"), rule.get("max")
+            if rule["type"] == "string":
+                require(all(bound is None or (type(bound) is int and bound >= 0)
+                            for bound in (lower, upper)),
+                        f"string parameter bounds must be nonnegative lengths: {self.id}.{name}")
+                pattern = rule.get("pattern")
+                require(pattern is None or isinstance(pattern, str),
+                        f"invalid string parameter pattern: {self.id}.{name}")
+                if pattern is not None:
+                    try:
+                        re.compile(pattern)
+                    except re.error as error:
+                        raise DataError(f"invalid parameter regex for {self.id}.{name}: {error}") from error
+            else:
+                require("pattern" not in rule,
+                        f"numeric parameter cannot have a regex: {self.id}.{name}")
+                for bound in (lower, upper):
+                    require(bound is None or (type(bound) is int if rule["type"] == "integer"
+                                              else type(bound) in {int, float}
+                                              and math.isfinite(bound)),
+                            f"invalid numeric parameter bound: {self.id}.{name}")
+            require(lower is None or upper is None or lower <= upper,
+                    f"parameter min exceeds max: {self.id}.{name}")
+        object.__setattr__(self, "options", tuple(self.options))
+        for name in ("activate_when", "option_labels", "consequences", "parameters"):
+            object.__setattr__(self, name, _freeze(getattr(self, name)))
+
+    @classmethod
+    def from_dict(cls, data: Mapping):
+        require(isinstance(data, dict), "attribute definition must be an object")
+        required = {"id", "category", "question", "complexity", "options"}
+        optional = {"activate_when", "option_labels", "consequences", "parameters"}
+        require(required <= data.keys() and data.keys() <= required | optional,
+                "invalid attribute definition fields")
+        activation = data.get("activate_when", {})
+        require(isinstance(activation, dict), "activate_when must be an object")
+        require(isinstance(data["options"], list), "attribute options must be a list")
+        require(all(isinstance(values, (list, str)) for values in activation.values()),
+                "activation values must be states or state lists")
+        return cls(
+            id=data["id"], category=data["category"], question=data["question"],
+            complexity=data["complexity"], options=tuple(data["options"]),
+            activate_when={key: (values,) if isinstance(values, str) else tuple(values)
+                           for key, values in activation.items()},
+            option_labels=data.get("option_labels", {}),
+            consequences=data.get("consequences", {}),
+            parameters=data.get("parameters", {}),
+        )
+
+    def to_dict(self):
+        return {
+            "id": self.id, "category": self.category, "question": self.question,
+            "complexity": self.complexity, "options": list(self.options),
+            "activate_when": {key: list(values) for key, values in self.activate_when.items()},
+            "option_labels": dict(self.option_labels),
+            "consequences": dict(self.consequences),
+            "parameters": _plain(self.parameters),
+        }
+
+    def applies(self, answers: Mapping[str, str]) -> bool:
+        # A conditional grant still permits the parent activity subject to a
+        # condition, so follow-up obligations for that activity remain relevant.
+        return all(answers.get(key) in states
+                   or (answers.get(key) == "conditional"
+                       and ({"permit", "require"} & set(states)))
+                   for key, states in self.activate_when.items())
+
+
+def _licensing_json(source: Path | bytes):
+    return json.loads(source if isinstance(source, bytes)
+                      else Path(source).read_bytes())
+
+
+def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
+    data = _licensing_json(path)
+    require(isinstance(data, dict) and data.get("version") == "1.0.0"
+            and isinstance(data.get("attributes"), list),
+            "unsupported licensing attribute definitions")
+    definitions = tuple(AttributeDefinition.from_dict(row) for row in data["attributes"])
+    ids = {definition.id for definition in definitions}
+    require(len(ids) == len(definitions), "duplicate licensing attribute ID")
+    require(all(set(definition.activate_when) <= ids and definition.id not in definition.activate_when
+                for definition in definitions), "unknown or cyclic direct activation prerequisite")
+    # Check longer cycles as well; otherwise neither engine could reach a question.
+    def visit(identifier, visiting, visited):
+        require(identifier not in visiting, "cyclic licensing question activation")
+        if identifier in visited:
+            return
+        visiting.add(identifier)
+        definition = next(item for item in definitions if item.id == identifier)
+        for parent in definition.activate_when:
+            visit(parent, visiting, visited)
+        visiting.remove(identifier)
+        visited.add(identifier)
+
+    visited: set[str] = set()
+    for identifier in sorted(ids):
+        visit(identifier, set(), visited)
+    return definitions
+
+
+def load_category_prompts(path: Path | bytes) -> dict[str, str]:
+    """Read versioned category gates from the same question framework."""
+    data = _licensing_json(path)
+    prompts = data.get("categories", {})
+    require(isinstance(prompts, dict) and prompts,
+            "missing licensing category questions")
+    definitions = load_definitions(path)
+    categories = {definition.category for definition in definitions}
+    require(set(prompts) == categories
+            and all(isinstance(value, str) and value.strip() for value in prompts.values()),
+            "category questions must cover every licensing category")
+    return dict(prompts)
+
+
+def load_attribute_bindings(path: Path | bytes, revision: str) -> tuple[dict, ...]:
+    """Load versioned bindings; individual claims are checked during projection."""
+    data = _licensing_json(path)
+    require(isinstance(data, dict) and data.keys() == {
+        "schema_version", "knowledge_revision", "bindings"
+    } and data["schema_version"] == "1.0.0"
+            and data["knowledge_revision"] == revision
+            and isinstance(data["bindings"], list),
+            "invalid or mismatched reviewed attribute binding manifest")
+    return tuple(data["bindings"])
+
+
+@dataclass(frozen=True)
+class AttributeFact:
+    state: str
+    conditions: tuple[str, ...] = ()
+    applicability: Mapping[str, str] = field(default_factory=dict)
+    scope: Mapping[str, str] = field(default_factory=dict)
+    claim: Mapping[str, object] | None = None
+    statement: str = ""
+    limitations: tuple[str, ...] = ()
+    sources: tuple[Mapping[str, object], ...] = ()
+    qualification: str = "synthetic"
+    projection: Mapping[str, object] = field(default_factory=dict)
+
+    def __post_init__(self):
+        require(self.state in ATTRIBUTE_STATES, f"invalid attribute fact state: {self.state}")
+        require(all(isinstance(value, str) and value.strip() for value in self.conditions),
+                "invalid fact conditions")
+        require(all(isinstance(key, str) and isinstance(value, str)
+                    for key, value in self.applicability.items()), "invalid applicability")
+        require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
+                "invalid attribute qualification")
+        if self.qualification in {"selected-sces", "archive-observation"}:
+            require(self.claim is not None and self.statement,
+                    "selected fact requires its exact claim and statement")
+            require(isinstance(self.claim, dict) and self.claim.get("kind") == "claim"
+                    and isinstance(self.claim.get("id"), str)
+                    and type(self.claim.get("revision")) is int
+                    and self.claim["revision"] > 0,
+                    "invalid selected claim reference")
+            require(self.projection.get("kind") in {"direct-tagged-claim", "reviewed-binding"},
+                    "selected fact requires an identified projection rule")
+            if self.projection["kind"] == "reviewed-binding":
+                mapping = self.projection.get("mapping_claim", {})
+                require(isinstance(mapping, dict)
+                        and mapping.get("kind") == "claim"
+                        and isinstance(mapping.get("id"), str) and mapping["id"]
+                        and type(mapping.get("revision")) is int
+                        and mapping["revision"] > 0,
+                        "reviewed binding lost its selected mapping claim")
+        for name in ("conditions", "applicability", "scope", "claim", "limitations",
+                     "sources", "projection"):
+            object.__setattr__(self, name, _freeze(getattr(self, name)))
+
+    def to_dict(self):
+        return {
+            "state": self.state, "conditions": list(self.conditions),
+            "applicability": dict(self.applicability), "scope": dict(self.scope),
+            "claim": _plain(self.claim) if self.claim else None,
+            "statement": self.statement, "limitations": list(self.limitations),
+            "sources": _plain(self.sources),
+            "qualification": self.qualification,
+            "projection": _plain(self.projection),
+        }
+
+
+@dataclass(frozen=True)
+class LicenseCandidate:
+    id: str
+    name: str
+    edition: str
+    identifiers: tuple[str, ...]
+    facts: Mapping[str, tuple[AttributeFact, ...]]
+    state: str = "active"
+    kind: str = "license"
+
+    def __post_init__(self):
+        object.__setattr__(self, "identifiers", tuple(self.identifiers))
+        object.__setattr__(self, "facts", _freeze(self.facts))
+
+    def to_dict(self):
+        return {
+            "id": self.id, "name": self.name, "edition": self.edition,
+            "identifiers": list(self.identifiers), "state": self.state,
+            "kind": self.kind,
+            "facts": {key: [fact.to_dict() for fact in values]
+                      for key, values in sorted(self.facts.items())},
+        }
+
+
+@dataclass(frozen=True)
+class KnowledgeSnapshot:
+    revision: str
+    definitions: tuple[AttributeDefinition, ...]
+    candidates: tuple[LicenseCandidate, ...]
+    qualification: str
+    source_commit: str | None = None
+    _validated_export: bool = field(default=False, init=False, repr=False, compare=False)
+
+    def __post_init__(self):
+        object.__setattr__(self, "definitions", tuple(self.definitions))
+        object.__setattr__(self, "candidates", tuple(self.candidates))
+        require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
+                "invalid knowledge qualification")
+        require(len({item.id for item in self.definitions}) == len(self.definitions),
+                "duplicate attribute definitions")
+        require(len({item.id for item in self.candidates}) == len(self.candidates),
+                "duplicate candidate IDs")
+        ids = {item.id for item in self.definitions}
+        require(all(set(candidate.facts) <= ids for candidate in self.candidates),
+                "candidate refers to undefined attribute")
+        if self.qualification in {"selected-sces", "archive-observation"}:
+            require(isinstance(self.source_commit, str)
+                    and bool(re.fullmatch(r"[0-9a-f]{40}", self.source_commit)),
+                    "selected knowledge requires a pinned source commit")
+            require(all(bool(OPAQUE_ID.fullmatch(candidate.id))
+                        and candidate.kind == "license" and candidate.state == "active"
+                        and all(fact.qualification == self.qualification
+                                for values in candidate.facts.values() for fact in values)
+                        for candidate in self.candidates),
+                    "invalid selected candidate or fact")
+
+    @classmethod
+    def from_dict(cls, data: Mapping, *, verified_manifest: bool = False,
+                  allow_synthetic: bool = False):
+        """Restore a serialized snapshot after checking its archive digest.
+
+        A sibling manifest is not a trust anchor. Deserialized selected facts
+        are always archive observations. Only the pinned-policy export path
+        can produce a selected SCES snapshot.
+        """
+        require(isinstance(data, dict) and data.keys() == {
+            "revision", "qualification", "source_commit", "definitions", "candidates"
+        }, "invalid serialized knowledge snapshot")
+        qualification = data["qualification"]
+        require((qualification in {"selected-sces", "archive-observation"}
+                 and verified_manifest)
+                or (qualification == "synthetic" and allow_synthetic),
+                "unverified or synthetic knowledge cannot be loaded as qualified")
+        restored_qualification = ("synthetic" if qualification == "synthetic"
+                                  else "archive-observation")
+        require(isinstance(data["definitions"], list)
+                and isinstance(data["candidates"], list),
+                "invalid serialized knowledge collections")
+        definitions = tuple(AttributeDefinition.from_dict(row) for row in data["definitions"])
+        candidates = []
+        for row in data["candidates"]:
+            require(isinstance(row, dict) and row.keys() == {
+                "id", "name", "edition", "identifiers", "state", "kind", "facts"
+            } and isinstance(row["facts"], dict)
+                    and isinstance(row["identifiers"], list),
+                    "invalid serialized candidate")
+            facts = {}
+            for attribute_id, values in row["facts"].items():
+                require(isinstance(values, list), "invalid serialized attribute facts")
+                facts[attribute_id] = tuple(
+                    AttributeFact(
+                        state=value["state"],
+                        conditions=tuple(value["conditions"]),
+                        applicability=value["applicability"], scope=value["scope"],
+                        claim=value["claim"], statement=value["statement"],
+                        limitations=tuple(value["limitations"]),
+                        sources=tuple(value["sources"]),
+                        qualification=restored_qualification,
+                        projection=value.get("projection", {}),
+                    ) for value in values
+                )
+            candidates.append(LicenseCandidate(
+                id=row["id"], name=row["name"], edition=row["edition"],
+                identifiers=tuple(row["identifiers"]), facts=facts,
+                state=row["state"], kind=row["kind"],
+            ))
+        return cls(data["revision"], definitions, tuple(candidates),
+                   restored_qualification,
+                   data["source_commit"])
+
+    @classmethod
+    def from_fixture(cls, definitions: Sequence[AttributeDefinition], candidates: Sequence[Mapping],
+                     *, revision: str = "synthetic-fixture"):
+        """Explicitly synthetic knowledge for algorithm qualification only."""
+        rows = []
+        for row in candidates:
+            facts = {}
+            for attribute_id, values in row.get("facts", {}).items():
+                if isinstance(values, (str, dict)):
+                    values = [values]
+                facts[attribute_id] = tuple(
+                    AttributeFact(state=value) if isinstance(value, str)
+                    else AttributeFact(
+                        state=value["state"],
+                        conditions=tuple(value.get("conditions", ())),
+                        applicability=value.get("applicability", {}),
+                        scope=value.get("scope", {}),
+                        statement=value.get("statement", "Synthetic fixture"),
+                    )
+                    for value in values
+                )
+            rows.append(LicenseCandidate(
+                id=row["id"], name=row["name"], edition=row.get("edition", ""),
+                identifiers=tuple(row.get("identifiers", ())), facts=facts,
+                state=row.get("state", "active"), kind=row.get("kind", "license"),
+            ))
+        return cls(revision, tuple(definitions), tuple(rows), "synthetic")
+
+    @classmethod
+    def from_qualified_export(cls, export: Mapping, definitions: Sequence[AttributeDefinition],
+                              *, validated: bool = False, bindings: Sequence[Mapping] = (),
+                              bindings_reviewed: bool = False):
+        """Project an already pinned-policy-validated export, with no prose inference.
+
+        The caller must have obtained ``export`` through distribution.validate and
+        qualified_export. The mandatory flag prevents accidental use of discovery
+        data or an unchecked JSON fixture as if it had passed the SCES validator.
+        """
+        require(validated, "a pinned SCES validation is required before loading qualified knowledge")
+        require(not bindings or bindings_reviewed,
+                "provisional claim-to-attribute bindings cannot enter qualified knowledge")
+        report = export.get("release", {})
+        require(report.get("repository") == "software-commons/license-index"
+                and report.get("synthetic") is False
+                and report.get("outcome") == "structure-and-recorded-review-qualified"
+                and isinstance(export.get("entities"), list)
+                and isinstance(export.get("claims"), list),
+                "invalid qualified License Index export")
+        by_id = {definition.id: definition for definition in definitions}
+        entities = [entity for entity in export["entities"]
+                    if entity.get("kind") == "license" and entity.get("state") == "active"]
+        facts: dict[str, dict[str, list[AttributeFact]]] = {entity["id"]: {} for entity in entities}
+        selected_claims = {}
+        for item in export["claims"]:
+            claim = item.get("claim", item)
+            selected_claims[(claim["id"], claim["revision"])] = item
+            scope = claim.get("scope", {})
+            attribute_id = scope.get("licensing-attribute")
+            if attribute_id not in by_id:
+                continue
+            require(claim.get("predicate") in _PREDICATE_STATES,
+                    f"unsupported normalized predicate: {claim.get('id')}")
+            require(claim.get("category") in {"normative", "derived"}
+                    and claim.get("polarity") == "affirmative",
+                    f"normalized claim is not an affirmative legal finding: {claim.get('id')}")
+            subject = claim.get("subject", "")
+            require(subject.startswith("e-") and subject[2:] in facts,
+                    f"normalized attribute targets an ineligible entity: {claim.get('id')}")
+            try:
+                value = json.loads(claim["value"])
+            except (ValueError, KeyError, TypeError) as error:
+                raise DataError(f"invalid normalized claim value: {claim.get('id')}") from error
+            require(isinstance(value, dict) and value.get("schema") == ATTRIBUTE_SCHEMA
+                    and value.get("state") in _PREDICATE_STATES[claim["predicate"]],
+                    f"invalid normalized claim state: {claim.get('id')}")
+            require(value.keys() <= {"schema", "state", "conditions", "applicability"},
+                    f"unknown normalized claim field: {claim.get('id')}")
+            conditions = tuple(dict.fromkeys([
+                *claim.get("conditions", ()), *value.get("conditions", ())
+            ]))
+            applicability = value.get("applicability", {})
+            require(isinstance(applicability, dict) and isinstance(value.get("conditions", []), list),
+                    f"invalid normalized claim qualifiers: {claim.get('id')}")
+            require(isinstance(scope, dict)
+                    and all(field not in scope or scope[field] == expected
+                            for field, expected in applicability.items()),
+                    f"normalized applicability conflicts with selected claim scope: {claim.get('id')}")
+            if value["state"] == "conditional":
+                require(conditions, f"conditional attribute lacks conditions: {claim.get('id')}")
+            dependencies = item.get("dependencies", ())
+            sources = tuple({"basis": dependency.get("basis"),
+                             "citation": dependency.get("citation")}
+                            for dependency in dependencies)
+            fact = AttributeFact(
+                state=value["state"], conditions=conditions,
+                applicability=applicability, scope=scope,
+                claim={"kind": "claim", "id": claim["id"], "revision": claim["revision"]},
+                statement=claim["statement"],
+                limitations=tuple(claim.get("limitations", ())),
+                sources=sources, qualification="selected-sces",
+                projection={"kind": "direct-tagged-claim", "schema": ATTRIBUTE_SCHEMA},
+            )
+            facts[subject[2:]].setdefault(attribute_id, []).append(fact)
+        bound_keys = set()
+        for binding in bindings:
+            require(isinstance(binding, dict)
+                    and {"claim", "mapping_claim", "attribute_id", "state"} <= binding.keys()
+                    and binding.keys() <= {"claim", "attribute_id", "state", "conditions",
+                                           "applicability", "mapping_claim"},
+                    "invalid reviewed attribute binding")
+            ref = binding["claim"]
+            require(isinstance(ref, dict) and ref.keys() == {"kind", "id", "revision"}
+                    and ref["kind"] == "claim" and type(ref["revision"]) is int,
+                    "invalid binding claim reference")
+            key = ref["id"], ref["revision"]
+            require(key in selected_claims, f"binding refers to an unselected claim: {key}")
+            attribute_id = binding["attribute_id"]
+            require(attribute_id in by_id, f"binding refers to an undefined attribute: {attribute_id}")
+            claim_item = selected_claims[key]
+            claim = claim_item.get("claim", claim_item)
+            state = binding["state"]
+            require(claim.get("predicate") in _PREDICATE_STATES
+                    and state in _PREDICATE_STATES[claim["predicate"]]
+                    and claim.get("category") in {"normative", "derived"}
+                    and claim.get("polarity") == "affirmative",
+                    f"binding misstates selected claim semantics: {key}")
+            subject = claim.get("subject", "")
+            require(subject.startswith("e-") and subject[2:] in facts,
+                    f"binding targets an ineligible entity: {key}")
+            mapping_ref = binding["mapping_claim"]
+            require(isinstance(mapping_ref, dict)
+                    and mapping_ref.keys() == {"kind", "id", "revision"}
+                    and mapping_ref.get("kind") == "claim"
+                    and type(mapping_ref.get("revision")) is int,
+                    f"invalid mapping claim reference: {key}")
+            mapping_key = mapping_ref["id"], mapping_ref["revision"]
+            require(mapping_key in selected_claims,
+                    f"binding mapping claim is not selected: {mapping_key}")
+            mapping_item = selected_claims[mapping_key]
+            mapping_claim = mapping_item.get("claim", mapping_item)
+            require(isinstance(binding.get("conditions", []), list)
+                    and all(isinstance(condition, str) and condition.strip()
+                            for condition in binding.get("conditions", []))
+                    and isinstance(binding.get("applicability", {}), dict),
+                    f"invalid binding conditions or applicability: {key}")
+            require(mapping_claim.get("predicate") == "attribute-mapping"
+                    and mapping_claim.get("category") == "derived"
+                    and mapping_claim.get("polarity") == "affirmative"
+                    and mapping_claim.get("subject") == subject,
+                    f"selected mapping claim has the wrong meaning or subject: {mapping_key}")
+            expected_value = {
+                "schema": ATTRIBUTE_BINDING_SCHEMA,
+                "source_claim": ref,
+                "attribute_id": attribute_id,
+                "state": state,
+                "conditions": binding.get("conditions", []),
+                "applicability": binding.get("applicability", {}),
+            }
+            try:
+                recorded_value = json.loads(mapping_claim["value"])
+            except (KeyError, TypeError, ValueError) as error:
+                raise DataError(f"mapping claim has no structured value: {mapping_key}") from error
+            require(recorded_value == expected_value
+                    and any(dependency.get("basis") == ref
+                            and dependency.get("relation") == "premise"
+                            for dependency in mapping_item.get("dependencies", ())),
+                    f"selected mapping claim does not bind its source and output: {mapping_key}")
+            conditions = tuple(dict.fromkeys([
+                *claim.get("conditions", ()), *mapping_claim.get("conditions", ()),
+                *binding.get("conditions", ())
+            ]))
+            applicability = binding.get("applicability", {})
+            require(isinstance(applicability, dict), f"invalid binding applicability: {key}")
+            source_scope = claim.get("scope", {})
+            mapping_scope = mapping_claim.get("scope", {})
+            require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
+                    and all(isinstance(field, str) and isinstance(value, str)
+                            for scope_part in (source_scope, mapping_scope)
+                            for field, value in scope_part.items()),
+                    f"invalid reviewed binding scope: {mapping_key}")
+            require(all(field not in source_scope or source_scope[field] == value
+                        for field, value in mapping_scope.items()),
+                    f"mapping scope conflicts with source claim: {mapping_key}")
+            scope = {**source_scope, **mapping_scope}
+            require(all(field not in scope or scope[field] == value
+                        for field, value in applicability.items()),
+                    f"binding applicability conflicts with reviewed scope: {mapping_key}")
+            if state == "conditional":
+                require(conditions, f"conditional binding lacks conditions: {key}")
+            binding_key = key, attribute_id
+            require(binding_key not in bound_keys, f"duplicate reviewed attribute binding: {key}")
+            bound_keys.add(binding_key)
+            dependencies = claim_item.get("dependencies", ())
+            fact = AttributeFact(
+                state=state, conditions=conditions, applicability=applicability,
+                scope=scope, claim=ref,
+                statement=claim["statement"],
+                limitations=tuple(dict.fromkeys([
+                    *claim.get("limitations", ()), *mapping_claim.get("limitations", ())
+                ])),
+                sources=tuple({"basis": dependency.get("basis"),
+                               "citation": dependency.get("citation")}
+                              for dependency in (*dependencies,
+                                                 *mapping_item.get("dependencies", ()))),
+                qualification="selected-sces",
+                projection={"kind": "reviewed-binding", "mapping_claim": mapping_ref,
+                            "mapping_statement": mapping_claim.get("statement", "")},
+            )
+            facts[subject[2:]].setdefault(attribute_id, []).append(fact)
+        rows = []
+        for entity in entities:
+            identifiers = sorted({item["key"] for item in entity.get("crosswalks", ())
+                                  if item.get("origin") == "spdx"})
+            rows.append(LicenseCandidate(
+                id=entity["id"], name=entity["name"],
+                edition=entity.get("identity_scope", {}).get("edition", ""),
+                identifiers=tuple(identifiers),
+                facts={key: tuple(values) for key, values in facts[entity["id"]].items()},
+            ))
+        rows.sort(key=lambda item: (item.name.casefold(), item.edition, item.id))
+        snapshot = cls(report["release"], tuple(definitions), tuple(rows),
+                       "selected-sces", report.get("source_commit"))
+        object.__setattr__(snapshot, "_validated_export", True)
+        return snapshot
+
+    def to_dict(self):
+        return {
+            "revision": self.revision, "qualification": self.qualification,
+            "source_commit": self.source_commit,
+            "definitions": [item.to_dict() for item in self.definitions],
+            "candidates": [item.to_dict() for item in self.candidates],
+        }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/software-commons/license-index/schemas/domain/licensing-snapshot-manifest-v1.schema.json",
+  "title": "License Index qualified snapshot consistency manifest",
+  "description": "Contract for licensing/qualified-snapshot-manifest-v1.json. Self-recorded digests do not authenticate a distribution without an external pinned source.",
+  "type": "object",
+  "required": ["schema_version", "status", "release", "source_commit", "sha256", "definitions_sha256", "bindings_sha256", "selected_claims_sha256", "qualified_entities_sha256", "clauses_sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "status": {"const": "checked-development-projection"},
+    "release": {"type": "string", "minLength": 1},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"$ref": "#/$defs/sha256"},
+    "definitions_sha256": {"$ref": "#/$defs/sha256"},
+    "bindings_sha256": {"$ref": "#/$defs/sha256"},
+    "selected_claims_sha256": {"$ref": "#/$defs/sha256"},
+    "qualified_entities_sha256": {"$ref": "#/$defs/sha256"},
+    "clauses_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

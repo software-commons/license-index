@@ -5,7 +5,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker, RefResolver
 
-from .distribution import COVERAGE, SNAPSHOTS, discovery_export, qualified_export, qualified_lookup
+from .distribution import (COVERAGE, SNAPSHOTS, discovery_export,
+                           licensing_projection_artifacts, qualified_export, qualified_lookup)
 from .qualification import qualified
 from .records import Catalog, DataError, ROOT, decode, local_path, read
 
@@ -15,6 +16,21 @@ class _LocalResolver(RefResolver):
         raise DataError(f"schema reference is not in the local policy bundle: {uri}")
 
 
+_GENERATED_SCHEMAS = {
+    "license.json": "generated-license-spec-v1.schema.json",
+    "provenance.json": "generated-license-provenance-v1.schema.json",
+    "review.json": "generated-license-review-v1.schema.json",
+}
+
+
+def validate_generated_package(package, root):
+    """Check every versioned JSON member against its published domain schema."""
+    for member, filename in _GENERATED_SCHEMAS.items():
+        schema = read(root / "schemas/domain" / filename)
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema).validate(package[member])
+
+
 def main(argv=None, *, checked=None, catalog=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--policy", type=Path, help="pinned SCES policy checkout for active qualification")
@@ -22,6 +38,8 @@ def main(argv=None, *, checked=None, catalog=None):
     args = parser.parse_args(argv)
 
     root = catalog.root if catalog is not None else ROOT
+    for filename in _GENERATED_SCHEMAS.values():
+        Draft202012Validator.check_schema(read(root / "schemas/domain" / filename))
     schema = read(root / "schemas/domain/registry-v1.schema.json")
     Draft202012Validator.check_schema(schema)
     catalog = catalog if catalog is not None else Catalog(root)
@@ -50,6 +68,29 @@ def main(argv=None, *, checked=None, catalog=None):
         lookup_id = next((relation["target"]["id"] for entity in entities for relation in entity["relations"]
                           if "index" not in relation["target"]), entities[0]["id"])
         groups["qualified_lookup"] = (qualified_lookup(entities, lookup_id),)
+        artifacts = licensing_projection_artifacts(catalog, report, claims)
+        for name, schema_name in (
+                ("licensing/qualified-snapshot-v1.json", "licensing-snapshot-v1.schema.json"),
+                ("licensing/qualified-snapshot-manifest-v1.json",
+                 "licensing-snapshot-manifest-v1.schema.json")):
+            output_schema = read(root / "schemas/domain" / schema_name)
+            Draft202012Validator.check_schema(output_schema)
+            Draft202012Validator(output_schema).validate(decode(artifacts[name]))
+        from .clause_library import ClauseLibrary
+        from .generation_engine import GenerationSession
+        from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                          load_category_prompts, load_definitions)
+        vocabulary = root / "licensing/attributes/v1.json"
+        snapshot = KnowledgeSnapshot.from_qualified_export(
+            exported, load_definitions(vocabulary), validated=True,
+            bindings=load_attribute_bindings(root / "licensing/attribute-bindings/v1.json",
+                                             report["release"]),
+            bindings_reviewed=True)
+        library = ClauseLibrary(read(root / "licensing/clauses/v1.json"),
+                                selected_claims=claims, eligible_entities=entities)
+        package = GenerationSession(
+            snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
+        validate_generated_package(package, root)
 
     for name, rows in groups.items():
         entry_schema = {**schema, "$ref": f"#/$defs/{name}"}

@@ -12,6 +12,8 @@ import sys
 from .li_install import (
     LGPL_V3_IDS, LGPL_V3_SUPPLEMENT, InstallError, parse_expression, render, verify_gplv3_companion, write_license,
 )
+from .clause_library import ClauseError
+from .generation_engine import GenerationError
 from .records import Catalog, DataError, ROOT, VERSION, encode, is_installation_target, require
 
 
@@ -36,6 +38,8 @@ def parser():
         "export": "write an offline JSON discovery view or qualified payload to stdout",
         "bundle": "write a deterministic offline ZIP",
         "review-plan": "plan evidence review for provisional facets or catalog admission",
+        "choose": "adaptively compare qualified existing licenses",
+        "generate": "construct a reviewed custom-license draft from qualified clauses",
     }
     for command, help_text in descriptions.items():
         sub = commands.add_parser(command, help=help_text, description=help_text)
@@ -84,6 +88,15 @@ def parser():
         if command == "review-plan":
             sub.add_argument("identifiers", nargs="*", metavar="ID", help="omit to plan the entire selected population")
             sub.add_argument("--admission", action="store_true", help="plan canonical admission from discovery records")
+        if command in {"choose", "generate"}:
+            sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
+            sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
+        if command == "generate":
+            sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
+            sub.add_argument("--output", type=Path, default=Path("."), help="directory for the license package")
+            sub.add_argument("--archive", type=Path, help="write one deterministic ZIP package instead")
+            sub.add_argument("--write", action="store_true", help="install the previewed package")
+            sub.add_argument("--force", action="store_true", help="explicitly replace existing regular files")
     return cli
 
 
@@ -182,6 +195,9 @@ def comparison(catalog, identifiers):
 
 def execute(catalog, args):
     command = args.command
+    if command in {"choose", "generate"}:
+        from .licensing_cli import choose_command, generate_command
+        return (choose_command if command == "choose" else generate_command)(catalog, args)
     if command in {"list", "search"}:
         rows = catalog.search(getattr(args, "query", ""), include_history=args.history, kind=args.kind)
         return [catalog.describe(row) for row in rows], "\n".join(
@@ -293,7 +309,8 @@ def main(argv=None):
         elif human:
             sys.stdout.buffer.write((human + "\n").encode("utf-8"))
         return 0
-    except (DataError, InstallError, OSError, UnicodeError, KeyError, TypeError, json.JSONDecodeError) as error:
+    except (DataError, InstallError, ClauseError, GenerationError, OSError, UnicodeError,
+            KeyError, TypeError, json.JSONDecodeError, EOFError) as error:
         if args.json:
             sys.stderr.buffer.write(encode({"error": str(error)}))
         else:

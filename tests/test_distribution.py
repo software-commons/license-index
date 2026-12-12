@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
 from zipfile import ZipFile
@@ -16,6 +17,43 @@ from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, 
 
 
 class DistributionTests(unittest.TestCase):
+    def test_bundle_keeps_frozen_licensing_bytes_after_worktree_changes(self):
+        names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                 "licensing/clauses/v1.json")
+        frozen = {name: ("frozen " + name).encode() for name in names}
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in (*names, "research/sources/offline.json",
+                         "registry/coverage/snapshots/offline.json"):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(frozen.get(name, b"{}"))
+            catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+
+            def change_after_validation(*_args, **_kwargs):
+                for name in names:
+                    (root / name).write_bytes(b"changed after validation")
+                return ({"schema_version": "3.0.0",
+                         "source_manifest": "research/sources/offline.json",
+                         "snapshot": "registry/coverage/snapshots/offline.json"}, ())
+
+            with patch("tools.distribution._has_active_selection", return_value=True), \
+                    patch("tools.distribution.qualified", return_value=({"release": "fixture"}, ())), \
+                    patch("tools.distribution.licensing_catalog_bytes", return_value=frozen), \
+                    patch("tools.distribution.validate_licensing_inputs"), \
+                    patch("tools.distribution._validate_discovery",
+                          side_effect=change_after_validation), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.licensing_projection_artifacts",
+                          return_value={"licensing/qualified-snapshot-v1.json": b"{}"}) as projection, \
+                    patch("tools.distribution.BUNDLE_SUPPORT", set(names)):
+                output = root / "bundle.zip"
+                bundle(catalog, output)
+            self.assertIs(projection.call_args.kwargs["catalog_bytes"], frozen)
+            with ZipFile(output) as archive:
+                for name in names:
+                    self.assertEqual(archive.read(name), frozen[name])
+
     def test_bundle_rejects_nested_registry_inputs_before_validation_or_writes(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -23,7 +61,7 @@ class DistributionTests(unittest.TestCase):
             with (patch("tools.distribution.validate_discovery",
                         side_effect=AssertionError("discovery validation should not start")) as validate,
                   patch("tools.distribution.write_license") as write):
-                for section in ("registry", "sces", "research", "legal-texts"):
+                for section in ("registry", "sces", "research", "legal-texts", "licensing"):
                     with self.subTest(section=section):
                         output = root / section / "nested" / "discovery.zip"
                         output.parent.mkdir(parents=True)
