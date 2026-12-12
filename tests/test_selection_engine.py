@@ -78,6 +78,10 @@ class FrameworkTests(unittest.TestCase):
         session.answer("use_software", "permit", strength="mandatory")
         self.assertIsNone(session.result()["recommended"])
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use_software"]["outcome"],
+                         "conditional")
+        session.revise("use_software", "permit", strength="mandatory",
+                       context={"material": "software"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use_software"]["outcome"],
                          "inapplicable")
         session.revise("use_software", "permit", strength="mandatory",
                        context={"material": "documentation"})
@@ -442,7 +446,8 @@ class SelectionTests(unittest.TestCase):
                     "activity": "covered-use", "material": "covered-source"}}}},
         ])
         session = SelectionSession(snapshot)
-        session.answer("use", "permit", strength="mandatory")
+        session.answer("use", "permit", strength="mandatory",
+                       context={"material": "software"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
                          "inapplicable")
         session.revise("use", "permit", strength="mandatory", context={
@@ -465,7 +470,7 @@ class SelectionTests(unittest.TestCase):
         progress = session.answer("use", "permit", strength="mandatory")
         self.assertEqual(progress["candidate_count"], 2)
         self.assertEqual({item["tier"] for item in session.inspect_candidates()},
-                         {"unresolved"})
+                         {"conditional", "unresolved"})
         self.assertIsNone(session.result()["recommended"])
 
     def test_simple_question_wins_comparable_information(self):

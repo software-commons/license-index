@@ -55,8 +55,11 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     # Metadata is not required for a generic question, but a caller that
     # supplies it must not match a fact from a different exact edition or
     # representation.
+    unknown_metadata = False
     for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
-        if key in fact.scope and answer.context[key] != fact.scope[key]:
+        if key not in fact.scope:
+            unknown_metadata = True
+        elif answer.context[key] != fact.scope[key]:
             return "inapplicable"
     # SCES scope can be narrower than a normalized attribute tag. A selected
     # mapping must explicitly review any translation of these dimensions into
@@ -71,6 +74,8 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             missing = True
         elif actual != expected:
             return "inapplicable"
+    if unknown_metadata:
+        return "unknown"
     if missing:
         return "conditional"
     if fact.state == "conditional":
@@ -170,7 +175,7 @@ class SelectionSession:
         require(isinstance(conditions, (list, tuple))
                 and all(isinstance(item, str) and item.strip() for item in conditions),
                 "answer conditions must be nonempty strings")
-        context = {"material": "software"} if context is None else context
+        context = {} if context is None else context
         require(isinstance(context, dict) and all(isinstance(key, str) and isinstance(value, str)
                                                   for key, value in context.items()),
                 "invalid answer context")
