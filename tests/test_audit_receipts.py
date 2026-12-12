@@ -279,6 +279,52 @@ class ReceiptAuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, error):
                     audit_receipts(self.registry, [self.first, self.second])
 
+    def test_matches_nested_structured_challenge_and_rejects_adversarial_changes(self):
+        _, original = self.use_structured_assessments()
+        challenge = deepcopy(self.registry["claims"][0]["recorded_reviews"][1]["challenge"])
+        native = deepcopy(original)
+        claim = native["claims"][0]
+        claim.pop("challenge_method")
+        claim.pop("challenge_result")
+        claim["challenge"] = deepcopy(challenge)
+        self.write_final_assessment(self.second, native)
+        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
+        for field, value in (("method", "Changed challenge."), ("results", "Changed result."),
+                             ("targeted", False)):
+            with self.subTest(field=field):
+                altered = deepcopy(native)
+                altered["claims"][0]["challenge"][field] = value
+                self.write_final_assessment(self.second, altered)
+                with self.assertRaisesRegex(DataError, "challenge method or results"):
+                    audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0].pop("challenge")
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge_method"] = "Inconsistent duplicate."
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge"]["targeted"] = 1
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge"] = None
+        altered["claims"][0]["challenge_method"] = challenge["method"]
+        altered["claims"][0]["challenge_result"] = challenge["results"]
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge_method"] = challenge["method"]
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+
     def test_rejects_dependency_assessment_coverage_changes(self):
         original, _ = self.use_structured_assessments()
         dependencies = original["claims"][0]["dependencies"]
