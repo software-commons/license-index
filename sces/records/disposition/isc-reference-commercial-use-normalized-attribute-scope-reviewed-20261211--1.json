@@ -1,0 +1,25 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "isc-reference-commercial-use-normalized-attribute-scope-reviewed-20261211",
+  "kind": "disposition",
+  "reason": "Exact ISC publisher software grant and premise support this conditional shared-attribute mapping after independent source-first review and successful method reproduction; no particular-work adoption is implied.",
+  "recorded": "2026-12-12T01:19:28Z",
+  "research": {
+    "id": "isc-reference-commercial-use-normalized-attribute-revision-2-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "isc-reference-commercial-use-normalized-attribute-revision-2-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "isc-reference-commercial-use-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "verification": "independently-reviewed"
+}

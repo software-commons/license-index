@@ -1,0 +1,97 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-57709d57-35ec-487a-ab2e-bba6aeb10817",
+      "dependency": {
+        "id": "isc-reference-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://www.isc.org/licenses/",
+      "retrieved_at": "2026-12-12T01:10:53Z",
+      "sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+      "source": {
+        "id": "isc-reference-covered-software-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-modify-software-normalized-attribute-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 binding resolves to the selected isc-reference-software-grant@1. Its modification permission maps to the vocabulary question about changing software while preserving the premise scope and both conditions."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 context binding resolves to the exact reacquired ISC page. Its verified software paragraph at [14288,14497) expressly includes modify and applies the two-notice proviso to the grant."
+    }
+  ],
+  "challenge": {
+    "method": "Tested whether local modification requires distribution and whether an internal modified copy falls outside the notice proviso. Replayed the exact rule and compared the claim and both bindings with the frozen commit.",
+    "results": "The grant permits modification as a separate activity through its and/or wording. Its proviso still refers to all copies. The exact hash matched and all seven replay checks passed.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "isc-reference-modify-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "018ae9d962b13e6ae9f1b4053bf7354b51b1576a70f8508584db2cc24cc21eb4",
+  "conclusion": "supported",
+  "id": "isc-reference-modify-software-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding applies to software within an actual grant on the captured terms. Particular-work adoption and enforceability are outside scope.",
+    "The publisher context and selected premise depend on the same original clause. The context citation identifies the captured body by digest and the review separately verified the grant range."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The verb modify directly answers the vocabulary question. The conditional value preserves coverage under the exact publisher-reference wording and retention of both notices in all copies.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/isc-reference-modify-software-normalized-attribute-reproduction.json",
+      "sha256": "846eedef04930898d235a0196647e72d954b19bf15de05f8a10967da0636396f"
+    },
+    "reason": "The independent follow-on reviewer executed the short exact mapping replay in native command item_13; it returned zero and all seven checks true for this exact hash. The reviewer separately inspected the publisher source and challenged interpretation.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-12T01:19:28Z",
+    "execution": "01a267cd-6cf0-7250-bf7e-03a59546e321",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-12T01:10:46Z",
+    "trace": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/01a267cd-6cf0-7250-bf7e-03a59546e321-publisher-receipt.jsonl",
+      "sha256": "1a39314358a9f59f935381b49217a5d5985a000af03b0e01744ea33819063566"
+    }
+  }
+}
