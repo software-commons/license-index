@@ -1161,8 +1161,8 @@ def validate_licensing_inputs(catalog, report, claims):
                             eligible_entities=(qualified_export(catalog, report, claims)["entities"]
                                                if report is not None else ()))
     if report is not None:
-        require(library.knowledge_revision == report["release"],
-                "clause library knowledge revision differs from qualified release")
+        # A qualified catalog may be retained across later claim selections.
+        # Its exact frozen bytes and selected claim/entity bindings are checked below.
         if library.clauses or library.rules or library.equivalences:
             path = "licensing/clauses/v1.json"
             frozen = _git_blobs(catalog.root, report["source_commit"], path).get(path)

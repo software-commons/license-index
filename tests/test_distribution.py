@@ -10,12 +10,25 @@ from zipfile import ZipFile
 
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
-    bundle, read_rights_document, validate_discovery, validate_incoming_snapshots, validate_texts,
+    bundle, read_rights_document, validate_discovery, validate_incoming_snapshots,
+    validate_licensing_inputs, validate_texts,
 )
 from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, decode, encode
 
 
 class DistributionTests(unittest.TestCase):
+    def test_frozen_qualified_clause_catalog_can_predate_selected_release(self):
+        root = Path(__file__).resolve().parents[1]
+        selection = decode((root / "sces/publication.json").read_bytes())
+        release = selection["release"]
+        report = decode((root / f"sces/releases/{release}/qualification.json").read_bytes())
+        claims = decode((root / f"sces/releases/{release}/claims.json").read_bytes())
+        library_revision = decode((root / "licensing/clauses/v1.json").read_bytes())["knowledge_revision"]
+        self.assertNotEqual(library_revision, release)
+        result = validate_licensing_inputs(Catalog(root), report, claims)
+        self.assertEqual(result["clauses"], 3)
+        self.assertEqual(result["composition_rules"], 1)
+
     def test_bundle_rejects_nested_registry_inputs_before_validation_or_writes(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
