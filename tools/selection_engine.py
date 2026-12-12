@@ -156,6 +156,9 @@ class SelectionSession:
     """Mutable answers over an immutable, pinned knowledge snapshot."""
 
     def __init__(self, snapshot: KnowledgeSnapshot):
+        require(isinstance(snapshot, KnowledgeSnapshot)
+                and (snapshot.qualification != "selected-sces" or snapshot._validated_export),
+                "selected recommendations require a validated qualified export snapshot")
         self.snapshot = snapshot
         self.definitions = {item.id: item for item in snapshot.definitions}
         self.answers: dict[str, SelectionAnswer] = {}

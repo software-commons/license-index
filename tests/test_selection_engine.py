@@ -174,6 +174,13 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].claim["revision"], 2)
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].qualification,
                          "selected-sces")
+        tagged["claim"]["scope"]["material"] = "changed-after-validation"
+        fact = snapshot.candidates[0].facts["commercial_use"][0]
+        self.assertEqual(fact.scope["material"], "fixture-code")
+        with self.assertRaises(TypeError):
+            fact.scope["material"] = "changed-in-session"
+        with self.assertRaises(TypeError):
+            snapshot.candidates[0].facts["commercial_use"] = ()
         with self.assertRaises(DataError):
             KnowledgeSnapshot.from_dict(snapshot.to_dict())
         archived = KnowledgeSnapshot.from_dict(snapshot.to_dict(), verified_manifest=True)
@@ -262,6 +269,12 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_direct_selected_snapshot_cannot_enter_selection_session(self):
+        unchecked = KnowledgeSnapshot("fixture", (definition("use"),), (),
+                                      "selected-sces", "a" * 40)
+        with self.assertRaisesRegex(DataError, "validated qualified export"):
+            SelectionSession(unchecked)
+
     def test_explicit_edition_context_cannot_match_another_edition(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "edition-two", "name": "Edition Two", "edition": "v2",

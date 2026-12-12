@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 import re
+from types import MappingProxyType
 from typing import Mapping, Sequence
 
 from .records import DataError, OPAQUE_ID, require
@@ -39,6 +40,24 @@ _PREDICATE_STATES = {
 
 def _nonempty(value, label):
     require(isinstance(value, str) and bool(value.strip()), f"invalid {label}")
+    return value
+
+
+def _freeze(value):
+    """Detach nested input collections so selected facts cannot change in place."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _plain(value):
+    """Return ordinary JSON-compatible copies at the public serialization edge."""
+    if isinstance(value, Mapping):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
     return value
 
 
@@ -105,6 +124,9 @@ class AttributeDefinition:
                             f"invalid numeric parameter bound: {self.id}.{name}")
             require(lower is None or upper is None or lower <= upper,
                     f"parameter min exceeds max: {self.id}.{name}")
+        object.__setattr__(self, "options", tuple(self.options))
+        for name in ("activate_when", "option_labels", "consequences", "parameters"):
+            object.__setattr__(self, name, _freeze(getattr(self, name)))
 
     @classmethod
     def from_dict(cls, data: Mapping):
@@ -135,7 +157,7 @@ class AttributeDefinition:
             "activate_when": {key: list(values) for key, values in self.activate_when.items()},
             "option_labels": dict(self.option_labels),
             "consequences": dict(self.consequences),
-            "parameters": {key: dict(value) for key, value in self.parameters.items()},
+            "parameters": _plain(self.parameters),
         }
 
     def applies(self, answers: Mapping[str, str]) -> bool:
@@ -244,16 +266,19 @@ class AttributeFact:
                         and type(mapping.get("revision")) is int
                         and mapping["revision"] > 0,
                         "reviewed binding lost its selected mapping claim")
+        for name in ("conditions", "applicability", "scope", "claim", "limitations",
+                     "sources", "projection"):
+            object.__setattr__(self, name, _freeze(getattr(self, name)))
 
     def to_dict(self):
         return {
             "state": self.state, "conditions": list(self.conditions),
             "applicability": dict(self.applicability), "scope": dict(self.scope),
-            "claim": dict(self.claim) if self.claim else None,
+            "claim": _plain(self.claim) if self.claim else None,
             "statement": self.statement, "limitations": list(self.limitations),
-            "sources": [dict(source) for source in self.sources],
+            "sources": _plain(self.sources),
             "qualification": self.qualification,
-            "projection": dict(self.projection),
+            "projection": _plain(self.projection),
         }
 
 
@@ -266,6 +291,10 @@ class LicenseCandidate:
     facts: Mapping[str, tuple[AttributeFact, ...]]
     state: str = "active"
     kind: str = "license"
+
+    def __post_init__(self):
+        object.__setattr__(self, "identifiers", tuple(self.identifiers))
+        object.__setattr__(self, "facts", _freeze(self.facts))
 
     def to_dict(self):
         return {
@@ -287,6 +316,8 @@ class KnowledgeSnapshot:
     _validated_export: bool = field(default=False, init=False, repr=False, compare=False)
 
     def __post_init__(self):
+        object.__setattr__(self, "definitions", tuple(self.definitions))
+        object.__setattr__(self, "candidates", tuple(self.candidates))
         require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid knowledge qualification")
         require(len({item.id for item in self.definitions}) == len(self.definitions),
