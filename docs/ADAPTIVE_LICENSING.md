@@ -45,7 +45,7 @@ An excerpt from the current qualified `choose` session illustrates the knowledge
 
 ```text
 $ license-index choose --policy PATH_TO_SCES_POLICY
-Knowledge release: adaptive-attribute-reference-0-2-74
+Knowledge release: adaptive-source-group-0-2-75
 Candidates remaining: 542 of 542
 Evidence: 0 demonstrated, 0 conditional, 0 unresolved, 542 unassessed, 0 excluded
 No licensing requirement or preference has been recorded.
