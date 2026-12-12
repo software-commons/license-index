@@ -9,7 +9,7 @@ manifest, and the qualified clause catalog.
 - `attribute-coverage-30.json` enumerates 542 active canonical license entities
   across 30 question IDs. A zero cell means unresolved, never permission or
   prohibition. `attribute-coverage-30-summary.md` explains the census and
-  research priorities.
+  research priorities. This retained census predates the two distribution-duty questions in shared framework 1.1.0; current engine coverage uses 32 attributes.
 - `attribute-coverage-independent-review.md` independently recomputes the
   census and challenges six new provisional pairings. `attribute-coverage-review-response.md`
   records the resulting framework fix and remaining research prerequisites.
