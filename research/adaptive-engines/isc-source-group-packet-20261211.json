@@ -1,0 +1,86 @@
+{
+  "status": "provisional-unselected-research-packet",
+  "source": {
+    "kind": "source",
+    "id": "isc-reference-covered-software-terms",
+    "revision": 1
+  },
+  "source_url": "https://www.isc.org/licenses/",
+  "source_sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+  "source_bytes": 21234,
+  "rows": [
+    {
+      "attribute": "use_software",
+      "provisional_option": "permit",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "mapping_note": "Retain the claim's covered Program/Software and modification conditions; GPLv3 claim is unmodified Program only.",
+      "disposition": "research-required"
+    },
+    {
+      "attribute": "commercial_use",
+      "provisional_option": "permit",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "mapping_note": "The ISC grant says any purpose, with or without a fee, for software actually under the exact grant.",
+      "disposition": "research-required"
+    },
+    {
+      "attribute": "modify_software",
+      "provisional_option": "permit",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "mapping_note": "Permission applies only to material covered by the selected edition and its conditions.",
+      "disposition": "research-required"
+    },
+    {
+      "attribute": "share_modifications",
+      "provisional_option": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "mapping_note": "Distribution permission remains subject to each selected claim's notice and other conditions.",
+      "disposition": "research-required"
+    },
+    {
+      "attribute": "redistribute_source",
+      "provisional_option": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "mapping_note": "These claims permit distribution of the covered work; check source-form specificity before an exact normalized assertion.",
+      "disposition": "defer"
+    },
+    {
+      "attribute": "copyright_grant",
+      "provisional_option": "conditional",
+      "premise": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "premise_sha256": "2bb9165447947b4e0da0303bfa4f22a017bd8ce86f320a418c433fb0f16d3997",
+      "mapping_note": "Exact scope and grant conditions vary; this is an express-permission candidate, not a blanket reuse finding.",
+      "disposition": "already-selected-qualified-fact"
+    }
+  ],
+  "qualification_boundary": "No mapping is qualified until fresh source-first research, independent review, authentic receipts, and pinned SCES selection."
+}
