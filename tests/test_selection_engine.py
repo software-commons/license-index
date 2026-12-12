@@ -184,11 +184,13 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(load_attribute_bindings(path, json.loads(path.read_text(encoding="utf-8"))["knowledge_revision"]), ())
         with self.assertRaisesRegex(DataError, "mismatched"):
             load_attribute_bindings(path, "another-release")
-        with patch.object(Path, "read_text", return_value=json.dumps({
-                "schema_version": "1.0.0", "knowledge_revision": "another-release",
-                "bindings": {}})):
-            with self.assertRaisesRegex(DataError, "invalid"):
-                load_attribute_bindings(path, "another-release")
+        revision = json.loads(path.read_bytes())["knowledge_revision"]
+        malformed = json.dumps({
+            "schema_version": "1.0.0", "knowledge_revision": revision,
+            "bindings": {},
+        }).encode("utf-8")
+        with self.assertRaisesRegex(DataError, "invalid"):
+            load_attribute_bindings(malformed, revision)
 
     def test_versioned_definitions_load(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attributes/v1.json"
@@ -678,6 +680,19 @@ class SelectionTests(unittest.TestCase):
             "activity": "covered-use", "material": "covered-source"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
                          "supported")
+
+    def test_condition_order_does_not_change_support(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {"state": "conditional",
+                "conditions": ["retain notice", "share source"]}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "conditional", strength="mandatory",
+                       conditions=["share source", "retain notice"])
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "supported")
+        self.assertEqual(session.answers["use"].conditions,
+                         ("share source", "retain notice"))
 
     def test_interactive_condition_choice_uses_complete_relevant_evidence_tuple(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("commercial"), definition("use")), [

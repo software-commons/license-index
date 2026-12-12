@@ -93,11 +93,11 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
-        if answer.state == "conditional" and answer.conditions == fact.conditions:
+        if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions):
             return "supported"
         return "conditional"
     if fact.conditions:
-        if answer.state == "conditional" and answer.conditions == fact.conditions \
+        if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions) \
                 and fact.state in {"permit", "require"}:
             return "supported"
         return "conditional"
@@ -464,7 +464,7 @@ class SelectionSession:
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
             # The same nominal grant with and without conditions can answer
             # a user's requirement differently; both are question signal.
-            values = {(fact.state, fact.conditions) for fact in usable}
+            values = {(fact.state, frozenset(fact.conditions)) for fact in usable}
             if qualified and all(not _usable_for_default_question(fact)
                                  for fact in qualified):
                 scoped_candidates += 1
