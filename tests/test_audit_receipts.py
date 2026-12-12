@@ -175,6 +175,28 @@ class ReceiptAuditTests(unittest.TestCase):
         self.assertEqual(report["unverified_dependency_findings"], [])
         self.assertNotIn("Rationale", json.dumps(report))
 
+    def test_matches_native_nested_challenge_and_rejects_altered_result(self):
+        messages = self.use_structured_assessments()
+        review = self.registry["claims"][0]["recorded_reviews"][1]
+        native = messages[1]["claims"][0]
+        native.pop("challenge_method")
+        native.pop("challenge_result")
+        native["challenge"] = review["challenge"].copy()
+        self.write_final_assessment(self.second, messages[1])
+        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
+        for field, changed in (("method", "Other test."), ("results", "Other result."),
+                               ("targeted", False)):
+            altered = deepcopy(messages[1])
+            altered["claims"][0]["challenge"][field] = changed
+            self.write_final_assessment(self.second, altered)
+            with self.subTest(field=field), self.assertRaisesRegex(DataError, "challenge method or results"):
+                audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(messages[1])
+        altered["claims"][0]["challenge"].pop("targeted")
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+
     def test_preserves_archived_batched_assessments_with_claim_level_checks(self):
         legacy = {"claim_sha256": CLAIM_DIGEST, "conclusion": "supported", "reasoning": "Claim reasoning.",
                   "limitations": ["Exact edition only."], "challenge_method": "Compare editions.",
