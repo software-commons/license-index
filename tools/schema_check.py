@@ -6,7 +6,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker, RefResolver
 
 from .distribution import (COVERAGE, SNAPSHOTS, discovery_export,
-                           licensing_projection_artifacts, qualified_export, qualified_lookup)
+                           licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, qualified_lookup)
 from .qualification import qualified
 from .records import Catalog, DataError, ROOT, decode, local_path, read
 
@@ -76,28 +76,29 @@ def main(argv=None, *, checked=None, catalog=None):
         lookup_id = next((relation["target"]["id"] for entity in entities for relation in entity["relations"]
                           if "index" not in relation["target"]), entities[0]["id"])
         groups["qualified_lookup"] = (qualified_lookup(entities, lookup_id),)
-        artifacts = licensing_projection_artifacts(catalog, report, claims)
-        for name, schema_name in (
-                ("licensing/qualified-snapshot-v1.json", "licensing-snapshot-v1.schema.json"),
-                ("licensing/qualified-snapshot-manifest-v1.json",
-                 "licensing-snapshot-manifest-v1.schema.json")):
-            output_schema = read(root / "schemas/domain" / schema_name)
-            _validate_local(output_schema, decode(artifacts[name]))
-        from .clause_library import ClauseLibrary
-        from .generation_engine import GenerationSession
-        from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
-                                          load_category_prompts, load_definitions)
-        vocabulary = root / "licensing/attributes/v1.json"
-        snapshot = KnowledgeSnapshot._from_pinned_export(
-            exported, load_definitions(vocabulary),
-            bindings=load_attribute_bindings(root / "licensing/attribute-bindings/v1.json",
-                                             report["release"]),
-            bindings_reviewed=True)
-        library = ClauseLibrary(read(root / "licensing/clauses/v1.json"),
-                                selected_claims=claims, eligible_entities=entities)
-        package = GenerationSession(
-            snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
-        validate_generated_package(package, root)
+        if licensing_catalog_bytes(catalog, report) is not None:
+            artifacts = licensing_projection_artifacts(catalog, report, claims)
+            for name, schema_name in (
+                    ("licensing/qualified-snapshot-v1.json", "licensing-snapshot-v1.schema.json"),
+                    ("licensing/qualified-snapshot-manifest-v1.json",
+                     "licensing-snapshot-manifest-v1.schema.json")):
+                output_schema = read(root / "schemas/domain" / schema_name)
+                _validate_local(output_schema, decode(artifacts[name]))
+            from .clause_library import ClauseLibrary
+            from .generation_engine import GenerationSession
+            from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                              load_category_prompts, load_definitions)
+            vocabulary = root / "licensing/attributes/v1.json"
+            snapshot = KnowledgeSnapshot._from_pinned_export(
+                exported, load_definitions(vocabulary),
+                bindings=load_attribute_bindings(root / "licensing/attribute-bindings/v1.json",
+                                                 report["release"]),
+                bindings_reviewed=True)
+            library = ClauseLibrary(read(root / "licensing/clauses/v1.json"),
+                                    selected_claims=claims, eligible_entities=entities)
+            package = GenerationSession(
+                snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
+            validate_generated_package(package, root)
 
     for name, rows in groups.items():
         entry_schema = {**schema, "$ref": f"#/$defs/{name}"}

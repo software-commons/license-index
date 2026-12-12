@@ -171,6 +171,21 @@ _CONTEXT_LABELS = {
 _CONTEXT_ORDER = {"activity": 0, "material": 1}
 
 
+def _applicability_actions(values):
+    """Allocate action tokens outside the finite set of evidence values."""
+    occupied = set(values)
+    actions = {}
+    for name in ("other", "unsure"):
+        token = f":{name}"
+        suffix = 2
+        while token in occupied:
+            token = f":{name}:{suffix}"
+            suffix += 1
+        occupied.add(token)
+        actions[name] = token
+    return actions
+
+
 def _plain_context(value: str) -> str:
     return _CONTEXT_LABELS.get(value, value.replace("-", " ").replace("_", " "))
 
@@ -303,19 +318,41 @@ class SelectionSession:
                     values.setdefault(dimension, set()).add(value)
         return values
 
+    def condition_sets(self, attribute_id: str):
+        """Return complete evidence condition tuples still relevant to this answer."""
+        require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
+        other_mandatory = [answer for key, answer in self._active_answers().items()
+                           if key != attribute_id and answer.strength == "mandatory"
+                           and answer.state != "no_preference"]
+        options = set()
+        for candidate in self.snapshot.candidates:
+            if candidate.kind != "license" or candidate.state != "active":
+                continue
+            if any(_evaluate_one(candidate, answer)["outcome"] == "conflict"
+                   for answer in other_mandatory):
+                continue
+            for fact in candidate.facts.get(attribute_id, ()):
+                if fact.conditions:
+                    options.add(tuple(fact.conditions))
+        return tuple(sorted(options))
+
     def answer_applicability(self, attribute_id: str, dimension: str, value: str):
         """Answer or revise a scope followup without asserting an unknown fact."""
         active = self._active_answers()
         require(attribute_id in active and active[attribute_id].state != "no_preference",
                 f"no active substantive answer for {attribute_id}")
         values = self._context_values(attribute_id, ignore_context=True).get(dimension, set())
-        require(values and not {"other", "unsure"} & values,
-                "unknown or ambiguous applicability dimension")
-        require(value in values or value in {"other", "unsure"},
+        require(values, "unknown applicability dimension")
+        actions = _applicability_actions(values)
+        legacy_other = value == "other" and value not in values
+        if value == "unsure" and value not in values:
+            # Preserve the old skip action; an exact 'unsure' fact remains selectable.
+            value = actions["unsure"]
+        require(legacy_other or value in values or value in actions.values(),
                 f"invalid applicability choice for {dimension}: {value}")
         prior = active[attribute_id]
         context = dict(prior.context)
-        if value == "unsure":
+        if value == actions["unsure"]:
             context.pop(dimension, None)
             self.context_skips.add((attribute_id, dimension))
         else:
@@ -345,8 +382,11 @@ class SelectionSession:
                 pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
                                            len(item[1]), item[0]))
             choices = sorted(options)
+            actions = _applicability_actions(
+                self._context_values(attribute_id, ignore_context=True).get(dimension, options))
             labels = {value: _plain_context(value) for value in choices}
-            labels.update({"other": "A different situation", "unsure": "I'm not sure"})
+            labels.update({actions["other"]: "A different situation",
+                           actions["unsure"]: "I'm not sure"})
             return {
                 "id": f"{attribute_id}.context.{dimension}",
                 "kind": "applicability", "attribute_id": attribute_id,
@@ -354,11 +394,11 @@ class SelectionSession:
                 "question": _CONTEXT_QUESTIONS.get(
                     dimension,
                     f"Which {_plain_context(dimension)} does your requirement concern?"),
-                "options": choices + ["other", "unsure"],
+                "options": choices + [actions["other"], actions["unsure"]],
                 "option_labels": labels,
                 "consequences": {
-                    "other": "The listed scoped findings may not apply to your situation.",
-                    "unsure": "These findings remain uncertain for your situation.",
+                    actions["other"]: "The listed scoped findings may not apply to your situation.",
+                    actions["unsure"]: "These findings remain uncertain for your situation.",
                 },
                 "context_for": self.definitions[attribute_id].question,
             }

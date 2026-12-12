@@ -182,6 +182,26 @@ def _option_choice(question, response):
     return response
 
 
+def _read_condition_choice(session, attribute_id, *, prior=()):
+    """Let a user select a complete documented tuple or state their own terms."""
+    options = session.condition_sets(attribute_id)
+    if options:
+        _print_line("Documented condition sets for this question:")
+        for number, conditions in enumerate(options, 1):
+            _print_line(f"  {number}. " + "; ".join(conditions))
+        _print_line("Matching a term does not prove your project meets its conditions.")
+    response = _read_line(
+        "Set number or semicolon-separated conditions; leave blank if unsure"
+        + (" or to keep the earlier answer:" if prior else ":"))
+    if not response:
+        return tuple(prior)
+    if response.isdecimal() and 1 <= int(response) <= len(options):
+        return options[int(response) - 1]
+    conditions = tuple(item.strip() for item in response.split(";"))
+    require(all(conditions), "conditions must be nonempty; separate them with semicolons")
+    return conditions
+
+
 def _present_question(question, count):
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
@@ -260,6 +280,9 @@ def _format_selection(result):
                 lines.append(f"{other_label}, {attribute_id}: {fact['state']} — "
                              + fact.get("statement", ""))
                 lines.append(f"  {evidence_label} {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
+                for key in ("scope", "applicability"):
+                    if fact.get(key):
+                        lines.append(f"  {key.title()}: " + json.dumps(fact[key], sort_keys=True))
                 for condition in fact.get("conditions", ()):
                     lines.append("  Condition: " + condition)
                 for limitation in fact.get("limitations", ()):
@@ -362,12 +385,8 @@ def choose_command(catalog, args):
                         "use: revise ATTRIBUTE STATE [mandatory|preference]")
                 prior = session.answers.get(pieces[1])
                 require(prior is not None, f"no earlier answer for {pieces[1]}")
-                conditions = prior.conditions if pieces[2] == "conditional" else ()
-                if pieces[2] == "conditional":
-                    detail = _read_line("What exact condition should apply? "
-                                        "Leave blank to keep the earlier condition:")
-                    if detail:
-                        conditions = (detail,)
+                conditions = (_read_condition_choice(session, pieces[1], prior=prior.conditions)
+                              if pieces[2] == "conditional" else ())
                 progress = session.revise(
                     pieces[1], pieces[2],
                     strength=pieces[3] if len(pieces) == 4 else prior.strength,
@@ -386,11 +405,8 @@ def choose_command(catalog, args):
                     question["attribute_id"], question["dimension"], state)
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
-            conditions = ()
-            if state == "conditional":
-                detail = _read_line("What exact condition should apply? Leave blank if undecided:")
-                if detail:
-                    conditions = (detail,)
+            conditions = (_read_condition_choice(session, question["id"])
+                          if state == "conditional" else ())
             strength = "preference"
             if state != "no_preference":
                 reply = _read_line("Is this mandatory? [y/N]").casefold()

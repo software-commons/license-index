@@ -682,7 +682,7 @@ class LegacyReleaseCatalogTests(unittest.TestCase):
 
     def test_pre_engine_release_uses_only_empty_unqualified_catalogs(self):
         with TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
                 target = root / "licensing" / name
                 target.parent.mkdir(parents=True, exist_ok=True)

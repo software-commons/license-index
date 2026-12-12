@@ -14,7 +14,7 @@ from tools.licensing_framework import (
     AttributeDefinition, KnowledgeSnapshot, load_attribute_bindings, load_definitions,
 )
 from tools.records import DataError
-from tools.licensing_cli import _format_selection
+from tools.licensing_cli import _format_selection, _read_condition_choice
 from tools.selection_engine import SelectionSession
 
 
@@ -64,7 +64,9 @@ class FrameworkTests(unittest.TestCase):
                     {"state": "permit", "scope": {"material": "documentation"},
                      "statement": "Documentation grant"},
                 ],
-                "commercial_use": {"state": "permit", "statement": "Commercial fixture term"}}},
+                "commercial_use": {"state": "permit", "statement": "Commercial fixture term",
+                                   "scope": {"activity": "hosted-use"},
+                                   "applicability": {"activity": "hosted-use"}}}},
         ))
         session = SelectionSession(snapshot)
         session.answer("use_software", "permit", strength="mandatory",
@@ -80,6 +82,9 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("Synthetic fixture", displayed)
         self.assertIn("Other synthetic fixture term, commercial_use", displayed)
         self.assertIn("Commercial fixture term", displayed)
+        other_term = displayed.split("Other synthetic fixture term, commercial_use", 1)[1]
+        self.assertIn('Scope: {"activity": "hosted-use"}', other_term)
+        self.assertIn('Applicability: {"activity": "hosted-use"}', other_term)
         self.assertNotIn("Selected SCES", displayed)
 
     def test_caller_supplied_export_cannot_claim_selected_status(self):
@@ -673,6 +678,62 @@ class SelectionTests(unittest.TestCase):
             "activity": "covered-use", "material": "covered-source"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
                          "supported")
+
+    def test_interactive_condition_choice_uses_complete_relevant_evidence_tuple(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("commercial"), definition("use")), [
+            {"id": "a", "name": "A", "facts": {
+                "commercial": "permit", "use": {"state": "conditional",
+                "conditions": ["retain notice", "share source"]}}},
+            {"id": "b", "name": "B", "facts": {
+                "commercial": "prohibit", "use": {"state": "conditional",
+                "conditions": ["patent notice", "share source"]}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("commercial", "permit", strength="mandatory")
+        self.assertEqual(session.condition_sets("use"), (("retain notice", "share source"),))
+        with patch("tools.licensing_cli._print_line"), patch(
+                "tools.licensing_cli._read_line", return_value="1"):
+            self.assertEqual(_read_condition_choice(session, "use"),
+                             ("retain notice", "share source"))
+        with patch("tools.licensing_cli._print_line"), patch(
+                "tools.licensing_cli._read_line", return_value="retain notice; share source"):
+            self.assertEqual(_read_condition_choice(session, "use"),
+                             ("retain notice", "share source"))
+        with patch("tools.licensing_cli._print_line"), patch(
+                "tools.licensing_cli._read_line", return_value=""):
+            self.assertEqual(_read_condition_choice(
+                session, "use", prior=("retain notice", "share source")),
+                ("retain notice", "share source"))
+
+    def test_scope_action_tokens_never_shadow_exact_evidence_values(self):
+        values = ("other", "unsure", ":other", ":unsure")
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": str(index), "name": value, "facts": {"use": {
+                "state": "permit", "applicability": {"activity": value}}}}
+            for index, value in enumerate(values)
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        question = session.next_question()
+        self.assertEqual(question["kind"], "applicability")
+        self.assertEqual(len(question["options"]), len(set(question["options"])))
+        other_action = next(value for value, label in question["option_labels"].items()
+                            if label == "A different situation")
+        unsure_action = next(value for value, label in question["option_labels"].items()
+                             if label == "I'm not sure")
+        self.assertNotIn(other_action, values)
+        self.assertNotIn(unsure_action, values)
+        session.answer_applicability("use", "activity", "other")
+        other = next(row for row in session.inspect_candidates() if row["name"] == "other")
+        self.assertEqual(other["evaluations"]["use"]["outcome"], "supported")
+        session.answer_applicability("use", "activity", other_action)
+        self.assertTrue(all(row["evaluations"]["use"]["outcome"] != "supported"
+                            for row in session.inspect_candidates()))
+        session.answer_applicability("use", "activity", "unsure")
+        unsure = next(row for row in session.inspect_candidates() if row["name"] == "unsure")
+        self.assertEqual(unsure["evaluations"]["use"]["outcome"], "supported")
+        session.answer_applicability("use", "activity", unsure_action)
+        self.assertNotIn("activity", session.answers["use"].context)
 
     def test_scoped_fact_prompts_for_applicability_without_generic_proof(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
