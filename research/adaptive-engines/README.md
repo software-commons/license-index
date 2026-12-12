@@ -22,10 +22,8 @@ The candidate in this pull request retains the 0.2.71 selection on `main`, which
 
 No packet is promoted by its presence here. A future production attribute
 binding requires a selected qualified claim and an exact supported mapping
-under a predicate adopted by that candidate's pinned SCES policy. The
-direct-tagged route documented in the GPLv3 and OpenLDAP handoffs differs
-from a separately adopted `attribute-mapping` claim route; this candidate's
-`sces/adoption.json` does not adopt the latter predicate.
+under a predicate adopted by that candidate's pinned SCES policy. This research-only PR changes no SCES predicate adoption and contains no
+selected normalized attribute claim or mapping.
 Production clauses require selected meaning, reuse, and composition claims,
 including exact text and interaction checks. This pull request contains no
 proposed clause text or clause qualification record.
