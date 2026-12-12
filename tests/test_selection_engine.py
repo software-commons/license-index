@@ -176,8 +176,16 @@ class FrameworkTests(unittest.TestCase):
                          "selected-sces")
         with self.assertRaises(DataError):
             KnowledgeSnapshot.from_dict(snapshot.to_dict())
-        self.assertEqual(KnowledgeSnapshot.from_dict(snapshot.to_dict(), verified_manifest=True).to_dict(),
-                         snapshot.to_dict())
+        archived = KnowledgeSnapshot.from_dict(snapshot.to_dict(), verified_manifest=True)
+        self.assertEqual(archived.qualification, "archive-observation")
+        self.assertEqual(archived.candidates[0].facts["commercial_use"][0].qualification,
+                         "archive-observation")
+        session = SelectionSession(archived)
+        session.answer("commercial_use", "permit", strength="mandatory",
+                       context={"edition": "fixture-1", "material": "fixture-code",
+                                "activity": "commercial-use"})
+        self.assertEqual(session.result()["status"], "unverified_archive")
+        self.assertIsNone(session.result()["recommended"])
 
     def test_predicate_state_mismatch_is_rejected(self):
         identifier = uuid4().hex

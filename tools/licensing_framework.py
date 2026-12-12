@@ -303,22 +303,23 @@ class KnowledgeSnapshot:
 
     @classmethod
     def from_dict(cls, data: Mapping, *, verified_manifest: bool = False,
-                  allow_synthetic: bool = False, archive_observation: bool = False):
+                  allow_synthetic: bool = False):
         """Restore a serialized snapshot after checking its archive digest.
 
-        A sibling manifest is not a trust anchor. Offline callers must set
-        ``archive_observation=True`` so self-consistent edited bytes cannot
-        masquerade as a fresh pinned-policy SCES validation.
+        A sibling manifest is not a trust anchor. Deserialized selected facts
+        are always archive observations. Only the pinned-policy export path
+        can produce a selected SCES snapshot.
         """
         require(isinstance(data, dict) and data.keys() == {
             "revision", "qualification", "source_commit", "definitions", "candidates"
         }, "invalid serialized knowledge snapshot")
         qualification = data["qualification"]
-        require(not archive_observation or (qualification == "selected-sces" and verified_manifest),
-                "archive observations require an integrity-checked selected projection")
-        require((qualification == "selected-sces" and verified_manifest)
+        require((qualification in {"selected-sces", "archive-observation"}
+                 and verified_manifest)
                 or (qualification == "synthetic" and allow_synthetic),
                 "unverified or synthetic knowledge cannot be loaded as qualified")
+        restored_qualification = ("synthetic" if qualification == "synthetic"
+                                  else "archive-observation")
         require(isinstance(data["definitions"], list)
                 and isinstance(data["candidates"], list),
                 "invalid serialized knowledge collections")
@@ -341,7 +342,7 @@ class KnowledgeSnapshot:
                         claim=value["claim"], statement=value["statement"],
                         limitations=tuple(value["limitations"]),
                         sources=tuple(value["sources"]),
-                        qualification=("archive-observation" if archive_observation else value["qualification"]),
+                        qualification=restored_qualification,
                         projection=value.get("projection", {}),
                     ) for value in values
                 )
@@ -351,7 +352,7 @@ class KnowledgeSnapshot:
                 state=row["state"], kind=row["kind"],
             ))
         return cls(data["revision"], definitions, tuple(candidates),
-                   "archive-observation" if archive_observation else qualification,
+                   restored_qualification,
                    data["source_commit"])
 
     @classmethod

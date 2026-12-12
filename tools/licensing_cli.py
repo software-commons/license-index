@@ -86,8 +86,7 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256((catalog.root / BINDINGS).read_bytes()).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True,
-                                           archive_observation=True)
+    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
     load_attribute_bindings(catalog.root / BINDINGS, snapshot.revision)
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")

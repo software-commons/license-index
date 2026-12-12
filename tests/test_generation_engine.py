@@ -650,6 +650,24 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(GenerationError):
             current.install_package(Path.cwd(), allow_synthetic=True)
 
+    def test_archive_observation_cannot_emit_production_text(self):
+        snapshot = KnowledgeSnapshot(REVISION, definitions(), (),
+                                     "archive-observation", "a" * 40)
+        catalog = library()
+        catalog.synthetic = False  # Exercise the production gate with fixture clauses.
+        current = GenerationSession(snapshot, catalog)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category in {"usage", "commercial"} else "no_preference")
+        current.answer("usage", "permit")
+        current.answer("commercial_use", "conditional", parameters={"threshold": 100})
+        current.answer("commercial_redistribution", "no_preference")
+        package = current.package()
+        self.assertEqual(package["status"], "unsupported")
+        self.assertIsNone(package["LICENSE"])
+        self.assertEqual(package["provenance.json"]["qualification"],
+                         "archive-observation")
+
     def test_exact_qualified_existing_alternative_is_lost_after_material_change(self):
         current = self.ready()
         text_sha256 = sha256(current.package()["LICENSE"].encode()).hexdigest()

@@ -602,6 +602,12 @@ class GenerationSession:
         analysis = self.analyze()
         decisions = {row["attribute"]: row["decision"] for row in spec["decisions"]}
         composition = self._compose(decisions)
+        if (self.knowledge_qualification != "selected-sces"
+                and not self.library.synthetic and composition["text"] is not None):
+            composition["unsupported"].append({
+                "reason": "Production license text requires pinned-policy-selected knowledge."})
+            composition["text"] = None
+            composition["clauses"] = []
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
                       and definition.applies(self._effective_decisions())
