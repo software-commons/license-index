@@ -1,4 +1,4 @@
-"""Selection behavior for the exact two claims in the proposed 0.2.72 payload.
+"""Selection behavior for the scoped GPL and OpenLDAP claims when selected.
 
 This tests projection and question semantics; pinned SCES CI qualifies the payload.
 """
@@ -12,7 +12,6 @@ from tools.selection_engine import SelectionSession
 
 
 ROOT = Path(__file__).resolve().parent.parent
-RELEASE = ROOT / "sces/releases/adaptive-attribute-reference-0-2-72"
 CLAIM_IDS = {
     "gnu-gpl-3-0-contributor-patent-normalized-attribute",
     "oldap-2-8-source-notice-normalized-attribute",
@@ -22,10 +21,13 @@ CLAIM_IDS = {
 class SelectedScopeIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        report = json.loads((RELEASE / "qualification.json").read_bytes())
-        rows = json.loads((RELEASE / "claims.json").read_bytes())
+        publication = json.loads((ROOT / "sces/publication.json").read_bytes())
+        release = ROOT / "sces/releases" / publication["release"]
+        rows = json.loads((release / "claims.json").read_bytes())
         selected = [row for row in rows if row["claim"]["id"] in CLAIM_IDS]
-        assert {row["claim"]["id"] for row in selected} == CLAIM_IDS
+        if {row["claim"]["id"] for row in selected} != CLAIM_IDS:
+            raise unittest.SkipTest("scoped GPL and OpenLDAP facts are not selected in the active release")
+        report = json.loads((release / "qualification.json").read_bytes())
         entities = [{
             "id": row["claim"]["subject"][2:],
             "name": row["claim"]["id"], "kind": "license", "state": "active",

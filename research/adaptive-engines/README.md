@@ -22,7 +22,7 @@ The candidate in this pull request retains the 0.2.71 selection on `main`, which
 
 No packet is promoted by its presence here. A future production attribute
 binding requires a selected qualified claim and an exact supported mapping
-under a predicate adopted by that candidate's pinned SCES policy. This research-only PR changes no SCES predicate adoption and contains no
+under a predicate adopted by that candidate's pinned SCES policy. This engine PR changes no SCES predicate adoption and contains no
 selected normalized attribute claim or mapping.
 Production clauses require selected meaning, reuse, and composition claims,
 including exact text and interaction checks. This pull request contains no
