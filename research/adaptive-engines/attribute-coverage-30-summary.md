@@ -2,7 +2,7 @@
 
 ## Basis and result
 
-The [machine-readable census](attribute-coverage-30.json) enumerates every **542 active canonical license entities** against the **30** IDs in `licensing/attributes/v1.json` (SHA-256 `514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921`). The source selection is `sces/publication.json`, release `bulk-protected-integration-0-2-71`, frozen source commit `7ac62f4e75751d06e0f58e79c55f87c6349d154e`, with 2,019 exact selected claim revisions. SCES remains pinned to `ab26f278422772f2d9e5d4dd016407d14372a710` and bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`.
+The [machine-readable census](attribute-coverage-30.json) enumerates every **542 active canonical license entities** against the **30** IDs in the [archived provisional vocabulary](attribute-vocabulary-v1-snapshot.json) (SHA-256 `514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921`). The source selection is `sces/publication.json`, release `bulk-protected-integration-0-2-71`, frozen source commit `7ac62f4e75751d06e0f58e79c55f87c6349d154e`, with 2,019 exact selected claim revisions. SCES remains pinned to `ab26f278422772f2d9e5d4dd016407d14372a710` and bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`.
 
 | Active license cohort | Entities | Treatment |
 | --- | ---: | --- |
