@@ -1,6 +1,6 @@
 # Adaptive license selection and draft generation
 
-`license-index choose` and `license-index generate` share a versioned licensing vocabulary and the same pinned, qualified knowledge revision. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
+`license-index choose` and `license-index generate` share a versioned licensing vocabulary and the current pinned, qualified selection. A qualified clause catalog also retains the separate revision of the exact clause and composition knowledge it contains. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
 
 ## Commands
 
@@ -93,6 +93,8 @@ An existing-license result includes exact identity, edition, selected claim stat
 The current 0.2.74 publication pins `sces/adoption.json`, so clause predicates are kept as an unselected [successor proposal](../research/adaptive-engines/clause-predicate-proposal.json). A future source commit and selected successor release must adopt those scopes before any clause claim can enter the production catalog.
 
 A nonempty production clause catalog must match the exact bytes at the qualified release's frozen `source_commit`. An offline bundle carries digest-bound clause catalog bytes and the eligible clause and composition-profile entity rows. Older offline manifests can load only an empty clause catalog.
+
+The selected license-attribute snapshot and the clause catalog can originate at different qualified revisions. `GenerationSession` checks each catalog entry against the current selected claims and accepted entities, then records both revisions in its state and package provenance. A later knowledge release can retain an unchanged qualified clause catalog without changing its exact text or claim bindings.
 
 `GenerationSession` records category decisions, attribute decisions, parameters, definitions, and clause variables separately. Explicit omission is distinct from skip and unanswered. The package preview contains `LICENSE`, `license.json`, `summary.txt`, `provenance.json`, and `review.json`. `LICENSE` is absent while the session is incomplete or an operative decision cannot be expressed by selected reusable clauses. The risk report explains missing parameters, contradictions, unqualified combinations, and jurisdiction-dependent uncertainty. An exact selected equivalence may identify an existing license, but the generator never gives materially changed text an existing SPDX identifier or asserts OSI approval or enforceability.
 

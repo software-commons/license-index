@@ -6,12 +6,13 @@ from copy import deepcopy
 from hashlib import sha256
 from io import StringIO
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.audit_receipts import audit_receipts, cli_event, instant, main
+from tools.audit_receipts import audit_receipts, cli_event, controlled_source_bytes, instant, main, verify_controlled_origin
 from tools.records import DataError
 
 
@@ -397,6 +398,7 @@ class ReceiptAuditTests(unittest.TestCase):
         source = {"kind": "source", "id": "publisher", "revision": 1}
         receipt.update(sha256=digest, retrieved_at=retrieved, dependency=reference, source=source)
         claim["recorded_dependencies"] = [{**reference, "basis": source, "citation": dict(citation)}]
+        claim["recorded_sources"] = [{**source, "access": "public", "locator": LOCATOR}]
         return receipt
 
     def test_checks_fixed_source_bytes_and_keeps_web_receipts_separate(self):
@@ -425,6 +427,300 @@ class ReceiptAuditTests(unittest.TestCase):
         checked = audit_receipts(self.registry, [self.first, self.second])
         self.assertEqual(checked["status"], "recorded-source-receipts-match-supplied-codex-logs")
         self.assertEqual(checked["unique_acquisitions"], 2)
+
+    def use_controlled_git_receipt(self, phase="research"):
+        self.use_byte_receipt(phase, mode="full-utf8",
+                              observation_changes={"acquisition_id": ("1" if phase == "research" else "2") * 32})
+        path = "sces/artifacts/fixture.txt"
+        if not (self.root / ".git").exists():
+            subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
+            fixture = self.root / path
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            fixture.write_bytes(b'\xef\xbb\xbfPublisher "quoted" e\xcc\x81 \x00\r\n')
+            subprocess.run(["git", "-C", str(self.root), "add", path], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Receipt Fixture",
+                            "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"],
+                           check=True, capture_output=True)
+        commit = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"],
+                                check=True, capture_output=True, text=True).stdout.strip()
+        locator = f"urn:software-commons:git:{commit}:{path}"
+        paths = self.first if phase == "research" else self.second
+        events, session = [[json.loads(line) for line in item.read_bytes().splitlines()] for item in paths]
+        observation = json.loads(events[2]["item"]["result"]["content"][0]["text"])
+        observation.update(url=f"local-git:{commit}:{path}", locator=f"local-git:{commit}:{path}",
+                           capture="local-git-show:" + phase, http_status=None,
+                           git_commit=commit, git_path=path)
+        content = [{"type": "text", "text": json.dumps(observation)}]
+        for item in (events[2]["item"], session[4]["payload"]["item"]):
+            item["server"] = "private_git_source"
+            item["result"]["content"] = content
+        session[5]["payload"]["output"] = content
+        for item, rows in zip(paths, (events, session)):
+            item.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+        claim = self.registry["claims"][0]
+        review = next(row for row in claim["recorded_reviews"] if row["phase"] == phase)
+        review["acquisitions"][0]["locator"] = locator
+        claim["recorded_sources"] = [{"kind": "source", "id": "publisher", "revision": 1,
+                                      "access": "controlled", "locator": locator,
+                                      "scope": {"acquisition-key": "publisher"},
+                                      "captured_sha256": observation["sha256"]}]
+        return observation, review["acquisitions"][0]
+
+    def test_accepts_exact_controlled_git_object_and_rejects_forged_scope(self):
+        self.use_controlled_git_receipt()
+        self.use_controlled_git_receipt("independent-review")
+        checked = audit_receipts(self.registry, [self.first, self.second], self.root)
+        self.assertEqual(checked["status"], "recorded-controlled-source-receipts-match-supplied-codex-logs")
+        source = self.registry["claims"][0]["recorded_sources"][0]
+        with patch.dict(source, {"access": "public"}):
+            with self.assertRaisesRegex(DataError, "exact controlled source record"):
+                audit_receipts(self.registry, [self.first, self.second], self.root)
+        with patch.dict(source, {"captured_sha256": "0" * 64}):
+            with self.assertRaisesRegex(DataError, "digest differs from the retained bytes"):
+                audit_receipts(self.registry, [self.first, self.second], self.root)
+        review = self.registry["claims"][0]["recorded_reviews"][0]
+        with patch.dict(review["acquisitions"][0], {"locator": source["locator"] + "-wrong"}):
+            with self.assertRaisesRegex(DataError, "exact controlled source record"):
+                audit_receipts(self.registry, [self.first, self.second], self.root)
+
+    def test_rejects_controlled_git_locator_spoof(self):
+        self.use_controlled_git_receipt()
+        self.use_controlled_git_receipt("independent-review")
+        for path in self.first:
+            rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+            item = rows[2]["item"] if path.name.endswith("events.jsonl") else rows[4]["payload"]["item"]
+            body = json.loads(item["result"]["content"][0]["text"])
+            body["locator"] = "local-git:" + "a" * 40 + ":other.txt"
+            item["result"]["content"][0]["text"] = json.dumps(body)
+            if path.name.endswith("session.jsonl"):
+                rows[5]["payload"]["output"] = item["result"]["content"]
+            path.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+        with self.assertRaisesRegex(DataError, "immutable Git object"):
+            audit_receipts(self.registry, [self.first, self.second], self.root)
+
+    def test_rejects_unattached_controlled_git_commit(self):
+        observation, _ = self.use_controlled_git_receipt()
+        tree = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD^{tree}"],
+                              check=True, capture_output=True, text=True).stdout.strip()
+        orphan = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Receipt Fixture",
+                                 "-c", "user.email=fixture@example.invalid", "commit-tree", tree,
+                                 "-m", "unattached"], check=True, capture_output=True,
+                                text=True).stdout.strip()
+        observation["git_commit"] = orphan
+        with self.assertRaisesRegex(DataError, "outside the trusted checkout history"):
+            verify_controlled_origin(observation,
+                                     b'\xef\xbb\xbfPublisher "quoted" e\xcc\x81 \x00\r\n',
+                                     "private_git_source", self.root, None, None)
+
+    def test_rejects_controlled_git_tree_as_source_blob(self):
+        observation, _ = self.use_controlled_git_receipt()
+        observation["git_path"] = "sces/artifacts"
+        with self.assertRaisesRegex(DataError, "path does not name a blob"):
+            verify_controlled_origin(observation, b"tree listing",
+                                     "private_git_source", self.root, None, None)
+
+    def test_rejects_controlled_private_receipt_without_original_bytes(self):
+        with TemporaryDirectory() as private_dir:
+            original = Path(private_dir) / "original.txt"
+            original.write_bytes(b"Original controlled bytes")
+            observation = {"locator": str(original)}
+            verify_controlled_origin(observation, b"Original controlled bytes",
+                                     "private_fixed_source", self.root, None, None)
+            with self.assertRaisesRegex(DataError, "differs from the original file"):
+                verify_controlled_origin(observation, b"Fabricated controlled bytes",
+                                         "private_fixed_source", self.root, None, None)
+
+    def use_redacted_native_receipt(self, phase="research"):
+        self.use_byte_receipt(phase, mode="full-utf8",
+                              observation_changes={"acquisition_id": ("1" if phase == "research" else "2") * 32})
+        reply = {"questionItemId": '["request_user_input_async","fixture-call",0]',
+                 "question": "Grant rights held?", "answer": "Yes, to rights held."}
+        original = (json.dumps({"type": "response_item", "payload": {"role": "user", "content": [
+            {"type": "input_text", "text": "<send_user_message_question_reply>\n"
+             + json.dumps([reply]) + "\n</send_user_message_question_reply>\n"}]}}) + "\n").encode()
+        original_digest = sha256(original).hexdigest()
+        self.original = original
+        request = {"payload": {"type": "function_call", "name": "request_user_input_async",
+                               "call_id": "fixture-call", "arguments": json.dumps({"questions": [
+                                   {"title": reply["question"], "options": [reply["answer"]]}]})}}
+        self.owner_session = (json.dumps(request) + "\n").encode() + original
+        projection = {"original_event_bytes": len(original), "original_event_sha256": original_digest,
+                      "question_item_id": ["request_user_input_async", "fixture-call", 0],
+                      "exact_question": "Grant rights held?", "exact_answer": "Yes, to rights held."}
+        body = (json.dumps(projection) + "\n").encode()
+        locator = "urn:software-commons:private-source:publisher:" + original_digest
+        paths = self.first if phase == "research" else self.second
+        events, session = [[json.loads(line) for line in item.read_bytes().splitlines()] for item in paths]
+        observation = json.loads(events[2]["item"]["result"]["content"][0]["text"])
+        observation.update(source="grant_native", url="private-custody:grant_native",
+                           locator="C:/private/event.jsonl",
+                           capture="private-file-read:" + phase, http_status=None,
+                           source_text=body.decode(), bytes=len(body), sha256=sha256(body).hexdigest(),
+                           ranges=[{"start": 0, "end": len(body), "sha256": sha256(body).hexdigest()}],
+                           redacted_native_event_sha256=original_digest)
+        content = [{"type": "text", "text": json.dumps(observation)}]
+        for item in (events[2]["item"], session[4]["payload"]["item"]):
+            item["server"] = "private_fixed_source"
+            item["arguments"]["source"] = "grant_native"
+            item["result"]["content"] = content
+        session[5]["payload"]["output"] = content
+        for item, rows in zip(paths, (events, session)):
+            item.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+        claim = self.registry["claims"][0]
+        review = next(row for row in claim["recorded_reviews"] if row["phase"] == phase)
+        review["acquisitions"][0].update(locator=locator, sha256=original_digest)
+        claim["recorded_dependencies"][0]["citation"] = {
+            "start": 0, "end": len(original), "sha256": original_digest}
+        claim["recorded_sources"] = [{"kind": "source", "id": "publisher", "revision": 1,
+                                      "access": "controlled", "locator": locator,
+                                       "scope": {"acquisition-key": "grant_native"},
+                                      "preservation_limit": "Exact original retained in private custody.",
+                                      "captured_sha256": original_digest}]
+        return observation
+
+    def test_rejects_private_native_range_without_public_artifact(self):
+        self.use_redacted_native_receipt()
+        self.use_redacted_native_receipt("independent-review")
+        with self.assertRaisesRegex(DataError, "redacted native citation differs"):
+            audit_receipts(self.registry, [self.first, self.second],
+                           original_events={sha256(self.original).hexdigest(): self.original},
+                           owner_sessions=[self.owner_session])
+        edge = self.registry["claims"][0]["recorded_dependencies"][0]
+        edge["citation"] = {"locator": "complete private owner event"}
+        checked = audit_receipts(self.registry, [self.first, self.second],
+                                 original_events={sha256(self.original).hexdigest(): self.original},
+                                 owner_sessions=[self.owner_session])
+        self.assertEqual(checked["status"], "recorded-controlled-source-receipts-match-supplied-codex-logs")
+
+    def test_accepts_private_native_grant_with_locator_only_citation(self):
+        self.use_redacted_native_receipt()
+        self.use_redacted_native_receipt("independent-review")
+        edge = self.registry["claims"][0]["recorded_dependencies"][0]
+        edge["citation"] = {"locator": "complete private owner event"}
+        # SCES source.scope is a semantic applicability filter; transport keys
+        # belong to the authenticated observation, not that scope.
+        self.registry["claims"][0]["recorded_sources"][0]["scope"] = {
+            "edition": "core-permissive-fresh-0.2.0"}
+        result = audit_receipts(self.registry, [self.first, self.second],
+                                original_events={sha256(self.original).hexdigest(): self.original},
+                                owner_sessions=[self.owner_session])
+        self.assertEqual(result["status"], "recorded-controlled-source-receipts-match-supplied-codex-logs")
+        source = self.registry["claims"][0]["recorded_sources"][0]
+        source["artifact"] = {"path": "private-owner-event.jsonl", "sha256": source["captured_sha256"]}
+        with self.assertRaisesRegex(DataError, "cannot have a public artifact"):
+            audit_receipts(self.registry, [self.first, self.second],
+                           original_events={sha256(self.original).hexdigest(): self.original},
+                           owner_sessions=[self.owner_session])
+        del source["artifact"]
+        with self.assertRaisesRegex(DataError, "independently supplied original event"):
+            audit_receipts(self.registry, [self.first, self.second],
+                           original_events={}, owner_sessions=[self.owner_session])
+        with self.assertRaisesRegex(DataError, "question were not found"):
+            audit_receipts(self.registry, [self.first, self.second],
+                           original_events={sha256(self.original).hexdigest(): self.original},
+                           owner_sessions=[self.original])
+        self.registry["claims"][0]["recorded_sources"][0]["locator"] += ":spoofed"
+        with self.assertRaisesRegex(DataError, "controlled source record"):
+            audit_receipts(self.registry, [self.first, self.second],
+                           original_events={sha256(self.original).hexdigest(): self.original},
+                           owner_sessions=[self.owner_session])
+
+    def test_rejects_redacted_owner_reply_under_another_source_key(self):
+        self.use_redacted_native_receipt()
+        self.use_redacted_native_receipt("independent-review")
+        self.registry["claims"][0]["recorded_sources"][0]["scope"]["acquisition-key"] = "publisher"
+        for events_path, session_path in (self.first, self.second):
+            events = [json.loads(line) for line in events_path.read_bytes().splitlines()]
+            session = [json.loads(line) for line in session_path.read_bytes().splitlines()]
+            items = (events[2]["item"], session[4]["payload"]["item"])
+            for item in items:
+                item["arguments"]["source"] = "publisher"
+                body = json.loads(item["result"]["content"][0]["text"])
+                body.update(source="publisher", url="private-custody:publisher")
+                item["result"]["content"][0]["text"] = json.dumps(body)
+            session[5]["payload"]["output"] = items[1]["result"]["content"]
+            for path, rows in ((events_path, events), (session_path, session)):
+                path.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+        with self.assertRaisesRegex(DataError, "wrong source key"):
+            audit_receipts(self.registry, [self.first, self.second],
+                           original_events={sha256(self.original).hexdigest(): self.original},
+                           owner_sessions=[self.owner_session])
+
+    def test_binds_ordinary_private_source_key_to_exact_source_id(self):
+        self.use_redacted_native_receipt()
+        self.use_redacted_native_receipt("independent-review")
+        with TemporaryDirectory() as private_dir:
+            original = Path(private_dir) / "draft-brief.json"
+            body = b"Ordinary private source text"
+            original.write_bytes(body)
+            digest = sha256(body).hexdigest()
+            source = self.registry["claims"][0]["recorded_sources"][0]
+            source.update(id="fresh-rights-draft-brief", captured_sha256=digest,
+                          locator="urn:software-commons:private-source:fresh-rights-draft-brief:" + digest)
+            source["scope"] = {"edition": "core-permissive-fresh-0.2.0"}
+            edge = self.registry["claims"][0]["recorded_dependencies"][0]
+            edge["basis"]["id"] = source["id"]
+            edge["citation"] = {"start": 0, "end": len(body), "sha256": digest}
+            for phase, paths in (("research", self.first), ("independent-review", self.second)):
+                review = next(row for row in self.registry["claims"][0]["recorded_reviews"]
+                              if row["phase"] == phase)
+                review["acquisitions"][0].update(source={"kind": "source", "id": source["id"], "revision": 1},
+                                                  locator=source["locator"], sha256=digest)
+                events, session = [[json.loads(line) for line in path.read_bytes().splitlines()] for path in paths]
+                for item in (events[2]["item"], session[4]["payload"]["item"]):
+                    item["arguments"]["source"] = "draft_brief"
+                    observed = json.loads(item["result"]["content"][0]["text"])
+                    observed.update(source="draft_brief", url="private-custody:draft_brief",
+                                    locator=str(original), source_text=body.decode(), bytes=len(body),
+                                    sha256=digest, ranges=[{"start": 0, "end": len(body), "sha256": digest}])
+                    del observed["redacted_native_event_sha256"]
+                    item["result"]["content"][0]["text"] = json.dumps(observed)
+                session[5]["payload"]["output"] = session[4]["payload"]["item"]["result"]["content"]
+                for path, rows in zip(paths, (events, session)):
+                    path.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+            audit_receipts(self.registry, [self.first, self.second], self.root)
+            for path in self.first:
+                rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+                item = rows[2]["item"] if path.name.endswith("events.jsonl") else rows[4]["payload"]["item"]
+                item["arguments"]["source"] = "other_key"
+                observed = json.loads(item["result"]["content"][0]["text"])
+                observed.update(source="other_key", url="private-custody:other_key")
+                item["result"]["content"][0]["text"] = json.dumps(observed)
+                if path.name.endswith("session.jsonl"):
+                    rows[5]["payload"]["output"] = item["result"]["content"]
+                path.write_bytes(b"".join((json.dumps(row) + "\n").encode() for row in rows))
+            with self.assertRaisesRegex(DataError, "wrong source key"):
+                audit_receipts(self.registry, [self.first, self.second], self.root)
+
+    def test_rejects_redacted_grant_without_original_session_request(self):
+        self.use_redacted_native_receipt()
+        self.use_redacted_native_receipt("independent-review")
+        originals = {sha256(self.original).hexdigest(): self.original}
+        with self.assertRaisesRegex(DataError, "independently supplied owner session"):
+            audit_receipts(self.registry, [self.first, self.second], original_events=originals)
+        with self.assertRaisesRegex(DataError, "question were not found"):
+            audit_receipts(self.registry, [self.first, self.second], original_events=originals,
+                           owner_sessions=[self.original])
+        request_line, event_line = self.owner_session.splitlines(keepends=True)
+        with self.assertRaisesRegex(DataError, "question were not found"):
+            audit_receipts(self.registry, [self.first, self.second], original_events=originals,
+                           owner_sessions=[request_line, event_line])
+
+    def test_rejects_unmarked_grant_projection_and_invalid_controlled_utf8(self):
+        observation = self.use_redacted_native_receipt()
+        del observation["redacted_native_event_sha256"]
+        with self.assertRaisesRegex(DataError, "redacted original-event marker"):
+            controlled_source_bytes(observation, "private_fixed_source")
+        observation["source_text"] = "\ud800"
+        with self.assertRaisesRegex(DataError, "invalid UTF-8"):
+            controlled_source_bytes(observation, "private_fixed_source")
+
+    def test_public_receipt_rejects_controlled_source_record(self):
+        self.use_byte_receipt()
+        self.registry["claims"][0]["recorded_sources"] = [{"kind": "source", "id": "publisher",
+            "revision": 1, "access": "controlled", "locator": LOCATOR}]
+        with self.assertRaisesRegex(DataError, "public source record"):
+            audit_receipts(self.registry, [self.first, self.second])
 
     def test_checks_complete_non_utf8_base64_delivery_in_both_executions(self):
         self.use_byte_receipt(mode="full-base64")
@@ -459,7 +755,7 @@ class ReceiptAuditTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "expected one exact SCES dependency"):
                 audit_receipts(self.registry, [self.first, self.second])
         with patch.dict(receipt, {"source": {**receipt["source"], "revision": 2}}):
-            with self.assertRaisesRegex(DataError, "differs from the exact SCES dependency source"):
+            with self.assertRaisesRegex(DataError, "public source record"):
                 audit_receipts(self.registry, [self.first, self.second])
         self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
 

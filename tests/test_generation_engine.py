@@ -698,6 +698,21 @@ class PackageTests(unittest.TestCase):
         current.answer("commercial_redistribution", "no_preference")
         return current
 
+    def test_later_selected_snapshot_keeps_exact_clause_revision(self):
+        later = "later-selected-knowledge-release"
+        current = GenerationSession(definitions(), library(),
+                                    knowledge_revision=later, allow_synthetic=True)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category in {"usage", "commercial"} else "no_preference")
+        current.answer("usage", "permit")
+        current.answer("commercial_use", "conditional", parameters={"threshold": 100})
+        current.answer("commercial_redistribution", "no_preference")
+        package = current.package()
+        self.assertEqual(package["provenance.json"]["knowledge_revision"], later)
+        self.assertEqual(package["provenance.json"]["clause_knowledge_revision"], REVISION)
+        self.assertEqual(current.state()["clause_knowledge_revision"], REVISION)
+
     def test_package_depends_on_final_decisions_not_edit_history(self):
         expected = self.ready().package()
         current = self.ready()

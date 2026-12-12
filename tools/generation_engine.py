@@ -78,12 +78,11 @@ class GenerationSession:
         self.by_id = {definition.id: definition for definition in self.definitions}
         _check(len(self.by_id) == len(self.definitions) and bool(self.definitions),
                "generation requires unique shared attribute definitions")
-        _check(library.knowledge_revision == knowledge_revision,
-               "clause library and attribute knowledge revisions differ")
         _check(not library.synthetic or allow_synthetic,
                "synthetic clause library cannot be used as production knowledge")
         self.library = library
         self.knowledge_revision = knowledge_revision
+        self.clause_knowledge_revision = library.knowledge_revision
         self.context = {"material": "software"} if context is None else dict(context)
         _check(all(isinstance(key, str) and key and isinstance(value, str) and value
                    for key, value in self.context.items()), "invalid generation context")
@@ -598,6 +597,7 @@ class GenerationSession:
 
     def state(self):
         return {"revision": self.revision, "knowledge_revision": self.knowledge_revision,
+                "clause_knowledge_revision": self.clause_knowledge_revision,
                 "context": dict(sorted(self.context.items())),
                 "category_answers": dict(sorted(self.category_answers.items())),
                 "answers": {key: {"decision": value["decision"],
@@ -667,6 +667,7 @@ class GenerationSession:
             key=lambda row: (row["identifier"], row["entity_id"]))))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
+            "clause_knowledge_revision": self.clause_knowledge_revision,
             "clause_library_version": self.library.version,
             "qualification": "synthetic" if self.library.synthetic else "selected-sces",
             "clauses": [{key: value for key, value in clause.items() if key != "text"}
