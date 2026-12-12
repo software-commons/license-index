@@ -1,0 +1,20 @@
+{
+  "kind": "dependency",
+  "id": "oldap-2-8-modify-software-normalized-attribute-publisher",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "oldap-2-8-modify-software-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "source",
+    "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+    "revision": 1
+  },
+  "relation": "support",
+  "citation": {
+    "locator": "Exact OpenLDAP 2.8 publisher LICENSE bytes [59,235), SHA-256 cd8c9680a28984ff7ed00011679345866181ae0141b9f4fe561604e65d71bcda",
+    "modality": "permitted"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "basis": {
+    "id": "polyform-nc-100-publisher-terms",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "end": 4563,
+    "locator": "Copyright License; Distribution License; Notices; Definitions; exact pinned publisher Markdown whole-text range",
+    "modality": "conditional",
+    "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+    "start": 0
+  },
+  "claim": {
+    "id": "polyform-nc-100-redistribute-binary-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "id": "polyform-nc-100-redistribute-binary-normalized-attribute-publisher",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 2
+}

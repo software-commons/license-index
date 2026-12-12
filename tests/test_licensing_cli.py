@@ -60,6 +60,25 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("1 excluded", human)
         self.assertNotIn("No further question can distinguish", human)
 
+    def test_choose_names_supported_leader_with_unresolved_alternative(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "use_software", "state": "permit",
+                     "strength": "mandatory"}]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["status"], "supported_with_uncertainty")
+        self.assertIsNone(result["recommended"])
+        self.assertIn("Evidence-supported leader among assessed candidates: Synthetic A", human)
+        self.assertIn("Unresolved candidates may also satisfy", human)
+
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
@@ -91,6 +110,76 @@ class LicensingCliTests(unittest.TestCase):
                 policy=None, answers=None, json=False))
         self.assertEqual(result["answers"][0]["strength"], "preference")
         self.assertEqual(result["candidate_count"], 2)
+
+    def test_choose_accepts_exact_scoped_condition_package(self):
+        definition = AttributeDefinition(
+            id="commercial_use", category="synthetic",
+            question="May people use it for business?", complexity=1,
+            options=("conditional", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"commercial_use": {
+                "state": "conditional", "conditions": ["Accept notice", "Limit usage"],
+                "applicability": {"edition": "edition-one"},
+                "scope": {"activity": "business-use", "material": "covered-software"}}}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        displayed = []
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "conditional", "1", "y", "done"]), \
+                patch("tools.licensing_cli._print_line", side_effect=displayed.append):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        self.assertEqual(result["answers"][0]["conditions"], ["Accept notice", "Limit usage"])
+        self.assertEqual(result["answers"][0]["context"], {
+            "edition": "edition-one", "activity": "business-use",
+            "material": "covered-software"})
+        self.assertEqual(result["best_supported"][0]["evaluations"]["commercial_use"]["outcome"],
+                         "supported")
+        self.assertTrue(any("every condition" in line for line in displayed))
+
+    def test_choose_revision_can_adopt_exact_condition_package(self):
+        definition = AttributeDefinition(
+            id="commercial_use", category="synthetic",
+            question="May people use it for business?", complexity=1,
+            options=("conditional", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"commercial_use": {
+                "state": "conditional", "conditions": ["Exact term"],
+                "scope": {"activity": "business-use"}}}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "no_preference", "revise commercial_use conditional", "1", "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        self.assertEqual(result["answers"][0]["conditions"], ["Exact term"])
+        self.assertEqual(result["answers"][0]["context"]["activity"], "business-use")
+        self.assertEqual(result["best_supported"][0]["evaluations"]["commercial_use"]["outcome"],
+                         "supported")
+
+    def test_choose_custom_condition_does_not_claim_exact_support(self):
+        definition = AttributeDefinition(
+            id="commercial_use", category="synthetic",
+            question="May people use it for business?", complexity=1,
+            options=("conditional", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"commercial_use": {
+                "state": "conditional", "conditions": ["Existing condition"],
+                "scope": {"activity": "business-use"}}}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "conditional", "0", "My separate condition", "y", "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        self.assertEqual(result["answers"][0]["conditions"], ["My separate condition"])
+        self.assertEqual(result["best_supported"][0]["evaluations"]["commercial_use"]["outcome"],
+                         "conditional")
 
     def test_generate_can_revise_after_skipping_last_category(self):
         definition = AttributeDefinition(

@@ -10,7 +10,7 @@ import sys
 from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
 from .records import DataError, encode, require
-from .selection_engine import SelectionSession
+from .selection_engine import SelectionSession, _scope_fields
 
 
 DEFINITIONS = "licensing/attributes/v1.json"
@@ -146,6 +146,45 @@ def _present_question(question, count):
         _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
 
 
+def _condition_packages(snapshot, attribute_id):
+    """Offer exact selected condition sets; never infer free-text equivalence."""
+    packages = {}
+    for candidate in snapshot.candidates:
+        if candidate.kind != "license" or candidate.state != "active":
+            continue
+        for fact in candidate.facts.get(attribute_id, ()):
+            if not fact.conditions or fact.state not in {"conditional", "permit", "require"}:
+                continue
+            context = {**fact.applicability,
+                       **{key: fact.scope[key] for key in _scope_fields(fact)}}
+            key = (fact.conditions, tuple(sorted(context.items())))
+            item = packages.setdefault(key, {"conditions": fact.conditions,
+                                              "context": context, "examples": []})
+            item["examples"].append(candidate.name)
+    return [packages[key] for key in sorted(packages, key=lambda row: (len(row[0]), row))]
+
+
+def _choose_qualified_conditions(snapshot, attribute_id):
+    packages = _condition_packages(snapshot, attribute_id)
+    if not packages:
+        return None
+    _print_line("Selected evidence describes these exact sets of conditions. "
+                "Choose one only if every condition and its scope matches what you want.")
+    for number, package in enumerate(packages, 1):
+        _print_line(f"  {number}. Terms found for " + ", ".join(package["examples"][:3]))
+        for condition in package["conditions"]:
+            _print_line("     • " + condition)
+        if package["context"]:
+            _print_line("     Applies to: " + "; ".join(
+                f"{key.replace('_', ' ')} = {value.replace('-', ' ')}"
+                for key, value in sorted(package["context"].items())))
+    _print_line("  0. Describe my own condition (it will remain unverified)")
+    reply = _read_line("Exact condition set number:")
+    require(reply.isdecimal() and 0 <= int(reply) <= len(packages),
+            "choose a listed condition set or 0")
+    return None if reply == "0" else packages[int(reply) - 1]
+
+
 def _format_selection(result):
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
@@ -209,6 +248,12 @@ def _format_selection(result):
                          + " --dry-run")
     else:
         lines.append("No unique recommendation is justified by the selected evidence.")
+        if result["status"] == "supported_with_uncertainty" and len(result["front_runners"]) == 1:
+            leader = result["front_runners"][0]
+            lines.append("Evidence-supported leader among assessed candidates: "
+                         + leader["name"]
+                         + (f" ({leader['edition']})" if leader["edition"] else "")
+                         + ". Unresolved candidates may also satisfy your requirements.")
         for item in result.get("best_supported", ())[:3]:
             assessed = [f"{key}: {value['outcome']}" for key, value in item["evaluations"].items()
                         if value["outcome"] != "skipped"]
@@ -286,15 +331,22 @@ def choose_command(catalog, args):
                 prior = session.answers.get(pieces[1])
                 require(prior is not None, f"no earlier answer for {pieces[1]}")
                 conditions = prior.conditions if pieces[2] == "conditional" else ()
+                context = dict(prior.context)
                 if pieces[2] == "conditional":
-                    detail = _read_line("What exact condition should apply? "
-                                        "Leave blank to keep the earlier condition:")
-                    if detail:
-                        conditions = (detail,)
+                    package = _choose_qualified_conditions(snapshot, pieces[1])
+                    if package is not None:
+                        conditions = package["conditions"]
+                        context = package["context"]
+                    else:
+                        detail = _read_line("What condition do you want? "
+                                            "Leave blank to keep the earlier condition:")
+                        if detail:
+                            conditions = (detail,)
+                        context = {"material": "software"}
                 progress = session.revise(
                     pieces[1], pieces[2],
                     strength=pieces[3] if len(pieces) == 4 else prior.strength,
-                    conditions=conditions,
+                    conditions=conditions, context=context,
                 )
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
@@ -305,17 +357,23 @@ def choose_command(catalog, args):
             require(question is not None, "type revise, remove, or done")
             state = _option_choice(question, response)
             conditions = ()
+            context = None
             if state == "conditional":
-                detail = _read_line("What exact condition should apply? Leave blank if undecided:")
-                if detail:
-                    conditions = (detail,)
+                package = _choose_qualified_conditions(snapshot, question["id"])
+                if package is not None:
+                    conditions = package["conditions"]
+                    context = package["context"]
+                else:
+                    detail = _read_line("What condition do you want? Leave blank if undecided:")
+                    if detail:
+                        conditions = (detail,)
             strength = "preference"
             if state != "no_preference":
                 reply = _read_line("Is this mandatory? [y/N]").casefold()
                 require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
                 strength = "mandatory" if reply in {"y", "yes"} else "preference"
             progress = session.answer(question["id"], state, strength=strength,
-                                      conditions=conditions)
+                                      conditions=conditions, context=context)
             _print_line(f"{progress['candidate_count']} candidates remain.")
     result = session.result()
     return result, _format_selection(result)

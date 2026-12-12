@@ -1,0 +1,40 @@
+{
+  "category": "normative",
+  "conditions": [
+    "The licensor must actually make the software available under this exact publisher form.",
+    "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
+    "The disclaimer is limited by applicable law."
+  ],
+  "corroboration_required": false,
+  "id": "polyform-shield-100-warranty-disclaimer-normalized-attribute",
+  "kind": "claim",
+  "limitations": [
+    "The form preserves fair-use rights under law and grants no other implied licenses.",
+    "Applicability to a particular work and legal enforceability are unproven.",
+    "This is a bounded direct mapping to the named shared question."
+  ],
+  "modality": "conditional",
+  "polarity": "affirmative",
+  "predicate": "condition",
+  "revalidation": {
+    "due": "2027-05-25T00:00:00Z",
+    "triggers": [
+      "The publisher changes the exact edition, source bytes, or applied notice.",
+      "Material counterevidence changes applicability or shared-question interpretation."
+    ]
+  },
+  "revision": 1,
+  "risks": [
+    "normative-semantics"
+  ],
+  "scope": {
+    "activity": "supplying-covered-software",
+    "edition": "polyform-shield-1.0.0",
+    "licensing-attribute": "warranty_disclaimer",
+    "material": "software-actually-offered-under-the-publisher-form",
+    "provenance": "sha256:67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6"
+  },
+  "statement": "For the exact PolyForm Shield 1.0.0 publisher form, warranty_disclaimer maps to the scoped state recorded in value: The form says the covered software comes as is, without any warranty or condition, as far as the law allows.",
+  "subject": "e-287adfa284d54124a873da34e089eef2",
+  "value": "{\"applicability\":{\"edition\":\"polyform-shield-1.0.0\",\"material\":\"software-actually-offered-under-the-publisher-form\"},\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}"
+}

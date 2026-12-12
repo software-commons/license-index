@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-ba5fe925-7f00-4292-966c-e5a570719013",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:16:30Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "fail",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "fail",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "The publisher's operative Free Trial 1.0.0 response matched the registered full digest. The revision 2 dependency matched the pinned Git bytes, and [94,3130) matched the locator digest. The grant and defense provisions directly support the stated grant and termination language. The interaction of clauses leaves the frozen evaluation condition unverified for patent-only use, with no decisive contradiction of that condition."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-patent-grant",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "75ec7b4c61d5c6b76e1ce14214d5220ab97697a9fe75b969beb161ab75b64592",
+  "conclusion": "inconclusive",
+  "id": "polyform-free-trial-1-0-0-patent-grant-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Coverage of an individual patent, adoption by a particular work, and enforceability remain unverified.",
+    "The shared patent question asks about contributors and their contributions. This clause identifies the licensor and claims it can license."
+  ],
+  "phase": "research",
+  "reasoning": "Patent License expressly covers claims the licensor can license or later becomes able to license that use of the covered software would infringe. The mandatory evaluation condition is part of the exact frozen claim, so support for the express grant and both defense triggers leaves the whole claim inconclusive.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:19:15Z",
+    "execution": "01a263f5-d95a-7fa0-b2a9-47b2e4c10fab",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:16:26Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263f5-d95a-7fa0-b2a9-47b2e4c10fab-publisher-receipt.jsonl",
+      "sha256": "b2ab2db95cc1f4a0a9b45da7b6994dfc25009714445f50c6d6b57519b79d73c8"
+    }
+  }
+}

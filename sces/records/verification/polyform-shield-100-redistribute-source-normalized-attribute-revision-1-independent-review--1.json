@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official exact response matches the binding. Distribution License grants distribution of copies and Definitions bounds the software to the licensor's offer. The copy grant and Notices apply to covered source, with the frozen conditions preserving actual coverage and permitted purpose."
+    }
+  ],
+  "challenge": {
+    "method": "Tested covered source, a source file outside the offer, a binary-only offer, and a partial covered source copy.",
+    "results": "The grant to distribute copies reaches covered source. A binary-only offer supplies no factual basis to treat a particular source tree as covered. Passing any covered part still triggers recipient notice delivery.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-redistribute-source-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "b0da9a8cc792841a80d773428352ab1121a572e9b96cb026c6a4fb526be54cb3",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-redistribute-source-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The form establishes neither the availability of a source tree nor which files a particular offer covers. Enforceability remains open."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The research conclusion holds for source as a representation of covered software under the general copy grant.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "c9a7981f9aa5b6c46578518db5840b648c2f570df19e7c38872cc1ae59a33c94"
+    }
+  }
+}

@@ -414,7 +414,20 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
             cursor = area["end"]
         require(cursor == observation["bytes"] and sha256(delivered).hexdigest() == observation["sha256"],
                 "excerpt-only source receipt without a cited range omits source bytes")
-    require(not required_range or required_range in observed["ranges"],
+    verified_from_full_body = False
+    if required_range and required_range not in observed["ranges"] and raw is not None:
+        # The authenticated complete response can verify a cited span that was
+        # not separately requested as an observation range. Excerpt-only
+        # deliveries still require their exact recorded span.
+        start, end = required_range.get("start"), required_range.get("end")
+        require(required_range.keys() == {"start", "end", "sha256"}
+                and type(start) is int and type(end) is int
+                and 0 <= start < end <= len(raw),
+                "invalid SCES dependency citation range")
+        require(sha256(raw[start:end]).hexdigest() == required_range["sha256"],
+                "SCES dependency citation range digest differs from retained bytes")
+        verified_from_full_body = True
+    require(not required_range or required_range in observed["ranges"] or verified_from_full_body,
             "source-byte tool result lacks the exact SCES dependency citation range")
     return native["id"], observation["acquisition_id"], excerpts
 

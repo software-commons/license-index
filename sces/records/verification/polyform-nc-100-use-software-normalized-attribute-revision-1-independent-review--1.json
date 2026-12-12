@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The registered publisher's pinned Markdown supplies the general copyright grant, the definition of use, and the permitted-purpose clauses. The [0,4563) binding matches the artifact and the controlled response byte for byte. All 11 assessments share publisher acquisition 62dddbe156914c139fc524b89e7e4f61 at 2026-12-11T07:53:19Z, with independently recomputed SHA-256 c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5. The adopted SCES bundle digest matches sces/adoption.json, and both retrieved policy URLs match the CI caller's pinned commit."
+    }
+  ],
+  "challenge": {
+    "method": "Compare an individual's personal project with anticipated commercial application and use by an educational institution with obligations to a commercial funder.",
+    "results": "The individual cannot rely on Personal Uses in that case. The institution's use remains a permitted purpose regardless of the funding source or resulting obligations. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4a3666c06bc9c7bb03906050d5138e2a502686c194b03394d550816a30fae43a",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-use-software-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding addresses the exact publisher form. Adoption by any particular work and legal effect remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Acceptance and the permitted-purpose grant support a conditional answer to the ordinary-use question. The form permits any noncommercial purpose, the listed personal activities without anticipated commercial application, and use by charitable organizations, educational institutions, public research organizations, public safety or health organizations, environmental protection organizations, and government institutions regardless of funding source or resulting obligations.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-80e086ce-c915-4536-a1cf-23c819e98f33",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:36:38Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Fresh acquisition 8c8e7a13f0d945e2b1283bbc76b3f808 matches the registered, versioned PolyForm Project governing source and independently verified 3,130-byte body. The frozen claim hash matched. Dependency revision 2 at b31826cc97092b7ee580a0d5afc6f89a5c403581 hashed to 357271d17f52a635cb0d4bc068f8cdc11a9c92d3d2aaceb02a383afce51e6353. Bytes [2026,3130) reproduced locator digest 74074358485490c19565cef1c289a42b5a05ddc244da0d902f5f2285398e7e6e. The cited warranty sentence and Definitions directly support the qualified assertion."
+    }
+  ],
+  "challenge": {
+    "method": "Compared the question about an express warranty disclaimer in a draft with the opening language of No Liability and the definition of covered software. Tested mandatory warranty law and whether the adjoining damages language changes the warranty finding.",
+    "results": "The form expressly supplies the covered software as is and without any warranty or condition as far as the law allows. Mandatory law can limit that disclaimer. The same paragraph contains a distinct damages provision. The actual consumer retained the legal qualifier as a condition and preserved the statement and limitations.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "43f065b1e7ef35e1ec8486ebd3297c9f693557a8eb58ae2a0bf4da138c20ee9e",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding describes the exact publisher form’s express warranty language. Applicable law, resulting legal effect, and adoption by any particular work remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The express disclaimer answers the shared draft-content question as a conditional provision. The pinned schema accepts the question ID in the licensing-attribute scope value, and the direct-tagged consumer preserves the law qualifier and the scope to software actually offered under the exact form.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:39:20Z",
+    "execution": "01a26408-48cc-7a92-9789-8900a743fa56",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:36:34Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-mapping/01a26408-48cc-7a92-9789-8900a743fa56-publisher-receipt.jsonl",
+      "sha256": "6c5df73a84292def1d217f2fac95a016d1bb414bf32d4ee86a38c8c7ce6cf9f1"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-fb734594-abd5-4227-ac85-b9bf126ae66b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:24:32Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The publisher’s exact 1.0.0 governing form contains the additional grant and the permitted-purpose conditions. Independently hashed the frozen claim and revision 2 dependency and reproduced the locator digest for bytes [94,3130)."
+    }
+  ],
+  "challenge": {
+    "method": "Read the additional copyright grant with Free Trial and the no-copy clause. Tested making a change for an evaluation versus making it for ordinary production use and distributing a modified copy.",
+    "results": "Making changes and new works is expressly licensed for the permitted evaluation purpose. Ordinary production use does not qualify merely because it occurs within the trial interval. The making grant supplies no exception to the rule against distributing covered copies.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-modify-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "224696657a2d88c6e3cb4ff30203040d4b917046a329688200b187e237174491",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-modify-software-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The permission is scoped to the exact form and the software actually offered under it. Particular-work adoption and enforceability remain unverified.",
+    "The shared modification question requires a separate assessment."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Changes and New Works License expressly authorizes making changes and new works for the evaluation defined by Free Trial, including its strict duration and recipient-or-company conditions.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:27:01Z",
+    "execution": "01a263fd-2f1b-7ee1-86cf-298598131b16",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:24:27Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263fd-2f1b-7ee1-86cf-298598131b16-publisher-receipt.jsonl",
+      "sha256": "fefbfb182725e702551cc4709b8b0367c3280f9badf0fd11f17e9d88f01c5da7"
+    }
+  }
+}

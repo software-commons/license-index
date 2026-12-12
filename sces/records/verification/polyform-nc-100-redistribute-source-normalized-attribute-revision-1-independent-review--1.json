@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-redistribute-source-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Distribution License permits distribution of copies, Definitions ties the software to what the licensor makes available under the form, and Notices supplies the delivery condition. All three are within the verified publisher range."
+    }
+  ],
+  "challenge": {
+    "method": "Compare sharing source that is itself covered software with demanding unavailable source for a binary-only offer.",
+    "results": "A covered source copy falls within the general copies grant and triggers Notices. The grant supplies no basis for a demand to make source available. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-redistribute-source-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "93dd15129fad3426e035c5c5dfd9e7eeac1f3a5c5d5cfdb17e616e36b9d077d9",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-redistribute-source-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "This is a format-specific application of a general copies grant. Source availability, work-level adoption, and legal effect remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Where source code is actually offered under the form, a copy of that source is a copy of covered software. This supports the conditional mapping within the frozen material and purpose scope.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}

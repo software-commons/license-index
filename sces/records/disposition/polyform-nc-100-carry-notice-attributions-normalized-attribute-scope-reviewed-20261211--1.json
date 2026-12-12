@@ -1,0 +1,25 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-scope-reviewed-20261211",
+  "kind": "disposition",
+  "reason": "Exact PolyForm Noncommercial 1.0.0 publisher terms and the complete governing source scope support this corrected scoped normalized question claim after fresh source-first research and independent review. No license-work adoption is inferred.",
+  "recorded": "2026-12-11T14:36:09Z",
+  "research": {
+    "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-revision-2-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-revision-2-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "verification": "independently-reviewed"
+}

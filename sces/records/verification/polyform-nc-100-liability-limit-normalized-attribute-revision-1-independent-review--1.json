@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-liability-limit-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-liability-limit-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "No Liability in the verified publisher range identifies the licensor, the recipient, the damages arising from the terms or the use or nature of the software, and the legal qualifier."
+    }
+  ],
+  "challenge": {
+    "method": "Test a claim under a different legal theory, a loss unrelated to the terms or software, and a damages claim that applicable law prevents the licensor from excluding.",
+    "results": "The clause spans legal theories within the stated damages scope. Unrelated losses fall outside the specified nexus, and the legal qualifier limits the exclusion. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-liability-limit-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "6857dfc652d4c95c63ac96965634e17d4b0eb64eabdec4b9ecbbb6fbcdfc85df",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-liability-limit-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Actual liability and enforceability depend on applicable law and facts. Adoption by any particular work remains unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The clause states a law-qualified exclusion of licensor liability to the recipient for specified damages under any kind of legal claim. This supports the conditional answer to the liability question.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}

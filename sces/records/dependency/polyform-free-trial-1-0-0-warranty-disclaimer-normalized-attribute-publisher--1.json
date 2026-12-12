@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "polyform-free-trial-publisher-governing-text",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "No Liability warranty language and Definitions; controlled publisher response bytes [2026,3130) sha256:74074358485490c19565cef1c289a42b5a05ddc244da0d902f5f2285398e7e6e",
+    "modality": "conditional"
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}
