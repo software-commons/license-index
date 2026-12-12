@@ -112,7 +112,7 @@ class LicensingCliTests(unittest.TestCase):
                 edition="1", identifiers=(), facts={"use_software": (fact,)}),),
             "selected-sces", "a" * 40)
         with TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             licensing = root / "licensing"
             licensing.mkdir()
             for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
