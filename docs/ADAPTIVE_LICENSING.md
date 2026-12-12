@@ -11,7 +11,7 @@ license-index choose --policy PATH_TO_SCES_POLICY
 license-index generate --policy PATH_TO_SCES_POLICY
 ```
 
-The offline ZIP contains a deterministic projection made after pinned policy validation. A sibling manifest checks its bytes but cannot authenticate the archive: someone can edit the projection and recompute that manifest. Without `--policy`, `choose` treats its facts as **unverified archive observations** and cannot make a qualified recommendation. `generate` can preview an unqualified specification, but production clause text requires `--policy` with the pinned SCES checkout. The ZIP remains a development distribution unless separately published under the repository's release process.
+When a release freezes all three licensing catalogs, its offline ZIP contains a deterministic projection made after pinned policy validation. The active 0.2.71 release predates those catalogs, so its ZIP retains existing commands but has no adaptive projection; run `choose` or `generate` from a source checkout with `--policy` until a successor release qualifies the catalogs. A sibling manifest checks its bytes but cannot authenticate the archive: someone can edit the projection and recompute that manifest. Without `--policy`, `choose` treats its facts as **unverified archive observations** and cannot make a qualified recommendation. `generate` can preview an unqualified specification, but production clause text requires `--policy` with the pinned SCES checkout. The ZIP remains a development distribution unless separately published under the repository's release process.
 
 Both commands accept `--json` for machine output. Without `--answers`, JSON returns current state and the next question without prompting. `--answers FILE` replays a JSON action list; `--answers -` reads it from standard input. Interactive `choose` asks one question at a time and reports the candidate count after every answer. Its prompt accepts a numbered choice, `revise ATTRIBUTE STATE [mandatory|preference]`, `context ATTRIBUTE DIMENSION VALUE`, `remove ATTRIBUTE`, or `done`; revision remains available after the last useful question. For each substantive choice it asks whether the answer is mandatory. When selected evidence requires a particular activity, material, or exact license expression, `choose` follows up in plain language. Answering "I'm not sure" leaves that applicability unresolved. A machine action can supply the same decision as `{"action":"applicability","attribute_id":"patent_grant","dimension":"activity","value":"use-contributor-version"}`; repeating the action revises it. Interactive `generate` chooses an available qualified clause scope when clauses exist, then establishes whether each category matters and asks relevant details. `--context '{"material":"...","activity":"..."}'` supplies an exact scope for generation replay; mismatched scope leaves a provision unsupported. A dependent answer whose prerequisite changed must be revised or removed; `revise QUESTION STATE` and `remove QUESTION` remain available after the last useful question. `done` previews the current package.
 
@@ -45,11 +45,12 @@ An excerpt from the current qualified `choose` session illustrates the knowledge
 
 ```text
 $ license-index choose --policy PATH_TO_SCES_POLICY
-Knowledge release: adaptive-attribute-reference-0-2-72
+Knowledge release: bulk-protected-integration-0-2-71
 Candidates remaining: 542 of 542
 Evidence: 0 demonstrated, 0 conditional, 0 unresolved, 542 unassessed, 0 excluded
 No licensing requirement or preference has been recorded.
 No unique recommendation is justified by the selected evidence.
+This qualified release predates the question catalog; no license attribute or reusable clause is selected.
 ```
 
 The generator starts with a broad category question and moves into its details only when selected:

@@ -1165,8 +1165,11 @@ def licensing_catalog_bytes(catalog, report):
     if report is None:
         return {name: _exact_file(root / name) for name in LICENSING_CATALOGS}
     blobs = _git_blobs(root, report["source_commit"], *LICENSING_CATALOGS)
+    if not blobs:
+        # Releases predating the engines have no qualified licensing catalog.
+        return None
     require(set(LICENSING_CATALOGS) <= blobs.keys(),
-            "licensing catalogs are absent from the frozen qualified source")
+            "licensing catalogs are incomplete at the frozen qualified source")
     frozen = {name: _git(root, "cat-file", "blob", blobs[name])
               for name in LICENSING_CATALOGS}
     for name, label in (
@@ -1176,6 +1179,33 @@ def licensing_catalog_bytes(catalog, report):
         require(frozen[name] == _exact_file(root / name),
                 f"{label} differs from the frozen qualified source")
     return frozen
+
+
+def legacy_licensing_inputs(catalog, report, claims):
+    """Use only an empty engine catalog with a pre-engine qualified release."""
+    from .clause_library import ClauseLibrary
+    from .licensing_framework import load_attribute_bindings, load_category_prompts, load_definitions
+
+    require(report is not None, "legacy licensing inputs require an active release")
+    require(not any(any(key.startswith("licensing-") for key in row["claim"]["scope"])
+                    for row in claims),
+            "selected licensing facts require catalogs at the frozen qualified source")
+    definitions = _exact_file(catalog.root / LICENSING_CATALOGS[0])
+    bindings = _exact_file(catalog.root / LICENSING_CATALOGS[1])
+    clauses = _exact_file(catalog.root / LICENSING_CATALOGS[2])
+    load_definitions(definitions)
+    load_category_prompts(definitions)
+    raw_library = decode(clauses)
+    library = ClauseLibrary(raw_library, selected_claims=(), eligible_entities=())
+    selected_bindings = load_attribute_bindings(bindings, library.knowledge_revision)
+    require(not selected_bindings and not library.clauses and not library.rules
+            and not raw_library.get("equivalences"),
+            "pre-engine release cannot use unqualified licensing facts or clauses")
+    empty_bindings = encode({"schema_version": "1.0.0", "knowledge_revision": report["release"],
+                             "bindings": []})
+    empty_clauses = encode({"schema_version": "1.0.0", "knowledge_revision": report["release"],
+                            "clauses": [], "rules": [], "equivalences": []})
+    return dict(zip(LICENSING_CATALOGS, (definitions, empty_bindings, empty_clauses)))
 
 
 def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
@@ -1192,6 +1222,9 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
         # Older data-only fixtures and discovery inputs have no engine package.
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}
     catalog_bytes = catalog_bytes if catalog_bytes is not None else licensing_catalog_bytes(catalog, report)
+    if report is not None and catalog_bytes is None:
+        legacy_licensing_inputs(catalog, report, claims)
+        return {"attributes": 0, "clauses": 0, "composition_rules": 0, "bindings": 0}
     require(catalog_bytes is not None and set(catalog_bytes) == set(LICENSING_CATALOGS),
             "licensing question and clause catalogs are required")
     definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
@@ -1345,10 +1378,14 @@ def bundle(catalog, output, *, policy=None):
         files.add(PROFILES)
     if archived:
         files.update(ARCHIVED_LICENSING_PROJECTION)
+    elif report is not None and catalog_bytes is None:
+        # The legacy archive can serve existing commands, but has no pinned
+        # adaptive projection until a successor release freezes these inputs.
+        files.difference_update(LICENSING_CATALOGS)
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))
-        if report is not None:
+        if report is not None and catalog_bytes is not None:
             for name, payload in licensing_projection_artifacts(
                     catalog, report, checked_claims, catalog_bytes=catalog_bytes).items():
                 archive_entry(archive, name, payload)

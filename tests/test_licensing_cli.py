@@ -15,7 +15,7 @@ from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
                                  _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
-from tools.distribution import bundle, validate_licensing_inputs
+from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
 from tools.records import DataError, encode
@@ -664,6 +664,30 @@ class LicensingCliTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "enter a number for this detail"):
                 generate_command(SimpleNamespace(root=ROOT), Namespace(
                     policy=None, answers=None, json=False, write=False, archive=None))
+
+
+class LegacyReleaseCatalogTests(unittest.TestCase):
+    def test_pre_engine_release_uses_only_empty_unqualified_catalogs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
+                target = root / "licensing" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            report = {"release": "bulk-protected-integration-0-2-71"}
+            safe = legacy_licensing_inputs(SimpleNamespace(root=root), report, [])
+            self.assertEqual(json.loads(safe["licensing/attribute-bindings/v1.json"])["bindings"], [])
+            self.assertEqual(json.loads(safe["licensing/clauses/v1.json"])["clauses"], [])
+            self.assertEqual(json.loads(safe["licensing/clauses/v1.json"])["knowledge_revision"], report["release"])
+            selected = [{"claim": {"scope": {"licensing-attribute": {"id": "use_software"}}}}]
+            with self.assertRaisesRegex(DataError, "selected licensing facts require catalogs"):
+                legacy_licensing_inputs(SimpleNamespace(root=root), report, selected)
+            clauses = root / "licensing/clauses/v1.json"
+            changed = json.loads(clauses.read_bytes())
+            changed["equivalences"] = [{"unqualified": True}]
+            clauses.write_bytes(encode(changed))
+            with self.assertRaises(DataError):
+                legacy_licensing_inputs(SimpleNamespace(root=root), report, [])
 
 
 if __name__ == "__main__":

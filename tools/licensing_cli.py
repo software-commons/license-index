@@ -50,15 +50,20 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None)
 def load_knowledge(catalog, policy):
     """Load checked SCES data or explicitly unverified archive observations."""
     if policy is not None:
-        from .distribution import qualified_export, validate
+        from .distribution import legacy_licensing_inputs, qualified_export, validate
         from .qualification import _git, _git_blobs
         report, claims = validate(catalog, policy=policy)
         require(report, "no active SCES-qualified release")
         paths = (DEFINITIONS, BINDINGS, "licensing/clauses/v1.json")
         frozen = _git_blobs(catalog.root, report["source_commit"], *paths)
-        require(set(frozen) == set(paths), "frozen licensing inputs are incomplete")
-        source_bytes = {path: _git(catalog.root, "cat-file", "blob", frozen[path])
-                        for path in paths}
+        if not frozen:
+            source_bytes = legacy_licensing_inputs(catalog, report, claims)
+            legacy_catalogs = True
+        else:
+            require(set(frozen) == set(paths), "frozen licensing inputs are incomplete")
+            source_bytes = {path: _git(catalog.root, "cat-file", "blob", frozen[path])
+                            for path in paths}
+            legacy_catalogs = False
         definitions = load_definitions(source_bytes[DEFINITIONS])
         export = qualified_export(catalog, report, claims)
         bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"])
@@ -68,6 +73,7 @@ def load_knowledge(catalog, policy):
             "release": report, "claims": claims, "entities": export["entities"],
             "definitions_bytes": source_bytes[DEFINITIONS],
             "clauses_bytes": source_bytes["licensing/clauses/v1.json"],
+            "legacy_question_vocabulary": legacy_catalogs,
         }
     from .qualification import _exact_file
     from .records import local_path
@@ -306,7 +312,7 @@ def _format_selection(result):
 
 
 def choose_command(catalog, args):
-    snapshot, _ = load_knowledge(catalog, args.policy)
+    snapshot, provenance = load_knowledge(catalog, args.policy)
     session = SelectionSession(snapshot)
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")
@@ -394,6 +400,10 @@ def choose_command(catalog, args):
                                       conditions=conditions)
             _print_line(f"{progress['candidate_count']} candidates remain.")
     result = session.result()
+    if provenance.get("legacy_question_vocabulary"):
+        result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
+        return result, (_format_selection(result) + "\nThis qualified release predates the question catalog; "
+                        "no license attribute or reusable clause is selected.")
     return result, _format_selection(result)
 
 
@@ -536,6 +546,8 @@ def generate_command(catalog, args):
                 f"Knowledge release: {snapshot.revision}"]
     if snapshot.qualification == "archive-observation":
         sections.append("Offline archive observations are unverified; production text requires --policy and pinned SCES validation.")
+    if provenance.get("legacy_question_vocabulary"):
+        sections.append("This qualified release predates the question catalog; no reusable clause is selected.")
     for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
         value = package[name]
         sections.append(f"--- {name} ---\n"
