@@ -1,0 +1,25 @@
+Scope and grant
+
+This license applies when a person or entity authorized to license the copyrights supplies the software with the complete license text and an original accompanying notice. The notice must identify the party making the offer, the copyright holder if different, and the software or portions offered under this license. The party making that authorized offer is the licensor, and the material it designates is the covered software. A license file included in a bundle is insufficient by itself to designate any material in the bundle.
+
+Each recipient receives a copyright license directly from the licensor, on a nonexclusive basis and free of any license fee. It covers running, using, copying, modifying and distributing the covered software and its adaptations, in source or compiled form, for commercial or other purposes. For distribution, the permission depends on the condition below.
+
+The grant reaches only copyrights within the licensor's authority. For third-party material and additions by others, the grant applies only if the licensor has separate authority over those copyrights and includes the material in the offer.
+
+Distribution notices
+
+If you distribute a copy of the covered software or an adaptation under this license, you must provide all three items with each copy.
+
+- The complete text of this license.
+- The licensor's original accompanying notice identifying the copyright holder and the software or portions offered.
+- The supplied copyright notices that apply to the covered material in the copy.
+
+Each item may travel with the copy itself or in accompanying documentation accessible to its recipient. Make clear which copy the items accompany.
+
+A distribution that fails this condition falls outside this license's permission for that act. The failure alone leaves permission for other qualifying acts in place. A recipient of a deficient copy may rely on the direct grant only if evidence independent of that delivery establishes the licensor's authorized offer and that the material in question falls within it. You may rely on the grant for a later distribution that meets the condition. Later compliance gives no permission for the earlier deficient act.
+
+Warranties and liability
+
+The licensor disclaims all express and implied warranties about the covered software. The disclaimer covers title and noninfringement as well as merchantability and fitness for the recipient's particular purpose. This license includes no undertaking to defend or indemnify a recipient.
+
+A recipient may recover no damages from the licensor for losses caused by the covered software itself or by that recipient's use or distribution of it. The disclaimer and damages limit yield to mandatory law and to any separate written commitment by the licensor that provides otherwise.

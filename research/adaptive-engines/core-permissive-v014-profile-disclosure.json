@@ -1,0 +1,86 @@
+{
+  "kind": "unselected-profile-disclosure-successor",
+  "schema_version": "1.1.0",
+  "status": "unselected-research",
+  "profile_key": "core-permissive",
+  "profile_version": "0.1.4",
+  "framework_version": "1.1.0",
+  "framework_sha256": "974f95937be13e95249e06466c84da976aa9f65fb550cc75cc7576f1b043b9bc",
+  "unfilled_text_sha256": "951e37f3120ba2b4eec18ae47e2cdd0a3d5797758c18e2b85f8f0ea0724ad860",
+  "qualification": "Independent meaning review found conditional distribution and attribution mapping defects in v0.1.3. This corrected successor remains unselected; no SCES clause, rights, meaning or composition claim is selected.",
+  "profile_disclosures": [
+    {
+      "id": "core-permissive-copy-delivery",
+      "requires_all": [
+        "pass_on_original_offer_notice",
+        "provide_license_text_with_copies",
+        "preserve_copyright_notice"
+      ],
+      "summary": "If you distribute a copy of covered software or an adaptation under this license, provide all three required items with each copy: the complete license text, the original offer notice naming the offeror, any different copyright holder and covered portions, and the supplied copyright notices applicable to covered material in that copy. Each item may accompany the copy or appear in accompanying documentation accessible to its recipient and clearly linked to that copy. Hosted use alone is not a distribution event. This draft does not itself require providing source code with a compiled copy. An applicable supplied copyright notice may contain author credit and must still be provided; there is no separate duty here to carry attribution-only notices outside the three specified items.",
+      "consequence": "A distribution that fails this condition falls outside this license’s permission for that act. The failure alone leaves other qualifying acts in place. A later distribution satisfying the condition may rely on the grant for that later act. Later compliance gives no permission for the earlier act.",
+      "application_prerequisites": [
+        "Confirm the initial authorized supply included the covered software, complete license text, and original accompanying offer notice.",
+        "Identify the actual offeror, any different holder, and authority for each covered copyright or third-party portion.",
+        "Identify each version, file or portion designated by the original offer notice, including separately authorized additions; a bundle-root license file alone is no designation.",
+        "Verify that all three required items reach each recipient and are clearly linked to that recipient’s covered copy.",
+        "For a deficient copy, establish both an authorized offer and coverage of the material through evidence independent of that delivery before relying on the direct grant."
+      ],
+      "related_answers": [
+        "commercial_redistribution",
+        "share_modifications",
+        "redistribute_binary",
+        "redistribute_source"
+      ],
+      "applies_to": {
+        "event": "actual_distribution_under_grant",
+        "quantifier": "each_copy",
+        "material": "covered_software_or_adaptation"
+      },
+      "delivery_alternatives": [
+        "with_each_copy",
+        "accessible_clearly_linked_accompanying_documentation"
+      ],
+      "attribute_limits": [
+        {
+          "attribute": "provide_competing_product",
+          "scope": "The grant covers enumerated copyright acts involving covered software or an adaptation regardless of competition; a competing product’s unrelated material is not covered. Distribution of a covered copy must satisfy the copy-delivery condition."
+        },
+        {
+          "attribute": "preserve_copyright_notice",
+          "scope": "Only supplied copyright notices applicable to covered material in the distributed copy must be provided, with that copy or accessible clearly linked accompanying documentation. A supplied applicable copyright notice may contain author credit; that credit remains within the notice delivery duty. No separate attribution-only notice duty is created."
+        },
+        {
+          "attribute": "commercial_redistribution",
+          "scope": "Commercial redistribution is permitted only for covered software or an adaptation within the enumerated copyright acts. Each distributed covered copy must satisfy all three copy-delivery duties; unrelated product material is outside this grant."
+        },
+        {
+          "attribute": "share_modifications",
+          "scope": "A recipient may distribute an adaptation of covered software within the enumerated copyright acts. Each distributed covered copy must satisfy all three copy-delivery duties; independent additions are covered only when separately authorized and included in the offer."
+        },
+        {
+          "attribute": "redistribute_binary",
+          "scope": "A recipient may distribute compiled covered software or an adaptation within the grant. Each distributed covered copy must satisfy all three copy-delivery duties, whether supplied with the copy or through recipient-accessible clearly linked accompanying documentation."
+        },
+        {
+          "attribute": "redistribute_source",
+          "scope": "A recipient may distribute source for covered software or an adaptation within the grant. Each distributed covered copy must satisfy all three copy-delivery duties, whether supplied with the copy or through recipient-accessible clearly linked accompanying documentation."
+        },
+        {
+          "attribute": "copyright_grant",
+          "scope": "The express grant covers only the copyright acts enumerated in the text for software and portions identified in an authorized offer, subject to the copy-delivery condition for each distribution. It does not grant rights in unrelated material."
+        }
+      ],
+      "recipient_reliance": {
+        "when": "deficient_copy",
+        "evidence_source": "independent_of_deficient_delivery",
+        "requires_all": [
+          "authorized_offer",
+          "coverage_of_material"
+        ],
+        "effect": "A recipient may rely on a direct grant only for material for which both prerequisites are independently established.",
+        "onward_distribution": "Independent evidence does not replace missing delivery items for a new distribution."
+      }
+    }
+  ],
+  "supersedes_unselected_rule_sha256": "0613e5f40412591f0161859dcaffd1f2c786972f006b4094f9f1d6b61fb5c58b"
+}

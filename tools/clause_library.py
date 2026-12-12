@@ -8,6 +8,7 @@ Synthetic fixtures exercise the mechanism but must be identified as synthetic.
 from __future__ import annotations
 
 from hashlib import sha256
+from copy import deepcopy
 import json
 import re
 from typing import Mapping
@@ -86,7 +87,7 @@ class ClauseLibrary:
         self.knowledge_revision = data.get("knowledge_revision")
         _check(isinstance(self.knowledge_revision, str) and self.knowledge_revision,
                "clause library requires a pinned knowledge revision")
-        self.synthetic = bool(synthetic)
+        self._synthetic_mode = bool(synthetic)
         self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
                                 for item in selected_claims}
         self.eligible_entities = {row["id"]: row for row in eligible_entities}
@@ -100,11 +101,19 @@ class ClauseLibrary:
                 _check(dependency in self.clauses,
                        f"{clause['id']}: missing clause dependency {dependency}")
         self._check_cycles()
+        self._clause_inventory_pin = _fingerprint(self.clauses)
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
                "duplicate composition rule")
+        self._rule_pins = {row["id"]: row["rule_sha256"] for row in self.rules}
+        self._rule_inventory_pin = _fingerprint(self.rules)
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
+
+    @property
+    def synthetic(self):
+        """The qualification mode is fixed when the library is validated."""
+        return self._synthetic_mode
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
@@ -293,6 +302,9 @@ class ClauseLibrary:
         template_sha256 = None
         omissions = ()
         omitted_categories = ()
+        disclosures = ()
+        _check(raw["kind"] == "allow-composition" or not raw.get("profile_disclosures"),
+               f"rule {identifier}: only a whole-license profile may disclose composed effects")
         if raw["kind"] == "allow-composition":
             omission_rows = raw.get("omissions", ())
             _check(isinstance(omission_rows, (list, tuple)),
@@ -340,6 +352,89 @@ class ClauseLibrary:
             _check(set(when) == expressed
                    and all(decision != "explicit_absence" for _, decision in when),
                    f"rule {identifier}: profile decisions differ from clauses")
+            disclosure_rows = raw.get("profile_disclosures", ())
+            _check(isinstance(disclosure_rows, (list, tuple)),
+                   f"rule {identifier}: profile disclosures must be a list")
+            disclosures = tuple(disclosure_rows)
+            _check(len({row.get("id") for row in disclosures if isinstance(row, dict)})
+                   == len(disclosures),
+                   f"rule {identifier}: duplicate or malformed profile disclosure")
+            for disclosure in disclosures:
+                _check(isinstance(disclosure, dict)
+                       and set(disclosure) == {"id", "related_answers", "requires_all",
+                                               "applies_to", "delivery_alternatives",
+                                               "summary", "consequence",
+                                               "application_prerequisites", "attribute_limits",
+                                               "recipient_reliance"}
+                       and isinstance(disclosure["id"], str)
+                       and _ID.fullmatch(disclosure["id"]),
+                       f"rule {identifier}: invalid profile disclosure")
+                related = disclosure["related_answers"]
+                requirements = disclosure["requires_all"]
+                delivery = disclosure["delivery_alternatives"]
+                prerequisites = disclosure["application_prerequisites"]
+                applicability = disclosure["applies_to"]
+                limits = disclosure["attribute_limits"]
+                reliance = disclosure["recipient_reliance"]
+                _check(isinstance(related, list) and bool(related)
+                       and all(isinstance(attribute, str)
+                               and _ATTRIBUTE_ID.fullmatch(attribute)
+                               for attribute in related)
+                       and len(related) == len(set(related))
+                       and all(any((attribute, decision) in when
+                                   for decision in ("permit", "conditional"))
+                               for attribute in related)
+                       and isinstance(requirements, list) and bool(requirements)
+                       and all(isinstance(attribute, str)
+                               and _ATTRIBUTE_ID.fullmatch(attribute)
+                               for attribute in requirements)
+                       and len(requirements) == len(set(requirements))
+                       and all((attribute, "require") in when for attribute in requirements)
+                       and set(related).isdisjoint(requirements)
+                       and isinstance(applicability, dict)
+                       and set(applicability) == {"event", "quantifier", "material"}
+                       and all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
+                               for value in applicability.values())
+                       and isinstance(delivery, list) and bool(delivery)
+                       and all(isinstance(item, str) and _ATTRIBUTE_ID.fullmatch(item)
+                               for item in delivery)
+                       and len(delivery) == len(set(delivery))
+                       and isinstance(prerequisites, list) and bool(prerequisites)
+                       and all(isinstance(item, str) and item.strip() == item and item
+                               for item in prerequisites)
+                       and all(isinstance(disclosure[field], str)
+                               and disclosure[field].strip() == disclosure[field]
+                               and disclosure[field]
+                               for field in ("summary", "consequence")),
+                       f"rule {identifier}: disclosure differs from exact profile decisions")
+                _check(isinstance(limits, list)
+                       and all(isinstance(item, dict)
+                               and set(item) == {"attribute", "scope"}
+                               and isinstance(item["attribute"], str)
+                               and any(attribute == item["attribute"]
+                                       for attribute, _ in (*when, *omissions))
+                               and isinstance(item["scope"], str)
+                               and item["scope"].strip() == item["scope"]
+                               and item["scope"] for item in limits)
+                       and len({item["attribute"] for item in limits}) == len(limits),
+                       f"rule {identifier}: invalid profile attribute limit")
+                _check(isinstance(reliance, dict)
+                       and set(reliance) == {"when", "evidence_source", "requires_all",
+                                             "effect", "onward_distribution"}
+                       and all(isinstance(reliance[field], str)
+                               and _ATTRIBUTE_ID.fullmatch(reliance[field])
+                               for field in ("when", "evidence_source"))
+                       and isinstance(reliance["requires_all"], list)
+                       and bool(reliance["requires_all"])
+                       and all(isinstance(item, str) and _ATTRIBUTE_ID.fullmatch(item)
+                               for item in reliance["requires_all"])
+                       and len(reliance["requires_all"])
+                           == len(set(reliance["requires_all"]))
+                       and all(isinstance(reliance[field], str)
+                               and reliance[field].strip() == reliance[field]
+                               and reliance[field]
+                               for field in ("effect", "onward_distribution")),
+                       f"rule {identifier}: invalid recipient reliance condition")
         profile_key, profile_version = raw.get("profile_key"), raw.get("profile_version")
         if not self.synthetic:
             _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
@@ -355,7 +450,8 @@ class ClauseLibrary:
         if raw["kind"] == "allow-composition":
             rule_record.update(clauses=refs, template_sha256=template_sha256,
                                omissions=list(omissions),
-                               omitted_categories=list(omitted_categories))
+                               omitted_categories=list(omitted_categories),
+                               profile_disclosures=list(disclosures))
         rule_digest = _fingerprint(rule_record)
         subject = None
         if not self.synthetic:
@@ -389,7 +485,10 @@ class ClauseLibrary:
                 "profile_key": profile_key, "profile_version": profile_version,
                 "profile_entity_id": raw.get("profile_entity_id"),
                 "clauses": profile_clauses, "template_sha256": template_sha256,
-                "omissions": omissions, "omitted_categories": omitted_categories}
+                "omissions": omissions, "omitted_categories": omitted_categories,
+                "profile_disclosures": json.dumps(list(disclosures), sort_keys=True,
+                                                  separators=(",", ":"),
+                                                  ensure_ascii=False, allow_nan=False)}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
@@ -414,7 +513,11 @@ class ClauseLibrary:
                                "spec_sha256": raw["spec_sha256"],
                                "text_route": route},
                        subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
-        return dict(raw)
+        try:
+            # JSON normalization strips caller-defined copy hooks and nested aliases.
+            return json.loads(json.dumps(raw, sort_keys=True, allow_nan=False))
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("invalid exact existing-license equivalence") from error
 
     def _check_cycles(self):
         pending = set()
@@ -433,12 +536,53 @@ class ClauseLibrary:
         for identifier in self.clauses:
             visit(identifier)
 
+    def _check_rule_inventory_pin(self):
+        """Keep validated rule records and claim bindings fixed after load."""
+        try:
+            current = _fingerprint(self.rules)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("validated composition rule inventory changed") from error
+        _check(current == self._rule_inventory_pin,
+               "validated composition rule inventory changed")
+
     def matching_rules(self, decisions):
-        return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
+        self._check_rule_inventory_pin()
+        return [deepcopy(rule) for rule in self.rules if _match(rule["when"], decisions)]
+
+    def _check_profile_rule_pin(self, rule):
+        """Reject live record changes after its exact SCES binding was checked."""
+        try:
+            record = {
+                "id": rule["id"], "version": rule["version"], "kind": rule["kind"],
+                "when": list(rule["when"]), "message": rule["message"],
+                "question_ids": list(rule["question_ids"]),
+                "profile_key": rule["profile_key"],
+                "profile_version": rule["profile_version"],
+                "profile_entity_id": rule["profile_entity_id"],
+                "clauses": [{key: self.clauses[identifier][key] for key in
+                             ("id", "version", "text_sha256", "record_sha256")}
+                            for identifier in rule["clauses"]],
+                "template_sha256": rule["template_sha256"],
+                "omissions": list(rule["omissions"]),
+                "omitted_categories": list(rule["omitted_categories"]),
+                "profile_disclosures": json.loads(rule["profile_disclosures"]),
+            }
+        except (KeyError, TypeError, ValueError, IndexError) as error:
+            raise ClauseError("validated whole-license profile rule changed") from error
+        _check(rule["rule_sha256"] == self._rule_pins.get(rule["id"])
+               and _fingerprint(record) == self._rule_pins[rule["id"]],
+               "validated whole-license profile rule changed")
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 omitted_categories=()):
         """Return text and provenance, or explicit unsupported and conflict items."""
+        self._check_rule_inventory_pin()
+        try:
+            current_clauses = _fingerprint(self.clauses)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ClauseError("validated clause inventory changed") from error
+        _check(current_clauses == self._clause_inventory_pin,
+               "validated clause inventory changed")
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
         _check(isinstance(omitted_categories, (list, tuple, set, frozenset))
@@ -541,6 +685,8 @@ class ClauseLibrary:
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
         applied_profile = None
         if profiles:
+            for profile in profiles:
+                self._check_profile_rule_pin(profile)
             eligible_ids = {row["id"] for row in eligible}
             viable = [profile for profile in profiles
                       if frozenset(profile["clauses"]) <= eligible_ids
@@ -601,9 +747,10 @@ class ClauseLibrary:
                 "text_sha256": clause["text_sha256"],
                 "record_sha256": clause["record_sha256"],
                 "rendered_sha256": sha256(filled.encode("utf-8")).hexdigest(),
-                "qualifications": clause["qualifications"], "source": clause["source"],
-                "applicability": clause["applicability"], "text": filled,
+                "qualifications": deepcopy(clause["qualifications"]),
+                "source": deepcopy(clause["source"]),
+                "applicability": deepcopy(clause["applicability"]), "text": filled,
             })
         text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
         return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": [],
-                "applied_rule": applied_profile}
+                "applied_rule": deepcopy(applied_profile)}

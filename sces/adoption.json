@@ -23,6 +23,13 @@
     "identifier-deprecation": {"scope_dimensions": ["authority", "upstream-release"], "categories": ["documented", "historical"], "targeted_review": false},
     "official-classification": {"scope_dimensions": ["classifying-authority", "edition", "revision"], "categories": ["documented", "historical"], "targeted_review": false},
     "historical-relationship": {"scope_dimensions": ["authority", "revision"], "categories": ["documented", "historical", "derived"], "targeted_review": true},
-    "cross-index-relationship": {"scope_dimensions": ["owning-revision", "target-revision"], "categories": ["documented", "derived"], "targeted_review": true}
+    "cross-index-relationship": {"scope_dimensions": ["owning-revision", "target-revision"], "categories": ["documented", "derived"], "targeted_review": true},
+    "clause-identity": {"scope_dimensions": ["authority", "revision"], "categories": ["documented"], "targeted_review": true},
+    "composition-profile-identity": {"scope_dimensions": ["authority", "revision"], "categories": ["documented"], "targeted_review": true},
+    "clause-meaning": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "clause-reuse": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "rights-holder", "reuse-action"], "categories": ["normative", "derived"], "targeted_review": true},
+    "clause-composition": {"scope_dimensions": ["clause-id", "clause-version", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true},
+    "rule-composition": {"scope_dimensions": ["profile-key", "profile-version", "rule-id", "rule-version", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true},
+    "license-equivalence": {"scope_dimensions": ["edition", "representation", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true}
   }
 }

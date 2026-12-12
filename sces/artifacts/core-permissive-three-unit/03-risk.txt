@@ -1,0 +1,5 @@
+Warranties and liability
+
+The licensor disclaims all express and implied warranties about the covered software. The disclaimer covers title and noninfringement as well as merchantability and fitness for the recipient's particular purpose. This license includes no undertaking to defend or indemnify a recipient.
+
+A recipient may recover no damages from the licensor for losses caused by the covered software itself or by that recipient's use or distribution of it. The disclaimer and damages limit yield to mandatory law and to any separate written commitment by the licensor that provides otherwise.
