@@ -4,13 +4,17 @@ import json
 from pathlib import Path
 import unittest
 
-from jsonschema import Draft202012Validator
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:  # Platform tests run without optional schema-validation dependencies.
+    Draft202012Validator = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class EntityKeySchemaTests(unittest.TestCase):
+    @unittest.skipIf(Draft202012Validator is None, "jsonschema is not installed")
     def test_clause_and_profile_keys_are_kind_specific(self):
         schema = json.loads((ROOT / "schemas/domain/registry-v1.schema.json").read_text())
         validator = Draft202012Validator({"$defs": schema["$defs"],
