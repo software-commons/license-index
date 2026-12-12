@@ -25,7 +25,7 @@ _VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
-_RULE_KINDS = {"contradiction", "risk", "require_answer"}
+_RULE_KINDS = {"contradiction", "risk", "require_answer", "allow-composition"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
 
@@ -287,20 +287,55 @@ class ClauseLibrary:
         question_ids = tuple(raw.get("question_ids", ()))
         _check(all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
                    for value in question_ids), f"rule {identifier} has invalid question IDs")
-        _check(raw["kind"] == "risk" or bool(question_ids),
+        _check(raw["kind"] in {"risk", "allow-composition"} or bool(question_ids),
                f"rule {identifier} requires targeted question IDs")
+        profile_clauses = ()
+        template_sha256 = None
+        if raw["kind"] == "allow-composition":
+            refs = raw.get("clauses")
+            _check(isinstance(refs, list) and bool(refs)
+                   and all(isinstance(ref, dict)
+                           and all(isinstance(ref.get(key), str) for key in
+                                   ("id", "version", "text_sha256", "record_sha256"))
+                           for ref in refs),
+                   f"rule {identifier}: exact ordered clause records are required")
+            profile_clauses = tuple(ref["id"] for ref in refs)
+            _check(len(set(profile_clauses)) == len(profile_clauses),
+                   f"rule {identifier}: duplicate profile clause")
+            for ref in refs:
+                clause = self.clauses.get(ref["id"])
+                _check(clause is not None and all(clause[key] == ref[key] for key in
+                                                  ("version", "text_sha256", "record_sha256")),
+                       f"rule {identifier}: profile clause bytes or record changed")
+            ordered = tuple(sorted(profile_clauses,
+                                   key=lambda key: (self.clauses[key]["order"], key)))
+            _check(profile_clauses == ordered,
+                   f"rule {identifier}: profile clause order changed")
+            template = "\n\n".join(self.clauses[key]["text"].rstrip()
+                                    for key in profile_clauses).rstrip() + "\n"
+            template_sha256 = sha256(template.encode("utf-8")).hexdigest()
+            _check(raw.get("template_sha256") == template_sha256,
+                   f"rule {identifier}: whole profile template digest changed")
+            expressed = {pair for key in profile_clauses
+                         for pair in self.clauses[key]["expresses"]}
+            _check(set(when) == expressed
+                   and all(decision != "explicit_absence" for _, decision in when),
+                   f"rule {identifier}: profile decisions differ from clauses")
         profile_key, profile_version = raw.get("profile_key"), raw.get("profile_version")
         if not self.synthetic:
             _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
                    and isinstance(profile_version, str) and _VERSION.fullmatch(profile_version),
                    f"rule {identifier}: exact composition profile key and version are required")
-        rule_digest = _fingerprint({
+        rule_record = {
             "id": identifier, "version": raw["version"], "kind": raw["kind"],
             "when": list(when), "message": raw["message"],
             "question_ids": list(question_ids),
             "profile_key": profile_key, "profile_version": profile_version,
             "profile_entity_id": raw.get("profile_entity_id"),
-        })
+        }
+        if raw["kind"] == "allow-composition":
+            rule_record.update(clauses=refs, template_sha256=template_sha256)
+        rule_digest = _fingerprint(rule_record)
         subject = None
         if not self.synthetic:
             profile_id = raw.get("profile_entity_id")
@@ -331,7 +366,8 @@ class ClauseLibrary:
                 "question_ids": question_ids, "qualification": raw["qualification"],
                 "rule_sha256": rule_digest,
                 "profile_key": profile_key, "profile_version": profile_version,
-                "profile_entity_id": raw.get("profile_entity_id")}
+                "profile_entity_id": raw.get("profile_entity_id"),
+                "clauses": profile_clauses, "template_sha256": template_sha256}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
@@ -465,7 +501,26 @@ class ClauseLibrary:
             failed.add(selected)
             return None
 
-        expanded = search(frozenset())
+        profiles = sorted((rule for rule in self.rules
+                           if rule["kind"] == "allow-composition"
+                           and set(rule["when"]) == requested),
+                          key=lambda rule: (rule["profile_key"] or "", rule["id"]))
+        if profiles:
+            expanded = None
+            eligible_ids = {row["id"] for row in eligible}
+            for profile in profiles:
+                fixed = frozenset(profile["clauses"])
+                if fixed <= eligible_ids and closure(fixed) == fixed:
+                    expanded = fixed
+                    break
+        elif not self.synthetic or any(rule["kind"] == "allow-composition"
+                                       for rule in self.rules):
+            return {"text": None, "clauses": [],
+                    "unsupported": [{"reason":
+                        "No selected whole-license composition profile covers these decisions."}],
+                    "conflicts": []}
+        else:
+            expanded = search(frozenset())
         if expanded is None:
             if exhausted:
                 return {"text": None, "clauses": [],

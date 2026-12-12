@@ -19,7 +19,7 @@ manifest, and the qualified clause catalog.
   independent reviews document proposed text and unresolved rights, scope,
   legal review, and SCES qualification gates.
 
-The 0.2.72 selection separately qualifies two scoped normalized attribute claims. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. [Seven additional reviewed claims](unselected-seven-20261210.md) are recorded for future selection but are not active facts or composable clauses.
+The 0.2.73 selection qualifies eight scoped normalized attribute claims. A separately reviewed PolyForm published-text reuse-rights claim remains unselected because its legacy subject is not a canonical registry identity. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. The [seven-claim checkpoint](unselected-seven-20261210.md) preserves their earlier unselected state; the text-rights claim is not a composable clause qualification.
 
 No packet is promoted by its presence here. A future production attribute
 binding requires a separately selected affirmative SCES `attribute-mapping`
