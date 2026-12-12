@@ -52,7 +52,7 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None)
 
 
 def load_knowledge(catalog, policy):
-    """Load checked local SCES data or an integrity-checked offline projection."""
+    """Load checked SCES data or explicitly unverified archive observations."""
     definitions = load_definitions(catalog.root / DEFINITIONS)
     if policy is not None:
         from .distribution import qualified_export, validate
@@ -86,15 +86,17 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256((catalog.root / BINDINGS).read_bytes()).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
+    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True,
+                                           archive_observation=True)
     load_attribute_bindings(catalog.root / BINDINGS, snapshot.revision)
-    require(snapshot.qualification == "selected-sces" and snapshot.revision == manifest.get("release")
+    require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions
             and isinstance(json.loads(claims_raw), list),
             "offline qualified snapshot release mismatch")
     return snapshot, {"release": {"release": snapshot.revision},
-                      "claims": json.loads(claims_raw), "entities": entities}
+                      "claims": [], "entities": [],
+                      "archived_claims_count": len(json.loads(claims_raw))}
 
 
 def _answer_actions(path):
@@ -149,6 +151,10 @@ def _present_question(question, count):
 def _format_selection(result):
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
+    archived = result["knowledge_qualification"] == "archive-observation"
+    if archived:
+        lines.append("Offline facts are unverified archive observations. Use --policy with the pinned SCES checkout for a qualified recommendation.")
+    evidence_label = "Archived observation" if archived else "Selected SCES"
     tiers = result["tiers"]
     lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
     if result["status"] == "no_substantive_answers":
@@ -208,7 +214,7 @@ def _format_selection(result):
             lines.append("Check installation recipe: license-index add " + recommended["identifiers"][0]
                          + " --dry-run")
     else:
-        lines.append("No unique recommendation is justified by the selected evidence.")
+        lines.append("No unique qualified recommendation is justified by the available evidence.")
         for item in result.get("best_supported", ())[:3]:
             assessed = [f"{key}: {value['outcome']}" for key, value in item["evaluations"].items()
                         if value["outcome"] != "skipped"]
@@ -220,7 +226,7 @@ def _format_selection(result):
                         claim = evidence.get("claim") or {}
                         if not claim:
                             continue
-                        lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@"
+                        lines.append(f"  {evidence_label} {claim.get('id', 'unknown')}@"
                                      f"{claim.get('revision', '?')}: "
                                      + evidence.get("statement", ""))
                         for condition in evidence.get("conditions", ()):
@@ -326,6 +332,9 @@ def generate_command(catalog, args):
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
     library_data = json.loads((catalog.root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+    require(args.policy is not None or not any(library_data.get(key) for key in
+                                           ("clauses", "rules", "equivalences")),
+            "production generation from an offline archive requires --policy with the pinned SCES checkout")
     library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
                             eligible_entities=provenance.get("entities", ()))
     session = GenerationSession(
@@ -405,7 +414,8 @@ def generate_command(catalog, args):
                 _print_line("Review: " + notice["message"])
     package = session.package()
     result = {"package": package, "next_question": session.next_question(),
-              "knowledge_revision": snapshot.revision}
+              "knowledge_revision": snapshot.revision,
+              "knowledge_qualification": snapshot.qualification}
     if args.write:
         if args.archive is not None:
             result["installation"] = session.install_archive(args.archive, force=args.force)
@@ -415,6 +425,8 @@ def generate_command(catalog, args):
         raise DataError("--archive requires --write")
     sections = [f"Generation status: {package['status']}",
                 f"Knowledge release: {snapshot.revision}"]
+    if snapshot.qualification == "archive-observation":
+        sections.append("Offline archive observations are unverified; production text requires --policy and pinned SCES validation.")
     for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
         value = package[name]
         sections.append(f"--- {name} ---\n"

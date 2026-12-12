@@ -4,15 +4,18 @@ from argparse import Namespace
 from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from tools.index import parser
 from tools.licensing_cli import (_checked_offline_clause_provenance,
-                                 choose_command, generate_command)
-from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
-from tools.records import DataError
+                                 choose_command, generate_command, load_knowledge)
+from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
+                                       LicenseCandidate, load_definitions)
+from tools.records import DataError, encode
+from tools.selection_engine import SelectionSession
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,6 +23,50 @@ REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="u
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
+        # A modified projected permission can have a self-consistent sibling manifest.
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        fact = AttributeFact(
+            state="prohibit", claim={"kind": "claim", "id": "archived-source", "revision": 1},
+            statement="Altered archive observation", qualification="selected-sces",
+            projection={"kind": "direct-tagged-claim", "schema": "licensing-attribute/v1"})
+        snapshot = KnowledgeSnapshot(
+            REVISION, definitions, (LicenseCandidate(
+                id="00000000000040008000000000000000", name="Archive candidate",
+                edition="1", identifiers=(), facts={"use_software": (fact,)}),),
+            "selected-sces", "a" * 40)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            licensing = root / "licensing"
+            licensing.mkdir()
+            for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
+                target = licensing / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            payload = encode(snapshot.to_dict())
+            claims = b"[]"
+            (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
+            (licensing / "selected-claims-v1.json").write_bytes(claims)
+            manifest = {
+                "schema_version": "1.0.0", "status": "checked-development-projection",
+                "release": REVISION, "source_commit": "a" * 40,
+                "sha256": sha256(payload).hexdigest(),
+                "selected_claims_sha256": sha256(claims).hexdigest(),
+                "definitions_sha256": sha256((licensing / "attributes/v1.json").read_bytes()).hexdigest(),
+                "bindings_sha256": sha256((licensing / "attribute-bindings/v1.json").read_bytes()).hexdigest(),
+            }
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
+            loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+        self.assertEqual(loaded.qualification, "archive-observation")
+        self.assertEqual(loaded.candidates[0].facts["use_software"][0].qualification,
+                         "archive-observation")
+        self.assertEqual(provenance["claims"], [])
+        session = SelectionSession(loaded)
+        session.answer("use_software", "prohibit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["status"], "unverified_archive")
+        self.assertIsNone(result["recommended"])
+
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
         catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
         entities = json.dumps([{"id": "accepted-clause", "kind": "clause"}]).encode()

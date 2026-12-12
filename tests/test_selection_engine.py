@@ -435,6 +435,21 @@ class SelectionTests(unittest.TestCase):
                        context={"territory": "zone-b"})
         self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
 
+    def test_known_scope_mismatch_wins_over_missing_activity(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "permit", "applicability": {
+                    "activity": "covered-use", "material": "covered-source"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+        session.revise("use", "permit", strength="mandatory", context={
+            "activity": "covered-use", "material": "covered-source"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "supported")
+
     def test_scoped_fact_can_prompt_without_generalizing_it(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "a", "name": "A", "facts": {"use": {
@@ -450,7 +465,7 @@ class SelectionTests(unittest.TestCase):
         progress = session.answer("use", "permit", strength="mandatory")
         self.assertEqual(progress["candidate_count"], 2)
         self.assertEqual({item["tier"] for item in session.inspect_candidates()},
-                         {"conditional", "unresolved"})
+                         {"unresolved"})
         self.assertIsNone(session.result()["recommended"])
 
     def test_simple_question_wins_comparable_information(self):

@@ -215,9 +215,9 @@ class AttributeFact:
                 "invalid fact conditions")
         require(all(isinstance(key, str) and isinstance(value, str)
                     for key, value in self.applicability.items()), "invalid applicability")
-        require(self.qualification in {"selected-sces", "synthetic"},
+        require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid attribute qualification")
-        if self.qualification == "selected-sces":
+        if self.qualification in {"selected-sces", "archive-observation"}:
             require(self.claim is not None and self.statement,
                     "selected fact requires its exact claim and statement")
             require(isinstance(self.claim, dict) and self.claim.get("kind") == "claim"
@@ -277,7 +277,7 @@ class KnowledgeSnapshot:
     source_commit: str | None = None
 
     def __post_init__(self):
-        require(self.qualification in {"selected-sces", "synthetic"},
+        require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid knowledge qualification")
         require(len({item.id for item in self.definitions}) == len(self.definitions),
                 "duplicate attribute definitions")
@@ -286,30 +286,32 @@ class KnowledgeSnapshot:
         ids = {item.id for item in self.definitions}
         require(all(set(candidate.facts) <= ids for candidate in self.candidates),
                 "candidate refers to undefined attribute")
-        if self.qualification == "selected-sces":
+        if self.qualification in {"selected-sces", "archive-observation"}:
             require(isinstance(self.source_commit, str)
                     and bool(re.fullmatch(r"[0-9a-f]{40}", self.source_commit)),
                     "selected knowledge requires a pinned source commit")
             require(all(bool(OPAQUE_ID.fullmatch(candidate.id))
                         and candidate.kind == "license" and candidate.state == "active"
-                        and all(fact.qualification == "selected-sces"
+                        and all(fact.qualification == self.qualification
                                 for values in candidate.facts.values() for fact in values)
                         for candidate in self.candidates),
                     "invalid selected candidate or fact")
 
     @classmethod
     def from_dict(cls, data: Mapping, *, verified_manifest: bool = False,
-                  allow_synthetic: bool = False):
-        """Restore a serialized snapshot after its archive digest was verified.
+                  allow_synthetic: bool = False, archive_observation: bool = False):
+        """Restore a serialized snapshot after checking its archive digest.
 
-        Callers must verify an offline manifest against the exact serialized bytes
-        before passing ``verified_manifest=True``. Synthetic data requires a
-        separate explicit flag and is never treated as selected SCES knowledge.
+        A sibling manifest is not a trust anchor. Offline callers must set
+        ``archive_observation=True`` so self-consistent edited bytes cannot
+        masquerade as a fresh pinned-policy SCES validation.
         """
         require(isinstance(data, dict) and data.keys() == {
             "revision", "qualification", "source_commit", "definitions", "candidates"
         }, "invalid serialized knowledge snapshot")
         qualification = data["qualification"]
+        require(not archive_observation or (qualification == "selected-sces" and verified_manifest),
+                "archive observations require an integrity-checked selected projection")
         require((qualification == "selected-sces" and verified_manifest)
                 or (qualification == "synthetic" and allow_synthetic),
                 "unverified or synthetic knowledge cannot be loaded as qualified")
@@ -335,7 +337,7 @@ class KnowledgeSnapshot:
                         claim=value["claim"], statement=value["statement"],
                         limitations=tuple(value["limitations"]),
                         sources=tuple(value["sources"]),
-                        qualification=value["qualification"],
+                        qualification=("archive-observation" if archive_observation else value["qualification"]),
                         projection=value.get("projection", {}),
                     ) for value in values
                 )
@@ -344,7 +346,8 @@ class KnowledgeSnapshot:
                 identifiers=tuple(row["identifiers"]), facts=facts,
                 state=row["state"], kind=row["kind"],
             ))
-        return cls(data["revision"], definitions, tuple(candidates), qualification,
+        return cls(data["revision"], definitions, tuple(candidates),
+                   "archive-observation" if archive_observation else qualification,
                    data["source_commit"])
 
     @classmethod

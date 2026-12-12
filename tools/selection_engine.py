@@ -58,21 +58,21 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
         if key in fact.scope and answer.context[key] != fact.scope[key]:
             return "inapplicable"
-    for key, expected in fact.applicability.items():
-        actual = answer.context.get(key)
-        if actual is None:
-            return "conditional"
-        if actual != expected:
-            return "inapplicable"
     # SCES scope can be narrower than a normalized attribute tag. A selected
     # mapping must explicitly review any translation of these dimensions into
     # applicability; otherwise require an exact context before matching.
+    required = dict(fact.applicability)
     for key in _scope_fields(fact) - fact.applicability.keys():
+        required[key] = fact.scope[key]
+    missing = False
+    for key, expected in required.items():
         actual = answer.context.get(key)
         if actual is None:
-            return "conditional"
-        if actual != fact.scope[key]:
+            missing = True
+        elif actual != expected:
             return "inapplicable"
+    if missing:
+        return "conditional"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
@@ -337,7 +337,8 @@ class SelectionSession:
         if substantive and demonstrated:
             top = _rank_key(demonstrated[0])[:4]
             front_runners = [item for item in demonstrated if _rank_key(item)[:4] == top]
-        unique = substantive and len(front_runners) == 1 and not uncertain
+        unique = (substantive and len(front_runners) == 1 and not uncertain
+                  and self.snapshot.qualification != "archive-observation")
         recommended = front_runners[0] if unique else None
         if recommended is not None:
             candidate = next(item for item in self.snapshot.candidates
@@ -363,6 +364,7 @@ class SelectionSession:
         return {
             **self.progress(),
             "status": ("no_substantive_answers" if not substantive
+                       else "unverified_archive" if self.snapshot.qualification == "archive-observation"
                        else "no_candidate" if not eligible else "unique_supported" if unique
                        else "supported_with_uncertainty" if len(front_runners) == 1
                        else "unresolved_or_tied"),
