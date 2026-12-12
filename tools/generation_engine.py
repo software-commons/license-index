@@ -39,7 +39,7 @@ def _validate_parameter(value, rule, label):
     kind = rule["type"]
     if kind == "string":
         _check(isinstance(value, str) and value.strip() == value and bool(value)
-               and not any(ord(char) < 32 or ord(char) == 127 for char in value),
+               and value.isprintable(),
                f"{label} needs nonempty, single-line text")
         _check("min" not in rule or len(value) >= rule["min"],
                f"{label} is shorter than the minimum length")
@@ -49,7 +49,8 @@ def _validate_parameter(value, rule, label):
             _check(re.fullmatch(rule["pattern"], value) is not None,
                    f"{label} does not match the required format")
         return value
-    _check(type(value) in {int, float} and math.isfinite(value),
+    _check(type(value) in {int, float}
+           and (type(value) is int or math.isfinite(value)),
            f"{label} requires a finite number")
     if kind == "integer":
         _check(type(value) is int, f"{label} requires an integer")
@@ -323,8 +324,7 @@ class GenerationSession:
             _check(re.fullmatch(r"[A-Z][A-Z0-9_]*", name) is not None,
                    "invalid license text variable")
             _check(isinstance(decision, str) and decision.strip() == decision
-                   and bool(decision) and not any(ord(char) < 32 or ord(char) == 127
-                                              for char in decision),
+                   and bool(decision) and decision.isprintable(),
                    "license text value must be explicit single-line text")
             self.variables[name] = decision
             stored = {"question": question_id, "value": decision}

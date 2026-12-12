@@ -384,8 +384,7 @@ class ClauseLibrary:
         context = {} if context is None else dict(context)
         _check(all(isinstance(key, str) and isinstance(value, str)
                    and value.strip() and value == value.strip()
-                   and not any(ord(character) < 32 or ord(character) == 127
-                               for character in value)
+                   and value.isprintable()
                    for key, value in variables.items()),
                "template variables must be explicit, single-line text")
         requested = {(key, value) for key, value in decisions.items()

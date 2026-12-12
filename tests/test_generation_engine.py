@@ -167,6 +167,26 @@ class QuestionnaireTests(unittest.TestCase):
                             for row in outcome["new_notifications"]))
         self.assertIn("warranty", current.specification()["relationships"]["explicit_omissions"])
 
+    def test_large_integer_parameter_is_finite_without_float_conversion(self):
+        current = session()
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional")
+        large = 10 ** 309
+        current.answer("parameter:commercial_use:threshold", large)
+        self.assertEqual(current.answers["commercial_use"]["parameters"]["threshold"], large)
+
+    def test_unicode_line_separator_is_rejected_at_input_and_composition(self):
+        current = session()
+        with self.assertRaisesRegex(GenerationError, "single-line"):
+            current.answer("variable:PROJECT_NAME", "First\u2028Second")
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional")
+        with self.assertRaisesRegex(GenerationError, "single-line"):
+            current.answer("condition:commercial_use", "First\u2028Second")
+        with self.assertRaisesRegex(ClauseError, "single-line"):
+            library().compose({"usage": "permit"},
+                              variables={"PROJECT_NAME": "First\u2028Second"})
+
     def test_remove_withdraws_category_and_recorded_detail(self):
         current = session()
         current.answer("category:commercial", "specify")
