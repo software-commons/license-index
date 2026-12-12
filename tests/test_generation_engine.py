@@ -9,7 +9,6 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 from io import BytesIO
-from jsonschema import ValidationError
 
 from tools.clause_library import ClauseError, ClauseLibrary
 from tools.generation_engine import GenerationError, GenerationSession
@@ -17,7 +16,6 @@ from tools.li_install import InstallError
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
 from tools.qualification import _binding_specs, _validate_entities
 from tools.records import encode
-from tools.schema_check import validate_generated_package
 
 
 MEANING = {"kind": "claim", "id": "synthetic-meaning", "revision": 1}
@@ -591,6 +589,11 @@ class ClauseTests(unittest.TestCase):
 
 class PackageTests(unittest.TestCase):
     def test_exported_json_members_match_published_schemas(self):
+        try:
+            from jsonschema import ValidationError
+            from tools.schema_check import validate_generated_package
+        except ImportError:
+            self.skipTest("jsonschema is only installed in the schema validation job")
         root = Path(__file__).resolve().parent.parent
         package = self.ready().package()
         validate_generated_package(package, root)
