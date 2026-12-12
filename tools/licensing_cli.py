@@ -114,7 +114,7 @@ def _answer_actions(path):
         return []
     raw = sys.stdin.buffer.read() if str(path) == "-" else Path(path).read_bytes()
     try:
-        data = json.loads(raw)
+        data = json.loads(raw, parse_float=_exact_json_float)
     except (ValueError, UnicodeError) as error:
         raise DataError(f"invalid answers JSON: {error}") from error
     if isinstance(data, list):
@@ -122,6 +122,22 @@ def _answer_actions(path):
     require(isinstance(data, dict) and isinstance(data.get("answers"), list),
             "answers must be a list or an object with an answers list")
     return data["answers"]
+
+
+def _exact_json_float(raw):
+    """Preserve a JSON decision number or reject a lossy conversion."""
+    exact = Decimal(raw)
+    if not exact.is_finite():
+        raise ValueError("non-finite answer number")
+    if exact == exact.to_integral_value():
+        return int(exact)
+    try:
+        approximate = float(exact)
+    except OverflowError as error:
+        raise ValueError("answer number cannot be represented exactly") from error
+    if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
+        raise ValueError("answer number cannot be represented exactly")
+    return approximate
 
 
 def _print_line(value=""):

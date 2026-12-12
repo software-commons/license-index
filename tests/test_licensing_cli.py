@@ -2,6 +2,7 @@
 
 from argparse import Namespace
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,7 +12,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.index import parser
-from tools.licensing_cli import (_checked_offline_clause_provenance,
+from tools.licensing_cli import (_answer_actions, _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
 from tools.distribution import bundle, validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
@@ -396,6 +397,42 @@ class LicensingCliTests(unittest.TestCase):
                 policy=None, answers=None, json=False, write=False, archive=None))
         decision = result["package"]["license.json"]["decisions"][0]
         self.assertEqual(decision["parameters"]["threshold"], exact)
+
+    def test_generate_json_number_preserves_exact_decision_from_file_and_stdin(self):
+        definition = AttributeDefinition(
+            id="commercial_limit", category="commercial", complexity=1,
+            question="Set a commercial revenue limit?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "number", "prompt": "Annual limit?",
+                                      "required_when": ["conditional"], "min": 0}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        payload = (b'[{"question_id":"category:commercial","decision":"specify"},'
+                   b'{"question_id":"commercial_limit","decision":"conditional",'
+                   b'"parameters":{"threshold":9007199254740993.0}}]')
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "answers.json"
+            source.write_bytes(payload)
+            for answer_path in (source, Path("-")):
+                with self.subTest(answer_path=str(answer_path)), \
+                        patch("tools.licensing_cli.load_knowledge",
+                              return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                        patch("tools.licensing_cli.load_category_prompts",
+                              return_value={"commercial": "Set commercial terms?"}), \
+                        patch("tools.licensing_cli.sys.stdin",
+                              SimpleNamespace(buffer=BytesIO(payload))):
+                    result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                        policy=None, answers=answer_path, json=True,
+                        write=False, archive=None))
+                decision = result["package"]["license.json"]["decisions"][0]
+                self.assertEqual(decision["parameters"]["threshold"], 9007199254740993)
+
+    def test_generate_json_number_rejects_lossy_fraction(self):
+        payload = (b'[{"question_id":"commercial_limit","decision":"conditional",'
+                   b'"parameters":{"threshold":0.10000000000000001}}]')
+        with patch("tools.licensing_cli.sys.stdin",
+                   SimpleNamespace(buffer=BytesIO(payload))):
+            with self.assertRaisesRegex(DataError, "cannot be represented exactly"):
+                _answer_actions(Path("-"))
 
 
 if __name__ == "__main__":
