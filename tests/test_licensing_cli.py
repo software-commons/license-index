@@ -10,13 +10,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
-from jsonschema import ValidationError
 
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
                                  _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
-from tools.schema_check import _validate_local
 from tools.distribution import bundle, validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
@@ -35,6 +33,11 @@ TEST_GENERATION_PROVENANCE = {
 
 class LicensingCliTests(unittest.TestCase):
     def test_snapshot_contract_requires_selected_claim_and_reviewed_mapping(self):
+        try:
+            from jsonschema import ValidationError
+            from tools.schema_check import _validate_local
+        except ImportError:
+            self.skipTest("schema dependency is covered by the dedicated schema validation job")
         schema = json.loads((ROOT / "schemas/domain/licensing-snapshot-v1.schema.json").read_bytes())
         fact_schema = {"$schema": schema["$schema"], "$defs": schema["$defs"],
                        "$ref": "#/$defs/fact"}
