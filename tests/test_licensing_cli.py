@@ -667,6 +667,19 @@ class LicensingCliTests(unittest.TestCase):
 
 
 class LegacyReleaseCatalogTests(unittest.TestCase):
+    def test_legacy_offline_bundle_has_no_adaptive_catalog(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            (root / "tools/licensing_framework.py").write_text("# bundled engine\n", encoding="utf-8")
+            (root / "catalog.json").write_text("{}\n", encoding="utf-8")
+            report = {"release": "bulk-protected-integration-0-2-71"}
+            self.assertEqual(validate_licensing_inputs(SimpleNamespace(root=root), report, []),
+                             {"attributes": 0, "clauses": 0, "composition_rules": 0})
+            (root / "catalog.json").unlink()
+            with self.assertRaisesRegex(DataError, "outside a legacy offline bundle"):
+                validate_licensing_inputs(SimpleNamespace(root=root), report, [])
+
     def test_pre_engine_release_uses_only_empty_unqualified_catalogs(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

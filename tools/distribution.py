@@ -1216,10 +1216,15 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
 
     definitions_path, bindings_path, library_path = (catalog.root / name
                                                      for name in LICENSING_CATALOGS)
-    if (not definitions_path.exists() and not library_path.exists()
-            and not bindings_path.exists()
-            and not (catalog.root / "tools/licensing_framework.py").exists()):
-        # Older data-only fixtures and discovery inputs have no engine package.
+    if not any(path.exists() for path in (definitions_path, bindings_path, library_path)):
+        if not (catalog.root / "tools/licensing_framework.py").exists():
+            # Older data-only fixtures and discovery inputs have no engine package.
+            return {"attributes": 0, "clauses": 0, "composition_rules": 0}
+        require((catalog.root / DISCOVERY_EXPORT).is_file()
+                and not any(any(key.startswith("licensing-") for key in row["claim"]["scope"])
+                            for row in claims),
+                "licensing catalogs are required outside a legacy offline bundle")
+        # A legacy archive has no adaptive projection or selected licensing facts.
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}
     catalog_bytes = catalog_bytes if catalog_bytes is not None else licensing_catalog_bytes(catalog, report)
     if report is not None and catalog_bytes is None:
