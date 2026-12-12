@@ -1,0 +1,53 @@
+{
+  "status": "unselected-candidate",
+  "bindings": [
+    {
+      "claim": {
+        "kind": "claim",
+        "id": "polyform-free-trial-1-0-0-redistribute-binary",
+        "revision": 1
+      },
+      "mapping_claim": {
+        "kind": "claim",
+        "id": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping",
+        "revision": 1
+      },
+      "attribute_id": "redistribute_binary",
+      "state": "prohibit",
+      "conditions": [
+        "The licensor must actually make the software available under this exact publisher form.",
+        "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
+        "The compiled artifact being distributed is a copy of software covered by this form."
+      ],
+      "applicability": {
+        "edition": "polyform-free-trial-1.0.0",
+        "material": "software-actually-offered-under-the-publisher-form",
+        "activity": "distributing-compiled-copies"
+      }
+    },
+    {
+      "claim": {
+        "kind": "claim",
+        "id": "polyform-free-trial-1-0-0-redistribute-source",
+        "revision": 1
+      },
+      "mapping_claim": {
+        "kind": "claim",
+        "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping",
+        "revision": 1
+      },
+      "attribute_id": "redistribute_source",
+      "state": "prohibit",
+      "conditions": [
+        "The licensor must actually make the software available under this exact publisher form.",
+        "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
+        "The source being distributed is a copy of software covered by this form."
+      ],
+      "applicability": {
+        "edition": "polyform-free-trial-1.0.0",
+        "material": "software-actually-offered-under-the-publisher-form",
+        "activity": "distributing-source-copies"
+      }
+    }
+  ]
+}

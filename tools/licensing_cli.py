@@ -185,6 +185,53 @@ def _choose_qualified_conditions(snapshot, attribute_id):
     return None if reply == "0" else packages[int(reply) - 1]
 
 
+def _confirm_qualified_prohibition(snapshot, attribute_id):
+    """Ask for an explicit assertion about one exact selected prohibition."""
+    packages = []
+    seen = set()
+    for candidate in snapshot.candidates:
+        if candidate.kind != "license" or candidate.state != "active":
+            continue
+        for fact in candidate.facts.get(attribute_id, ()):
+            if (fact.qualification != "selected-sces" or fact.state != "prohibit"
+                    or not fact.conditions or fact.claim is None):
+                continue
+            context = {**fact.applicability,
+                       **{key: fact.scope[key] for key in _scope_fields(fact)
+                          if key not in fact.applicability}}
+            key = (fact.claim["id"], fact.claim["revision"])
+            if key in seen:
+                continue
+            seen.add(key)
+            packages.append({"claim": dict(fact.claim), "conditions": list(fact.conditions),
+                             "context": context, "example": candidate.name,
+                             "provenance": fact.scope.get("provenance")})
+    if not packages:
+        return None
+    _print_line("A selected license term may prohibit this sharing. Confirm applicability only "
+                "if you know every listed fact holds for the software and planned activity.")
+    for number, package in enumerate(packages, 1):
+        _print_line(f"  {number}. {package['example']} — {package['claim']['id']}@"
+                    f"{package['claim']['revision']}")
+        for key, value in sorted(package["context"].items()):
+            _print_line(f"     {key.replace('_', ' ')}: {value.replace('-', ' ')}")
+        for condition in package["conditions"]:
+            _print_line("     • " + condition)
+        if package["provenance"]:
+            _print_line("     Source: " + package["provenance"])
+    reply = _read_line("Exact term number, or 0 if unconfirmed:")
+    require(reply.isdecimal() and 0 <= int(reply) <= len(packages),
+            "choose a listed term or 0")
+    if reply == "0":
+        return None
+    package = packages[int(reply) - 1]
+    answer = _read_line("Do the exact scope and every condition above apply here? [y/N]").casefold()
+    require(answer in {"", "y", "yes", "n", "no"}, "answer yes or no")
+    if answer not in {"y", "yes"}:
+        return None
+    return {key: package[key] for key in ("claim", "conditions", "context")} | {"confirmed": True}
+
+
 def _format_selection(result):
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
@@ -301,13 +348,15 @@ def choose_command(catalog, args):
         else:
             require(operation in {"answer", "revise"}, f"unknown answer action: {operation}")
             if operation == "revise":
-                supplied = {key: action[key] for key in ("strength", "conditions", "context")
+                supplied = {key: action[key] for key in ("strength", "conditions", "context",
+                                                     "applicability_confirmation")
                             if key in action}
                 session.revise(attribute_id, action.get("state"), **supplied)
             else:
                 session.answer(attribute_id, action.get("state"),
                                strength=action.get("strength", "preference"),
-                               conditions=action.get("conditions", ()), context=action.get("context"))
+                               conditions=action.get("conditions", ()), context=action.get("context"),
+                               applicability_confirmation=action.get("applicability_confirmation"))
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
                     "'remove ATTRIBUTE', or 'done'.")
@@ -343,10 +392,13 @@ def choose_command(catalog, args):
                         if detail:
                             conditions = (detail,)
                         context = {"material": "software"}
+                strength = pieces[3] if len(pieces) == 4 else prior.strength
+                confirmation = (_confirm_qualified_prohibition(snapshot, pieces[1])
+                                if pieces[2] == "permit" and strength == "mandatory" else None)
                 progress = session.revise(
-                    pieces[1], pieces[2],
-                    strength=pieces[3] if len(pieces) == 4 else prior.strength,
+                    pieces[1], pieces[2], strength=strength,
                     conditions=conditions, context=context,
+                    applicability_confirmation=confirmation,
                 )
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
@@ -372,8 +424,11 @@ def choose_command(catalog, args):
                 reply = _read_line("Is this mandatory? [y/N]").casefold()
                 require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
                 strength = "mandatory" if reply in {"y", "yes"} else "preference"
+            confirmation = (_confirm_qualified_prohibition(snapshot, question["id"])
+                            if state == "permit" and strength == "mandatory" else None)
             progress = session.answer(question["id"], state, strength=strength,
-                                      conditions=conditions, context=context)
+                                      conditions=conditions, context=context,
+                                      applicability_confirmation=confirmation)
             _print_line(f"{progress['candidate_count']} candidates remain.")
     result = session.result()
     return result, _format_selection(result)

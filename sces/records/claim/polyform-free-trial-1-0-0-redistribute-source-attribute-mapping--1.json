@@ -1,0 +1,47 @@
+{
+  "kind": "claim",
+  "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping",
+  "revision": 1,
+  "subject": "e-23a2bdf0d2b24757ab558f8dae837e0f",
+  "category": "derived",
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "attribute-mapping",
+  "scope": {
+    "activity": "distributing-source-copies",
+    "edition": "polyform-free-trial-1.0.0",
+    "material": "software-actually-offered-under-the-publisher-form",
+    "provenance": "sha256:e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+    "licensing-attribute": "redistribute_source"
+  },
+  "statement": "For the exact PolyForm Free Trial 1.0.0 publisher form, the selected scoped restriction maps to the redistribute_source question as a prohibition when all recorded conditions and applicability facts hold.",
+  "value": "{\"applicability\":{\"activity\":\"distributing-source-copies\",\"edition\":\"polyform-free-trial-1.0.0\",\"material\":\"software-actually-offered-under-the-publisher-form\"},\"attribute_id\":\"redistribute_source\",\"conditions\":[\"The licensor must actually make the software available under this exact publisher form.\",\"The recipient must agree to the terms as strict obligations and conditions of the licenses.\",\"The source being distributed is a copy of software covered by this form.\"],\"schema\":\"software-commons/attribute-binding-v1\",\"source_claim\":{\"id\":\"polyform-free-trial-1-0-0-redistribute-source\",\"kind\":\"claim\",\"revision\":1},\"state\":\"prohibit\"}",
+  "conditions": [
+    "The licensor must actually make the software available under this exact publisher form.",
+    "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
+    "The source being distributed is a copy of software covered by this form."
+  ],
+  "limitations": [
+    "The terms preserve any fair-use rights available under law. They allow no sublicensing or transfer and imply no other licenses.",
+    "The text does not establish source availability or a separate rule for source code.",
+    "Applicability to any particular work and legal enforceability are unproven.",
+    "This question mapping does not establish adoption by a particular software work or legal enforceability.",
+    "It does not apply to a different edition, uncovered material, or a different distribution activity."
+  ],
+  "risks": [
+    "normative-semantics"
+  ],
+  "corroboration_required": false,
+  "derivation": "Version 1 of the source-group rule maps the exact selected restriction premise to one shared distribution question without broadening scope or conditions.",
+  "method": {
+    "path": "sces/artifacts/attribute-mapping-v1/polyform-free-trial-distribution-rule.json",
+    "sha256": "68c9a0ddb92d6624d625fab7492d6dc30dae47ff231fd7627b18d0dac4b7c22b"
+  },
+  "revalidation": {
+    "due": "2027-11-28T00:00:00Z",
+    "triggers": [
+      "The selected premise, publisher source, or edition identity changes.",
+      "The question vocabulary, mapping rule, or selector semantics changes."
+    ]
+  }
+}

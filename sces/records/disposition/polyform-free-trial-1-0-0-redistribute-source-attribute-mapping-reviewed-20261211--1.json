@@ -1,0 +1,25 @@
+{
+  "evidence": "supported",
+  "finding": "none",
+  "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping-reviewed-20261211",
+  "kind": "disposition",
+  "reason": "Two separate source-first Codex executions reviewed the exact qualified premise and this bounded question mapping. No work-specific adoption or legal effect is inferred.",
+  "recorded": "2026-12-12T03:40:13Z",
+  "research": {
+    "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping-revision-1-research",
+    "kind": "verification",
+    "revision": 1
+  },
+  "review": {
+    "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping-revision-1-independent-review",
+    "kind": "verification",
+    "revision": 1
+  },
+  "revision": 1,
+  "target": {
+    "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping",
+    "kind": "claim",
+    "revision": 1
+  },
+  "verification": "independently-reviewed"
+}
