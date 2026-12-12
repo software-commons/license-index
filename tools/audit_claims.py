@@ -49,6 +49,9 @@ for identity in sorted(ref for ref in registry.records if ref[0] == "claim"):
                                    for review in reviews]
         references = {policy["key"](receipt["dependency"]) for review in reviews for receipt in review["acquisitions"]}
         row["recorded_dependencies"] = [registry.records[ref] for ref in sorted(references)]
+        sources = {policy["key"](edge["basis"]) for edge in row["recorded_dependencies"]
+                   if edge["basis"]["kind"] == "source"}
+        row["recorded_sources"] = [registry.records[ref] for ref in sorted(sources)]
     rows.append(row)
 sys.stdout.buffer.write(policy["canonical"]({"assessed_at": now.isoformat(), "claims": rows}))
 """

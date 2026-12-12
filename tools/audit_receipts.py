@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
 
 from .audit_claims import audit_claims
 from .capture_source import fingerprints
@@ -346,13 +347,167 @@ def retained_source_excerpts(observation):
     return {"bytes": observation["bytes"], "sha256": observation["sha256"], "ranges": observed}
 
 
-def check_byte_acquisition(run, index, row, recorded, dependencies):
+def controlled_source_bytes(observation, server):
+    """Validate the retained bytes from an expressly controlled source route."""
+    common = {"source", "url", "locator", "capture", "http_status", "retrieved_at",
+              "acquisition_id", "bytes", "sha256", "ranges", "body_encoding", "source_text"}
+    extra = ({"git_commit", "git_path"} if server == "private_git_source" else set())
+    keys = observation.keys()
+    require((keys == common | extra if server == "private_git_source"
+             else keys in (common, common | {"redacted_native_event_sha256"}))
+            and observation["body_encoding"] == "utf-8"
+            and isinstance(observation["source_text"], str) and observation["source_text"]
+            and isinstance(observation["capture"], str)
+            and observation["capture"].startswith(
+                "local-git-show:" if server == "private_git_source" else "private-file-read:"),
+            "controlled source returned an invalid observation")
+    try:
+        raw = observation["source_text"].encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise DataError("controlled source returned invalid UTF-8") from error
+    require(len(raw) == observation["bytes"] and sha256(raw).hexdigest() == observation["sha256"],
+            "controlled source returned bytes that differ from its digest")
+    if server == "private_git_source":
+        require(isinstance(observation["git_commit"], str)
+                and re.fullmatch(r"[0-9a-f]{40}", observation["git_commit"])
+                and isinstance(observation["git_path"], str)
+                and re.fullmatch(r"[a-z0-9][a-z0-9/._-]*", observation["git_path"])
+                and ".." not in observation["git_path"].split("/"),
+                "controlled Git receipt lacks an immutable object path")
+    elif observation.get("redacted_native_event_sha256") is not None:
+        require(isinstance(observation["redacted_native_event_sha256"], str)
+                and HEX_256.fullmatch(observation["redacted_native_event_sha256"]),
+                "redacted native receipt lacks the original event digest")
+        try:
+            projection = decode(raw)
+        except (DataError, ValueError, RecursionError) as error:
+            raise DataError("redacted native receipt is not a valid projection") from error
+        require(isinstance(projection, dict)
+                and projection.get("original_event_sha256") == observation["redacted_native_event_sha256"]
+                and isinstance(projection.get("exact_question"), str)
+                and isinstance(projection.get("exact_answer"), str)
+                and isinstance(projection.get("question_item_id"), list),
+                "redacted native receipt lacks its exact grant projection")
+    else:
+        try:
+            ordinary = decode(raw)
+        except (DataError, ValueError, RecursionError):
+            ordinary = None
+        require(not (isinstance(ordinary, dict)
+                     and {"original_event_sha256", "exact_question", "exact_answer"} <= ordinary.keys()),
+                "native grant projection lacks its redacted original-event marker")
+    return raw
+
+
+def verify_controlled_origin(observation, raw, server, repo, original_events, owner_sessions):
+    """Independently read the original object; projections alone are insufficient."""
+    if server == "private_git_source":
+        require(repo is not None, "controlled Git source requires a repository")
+        try:
+            object_type = subprocess.run(
+                ["git", "--no-replace-objects", "-C", str(repo), "cat-file", "-t",
+                 observation["git_commit"]],
+                check=True, capture_output=True, timeout=20).stdout.strip()
+            path_type = subprocess.run(
+                ["git", "--no-replace-objects", "-C", str(repo), "cat-file", "-t",
+                 f"{observation['git_commit']}:{observation['git_path']}"],
+                check=True, capture_output=True, timeout=20).stdout.strip()
+            original = subprocess.run(
+                ["git", "--no-replace-objects", "-C", str(repo), "show",
+                 f"{observation['git_commit']}:{observation['git_path']}"],
+                check=True, capture_output=True, timeout=20).stdout
+        except (OSError, subprocess.SubprocessError) as error:
+            raise DataError("controlled Git object is unavailable") from error
+        require(object_type == b"commit", "controlled Git source does not name a commit")
+        require(path_type == b"blob", "controlled Git source path does not name a blob")
+        try:
+            ancestry = subprocess.run(
+                ["git", "--no-replace-objects", "-C", str(repo), "merge-base", "--is-ancestor",
+                 observation["git_commit"], "HEAD"],
+                check=False, capture_output=True, timeout=20)
+        except (OSError, subprocess.SubprocessError) as error:
+            raise DataError("controlled Git source history could not be checked") from error
+        require(ancestry.returncode == 0,
+                "controlled Git source is outside the trusted checkout history")
+        require(original == raw, "controlled Git receipt differs from the original object")
+    elif observation.get("redacted_native_event_sha256"):
+        digest = observation["redacted_native_event_sha256"]
+        original = (original_events or {}).get(digest)
+        require(original is not None and sha256(original).hexdigest() == digest,
+                "redacted native receipt lacks an independently supplied original event")
+        projection = decode(raw)
+        require(len(original) == projection["original_event_bytes"],
+                "redacted native event length differs from the original")
+        require(owner_sessions, "redacted native receipt lacks an independently supplied owner session")
+        request_id = projection["question_item_id"][1]
+        found = False
+        for session in owner_sessions:
+            request = None
+            for line in session.splitlines(keepends=True):
+                if line == original:
+                    found = request is not None
+                    break
+                if request_id.encode("ascii") not in line:
+                    continue
+                try:
+                    item = decode(line)["payload"]
+                    if (item.get("type") == "function_call"
+                            and item.get("name") == "request_user_input_async"
+                            and item.get("call_id") == request_id):
+                        questions = decode(item["arguments"].encode("utf-8"))["questions"]
+                        require(len(questions) > projection["question_item_id"][2]
+                                and questions[projection["question_item_id"][2]]["title"]
+                                == projection["exact_question"],
+                                "native owner question differs from the original request")
+                        request = item
+                except (KeyError, TypeError, ValueError):
+                    continue
+            if found:
+                break
+        require(found, "native owner event and question were not found in one original session")
+        native = decode(original)
+        require(native.get("type") == "response_item"
+                and native.get("payload", {}).get("role") == "user",
+                "redacted native original is not a user event")
+        content = native["payload"]["content"]
+        require(isinstance(content, list) and len(content) == 1
+                and content[0].get("type") == "input_text",
+                "redacted native original lacks a single user text item")
+        message = content[0]["text"]
+        require(message.startswith("<send_user_message_question_reply>\n")
+                and message.endswith("\n</send_user_message_question_reply>\n"),
+                "redacted native original lacks a structured owner reply")
+        replies = decode(message.split("\n", 1)[1].rsplit("\n", 2)[0].encode())
+        target = json.dumps(projection["question_item_id"], separators=(",", ":"))
+        matches = [reply for reply in replies if reply.get("questionItemId") == target]
+        require(len(matches) == 1 and matches[0].get("question") == projection["exact_question"]
+                and matches[0].get("answer") == projection["exact_answer"],
+                "redacted native projection differs from the original user reply")
+    else:
+        require(repo is not None, "controlled private source requires an operator checkout")
+        path = Path(observation["locator"])
+        try:
+            resolved = path.resolve(strict=True)
+            require(path.is_file() and not path.is_symlink()
+                    and not resolved.is_relative_to(Path(repo).resolve()),
+                    "controlled private source must be an external original file")
+            original = resolved.read_bytes()
+        except (OSError, ValueError) as error:
+            raise DataError("controlled private original is unavailable") from error
+        require(original == raw,
+                "controlled private receipt differs from the original file")
+
+
+def check_byte_acquisition(run, index, row, recorded, dependencies, sources=None,
+                           repo=None, original_events=None, owner_sessions=None):
     event = row["payload"]
     item = event["item"]
     arguments = item["arguments"]
     result = item["result"]
+    controlled = item["server"] in {"private_fixed_source", "private_git_source"}
     require(event["thread_id"] == run["execution"] and event["turn_id"] == run["turn"]
-            and item["server"] == "fixed_public_source" and item["tool"] == "open_original_source"
+            and (item["server"] == "fixed_public_source" or controlled)
+            and item["tool"] == "open_original_source"
             and item["readOnlyHint"] is True and item["status"] == "completed"
             and result.get("isError") is False and arguments.keys() == {"source"},
             "byte receipt differs from a completed fixed-source call")
@@ -373,9 +528,57 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
         raise DataError("source-byte tool returned invalid observation JSON") from error
     require(isinstance(observation, dict), "source-byte tool returned invalid observation JSON")
     excerpts = "excerpts" in observation
-    raw = None if excerpts else retained_source_bytes(observation)
-    require(observation["source"] == arguments["source"] and observation["url"] == recorded["locator"]
-            and type(observation["http_status"]) is int and observation["http_status"] == 200
+    require(not (controlled and excerpts), "controlled source must retain its delivered UTF-8 bytes")
+    raw = None if excerpts else (controlled_source_bytes(observation, item["server"])
+                                 if controlled else retained_source_bytes(observation))
+    if controlled:
+        verify_controlled_origin(observation, raw, item["server"], repo, original_events,
+                                 owner_sessions)
+    source_record = None
+    if controlled:
+        reference = recorded["source"]
+        source_record = (sources or {}).get((reference["kind"], reference["id"], reference["revision"]))
+        require(source_record is not None and source_record["access"] == "controlled"
+                and source_record["locator"] == recorded["locator"]
+                and observation["http_status"] is None,
+                "controlled receipt lacks its exact controlled source record")
+        # The pinned SCES policy treats source.scope as claim applicability.
+        # Transport keys cannot live there when one claim cites several sources.
+        # The exact private-source URN/digest and independent original-file read,
+        # or the exact Git commit:path URN/blob, bind the acquisition below.
+        if item["server"] == "private_fixed_source" and arguments["source"] == "grant_native":
+            require(observation.get("redacted_native_event_sha256") is not None,
+                    "native grant receipt lacks its original-event marker")
+        if observation.get("redacted_native_event_sha256") is not None:
+            require(item["server"] == "private_fixed_source"
+                    and arguments["source"] == "grant_native",
+                    "redacted native grant receipt uses the wrong source key")
+        if item["server"] == "private_fixed_source" and reference["id"].startswith("fresh-rights-"):
+            expected_key = reference["id"][len("fresh-rights-"):].replace("-", "_")
+            require(arguments["source"] == expected_key,
+                    "controlled private receipt uses the wrong source key")
+        if item["server"] == "private_git_source":
+            expected_locator = (f"urn:software-commons:git:{observation['git_commit']}:"
+                                f"{observation['git_path']}")
+            require(observation["url"] == f"local-git:{observation['git_commit']}:{observation['git_path']}"
+                    and observation["locator"] == observation["url"]
+                    and source_record["locator"] == expected_locator,
+                    "controlled Git receipt differs from the immutable Git object")
+        else:
+            expected_locator = (f"urn:software-commons:private-source:{reference['id']}:"
+                                f"{source_record['captured_sha256']}")
+            require(observation["url"] == "private-custody:" + arguments["source"]
+                    and source_record["locator"] == expected_locator,
+                    "controlled private receipt differs from its source locator")
+    else:
+        reference = recorded["source"]
+        source_record = (sources or {}).get((reference["kind"], reference["id"], reference["revision"]))
+        require(source_record is not None and source_record["access"] == "public"
+                and source_record["locator"] == recorded["locator"],
+                "public receipt differs from its public source record")
+    require(observation["source"] == arguments["source"]
+            and (controlled or observation["url"] == recorded["locator"])
+            and (controlled or (type(observation["http_status"]) is int and observation["http_status"] == 200))
             and observation["retrieved_at"] == recorded["retrieved_at"]
             and re.fullmatch(r"[0-9a-f]{32}", observation["acquisition_id"]),
             "byte receipt differs from the observed acquisition")
@@ -392,8 +595,10 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
     require(isinstance(ranges, list), "source-byte tool returned invalid citation ranges")
     observed = (retained_source_excerpts(observation) if excerpts else
                 fingerprints(raw, [(area["start"], area["end"]) for area in ranges]))
+    observed_digest = observation.get("redacted_native_event_sha256") or observed["sha256"]
     require(type(observation["bytes"]) is int and {field: observation[field] for field in observed} == observed
-            and recorded.get("sha256") == observed["sha256"],
+            and recorded.get("sha256") == observed_digest
+            and (not controlled or source_record.get("captured_sha256") == observed_digest),
             "recorded source byte or range digest differs from the retained bytes")
     reference = recorded["dependency"]
     dependency = one((edge for edge in dependencies
@@ -414,25 +619,70 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
             cursor = area["end"]
         require(cursor == observation["bytes"] and sha256(delivered).hexdigest() == observation["sha256"],
                 "excerpt-only source receipt without a cited range omits source bytes")
-    require(not required_range or required_range in observed["ranges"],
+    if observation.get("redacted_native_event_sha256"):
+        # A public artifact pinned to the original-event digest would expose
+        # the private owner event. Retain its exact bytes only in controlled
+        # custody and bind the locator-only edge to those bytes above.
+        require("artifact" not in source_record and source_record.get("preservation_limit"),
+                "redacted private grant cannot have a public artifact")
+        require(required_range == {},
+                "redacted native citation differs from the pinned original event")
+    require(not required_range or observation.get("redacted_native_event_sha256")
+            or required_range in observed["ranges"],
             "source-byte tool result lacks the exact SCES dependency citation range")
     return native["id"], observation["acquisition_id"], excerpts
 
 
-def check_acquisition(run, recorded, dependencies, byte_bindings=None):
+def check_acquisition(run, recorded, dependencies, byte_bindings=None, sources=None,
+                      repo=None, original_events=None, owner_sessions=None,
+                      review_bindings=None):
+    if review_bindings is not None:
+        binding = (recorded["capture"], recorded.get("dependency", {}).get("id"))
+        require(binding not in review_bindings, "source-byte receipt repeats a verification binding")
+        review_bindings.add(binding)
     mcp_items = [(index, row) for index, row in enumerate(run["session"]) if row["type"] == "event_msg"
                  and row["payload"].get("type") == "item_completed"
                  and row["payload"].get("item", {}).get("type") == "McpToolCall"
                  and row["payload"]["item"]["id"] == recorded["capture"]]
     if mcp_items:
         index, row = one(mcp_items, "native source-byte tool event")
-        native_id, acquisition_id, excerpts = check_byte_acquisition(run, index, row, recorded, dependencies)
+        native_id, acquisition_id, excerpts = check_byte_acquisition(run, index, row, recorded,
+                                                                     dependencies, sources, repo, original_events,
+                                                                     owner_sessions)
         if byte_bindings is not None:
-            owner = (run["execution"], recorded["capture"])
+            source = recorded["source"]
+            owner = (run["execution"], recorded["capture"],
+                     source["kind"], source["id"], source["revision"])
             for key in (("cli", run["execution"], native_id), ("acquisition", acquisition_id)):
-                require(byte_bindings.setdefault(key, owner) == owner,
+                require(key not in byte_bindings or byte_bindings[key] == owner,
                         "source-byte tool completion or acquisition was reused across captures")
+                byte_bindings[key] = owner
+        if row["payload"]["item"]["server"] in {"private_fixed_source", "private_git_source"}:
+            return "controlled-source-excerpts" if excerpts else "controlled-source-bytes"
         return "source-excerpts" if excerpts else "source-bytes"
+    if "source" in recorded:
+        reference = recorded["source"]
+        source_record = (sources or {}).get((reference["kind"], reference["id"], reference["revision"]))
+        require(source_record is not None and source_record["access"] == "public"
+                and source_record["locator"] == recorded["locator"],
+                "web receipt differs from its public source record")
+    elif sources or dependencies:
+        matching = [source for source in (sources or {}).values()
+                    if source.get("access") == "public"
+                    and source.get("locator") == recorded["locator"]]
+        source_record = one(matching, "web receipt public source record")
+        reference = {field: source_record[field] for field in ("kind", "id", "revision")}
+    if sources or dependencies:
+        if "dependency" in recorded:
+            edge = one((row for row in dependencies if {field: row[field]
+                        for field in ("kind", "id", "revision")} == recorded["dependency"]),
+                       "web receipt exact dependency")
+            require(edge.get("basis") == reference,
+                    "web receipt differs from its exact dependency source")
+        else:
+            require(len([row for row in dependencies if row.get("basis") == reference]) == 1
+                    and len(dependencies) == 1,
+                    "web receipt lacks its exact dependency source")
     check_web_acquisition(run, recorded)
     return "web-open"
 
@@ -464,6 +714,14 @@ def check_assessment(run, review):
         for identifier, dependency in recorded.items():
             findings = native[identifier]
             checks = findings.get("checks")
+            flattened = CHECKS & findings.keys()
+            require(not flattened or flattened == CHECKS,
+                    "Codex flattened dependency checks are incomplete")
+            if checks is not None and flattened:
+                require(all(findings[name] == checks.get(name) for name in CHECKS),
+                        "Codex flattened and nested dependency checks differ")
+            if checks is None and CHECKS <= findings.keys():
+                checks = {name: findings[name] for name in CHECKS}
             require(isinstance(checks, dict) and checks.keys() == CHECKS and checks == dependency["checks"]
                     and findings.get("outcome") == dependency["outcome"]
                     and findings.get("reasoning") == dependency["reasoning"],
@@ -485,7 +743,7 @@ def check_assessment(run, review):
     return [] if has_dependency_findings else sorted(recorded)
 
 
-def audit_receipts(registry, executions):
+def audit_receipts(registry, executions, repo=None, original_events=None, owner_sessions=None):
     runs = {}
     for events, session in executions:
         run = execution(events, session)
@@ -502,6 +760,8 @@ def audit_receipts(registry, executions):
     for row in registry["claims"]:
         reviews = row.get("recorded_reviews", ())
         dependencies = row.get("recorded_dependencies", ())
+        sources = {tuple(source[field] for field in ("kind", "id", "revision")): source
+                   for source in row.get("recorded_sources", ())}
         expected = {review["run"]["execution"] for review in reviews}
         if not expected or not expected <= runs.keys():
             continue
@@ -524,14 +784,19 @@ def audit_receipts(registry, executions):
                     "fields": ["outcome", "reasoning"],
                 })
             require(review["acquisitions"], "the recorded execution has no source acquisitions to compare")
+            review_bindings = set()
             for acquisition in review["acquisitions"]:
-                methods.add(check_acquisition(run, acquisition, dependencies, byte_bindings))
+                methods.add(check_acquisition(run, acquisition, dependencies, byte_bindings, sources,
+                                              repo, original_events, owner_sessions, review_bindings))
                 acquisitions += 1
                 captures.add((run["execution"], acquisition["capture"]))
             used.add(run["execution"])
         claims.append(row["claim"])
     require(claims and used == runs.keys(), "supplied executions must form complete recorded eligible claim pairs")
-    status = ("recorded-source-receipts-match-supplied-codex-logs" if methods & {"source-bytes", "source-excerpts"}
+    status = ("recorded-controlled-source-receipts-match-supplied-codex-logs"
+              if methods & {"controlled-source-bytes", "controlled-source-excerpts"}
+              else "recorded-source-receipts-match-supplied-codex-logs"
+              if methods & {"source-bytes", "source-excerpts"}
               else "recorded-web-receipts-match-supplied-codex-logs")
     if unverified_dependency_findings:
         status = "source-receipts-match-with-unverified-dependency-findings"
@@ -553,13 +818,28 @@ def main(argv=None):
     parser.add_argument("--base", help="full SHA of the trusted history base")
     parser.add_argument("--execution", action="append", nargs=2, type=Path, required=True,
                         metavar=("EVENTS", "SESSION"), help="one original Codex CLI event stream and session log")
+    parser.add_argument("--original-event", action="append", type=Path, default=[],
+                        help="original private native event for a redacted controlled receipt")
+    parser.add_argument("--owner-session", action="append", nargs=2, default=[],
+                        metavar=("PATH", "SHA256"),
+                        help="original native owner session and independently recorded whole-file digest")
     args = parser.parse_args(argv)
     try:
         registry = audit_claims(args.repo, args.policy, args.base, include_receipts=True)
     except (DataError, KeyError, OSError, ValueError):
         parser.exit(1, "receipt audit: pinned SCES eligibility check failed. Run the claim audit privately.\n")
     try:
-        result = audit_receipts(registry, args.execution)
+        originals = {}
+        for path in args.original_event:
+            original = _exact_file(path)
+            originals[sha256(original).hexdigest()] = original
+        sessions = []
+        for path, expected in args.owner_session:
+            require(HEX_256.fullmatch(expected) is not None, "owner session pin is invalid")
+            session = _exact_file(Path(path))
+            require(sha256(session).hexdigest() == expected, "owner session digest differs")
+            sessions.append(session)
+        result = audit_receipts(registry, args.execution, args.repo, originals, sessions)
     except DataError as error:
         parser.exit(1, f"receipt audit: {error}\n")
     except (KeyError, ValueError, TypeError, AttributeError, StopIteration, IndexError, OverflowError, RecursionError):

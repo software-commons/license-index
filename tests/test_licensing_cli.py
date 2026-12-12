@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from tools.clause_library import ClauseLibrary as RealClauseLibrary
 from tools.index import parser
 from tools.licensing_cli import (_checked_offline_clause_provenance,
                                  choose_command, generate_command)
@@ -17,6 +18,13 @@ from tools.records import DataError
 
 ROOT = Path(__file__).resolve().parent.parent
 REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="utf-8"))["knowledge_revision"]
+
+
+def empty_qualified_fixture(data, **kwargs):
+    """Use an explicitly empty catalog for CLI tests without selected claims."""
+    return RealClauseLibrary({"schema_version": "1.0.0",
+                              "knowledge_revision": data["knowledge_revision"],
+                              "clauses": [], "rules": []}, **kwargs)
 
 
 class LicensingCliTests(unittest.TestCase):
@@ -60,6 +68,25 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("1 excluded", human)
         self.assertNotIn("No further question can distinguish", human)
 
+    def test_choose_names_supported_leader_with_unresolved_alternative(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "use_software", "state": "permit",
+                     "strength": "mandatory"}]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["status"], "supported_with_uncertainty")
+        self.assertIsNone(result["recommended"])
+        self.assertIn("Evidence-supported leader among assessed candidates: Synthetic A", human)
+        self.assertIn("Unresolved candidates may also satisfy", human)
+
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
@@ -99,7 +126,9 @@ class LicensingCliTests(unittest.TestCase):
         snapshot = KnowledgeSnapshot.from_fixture((definition,), (
             {"id": "a", "name": "Synthetic A"},
         ), revision=REVISION)
-        with patch("tools.licensing_cli.load_knowledge",
+        with patch("tools.clause_library.ClauseLibrary",
+                   side_effect=empty_qualified_fixture), \
+                patch("tools.licensing_cli.load_knowledge",
                    return_value=(snapshot, {"claims": []})), \
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"synthetic": "Set use terms?"}), \
@@ -117,7 +146,9 @@ class LicensingCliTests(unittest.TestCase):
             {"question_id": "category:usage", "decision": "specify"},
             {"question_id": "use_software", "decision": "permit"},
         ]
-        with patch("tools.licensing_cli.load_knowledge",
+        with patch("tools.clause_library.ClauseLibrary",
+                   side_effect=empty_qualified_fixture), \
+                patch("tools.licensing_cli.load_knowledge",
                    return_value=(snapshot, {"claims": []})), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, human = generate_command(SimpleNamespace(root=ROOT), Namespace(
@@ -136,7 +167,9 @@ class LicensingCliTests(unittest.TestCase):
             {"question_id": "use_software", "decision": "permit"},
             {"action": "remove", "question_id": "use_software"},
         ]
-        with patch("tools.licensing_cli.load_knowledge",
+        with patch("tools.clause_library.ClauseLibrary",
+                   side_effect=empty_qualified_fixture), \
+                patch("tools.licensing_cli.load_knowledge",
                    return_value=(snapshot, {"claims": []})), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(

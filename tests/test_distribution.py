@@ -4,18 +4,72 @@ from hashlib import sha256
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
 from zipfile import ZipFile
 
+from tools.clause_library import ClauseError
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
-    bundle, read_rights_document, validate_discovery, validate_incoming_snapshots, validate_texts,
+    bundle, read_rights_document, validate_discovery, validate_incoming_snapshots,
+    validate_licensing_inputs, validate_texts,
 )
 from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, decode, encode
 
 
 class DistributionTests(unittest.TestCase):
+    def test_offline_bundle_validates_nonempty_catalog_with_checked_entities(self):
+        source = Path(__file__).resolve().parents[1]
+        release = decode((source / "sces/publication.json").read_bytes())["release"]
+        claims = decode((source / f"sces/releases/{release}/claims.json").read_bytes())
+        entities = list(Catalog(source).entities.values())
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("licensing/attributes/v1.json", "licensing/clauses/v1.json",
+                         "licensing/attribute-bindings/v1.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((source / name).read_bytes())
+            (root / "catalog.json").write_text("{}", encoding="utf-8")
+            (root / "licensing/qualified-snapshot-manifest-v1.json").write_text(
+                "{}", encoding="utf-8")
+            catalog = Catalog(root)
+            with patch("tools.licensing_cli.load_knowledge",
+                       return_value=(SimpleNamespace(revision=release),
+                                     {"claims": claims, "entities": entities})) as load:
+                result = validate_licensing_inputs(catalog, None, [])
+                load.assert_called_once_with(catalog, None)
+            self.assertEqual((result["clauses"], result["composition_rules"]), (3, 1))
+            with patch("tools.licensing_cli.load_knowledge",
+                       return_value=(SimpleNamespace(revision=release),
+                                     {"claims": [], "entities": []})):
+                with self.assertRaisesRegex(ClauseError, "no matching accepted clause entity"):
+                    validate_licensing_inputs(catalog, None, [])
+
+    def test_frozen_qualified_clause_catalog_can_predate_selected_release(self):
+        root = Path(__file__).resolve().parents[1]
+        selection = decode((root / "sces/publication.json").read_bytes())
+        release = selection["release"]
+        report = decode((root / f"sces/releases/{release}/qualification.json").read_bytes())
+        claims = decode((root / f"sces/releases/{release}/claims.json").read_bytes())
+        catalog_bytes = (root / "licensing/clauses/v1.json").read_bytes()
+        library_revision = decode(catalog_bytes)["knowledge_revision"]
+        self.assertNotEqual(library_revision, release)
+        # CI's initial test checkout is shallow; stage validation checks the
+        # genuine frozen Git object later, after it fetches qualified history.
+        with patch("tools.distribution._git_blobs",
+                   return_value={"licensing/clauses/v1.json": "frozen-catalog"}), \
+                patch("tools.distribution._git", return_value=catalog_bytes):
+            result = validate_licensing_inputs(Catalog(root), report, claims)
+        self.assertEqual(result["clauses"], 3)
+        self.assertEqual(result["composition_rules"], 1)
+        with patch("tools.distribution._git_blobs",
+                   return_value={"licensing/clauses/v1.json": "frozen-catalog"}), \
+                patch("tools.distribution._git", return_value=b"tampered"):
+            with self.assertRaisesRegex(DataError, "catalog differs from the frozen"):
+                validate_licensing_inputs(Catalog(root), report, claims)
+
     def test_bundle_rejects_nested_registry_inputs_before_validation_or_writes(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()

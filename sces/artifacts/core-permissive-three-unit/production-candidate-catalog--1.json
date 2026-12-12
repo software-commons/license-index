@@ -1,0 +1,504 @@
+{
+  "status": "unselected-production-candidate",
+  "catalog": {
+    "schema_version": "1.0.0",
+    "knowledge_revision": "adaptive-source-group-0-2-75",
+    "clauses": [
+      {
+        "id": "core-permissive-01-scope-and-grant",
+        "version": "0.1.2",
+        "text_sha256": "3758de92def7d3190334472b1f1606b5f40d2f5d0fa53df80e7fbffe9541405f",
+        "order": 1,
+        "requires": [
+          "core-permissive-02-copy-notices"
+        ],
+        "excludes": [],
+        "variables": [],
+        "applicability": {
+          "material": "software"
+        },
+        "reuse_scope": "compose",
+        "expresses": [
+          {
+            "attribute": "use_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_redistribution",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "competing_product_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "provide_competing_product",
+            "decision": "permit"
+          },
+          {
+            "attribute": "modify_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "share_modifications",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_binary",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_source",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "copyright_grant",
+            "decision": "permit"
+          },
+          {
+            "attribute": "hosted_service_use",
+            "decision": "permit"
+          }
+        ],
+        "text": "Scope and grant\n\nThis license applies when a person or entity authorized to license the copyrights supplies the software with the complete license text and an original accompanying notice. The notice must identify the party making the offer, the copyright holder if different, and the software or portions offered under this license. The party making that authorized offer is the licensor, and the material it designates is the covered software. A license file included in a bundle is insufficient by itself to designate any material in the bundle.\n\nEach recipient receives a copyright license directly from the licensor, on a nonexclusive basis and free of any license fee. It covers running, using, copying, modifying and distributing the covered software and its adaptations, in source or compiled form, for commercial or other purposes. For distribution, the permission depends on the condition below.\n\nThe grant reaches only copyrights within the licensor's authority. For third-party material and additions by others, the grant applies only if the licensor has separate authority over those copyrights and includes the material in the offer.\n",
+        "entity_id": "95dca238f044550ea8a32dd929bd1585",
+        "source": {
+          "commit": "3f7150777d9d62c943ee62b3566c83dd59566efc",
+          "path": "sces/artifacts/core-permissive-three-unit/01-scope-and-grant.txt",
+          "frozen_id": "01-scope-and-grant",
+          "text_encoding": "UTF-8 with LF"
+        },
+        "qualifications": {
+          "meaning": {
+            "kind": "claim",
+            "id": "core-permissive-01-scope-and-grant-meaning",
+            "revision": 1
+          },
+          "reuse": {
+            "kind": "claim",
+            "id": "core-permissive-01-scope-and-grant-reuse",
+            "revision": 1
+          },
+          "composition": {
+            "kind": "claim",
+            "id": "core-permissive-01-scope-and-grant-composition",
+            "revision": 1
+          }
+        }
+      },
+      {
+        "id": "core-permissive-02-copy-notices",
+        "version": "0.1.2",
+        "text_sha256": "1756c27f059fafe14b85076b101bd171331181a659d007d1d8945c079ae1916e",
+        "order": 2,
+        "requires": [],
+        "excludes": [],
+        "variables": [],
+        "applicability": {
+          "material": "software"
+        },
+        "reuse_scope": "compose",
+        "expresses": [
+          {
+            "attribute": "pass_on_original_offer_notice",
+            "decision": "require"
+          },
+          {
+            "attribute": "provide_license_text_with_copies",
+            "decision": "require"
+          },
+          {
+            "attribute": "preserve_copyright_notice",
+            "decision": "require"
+          }
+        ],
+        "text": "Distribution notices\n\nIf you distribute a copy of the covered software or an adaptation under this license, you must provide all three items with each copy.\n\n- The complete text of this license.\n- The licensor's original accompanying notice identifying the copyright holder and the software or portions offered.\n- The supplied copyright notices that apply to the covered material in the copy.\n\nEach item may travel with the copy itself or in accompanying documentation accessible to its recipient. Make clear which copy the items accompany.\n\nA distribution that fails this condition falls outside this license's permission for that act. The failure alone leaves permission for other qualifying acts in place. A recipient of a deficient copy may rely on the direct grant only if evidence independent of that delivery establishes the licensor's authorized offer and that the material in question falls within it. You may rely on the grant for a later distribution that meets the condition. Later compliance gives no permission for the earlier deficient act.\n",
+        "entity_id": "a9339643687b53da911a4b2f33808af5",
+        "source": {
+          "commit": "3f7150777d9d62c943ee62b3566c83dd59566efc",
+          "path": "sces/artifacts/core-permissive-three-unit/02-copy-notices.txt",
+          "frozen_id": "02-copy-notices",
+          "text_encoding": "UTF-8 with LF"
+        },
+        "qualifications": {
+          "meaning": {
+            "kind": "claim",
+            "id": "core-permissive-02-copy-notices-meaning",
+            "revision": 1
+          },
+          "reuse": {
+            "kind": "claim",
+            "id": "core-permissive-02-copy-notices-reuse",
+            "revision": 1
+          },
+          "composition": {
+            "kind": "claim",
+            "id": "core-permissive-02-copy-notices-composition",
+            "revision": 1
+          }
+        }
+      },
+      {
+        "id": "core-permissive-03-risk",
+        "version": "0.1.2",
+        "text_sha256": "5ebdcaa9d6938bc120a61ba4fe28f5f7899f00ab7a5043b9e1bf7527143f145f",
+        "order": 3,
+        "requires": [],
+        "excludes": [],
+        "variables": [],
+        "applicability": {
+          "material": "software"
+        },
+        "reuse_scope": "compose",
+        "expresses": [
+          {
+            "attribute": "warranty_disclaimer",
+            "decision": "require"
+          },
+          {
+            "attribute": "liability_limit",
+            "decision": "require"
+          }
+        ],
+        "text": "Warranties and liability\n\nThe licensor disclaims all express and implied warranties about the covered software. The disclaimer covers title and noninfringement as well as merchantability and fitness for the recipient's particular purpose. This license includes no undertaking to defend or indemnify a recipient.\n\nA recipient may recover no damages from the licensor for losses caused by the covered software itself or by that recipient's use or distribution of it. The disclaimer and damages limit yield to mandatory law and to any separate written commitment by the licensor that provides otherwise.\n",
+        "entity_id": "6168f4e2641854b29884072d57861ee9",
+        "source": {
+          "commit": "3f7150777d9d62c943ee62b3566c83dd59566efc",
+          "path": "sces/artifacts/core-permissive-three-unit/03-risk.txt",
+          "frozen_id": "03-risk",
+          "text_encoding": "UTF-8 with LF"
+        },
+        "qualifications": {
+          "meaning": {
+            "kind": "claim",
+            "id": "core-permissive-03-risk-meaning",
+            "revision": 1
+          },
+          "reuse": {
+            "kind": "claim",
+            "id": "core-permissive-03-risk-reuse",
+            "revision": 1
+          },
+          "composition": {
+            "kind": "claim",
+            "id": "core-permissive-03-risk-composition",
+            "revision": 1
+          }
+        }
+      }
+    ],
+    "rules": [
+      {
+        "id": "core-permissive-fixed-profile",
+        "version": "0.1.5",
+        "kind": "allow-composition",
+        "profile_key": "core-permissive",
+        "profile_version": "0.1.5",
+        "profile_entity_id": "d9f987eeb7a25203a1586a1d12ba8d31",
+        "message": "Synthetic-only conformance fixture for the fixed Core Permissive research profile.",
+        "question_ids": [],
+        "clauses": [
+          {
+            "id": "core-permissive-01-scope-and-grant",
+            "version": "0.1.2",
+            "text_sha256": "3758de92def7d3190334472b1f1606b5f40d2f5d0fa53df80e7fbffe9541405f",
+            "record_sha256": "e0359550319badfd365e2f538af8088be1bf02b226ceed38c2c31663df0c4e19"
+          },
+          {
+            "id": "core-permissive-02-copy-notices",
+            "version": "0.1.2",
+            "text_sha256": "1756c27f059fafe14b85076b101bd171331181a659d007d1d8945c079ae1916e",
+            "record_sha256": "ac5e3464de0c9a859ff2e29ca6009c0e805f78b44c06785d43024af994709d36"
+          },
+          {
+            "id": "core-permissive-03-risk",
+            "version": "0.1.2",
+            "text_sha256": "5ebdcaa9d6938bc120a61ba4fe28f5f7899f00ab7a5043b9e1bf7527143f145f",
+            "record_sha256": "d3b93317d8a63296481013920218cd89411699273eca490e6c41ef2db1d52c34"
+          }
+        ],
+        "template_sha256": "951e37f3120ba2b4eec18ae47e2cdd0a3d5797758c18e2b85f8f0ea0724ad860",
+        "when": [
+          {
+            "attribute": "use_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_redistribution",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "competing_product_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "provide_competing_product",
+            "decision": "permit"
+          },
+          {
+            "attribute": "modify_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "share_modifications",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_binary",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_source",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "pass_on_original_offer_notice",
+            "decision": "require"
+          },
+          {
+            "attribute": "provide_license_text_with_copies",
+            "decision": "require"
+          },
+          {
+            "attribute": "preserve_copyright_notice",
+            "decision": "require"
+          },
+          {
+            "attribute": "copyright_grant",
+            "decision": "permit"
+          },
+          {
+            "attribute": "hosted_service_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "warranty_disclaimer",
+            "decision": "require"
+          },
+          {
+            "attribute": "liability_limit",
+            "decision": "require"
+          }
+        ],
+        "omissions": [
+          {
+            "attribute": "give_attribution",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "mark_changes",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "patent_grant",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "trademark_use",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "promotional_name_use",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "network_source_offer",
+            "decision": "explicit_absence"
+          }
+        ],
+        "omitted_categories": [
+          "reciprocity",
+          "emerging_use",
+          "termination",
+          "legal_administration",
+          "exceptions"
+        ],
+        "profile_disclosures": [
+          {
+            "id": "core-permissive-copy-delivery",
+            "requires_all": [
+              "pass_on_original_offer_notice",
+              "provide_license_text_with_copies",
+              "preserve_copyright_notice"
+            ],
+            "summary": "If you distribute a copy of covered software or an adaptation under this license, provide all three required items with each copy: the complete license text, the original offer notice naming the offeror, any different copyright holder and covered portions, and the supplied copyright notices applicable to covered material in that copy. Each item may accompany the copy or appear in accompanying documentation accessible to its recipient and clearly linked to that copy. Hosted use alone is not a distribution event. This draft does not itself require providing source code with a compiled copy. An applicable supplied copyright notice may contain author credit and must still be provided; there is no separate duty here to carry attribution-only notices outside the three specified items.",
+            "consequence": "A distribution that fails this condition falls outside this license’s permission for that act. The failure alone leaves other qualifying acts in place. A later distribution satisfying the condition may rely on the grant for that later act. Later compliance gives no permission for the earlier act.",
+            "application_prerequisites": [
+              "Confirm the initial authorized supply included the covered software, complete license text, and original accompanying offer notice.",
+              "Identify the actual offeror, any different holder, and authority for each covered copyright or third-party portion.",
+              "Identify each version, file or portion designated by the original offer notice, including separately authorized additions; a bundle-root license file alone is no designation.",
+              "Verify that all three required items reach each recipient and are clearly linked to that recipient’s covered copy.",
+              "For a deficient copy, establish both an authorized offer and coverage of the material through evidence independent of that delivery before relying on the direct grant."
+            ],
+            "related_answers": [
+              "commercial_redistribution",
+              "share_modifications",
+              "redistribute_binary",
+              "redistribute_source"
+            ],
+            "applies_to": {
+              "event": "actual_distribution_under_grant",
+              "quantifier": "each_copy",
+              "material": "covered_software_or_adaptation"
+            },
+            "delivery_alternatives": [
+              "with_each_copy",
+              "accessible_clearly_linked_accompanying_documentation"
+            ],
+            "attribute_limits": [
+              {
+                "attribute": "provide_competing_product",
+                "scope": "The grant covers enumerated copyright acts involving covered software or an adaptation regardless of competition; a competing product’s unrelated material is not covered. Distribution of a covered copy must satisfy the copy-delivery condition."
+              },
+              {
+                "attribute": "preserve_copyright_notice",
+                "scope": "Only supplied copyright notices applicable to covered material in the distributed copy must be provided, with that copy or accessible clearly linked accompanying documentation. A supplied applicable copyright notice may contain author credit; that credit remains within the notice delivery duty. No separate attribution-only notice duty is created."
+              },
+              {
+                "attribute": "commercial_redistribution",
+                "scope": "Commercial redistribution is permitted only for covered software or an adaptation within the enumerated copyright acts. Each distributed covered copy must satisfy all three copy-delivery duties; unrelated product material is outside this grant."
+              },
+              {
+                "attribute": "share_modifications",
+                "scope": "A recipient may distribute an adaptation of covered software within the enumerated copyright acts. Each distributed covered copy must satisfy all three copy-delivery duties; independent additions are covered only when separately authorized and included in the offer."
+              },
+              {
+                "attribute": "redistribute_binary",
+                "scope": "A recipient may distribute compiled covered software or an adaptation within the grant. Each distributed covered copy must satisfy all three copy-delivery duties, whether supplied with the copy or through recipient-accessible clearly linked accompanying documentation."
+              },
+              {
+                "attribute": "redistribute_source",
+                "scope": "A recipient may distribute source for covered software or an adaptation within the grant. Each distributed covered copy must satisfy all three copy-delivery duties, whether supplied with the copy or through recipient-accessible clearly linked accompanying documentation."
+              },
+              {
+                "attribute": "copyright_grant",
+                "scope": "The express grant covers only the copyright acts enumerated in the text for software and portions identified in an authorized offer, subject to the copy-delivery condition for each distribution. It does not grant rights in unrelated material."
+              },
+              {
+                "attribute": "give_attribution",
+                "scope": "The draft adds no separate affirmative duty to name or credit original authors. A supplied copyright notice applicable to covered material in a distributed copy must still be provided, including any author credit it contains, with that copy or in recipient-accessible accompanying documentation clearly linked to it."
+              }
+            ],
+            "recipient_reliance": {
+              "when": "deficient_copy",
+              "evidence_source": "independent_of_deficient_delivery",
+              "requires_all": [
+                "authorized_offer",
+                "coverage_of_material"
+              ],
+              "effect": "A recipient may rely on a direct grant only for material for which both prerequisites are independently established.",
+              "onward_distribution": "Independent evidence does not replace missing delivery items for a new distribution."
+            }
+          }
+        ],
+        "qualification": {
+          "kind": "claim",
+          "id": "core-permissive-profile-rule-composition",
+          "revision": 1
+        }
+      }
+    ],
+    "equivalences": []
+  },
+  "proposed_entities": [
+    {
+      "id": "95dca238f044550ea8a32dd929bd1585",
+      "kind": "clause",
+      "clause_key": "core-permissive-01-scope-and-grant",
+      "name": "core-permissive-01-scope-and-grant",
+      "state": "active",
+      "identity_claim": {
+        "kind": "claim",
+        "id": "core-permissive-01-scope-and-grant-identity",
+        "revision": 1
+      },
+      "candidate_ids": [],
+      "aliases": [],
+      "crosswalks": [],
+      "relations": []
+    },
+    {
+      "id": "a9339643687b53da911a4b2f33808af5",
+      "kind": "clause",
+      "clause_key": "core-permissive-02-copy-notices",
+      "name": "core-permissive-02-copy-notices",
+      "state": "active",
+      "identity_claim": {
+        "kind": "claim",
+        "id": "core-permissive-02-copy-notices-identity",
+        "revision": 1
+      },
+      "candidate_ids": [],
+      "aliases": [],
+      "crosswalks": [],
+      "relations": []
+    },
+    {
+      "id": "6168f4e2641854b29884072d57861ee9",
+      "kind": "clause",
+      "clause_key": "core-permissive-03-risk",
+      "name": "core-permissive-03-risk",
+      "state": "active",
+      "identity_claim": {
+        "kind": "claim",
+        "id": "core-permissive-03-risk-identity",
+        "revision": 1
+      },
+      "candidate_ids": [],
+      "aliases": [],
+      "crosswalks": [],
+      "relations": []
+    },
+    {
+      "id": "d9f987eeb7a25203a1586a1d12ba8d31",
+      "kind": "composition-profile",
+      "profile_key": "core-permissive",
+      "name": "Core Permissive research profile",
+      "state": "active",
+      "identity_claim": {
+        "kind": "claim",
+        "id": "core-permissive-profile-identity",
+        "revision": 1
+      },
+      "candidate_ids": [],
+      "aliases": [],
+      "crosswalks": [],
+      "relations": []
+    }
+  ],
+  "clause_record_pins": [
+    {
+      "id": "core-permissive-01-scope-and-grant",
+      "version": "0.1.2",
+      "text_sha256": "3758de92def7d3190334472b1f1606b5f40d2f5d0fa53df80e7fbffe9541405f",
+      "record_sha256": "e0359550319badfd365e2f538af8088be1bf02b226ceed38c2c31663df0c4e19"
+    },
+    {
+      "id": "core-permissive-02-copy-notices",
+      "version": "0.1.2",
+      "text_sha256": "1756c27f059fafe14b85076b101bd171331181a659d007d1d8945c079ae1916e",
+      "record_sha256": "ac5e3464de0c9a859ff2e29ca6009c0e805f78b44c06785d43024af994709d36"
+    },
+    {
+      "id": "core-permissive-03-risk",
+      "version": "0.1.2",
+      "text_sha256": "5ebdcaa9d6938bc120a61ba4fe28f5f7899f00ab7a5043b9e1bf7527143f145f",
+      "record_sha256": "d3b93317d8a63296481013920218cd89411699273eca490e6c41ef2db1d52c34"
+    }
+  ],
+  "rule_sha256": "898389a27df457b9a33d9baa8105454e4491ffeac2b26dad03d9cf0e6cf32c1e",
+  "source_body_sha256": "951e37f3120ba2b4eec18ae47e2cdd0a3d5797758c18e2b85f8f0ea0724ad860",
+  "limits": [
+    "No identity, meaning, reuse, composition or profile claim is selected.",
+    "Owner grant is conditional on rights held.",
+    "No production generation or legal enforceability claim follows."
+  ]
+}

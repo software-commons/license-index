@@ -1,0 +1,489 @@
+{
+  "status": "unselected-git-source-candidate",
+  "catalog": {
+    "schema_version": "1.0.0",
+    "knowledge_revision": "adaptive-attribute-reference-0-2-74",
+    "clauses": [
+      {
+        "id": "core-permissive-fresh-01-grant",
+        "version": "0.2.0",
+        "text": "1. Grant and coverage\nAn offer under this license exists only when a person with copyright authority issues an original offer notice naming that person as offeror, naming any different copyright holder, and identifying the exact software material or portions offered. Inclusion of this license in a mixed bundle does not by itself designate the bundle's other contents. For material so identified, the offeror directly grants each recipient, only to the extent of the offeror's actual copyright authority, a nonexclusive, no-fee license to run, copy, modify, and use it commercially or otherwise, and to distribute it in source or object form, changed or unchanged. Another person's contribution is covered only if separately authorized for this offer and included in its stated coverage.\n",
+        "text_sha256": "ad1aa0c31eb9f61196b6c153ee4b18531ea6a50092b3ee949a5fb154c1c27ca6",
+        "order": 1,
+        "requires": [
+          "core-permissive-fresh-02-distribution"
+        ],
+        "excludes": [],
+        "variables": [],
+        "applicability": {
+          "material": "software"
+        },
+        "reuse_scope": "compose",
+        "expresses": [
+          {
+            "attribute": "use_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_redistribution",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "competing_product_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "provide_competing_product",
+            "decision": "permit"
+          },
+          {
+            "attribute": "modify_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "share_modifications",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_binary",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_source",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "copyright_grant",
+            "decision": "permit"
+          },
+          {
+            "attribute": "hosted_service_use",
+            "decision": "permit"
+          }
+        ],
+        "source": {
+          "commit": "82abdbc0973173cd157522f7c489aa9fc9110795",
+          "path": "sces/artifacts/core-permissive-fresh-v020/01-grant.txt",
+          "frozen_id": "01-grant",
+          "text_encoding": "UTF-8 with LF"
+        },
+        "entity_id": "19ab64a9700b4544a4877bce3fab70b8",
+        "synthetic_entity": {
+          "id": "19ab64a9700b4544a4877bce3fab70b8",
+          "kind": "clause",
+          "clause_key": "core-permissive-fresh-01-grant",
+          "state": "active"
+        },
+        "qualifications": {
+          "meaning": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-01-grant-meaning",
+            "revision": 1
+          },
+          "reuse": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-01-grant-reuse",
+            "revision": 1
+          },
+          "composition": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-01-grant-composition",
+            "revision": 3
+          }
+        }
+      },
+      {
+        "id": "core-permissive-fresh-02-distribution",
+        "version": "0.2.0",
+        "text": "2. Distribution\nEach distribution of covered material must provide the complete text of this license, the original offer notice, and every supplied copyright notice applicable to that material. Put these with each copy or in documentation that accompanies and is accessible with that copy, clearly associating them with it. A distribution that fails this requirement has no permission under this license for that act. A later compliant distribution is permitted only prospectively and does not authorize an earlier deficient act. A recipient of a deficient delivery may rely on the direct offer only when evidence independent of that delivery establishes both the offer's authorization and the received material's inclusion in its stated coverage.\n",
+        "text_sha256": "cc4339c4747fc677d2360867f18ab9d561797a392d9f83db589a8c18671b088f",
+        "order": 2,
+        "requires": [],
+        "excludes": [],
+        "variables": [],
+        "applicability": {
+          "material": "software"
+        },
+        "reuse_scope": "compose",
+        "expresses": [
+          {
+            "attribute": "pass_on_original_offer_notice",
+            "decision": "require"
+          },
+          {
+            "attribute": "provide_license_text_with_copies",
+            "decision": "require"
+          },
+          {
+            "attribute": "preserve_copyright_notice",
+            "decision": "require"
+          }
+        ],
+        "source": {
+          "commit": "82abdbc0973173cd157522f7c489aa9fc9110795",
+          "path": "sces/artifacts/core-permissive-fresh-v020/02-distribution.txt",
+          "frozen_id": "02-distribution",
+          "text_encoding": "UTF-8 with LF"
+        },
+        "entity_id": "e6b8237acd264d70a3afa0f1f2f59475",
+        "synthetic_entity": {
+          "id": "e6b8237acd264d70a3afa0f1f2f59475",
+          "kind": "clause",
+          "clause_key": "core-permissive-fresh-02-distribution",
+          "state": "active"
+        },
+        "qualifications": {
+          "meaning": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-02-distribution-meaning",
+            "revision": 1
+          },
+          "reuse": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-02-distribution-reuse",
+            "revision": 1
+          },
+          "composition": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-02-distribution-composition",
+            "revision": 3
+          }
+        }
+      },
+      {
+        "id": "core-permissive-fresh-03-risk",
+        "version": "0.2.0",
+        "text": "3. Risk allocation\nExcept as mandatory law requires or the offeror separately commits in writing, the offeror gives no warranty about the covered material, including its condition, performance, or suitability; undertakes no duty to defend or indemnify anyone against claims involving it; and bears no liability for damages arising from its receipt, use, alteration, or distribution. Any mandatory duty or separate written commitment applies only to the extent required by that law or stated in that commitment.\n",
+        "text_sha256": "5d2a6851f65648e754dd239bc3bb8d29e77687dd9982ee32ddc3f71bc7092260",
+        "order": 3,
+        "requires": [],
+        "excludes": [],
+        "variables": [],
+        "applicability": {
+          "material": "software"
+        },
+        "reuse_scope": "compose",
+        "expresses": [
+          {
+            "attribute": "warranty_disclaimer",
+            "decision": "require"
+          },
+          {
+            "attribute": "liability_limit",
+            "decision": "require"
+          }
+        ],
+        "source": {
+          "commit": "82abdbc0973173cd157522f7c489aa9fc9110795",
+          "path": "sces/artifacts/core-permissive-fresh-v020/03-risk.txt",
+          "frozen_id": "03-risk",
+          "text_encoding": "UTF-8 with LF"
+        },
+        "entity_id": "3740acc34b9848c9b5245084098b3f2c",
+        "synthetic_entity": {
+          "id": "3740acc34b9848c9b5245084098b3f2c",
+          "kind": "clause",
+          "clause_key": "core-permissive-fresh-03-risk",
+          "state": "active"
+        },
+        "qualifications": {
+          "meaning": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-03-risk-meaning",
+            "revision": 1
+          },
+          "reuse": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-03-risk-reuse",
+            "revision": 1
+          },
+          "composition": {
+            "kind": "claim",
+            "id": "core-permissive-fresh-03-risk-composition",
+            "revision": 3
+          }
+        }
+      }
+    ],
+    "rules": [
+      {
+        "id": "core-permissive-fresh-fixed-rule",
+        "version": "0.2.0",
+        "kind": "allow-composition",
+        "profile_key": "core-permissive-fresh-fixed",
+        "profile_version": "0.2.0",
+        "profile_entity_id": "d4d4f9a7fc4c4c6d9626a5c4e2344497",
+        "message": "Synthetic review fixture for the exact fresh three-unit candidate; no production rights or selection.",
+        "question_ids": [],
+        "clauses": [
+          {
+            "id": "core-permissive-fresh-01-grant",
+            "version": "0.2.0",
+            "text_sha256": "ad1aa0c31eb9f61196b6c153ee4b18531ea6a50092b3ee949a5fb154c1c27ca6",
+            "record_sha256": "f8c9826519cdca7f5dfdb5f98e21fc2ec92401d11fb02b0c0cbd18ad052aa22b"
+          },
+          {
+            "id": "core-permissive-fresh-02-distribution",
+            "version": "0.2.0",
+            "text_sha256": "cc4339c4747fc677d2360867f18ab9d561797a392d9f83db589a8c18671b088f",
+            "record_sha256": "6f1b1f8de040bcf46da1c46dd76888fe16b15f95c3a90efc4a0528a7c4bd51ac"
+          },
+          {
+            "id": "core-permissive-fresh-03-risk",
+            "version": "0.2.0",
+            "text_sha256": "5d2a6851f65648e754dd239bc3bb8d29e77687dd9982ee32ddc3f71bc7092260",
+            "record_sha256": "f66a51ff12559918aa6b04da3253cfc4bb0db71fa6120145a0a9da4624807814"
+          }
+        ],
+        "template_sha256": "8ec383a7390b0ab1cc9972ab2180ea8f58f77ad914562e03d1281a299851f7bb",
+        "when": [
+          {
+            "attribute": "use_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "commercial_redistribution",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "competing_product_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "provide_competing_product",
+            "decision": "permit"
+          },
+          {
+            "attribute": "modify_software",
+            "decision": "permit"
+          },
+          {
+            "attribute": "share_modifications",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_binary",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "redistribute_source",
+            "decision": "conditional"
+          },
+          {
+            "attribute": "copyright_grant",
+            "decision": "permit"
+          },
+          {
+            "attribute": "hosted_service_use",
+            "decision": "permit"
+          },
+          {
+            "attribute": "pass_on_original_offer_notice",
+            "decision": "require"
+          },
+          {
+            "attribute": "provide_license_text_with_copies",
+            "decision": "require"
+          },
+          {
+            "attribute": "preserve_copyright_notice",
+            "decision": "require"
+          },
+          {
+            "attribute": "warranty_disclaimer",
+            "decision": "require"
+          },
+          {
+            "attribute": "liability_limit",
+            "decision": "require"
+          }
+        ],
+        "omissions": [
+          {
+            "attribute": "give_attribution",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "mark_changes",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "patent_grant",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "trademark_use",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "promotional_name_use",
+            "decision": "explicit_absence"
+          },
+          {
+            "attribute": "network_source_offer",
+            "decision": "explicit_absence"
+          }
+        ],
+        "omitted_categories": [
+          "reciprocity",
+          "emerging_use",
+          "termination",
+          "legal_administration",
+          "exceptions"
+        ],
+        "questionnaire_answers": {
+          "category:usage": "specify",
+          "use_software": "permit",
+          "category:commercial": "specify",
+          "commercial_use": "permit",
+          "commercial_redistribution": "conditional",
+          "competing_product_use": "permit",
+          "provide_competing_product": "permit",
+          "category:modification": "specify",
+          "modify_software": "permit",
+          "share_modifications": "conditional",
+          "category:distribution": "specify",
+          "redistribute_binary": "conditional",
+          "redistribute_source": "conditional",
+          "pass_on_original_offer_notice": "require",
+          "provide_license_text_with_copies": "require",
+          "category:reciprocity": "explicit_absence",
+          "category:attribution": "specify",
+          "preserve_copyright_notice": "require",
+          "carry_notice_attributions": "no_preference",
+          "give_attribution": "explicit_absence",
+          "mark_changes": "explicit_absence",
+          "category:intellectual_property": "specify",
+          "copyright_grant": "permit",
+          "patent_grant": "explicit_absence",
+          "trademark_use": "explicit_absence",
+          "promotional_name_use": "explicit_absence",
+          "category:hosted_service": "specify",
+          "hosted_service_use": "permit",
+          "network_source_offer": "explicit_absence",
+          "category:emerging_use": "explicit_absence",
+          "category:warranty": "specify",
+          "warranty_disclaimer": "require",
+          "category:liability": "specify",
+          "liability_limit": "require",
+          "category:termination": "explicit_absence",
+          "category:legal_administration": "explicit_absence",
+          "category:exceptions": "explicit_absence"
+        },
+        "profile_disclosures": [
+          {
+            "id": "core-permissive-fresh-copy-delivery",
+            "requires_all": [
+              "pass_on_original_offer_notice",
+              "provide_license_text_with_copies",
+              "preserve_copyright_notice"
+            ],
+            "related_answers": [
+              "commercial_redistribution",
+              "share_modifications",
+              "redistribute_binary",
+              "redistribute_source"
+            ],
+            "applies_to": {
+              "event": "actual_distribution_under_grant",
+              "quantifier": "each_copy",
+              "material": "covered_material"
+            },
+            "delivery_alternatives": [
+              "with_each_copy",
+              "accessible_clearly_linked_accompanying_documentation"
+            ],
+            "summary": "For each distribution of material identified in an authorized original offer notice, provide the complete license, that original offer notice, and every supplied copyright notice applicable to that material. Put these with the copy or in accessible accompanying documentation clearly associated with it. The draft does not itself designate material in a mixed bundle or establish the offeror's copyright authority.",
+            "consequence": "A distribution missing a required item has no permission under this license for that act. A later compliant distribution may proceed only prospectively and does not authorize the earlier deficient act. Other acts and a recipient's separately evidenced direct offer require their own assessment.",
+            "application_prerequisites": [
+              "Verify the person issuing the original offer notice has copyright authority for every designated portion.",
+              "Identify exact material or portions designated; a license file alone does not designate other contents of a mixed bundle.",
+              "Verify every supplied applicable copyright notice and all three required delivery items for each copy or accessible accompanying documentation.",
+              "For a deficient delivery, establish both authorization and coverage using evidence independent of that delivery before recipient reliance."
+            ],
+            "attribute_limits": [
+              {
+                "attribute": "commercial_redistribution",
+                "scope": "Only covered material within the offeror's actual copyright authority may be distributed commercially; each copy must satisfy the three delivery duties."
+              },
+              {
+                "attribute": "provide_competing_product",
+                "scope": "Competition adds no restriction to the enumerated acts involving covered material; unrelated product content is outside this grant, and a delivered covered copy triggers the three duties."
+              },
+              {
+                "attribute": "share_modifications",
+                "scope": "Changed covered material may be distributed under the same three duties. Another person's contribution needs separate authorization and inclusion in the offer."
+              },
+              {
+                "attribute": "redistribute_binary",
+                "scope": "Object-form distribution of covered material requires all three delivery items for each copy."
+              },
+              {
+                "attribute": "redistribute_source",
+                "scope": "Source-form distribution of covered material requires all three delivery items for each copy."
+              },
+              {
+                "attribute": "preserve_copyright_notice",
+                "scope": "Provide each supplied copyright notice applicable to the covered material in the delivered copy; no unrelated notice is added by this draft."
+              },
+              {
+                "attribute": "copyright_grant",
+                "scope": "The direct, no-fee copyright grant is limited to acts and material identified in an authorized original offer and only to the offeror's actual authority."
+              },
+              {
+                "attribute": "give_attribution",
+                "scope": "The text adds no separate credit duty; an applicable supplied copyright notice still must accompany each distributed covered copy."
+              }
+            ],
+            "recipient_reliance": {
+              "when": "deficient_copy",
+              "evidence_source": "independent_of_deficient_delivery",
+              "requires_all": [
+                "authorized_offer",
+                "coverage_of_material"
+              ],
+              "effect": "A recipient may rely on the direct offer only after independent evidence establishes both authorization and coverage of the material received.",
+              "onward_distribution": "Independent evidence does not replace the three items required for any later distribution."
+            }
+          }
+        ],
+        "qualification": {
+          "kind": "claim",
+          "id": "core-permissive-fresh-fixed-rule-composition",
+          "revision": 3
+        }
+      }
+    ],
+    "equivalences": []
+  },
+  "observed_rule_sha256": "098abb53fb9a79be4e0dd497595c547fc411efb078c5771f3bc8525660f0916d",
+  "clause_record_pins": [
+    {
+      "id": "core-permissive-fresh-01-grant",
+      "version": "0.2.0",
+      "text_sha256": "ad1aa0c31eb9f61196b6c153ee4b18531ea6a50092b3ee949a5fb154c1c27ca6",
+      "record_sha256": "f8c9826519cdca7f5dfdb5f98e21fc2ec92401d11fb02b0c0cbd18ad052aa22b"
+    },
+    {
+      "id": "core-permissive-fresh-02-distribution",
+      "version": "0.2.0",
+      "text_sha256": "cc4339c4747fc677d2360867f18ab9d561797a392d9f83db589a8c18671b088f",
+      "record_sha256": "6f1b1f8de040bcf46da1c46dd76888fe16b15f95c3a90efc4a0528a7c4bd51ac"
+    },
+    {
+      "id": "core-permissive-fresh-03-risk",
+      "version": "0.2.0",
+      "text_sha256": "5d2a6851f65648e754dd239bc3bb8d29e77687dd9982ee32ddc3f71bc7092260",
+      "record_sha256": "f66a51ff12559918aa6b04da3253cfc4bb0db71fa6120145a0a9da4624807814"
+    }
+  ],
+  "qualification_gate": "No claim selected; native owner-grant custody, third-party rights, exact Git-source SCES claims, independent review and eligibility/release validation remain pending."
+}

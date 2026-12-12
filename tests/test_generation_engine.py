@@ -5,6 +5,7 @@ from itertools import product
 from random import Random
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -15,7 +16,7 @@ from tools.generation_engine import GenerationError, GenerationSession
 from tools.li_install import InstallError
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
 from tools.qualification import _binding_specs, _validate_entities
-from tools.records import encode
+from tools.records import DataError, encode
 
 
 MEANING = {"kind": "claim", "id": "synthetic-meaning", "revision": 1}
@@ -90,6 +91,13 @@ def session(*, rules=(), extra_clauses=()):
                              knowledge_revision=REVISION, allow_synthetic=True)
 
 
+def empty_live_library(data):
+    """Keep questionnaire-only cases independent of the production catalog."""
+    return ClauseLibrary({"schema_version": "1.0.0",
+                          "knowledge_revision": data["knowledge_revision"],
+                          "clauses": [], "rules": []})
+
+
 class QuestionnaireTests(unittest.TestCase):
     def test_condition_must_appear_in_selected_clause_text(self):
         definition = AttributeDefinition(
@@ -138,6 +146,95 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertTrue(any(row["id"] == "inactive-dependent-grandchild"
                             for row in current.analyze()["issues"]))
         self.assertEqual(current.next_question()["kind"], "resolution")
+
+    def test_either_route_requires_version_and_acyclic_parents(self):
+        rows = [
+            {"id": "a", "category": "example", "question": "A?", "complexity": 1,
+             "options": ["permit", "no_preference"],
+             "activate_any": {"b": ["permit"]}},
+            {"id": "b", "category": "example", "question": "B?", "complexity": 1,
+             "options": ["permit", "no_preference"],
+             "activate_any": {"a": ["permit"]}},
+        ]
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attributes.json"
+            path.write_text(json.dumps({"version": "1.0.0", "attributes": rows}),
+                            encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "requires question framework 1.1.0"):
+                load_definitions(path)
+            path.write_text(json.dumps({"version": "1.1.0", "attributes": rows}),
+                            encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "cyclic licensing question activation"):
+                load_definitions(path)
+
+    def test_either_redistribution_route_activates_copy_duties(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        by_id = {item.id: item for item in shared}
+        self.assertEqual(len(shared), 32)
+        duty = by_id["provide_license_text_with_copies"]
+        notice = by_id["pass_on_original_offer_notice"]
+        for definition in (duty, notice):
+            self.assertFalse(definition.applies({
+                "redistribute_source": "prohibit", "redistribute_binary": "prohibit"}))
+            self.assertTrue(definition.applies({
+                "redistribute_source": "permit", "redistribute_binary": "prohibit"}))
+            self.assertTrue(definition.applies({
+                "redistribute_source": "prohibit", "redistribute_binary": "conditional"}))
+            self.assertFalse(definition.applies({
+                "redistribute_source": "no_preference", "redistribute_binary": "no_preference"}))
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, empty_live_library(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:distribution", "specify")
+        current.answer("redistribute_source", "prohibit")
+        current.answer("redistribute_binary", "prohibit")
+        with self.assertRaisesRegex(GenerationError, "not currently applicable"):
+            current.answer(duty.id, "require")
+        current.revise("redistribute_source", "permit")
+        current.answer(duty.id, "require")
+        current.answer(notice.id, "require")
+        current.answer("category:attribution", "specify")
+        current.answer("preserve_copyright_notice", "require")
+        spec = current.specification()
+        self.assertTrue({duty.id, notice.id, "preserve_copyright_notice"}
+                        <= set(spec["relationships"]["requirements"]))
+        self.assertIn("copyright holder if different", current.package()["summary.txt"])
+        self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_source"]},
+                      spec["relationships"]["questionnaire_dependencies"])
+        self.assertIn("does not authorize sharing", current.package()["summary.txt"])
+        current.revise("redistribute_source", "prohibit")
+        self.assertNotIn(duty.id, [item["attribute"]
+                                   for item in current.specification()["decisions"]])
+        self.assertIn(f"inactive-dependent-{duty.id}",
+                      {item["id"] for item in current.analyze()["issues"]})
+        current.revise("redistribute_binary", "conditional")
+        self.assertIn(duty.id, [item["attribute"]
+                                for item in current.specification()["decisions"]])
+        self.assertIn({"term": duty.id, "qualifies_any": ["redistribute_binary"]},
+                      current.specification()["relationships"]["questionnaire_dependencies"])
+        current.revise(duty.id, "explicit_absence")
+        omitted = current.specification()["relationships"]
+        self.assertIn(duty.id, omitted["explicit_omissions"])
+        self.assertNotIn(duty.id, [row["term"] for row in omitted["conditions"]])
+        self.assertNotIn(duty.id, [row["term"] for row in
+                                    omitted["questionnaire_dependencies"]])
+
+    def test_explicit_absence_is_not_an_exception_or_remedy(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, empty_live_library(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:termination", "specify")
+        current.answer("termination_for_breach", "explicit_absence")
+        current.answer("category:exceptions", "specify")
+        current.answer("special_exception", "explicit_absence")
+        links = current.specification()["relationships"]
+        self.assertEqual(links["remedies"], [])
+        self.assertEqual(links["exceptions"], [])
+        self.assertTrue({"termination_for_breach", "special_exception"}
+                        <= set(links["explicit_omissions"]))
 
     def test_category_gate_and_skip(self):
         current = session()
@@ -203,7 +300,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, empty_live_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:usage", "specify")
         current.answer("use_software", "prohibit")
@@ -220,7 +317,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, empty_live_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:commercial", "specify")
         current.answer("commercial_use", "conditional")
@@ -243,7 +340,7 @@ class QuestionnaireTests(unittest.TestCase):
                 ("termination", "termination_for_breach", "require", "reinstatement_after_cure",
                  "permit", "explicit_absence")):
             with self.subTest(child=child):
-                current = GenerationSession(shared, ClauseLibrary(data),
+                current = GenerationSession(shared, empty_live_library(data),
                                             knowledge_revision=data["knowledge_revision"])
                 current.answer(f"category:{category}", "specify")
                 current.answer(parent, initial)
@@ -262,7 +359,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, empty_live_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:intellectual_property", "specify")
         current.answer("copyright_grant", "prohibit")
@@ -328,10 +425,16 @@ class ClauseTests(unittest.TestCase):
         def checked(rows=selected, entities=(entity,)):
             return ClauseLibrary(data, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
+        with self.assertRaises(AttributeError):
+            checked().synthetic = True
         unapproved = checked().compose({"usage": "permit"})
         self.assertIsNone(unapproved["text"])
         self.assertIn("whole-license composition profile",
                       unapproved["unsupported"][0]["reason"])
+        changed_inventory = checked()
+        changed_inventory.rules = ({"id": "rogue"},)
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            changed_inventory.compose({"usage": "permit"})
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
@@ -514,6 +617,32 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "invalid or conflicting explicit omissions"):
             library(rules=(invalid,))
 
+    def test_unused_variables_and_ambiguous_profiles_fail_closed(self):
+        part = library().clauses["usage-grant"]
+        base = {
+            "version": "1.0.0", "kind": "allow-composition",
+            "message": "Exact synthetic whole-license profile.",
+            "when": [{"attribute": "usage", "decision": "permit"}],
+            "question_ids": [], "qualification": INTERACTION,
+            "clauses": [{key: part[key] for key in
+                         ("id", "version", "text_sha256", "record_sha256")}],
+            "template_sha256": sha256((part["text"].rstrip() + "\n").encode()).hexdigest(),
+        }
+        one = {**base, "id": "profile-one"}
+        checked = library(rules=(one,))
+        extra = checked.compose({"usage": "permit"}, variables={"UNUSED": "extra"})
+        self.assertIsNone(extra["text"])
+        self.assertIn("not used", extra["unsupported"][0]["reason"])
+        drifted = library(rules=(one,))
+        drifted.clauses["usage-grant"]["text"] = "Post-validation change."
+        with self.assertRaisesRegex(ClauseError, "validated clause inventory changed"):
+            drifted.compose({"usage": "permit"})
+        two = {**base, "id": "profile-two"}
+        ambiguous = library(rules=(one, two)).compose({"usage": "permit"})
+        self.assertIsNone(ambiguous["text"])
+        self.assertEqual(ambiguous["conflicts"][0]["rules"],
+                         ["profile-one", "profile-two"])
+
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])
         two = clause("two", "Two.", [], requires=["one"])
@@ -575,6 +704,21 @@ class PackageTests(unittest.TestCase):
         current.answer("commercial_use", "conditional", parameters={"threshold": 100})
         current.answer("commercial_redistribution", "no_preference")
         return current
+
+    def test_later_selected_snapshot_keeps_exact_clause_revision(self):
+        later = "later-selected-knowledge-release"
+        current = GenerationSession(definitions(), library(),
+                                    knowledge_revision=later, allow_synthetic=True)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category in {"usage", "commercial"} else "no_preference")
+        current.answer("usage", "permit")
+        current.answer("commercial_use", "conditional", parameters={"threshold": 100})
+        current.answer("commercial_redistribution", "no_preference")
+        package = current.package()
+        self.assertEqual(package["provenance.json"]["knowledge_revision"], later)
+        self.assertEqual(package["provenance.json"]["clause_knowledge_revision"], REVISION)
+        self.assertEqual(current.state()["clause_knowledge_revision"], REVISION)
 
     def test_package_depends_on_final_decisions_not_edit_history(self):
         expected = self.ready().package()
@@ -658,13 +802,26 @@ class PackageTests(unittest.TestCase):
         digest = sha256(encode({"decisions": spec["decisions"],
                                 "category_decisions": spec["category_decisions"],
                                 "context": spec["context"]})).hexdigest()
+        class StickyRoute(dict):
+            def __deepcopy__(self, memo):
+                return self
+
         alternative = {
             "spec_sha256": digest, "entity_id": "synthetic-existing-instrument",
             "identifier": "Synthetic-1.0", "qualification": INTERACTION,
-            "text_route": {"identifier": "Synthetic-1.0", "sha256": "a" * 64},
+            "text_route": StickyRoute(identifier="Synthetic-1.0", sha256="a" * 64),
         }
         current.library = library(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)
+        returned = current.package()
+        returned["existing_alternative"]["text_route"]["sha256"] = "0" * 64
+        self.assertEqual(current.package()["existing_alternative"]["text_route"]["sha256"],
+                         "a" * 64)
+        alternative["text_route"]["sha256"] = "b" * 64
+        self.assertEqual(current.package()["existing_alternative"]["text_route"]["sha256"],
+                         "a" * 64)
+        with self.assertRaises(TypeError):
+            current.specification(_composition={"text": "forged"})
         current.revise("commercial_use", "conditional", parameters={"threshold": 200})
         self.assertEqual(current.package()["existing_alternatives"], [])
 
@@ -672,7 +829,7 @@ class PackageTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, empty_live_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         for category in current.categories:
             current.answer(f"category:{category}", "no_preference")
@@ -680,6 +837,220 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(package["status"], "unsupported")
         self.assertIsNone(package["LICENSE"])
         self.assertEqual(current.next_question()["kind"], "unsupported")
+
+
+class ProfileDisclosureTests(unittest.TestCase):
+    def test_applied_whole_profile_binds_combined_duty_and_application_checks(self):
+        definitions = (
+            AttributeDefinition(id="use", category="usage", complexity=1,
+                                question="May recipients use it?",
+                                options=("permit", "no_preference")),
+            AttributeDefinition(id="copy_notice", category="distribution", complexity=1,
+                                question="Must a notice accompany copies?",
+                                options=("require", "no_preference")),
+        )
+        parts = [clause("use-grant", "Synthetic use grant.", [("use", "permit")], order=1),
+                 clause("copy-duty", "Synthetic copy duty.",
+                        [("copy_notice", "require")], order=2)]
+        base = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                              "clauses": parts, "rules": []},
+                             selected_claims=SELECTED, synthetic=True)
+        ordered = [base.clauses[part["id"]] for part in parts]
+        rule = {"id": "combined-duty", "version": "1.0.0",
+                "kind": "allow-composition", "message": "Exact synthetic profile.",
+                "when": [{"attribute": "use", "decision": "permit"},
+                         {"attribute": "copy_notice", "decision": "require"}],
+                "question_ids": [], "qualification": INTERACTION,
+                "clauses": [{key: part[key] for key in
+                             ("id", "version", "text_sha256", "record_sha256")}
+                            for part in ordered],
+                "template_sha256": sha256(
+                    "Synthetic use grant.\n\nSynthetic copy duty.\n".encode()).hexdigest(),
+                "profile_disclosures": [{
+                    "id": "copy-delivery", "related_answers": ["use"],
+                    "applies_to": {"event": "actual_distribution", "quantifier": "each_copy",
+                                   "material": "covered_software"},
+                    "requires_all": ["copy_notice"],
+                    "delivery_alternatives": ["with_copy", "accessible_documentation"],
+                    "summary": "A notice accompanies each covered copy.",
+                    "consequence": "A copy without the notice is outside this grant for that act.",
+                    "application_prerequisites": ["Identify the covered copy and its notice."],
+                    "attribute_limits": [
+                        {"attribute": "use", "scope": "Only covered synthetic material."}],
+                    "recipient_reliance": {
+                        "when": "deficient_copy", "evidence_source": "independent_evidence",
+                        "requires_all": ["authorized_offer", "material_coverage"],
+                        "effect": "A recipient needs both independent facts.",
+                        "onward_distribution": "A later copy still needs the notice.",
+                    },
+                }]}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": parts, "rules": [rule]}
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        digest = checked.rules[0]["rule_sha256"]
+        current = GenerationSession(definitions, checked,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("use", "permit")
+        current.answer("category:distribution", "specify")
+        current.answer("copy_notice", "require")
+        package = current.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual(package["provenance.json"]["composition_rules"][0]["rule_sha256"],
+                         digest)
+        self.assertEqual(package["license.json"]["profile_disclosures"][0]["requires_all"],
+                         ["copy_notice"])
+        condition = package["license.json"]["relationships"]["conditions"][-1]
+        self.assertEqual(condition["applies_to"]["event"], "actual_distribution")
+        self.assertEqual(condition["related_answers"], ["use"])
+        self.assertEqual(condition["delivery_alternatives"],
+                         ["with_copy", "accessible_documentation"])
+        self.assertEqual(package["license.json"]["relationships"]["recipient_reliance"][0]
+                         ["requires_all"], ["authorized_offer", "material_coverage"])
+        self.assertIn("A notice accompanies each covered copy.", package["summary.txt"])
+        self.assertEqual(package["review.json"]["application_prerequisites"][0]["check"],
+                         "Identify the covered copy and its notice.")
+        self.assertEqual(package["review.json"]["recipient_reliance"][0]["evidence_source"],
+                         "independent_evidence")
+        self.assertEqual(next(row["profile_scope"] for row in
+                              package["license.json"]["decisions"]
+                              if row["attribute"] == "use"),
+                         "Only covered synthetic material.")
+        self.assertIn("Synthetic profile scope: Only covered synthetic material.",
+                      package["summary.txt"])
+        self.assertNotIn("Qualified profile scope:", package["summary.txt"])
+        self.assertNotIn("Should synthetic use be permitted?", package["summary.txt"])
+        self.assertNotIn("qualifies_any", str(package["license.json"]["relationships"]["conditions"]))
+        self.assertIn("A recipient needs both independent facts.", package["summary.txt"])
+        author_credit = AttributeDefinition(
+            id="author_credit", category="attribution", complexity=1,
+            question="Should distributors give separate author credit?",
+            options=("require", "explicit_absence", "no_preference"))
+        scoped_rule = json.loads(json.dumps(rule))
+        scoped_rule["omissions"] = [
+            {"attribute": "author_credit", "decision": "explicit_absence"}]
+        scoped_rule["profile_disclosures"][0]["attribute_limits"].append({
+            "attribute": "author_credit",
+            "scope": ("No separate affirmative credit duty is added; a required "
+                      "supplied notice containing credit must still accompany a copy.")})
+        scoped_library = ClauseLibrary({**data, "rules": [scoped_rule]},
+                                       selected_claims=SELECTED, synthetic=True)
+        scoped_session = GenerationSession(
+            (*definitions, author_credit), scoped_library,
+            knowledge_revision=REVISION, allow_synthetic=True)
+        for category in ("usage", "distribution", "attribution"):
+            scoped_session.answer(f"category:{category}", "specify")
+        scoped_session.answer("use", "permit")
+        scoped_session.answer("copy_notice", "require")
+        scoped_session.answer("author_credit", "explicit_absence")
+        scoped_package = scoped_session.package()
+        self.assertEqual(scoped_package["status"], "synthetic-test-only")
+        self.assertIn("author_credit", scoped_package["license.json"]
+                      ["relationships"]["explicit_omissions"])
+        self.assertIn("Synthetic profile scope: No separate affirmative credit duty",
+                      scoped_package["summary.txt"])
+        self.assertNotIn("Should distributors give separate author credit?",
+                         scoped_package["summary.txt"])
+        conditional_definitions = (
+            AttributeDefinition(id="use", category="usage", complexity=1,
+                                question="May recipients use it under a condition?",
+                                options=("conditional", "no_preference")),
+            definitions[1],
+        )
+        conditional_parts = [clause("use-grant", "Synthetic use grant.",
+                                    [("use", "conditional")], order=1), parts[1]]
+        conditional_base = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": conditional_parts, "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        conditional_rule = json.loads(json.dumps(rule))
+        conditional_rule["when"][0]["decision"] = "conditional"
+        conditional_rule["clauses"] = [
+            {key: conditional_base.clauses[part["id"]][key]
+             for key in ("id", "version", "text_sha256", "record_sha256")}
+            for part in conditional_parts]
+        without_profile = GenerationSession(
+            conditional_definitions, conditional_base,
+            knowledge_revision=REVISION, allow_synthetic=True)
+        without_profile.answer("category:usage", "specify")
+        without_profile.answer("use", "conditional")
+        without_profile.answer("category:distribution", "specify")
+        without_profile.answer("copy_notice", "require")
+        self.assertEqual(without_profile.next_question()["id"], "condition:use")
+        self.assertTrue(any(issue["kind"] == "ambiguous-condition"
+                            for issue in without_profile.analyze()["issues"]))
+        conditional_library = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": conditional_parts, "rules": [conditional_rule]},
+            selected_claims=SELECTED, synthetic=True)
+        conditional_session = GenerationSession(
+            conditional_definitions, conditional_library,
+            knowledge_revision=REVISION, allow_synthetic=True)
+        conditional_session.answer("category:usage", "specify")
+        conditional_session.answer("use", "conditional")
+        self.assertEqual(conditional_session.next_question()["id"],
+                         "category:distribution")
+        conditional_session.answer("category:distribution", "specify")
+        conditional_session.answer("copy_notice", "require")
+        self.assertIsNone(conditional_session.next_question())
+        conditional_package = conditional_session.package()
+        self.assertEqual(conditional_package["status"], "synthetic-test-only")
+        self.assertIn("use", conditional_package["license.json"]["relationships"]
+                      ["conditional_terms"])
+        self.assertFalse(any(issue["kind"] == "ambiguous-condition"
+                             for issue in conditional_package["review.json"]["issues"]))
+        rule["profile_disclosures"][0]["summary"] = "Unreviewed post-load drift."
+        self.assertIn("A notice accompanies each covered copy.", current.package()["summary.txt"])
+        self.assertNotIn("Unreviewed post-load drift.", current.package()["summary.txt"])
+        pinned_disclosure = checked.rules[0]["profile_disclosures"]
+        checked.rules[0]["profile_disclosures"] = "[]"
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            current.package()
+        checked.rules[0]["profile_disclosures"] = pinned_disclosure
+        clean = current.package()
+        clean["provenance.json"]["composition_rules"][0]["qualification"]["id"] = "mutated"
+        self.assertNotEqual(current.package()["provenance.json"]["composition_rules"][0]
+                            ["qualification"]["id"], "mutated")
+        saved_rules = checked.rules
+        checked.rules = ()
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            current.package()
+        checked.rules = saved_rules
+        saved_kind = checked.rules[0]["kind"]
+        checked.rules[0]["kind"] = "risk"
+        with self.assertRaisesRegex(ClauseError, "validated composition rule inventory changed"):
+            current.package()
+        checked.rules[0]["kind"] = saved_kind
+        saved_claim = checked.clauses["use-grant"]["qualifications"]["meaning"]
+        checked.clauses["use-grant"]["qualifications"]["meaning"] = {**saved_claim, "id": "mutated"}
+        with self.assertRaisesRegex(ClauseError, "validated clause inventory changed"):
+            current.package()
+        checked.clauses["use-grant"]["qualifications"]["meaning"] = saved_claim
+        self.assertEqual(current.package()["status"], "synthetic-test-only")
+        with self.assertRaises(AttributeError):
+            checked.synthetic = False
+        self.assertEqual(current.package()["status"], "synthetic-test-only")
+        altered = {**rule, "profile_disclosures": [
+            {**rule["profile_disclosures"][0], "summary": "Different legal effect."}]}
+        changed = ClauseLibrary({**data, "rules": [altered]},
+                                selected_claims=SELECTED, synthetic=True)
+        self.assertNotEqual(changed.rules[0]["rule_sha256"], digest)
+        invalid = {**rule, "profile_disclosures": [
+            {**rule["profile_disclosures"][0], "requires_all": ["use"]}]}
+        wrong_event = {**rule, "profile_disclosures": [
+            {**rule["profile_disclosures"][0], "applies_to": {"event": "", "quantifier": "each_copy", "material": "covered_software"}}]}
+        with self.assertRaisesRegex(ClauseError, "disclosure differs"):
+            ClauseLibrary({**data, "rules": [wrong_event]},
+                          selected_claims=SELECTED, synthetic=True)
+        with self.assertRaisesRegex(ClauseError, "disclosure differs"):
+            ClauseLibrary({**data, "rules": [invalid]},
+                          selected_claims=SELECTED, synthetic=True)
+        current.revise("copy_notice", "no_preference")
+        withdrawn = current.package()
+        self.assertIsNone(withdrawn["LICENSE"])
+        self.assertEqual(withdrawn["license.json"]["profile_disclosures"], [])
+        self.assertEqual(withdrawn["review.json"]["application_prerequisites"], [])
+
 
 
 if __name__ == "__main__":

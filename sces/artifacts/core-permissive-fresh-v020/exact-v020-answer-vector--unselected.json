@@ -1,0 +1,118 @@
+{
+  "schema": "software-commons/unselected-exact-answer-vector-v1",
+  "status": "synthetic-conformance-input-only",
+  "catalog_sha256": "bc89fca9f6a09087fbc59145bc4d1ccd40f8d09ba17b31fbc69f3edf3a54a856",
+  "profile_key": "core-permissive-fresh-fixed",
+  "profile_version": "0.2.0",
+  "rule_id": "core-permissive-fresh-fixed-rule",
+  "rule_version": "0.2.0",
+  "rule_sha256": "098abb53fb9a79be4e0dd497595c547fc411efb078c5771f3bc8525660f0916d",
+  "answers": {
+    "category:usage": "specify",
+    "use_software": "permit",
+    "category:commercial": "specify",
+    "commercial_use": "permit",
+    "commercial_redistribution": "conditional",
+    "competing_product_use": "permit",
+    "provide_competing_product": "permit",
+    "category:modification": "specify",
+    "modify_software": "permit",
+    "share_modifications": "conditional",
+    "category:distribution": "specify",
+    "redistribute_binary": "conditional",
+    "redistribute_source": "conditional",
+    "pass_on_original_offer_notice": "require",
+    "provide_license_text_with_copies": "require",
+    "category:reciprocity": "explicit_absence",
+    "category:attribution": "specify",
+    "preserve_copyright_notice": "require",
+    "carry_notice_attributions": "no_preference",
+    "give_attribution": "explicit_absence",
+    "mark_changes": "explicit_absence",
+    "category:intellectual_property": "specify",
+    "copyright_grant": "permit",
+    "patent_grant": "explicit_absence",
+    "trademark_use": "explicit_absence",
+    "promotional_name_use": "explicit_absence",
+    "category:hosted_service": "specify",
+    "hosted_service_use": "permit",
+    "network_source_offer": "explicit_absence",
+    "category:emerging_use": "explicit_absence",
+    "category:warranty": "specify",
+    "warranty_disclaimer": "require",
+    "category:liability": "specify",
+    "liability_limit": "require",
+    "category:termination": "explicit_absence",
+    "category:legal_administration": "explicit_absence",
+    "category:exceptions": "explicit_absence"
+  },
+  "operative_conditions": [
+    {
+      "attribute": "use_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_use",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "conditional"
+    },
+    {
+      "attribute": "competing_product_use",
+      "decision": "permit"
+    },
+    {
+      "attribute": "provide_competing_product",
+      "decision": "permit"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "share_modifications",
+      "decision": "conditional"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "conditional"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "conditional"
+    },
+    {
+      "attribute": "copyright_grant",
+      "decision": "permit"
+    },
+    {
+      "attribute": "hosted_service_use",
+      "decision": "permit"
+    },
+    {
+      "attribute": "pass_on_original_offer_notice",
+      "decision": "require"
+    },
+    {
+      "attribute": "provide_license_text_with_copies",
+      "decision": "require"
+    },
+    {
+      "attribute": "preserve_copyright_notice",
+      "decision": "require"
+    },
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ],
+  "expected_body_bytes": 2050,
+  "expected_body_sha256": "8ec383a7390b0ab1cc9972ab2180ea8f58f77ad914562e03d1281a299851f7bb",
+  "qualification_limit": "Exact candidate input evidence only; no SCES selection or legal-effect claim."
+}

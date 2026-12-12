@@ -1157,12 +1157,25 @@ def validate_licensing_inputs(catalog, report, claims):
             "licensing question and clause catalogs are required")
     definitions = load_definitions(definitions_path)
     load_category_prompts(definitions_path)
+    if (report is None and _is_evidence_omitting_bundle(catalog, None, None)
+            and (catalog.root / "licensing/qualified-snapshot-manifest-v1.json").is_file()):
+        # Distribution bundles omit registry/entities. Reuse the exact
+        # digest-checked offline projection, including selected claims and
+        # clause/profile entities, instead of treating it as an empty catalog.
+        from .licensing_cli import load_knowledge
+
+        snapshot, provenance = load_knowledge(catalog, None)
+        library = ClauseLibrary(read(library_path), selected_claims=provenance["claims"],
+                                eligible_entities=provenance["entities"])
+        bindings = load_attribute_bindings(bindings_path, snapshot.revision)
+        return {"attributes": len(definitions), "clauses": len(library.clauses),
+                "composition_rules": len(library.rules), "bindings": len(bindings)}
     library = ClauseLibrary(read(library_path), selected_claims=claims,
                             eligible_entities=(qualified_export(catalog, report, claims)["entities"]
                                                if report is not None else ()))
     if report is not None:
-        require(library.knowledge_revision == report["release"],
-                "clause library knowledge revision differs from qualified release")
+        # A qualified catalog may be retained across later claim selections.
+        # Its exact frozen bytes and selected claim/entity bindings are checked below.
         if library.clauses or library.rules or library.equivalences:
             path = "licensing/clauses/v1.json"
             frozen = _git_blobs(catalog.root, report["source_commit"], path).get(path)

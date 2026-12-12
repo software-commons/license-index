@@ -1,0 +1,53 @@
+{
+  "kind": "owner-grant",
+  "id": "core-permissive-three-unit-owner-grant",
+  "revision": 1,
+  "status": "owner-stated-rights-conditional; authorship-and-third-party-chain-unverified",
+  "repository": "software-commons/license-index",
+  "recorded_from": {
+    "channel": "Codex chat asynchronous question reply",
+    "call_id": "call_17a413cb0f844fb4bb76511dd536b865",
+    "question_item": 1,
+    "date": "2026-12-11 America/Chicago",
+    "authentication_limit": "Legal identity and rights chain not independently established"
+  },
+  "question_context": "For the newly drafted three-unit permissive license body, do you grant public publication and independent downstream commercial reuse of the exact body and its three unit texts, to the extent you hold the rights? The exact SHA-256 fingerprints and wording are in [proposed-exact-owner-grant.md](<C:/Users/timdi/Documents/Codex/2026-12-10/task-license-index-adaptive-license-selection/work/clause-v013-rights-20261211/proposed-exact-owner-grant.md>). This is a rights grant only, not a claim of legal correctness or enforceability.",
+  "authorization_verbatim": "Yes, I grant those exact rights to the extent I hold them",
+  "question_reference": {
+    "private_path": "work/clause-v013-rights-20261211/proposed-exact-owner-grant.md",
+    "sha256_lf": "c5472c19ac58a7a07b6fc150a846ff454f8fe4a9e8964e7fa58a372075714b6f",
+    "role": "reviewable exact-byte grant proposal incorporated by the question; not itself an owner-signed grant"
+  },
+  "binding": {
+    "normalization": "CRLF to LF only; no other byte changes",
+    "ordered_body": {
+      "lf_bytes": 2807,
+      "sha256": "951e37f3120ba2b4eec18ae47e2cdd0a3d5797758c18e2b85f8f0ea0724ad860"
+    },
+    "units": [
+      {
+        "id": "01-scope-and-grant",
+        "version": "0.1.2",
+        "lf_bytes": 1148,
+        "sha256": "3758de92def7d3190334472b1f1606b5f40d2f5d0fa53df80e7fbffe9541405f"
+      },
+      {
+        "id": "02-copy-notices",
+        "version": "0.1.2",
+        "lf_bytes": 1056,
+        "sha256": "1756c27f059fafe14b85076b101bd171331181a659d007d1d8945c079ae1916e"
+      },
+      {
+        "id": "03-risk",
+        "version": "0.1.2",
+        "lf_bytes": 601,
+        "sha256": "5ebdcaa9d6938bc120a61ba4fe28f5f7899f00ab7a5043b9e1bf7527143f145f"
+      }
+    ]
+  },
+  "scope_notes": [
+    "The owner answered yes to public publication and independent downstream commercial reuse of the exact body and its three unit texts, as described in the quoted question and referenced proposal, only to the extent of rights held.",
+    "The statement does not establish independent authorship, third-party clearance, legal enforceability, semantic correctness, or permission to apply the license to software outside the owner’s authority.",
+    "The private controlled drafting bytes and native execution records require source-custody review before selection; this artifact records the user statement and exact byte targets, not a SCES disposition or production qualification."
+  ]
+}
