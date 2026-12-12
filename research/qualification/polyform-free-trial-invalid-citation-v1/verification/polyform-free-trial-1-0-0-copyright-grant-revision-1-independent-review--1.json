@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-copyright-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-copyright-grant-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The PolyForm Project's versioned HTTPS text identifies itself as Free Trial 1.0.0 and contains the operative grant. The re-encoded body matched the registered 3,130-byte fingerprint. The frozen claim hash and citation digest for bytes [94,3130) matched independently. The cited clauses establish the permitted-purpose grant, its modification and distribution limits, and its application to software actually offered under the form."
+    }
+  ],
+  "challenge": {
+    "method": "Read Acceptance, Copyright License, Changes and New Works License, Free Trial, Fair Use, and Definitions together. Test a covered copy sent during a qualifying trial and software for which no offer under this edition has been established.",
+    "results": "A qualifying trial leaves the express prohibition on distributing copies in place. The form preserves any fair-use rights available under law. Its definition of software requires the licensor to make the work available under these terms.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-copyright-grant",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4a000e959ae66e90fe6f24da4640eda745b1cdf0e7ca524d223f9cc3eab06738",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-copyright-grant-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Work-specific adoption and enforceability remain unverified.",
+    "The shared copyright question bundles copying, modification, and distribution. This finding covers the narrower grant in the frozen claim."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The copyright clause covers acts that would otherwise infringe the licensor's copyright for the permitted evaluation purpose, subject to the separate changes grant and the express no-copy distribution rule.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}

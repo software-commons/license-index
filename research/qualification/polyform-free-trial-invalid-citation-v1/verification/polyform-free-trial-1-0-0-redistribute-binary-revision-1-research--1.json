@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-dfc925c2-e36e-4c88-8b2c-8ae5f0ccfb4b",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-binary-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:55:41Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-binary-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official publisher edition and registered source match the recomputed whole and range digests. The citation contains the express prohibition and Fair Use. Acceptance was checked in the directly inspected full source, immediately before the cited range. The full text provides no separate binary permission."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-redistribute-binary",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "eaef2ca10da832adf58e37fb0f481e1e3f7d7b41ec9be886c0f911d0faca5de2",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-redistribute-binary-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "Copy status, actual adoption, and enforceability for any particular binary remain unverified."
+  ],
+  "phase": "research",
+  "reasoning": "The claim applies a format-neutral prohibition to an artifact expressly assumed to be a covered copy.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T06:57:56Z",
+    "execution": "01a263e2-c9be-7583-952c-8adfa5cb3440",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:55:37Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e2-c9be-7583-952c-8adfa5cb3440-publisher-receipt.jsonl",
+      "sha256": "c57494421af3b6cf78122c988915bb51f04ecbaf6e2c617661b93298a55319ff"
+    }
+  }
+}

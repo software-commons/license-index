@@ -1,0 +1,233 @@
+{
+  "claims": [
+    {
+      "claim_sha256": "823c7d06b08309f50fecd54f14c065e36279d93de81905465120b012f4fbce82",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-0-patent-grant-normalized-attribute-premise",
+          "outcome": "supports",
+          "reasoning": "The frozen revision 2 premise matches the packet and its pinned digest. It supports the conditional answer for the Contributor's licensable Patent Claims implicated by its own Modifications alone or with its Contributor Version. The candidate retains §3.1 compliance, the third-party intellectual-property qualification, and commencement upon first distribution or other availability of the Modifications to a third party."
+        },
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-0-patent-grant-normalized-attribute-publisher",
+          "outcome": "supports",
+          "reasoning": "Oracle returned HTTP 200 in acquisition 1017295d5936451497944894efe7f991 at 2026-12-11T07:47:01Z. The complete 17,310-byte UTF-8 text and [2026,6216) independently matched their pinned SHA-256 digests. The edition heading and §§1.2, 1.11, 2.1, 2.2 and 3.1 confirm the relevant grantor, material, trigger and conditions. Section 2.1 supplies the Initial Developer's distinct grant on Original Software. https://oss.oracle.com/licenses/CDDL"
+        }
+      ],
+      "id": "cddl-1-0-patent-grant-normalized-attribute",
+      "limitations": [
+        "The finding concerns the grant as written. Work-specific adoption, enforceability, actual patent coverage and continuing rights remain unassessed.",
+        "The premise and publisher context share the same source lineage. Premise disposition history, independent review and release qualification are outside this research result."
+      ],
+      "reasoning": "The exact frozen claim bytes match the supplied digest. Read with its statement and limitations, the conditional value excludes code deleted by the Contributor, infringement caused by third-party changes to the Contributor Version or by the specified combinations with other software or devices, and claims already infringed by Covered Software without that Contributor's Modifications. The exception for other software as part of the Contributor Version is preserved."
+    },
+    {
+      "claim_sha256": "af74378259afc4c85b9baa3cf79ee6549f8a916b9fe4929dafece4411d61f0d2",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-0-preserve-copyright-notice-normalized-attribute-premise",
+          "outcome": "supports",
+          "reasoning": "The frozen revision 2 premise matches the packet and pinned digest. The candidate retains its material and activity limits. Where CDDL 1.0 governs the preparation of covered Modifications, the duty to preserve existing Covered Software copyright notices is mandatory within that scope."
+        },
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-0-preserve-copyright-notice-normalized-attribute-publisher",
+          "outcome": "supports",
+          "reasoning": "Oracle acquisition 1017295d5936451497944894efe7f991 returned the complete CDDL 1.0 text. Its 17,310-byte UTF-8 body and §3.3 range [7219,7610) matched the pinned SHA-256 digests. Sections 1.3 and 1.9 define the covered material. Section 3.3 requires contributor identification in each of the recipient's Modifications and prohibits removing or altering specified existing notices and attribution in Covered Software. https://oss.oracle.com/licenses/CDDL"
+        }
+      ],
+      "id": "cddl-1-0-preserve-copyright-notice-normalized-attribute",
+      "limitations": [
+        "The result concerns existing notices within the specified material and activity. It establishes neither an all-copies duty nor a duty to describe the changes made.",
+        "Work-specific adoption and enforceability remain unassessed. Premise disposition history and independent review were outside this research execution."
+      ],
+      "reasoning": "The exact frozen claim bytes match the supplied digest. The conditional state reflects applicability to the specified material and activity. Preserving an existing notice is a separate obligation from adding a contributor-identifying notice, and the latter supplies no basis for a change-description finding."
+    },
+    {
+      "claim_sha256": "51ee3b239f3bde54fd20eb79e0460c9a3ca4c4e762ced7b049bbb11bf25e0a78",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-0-redistribute-binary-normalized-attribute-premise",
+          "outcome": "supports",
+          "reasoning": "The frozen revision 2 premise matches the packet and its pinned digest. It supports distribution of Covered Software in Executable form under a different license subject to CDDL compliance, preservation of recipients' CDDL source rights, clear attribution of differing terms to the distributor alone, and indemnification for liability incurred from those terms."
+        },
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-0-redistribute-binary-normalized-attribute-publisher",
+          "outcome": "supports",
+          "reasoning": "Oracle acquisition 1017295d5936451497944894efe7f991 returned the complete CDDL 1.0 text. Its 17,310-byte UTF-8 body and §3.5 range [8471,9397) matched their pinned SHA-256 digests. Sections 1.3–1.4 and 3.5 confirm the edition-specific material and activity. Sections 3.1 and 3.4 preserve the covered-source availability, license-copy and recipient-information duties and the restrictions on source terms. https://oss.oracle.com/licenses/CDDL"
+        }
+      ],
+      "id": "cddl-1-0-redistribute-binary-normalized-attribute",
+      "limitations": [
+        "The result is limited to distribution of Covered Software in Executable form under different terms. A term that attempts to restrict CDDL source rights falls outside the permission.",
+        "Work-specific adoption and enforceability remain unassessed. Premise disposition history and independent review were outside this research execution."
+      ],
+      "reasoning": "The exact frozen claim bytes match the supplied digest. The statement describes both §3.5 licensing options and the normalized scope expressly selects the different-terms option. Its conditions and limitations retain the executable-license safeguards and §3.1 source duties."
+    },
+    {
+      "claim_sha256": "1b90b73bcf1cc076990ada772e25706dbd5907b2df88138b93a8ba3155dc5b93",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-1-patent-grant-normalized-attribute-premise",
+          "outcome": "supports",
+          "reasoning": "The frozen revision 2 premise matches the packet and its pinned digest. Its scope supports the conditional answer for the Contributor's licensable Patent Claims implicated by its Modifications alone or with its Contributor Version. The candidate carries through §3.1 compliance, the third-party intellectual-property qualification, and commencement upon first distribution or other availability of the Modifications to a third party."
+        },
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-1-patent-grant-normalized-attribute-publisher",
+          "outcome": "supports",
+          "reasoning": "Oracle returned HTTP 200 in acquisition ea32f7bac8fe4499b51bddf39eeaa697 at 2026-12-11T07:47:03Z. The complete 18,435-byte UTF-8 text, including the appended §9 notice, and [1881,6067) independently matched their pinned SHA-256 digests. Sections 1.2, 1.11, 2.2 and 3.1 confirm the bounded Contributor grant. Section 2.1 supplies the distinct Initial Developer grant, and §§6.2–6.3 address later patent-assertion consequences. https://oss.oracle.com/licenses/CDDL-1.1"
+        }
+      ],
+      "id": "cddl-1-1-patent-grant-normalized-attribute",
+      "limitations": [
+        "The result describes the Contributor grant as written. Work-specific adoption, enforceability, actual patent coverage and continuing rights remain unassessed.",
+        "The premise and publisher context share the same source lineage. Premise disposition history, independent review and release qualification are outside this research result."
+      ],
+      "reasoning": "The exact frozen claim bytes match the supplied digest. The conditional projection preserves commencement and the exclusions for Contributor-deleted code, infringement caused by third-party changes to the Contributor Version, infringement caused by combinations with other software outside the Contributor Version or with other devices, and claims infringed by Covered Software without that Contributor's Modifications."
+    },
+    {
+      "claim_sha256": "d4faf346a70c2f449fc84d4e5243d4ce979fa2686e0aa2fbae826907025fb4f0",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-1-preserve-copyright-notice-normalized-attribute-premise",
+          "outcome": "supports",
+          "reasoning": "The frozen revision 2 premise matches the packet and its pinned digest. It supports the conditional projection because the activity is preparing covered Modifications and the copyright notices at issue are already present in Covered Software."
+        },
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-1-preserve-copyright-notice-normalized-attribute-publisher",
+          "outcome": "supports",
+          "reasoning": "Oracle acquisition ea32f7bac8fe4499b51bddf39eeaa697 returned the complete CDDL 1.1 text. Its 18,435-byte UTF-8 body and §3.3 range [7076,7471) matched their pinned SHA-256 digests. Sections 1.3 and 1.9 bound the material. Section 3.3 expressly prohibits removing or altering existing copyright notices and separately requires contributor identification in each of the recipient's Modifications. https://oss.oracle.com/licenses/CDDL-1.1"
+        }
+      ],
+      "id": "cddl-1-1-preserve-copyright-notice-normalized-attribute",
+      "limitations": [
+        "The result concerns existing notices within the specified scope. It establishes neither an all-copies requirement nor a requirement to identify what changed.",
+        "Work-specific adoption and enforceability remain unassessed. Premise disposition history and independent review were outside this research execution."
+      ],
+      "reasoning": "The exact frozen claim bytes match the supplied digest. The mapping preserves the §3.3 prohibition within the selected scope. The conditional state qualifies applicability, and preservation remains required when the conditions are met."
+    },
+    {
+      "claim_sha256": "6e2654aa27f0efbebaa4fe7db48deda2a960f343da6d1a669ba18d92f10ffa4b",
+      "conclusion": "supported",
+      "dependencies": [
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-1-redistribute-binary-normalized-attribute-premise",
+          "outcome": "supports",
+          "reasoning": "The frozen revision 2 premise matches the packet and its pinned digest. It supports different terms for Covered Software in Executable form while preserving CDDL compliance, recipients' source rights, clear attribution of differing terms to the distributor alone, and indemnification of the Initial Developer and every Contributor for resulting liability."
+        },
+        {
+          "checks": {
+            "applicability": "pass",
+            "authenticity": "pass",
+            "contradiction": "pass",
+            "integrity": "pass",
+            "interpretation": "pass",
+            "relevance": "pass"
+          },
+          "id": "cddl-1-1-redistribute-binary-normalized-attribute-publisher",
+          "outcome": "supports",
+          "reasoning": "Oracle acquisition ea32f7bac8fe4499b51bddf39eeaa697 returned the complete CDDL 1.1 text. Its 18,435-byte UTF-8 body and §3.5 range [8358,9314) matched their pinned SHA-256 digests. Sections 1.3–1.4 and 3.5 support this exact distribution activity. Sections 3.1 and 3.4 preserve the source obligations and restrict terms imposed on Covered Software in Source Code form. https://oss.oracle.com/licenses/CDDL-1.1"
+        }
+      ],
+      "id": "cddl-1-1-redistribute-binary-normalized-attribute",
+      "limitations": [
+        "The permission applies to Covered Software in Executable form under different terms. Source availability, inclusion of a CDDL copy with each distributed source copy, and recipient information remain required under §3.1.",
+        "Work-specific adoption and enforceability remain unassessed. Premise disposition history and independent review were outside this research execution."
+      ],
+      "reasoning": "The exact frozen claim bytes match the supplied digest. The normalized activity selects the different-terms branch of §3.5. A different license for executable distribution fits this finding only where the distributor complies with CDDL, preserves recipients' source rights, states who offers the differing terms, and meets the indemnity obligation."
+    }
+  ],
+  "phase": "research"
+}

@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The publisher's exact 1.0.0 HTTPS form expressly grants the additional copyright license. The whole-body fingerprint, frozen claim hash, and citation digest for bytes [94,3130) matched on recomputation. The changes, evaluation, and definitions clauses support the scoped making activity, and the distribution restriction leaves that activity intact."
+    }
+  ],
+  "challenge": {
+    "method": "Compare making a new work to distributing a covered copy. Test both during a qualifying evaluation and test making changes solely for ordinary production.",
+    "results": "The additional copyright license covers making changes and new works for a permitted purpose. The no-copy rule still governs distribution, and the evaluation clause supplies no permission for ordinary production as such.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-modify-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "224696657a2d88c6e3cb4ff30203040d4b917046a329688200b187e237174491",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-modify-software-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Sharing a changed version is a separate question. The form preserves any fair-use rights available under law.",
+    "Work-specific adoption and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The additional copyright grant expressly covers making changes and new works based on covered software for the permitted evaluation purpose.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}
