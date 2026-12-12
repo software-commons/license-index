@@ -41,7 +41,7 @@ Example machine input for generation:
 }
 ```
 
-An excerpt from the current qualified `choose` session illustrates the knowledge boundary:
+An excerpt from the 0.2.75 qualified `choose` session illustrates the knowledge boundary:
 
 ```text
 $ license-index choose --policy PATH_TO_SCES_POLICY
@@ -114,7 +114,9 @@ Future research must independently identify material software-licensing consider
 
 ## Current qualification boundary
 
-The selected 0.2.75 publication contains 2,078 SCES claims. Fifty source-group claims are new in this release; 42 are directly tagged normalized attribute claims. The pinned export has 51 selector-visible normalized facts spanning 17 attributes and 11 of 542 active canonical licenses. Six licenses have multiple selected attributes; 531 have none. The source-group cohort covers bounded OpenLDAP 2.8, CDDL 1.0/1.1, PolyForm Free Trial 1.0.0, PolyForm Noncommercial 1.0.0, and PolyForm Shield 1.0.0 terms. The eight Free Trial raw source-term claims are selected evidence but are not projected into selector facts without a qualified attribute binding. The 157 provisional mapping leads and 371 explanatory profiles remain research inputs, not automatic production facts.
+The 0.2.75 predecessor publication contains 2,078 SCES claims. Fifty source-group claims are new in this release; 42 are directly tagged normalized attribute claims. The pinned export has 51 selector-visible normalized facts spanning 17 attributes and 11 of 542 active canonical licenses. Six licenses have multiple selected attributes; 531 have none. The source-group cohort covers bounded OpenLDAP 2.8, CDDL 1.0/1.1, PolyForm Free Trial 1.0.0, PolyForm Noncommercial 1.0.0, and PolyForm Shield 1.0.0 terms. The eight Free Trial raw source-term claims are selected evidence but are not projected into selector facts without a qualified attribute binding. The 157 provisional mapping leads and 371 explanatory profiles remain research inputs, not automatic production facts.
+
+The current 0.2.76 publication selects 2,082 SCES claims, including four new exact ISC attributes. Its pinned export has 55 selector-visible normalized facts across 17 attributes and 11 of 542 active canonical licenses. Seven licenses have multiple selected attributes; 531 have none. In a real CLI replay requiring commercial use and software use, while preferring modification and sharing modifications, all 542 remain eligible: three conditional and 539 unresolved. No unique recommendation is justified. The production clause catalog still has zero selected clauses and rules.
 
 Most selected normalized facts are conditional or narrowly scoped. A generic answer can therefore leave all 542 candidates eligible while changing evidence tiers. Unknown candidates are retained rather than discarded. The interactive `choose` command can present an exact qualified condition set and scope for acceptance; such acceptance supports only the recorded term and does not verify a particular work meets it. The production clause catalog remains empty, so custom operative drafts remain unsupported pending separately qualified reuse and whole-text composition. Synthetic fixtures test algorithm behavior but do not supply licensing facts.
 
