@@ -302,10 +302,22 @@ class ClauseLibrary:
         template_sha256 = None
         omissions = ()
         omitted_categories = ()
+        questionnaire_answers = None
         disclosures = ()
         _check(raw["kind"] == "allow-composition" or not raw.get("profile_disclosures"),
                f"rule {identifier}: only a whole-license profile may disclose composed effects")
         if raw["kind"] == "allow-composition":
+            questionnaire_answers = raw.get("questionnaire_answers")
+            if questionnaire_answers is not None:
+                _check(isinstance(questionnaire_answers, dict) and questionnaire_answers
+                       and all(isinstance(key, str) and
+                               (_ATTRIBUTE_ID.fullmatch(key) or
+                                (key.startswith("category:") and
+                                 _ATTRIBUTE_ID.fullmatch(key.removeprefix("category:"))))
+                               and isinstance(value, str) and value.strip() == value and value
+                               for key, value in questionnaire_answers.items()),
+                       f"rule {identifier}: invalid exact questionnaire answers")
+                questionnaire_answers = dict(sorted(questionnaire_answers.items()))
             omission_rows = raw.get("omissions", ())
             _check(isinstance(omission_rows, (list, tuple)),
                    f"rule {identifier}: omissions must be a list")
@@ -452,6 +464,8 @@ class ClauseLibrary:
                                omissions=list(omissions),
                                omitted_categories=list(omitted_categories),
                                profile_disclosures=list(disclosures))
+            if questionnaire_answers is not None:
+                rule_record["questionnaire_answers"] = questionnaire_answers
         rule_digest = _fingerprint(rule_record)
         subject = None
         if not self.synthetic:
@@ -488,7 +502,8 @@ class ClauseLibrary:
                 "omissions": omissions, "omitted_categories": omitted_categories,
                 "profile_disclosures": json.dumps(list(disclosures), sort_keys=True,
                                                   separators=(",", ":"),
-                                                  ensure_ascii=False, allow_nan=False)}
+                                                  ensure_ascii=False, allow_nan=False),
+                "questionnaire_answers": questionnaire_answers}
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
@@ -567,6 +582,8 @@ class ClauseLibrary:
                 "omitted_categories": list(rule["omitted_categories"]),
                 "profile_disclosures": json.loads(rule["profile_disclosures"]),
             }
+            if rule["questionnaire_answers"] is not None:
+                record["questionnaire_answers"] = rule["questionnaire_answers"]
         except (KeyError, TypeError, ValueError, IndexError) as error:
             raise ClauseError("validated whole-license profile rule changed") from error
         _check(rule["rule_sha256"] == self._rule_pins.get(rule["id"])
@@ -574,7 +591,7 @@ class ClauseLibrary:
                "validated whole-license profile rule changed")
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
-                omitted_categories=()):
+                omitted_categories=(), questionnaire_answers=None):
         """Return text and provenance, or explicit unsupported and conflict items."""
         self._check_rule_inventory_pin()
         try:
@@ -681,7 +698,9 @@ class ClauseLibrary:
                            if rule["kind"] == "allow-composition"
                            and set(rule["when"]) == requested
                            and set(rule["omissions"]) == attribute_omissions
-                           and set(rule["omitted_categories"]) == category_omissions),
+                           and set(rule["omitted_categories"]) == category_omissions
+                           and (rule["questionnaire_answers"] is None
+                                or rule["questionnaire_answers"] == questionnaire_answers)),
                           key=lambda rule: (rule["profile_key"] or "", rule["id"]))
         applied_profile = None
         if profiles:
