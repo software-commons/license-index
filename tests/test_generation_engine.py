@@ -329,6 +329,12 @@ class QuestionnaireTests(unittest.TestCase):
                          current.specification()["relationships"]["conditions"])
         self.assertIn("source_disclosure",
                       {row["attribute"] for row in current.package()["license.json"]["decisions"]})
+        current.revise("redistribute_binary", "permit")
+        self.assertIn("source_disclosure",
+                      {row["attribute"] for row in current.specification()["decisions"]})
+        current.revise("redistribute_binary", "conditional")
+        self.assertIn("source_disclosure",
+                      {row["attribute"] for row in current.package()["license.json"]["decisions"]})
 
     def test_conditional_termination_keeps_reinstatement_question_active(self):
         root = Path(__file__).resolve().parents[1]
@@ -342,6 +348,10 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("reinstatement_after_cure", "permit")
         self.assertIn("reinstatement_after_cure",
                       {row["attribute"] for row in current.specification()["decisions"]})
+        current.revise("termination_for_breach", "require")
+        current.revise("termination_for_breach", "conditional")
+        self.assertIn("reinstatement_after_cure",
+                      {row["attribute"] for row in current.package()["license.json"]["decisions"]})
 
     def test_commercial_distribution_does_not_imply_commercial_operation(self):
         root = Path(__file__).resolve().parents[1]
@@ -512,7 +522,7 @@ class QuestionnaireTests(unittest.TestCase):
                                                        "termination-reinstatement"}
                                      for row in current.analyze()["issues"]))
 
-    def test_copyright_prohibition_conflicts_with_operational_grant(self):
+    def test_declining_combined_copyright_grant_does_not_infer_conflict(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
@@ -522,8 +532,13 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("copyright_grant", "prohibit")
         current.answer("category:usage", "specify")
         current.answer("use_software", "permit")
-        self.assertIn("copyright-use_software",
-                      {row["id"] for row in current.analyze()["issues"]})
+        self.assertFalse(any(row["id"].startswith("copyright-")
+                             for row in current.analyze()["issues"]))
+        current.answer("category:modification", "specify")
+        current.answer("modify_software", "permit")
+        self.assertIn("copyright-scope", {row["id"] for row in current.analyze()["risks"]})
+        self.assertFalse(any(row["id"].startswith("copyright-")
+                             for row in current.analyze()["issues"]))
 
 
 class ClauseTests(unittest.TestCase):

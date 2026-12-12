@@ -83,7 +83,7 @@
       "id": "source_disclosure", "category": "distribution", "complexity": 2,
       "question": "When recipients share compiled software, should they have to make source code available?",
       "options": ["require", "conditional", "explicit_absence", "no_preference"],
-      "activate_when": {"redistribute_binary": "permit"},
+      "activate_when": {"redistribute_binary": ["permit", "conditional"]},
       "consequences": {"require": "Distributors would need a defined way to provide source code."}
     },
     {
@@ -174,7 +174,7 @@
       "id": "reinstatement_after_cure", "category": "termination", "complexity": 3,
       "question": "Should rights return after the recipient fixes a violation?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "activate_when": {"termination_for_breach": "require"}
+      "activate_when": {"termination_for_breach": ["require", "conditional"]}
     },
     {
       "id": "governing_law", "category": "legal_administration", "complexity": 3,

@@ -195,14 +195,6 @@ class GenerationSession:
                 "question_ids": [*parents, identifier],
                 "qualification": "structural-logic",
             })
-        if decisions.get("copyright_grant") == "prohibit":
-            for activity in ("use_software", "modify_software", "redistribute_source",
-                             "redistribute_binary"):
-                if decisions.get(activity) in {"permit", "conditional"}:
-                    rows.append({"id": f"copyright-{activity}", "kind": "contradiction",
-                                 "message": "A copyright grant is prohibited while an operative use or sharing grant is requested.",
-                                 "question_ids": ["copyright_grant", activity],
-                                 "qualification": "structural-logic"})
         return rows
 
     def _pending_parameters(self):
@@ -543,6 +535,12 @@ class GenerationSession:
                            "parameter": name, "message": rule["prompt"],
                            "question_ids": [f"parameter:{identifier}:{name}"]})
         active = self._active_records()
+        if decisions.get("copyright_grant") == "prohibit" and any(
+                decisions.get(activity) in {"permit", "conditional"}
+                for activity in ("modify_software", "redistribute_source", "redistribute_binary")):
+            risks.append({"id": "copyright-scope", "kind": "risk",
+                          "message": "You declined the combined express copyright grant while permitting some copying-related activity. Review which specific rights the draft must grant and their scope.",
+                          "qualification": "procedural-uncertainty"})
         for identifier, record in active.items():
             if record["decision"] == "conditional" and not record["parameters"]:
                 issues.append({"kind": "ambiguous-condition", "attribute": identifier,
