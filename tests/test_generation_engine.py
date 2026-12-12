@@ -413,6 +413,11 @@ class ClauseTests(unittest.TestCase):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, meaning, {**reuse, "category": "descriptive"}, composition])
+        with self.assertRaisesRegex(ClauseError, "conditional reuse rights"):
+            checked([identity, meaning,
+                     {**reuse, "modality": "conditional",
+                      "conditions": ["Only after third-party rights are cleared."]},
+                     composition])
         with self.assertRaises(ClauseError):
             checked([identity, meaning, selected_row(REUSE, "reuse", "permission"), composition])
         with self.assertRaises(ClauseError):

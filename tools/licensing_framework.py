@@ -146,8 +146,13 @@ class AttributeDefinition:
                    for key, states in self.activate_when.items())
 
 
-def load_definitions(path: Path) -> tuple[AttributeDefinition, ...]:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+def _licensing_json(source: Path | bytes):
+    return json.loads(source if isinstance(source, bytes)
+                      else Path(source).read_bytes())
+
+
+def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
+    data = _licensing_json(path)
     require(isinstance(data, dict) and data.get("version") == "1.0.0"
             and isinstance(data.get("attributes"), list),
             "unsupported licensing attribute definitions")
@@ -174,9 +179,9 @@ def load_definitions(path: Path) -> tuple[AttributeDefinition, ...]:
     return definitions
 
 
-def load_category_prompts(path: Path) -> dict[str, str]:
+def load_category_prompts(path: Path | bytes) -> dict[str, str]:
     """Read versioned category gates from the same question framework."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = _licensing_json(path)
     prompts = data.get("categories", {})
     require(isinstance(prompts, dict) and prompts,
             "missing licensing category questions")
@@ -188,9 +193,9 @@ def load_category_prompts(path: Path) -> dict[str, str]:
     return dict(prompts)
 
 
-def load_attribute_bindings(path: Path, revision: str) -> tuple[dict, ...]:
+def load_attribute_bindings(path: Path | bytes, revision: str) -> tuple[dict, ...]:
     """Load versioned bindings; individual claims are checked during projection."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = _licensing_json(path)
     require(isinstance(data, dict) and data.keys() == {
         "schema_version", "knowledge_revision", "bindings"
     } and data["schema_version"] == "1.0.0"

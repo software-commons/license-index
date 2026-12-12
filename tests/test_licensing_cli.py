@@ -21,9 +21,41 @@ from tools.selection_engine import SelectionSession
 
 ROOT = Path(__file__).resolve().parent.parent
 REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="utf-8"))["knowledge_revision"]
+TEST_GENERATION_PROVENANCE = {
+    "claims": [],
+    "clauses_bytes": (ROOT / "licensing/clauses/v1.json").read_bytes(),
+    "definitions_bytes": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+}
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_qualified_cli_uses_frozen_question_bytes_after_validation(self):
+        names = ("licensing/attributes/v1.json",
+                 "licensing/attribute-bindings/v1.json", "licensing/clauses/v1.json")
+        blobs = {name: character * 40 for name, character in zip(names, "abc")}
+        frozen = {name: (ROOT / name).read_bytes() for name in names}
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            vocabulary = root / names[0]
+            vocabulary.parent.mkdir(parents=True)
+            changed = json.loads(frozen[names[0]])
+            changed["attributes"][0]["question"] = "Question from an unvalidated checkout"
+            vocabulary.write_bytes(encode(changed))
+            report = {"repository": "software-commons/license-index",
+                      "synthetic": False, "outcome": "qualified",
+                      "release": REVISION, "source_commit": "d" * 40}
+            export = {"release": report, "entities": [], "claims": []}
+            with patch("tools.distribution.validate", return_value=(report, [])), \
+                    patch("tools.distribution.qualified_export", return_value=export), \
+                    patch("tools.qualification._git_blobs", return_value=blobs), \
+                    patch("tools.qualification._git",
+                          side_effect=lambda _root, *_args: frozen[next(
+                              name for name, oid in blobs.items() if oid == _args[-1])]):
+                snapshot, provenance = load_knowledge(SimpleNamespace(root=root), policy=object())
+        self.assertEqual(snapshot.definitions[0].question,
+                         load_definitions(frozen[names[0]])[0].question)
+        self.assertEqual(provenance["definitions_bytes"], frozen[names[0]])
+
     def test_qualified_question_vocabulary_must_match_frozen_source(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -196,7 +228,7 @@ class LicensingCliTests(unittest.TestCase):
             {"id": "a", "name": "Synthetic A"},
         ), revision=REVISION)
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"synthetic": "Set use terms?"}), \
                 patch("tools.licensing_cli._read_line", side_effect=[
@@ -214,7 +246,7 @@ class LicensingCliTests(unittest.TestCase):
             {"question_id": "use_software", "decision": "permit"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, human = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
@@ -233,7 +265,7 @@ class LicensingCliTests(unittest.TestCase):
             {"action": "remove", "question_id": "use_software"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
@@ -250,7 +282,7 @@ class LicensingCliTests(unittest.TestCase):
             {"action": "remove", "question_id": "category:usage"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
@@ -270,7 +302,7 @@ class LicensingCliTests(unittest.TestCase):
                                     "value": 500}], "parameter question ID")):
             with self.subTest(actions=actions), \
                     patch("tools.licensing_cli.load_knowledge",
-                          return_value=(snapshot, {"claims": []})), \
+                          return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                     patch("tools.licensing_cli._answer_actions", return_value=actions):
                 with self.assertRaisesRegex(DataError, message):
                     generate_command(SimpleNamespace(root=ROOT), args)
@@ -284,7 +316,7 @@ class LicensingCliTests(unittest.TestCase):
                                       "required_when": ["conditional"], "min": 1}})
         snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"commercial": "Set commercial terms?"}), \
                 patch("tools.licensing_cli._read_line", side_effect=[

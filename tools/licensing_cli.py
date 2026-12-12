@@ -53,17 +53,25 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None)
 
 def load_knowledge(catalog, policy):
     """Load checked SCES data or explicitly unverified archive observations."""
-    definitions = load_definitions(catalog.root / DEFINITIONS)
     if policy is not None:
         from .distribution import qualified_export, validate
+        from .qualification import _git, _git_blobs
         report, claims = validate(catalog, policy=policy)
         require(report, "no active SCES-qualified release")
+        paths = (DEFINITIONS, BINDINGS, "licensing/clauses/v1.json")
+        frozen = _git_blobs(catalog.root, report["source_commit"], *paths)
+        require(set(frozen) == set(paths), "frozen licensing inputs are incomplete")
+        source_bytes = {path: _git(catalog.root, "cat-file", "blob", frozen[path])
+                        for path in paths}
+        definitions = load_definitions(source_bytes[DEFINITIONS])
         export = qualified_export(catalog, report, claims)
-        bindings = load_attribute_bindings(catalog.root / BINDINGS, report["release"])
+        bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"])
         return KnowledgeSnapshot.from_qualified_export(
             export, definitions, validated=True, bindings=bindings,
             bindings_reviewed=True), {
             "release": report, "claims": claims, "entities": export["entities"],
+            "definitions_bytes": source_bytes[DEFINITIONS],
+            "clauses_bytes": source_bytes["licensing/clauses/v1.json"],
         }
     snapshot_path = catalog.root / ARCHIVED_SNAPSHOT
     manifest_path = catalog.root / ARCHIVED_MANIFEST
@@ -72,6 +80,8 @@ def load_knowledge(catalog, policy):
             "offline bundles need a checked qualified snapshot")
     raw = snapshot_path.read_bytes()
     claims_raw = (catalog.root / ARCHIVED_CLAIMS).read_bytes()
+    definitions_raw = (catalog.root / DEFINITIONS).read_bytes()
+    bindings_raw = (catalog.root / BINDINGS).read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     clause_bytes = (catalog.root / "licensing/clauses/v1.json").read_bytes()
     entities_raw = ((catalog.root / ARCHIVED_ENTITIES).read_bytes()
@@ -82,12 +92,13 @@ def load_knowledge(catalog, policy):
             and manifest.get("sha256") == sha256(raw).hexdigest()
             and manifest.get("selected_claims_sha256") == sha256(claims_raw).hexdigest()
             and manifest.get("definitions_sha256")
-            == sha256((catalog.root / DEFINITIONS).read_bytes()).hexdigest()
+            == sha256(definitions_raw).hexdigest()
             and manifest.get("bindings_sha256")
-            == sha256((catalog.root / BINDINGS).read_bytes()).hexdigest(),
+            == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
     snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
-    load_attribute_bindings(catalog.root / BINDINGS, snapshot.revision)
+    definitions = load_definitions(definitions_raw)
+    load_attribute_bindings(bindings_raw, snapshot.revision)
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions
@@ -95,6 +106,8 @@ def load_knowledge(catalog, policy):
             "offline qualified snapshot release mismatch")
     return snapshot, {"release": {"release": snapshot.revision},
                       "claims": [], "entities": [],
+                      "definitions_bytes": definitions_raw,
+                      "clauses_bytes": clause_bytes,
                       "archived_claims_count": len(json.loads(claims_raw))}
 
 
@@ -330,7 +343,7 @@ def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
-    library_data = json.loads((catalog.root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+    library_data = json.loads(provenance["clauses_bytes"])
     require(args.policy is not None or not any(library_data.get(key) for key in
                                            ("clauses", "rules", "equivalences")),
             "production generation from an offline archive requires --policy with the pinned SCES checkout")
@@ -338,7 +351,7 @@ def generate_command(catalog, args):
                             eligible_entities=provenance.get("entities", ()))
     session = GenerationSession(
         snapshot, library,
-        category_prompts=load_category_prompts(catalog.root / DEFINITIONS),
+        category_prompts=load_category_prompts(provenance["definitions_bytes"]),
     )
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")

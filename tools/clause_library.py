@@ -171,6 +171,8 @@ class ClauseLibrary:
         if role == "reuse":
             _check(binding.get("reuse_scope") == "compose",
                    f"{label}: selected claim does not qualify composition rights")
+            _check(claim.get("modality") != "conditional" and not claim.get("conditions"),
+                   f"{label}: conditional reuse rights require an enforceable composition gate")
         return claim
 
     def _validate_clause(self, raw):
