@@ -349,6 +349,7 @@ class ClauseTests(unittest.TestCase):
         record = clause("test-clause", "Synthetic text.", [("usage", "permit")])
         entity_id = "123456789abc4def8abc123456789abc"
         record["entity_id"] = entity_id
+        record["applicability"] = {"material": "software", "activity": "use"}
         entity = {"id": entity_id, "kind": "clause", "state": "active",
                   "clause_key": record["id"],
                   "identity_claim": {"kind": "claim", "id": "test-clause-identity", "revision": 1}}
@@ -390,6 +391,24 @@ class ClauseTests(unittest.TestCase):
         def checked(rows=selected, entities=(entity,)):
             return ClauseLibrary(data, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
+        self.assertIsNone(checked().compose({"usage": "permit"})["text"])
+        self.assertIsNone(checked().compose(
+            {"usage": "permit"}, context={"material": "software",
+                                           "activity": "distribute"})["text"])
+        self.assertIsNone(checked().compose(
+            {"usage": "permit"}, context={"material": "documentation",
+                                           "activity": "use"})["text"])
+        self.assertEqual(checked().compose(
+            {"usage": "permit"}, context={"material": "software",
+                                           "activity": "use"})["text"],
+            "Synthetic text.\n")
+        record["applicability"] = {"material": "software"}
+        with self.assertRaisesRegex(ClauseError, "selected meaning scope"):
+            checked([identity,
+                     selected_row(MEANING, "meaning", "clause-meaning"),
+                     selected_row(REUSE, "reuse", "clause-reuse"),
+                     selected_row(COMPOSITION, "composition", "clause-composition")])
+        record["applicability"] = {"material": "software", "activity": "use"}
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):

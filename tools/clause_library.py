@@ -171,7 +171,7 @@ class ClauseLibrary:
         if role == "reuse":
             _check(binding.get("reuse_scope") == "compose",
                    f"{label}: selected claim does not qualify composition rights")
-        return ref
+        return claim
 
     def _validate_clause(self, raw):
         _check(isinstance(raw, dict), "clause must be an object")
@@ -258,9 +258,16 @@ class ClauseLibrary:
         binding_target = {"target_kind": "clause", "target_id": identifier,
                           "target_version": version, "text_sha256": digest,
                           "record_sha256": record_digest, "source": source}
+        selected = {}
         for role in ("meaning", "reuse", "composition"):
-            self._selected(qualifications.get(role), f"{identifier} {role}",
-                           role=role, target=binding_target, subject=subject)
+            selected[role] = self._selected(
+                qualifications.get(role), f"{identifier} {role}",
+                role=role, target=binding_target, subject=subject)
+        if not self.synthetic:
+            meaning_scope = selected["meaning"]["scope"]
+            _check(all(applicability.get(field) == meaning_scope[field]
+                       for field in ("material", "activity")),
+                   f"{identifier}: catalog applicability does not match selected meaning scope")
         return {
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,
