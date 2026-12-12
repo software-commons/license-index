@@ -142,6 +142,14 @@ def _rank_key(item):
             item["name"].casefold(), item["edition"], item["id"])
 
 
+_TIER_ORDER = {"demonstrated": 0, "conditional": 1, "unresolved": 2,
+               "preference_conflict": 3, "unassessed": 4, "excluded": 5}
+
+
+def _evidence_rank_key(item):
+    return (_TIER_ORDER[item["tier"]], *_rank_key(item))
+
+
 def _usable_for_default_question(fact: AttributeFact) -> bool:
     # The CLI's generic question supplies no applicability context. A narrow
     # finding can count only after the user states its material and activity.
@@ -263,7 +271,7 @@ class SelectionSession:
                 "evaluations": evaluations,
             }
             records.append(record)
-        return sorted(records, key=lambda item: (_rank_key(item), item["id"]))
+        return sorted(records, key=_evidence_rank_key)
 
     def _score_question(self, definition: AttributeDefinition, candidates: list[dict]):
         if len(candidates) <= 1:
@@ -393,11 +401,11 @@ class SelectionSession:
             "recommended": recommended,
             "unique": unique,
             "front_runners": front_runners,
-            "best_supported": sorted(eligible, key=_rank_key)[:10] if substantive else [],
+            "best_supported": sorted(eligible, key=_evidence_rank_key)[:10] if substantive else [],
             "uncertain_alternatives_count": len(uncertain),
             "alternatives": sorted((item for item in eligible
                                     if recommended is None or item["id"] != recommended["id"]),
-                                   key=_rank_key)[:10],
+                                   key=_evidence_rank_key)[:10],
             "conflicting_requirements": conflicts,
             "reconsideration": ("Revise a mandatory answer or consider custom generation."
                                 if not eligible else None),

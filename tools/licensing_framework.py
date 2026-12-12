@@ -555,10 +555,25 @@ class KnowledgeSnapshot:
                             for dependency in mapping_item.get("dependencies", ())),
                     f"selected mapping claim does not bind its source and output: {mapping_key}")
             conditions = tuple(dict.fromkeys([
-                *claim.get("conditions", ()), *binding.get("conditions", ())
+                *claim.get("conditions", ()), *mapping_claim.get("conditions", ()),
+                *binding.get("conditions", ())
             ]))
             applicability = binding.get("applicability", {})
             require(isinstance(applicability, dict), f"invalid binding applicability: {key}")
+            source_scope = claim.get("scope", {})
+            mapping_scope = mapping_claim.get("scope", {})
+            require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
+                    and all(isinstance(field, str) and isinstance(value, str)
+                            for scope_part in (source_scope, mapping_scope)
+                            for field, value in scope_part.items()),
+                    f"invalid reviewed binding scope: {mapping_key}")
+            require(all(field not in source_scope or source_scope[field] == value
+                        for field, value in mapping_scope.items()),
+                    f"mapping scope conflicts with source claim: {mapping_key}")
+            scope = {**source_scope, **mapping_scope}
+            require(all(field not in scope or scope[field] == value
+                        for field, value in applicability.items()),
+                    f"binding applicability conflicts with reviewed scope: {mapping_key}")
             if state == "conditional":
                 require(conditions, f"conditional binding lacks conditions: {key}")
             binding_key = key, attribute_id
@@ -567,14 +582,18 @@ class KnowledgeSnapshot:
             dependencies = claim_item.get("dependencies", ())
             fact = AttributeFact(
                 state=state, conditions=conditions, applicability=applicability,
-                scope=claim.get("scope", {}), claim=ref,
+                scope=scope, claim=ref,
                 statement=claim["statement"],
-                limitations=tuple(claim.get("limitations", ())),
+                limitations=tuple(dict.fromkeys([
+                    *claim.get("limitations", ()), *mapping_claim.get("limitations", ())
+                ])),
                 sources=tuple({"basis": dependency.get("basis"),
                                "citation": dependency.get("citation")}
-                              for dependency in dependencies),
+                              for dependency in (*dependencies,
+                                                 *mapping_item.get("dependencies", ()))),
                 qualification="selected-sces",
-                projection={"kind": "reviewed-binding", "mapping_claim": mapping_ref},
+                projection={"kind": "reviewed-binding", "mapping_claim": mapping_ref,
+                            "mapping_statement": mapping_claim.get("statement", "")},
             )
             facts[subject[2:]].setdefault(attribute_id, []).append(fact)
         rows = []

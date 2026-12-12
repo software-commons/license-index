@@ -256,6 +256,36 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        narrowed = json.loads(json.dumps(export))
+        mapping = narrowed["claims"][1]["claim"]
+        mapping["scope"] = {"channel": "hosted-service"}
+        mapping["conditions"] = ["Only for the hosted service"]
+        mapping["limitations"] = ["The mapping is limited to hosted use."]
+        narrowed_snapshot = KnowledgeSnapshot.from_qualified_export(
+            narrowed, (definition("commercial_use"),), validated=True,
+            bindings=[binding], bindings_reviewed=True)
+        narrowed_fact = narrowed_snapshot.candidates[0].facts["commercial_use"][0]
+        self.assertEqual(narrowed_fact.scope["channel"], "hosted-service")
+        self.assertIn("Only for the hosted service", narrowed_fact.conditions)
+        self.assertIn("The mapping is limited to hosted use.", narrowed_fact.limitations)
+        narrowed_session = SelectionSession(narrowed_snapshot)
+        narrowed_session.answer("commercial_use", "permit", context={
+            "edition": "fixture", "material": "fixture", "activity": "use"})
+        self.assertEqual(narrowed_session.inspect_candidates()[0]["evaluations"]
+                         ["commercial_use"]["outcome"], "conditional")
+        mapping["scope"] = {"material": "different-material"}
+        with self.assertRaisesRegex(DataError, "mapping scope conflicts"):
+            KnowledgeSnapshot.from_qualified_export(
+                narrowed, (definition("commercial_use"),), validated=True,
+                bindings=[binding], bindings_reviewed=True)
+        mapping["scope"] = {"channel": "hosted-service"}
+        conflicting = {**binding, "applicability": {"channel": "local-install"}}
+        mapping["value"] = json.dumps({**mapping_value,
+                                       "applicability": conflicting["applicability"]})
+        with self.assertRaisesRegex(DataError, "applicability conflicts"):
+            KnowledgeSnapshot.from_qualified_export(
+                narrowed, (definition("commercial_use"),), validated=True,
+                bindings=[conflicting], bindings_reviewed=True)
         with self.assertRaisesRegex(DataError, "not selected"):
             KnowledgeSnapshot.from_qualified_export(
                 {**export, "claims": [export["claims"][0]]},
@@ -367,6 +397,19 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(result["unique"])
         self.assertEqual([item["id"] for item in result["alternatives"]], ["b"])
         self.assertEqual(result["recommended"]["known_terms"]["use"][0]["state"], "permit")
+
+    def test_conditional_alternative_precedes_known_preference_conflict(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "contrary", "name": "A Contrary", "facts": {"use": "prohibit"}},
+            {"id": "conditional", "name": "Z Conditional", "facts": {
+                "use": {"state": "conditional", "conditions": ["Only for research"]}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="preference")
+        result = session.result()
+        self.assertEqual(result["best_supported"][0]["id"], "conditional")
+        self.assertEqual(result["alternatives"][0]["id"], "conditional")
+        self.assertEqual(result["best_supported"][1]["tier"], "preference_conflict")
 
     def test_full_active_population_and_adaptive_question(self):
         session = SelectionSession(fixture())
