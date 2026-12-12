@@ -39,6 +39,9 @@ def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
     bindings = decode((root / "licensing/attribute-bindings/v1.json").read_bytes())
     if bindings.get("knowledge_revision") != release:
         issues.append("binding-release-pin")
+    clause_catalog = decode((root / "licensing/clauses/v1.json").read_bytes())
+    if clause_catalog.get("knowledge_revision") != release:
+        issues.append("clause-catalog-release-pin")
     current = (root / "registry/coverage/current.json").read_bytes()
     snapshot = decode(current)
     archive = root / snapshot["snapshot"]
