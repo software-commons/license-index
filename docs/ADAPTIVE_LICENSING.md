@@ -96,6 +96,8 @@ A nonempty production clause catalog must match the exact bytes at the qualified
 
 `GenerationSession` records category decisions, attribute decisions, parameters, definitions, and clause variables separately. Explicit omission is distinct from skip and unanswered. The package preview contains `LICENSE`, `license.json`, `summary.txt`, `provenance.json`, and `review.json`. `LICENSE` is absent while the session is incomplete or an operative decision cannot be expressed by selected reusable clauses. The risk report explains missing parameters, contradictions, unqualified combinations, and jurisdiction-dependent uncertainty. An exact selected equivalence may identify an existing license, but the generator never gives materially changed text an existing SPDX identifier or asserts OSI approval or enforceability.
 
+An attribute activated by a permitted parent activity also remains relevant when that activity is conditionally permitted. For example, a user may require source disclosure when allowing compiled-software redistribution under conditions. The specified conditions must still be recorded and supported by qualified construction rules before text can be generated.
+
 The machine interfaces are `KnowledgeSnapshot`, `SelectionSession`, `ClauseLibrary`, and `GenerationSession` in `tools/licensing_framework.py`, `tools/selection_engine.py`, `tools/clause_library.py`, and `tools/generation_engine.py`. They are independent of terminal presentation, so another client can submit answers, revise them, inspect candidates or a specification, and retrieve a result without duplicating decision logic.
 
 ## Adding qualified knowledge

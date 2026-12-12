@@ -21,7 +21,7 @@ _OUTCOMES = frozenset({"supported", "conflict", "conditional", "unknown", "inapp
 _SCOPE_METADATA_FIELDS = frozenset({
     "authority", "edition", "revision", "provenance", "representation",
     "source-revision", "source-commit", "source-artifact", "wiki-revision",
-    "licensing-attribute",
+    "licensing-attribute", "expression",
 })
 
 

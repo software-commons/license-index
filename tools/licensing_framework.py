@@ -139,7 +139,11 @@ class AttributeDefinition:
         }
 
     def applies(self, answers: Mapping[str, str]) -> bool:
-        return all(answers.get(key) in states for key, states in self.activate_when.items())
+        # A conditional grant still permits the parent activity subject to a
+        # condition, so follow-up obligations for that activity remain relevant.
+        return all(answers.get(key) in states
+                   or (answers.get(key) == "conditional" and "permit" in states)
+                   for key, states in self.activate_when.items())
 
 
 def load_definitions(path: Path) -> tuple[AttributeDefinition, ...]:

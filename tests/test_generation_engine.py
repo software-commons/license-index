@@ -234,6 +234,20 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertFalse(any(item["kind"] == "ambiguous-condition"
                              for item in current.analyze()["issues"]))
 
+    def test_conditional_binary_redistribution_keeps_source_disclosure_active(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:distribution", "specify")
+        current.answer("redistribute_binary", "conditional")
+        current.answer("source_disclosure", "require")
+        decisions = {row["attribute"]: row["decision"]
+                     for row in current.specification()["decisions"]}
+        self.assertEqual(decisions["redistribute_binary"], "conditional")
+        self.assertEqual(decisions["source_disclosure"], "require")
+
     def test_structural_conflict_is_targeted_and_revision_resolves_it(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")

@@ -62,6 +62,11 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == notice.id)["evaluations"][attribute_id]
         self.assertEqual(evaluation["outcome"], "unknown")
+        session.revise(attribute_id, "conditional", conditions=fact.conditions,
+                       context={**fact.applicability, "expression": "GPL-3.0-only"})
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == notice.id)["evaluations"][attribute_id]
+        self.assertEqual(evaluation["outcome"], "unknown")
         session.revise(attribute_id, "conditional", context={"material": "software"})
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == notice.id)["evaluations"][attribute_id]
