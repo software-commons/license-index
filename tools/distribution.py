@@ -1155,6 +1155,12 @@ def validate_licensing_inputs(catalog, report, claims):
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}
     require(definitions_path.is_file() and library_path.is_file() and bindings_path.is_file(),
             "licensing question and clause catalogs are required")
+    if report is not None:
+        path = "licensing/attributes/v1.json"
+        frozen = _git_blobs(catalog.root, report["source_commit"], path).get(path)
+        require(frozen is not None and _git(catalog.root, "cat-file", "blob", frozen)
+                == _exact_file(definitions_path),
+                "licensing question vocabulary differs from the frozen qualified source")
     definitions = load_definitions(definitions_path)
     load_category_prompts(definitions_path)
     library = ClauseLibrary(read(library_path), selected_claims=claims,

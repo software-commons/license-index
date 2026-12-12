@@ -12,6 +12,7 @@ from unittest.mock import patch
 from tools.index import parser
 from tools.licensing_cli import (_checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
+from tools.distribution import validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
 from tools.records import DataError, encode
@@ -23,6 +24,25 @@ REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="u
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_qualified_question_vocabulary_must_match_frozen_source(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
+                target = root / "licensing" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            vocabulary = root / "licensing/attributes/v1.json"
+            frozen = vocabulary.read_bytes()
+            changed = json.loads(frozen)
+            changed["attributes"][0]["question"] = "A different practical question?"
+            vocabulary.write_bytes(encode(changed))
+            with patch("tools.distribution._git_blobs", return_value={
+                    "licensing/attributes/v1.json": "a" * 40}), \
+                    patch("tools.distribution._git", return_value=frozen):
+                with self.assertRaisesRegex(DataError, "question vocabulary differs"):
+                    validate_licensing_inputs(SimpleNamespace(root=root),
+                                              {"source_commit": "b" * 40}, [])
+
     def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
         # A modified projected permission can have a self-consistent sibling manifest.
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
@@ -191,6 +211,50 @@ class LicensingCliTests(unittest.TestCase):
                 write=False, archive=None))
         self.assertFalse(result["package"]["license.json"]["decisions"])
         self.assertEqual(result["next_question"]["id"], "use_software")
+
+    def test_generate_replay_can_withdraw_category_decision(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        actions = [
+            {"question_id": "category:usage", "decision": "specify"},
+            {"question_id": "use_software", "decision": "permit"},
+            {"action": "remove", "question_id": "category:usage"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, {"claims": []})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertFalse(result["package"]["license.json"]["decisions"])
+        self.assertFalse(any(row["category"] == "usage"
+                             for row in result["package"]["license.json"]["category_decisions"]))
+        self.assertEqual(result["next_question"]["id"], "category:usage")
+
+    def test_generate_interactive_numeric_revision_preserves_session_on_bad_input(self):
+        definition = AttributeDefinition(
+            id="commercial_use", category="commercial", complexity=1,
+            question="Permit commercial use below a threshold?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "integer", "prompt": "Annual threshold?",
+                                      "required_when": ["conditional"], "min": 1}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, {"claims": []})), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "specify", "conditional", "50000",
+                    "revise parameter:commercial_use:threshold invalid",
+                    "revise parameter:commercial_use:threshold 60000", "done"]), \
+                patch("tools.licensing_cli._print_line") as printed:
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        record = next(row for row in result["package"]["license.json"]["decisions"]
+                      if row["attribute"] == "commercial_use")
+        self.assertEqual(record["parameters"]["threshold"], 60000)
+        self.assertTrue(any("Invalid change: enter a number" in str(call)
+                            for call in printed.call_args_list))
 
 
 if __name__ == "__main__":

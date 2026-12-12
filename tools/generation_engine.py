@@ -357,10 +357,36 @@ class GenerationSession:
         return self.answer(question_id, decision, parameters=parameters)
 
     def remove(self, question_id):
-        """Withdraw a recorded attribute answer, including an inactive child."""
-        _check(question_id in self.answers, f"no recorded answer for {question_id}")
+        """Withdraw a recorded decision or detail, including inactive children."""
+        if question_id.startswith("category:"):
+            category = question_id.partition(":")[2]
+            _check(category in self.category_answers,
+                   f"no recorded answer for {question_id}")
+            target = self.category_answers
+            key = category
+        elif question_id.startswith(("parameter:", "condition:")):
+            if question_id.startswith("parameter:"):
+                _, identifier, name = question_id.split(":", 2)
+            else:
+                identifier, name = question_id.partition(":")[2], "condition"
+            record = self.answers.get(identifier)
+            _check(record is not None and name in record["parameters"],
+                   f"no recorded answer for {question_id}")
+            target = record["parameters"]
+            key = name
+        elif question_id.startswith("variable:"):
+            name = question_id.partition(":")[2]
+            _check(name in self.variables, f"no recorded answer for {question_id}")
+            target = self.variables
+            key = name
+        else:
+            _check(question_id in self.answers, f"no recorded answer for {question_id}")
+            target = self.answers
+            key = question_id
         before = {risk["id"] for risk in self.analyze()["risks"]}
-        del self.answers[question_id]
+        del target[key]
+        if question_id.startswith("category:") and self.focus_category == key:
+            self.focus_category = None
         self.revision += 1
         self.history.append({"revision": self.revision, "question": question_id,
                              "action": "remove"})

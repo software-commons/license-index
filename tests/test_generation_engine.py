@@ -167,6 +167,21 @@ class QuestionnaireTests(unittest.TestCase):
                             for row in outcome["new_notifications"]))
         self.assertIn("warranty", current.specification()["relationships"]["explicit_omissions"])
 
+    def test_remove_withdraws_category_and_recorded_detail(self):
+        current = session()
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional")
+        current.answer("parameter:commercial_use:threshold", 100)
+        current.remove("parameter:commercial_use:threshold")
+        self.assertEqual(current.next_question()["id"],
+                         "parameter:commercial_use:threshold")
+        current.answer("parameter:commercial_use:threshold", 200)
+        current.remove("category:commercial")
+        self.assertNotIn("commercial", current.category_answers)
+        self.assertEqual(current.next_question()["id"], "category:commercial")
+        self.assertFalse(any(row["attribute"] == "commercial_use"
+                             for row in current.specification()["decisions"]))
+
     def test_revision_resolves_qualified_synthetic_conflict(self):
         rule = {"id": "commercial-conflict", "version": "1.0.0",
                 "kind": "contradiction", "message": "These commercial choices conflict.",

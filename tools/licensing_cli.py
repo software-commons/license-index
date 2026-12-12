@@ -328,7 +328,7 @@ def choose_command(catalog, args):
 
 
 def generate_command(catalog, args):
-    from .generation_engine import GenerationSession
+    from .generation_engine import GenerationError, GenerationSession
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
     library_data = json.loads((catalog.root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
@@ -356,15 +356,32 @@ def generate_command(catalog, args):
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
                     "'remove QUESTION', or 'done' to preview.")
 
+        def parse_value(question_id, raw):
+            if not question_id.startswith("parameter:"):
+                return raw
+            _, identifier, name = question_id.split(":", 2)
+            definition = session.by_id.get(identifier)
+            rule = definition.parameters.get(name) if definition is not None else None
+            if rule is None or rule.get("type") not in {"integer", "number"}:
+                return raw
+            try:
+                return int(raw) if rule["type"] == "integer" else float(raw)
+            except ValueError as error:
+                raise DataError("enter a number for this detail") from error
+
         def apply_revision_command(response):
-            if response.startswith("remove "):
-                update = session.remove(response.split(maxsplit=1)[1])
-            elif response.startswith("revise "):
-                pieces = response.split(maxsplit=2)
-                require(len(pieces) == 3, "use: revise QUESTION STATE")
-                update = session.revise(pieces[1], pieces[2])
-            else:
-                return False
+            try:
+                if response.startswith("remove "):
+                    update = session.remove(response.split(maxsplit=1)[1])
+                elif response.startswith("revise "):
+                    pieces = response.split(maxsplit=2)
+                    require(len(pieces) == 3, "use: revise QUESTION STATE")
+                    update = session.revise(pieces[1], parse_value(pieces[1], pieces[2]))
+                else:
+                    return False
+            except (DataError, GenerationError) as error:
+                _print_line("Invalid change: " + str(error))
+                return True
             for notice in update["new_notifications"]:
                 _print_line("Review: " + notice["message"])
             return True
@@ -402,13 +419,8 @@ def generate_command(catalog, args):
                 continue
             if question.get("options"):
                 decision = _option_choice(question, response)
-            elif question.get("type") in {"integer", "number"}:
-                try:
-                    decision = int(response) if question["type"] == "integer" else float(response)
-                except ValueError as error:
-                    raise DataError("enter a number for this detail") from error
             else:
-                decision = response
+                decision = parse_value(question["id"], response)
             update = session.answer(question["id"], decision)
             for notice in update["new_notifications"]:
                 _print_line("Review: " + notice["message"])
