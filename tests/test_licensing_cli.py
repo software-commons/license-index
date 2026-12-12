@@ -237,6 +237,21 @@ class LicensingCliTests(unittest.TestCase):
                              for row in result["package"]["license.json"]["category_decisions"]))
         self.assertEqual(result["next_question"]["id"], "category:usage")
 
+    def test_generate_replay_rejects_malformed_action_ids_as_input_errors(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        args = Namespace(policy=None, answers=Path("synthetic.json"), json=True,
+                         write=False, archive=None)
+        for actions, message in (([{}], "nonempty question_id"),
+                                 ([{"question_id": "parameter:governing_law",
+                                    "value": 500}], "parameter question ID")):
+            with self.subTest(actions=actions), \
+                    patch("tools.licensing_cli.load_knowledge",
+                          return_value=(snapshot, {"claims": []})), \
+                    patch("tools.licensing_cli._answer_actions", return_value=actions):
+                with self.assertRaisesRegex(DataError, message):
+                    generate_command(SimpleNamespace(root=ROOT), args)
+
     def test_generate_interactive_numeric_revision_preserves_session_on_bad_input(self):
         definition = AttributeDefinition(
             id="commercial_use", category="commercial", complexity=1,

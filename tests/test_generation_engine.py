@@ -247,6 +247,19 @@ class QuestionnaireTests(unittest.TestCase):
                      for row in current.specification()["decisions"]}
         self.assertEqual(decisions["redistribute_binary"], "conditional")
         self.assertEqual(decisions["source_disclosure"], "require")
+        self.assertIn({"term": "source_disclosure", "qualifies": "redistribute_binary"},
+                      current.specification()["relationships"]["conditions"])
+
+    def test_malformed_question_ids_raise_input_errors(self):
+        current = session()
+        with self.assertRaisesRegex(GenerationError, "question ID"):
+            current.answer(None, "permit")
+        with self.assertRaisesRegex(GenerationError, "parameter question ID"):
+            current.answer("parameter:commercial_use", 100)
+        with self.assertRaisesRegex(GenerationError, "question ID"):
+            current.remove(None)
+        with self.assertRaisesRegex(GenerationError, "parameter question ID"):
+            current.remove("parameter:commercial_use")
 
     def test_structural_conflict_is_targeted_and_revision_resolves_it(self):
         root = Path(__file__).resolve().parents[1]

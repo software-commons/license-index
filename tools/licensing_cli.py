@@ -345,6 +345,8 @@ def generate_command(catalog, args):
         require(isinstance(action, dict), "answer action must be an object")
         question_id = action.get("question_id", action.get("attribute_id"))
         operation = action.get("action", "answer")
+        require(isinstance(question_id, str) and bool(question_id),
+                "answer action requires a nonempty question_id")
         if operation == "remove":
             session.remove(question_id)
             continue

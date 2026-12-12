@@ -297,6 +297,8 @@ class GenerationSession:
 
     def answer(self, question_id: str, decision, *, parameters: Mapping | None = None):
         """Answer or revise a decision and return new contextual notifications."""
+        _check(isinstance(question_id, str) and bool(question_id),
+               "question ID must be a nonempty string")
         before = {risk["id"] for risk in self.analyze()["risks"]}
         if question_id.startswith("category:"):
             category = question_id.partition(":")[2]
@@ -307,7 +309,10 @@ class GenerationSession:
             self.focus_category = category if choice == "specify" else None
             stored = {"question": question_id, "decision": choice}
         elif question_id.startswith("parameter:"):
-            _, identifier, name = question_id.split(":", 2)
+            parts = question_id.split(":", 2)
+            _check(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
+                   "parameter question ID must name an attribute and detail")
+            _, identifier, name = parts
             _check(identifier in self._active_records(),
                    f"attribute {identifier} is not active")
             rule = self.by_id[identifier].parameters.get(name)
@@ -362,6 +367,8 @@ class GenerationSession:
 
     def remove(self, question_id):
         """Withdraw a recorded decision or detail, including inactive children."""
+        _check(isinstance(question_id, str) and bool(question_id),
+               "question ID must be a nonempty string")
         if question_id.startswith("category:"):
             category = question_id.partition(":")[2]
             _check(category in self.category_answers,
@@ -370,7 +377,10 @@ class GenerationSession:
             key = category
         elif question_id.startswith(("parameter:", "condition:")):
             if question_id.startswith("parameter:"):
-                _, identifier, name = question_id.split(":", 2)
+                parts = question_id.split(":", 2)
+                _check(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
+                       "parameter question ID must name an attribute and detail")
+                _, identifier, name = parts
             else:
                 identifier, name = question_id.partition(":")[2], "condition"
             record = self.answers.get(identifier)
@@ -439,6 +449,7 @@ class GenerationSession:
         bucket = {"permit": "grants", "prohibit": "restrictions",
                   "require": "requirements", "conditional": "conditional_terms",
                   "explicit_absence": "explicit_omissions"}
+        active_decisions = {key: item["decision"] for key, item in records.items()}
         for definition in sorted(self.definitions, key=lambda item: (item.category, item.id)):
             record = records.get(definition.id)
             if record is None or record["decision"] == "no_preference":
@@ -458,8 +469,8 @@ class GenerationSession:
                     "term": definition.id,
                     "parameters": dict(sorted(record["parameters"].items())),
                 })
-            for parent, states in definition.activate_when.items():
-                if parent in records and records[parent]["decision"] in states:
+            for parent in definition.activate_when:
+                if parent in records and definition.applies(active_decisions):
                     relationships["conditions"].append({
                         "term": definition.id, "qualifies": parent,
                     })
