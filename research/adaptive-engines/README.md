@@ -19,12 +19,19 @@ manifest, and the qualified clause catalog.
   independent reviews document proposed text and unresolved rights, scope,
   legal review, and SCES qualification gates.
 
-The candidate in this pull request retains the 0.2.71 selection on `main`, which has no selected normalized attribute claims. A separate, unmerged 0.2.72 selection at commit `b7e60eb64e5c3aa3e73aa11a57fd0819c1f076aa` qualifies two scoped normalized attribute claims; it is not production knowledge in this candidate. [Seven additional reviewed claims](unselected-seven-20261210.md) are recorded for future selection but are not active facts or composable clauses.
+The candidate in this pull request retains the 0.2.71 selection on `main`, which has no selected normalized attribute claims. A separate, unmerged 0.2.72 selection at commit `b7e60eb64e5c3aa3e73aa11a57fd0819c1f076aa` qualifies two scoped normalized attribute claims; it is not production knowledge in this candidate. Further provisional pilot findings remain outside this pull request pending their own evidence and selection gates.
 
 No packet is promoted by its presence here. A future production attribute
-binding requires a separately selected affirmative SCES `attribute-mapping`
-claim that cites its source claim and binds the exact normalized output.
+binding requires a selected qualified claim and an exact supported mapping
+under a predicate adopted by that candidate's pinned SCES policy. The
+direct-tagged route documented in the GPLv3 and OpenLDAP handoffs differs
+from a separately adopted `attribute-mapping` claim route; this candidate's
+`sces/adoption.json` does not adopt the latter predicate.
 Production clauses require selected meaning, reuse, and composition claims,
 including exact text and interaction checks.
 
-The owner's scoped grant is preserved at `sces/artifacts/adaptive-six-original-clauses-v2/owner-grant--1.json` and two unselected SCES source records pin the exact grant and v2 packet bytes. `clause-rights-formal-handoff.md` summarizes fresh Codex research/review captures. Rights chain, clause meaning, and admission remain unresolved; none of these files enters the production clause catalog.
+The clause handoffs refer to grant and source records in a separate research
+candidate; those records are not included in this pull request and cannot be
+verified from its selected evidence. Rights chain, clause meaning, and
+admission remain unresolved here; no proposed text enters the production
+clause catalog.
