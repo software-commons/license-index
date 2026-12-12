@@ -43,6 +43,29 @@ class LicensingCliTests(unittest.TestCase):
                     validate_licensing_inputs(SimpleNamespace(root=root),
                                               {"source_commit": "b" * 40}, [])
 
+    def test_qualified_catalogs_cannot_drop_frozen_records(self):
+        names = ("licensing/attributes/v1.json", "licensing/clauses/v1.json",
+                 "licensing/attribute-bindings/v1.json")
+        blobs = {name: character * 40 for name, character in zip(names, "abc")}
+        for changed_name, label in ((names[1], "clause catalog"),
+                                    (names[2], "attribute binding manifest")):
+            with self.subTest(changed_name=changed_name), TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                frozen = {}
+                for name in names:
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes((ROOT / name).read_bytes())
+                    frozen[blobs[name]] = target.read_bytes()
+                frozen[blobs[changed_name]] = b'{"previously-qualified-record":"removed"}\n'
+                with patch("tools.distribution._git_blobs",
+                           side_effect=lambda _root, _commit, name: {name: blobs[name]}), \
+                        patch("tools.distribution._git",
+                              side_effect=lambda _root, *_args: frozen[_args[-1]]):
+                    with self.assertRaisesRegex(DataError, label + " differs"):
+                        validate_licensing_inputs(SimpleNamespace(root=root),
+                                                  {"source_commit": "d" * 40}, [])
+
     def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
         # A modified projected permission can have a self-consistent sibling manifest.
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")

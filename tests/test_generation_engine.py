@@ -542,6 +542,26 @@ class ClauseTests(unittest.TestCase):
         self.assertIn("Second usage", result["text"])
         self.assertNotIn("First usage", result["text"])
 
+    def test_solver_tries_complete_alternative_after_dependency_needs_variable(self):
+        preferred = clause("preferred", "Preferred use.", [("usage", "permit")],
+                           requires=["required-detail"], order=1)
+        alternative = clause("alternative", "Complete use.", [("usage", "permit")],
+                             order=2)
+        detail = clause("required-detail", "Detail {{DETAIL}}.",
+                        [("usage", "permit")], order=100)
+        detail["variables"] = ["DETAIL"]
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [preferred, alternative, detail], "rules": []}
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        result = checked.compose({"usage": "permit"})
+        self.assertEqual(result["text"], "Complete use.\n")
+        self.assertFalse(result["unsupported"])
+        only_preferred = ClauseLibrary({**data, "clauses": [preferred, detail]},
+                                       selected_claims=SELECTED, synthetic=True)
+        missing = only_preferred.compose({"usage": "permit"})
+        self.assertIsNone(missing["text"])
+        self.assertEqual(missing["unsupported"][0]["variables"], ["DETAIL"])
+
 
 class PackageTests(unittest.TestCase):
     def ready(self):

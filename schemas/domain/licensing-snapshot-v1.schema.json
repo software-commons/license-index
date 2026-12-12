@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/software-commons/license-index/schemas/domain/licensing-snapshot-v1.schema.json",
+  "title": "License Index qualified snapshot projection",
+  "description": "Contract for licensing/qualified-snapshot-v1.json in a checked distribution. The archive's digest manifest is a consistency record, not an independent trust anchor.",
+  "$defs": {
+    "claim": {
+      "type": "object", "required": ["kind", "id", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "claim"}, "id": {"type": "string", "minLength": 1},
+        "revision": {"type": "integer", "minimum": 1}
+      }
+    },
+    "stringMap": {"type": "object", "additionalProperties": {"type": "string"}},
+    "definition": {
+      "type": "object",
+      "required": ["id", "category", "question", "complexity", "options", "activate_when", "option_labels", "consequences", "parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "category": {"type": "string", "minLength": 1},
+        "question": {"type": "string", "minLength": 1},
+        "complexity": {"type": "integer", "minimum": 1, "maximum": 10},
+        "options": {"type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"enum": ["permit", "prohibit", "require", "conditional", "explicit_absence", "no_preference"]}},
+        "activate_when": {"type": "object", "additionalProperties": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["permit", "prohibit", "require", "conditional", "explicit_absence", "no_preference"]}}},
+        "option_labels": {"$ref": "#/$defs/stringMap"},
+        "consequences": {"$ref": "#/$defs/stringMap"},
+        "parameters": {"type": "object", "additionalProperties": {
+          "type": "object", "required": ["type", "prompt"],
+          "properties": {
+            "type": {"enum": ["string", "integer", "number"]},
+            "prompt": {"type": "string", "minLength": 1},
+            "required_when": {"type": "array", "items": {"type": "string"}},
+            "min": {"type": "number"}, "max": {"type": "number"},
+            "pattern": {"type": "string"}
+          }, "additionalProperties": false}}
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["state", "conditions", "applicability", "scope", "claim", "statement", "limitations", "sources", "qualification", "projection"],
+      "additionalProperties": false,
+      "properties": {
+        "state": {"enum": ["permit", "prohibit", "require", "conditional", "explicit_absence", "unresolved", "inapplicable"]},
+        "conditions": {"type": "array", "items": {"type": "string"}},
+        "applicability": {"$ref": "#/$defs/stringMap"},
+        "scope": {"$ref": "#/$defs/stringMap"},
+        "claim": {"anyOf": [{"$ref": "#/$defs/claim"}, {"type": "null"}]},
+        "statement": {"type": "string"},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "sources": {"type": "array", "items": {"type": "object"}},
+        "qualification": {"enum": ["selected-sces", "archive-observation", "synthetic"]},
+        "projection": {"type": "object", "required": ["kind"],
+                       "properties": {"kind": {"enum": ["direct-tagged-claim", "reviewed-binding"]}},
+                       "additionalProperties": true}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["id", "name", "edition", "identifiers", "state", "kind", "facts"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"},
+        "name": {"type": "string", "minLength": 1},
+        "edition": {"type": "string"},
+        "identifiers": {"type": "array", "items": {"type": "string"}},
+        "state": {"enum": ["active", "historical", "retired"]},
+        "kind": {"const": "license"},
+        "facts": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/fact"}}}
+      }
+    }
+  },
+  "type": "object",
+  "required": ["revision", "qualification", "source_commit", "definitions", "candidates"],
+  "additionalProperties": false,
+  "properties": {
+    "revision": {"type": "string", "minLength": 1},
+    "qualification": {"enum": ["selected-sces", "archive-observation", "synthetic"]},
+    "source_commit": {"anyOf": [{"type": "string", "pattern": "^[0-9a-f]{40}$"}, {"type": "null"}]},
+    "definitions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/definition"}},
+    "candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate"}}
+  }
+}

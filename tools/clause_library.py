@@ -414,6 +414,8 @@ class ClauseLibrary:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
 
+        missing_variables_seen = set()
+
         def closure(initial):
             expanded = set(initial)
             pending = list(initial)
@@ -431,6 +433,12 @@ class ClauseLibrary:
                         pending.append(dependency)
             if any(set(self.clauses[identifier]["excludes"]) & expanded
                    for identifier in expanded):
+                return None
+            missing = {variable for identifier in expanded
+                       for variable in self.clauses[identifier]["variables"]
+                       if variable not in variables}
+            if missing:
+                missing_variables_seen.update(missing)
                 return None
             return frozenset(expanded)
 
@@ -469,6 +477,11 @@ class ClauseLibrary:
             if exhausted:
                 return {"text": None, "clauses": [],
                         "unsupported": [{"reason": "Qualified clause search limit reached; narrow the specification."}],
+                        "conflicts": []}
+            if missing_variables_seen:
+                return {"text": None, "clauses": [],
+                        "unsupported": [{"variables": sorted(missing_variables_seen),
+                                         "reason": "Required license text fields have not been supplied."}],
                         "conflicts": []}
             return {"text": None, "clauses": [], "unsupported": [],
                     "conflicts": [{"attributes": sorted(attribute for attribute, _ in requested),
