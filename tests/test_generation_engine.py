@@ -292,7 +292,7 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertFalse(any(row["id"] == "use-commercial"
                              for row in current.analyze()["issues"]))
 
-    def test_detailed_condition_resolves_broad_conditional_scope(self):
+    def test_detail_does_not_silently_supply_parent_condition(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
@@ -303,9 +303,56 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("commercial_revenue_threshold", "conditional",
                        parameters={"annual_revenue_usd": 100000,
                                    "measurement_period": "Previous twelve months"})
+        self.assertEqual(current.next_question()["id"], "condition:commercial_use")
+        self.assertTrue(any(row["kind"] == "ambiguous-condition"
+                            and row["attribute"] == "commercial_use"
+                            for row in current.analyze()["issues"]))
+        current.answer("condition:commercial_use", "Only below the stated revenue limit")
         self.assertFalse(any(row["kind"] == "ambiguous-condition"
                              and row["attribute"] == "commercial_use"
                              for row in current.analyze()["issues"]))
+
+    def test_sharing_modified_work_does_not_define_modification_condition(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:modification", "specify")
+        current.answer("modify_software", "conditional")
+        current.answer("share_modifications", "permit")
+        self.assertEqual(current.next_question()["id"], "condition:modify_software")
+        self.assertTrue(any(row["kind"] == "ambiguous-condition"
+                            and row["attribute"] == "modify_software"
+                            for row in current.analyze()["issues"]))
+        self.assertEqual(next(row for row in current.specification()["decisions"]
+                              if row["attribute"] == "modify_software")["parameters"], {})
+        preview = current.package()
+        self.assertEqual(preview["status"], "incomplete")
+        self.assertTrue(any(row["kind"] == "ambiguous-condition"
+                            and row["attribute"] == "modify_software"
+                            for row in preview["review.json"]["issues"]))
+
+    def test_fractional_revenue_threshold_matches_generated_schema(self):
+        try:
+            from tools.schema_check import validate_generated_package
+        except ImportError:
+            self.skipTest("jsonschema is not installed")
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional")
+        current.answer("commercial_revenue_threshold", "conditional",
+                       parameters={"annual_revenue_usd": 1000.50,
+                                   "measurement_period": "Previous twelve months"})
+        package = current.package()
+        validate_generated_package(package, root)
+        self.assertEqual(next(row for row in package["license.json"]["decisions"]
+                              if row["attribute"] == "commercial_revenue_threshold")
+                         ["parameters"]["annual_revenue_usd"], 1000.50)
 
     def test_dependent_answer_conflicts_survive_upstream_revision(self):
         root = Path(__file__).resolve().parents[1]

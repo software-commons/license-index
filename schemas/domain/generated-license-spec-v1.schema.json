@@ -76,7 +76,7 @@
   "$defs": {
     "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "stringMap": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
-    "parameterValue": {"oneOf": [{"type": "string"}, {"type": "integer"}, {"type": "boolean"}]},
+    "parameterValue": {"oneOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}]},
     "parameterMap": {"type": "object", "additionalProperties": {"$ref": "#/$defs/parameterValue"}}
   }
 }

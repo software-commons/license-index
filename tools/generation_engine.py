@@ -228,22 +228,12 @@ class GenerationSession:
         for identifier, record in sorted(self._active_records().items()):
             if record["decision"] != "conditional" or record["parameters"]:
                 continue
-            details = [definition for definition in self.definitions
-                       if identifier in definition.activate_when
-                       and "conditional" in definition.activate_when[identifier]
-                       and self.category_answers.get(definition.category) == "specify"
-                       and definition.applies(decisions)]
-            if details and any(definition.id not in self._active_records()
-                               for definition in details):
-                continue
-            if not any(definition.id in self._active_records()
-                       and self._active_records()[definition.id]["decision"]
-                           not in {"no_preference", "explicit_absence"}
-                       for definition in details):
-                return {"id": f"condition:{identifier}", "kind": "condition",
-                        "attribute": identifier,
-                        "text": "What exact condition or scope should apply to this choice?",
-                        "reason": "A conditional provision needs a stated condition."}
+            # A dependent answer can describe a different permission or duty.
+            # It cannot silently supply the condition on this parent's grant.
+            return {"id": f"condition:{identifier}", "kind": "condition",
+                    "attribute": identifier,
+                    "text": "What exact condition or scope should apply to this choice?",
+                    "reason": "A conditional provision needs a stated condition."}
         eligible = [definition for definition in self.definitions
                     if self.category_answers.get(definition.category) == "specify"
                     and definition.id not in self._active_records()
@@ -501,16 +491,7 @@ class GenerationSession:
                            "question_ids": [f"parameter:{identifier}:{name}"]})
         active = self._active_records()
         for identifier, record in active.items():
-            relevant_detail = any(
-                identifier in definition.activate_when
-                and "conditional" in definition.activate_when[identifier]
-                and definition.id in active
-                and active[definition.id]["decision"]
-                    not in {"no_preference", "explicit_absence"}
-                for definition in self.definitions
-            )
-            if (record["decision"] == "conditional" and not record["parameters"]
-                    and not relevant_detail):
+            if record["decision"] == "conditional" and not record["parameters"]:
                 issues.append({"kind": "ambiguous-condition", "attribute": identifier,
                                "message": "Specify the condition or scope of this choice.",
                                "question_ids": [identifier]})
