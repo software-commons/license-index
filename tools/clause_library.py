@@ -452,10 +452,19 @@ class ClauseLibrary:
 
     def matching_rules(self, decisions, *, context=None):
         context = {} if context is None else context
-        return [_plain(rule) for rule in self.rules
-                if _match(rule["when"], decisions)
-                and all(context.get(key) == value
-                        for key, value in rule["applicability"].items())]
+        matched = []
+        for rule in self.rules:
+            if not _match(rule["when"], decisions):
+                continue
+            if any(key in context and context[key] != value
+                   for key, value in rule["applicability"].items()):
+                continue
+            missing = sorted(key for key in rule["applicability"] if key not in context)
+            _check(not missing,
+                   f"rule {rule['id']}: missing context for selected composition rule: "
+                   + ", ".join(missing))
+            matched.append(_plain(rule))
+        return matched
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 required_variables=()):

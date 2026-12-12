@@ -831,7 +831,9 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
         scoped = checked({**selected, "scope": {**selected["scope"],
                                                   "jurisdiction": "zone-a"}})
-        self.assertEqual(scoped.matching_rules({"usage": "permit"}), [])
+        with self.assertRaisesRegex(ClauseError, "missing context.*jurisdiction"):
+            scoped.matching_rules({"usage": "permit"})
+        self.assertEqual(scoped.matching_rules({"usage": "prohibit"}), [])
         self.assertEqual(scoped.matching_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
         self.assertEqual([row["id"] for row in scoped.matching_rules(
@@ -844,6 +846,19 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "rule scope"):
             checked({**selected, "scope": {**selected["scope"],
                                            "profile-version": "2.0.0"}})
+        rule["kind"] = "contradiction"
+        contradiction_digest = ClauseLibrary(data, selected_claims=[INTERACTION],
+                                             synthetic=True).rules[0]["rule_sha256"]
+        contradiction = checked({**selected,
+                                 "value": json.dumps({**binding,
+                                                       "rule_sha256": contradiction_digest}),
+                                 "scope": {**selected["scope"],
+                                           "spec-revision": contradiction_digest,
+                                           "jurisdiction": "zone-a"}})
+        with self.assertRaisesRegex(ClauseError, "missing context.*jurisdiction"):
+            contradiction.matching_rules({"usage": "permit"})
+        self.assertEqual(contradiction.matching_rules(
+            {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
 
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])
