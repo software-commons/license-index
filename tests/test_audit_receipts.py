@@ -307,6 +307,23 @@ class ReceiptAuditTests(unittest.TestCase):
         self.write_final_assessment(self.second, altered)
         with self.assertRaisesRegex(DataError, "challenge method or results"):
             audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge"]["targeted"] = 1
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge"] = None
+        altered["claims"][0]["challenge_method"] = challenge["method"]
+        altered["claims"][0]["challenge_result"] = challenge["results"]
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
+        altered = deepcopy(native)
+        altered["claims"][0]["challenge_method"] = challenge["method"]
+        self.write_final_assessment(self.second, altered)
+        with self.assertRaisesRegex(DataError, "challenge method or results"):
+            audit_receipts(self.registry, [self.first, self.second])
 
     def test_rejects_dependency_assessment_coverage_changes(self):
         original, _ = self.use_structured_assessments()

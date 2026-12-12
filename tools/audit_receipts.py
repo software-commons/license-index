@@ -491,15 +491,22 @@ def check_assessment(run, review):
     if review["phase"] == "independent-review" or "challenge" in review:
         challenge = review.get("challenge")
         flat = (("challenge_method", "method"), ("challenge_result", "results"))
-        nested = assessment.get("challenge") if structured else None
-        if nested is not None:
-            require(isinstance(nested, dict) and challenge is not None and nested == challenge,
+        nested_present = structured and "challenge" in assessment
+        if nested_present:
+            nested = assessment["challenge"]
+            require(isinstance(nested, dict) and isinstance(challenge, dict)
+                    and nested.keys() == challenge.keys()
+                    and all(type(nested[field]) is type(challenge[field])
+                            and nested[field] == challenge[field] for field in challenge),
                     "Codex challenge method or results differ from the recorded assessment")
-        require((nested is not None or not structured or any(field in assessment for field, _ in flat))
+        fields = [native_field for native_field, _ in flat if native_field in assessment]
+        require((not structured or nested_present or len(fields) == len(flat))
+                and (not nested_present or not fields or len(fields) == len(flat))
                 and all(challenge is not None and recorded_field in challenge
+                        and type(assessment.get(native_field)) is type(challenge[recorded_field])
                         and assessment.get(native_field) == challenge[recorded_field]
                         for native_field, recorded_field in flat
-                        if native_field in assessment or (structured and nested is None)),
+                        if native_field in assessment or (structured and not nested_present)),
                 "Codex challenge method or results differ from the recorded assessment")
     return [] if has_dependency_findings else sorted(recorded)
 
