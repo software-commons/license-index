@@ -133,6 +133,34 @@ class FrameworkTests(unittest.TestCase):
                        context={"material": "documentation"})
         self.assertTrue(session.result()["unique"])
 
+    def test_qualified_projection_rejects_claim_for_different_entity_edition(self):
+        identifier = uuid4().hex
+        claim = {"id": "wrong-edition", "revision": 1, "predicate": "permission",
+                 "category": "normative", "polarity": "affirmative",
+                 "subject": "e-" + identifier,
+                 "scope": {"licensing-attribute": "use_software", "edition": "edition-a",
+                           "authority": "publisher-a"},
+                 "value": json.dumps({"schema": "software-commons/license-attribute-v1",
+                                      "state": "permit", "conditions": [],
+                                      "applicability": {}}),
+                 "statement": "Synthetic edition-specific grant.",
+                 "conditions": [], "limitations": []}
+        entity = {"id": identifier, "name": "Synthetic", "kind": "license",
+                  "state": "active", "identity_scope": {
+                      "edition": "edition-b", "authority": "publisher-a"},
+                  "crosswalks": []}
+        export = {"release": {"repository": "software-commons/license-index",
+                              "synthetic": False,
+                              "outcome": "structure-and-recorded-review-qualified",
+                              "release": "fixture", "source_commit": "a" * 40},
+                  "entities": [entity], "claims": [{"claim": claim, "dependencies": []}]}
+        with self.assertRaisesRegex(DataError, "edition differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        entity["identity_scope"]["edition"] = "edition-a"
+        entity["identity_scope"]["authority"] = "publisher-b"
+        with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+
     def test_exact_conditional_request_matches_conditioned_permission(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), (
             {"id": "a", "name": "Synthetic A", "facts": {
@@ -646,7 +674,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
                          "supported")
 
-    def test_scoped_fact_does_not_score_as_known_for_generic_question(self):
+    def test_scoped_fact_prompts_for_applicability_without_generic_proof(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "a", "name": "A", "facts": {"use": {
                 "state": "conditional", "conditions": ["covered source use"],
@@ -655,12 +683,45 @@ class SelectionTests(unittest.TestCase):
             {"id": "b", "name": "B"},
         ])
         session = SelectionSession(snapshot)
-        self.assertIsNone(session.next_question())
+        question = session.next_question()
+        self.assertEqual(question["id"], "use")
+        self.assertEqual(question["known_candidates"], 0)
+        self.assertEqual(question["scoped_candidates"], 1)
+        self.assertEqual(question["unknown_candidates"], 1)
         progress = session.answer("use", "permit", strength="mandatory")
         self.assertEqual(progress["candidate_count"], 2)
         self.assertEqual({item["tier"] for item in session.inspect_candidates()},
                          {"conditional", "unresolved"})
+        self.assertEqual(session.next_question()["dimension"], "activity")
+        session.answer_applicability("use", "activity", "other")
+        self.assertIsNone(session.next_question())
+        session.answer_applicability("use", "activity", "redistribute-source")
+        self.assertEqual(session.next_question()["dimension"], "material")
+        session.answer_applicability("use", "material", "unsure")
+        self.assertIsNone(session.next_question())
+        self.assertEqual(session.to_dict()["applicability_skips"], [
+            {"attribute_id": "use", "dimension": "material"}])
         self.assertIsNone(session.result()["recommended"])
+
+    def test_exact_scope_followups_support_fact_without_asking_candidate_identity(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "permit", "scope": {"expression": "A-1.0"},
+                "applicability": {"expression": "A-1.0", "activity": "covered-use",
+                                  "material": "covered-source"}}}},
+            {"id": "b", "name": "B"},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.next_question()["dimension"], "activity")
+        session.answer_applicability("use", "activity", "covered-use")
+        self.assertEqual(session.next_question()["dimension"], "material")
+        session.answer_applicability("use", "material", "covered-source")
+        self.assertIsNone(session.next_question())
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "demonstrated")
+        self.assertEqual(session.result()["status"], "supported_with_uncertainty")
+        session.answer_applicability("use", "activity", "other")
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
 
     def test_scoped_fact_is_counted_but_not_known_when_other_facts_score(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
@@ -672,7 +733,7 @@ class SelectionTests(unittest.TestCase):
         question = SelectionSession(snapshot).next_question()
         self.assertEqual(question["scoped_candidates"], 1)
         self.assertEqual(question["known_candidates"], 2)
-        self.assertEqual(question["unknown_candidates"], 1)
+        self.assertEqual(question["unknown_candidates"], 0)
 
     def test_preference_conflict_cannot_be_unique_demonstrated_result(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [

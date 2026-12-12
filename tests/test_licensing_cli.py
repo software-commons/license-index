@@ -337,6 +337,29 @@ class LicensingCliTests(unittest.TestCase):
                 choose_command(SimpleNamespace(root=ROOT), Namespace(
                     policy=None, answers=Path("synthetic.json"), json=True))
 
+    def test_choose_replays_plain_scope_followup_actions(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": {
+                "state": "permit", "applicability": {"activity": "covered-use"}}}},
+            {"id": "b", "name": "Synthetic B"},
+        ))
+        actions = [
+            {"attribute_id": "use_software", "state": "permit", "strength": "mandatory"},
+            {"action": "applicability", "attribute_id": "use_software",
+             "dimension": "activity", "value": "covered-use"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["answers"][0]["context"], {"activity": "covered-use"})
+        self.assertEqual(result["status"], "supported_with_uncertainty")
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertIn("material uncertainty", human)
+
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

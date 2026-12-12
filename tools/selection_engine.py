@@ -31,6 +31,15 @@ def _scope_fields(fact: AttributeFact):
     return fact.scope.keys() - _SCOPE_METADATA_FIELDS
 
 
+def _required_context(fact: AttributeFact) -> dict[str, str]:
+    """Return the qualified applicability dimensions a user must answer."""
+    required = {key: value for key, value in fact.applicability.items()
+                if key not in _SCOPE_METADATA_FIELDS}
+    for key in _scope_fields(fact) - fact.applicability.keys():
+        required[key] = fact.scope[key]
+    return required
+
+
 @dataclass(frozen=True)
 class SelectionAnswer:
     attribute_id: str
@@ -59,12 +68,9 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             unknown_metadata = True
         elif answer.context[key] != fact.scope[key]:
             return "inapplicable"
-    # SCES scope can be narrower than a normalized attribute tag. A selected
-    # mapping must explicitly review any translation of these dimensions into
-    # applicability; otherwise require an exact context before matching.
-    required = dict(fact.applicability)
-    for key in _scope_fields(fact) - fact.applicability.keys():
-        required[key] = fact.scope[key]
+    # The selected claim binds edition metadata to the candidate. An exact
+    # activity or material in SCES scope still requires the user's context.
+    required = _required_context(fact)
     missing = False
     for key, expected in required.items():
         actual = answer.context.get(key)
@@ -150,6 +156,22 @@ def _rank_key(item):
 _TIER_ORDER = {"demonstrated": 0, "conditional": 1, "unresolved": 2,
                "preference_conflict": 3, "unassessed": 4, "excluded": 5}
 
+_CONTEXT_QUESTIONS = {
+    "activity": "Which activity does your requirement concern?",
+    "material": "Which material does your requirement concern?",
+}
+_CONTEXT_LABELS = {
+    "use-contributor-version": "Using a version containing a contributor's changes",
+    "contributor-version": "A version containing a contributor's changes",
+    "redistribute-source": "Sharing source code",
+    "covered-source": "Source code covered by this license",
+}
+_CONTEXT_ORDER = {"activity": 0, "material": 1}
+
+
+def _plain_context(value: str) -> str:
+    return _CONTEXT_LABELS.get(value, value.replace("-", " ").replace("_", " "))
+
 
 def _evidence_rank_key(item):
     return (_TIER_ORDER[item["tier"]], *_rank_key(item))
@@ -159,10 +181,8 @@ def _usable_for_default_question(fact: AttributeFact) -> bool:
     # The CLI's generic question supplies no applicability context. A narrow
     # finding can count only after the user states its material and activity.
     default_context = {}
-    return (all(default_context.get(key) == value
-                for key, value in fact.applicability.items())
-            and all(key in fact.applicability or default_context.get(key) == fact.scope[key]
-                    for key in _scope_fields(fact)))
+    return all(default_context.get(key) == value
+               for key, value in _required_context(fact).items())
 
 
 class SelectionSession:
@@ -175,6 +195,7 @@ class SelectionSession:
         self.snapshot = snapshot
         self.definitions = {item.id: item for item in snapshot.definitions}
         self.answers: dict[str, SelectionAnswer] = {}
+        self.context_skips: set[tuple[str, str]] = set()
         self.history: list[dict] = []
 
     def _active_answers(self) -> dict[str, SelectionAnswer]:
@@ -211,6 +232,11 @@ class SelectionSession:
         self.answers[attribute_id] = SelectionAnswer(
             attribute_id, state, strength, tuple(conditions), dict(context)
         )
+        if state == "no_preference":
+            self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
+        else:
+            self.context_skips = {item for item in self.context_skips
+                                  if item[0] != attribute_id or item[1] not in context}
         progress = self.progress()
         self.history.append({
             "action": "revise" if previous else "answer", "attribute_id": attribute_id,
@@ -229,10 +255,99 @@ class SelectionSession:
     def remove(self, attribute_id: str):
         require(attribute_id in self.answers, f"no earlier answer for {attribute_id}")
         del self.answers[attribute_id]
+        self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
         progress = self.progress()
         self.history.append({"action": "remove", "attribute_id": attribute_id,
                              "candidate_count": progress["candidate_count"]})
         return progress
+
+    def _context_values(self, attribute_id: str, *, ignore_context=False) -> dict[str, set[str]]:
+        """Qualified scope values in candidates not excluded by other answers."""
+        remaining = {item["id"] for item in self.inspect_candidates()
+                     if item["tier"] != "excluded"}
+        answer = self._active_answers()[attribute_id]
+        current = answer.context
+        values: dict[str, set[str]] = {}
+        for candidate in self.snapshot.candidates:
+            if candidate.id not in remaining:
+                continue
+            for fact in candidate.facts.get(attribute_id, ()):
+                if fact.state in {"unresolved", "inapplicable"}:
+                    continue
+                if not ignore_context and _fact_outcome(fact, answer) == "inapplicable":
+                    continue
+                required = _required_context(fact)
+                if not ignore_context and any(
+                        (attribute_id, key) in self.context_skips for key in required):
+                    continue
+                if not ignore_context and any(
+                        key in current and current[key] != value
+                        for key, value in required.items()):
+                    continue
+                for dimension, value in required.items():
+                    values.setdefault(dimension, set()).add(value)
+        return values
+
+    def answer_applicability(self, attribute_id: str, dimension: str, value: str):
+        """Answer or revise a scope followup without asserting an unknown fact."""
+        active = self._active_answers()
+        require(attribute_id in active and active[attribute_id].state != "no_preference",
+                f"no active substantive answer for {attribute_id}")
+        values = self._context_values(attribute_id, ignore_context=True).get(dimension, set())
+        require(values and not {"other", "unsure"} & values,
+                "unknown or ambiguous applicability dimension")
+        require(value in values or value in {"other", "unsure"},
+                f"invalid applicability choice for {dimension}: {value}")
+        prior = active[attribute_id]
+        context = dict(prior.context)
+        if value == "unsure":
+            context.pop(dimension, None)
+            self.context_skips.add((attribute_id, dimension))
+        else:
+            context[dimension] = value
+            self.context_skips.discard((attribute_id, dimension))
+        self.answers[attribute_id] = SelectionAnswer(
+            attribute_id, prior.state, prior.strength, prior.conditions, context)
+        progress = self.progress()
+        self.history.append({
+            "action": "answer_applicability", "attribute_id": attribute_id,
+            "dimension": dimension, "value": value,
+            "candidate_count": progress["candidate_count"],
+        })
+        return progress
+
+    def _next_applicability_question(self):
+        for attribute_id, answer in self._active_answers().items():
+            if answer.state == "no_preference":
+                continue
+            values = self._context_values(attribute_id)
+            pending = [(dimension, options) for dimension, options in values.items()
+                       if dimension not in answer.context
+                       and (attribute_id, dimension) not in self.context_skips]
+            if not pending:
+                continue
+            dimension, options = min(
+                pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
+                                           len(item[1]), item[0]))
+            choices = sorted(options)
+            labels = {value: _plain_context(value) for value in choices}
+            labels.update({"other": "A different situation", "unsure": "I'm not sure"})
+            return {
+                "id": f"{attribute_id}.context.{dimension}",
+                "kind": "applicability", "attribute_id": attribute_id,
+                "dimension": dimension,
+                "question": _CONTEXT_QUESTIONS.get(
+                    dimension,
+                    f"Which {_plain_context(dimension)} does your requirement concern?"),
+                "options": choices + ["other", "unsure"],
+                "option_labels": labels,
+                "consequences": {
+                    "other": "The listed scoped findings may not apply to your situation.",
+                    "unsure": "These findings remain uncertain for your situation.",
+                },
+                "context_for": self.definitions[attribute_id].question,
+            }
+        return None
 
     def inspect_candidates(self):
         active = self._active_answers()
@@ -281,7 +396,7 @@ class SelectionSession:
         return sorted(records, key=_evidence_rank_key)
 
     def _score_question(self, definition: AttributeDefinition, candidates: list[dict]):
-        if len(candidates) <= 1:
+        if not candidates:
             return None
         states = []
         scoped_candidates = 0
@@ -299,28 +414,33 @@ class SelectionSession:
                                  for fact in qualified):
                 scoped_candidates += 1
             states.append(next(iter(values)) if len(values) == 1 else None)
-        total_pairs = len(states) * (len(states) - 1) / 2
+        total_pairs = max(1, len(states) * (len(states) - 1) / 2)
         counts = Counter(state for state in states if state is not None)
         known = sum(counts.values())
-        unknown = len(states) - known
+        unknown = len(states) - known - scoped_candidates
         distinct = (known * known - sum(count * count for count in counts.values())) / 2
         known_unknown = known * unknown
-        # Known/unknown pairs are informative for a qualified front runner but
-        # cannot eliminate the unknown side, so their weight stays modest.
-        information = (distinct + 0.2 * known_unknown) / total_pairs
+        # Scoped findings are question signal, not generic proof. They justify
+        # asking the attribute and then a precise applicability followup, but
+        # never count as a known yes/no for candidate elimination.
+        scoped_signal = scoped_candidates * (unknown + known) + 0.1 * scoped_candidates
+        information = (distinct + 0.2 * known_unknown + 0.1 * scoped_signal) / total_pairs
         if information <= 0:
             return None
         score = information / (1 + 0.3 * (definition.complexity - 1))
         return {
             "attribute_id": definition.id, "score": score,
             "information": information, "known_candidates": sum(value is not None for value in states),
-            "unknown_candidates": sum(value is None for value in states),
+            "unknown_candidates": unknown,
             "distinct_known_states": len({value for value in states if value is not None}),
             "complexity": definition.complexity,
             "scoped_candidates": scoped_candidates,
         }
 
     def next_question(self):
+        applicability = self._next_applicability_question()
+        if applicability is not None:
+            return applicability
         active = self._active_answers()
         states = {key: answer.state for key, answer in active.items()}
         candidates = [item for item in self.inspect_candidates() if item["tier"] != "excluded"]
@@ -357,6 +477,10 @@ class SelectionSession:
                       for tier in ("demonstrated", "conditional", "unresolved",
                                    "preference_conflict", "unassessed", "excluded")},
             "answers": [answer.to_dict() for answer in active.values()],
+            "applicability_skips": [
+                {"attribute_id": attribute, "dimension": dimension}
+                for attribute, dimension in sorted(self.context_skips)
+            ],
             "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
                                  if key not in active],
             "next_question": next_question,
@@ -423,4 +547,8 @@ class SelectionSession:
     def to_dict(self):
         return {"knowledge_revision": self.snapshot.revision,
                 "answers": [answer.to_dict() for answer in self.answers.values()],
+                "applicability_skips": [
+                    {"attribute_id": attribute, "dimension": dimension}
+                    for attribute, dimension in sorted(self.context_skips)
+                ],
                 "history": list(self.history), "progress": self.progress()}

@@ -178,8 +178,10 @@ def _option_choice(question, response):
 
 def _present_question(question, count):
     _print_line(f"{count} candidates remain under consideration.")
+    if question.get("kind") == "applicability":
+        _print_line("For your earlier answer: " + question["context_for"])
     _print_line(question["question"])
-    if question.get("scoped_candidates"):
+    if question.get("scoped_candidates") and question.get("kind") != "applicability":
         _print_line("Some selected evidence applies only in specific contexts; "
                     "your answer may leave those candidates conditional.")
     for number, option in enumerate(question["options"], 1):
@@ -312,6 +314,9 @@ def choose_command(catalog, args):
         attribute_id = action.get("attribute_id")
         if operation == "remove":
             session.remove(attribute_id)
+        elif operation == "applicability":
+            session.answer_applicability(attribute_id, action.get("dimension"),
+                                         action.get("value"))
         else:
             require(operation in {"answer", "revise"}, f"unknown answer action: {operation}")
             if operation == "revise":
@@ -324,7 +329,7 @@ def choose_command(catalog, args):
                                conditions=action.get("conditions", ()), context=action.get("context"))
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
-                    "'remove ATTRIBUTE', or 'done'.")
+                    "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
         while True:
             question = session.next_question()
             if question is not None:
@@ -338,6 +343,13 @@ def choose_command(catalog, args):
                 break
             if response == "done":
                 break
+            if response.startswith("context "):
+                pieces = response.split(maxsplit=3)
+                require(len(pieces) == 4,
+                        "use: context ATTRIBUTE DIMENSION VALUE")
+                progress = session.answer_applicability(pieces[1], pieces[2], pieces[3])
+                _print_line(f"{progress['candidate_count']} candidates remain.")
+                continue
             if response.startswith("revise "):
                 pieces = response.split(maxsplit=3)
                 require(len(pieces) in {3, 4},
@@ -363,6 +375,11 @@ def choose_command(catalog, args):
                 continue
             require(question is not None, "type revise, remove, or done")
             state = _option_choice(question, response)
+            if question.get("kind") == "applicability":
+                progress = session.answer_applicability(
+                    question["attribute_id"], question["dimension"], state)
+                _print_line(f"{progress['candidate_count']} candidates remain.")
+                continue
             conditions = ()
             if state == "conditional":
                 detail = _read_line("What exact condition should apply? Leave blank if undecided:")

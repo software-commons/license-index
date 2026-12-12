@@ -488,6 +488,18 @@ class KnowledgeSnapshot:
         by_id = {definition.id: definition for definition in definitions}
         entities = [entity for entity in export["entities"]
                     if entity.get("kind") == "license" and entity.get("state") == "active"]
+        entity_by_id = {entity["id"]: entity for entity in entities}
+
+        def check_subject_identity(subject, scope, label):
+            identity = entity_by_id[subject[2:]].get("identity_scope", {})
+            require(isinstance(identity, dict) and isinstance(scope, dict),
+                    f"invalid canonical identity scope: {label}")
+            # The selected subject ID is not, by itself, proof that an edition
+            # claim describes the entity currently attached to that ID.
+            for field in ("edition", "authority"):
+                require(field not in scope or field not in identity
+                        or scope[field] == identity[field],
+                        f"normalized claim {field} differs from canonical entity: {label}")
         facts: dict[str, dict[str, list[AttributeFact]]] = {entity["id"]: {} for entity in entities}
         selected_claims = {}
         for item in export["claims"]:
@@ -505,6 +517,7 @@ class KnowledgeSnapshot:
             subject = claim.get("subject", "")
             require(subject.startswith("e-") and subject[2:] in facts,
                     f"normalized attribute targets an ineligible entity: {claim.get('id')}")
+            check_subject_identity(subject, scope, claim.get("id"))
             try:
                 value = json.loads(claim["value"])
             except (ValueError, KeyError, TypeError) as error:
@@ -566,6 +579,7 @@ class KnowledgeSnapshot:
             subject = claim.get("subject", "")
             require(subject.startswith("e-") and subject[2:] in facts,
                     f"binding targets an ineligible entity: {key}")
+            check_subject_identity(subject, claim.get("scope", {}), key)
             mapping_ref = binding["mapping_claim"]
             require(isinstance(mapping_ref, dict)
                     and mapping_ref.keys() == {"kind", "id", "revision"}
@@ -612,6 +626,7 @@ class KnowledgeSnapshot:
             require(isinstance(applicability, dict), f"invalid binding applicability: {key}")
             source_scope = claim.get("scope", {})
             mapping_scope = mapping_claim.get("scope", {})
+            check_subject_identity(subject, mapping_scope, mapping_key)
             require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
                     and all(isinstance(field, str) and isinstance(value, str)
                             for scope_part in (source_scope, mapping_scope)
