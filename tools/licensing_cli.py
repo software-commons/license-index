@@ -208,18 +208,24 @@ def _append_evaluated_evidence(lines, evidence, label):
 def _format_selection(result):
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
-    archived = result["knowledge_qualification"] == "archive-observation"
+    qualification = result["knowledge_qualification"]
+    labels = {"selected-sces": "Selected SCES", "archive-observation": "Archived observation",
+              "synthetic": "Synthetic fixture"}
+    require(qualification in labels, "unknown selection knowledge qualification")
+    archived = qualification == "archive-observation"
     if archived:
         lines.append("Offline facts are unverified archive observations. Use --policy with the pinned SCES checkout for a qualified recommendation.")
-    evidence_label = "Archived observation" if archived else "Selected SCES"
+    if qualification == "synthetic":
+        lines.append("Synthetic fixture data only; this is not a qualified license recommendation.")
+    evidence_label = labels[qualification]
     tiers = result["tiers"]
     lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
     if result["status"] == "no_substantive_answers":
         lines.append("No licensing requirement or preference has been recorded.")
     if result.get("next_question") is None and result["candidate_count"] > 1:
-        lines.append("No further question can distinguish these candidates using selected evidence.")
+        lines.append("No further question can distinguish these candidates using available evidence.")
     if result["status"] == "no_candidate":
-        lines.append("No candidate satisfies every mandatory requirement on selected evidence.")
+        lines.append("No candidate satisfies every mandatory requirement on available evidence.")
         if result["conflicting_requirements"]:
             lines.append("Reconsider: " + ", ".join(result["conflicting_requirements"]))
         lines.append("You can revise answers or use license-index generate.")
@@ -242,15 +248,17 @@ def _format_selection(result):
         for attribute_id, facts in remaining_terms.items():
             for fact in facts:
                 claim = fact.get("claim") or {}
-                lines.append(f"Other selected term, {attribute_id}: {fact['state']} — "
+                other_label = "Other selected term" if qualification == "selected-sces" else f"Other {evidence_label.lower()} term"
+                lines.append(f"{other_label}, {attribute_id}: {fact['state']} — "
                              + fact.get("statement", ""))
-                lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
+                lines.append(f"  {evidence_label} {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
                 for condition in fact.get("conditions", ()):
                     lines.append("  Condition: " + condition)
                 for limitation in fact.get("limitations", ()):
                     lines.append("  Limit: " + limitation)
-        lines.append("Other terms may lack selected evidence; inspect the full license text before use.")
-        lines.append(f"Inspect: license-index show --qualified --policy PATH {recommended['id']}")
+        lines.append("Other terms may lack evidence; inspect the full license text before use.")
+        if qualification != "synthetic":
+            lines.append(f"Inspect: license-index show --qualified --policy PATH {recommended['id']}")
         if recommended["identifiers"]:
             lines.append("Read provisional explanation, if available: license-index explain "
                          + recommended["identifiers"][0])

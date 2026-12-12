@@ -55,14 +55,16 @@ def fixture():
 
 class FrameworkTests(unittest.TestCase):
     def test_each_fact_retains_its_own_applicability_outcome(self):
-        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), (
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),
+                                                   definition("commercial_use")), (
             {"id": "a", "name": "Synthetic A", "facts": {
                 "use_software": [
                     {"state": "permit", "scope": {"material": "software"},
                      "statement": "Software grant"},
                     {"state": "permit", "scope": {"material": "documentation"},
                      "statement": "Documentation grant"},
-                ]}},
+                ],
+                "commercial_use": {"state": "permit", "statement": "Commercial fixture term"}}},
         ))
         session = SelectionSession(snapshot)
         session.answer("use_software", "permit", strength="mandatory",
@@ -75,6 +77,10 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("[supported]: Software grant", displayed)
         self.assertIn("[inapplicable]: Documentation grant", displayed)
         self.assertIn('Scope: {"material": "documentation"}', displayed)
+        self.assertIn("Synthetic fixture", displayed)
+        self.assertIn("Other synthetic fixture term, commercial_use", displayed)
+        self.assertIn("Commercial fixture term", displayed)
+        self.assertNotIn("Selected SCES", displayed)
 
     def test_caller_supplied_export_cannot_claim_selected_status(self):
         identifier = uuid4().hex
