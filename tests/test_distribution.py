@@ -11,12 +11,69 @@ from zipfile import ZipFile
 
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
-    bundle, read_rights_document, validate_discovery, validate_incoming_snapshots, validate_texts,
+    bundle, licensing_projection_artifacts, qualified_export, read_rights_document,
+    validate_discovery, validate_incoming_snapshots, validate_texts,
 )
 from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, decode, encode
 
 
 class DistributionTests(unittest.TestCase):
+    def test_legacy_offline_rebundle_does_not_read_missing_catalogs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name, data in (
+                    ("tools/licensing_framework.py", b"# legacy bundled engine\n"),
+                    ("catalog.json", b"{}\n"),
+                    ("research/sources/offline.json", b"{}\n"),
+                    ("registry/coverage/snapshots/offline.json", b"{}\n")):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0",
+                        "source_manifest": "research/sources/offline.json",
+                        "snapshot": "registry/coverage/snapshots/offline.json"}
+            with patch("tools.distribution._has_active_selection", return_value=False), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.BUNDLE_SUPPORT", set(
+                        ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                         "licensing/clauses/v1.json"))):
+                output = root / "bundle.zip"
+                bundle(catalog, output)
+                repeat = root / "repeat.zip"
+                bundle(catalog, repeat)
+            self.assertEqual(output.read_bytes(), repeat.read_bytes())
+            with ZipFile(output) as archive:
+                self.assertFalse(any(name.startswith("licensing/") for name in archive.namelist()))
+                self.assertIn("catalog.json", archive.namelist())
+
+    def test_projection_entities_are_selected_identities_only(self):
+        def entity(identifier, claim_id):
+            return {"id": identifier, "kind": "clause",
+                    "identity_claim": {"kind": "claim", "id": claim_id, "revision": 1}}
+        selected = entity("selected", "selected-identity")
+        staged = entity("staged", "staged-identity")
+        catalog = SimpleNamespace(entities={"selected": selected, "staged": staged})
+        claims = [{"claim": {"id": "selected-identity", "revision": 1,
+                              "subject": "e-selected"}}]
+        report = {"release": "fixture", "source_commit": "a" * 40}
+        self.assertEqual(qualified_export(catalog, report, claims)["entities"], [selected])
+        catalog_bytes = {name: b"{}" for name in (
+            "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+            "licensing/clauses/v1.json")}
+        with patch("tools.licensing_framework.load_definitions", return_value=()), \
+                patch("tools.licensing_framework.load_attribute_bindings", return_value=()), \
+                patch("tools.licensing_framework.KnowledgeSnapshot._from_pinned_export",
+                      return_value=SimpleNamespace(to_dict=lambda: {})) as project:
+            artifacts = licensing_projection_artifacts(
+                catalog, report, claims, catalog_bytes=catalog_bytes)
+        self.assertEqual(project.call_args.args[0]["entities"], [selected])
+        self.assertEqual(decode(artifacts["licensing/qualified-entities-v1.json"]), [selected])
+        manifest = decode(artifacts["licensing/qualified-snapshot-manifest-v1.json"])
+        self.assertEqual(manifest["qualified_entities_sha256"],
+                         sha256(artifacts["licensing/qualified-entities-v1.json"]).hexdigest())
+
     def test_offline_rebundle_uses_exact_checked_archive_bytes(self):
         names = ("licensing/qualified-snapshot-v1.json",
                  "licensing/selected-claims-v1.json",

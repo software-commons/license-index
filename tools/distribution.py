@@ -1267,9 +1267,18 @@ def discovery_export(catalog):
 
 
 def qualified_export(catalog, report, claims):
-    """Build the consumer view from the catalog and its validated active selection."""
+    """Build the consumer view from identities in the validated active selection."""
     require(report, "no active SCES-qualified release")
-    return {"release": report, "entities": list(catalog.entities.values()), "claims": claims}
+    selected = {}
+    for item in claims:
+        claim = item.get("claim", item)
+        selected[(claim["id"], claim["revision"])] = claim.get("subject")
+    entities = []
+    for row in catalog.entities.values():
+        identity = row["identity_claim"]
+        if selected.get((identity["id"], identity["revision"])) == f"e-{row['id']}":
+            entities.append(row)
+    return {"release": report, "entities": entities, "claims": claims}
 
 
 def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_bytes=None):
@@ -1282,12 +1291,12 @@ def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_b
     definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
     bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"],
                                        report["release"])
+    selected_export = qualified_export(catalog, report, checked_claims)
     projection = KnowledgeSnapshot._from_pinned_export(
-        qualified_export(catalog, report, checked_claims), definitions,
-        bindings=bindings, bindings_reviewed=True)
+        selected_export, definitions, bindings=bindings, bindings_reviewed=True)
     payload = encode(projection.to_dict())
     claims_payload = encode(checked_claims)
-    entities_payload = encode([row for row in catalog.entities.values()
+    entities_payload = encode([row for row in selected_export["entities"]
                                if row["kind"] in {"clause", "composition-profile"}])
     manifest = {
         "schema_version": "1.0.0", "status": "checked-development-projection",
@@ -1383,9 +1392,9 @@ def bundle(catalog, output, *, policy=None):
         files.add(PROFILES)
     if archived:
         files.update(ARCHIVED_LICENSING_PROJECTION)
-    elif report is not None and catalog_bytes is None:
-        # The legacy archive can serve existing commands, but has no pinned
-        # adaptive projection until a successor release freezes these inputs.
+    elif catalog_bytes is None:
+        # A validated pre-engine release and its extracted offline bundle have
+        # no adaptive catalogs to read or rebundle.
         files.difference_update(LICENSING_CATALOGS)
     data = BytesIO()
     with ZipFile(data, "w") as archive:
