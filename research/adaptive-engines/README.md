@@ -1,0 +1,30 @@
+# Adaptive licensing research packets
+
+These packets are **provisional research**, not selected SCES claims, canonical
+license facts, qualified reusable clauses, license advice, or release assets.
+The selection and generation engines do not load them. Production knowledge
+remains exclusively in the pinned qualified export, the selected mapping-claim
+manifest, and the qualified clause catalog.
+
+- `attribute-coverage-30.json` enumerates 542 active canonical license entities
+  across 30 question IDs. A zero cell means unresolved, never permission or
+  prohibition. `attribute-coverage-30-summary.md` explains the census and
+  research priorities.
+- `attribute-coverage-independent-review.md` independently recomputes the
+  census and challenges six new provisional pairings. `attribute-coverage-review-response.md`
+  records the resulting framework fix and remaining research prerequisites.
+- `attribute-priority-and-bindings.*` and the independent review document
+  record provisional claim-to-question candidates and semantic challenges.
+- The two original clause packets, composition matrix, checklist, and two
+  independent reviews document proposed text and unresolved rights, scope,
+  legal review, and SCES qualification gates.
+
+The 0.2.72 selection separately qualifies two scoped normalized attribute claims. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. [Seven additional reviewed claims](unselected-seven-20261210.md) are recorded for future selection but are not active facts or composable clauses.
+
+No packet is promoted by its presence here. A future production attribute
+binding requires a separately selected affirmative SCES `attribute-mapping`
+claim that cites its source claim and binds the exact normalized output.
+Production clauses require selected meaning, reuse, and composition claims,
+including exact text and interaction checks.
+
+The owner's scoped grant is preserved at `sces/artifacts/adaptive-six-original-clauses-v2/owner-grant--1.json` and two unselected SCES source records pin the exact grant and v2 packet bytes. `clause-rights-formal-handoff.md` summarizes fresh Codex research/review captures. Rights chain, clause meaning, and admission remain unresolved; none of these files enters the production clause catalog.
