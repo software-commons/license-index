@@ -185,6 +185,9 @@ class FrameworkTests(unittest.TestCase):
                        context={"edition": "fixture-1", "material": "fixture-code",
                                 "activity": "commercial-use"})
         self.assertEqual(session.result()["status"], "unverified_archive")
+        reason = session.inspect_candidates()[0]["evaluations"]["commercial_use"]["reason"]
+        self.assertIn("archived observation", reason)
+        self.assertNotIn("selected claim", reason)
         self.assertIsNone(session.result()["recommended"])
 
     def test_predicate_state_mismatch_is_rejected(self):

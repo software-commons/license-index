@@ -284,6 +284,7 @@ class KnowledgeSnapshot:
     candidates: tuple[LicenseCandidate, ...]
     qualification: str
     source_commit: str | None = None
+    _validated_export: bool = field(default=False, init=False, repr=False, compare=False)
 
     def __post_init__(self):
         require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
@@ -556,8 +557,10 @@ class KnowledgeSnapshot:
                 facts={key: tuple(values) for key, values in facts[entity["id"]].items()},
             ))
         rows.sort(key=lambda item: (item.name.casefold(), item.edition, item.id))
-        return cls(report["release"], tuple(definitions), tuple(rows),
-                   "selected-sces", report.get("source_commit"))
+        snapshot = cls(report["release"], tuple(definitions), tuple(rows),
+                       "selected-sces", report.get("source_commit"))
+        object.__setattr__(snapshot, "_validated_export", True)
+        return snapshot
 
     def to_dict(self):
         return {

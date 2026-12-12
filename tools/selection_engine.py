@@ -99,30 +99,35 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
         return {"outcome": "skipped", "evidence": [], "reason": "No preference does not filter licenses."}
     facts = candidate.facts.get(answer.attribute_id, ())
     if not facts:
-        return {"outcome": "unknown", "evidence": [], "reason": "No selected claim for this attribute."}
+        return {"outcome": "unknown", "evidence": [], "reason": "No evidence for this attribute."}
+    evidence_label = ("archived observation" if any(
+        fact.qualification == "archive-observation" for fact in facts)
+        else "synthetic fixture" if any(fact.qualification == "synthetic" for fact in facts)
+        else "selected claim")
+    evidence_article = "An" if evidence_label.startswith("archived") else "A"
     outcomes = [_fact_outcome(fact, answer) for fact in facts]
     # Divergent qualified facts may have different scopes. Without a checked
     # scope implication rule the result cannot be collapsed to one legal fact.
     material = {outcome for outcome in outcomes if outcome not in {"inapplicable", "unknown"}}
     if len(material) > 1:
         outcome = "unknown"
-        reason = "Selected facts disagree or differ in applicability."
+        reason = f"The {evidence_label} facts disagree or differ in applicability."
     elif "supported" in outcomes:
         conditional_match = any(result == "supported" and
                                 (fact.state == "conditional" or fact.conditions)
                                 for fact, result in zip(facts, outcomes))
-        reason = ("The requested condition matches a selected conditional term; "
+        reason = (f"The requested condition matches a conditional term in the {evidence_label}; "
                   "this does not verify a particular work meets it."
-                  if conditional_match else "A selected claim supports this choice.")
+                  if conditional_match else f"{evidence_article} {evidence_label} supports this choice.")
         outcome = "supported"
     elif "conditional" in outcomes:
         outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
     elif "conflict" in outcomes:
-        outcome, reason = "conflict", "A selected claim conflicts with this choice."
+        outcome, reason = "conflict", f"{evidence_article} {evidence_label} conflicts with this choice."
     elif "inapplicable" in outcomes and "unknown" not in outcomes:
-        outcome, reason = "inapplicable", "The selected fact does not apply in this context."
+        outcome, reason = "inapplicable", f"The {evidence_label} does not apply in this context."
     else:
-        outcome, reason = "unknown", "The selected evidence does not resolve this choice."
+        outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     assert outcome in _OUTCOMES
     return {"outcome": outcome, "evidence": [fact.to_dict() for fact in facts], "reason": reason}
 

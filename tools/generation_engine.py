@@ -16,7 +16,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 from .clause_library import ClauseError, ClauseLibrary
 from .li_install import InstallError, write_license
-from .licensing_framework import AttributeDefinition
+from .licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from .records import DataError, encode
 
 
@@ -68,10 +68,12 @@ class GenerationSession:
                  *, knowledge_revision: str | None = None, allow_synthetic: bool = False,
                  context: Mapping[str, str] | None = None,
                  category_prompts: Mapping[str, str] | None = None):
-        knowledge_qualification = (definitions.qualification
-                                   if hasattr(definitions, "qualification") else None)
-        if hasattr(definitions, "definitions") and hasattr(definitions, "revision"):
+        knowledge_qualification = None
+        if isinstance(definitions, KnowledgeSnapshot):
             snapshot = definitions
+            knowledge_qualification = snapshot.qualification
+            if knowledge_qualification == "selected-sces" and not snapshot._validated_export:
+                knowledge_qualification = "unverified"
             definitions = snapshot.definitions
             _check(knowledge_revision is None or knowledge_revision == snapshot.revision,
                    "explicit knowledge revision differs from snapshot")
@@ -87,7 +89,7 @@ class GenerationSession:
         self.library = library
         self.knowledge_revision = knowledge_revision
         self.knowledge_qualification = ("synthetic" if library.synthetic else
-                                        knowledge_qualification or "selected-sces")
+                                        knowledge_qualification or "unverified")
         self.context = {"material": "software"} if context is None else dict(context)
         _check(all(isinstance(key, str) and key and isinstance(value, str) and value
                    for key, value in self.context.items()), "invalid generation context")

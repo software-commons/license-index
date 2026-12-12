@@ -692,6 +692,18 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(package["provenance.json"]["qualification"],
                          "archive-observation")
 
+    def test_bare_definitions_cannot_claim_selected_provenance(self):
+        catalog = library()
+        catalog.synthetic = False  # Exercise the public nonfixture constructor path.
+        current = GenerationSession(definitions(), catalog,
+                                    knowledge_revision=REVISION)
+        package = current.package()
+        self.assertEqual(package["provenance.json"]["qualification"], "unverified")
+        unchecked = KnowledgeSnapshot(REVISION, definitions(), (),
+                                      "selected-sces", "a" * 40)
+        self.assertEqual(GenerationSession(unchecked, catalog).package()
+                         ["provenance.json"]["qualification"], "unverified")
+
     def test_exact_qualified_existing_alternative_is_lost_after_material_change(self):
         current = self.ready()
         text_sha256 = sha256(current.package()["LICENSE"].encode()).hexdigest()
