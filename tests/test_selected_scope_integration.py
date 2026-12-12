@@ -57,6 +57,11 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == notice.id)["evaluations"][attribute_id]
         self.assertEqual(evaluation["outcome"], "supported")
+        session.revise(attribute_id, "conditional", conditions=fact.conditions,
+                       context={**fact.applicability, "territory": "some-jurisdiction"})
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == notice.id)["evaluations"][attribute_id]
+        self.assertEqual(evaluation["outcome"], "unknown")
         session.revise(attribute_id, "conditional", context={
             **fact.applicability, "representation": "source"})
         evaluation = next(item for item in session.inspect_candidates()

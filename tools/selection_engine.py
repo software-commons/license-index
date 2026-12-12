@@ -74,7 +74,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             missing = True
         elif actual != expected:
             return "inapplicable"
-    if unknown_metadata:
+    # An additional requested dimension cannot be inferred from silence in
+    # the selected claim, even if every known dimension matches exactly.
+    unknown_context = answer.context.keys() - fact.scope.keys() - fact.applicability.keys()
+    if unknown_metadata or unknown_context:
         return "unknown"
     if missing:
         return "conditional"

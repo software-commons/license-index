@@ -265,7 +265,8 @@ class SelectionTests(unittest.TestCase):
     def test_explicit_edition_context_cannot_match_another_edition(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "edition-two", "name": "Edition Two", "edition": "v2",
-             "facts": {"use": {"state": "permit", "scope": {"edition": "v2"}}}},
+             "facts": {"use": {"state": "permit", "scope": {
+                 "edition": "v2", "material": "software"}}}},
         ])
         session = SelectionSession(snapshot)
         session.answer("use", "permit", strength="mandatory",
