@@ -210,6 +210,10 @@ class ClauseLibrary:
                    f"{label}: selected claim does not qualify composition rights")
         _check(claim.get("modality") != "conditional" and not claim.get("conditions"),
                f"{label}: conditional {role} finding requires a checked prerequisite gate")
+        if role == "reuse":
+            _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
+                   or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
+                   f"{label}: selected reuse finding does not permit composition")
         return claim
 
     def _validate_clause(self, raw):

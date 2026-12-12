@@ -649,7 +649,8 @@ class ClauseTests(unittest.TestCase):
             if role == "reuse":
                 binding["reuse_scope"] = "compose"
             return {**ref, "predicate": predicate, "category": "normative",
-                    "polarity": "affirmative", "value": json.dumps(binding),
+                    "polarity": "affirmative", "modality": "permitted",
+                    "value": json.dumps(binding),
                     "subject": f"e-{entity_id}",
                     "scope": {"clause-id": record["id"],
                               "clause-version": record["version"],
@@ -698,6 +699,13 @@ class ClauseTests(unittest.TestCase):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, meaning, {**reuse, "category": "descriptive"}, composition])
+        for modality in ("prohibited", "obligatory", "descriptive"):
+            with self.subTest(modality=modality), self.assertRaisesRegex(
+                    ClauseError, "reuse finding does not permit composition"):
+                checked([identity, meaning, {**reuse, "modality": modality}, composition])
+        self.assertIn("test-clause", checked(
+            [identity, meaning, {**reuse, "category": "derived", "modality": "descriptive"},
+             composition]).clauses)
         with self.assertRaisesRegex(ClauseError, "conditional reuse finding"):
             checked([identity, meaning,
                      {**reuse, "modality": "conditional",
