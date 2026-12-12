@@ -19,7 +19,7 @@ manifest, and the qualified clause catalog.
   independent reviews document proposed text and unresolved rights, scope,
   legal review, and SCES qualification gates.
 
-The 0.2.72 selection separately qualifies two scoped normalized attribute claims. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. [Seven additional reviewed claims](unselected-seven-20261210.md) are recorded for future selection but are not active facts or composable clauses.
+The candidate in this pull request retains the 0.2.71 selection on `main`, which has no selected normalized attribute claims. A separate, unmerged 0.2.72 selection at commit `b7e60eb64e5c3aa3e73aa11a57fd0819c1f076aa` qualifies two scoped normalized attribute claims; it is not production knowledge in this candidate. [Seven additional reviewed claims](unselected-seven-20261210.md) are recorded for future selection but are not active facts or composable clauses.
 
 No packet is promoted by its presence here. A future production attribute
 binding requires a separately selected affirmative SCES `attribute-mapping`

@@ -2,9 +2,10 @@
 
 This checkpoint records seven independently reviewed SCES claim revisions after
 the frozen 0.2.72 source commit. They are **not selected** by
-`sces/publication.json`. The production chooser still has only the two scoped
-normalized facts selected in 0.2.72; the production clause catalog remains
-empty.
+`sces/publication.json`. This pull request retains the 0.2.71 selection on
+`main`, with no selected normalized facts and an empty production clause
+catalog. The two scoped normalized facts in the separate 0.2.72 selection
+(commit `b7e60eb64e5c3aa3e73aa11a57fd0819c1f076aa`) remain unmerged here.
 
 | Claim | Exact researched boundary |
 | --- | --- |
