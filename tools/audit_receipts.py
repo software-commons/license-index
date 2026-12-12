@@ -490,10 +490,16 @@ def check_assessment(run, review):
     # Research output without a recorded SCES challenge has no corresponding challenge to match.
     if review["phase"] == "independent-review" or "challenge" in review:
         challenge = review.get("challenge")
-        require(all(challenge is not None and recorded_field in challenge
-                    and assessment.get(native_field) == challenge[recorded_field]
-                    for native_field, recorded_field in (("challenge_method", "method"), ("challenge_result", "results"))
-                    if structured or native_field in assessment),
+        flat = (("challenge_method", "method"), ("challenge_result", "results"))
+        nested = assessment.get("challenge") if structured else None
+        if nested is not None:
+            require(isinstance(nested, dict) and challenge is not None and nested == challenge,
+                    "Codex challenge method or results differ from the recorded assessment")
+        require((nested is not None or not structured or any(field in assessment for field, _ in flat))
+                and all(challenge is not None and recorded_field in challenge
+                        and assessment.get(native_field) == challenge[recorded_field]
+                        for native_field, recorded_field in flat
+                        if native_field in assessment or (structured and nested is None)),
                 "Codex challenge method or results differ from the recorded assessment")
     return [] if has_dependency_findings else sorted(recorded)
 
