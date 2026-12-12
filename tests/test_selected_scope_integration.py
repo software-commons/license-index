@@ -77,6 +77,41 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
                           if item["id"] == notice.id)["evaluations"][attribute_id]
         self.assertEqual(evaluation["outcome"], "inapplicable")
 
+    def test_gpl_expression_is_required_before_a_supported_patent_match(self):
+        patent = next(candidate for candidate in self.snapshot.candidates
+                      if "gnu-gpl" in candidate.name)
+        fact = patent.facts["patent_grant"][0]
+        session = SelectionSession(self.snapshot)
+        session.answer("patent_grant", "conditional", strength="mandatory",
+                       conditions=fact.conditions,
+                       context={key: value for key, value in fact.applicability.items()
+                                if key != "expression"})
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == patent.id)["evaluations"]["patent_grant"]
+        self.assertEqual(evaluation["outcome"], "conditional")
+        question = session.next_question()
+        self.assertEqual(question["dimension"], "expression")
+        self.assertIn("GPL-3.0-only", question["options"])
+        session.answer_applicability("patent_grant", "expression", "GPL-3.0-only")
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == patent.id)["evaluations"]["patent_grant"]
+        self.assertEqual(evaluation["outcome"], "supported")
+
+    def test_excluded_notice_candidate_can_revise_its_own_applicability(self):
+        notice = next(candidate for candidate in self.snapshot.candidates
+                      if "oldap" in candidate.name)
+        fact = notice.facts["preserve_copyright_notice"][0]
+        session = SelectionSession(self.snapshot)
+        session.answer("preserve_copyright_notice", "explicit_absence",
+                       strength="mandatory", context=dict(fact.applicability))
+        before = next(item for item in session.inspect_candidates()
+                      if item["id"] == notice.id)
+        self.assertEqual(before["tier"], "excluded")
+        session.answer_applicability("preserve_copyright_notice", "activity", "other")
+        after = next(item for item in session.inspect_candidates()
+                     if item["id"] == notice.id)
+        self.assertEqual(after["tier"], "unresolved")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -717,11 +717,26 @@ class SelectionTests(unittest.TestCase):
         session.answer_applicability("use", "activity", "covered-use")
         self.assertEqual(session.next_question()["dimension"], "material")
         session.answer_applicability("use", "material", "covered-source")
+        self.assertEqual(session.next_question()["dimension"], "expression")
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "conditional")
+        session.answer_applicability("use", "expression", "A-1.0")
         self.assertIsNone(session.next_question())
         self.assertEqual(session.inspect_candidates()[0]["tier"], "demonstrated")
         self.assertEqual(session.result()["status"], "supported_with_uncertainty")
         session.answer_applicability("use", "activity", "other")
         self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
+
+    def test_explicit_applicability_expression_without_scope_is_still_required(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "permit", "applicability": {"expression": "A-1.0"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "conditional")
+        self.assertEqual(session.next_question()["dimension"], "expression")
+        session.answer_applicability("use", "expression", "A-1.0")
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "demonstrated")
 
     def test_scoped_fact_is_counted_but_not_known_when_other_facts_score(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [

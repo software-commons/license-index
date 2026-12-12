@@ -33,8 +33,9 @@ def _scope_fields(fact: AttributeFact):
 
 def _required_context(fact: AttributeFact) -> dict[str, str]:
     """Return the qualified applicability dimensions a user must answer."""
-    required = {key: value for key, value in fact.applicability.items()
-                if key not in _SCOPE_METADATA_FIELDS}
+    # An explicit applicability value is decision-relevant even when the
+    # same key is otherwise documentary scope metadata.
+    required = dict(fact.applicability)
     for key in _scope_fields(fact) - fact.applicability.keys():
         required[key] = fact.scope[key]
     return required
@@ -59,14 +60,14 @@ class SelectionAnswer:
 def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     if fact.state == "unresolved":
         return "unknown"
-    # Metadata is not required for a generic question, but a caller that
-    # supplies it must not match a fact from a different exact edition or
-    # representation.
+    # Documentary metadata alone is not required for a generic answer. When
+    # supplied, it must match the selected scope or explicit applicability.
     unknown_metadata = False
     for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
-        if key not in fact.scope:
+        expected = fact.scope.get(key, fact.applicability.get(key))
+        if expected is None:
             unknown_metadata = True
-        elif answer.context[key] != fact.scope[key]:
+        elif answer.context[key] != expected:
             return "inapplicable"
     # The selected claim binds edition metadata to the candidate. An exact
     # activity or material in SCES scope still requires the user's context.
@@ -159,6 +160,7 @@ _TIER_ORDER = {"demonstrated": 0, "conditional": 1, "unresolved": 2,
 _CONTEXT_QUESTIONS = {
     "activity": "Which activity does your requirement concern?",
     "material": "Which material does your requirement concern?",
+    "expression": "Which exact license edition concerns your requirement?",
 }
 _CONTEXT_LABELS = {
     "use-contributor-version": "Using a version containing a contributor's changes",
@@ -263,9 +265,22 @@ class SelectionSession:
 
     def _context_values(self, attribute_id: str, *, ignore_context=False) -> dict[str, set[str]]:
         """Qualified scope values in candidates not excluded by other answers."""
-        remaining = {item["id"] for item in self.inspect_candidates()
-                     if item["tier"] != "excluded"}
-        answer = self._active_answers()[attribute_id]
+        active = self._active_answers()
+        if ignore_context:
+            # Revision choices must remain available when this very answer
+            # excluded the only candidate carrying the scoped fact. Keep
+            # all other mandatory exclusions in force.
+            other_mandatory = [answer for key, answer in active.items()
+                               if key != attribute_id and answer.strength == "mandatory"
+                               and answer.state != "no_preference"]
+            remaining = {candidate.id for candidate in self.snapshot.candidates
+                         if candidate.kind == "license" and candidate.state == "active"
+                         and all(_evaluate_one(candidate, other)["outcome"] != "conflict"
+                                 for other in other_mandatory)}
+        else:
+            remaining = {item["id"] for item in self.inspect_candidates()
+                         if item["tier"] != "excluded"}
+        answer = active[attribute_id]
         current = answer.context
         values: dict[str, set[str]] = {}
         for candidate in self.snapshot.candidates:

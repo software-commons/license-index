@@ -360,6 +360,28 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 2)
         self.assertIn("material uncertainty", human)
 
+    def test_choose_context_action_can_restore_a_mandatory_exclusion(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("require", "explicit_absence", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "scoped", "name": "Scoped", "facts": {"use_software": {
+                "state": "require", "applicability": {"activity": "covered-use"}}}},
+            {"id": "unknown", "name": "Unknown"},
+        ))
+        actions = [
+            {"attribute_id": "use_software", "state": "explicit_absence",
+             "strength": "mandatory", "context": {"activity": "covered-use"}},
+            {"action": "applicability", "attribute_id": "use_software",
+             "dimension": "activity", "value": "other"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["answers"][0]["context"], {"activity": "other"})
+
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
