@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/software-commons/license-index/schemas/domain/generated-license-provenance-v1.schema.json",
+  "title": "License Index generated clause provenance",
+  "description": "Contract for generated provenance.json. Qualification labels describe the input evidence route, not enforceability.",
+  "type": "object",
+  "required": ["schema_version", "knowledge_revision", "clause_library_version", "qualification", "clauses", "applied_variables", "composition_rules", "license_sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "knowledge_revision": {"type": "string", "minLength": 1},
+    "clause_library_version": {"type": "string", "minLength": 1},
+    "qualification": {"enum": ["selected-sces", "archive-observation", "synthetic", "unverified"]},
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "text_sha256", "record_sha256", "rendered_sha256", "qualifications", "source", "applicability"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "version": {"type": "string", "minLength": 1},
+          "text_sha256": {"$ref": "#/$defs/sha256"},
+          "record_sha256": {"$ref": "#/$defs/sha256"},
+          "rendered_sha256": {"$ref": "#/$defs/sha256"},
+          "qualifications": {
+            "type": "object", "required": ["meaning", "reuse", "composition"],
+            "additionalProperties": false,
+            "properties": {
+              "meaning": {"$ref": "#/$defs/claimRef"},
+              "reuse": {"$ref": "#/$defs/claimRef"},
+              "composition": {"$ref": "#/$defs/claimRef"}
+            }
+          },
+          "source": {"type": "object", "minProperties": 1},
+          "applicability": {"$ref": "#/$defs/stringMap"}
+        }
+      }
+    },
+    "applied_variables": {"$ref": "#/$defs/stringMap"},
+    "composition_rules": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "version", "rule_sha256", "qualification"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "version": {"type": "string", "minLength": 1},
+          "rule_sha256": {"$ref": "#/$defs/sha256"},
+          "qualification": {"$ref": "#/$defs/claimRef"}
+        }
+      }
+    },
+    "license_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringMap": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+    "claimRef": {
+      "type": "object", "required": ["kind", "id", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "claim"},
+        "id": {"type": "string", "minLength": 1},
+        "revision": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

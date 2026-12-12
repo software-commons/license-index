@@ -120,8 +120,10 @@ class LicensingCliTests(unittest.TestCase):
                 target.write_bytes((ROOT / "licensing" / name).read_bytes())
             payload = encode(snapshot.to_dict())
             claims = b"[]"
+            entities = b"[]"
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
+            (licensing / "qualified-entities-v1.json").write_bytes(entities)
             manifest = {
                 "schema_version": "1.0.0", "status": "checked-development-projection",
                 "release": REVISION, "source_commit": "a" * 40,
@@ -129,6 +131,8 @@ class LicensingCliTests(unittest.TestCase):
                 "selected_claims_sha256": sha256(claims).hexdigest(),
                 "definitions_sha256": sha256((licensing / "attributes/v1.json").read_bytes()).hexdigest(),
                 "bindings_sha256": sha256((licensing / "attribute-bindings/v1.json").read_bytes()).hexdigest(),
+                "qualified_entities_sha256": sha256(entities).hexdigest(),
+                "clauses_sha256": sha256((licensing / "clauses/v1.json").read_bytes()).hexdigest(),
             }
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
@@ -136,6 +140,12 @@ class LicensingCliTests(unittest.TestCase):
                 generated, _ = generate_command(SimpleNamespace(root=root), Namespace(
                     policy=None, answers=Path("synthetic.json"), json=True,
                     write=False, archive=None))
+            for omitted in ("qualified_entities_sha256", "clauses_sha256"):
+                incomplete = {key: value for key, value in manifest.items() if key != omitted}
+                (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                    encode(incomplete))
+                with self.assertRaisesRegex(DataError, "offline .* integrity"):
+                    load_knowledge(SimpleNamespace(root=root), policy=None)
         self.assertEqual(loaded.qualification, "archive-observation")
         self.assertEqual(loaded.candidates[0].facts["use_software"][0].qualification,
                          "archive-observation")
@@ -159,7 +169,11 @@ class LicensingCliTests(unittest.TestCase):
             _checked_offline_clause_provenance(manifest, catalog + b" ", entities)
         with self.assertRaisesRegex(DataError, "entity integrity"):
             _checked_offline_clause_provenance(manifest, catalog, entities + b" ")
-        self.assertEqual(_checked_offline_clause_provenance({}, catalog), [])
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance({}, catalog)
+        with self.assertRaisesRegex(DataError, "entity integrity"):
+            _checked_offline_clause_provenance(
+                {"clauses_sha256": sha256(catalog).hexdigest()}, catalog)
         with self.assertRaisesRegex(DataError, "catalog integrity"):
             _checked_offline_clause_provenance({}, b'{"clauses":[{}]}')
 

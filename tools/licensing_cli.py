@@ -31,20 +31,13 @@ _DEFAULT_OPTION_LABELS = {
 
 
 def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None):
-    clause_digest = manifest.get("clauses_sha256")
-    if clause_digest is None:
-        catalog = json.loads(clauses_raw)
-        require(not catalog.get("clauses") and not catalog.get("rules")
-                and not catalog.get("equivalences"),
-                "offline clause catalog integrity check failed")
-    else:
-        require(sha256(clauses_raw).hexdigest() == clause_digest,
-                "offline clause catalog integrity check failed")
-    entities_digest = manifest.get("qualified_entities_sha256")
-    if entities_digest is None:
-        require(entities_raw is None, "offline qualified entity manifest is missing")
-        return []
-    require(entities_raw is not None and sha256(entities_raw).hexdigest() == entities_digest,
+    require(isinstance(manifest, dict)
+            and isinstance(manifest.get("clauses_sha256"), str)
+            and sha256(clauses_raw).hexdigest() == manifest["clauses_sha256"],
+            "offline clause catalog integrity check failed")
+    require(entities_raw is not None
+            and isinstance(manifest.get("qualified_entities_sha256"), str)
+            and sha256(entities_raw).hexdigest() == manifest["qualified_entities_sha256"],
             "offline qualified entity integrity check failed")
     entities = json.loads(entities_raw)
     require(isinstance(entities, list), "invalid offline qualified entities")
@@ -84,10 +77,13 @@ def load_knowledge(catalog, policy):
     bindings_raw = (catalog.root / BINDINGS).read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     clause_bytes = (catalog.root / "licensing/clauses/v1.json").read_bytes()
-    entities_raw = ((catalog.root / ARCHIVED_ENTITIES).read_bytes()
-                    if manifest.get("qualified_entities_sha256") is not None else None)
+    entities_raw = (catalog.root / ARCHIVED_ENTITIES).read_bytes()
     entities = _checked_offline_clause_provenance(manifest, clause_bytes, entities_raw)
-    require(manifest.get("schema_version") == "1.0.0"
+    require(isinstance(manifest, dict) and manifest.keys() == {
+                "schema_version", "status", "release", "source_commit", "sha256",
+                "definitions_sha256", "bindings_sha256", "selected_claims_sha256",
+                "qualified_entities_sha256", "clauses_sha256"}
+            and manifest.get("schema_version") == "1.0.0"
             and manifest.get("status") == "checked-development-projection"
             and manifest.get("sha256") == sha256(raw).hexdigest()
             and manifest.get("selected_claims_sha256") == sha256(claims_raw).hexdigest()
