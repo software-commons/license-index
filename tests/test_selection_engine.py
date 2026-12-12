@@ -165,6 +165,12 @@ class FrameworkTests(unittest.TestCase):
         entity["identity_scope"]["authority"] = "publisher-b"
         with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
             KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        entity["identity_scope"] = {"authority": "publisher-a"}
+        with self.assertRaisesRegex(DataError, "edition differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        entity["identity_scope"] = {"edition": "edition-a"}
+        with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
 
     def test_expression_scoped_claim_cannot_become_base_license_grant(self):
         identifier = uuid4().hex
@@ -380,7 +386,8 @@ class FrameworkTests(unittest.TestCase):
                               "synthetic": False, "outcome": "structure-and-recorded-review-qualified", "release": "fixture",
                               "source_commit": "a" * 40},
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
-                                "name": "Fixture", "identity_scope": {}, "crosswalks": []}],
+                                "name": "Fixture", "identity_scope": {"edition": "fixture"},
+                                "crosswalks": []}],
                   "claims": [{"claim": claim, "dependencies": []},
                              {"claim": mapping_claim,
                               "dependencies": [{"basis": source_ref,

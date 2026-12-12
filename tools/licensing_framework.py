@@ -515,8 +515,8 @@ class KnowledgeSnapshot:
             # The selected subject ID is not, by itself, proof that an edition
             # claim describes the entity currently attached to that ID.
             for field in ("edition", "authority"):
-                require(field not in scope or field not in identity
-                        or scope[field] == identity[field],
+                require(field not in scope or (field in identity
+                        and scope[field] == identity[field]),
                         f"normalized claim {field} differs from canonical entity: {label}")
             if "expression" in scope:
                 expression = scope["expression"]
