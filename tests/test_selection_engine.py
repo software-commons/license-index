@@ -174,6 +174,14 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].claim["revision"], 2)
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].qualification,
                          "selected-sces")
+        conflicting_export = json.loads(json.dumps(export))
+        conflicting_claim = conflicting_export["claims"][0]["claim"]
+        conflicting_claim["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1", "state": "permit",
+            "conditions": [], "applicability": {"material": "different-material"}})
+        with self.assertRaisesRegex(DataError, "applicability conflicts"):
+            KnowledgeSnapshot.from_qualified_export(
+                conflicting_export, (definition("commercial_use"),), validated=True)
         tagged["claim"]["scope"]["material"] = "changed-after-validation"
         fact = snapshot.candidates[0].facts["commercial_use"][0]
         self.assertEqual(fact.scope["material"], "fixture-code")

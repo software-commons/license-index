@@ -441,7 +441,6 @@ class GenerationSession:
         bucket = {"permit": "grants", "prohibit": "restrictions",
                   "require": "requirements", "conditional": "conditional_terms",
                   "explicit_absence": "explicit_omissions"}
-        active_decisions = {key: item["decision"] for key, item in records.items()}
         for definition in sorted(self.definitions, key=lambda item: (item.category, item.id)):
             record = records.get(definition.id)
             if record is None or record["decision"] == "no_preference":
@@ -461,14 +460,10 @@ class GenerationSession:
                     "term": definition.id,
                     "parameters": dict(sorted(record["parameters"].items())),
                 })
-            for parent in definition.activate_when:
-                if parent in records and definition.applies(active_decisions):
-                    relationships["conditions"].append({
-                        "term": definition.id, "qualifies": parent,
-                    })
-            if definition.category == "exceptions":
+            # Question activation is a UI prerequisite, not a legal condition.
+            if definition.category == "exceptions" and record["decision"] != "explicit_absence":
                 relationships["exceptions"].append(definition.id)
-            if definition.category == "termination":
+            if definition.category == "termination" and record["decision"] != "explicit_absence":
                 relationships["remedies"].append(definition.id)
         return {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,

@@ -475,6 +475,10 @@ class KnowledgeSnapshot:
             applicability = value.get("applicability", {})
             require(isinstance(applicability, dict) and isinstance(value.get("conditions", []), list),
                     f"invalid normalized claim qualifiers: {claim.get('id')}")
+            require(isinstance(scope, dict)
+                    and all(field not in scope or scope[field] == expected
+                            for field, expected in applicability.items()),
+                    f"normalized applicability conflicts with selected claim scope: {claim.get('id')}")
             if value["state"] == "conditional":
                 require(conditions, f"conditional attribute lacks conditions: {claim.get('id')}")
             dependencies = item.get("dependencies", ())

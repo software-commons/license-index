@@ -261,8 +261,29 @@ class QuestionnaireTests(unittest.TestCase):
                      for row in current.specification()["decisions"]}
         self.assertEqual(decisions["redistribute_binary"], "conditional")
         self.assertEqual(decisions["source_disclosure"], "require")
-        self.assertIn({"term": "source_disclosure", "qualifies": "redistribute_binary"},
-                      current.specification()["relationships"]["conditions"])
+        self.assertNotIn({"term": "source_disclosure", "qualifies": "redistribute_binary"},
+                         current.specification()["relationships"]["conditions"])
+
+    def test_question_dependencies_are_not_legal_conditions_or_remedies(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:modification", "specify")
+        current.answer("modify_software", "permit")
+        current.answer("share_modifications", "permit")
+        current.answer("category:exceptions", "specify")
+        current.answer("special_exception", "explicit_absence")
+        current.answer("category:termination", "specify")
+        current.answer("termination_for_breach", "explicit_absence")
+        relationships = current.specification()["relationships"]
+        self.assertIn("special_exception", relationships["explicit_omissions"])
+        self.assertIn("termination_for_breach", relationships["explicit_omissions"])
+        self.assertNotIn("special_exception", relationships["exceptions"])
+        self.assertNotIn("termination_for_breach", relationships["remedies"])
+        self.assertNotIn({"term": "share_modifications", "qualifies": "modify_software"},
+                         relationships["conditions"])
 
     def test_malformed_question_ids_raise_input_errors(self):
         current = session()

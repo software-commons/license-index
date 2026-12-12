@@ -94,7 +94,7 @@ The generated `license.json`, `provenance.json`, and `review.json` members have 
 
 The current 0.2.72 publication pins `sces/adoption.json`, so clause predicates remain outside its adopted scope. A future source commit and selected successor release must adopt those scopes before any clause claim can enter the production catalog.
 
-A nonempty production clause catalog must match the exact bytes at the qualified release's frozen `source_commit`. An offline bundle carries digest-bound clause catalog bytes and clause and composition-profile entity rows as archive observations. The CLI does not promote them to production generation without pinned SCES validation. Older offline manifests can load only an empty clause catalog.
+A nonempty production clause catalog must match the exact bytes at the qualified release's frozen `source_commit`. An offline bundle carries digest-bound clause catalog bytes and clause and composition-profile entity rows as archive observations. The CLI does not promote them to production generation without pinned SCES validation. Version 1 offline manifests without exact clause and entity digests are rejected.
 
 The checked distribution includes `licensing/qualified-snapshot-v1.json` and `licensing/qualified-snapshot-manifest-v1.json`. Their public contracts are `schemas/domain/licensing-snapshot-v1.schema.json` and `schemas/domain/licensing-snapshot-manifest-v1.schema.json`; release staging validates the generated records against both. The manifest binds distribution bytes for consistency but is not an independent signature or SCES qualification.
 
