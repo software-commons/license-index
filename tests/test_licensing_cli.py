@@ -434,6 +434,31 @@ class LicensingCliTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "cannot be represented exactly"):
                 _answer_actions(Path("-"))
 
+    def test_generate_short_huge_exponent_is_bounded_for_json_and_interactive(self):
+        payload = b'[{"question_id":"commercial_limit","value":1e1000000000}]'
+        with patch("tools.licensing_cli.sys.stdin",
+                   SimpleNamespace(buffer=BytesIO(payload))):
+            with self.assertRaisesRegex(DataError, "supported decimal size"):
+                _answer_actions(Path("-"))
+
+        definition = AttributeDefinition(
+            id="commercial_limit", category="commercial", complexity=1,
+            question="Set a commercial revenue limit?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "number", "prompt": "Annual limit?",
+                                      "required_when": ["conditional"], "min": 0}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line",
+                      side_effect=["specify", "conditional", "1e1000000000"]), \
+                patch("tools.licensing_cli._print_line"):
+            with self.assertRaisesRegex(DataError, "enter a number for this detail"):
+                generate_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=None, json=False, write=False, archive=None))
+
 
 if __name__ == "__main__":
     unittest.main()

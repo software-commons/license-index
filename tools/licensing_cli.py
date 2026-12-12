@@ -18,6 +18,7 @@ from .selection_engine import SelectionSession
 DEFINITIONS = "licensing/attributes/v1.json"
 BINDINGS = "licensing/attribute-bindings/v1.json"
 ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
+MAX_EXACT_NUMBER_DIGITS = 1024
 ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
 ARCHIVED_ENTITIES = "licensing/qualified-entities-v1.json"
 ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
@@ -115,7 +116,7 @@ def _answer_actions(path):
     raw = sys.stdin.buffer.read() if str(path) == "-" else Path(path).read_bytes()
     try:
         data = json.loads(raw, parse_float=_exact_json_float)
-    except (ValueError, UnicodeError) as error:
+    except (ValueError, UnicodeError, InvalidOperation) as error:
         raise DataError(f"invalid answers JSON: {error}") from error
     if isinstance(data, list):
         return data
@@ -126,9 +127,15 @@ def _answer_actions(path):
 
 def _exact_json_float(raw):
     """Preserve a JSON decision number or reject a lossy conversion."""
+    return _exact_number(raw)
+
+
+def _exact_number(raw):
     exact = Decimal(raw)
     if not exact.is_finite():
         raise ValueError("non-finite answer number")
+    if exact != 0 and exact.adjusted() >= MAX_EXACT_NUMBER_DIGITS:
+        raise ValueError("answer number exceeds the supported decimal size")
     if exact == exact.to_integral_value():
         return int(exact)
     try:
@@ -417,15 +424,7 @@ def generate_command(catalog, args):
             try:
                 if rule["type"] == "integer":
                     return int(raw)
-                exact = Decimal(raw)
-                if not exact.is_finite():
-                    raise ValueError("non-finite number")
-                if exact == exact.to_integral_value():
-                    return int(exact)
-                approximate = float(exact)
-                if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
-                    raise ValueError("number cannot be represented without changing its value")
-                return approximate
+                return _exact_number(raw)
             except (ValueError, InvalidOperation, OverflowError) as error:
                 raise DataError("enter a number for this detail") from error
 
