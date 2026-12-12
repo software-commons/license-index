@@ -491,7 +491,8 @@ class KnowledgeSnapshot:
         entity_by_id = {entity["id"]: entity for entity in entities}
 
         def check_subject_identity(subject, scope, label):
-            identity = entity_by_id[subject[2:]].get("identity_scope", {})
+            entity = entity_by_id[subject[2:]]
+            identity = entity.get("identity_scope", {})
             require(isinstance(identity, dict) and isinstance(scope, dict),
                     f"invalid canonical identity scope: {label}")
             # The selected subject ID is not, by itself, proof that an edition
@@ -500,6 +501,13 @@ class KnowledgeSnapshot:
                 require(field not in scope or field not in identity
                         or scope[field] == identity[field],
                         f"normalized claim {field} differs from canonical entity: {label}")
+            if "expression" in scope:
+                expression = scope["expression"]
+                identifiers = {item.get("key") for item in entity.get("crosswalks", ())
+                               if item.get("origin") == "spdx"}
+                require(expression == identity.get("expression")
+                        if "expression" in identity else expression in identifiers,
+                        f"normalized claim expression differs from canonical entity: {label}")
         facts: dict[str, dict[str, list[AttributeFact]]] = {entity["id"]: {} for entity in entities}
         selected_claims = {}
         for item in export["claims"]:

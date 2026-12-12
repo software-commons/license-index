@@ -166,6 +166,46 @@ class FrameworkTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
             KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
 
+    def test_expression_scoped_claim_cannot_become_base_license_grant(self):
+        identifier = uuid4().hex
+        claim = {"id": "expression-grant", "revision": 1, "predicate": "permission",
+                 "category": "normative", "polarity": "affirmative",
+                 "subject": "e-" + identifier,
+                 "scope": {"licensing-attribute": "use_software",
+                           "edition": "fixture-1", "authority": "fixture-publisher",
+                           "expression": "Fixture-1 WITH Exception"},
+                 "value": json.dumps({"schema": "software-commons/license-attribute-v1",
+                                      "state": "permit", "conditions": [],
+                                      "applicability": {}}),
+                 "statement": "Synthetic exception-scoped grant.",
+                 "conditions": [], "limitations": []}
+        entity = {"id": identifier, "name": "Synthetic base license", "kind": "license",
+                  "state": "active", "identity_scope": {
+                      "edition": "fixture-1", "authority": "fixture-publisher"},
+                  "crosswalks": [{"origin": "spdx", "key": "Fixture-1"}]}
+        export = {"release": {"repository": "software-commons/license-index",
+                              "synthetic": False,
+                              "outcome": "structure-and-recorded-review-qualified",
+                              "release": "fixture", "source_commit": "a" * 40},
+                  "entities": [entity], "claims": [{"claim": claim, "dependencies": []}]}
+        with self.assertRaisesRegex(DataError, "expression differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+
+        claim["scope"]["expression"] = "Fixture-1"
+        snapshot = KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory")
+        evaluation = session.inspect_candidates()[0]["evaluations"]["use_software"]
+        self.assertEqual(evaluation["outcome"], "conditional")
+        session.revise("use_software", "permit", strength="mandatory",
+                       context={"expression": "Fixture-1 WITH Exception"})
+        evaluation = session.inspect_candidates()[0]["evaluations"]["use_software"]
+        self.assertEqual(evaluation["outcome"], "inapplicable")
+        session.revise("use_software", "permit", strength="mandatory",
+                       context={"expression": "Fixture-1"})
+        evaluation = session.inspect_candidates()[0]["evaluations"]["use_software"]
+        self.assertEqual(evaluation["outcome"], "supported")
+
     def test_exact_conditional_request_matches_conditioned_permission(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), (
             {"id": "a", "name": "Synthetic A", "facts": {
