@@ -1,0 +1,34 @@
+{
+  "kind": "controlled-fresh-draft-custody",
+  "status": "private-unselected-rights-pending",
+  "native_draft_thread": "01a2684a-526f-78a1-bf69-062b1e26199d",
+  "native_event_sha256": "e8d310965488aed3a2e290e27877a695f7ed30c21828604ed3cc29fe176ce159",
+  "native_final_sha256": "ec479852f036f125cf11c565638f32379975e355a885d3955e8db8dd4d926498",
+  "materialization_checkpoint_sha256": "9d4b218e8ec7f10aef7e89b75fc8284de4d6ccee5a242f0ad5fdff4eeace101e",
+  "method": "Three exact fenced text blocks in native final, LF units with one terminal LF, joined with one extra LF",
+  "event_limit": "Native file tools failed; the operator materialized the exact final-response text separately. No native file-write claim is made.",
+  "files": [
+    {
+      "path": "01-grant.txt",
+      "bytes": 789,
+      "sha256": "ad1aa0c31eb9f61196b6c153ee4b18531ea6a50092b3ee949a5fb154c1c27ca6"
+    },
+    {
+      "path": "02-distribution.txt",
+      "bytes": 748,
+      "sha256": "cc4339c4747fc677d2360867f18ab9d561797a392d9f83db589a8c18671b088f"
+    },
+    {
+      "path": "03-risk.txt",
+      "bytes": 511,
+      "sha256": "5d2a6851f65648e754dd239bc3bb8d29e77687dd9982ee32ddc3f71bc7092260"
+    },
+    {
+      "path": "body.txt",
+      "bytes": 2050,
+      "sha256": "8ec383a7390b0ab1cc9972ab2180ea8f58f77ad914562e03d1281a299851f7bb"
+    }
+  ],
+  "owner_grant": "pending exact-byte answer",
+  "qualification": "unselected; no SCES or legal-rights conclusion"
+}
