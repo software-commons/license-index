@@ -1,32 +1,33 @@
 {
   "assessment": {
-    "authentic_text": {
-      "bundled_publisher_text_files": 37,
-      "bundled_publisher_text_identities": 59,
-      "spdx_header_references": 93,
-      "spdx_matching_template_references": 826,
-      "spdx_text_references": 826
-    },
+    "scope": "SPDX discovery and publisher leads",
     "catalog": {
-      "accepted_entities": 792,
+      "spdx_licenses": 740,
+      "spdx_exceptions": 86,
+      "spdx_deprecated_licenses": 32,
+      "spdx_deprecated_exceptions": 1,
+      "spdx_historical_only": 0,
+      "spdx_deprecated_with_replacement_guidance": 30,
+      "beyond_spdx_leads": 14,
       "beyond_spdx_dispositions": {
         "accepted": 12,
         "excluded": 1,
         "non-license": 1
       },
-      "beyond_spdx_leads": 14,
+      "accepted_entities": 796,
       "candidate_dispositions": {
         "accepted": 830,
         "excluded": 2,
-        "historical": 6,
-        "non-license": 2
-      },
-      "spdx_deprecated_exceptions": 1,
-      "spdx_deprecated_licenses": 32,
-      "spdx_deprecated_with_replacement_guidance": 30,
-      "spdx_exceptions": 86,
-      "spdx_historical_only": 0,
-      "spdx_licenses": 740
+        "non-license": 2,
+        "historical": 6
+      }
+    },
+    "authentic_text": {
+      "spdx_text_references": 826,
+      "spdx_matching_template_references": 826,
+      "spdx_header_references": 93,
+      "bundled_publisher_text_identities": 59,
+      "bundled_publisher_text_files": 37
     },
     "installation": {
       "offline": [
@@ -95,36 +96,35 @@
         "MIT"
       ]
     },
-    "qualification": {
-      "recorded_claim_revisions": 3196,
-      "recorded_independently_reviewed_claims": 2143,
-      "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2028,
-      "status": "qualified-selection"
-    },
     "research": {
-      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
-      "dimension_states": {
-        "condition": 280,
-        "documented": 532,
-        "inapplicable": 2,
-        "permission": 96,
-        "restriction": 38,
-        "unresolved": 110
-      },
-      "dimensions": 1058,
       "provisional_explanations": 371,
-      "scenarios": 468,
-      "spdx_without_provisional_explanation": 456
+      "spdx_without_provisional_explanation": 456,
+      "dimensions": 1058,
+      "dimension_states": {
+        "permission": 96,
+        "documented": 532,
+        "unresolved": 110,
+        "condition": 280,
+        "restriction": 38,
+        "inapplicable": 2
+      },
+      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
+      "scenarios": 468
     },
-    "scope": "SPDX discovery and publisher leads"
+    "qualification": {
+      "status": "qualified-selection",
+      "recorded_claim_revisions": 3210,
+      "recorded_independently_reviewed_claims": 2157,
+      "recorded_invalidated_claim_revisions": 959,
+      "selected_claims": 2042
+    }
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,028-claim SCES selection at research cutoff 2026-12-11T02:23:47Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts. The ninth narrowly scoped normalized attribute cell is CDDL 1.0 Executable-form source availability, limited to the recorded material, activity, edition, and conditions.",
+  "method": "Reconcile the retained SPDX and publisher discovery census with the exact 2,042-claim SCES 0.2.75 selection at source checkpoint 17e45b1254694a7dd694485f6263f011f4da325f. This local successor selects fourteen reviewed findings for three original reusable clause units and one fixed whole-license composition profile. The claimed reuse remains limited to the owner's actual rights; no general enforceability or external recognition is asserted.",
   "predecessor": {
-    "commit": "7b7046f51cb8e187f801d44c95cbfef0a11366fc",
-    "sha256": "bcc9a4b0d2d857517f9fc241d020e0a7ccca0626ef4a7d81534e473a1e17e4ba",
-    "snapshot": "registry/coverage/snapshots/2026-12-11-cddl10-reviewed-unselected-0-2-73.json"
+    "snapshot": "registry/coverage/snapshots/2026-12-11-cddl10-selected-0-2-74.json",
+    "commit": "d5194911dd636a19a28c9a454aef4c1bdfeb4c96",
+    "sha256": "3567d789e6735d5a11374e9ba619909616b6b2d4a1ed63d6303a75866c602ff5"
   },
   "research_scope": {
     "discovery_paths": [
@@ -265,10 +265,11 @@
       "Retain six reviewed attribute claims and one PolyForm publisher-text reuse claim as unselected research after the 0.2.72 source freeze. Preserve their exact source and independent-review custody, edition and activity scopes, and the unresolved modular clause-composition question.",
       "Select the six independently reviewed normalized attribute claims in 0.2.73, pinned to source checkpoint 8a88b5c03ad90e861b97ade94c24318582ddfe19. Preserve their edition, material, activity, and condition boundaries. No custom clause or whole-license composition is qualified by this release.",
       "Record the exact CDDL 1.0 executable-source finding as unselected research after separate source-first and independent reviews. Preserve the 0.2.73 publication and its eight scoped normalized facts.",
-      "Select the independently reviewed CDDL 1.0 source-disclosure attribute in 0.2.74, pinned to source checkpoint 69d3365c1c183998d3f551dd6d7d1361b9b065fe. No other term or generated clause is promoted."
+      "Select the independently reviewed CDDL 1.0 source-disclosure attribute in 0.2.74, pinned to source checkpoint 69d3365c1c183998d3f551dd6d7d1361b9b065fe. No other term or generated clause is promoted.",
+      "Select fourteen exact identity, meaning, rights-limited reuse, and composition findings for the first original three-unit custom license profile. Preserve the unselected prior candidate leads and distinguish this one supported whole-body configuration from broader clause-combination or legal-enforceability claims."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-11-cddl10-selected-0-2-74.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-12-first-production-clause-0-2-75.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
