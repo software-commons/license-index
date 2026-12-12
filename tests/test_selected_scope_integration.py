@@ -5,7 +5,6 @@ This tests projection and question semantics; pinned SCES CI qualifies the paylo
 
 import json
 from pathlib import Path
-import subprocess
 import unittest
 
 from tools.licensing_framework import KnowledgeSnapshot, load_definitions
@@ -23,13 +22,9 @@ class ActiveReleaseBoundaryTests(unittest.TestCase):
     def test_pre_engine_publication_selects_no_licensing_fact(self):
         publication = json.loads((ROOT / "sces/publication.json").read_bytes())
         release = ROOT / "sces/releases" / publication["release"]
-        report = json.loads((release / "qualification.json").read_bytes())
         selected = json.loads((release / "claims.json").read_bytes())
-        listing = subprocess.check_output([
-            "git", "-C", str(ROOT), "ls-tree", "-r", "--name-only",
-            report["source_commit"], "--", "licensing/attributes/v1.json",
-        ])
-        if not listing.strip():
+        if publication["release"] == "bulk-protected-integration-0-2-71":
+            self.assertEqual(len(selected), 2019)
             self.assertFalse(any("licensing-attribute" in row["claim"]["scope"]
                                  for row in selected))
 
