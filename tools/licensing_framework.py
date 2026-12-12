@@ -39,6 +39,23 @@ _PREDICATE_STATES = {
 }
 
 
+_NORMATIVE_MODALITIES_BY_STATE = {
+    "permit": {"permitted"},
+    "prohibit": {"prohibited"},
+    "require": {"obligatory"},
+    "conditional": {"conditional"},
+    "explicit_absence": {"descriptive"},
+    "inapplicable": {"descriptive"},
+}
+
+
+def _modality_supports_state(claim, state):
+    """Keep SCES modality attached to the exact projected decision."""
+    if claim.get("category") == "derived":
+        return claim.get("modality") == "descriptive"
+    return claim.get("modality") in _NORMATIVE_MODALITIES_BY_STATE.get(state, ())
+
+
 def selected_inventory_digest(rows, *, claims):
     """Bind a consumer's complete selected claim or entity rows, independent of order."""
     values = tuple(rows)
@@ -531,8 +548,9 @@ class KnowledgeSnapshot:
             except (ValueError, KeyError, TypeError) as error:
                 raise DataError(f"invalid normalized claim value: {claim.get('id')}") from error
             require(isinstance(value, dict) and value.get("schema") == ATTRIBUTE_SCHEMA
-                    and value.get("state") in _PREDICATE_STATES[claim["predicate"]],
-                    f"invalid normalized claim state: {claim.get('id')}")
+                    and value.get("state") in _PREDICATE_STATES[claim["predicate"]]
+                    and _modality_supports_state(claim, value.get("state")),
+                    f"invalid normalized claim state or modality: {claim.get('id')}")
             require(value.keys() <= {"schema", "state", "conditions", "applicability"},
                     f"unknown normalized claim field: {claim.get('id')}")
             conditions = tuple(dict.fromkeys([
@@ -582,7 +600,8 @@ class KnowledgeSnapshot:
             require(claim.get("predicate") in _PREDICATE_STATES
                     and state in _PREDICATE_STATES[claim["predicate"]]
                     and claim.get("category") in {"normative", "derived"}
-                    and claim.get("polarity") == "affirmative",
+                    and claim.get("polarity") == "affirmative"
+                    and _modality_supports_state(claim, state),
                     f"binding misstates selected claim semantics: {key}")
             subject = claim.get("subject", "")
             require(subject.startswith("e-") and subject[2:] in facts,
@@ -607,6 +626,7 @@ class KnowledgeSnapshot:
             require(mapping_claim.get("predicate") == "attribute-mapping"
                     and mapping_claim.get("category") == "derived"
                     and mapping_claim.get("polarity") == "affirmative"
+                    and mapping_claim.get("modality") == "descriptive"
                     and mapping_claim.get("subject") == subject,
                     f"selected mapping claim has the wrong meaning or subject: {mapping_key}")
             expected_value = {

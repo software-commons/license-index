@@ -107,7 +107,7 @@ class FrameworkTests(unittest.TestCase):
     def test_direct_qualified_scope_cannot_be_generalized_to_software(self):
         identifier = uuid4().hex
         claim = {"id": "document-only", "revision": 1, "predicate": "permission",
-                 "category": "normative", "polarity": "affirmative",
+                 "category": "normative", "polarity": "affirmative", "modality": "permitted",
                  "subject": "e-" + identifier,
                  "scope": {"licensing-attribute": "use_software",
                            "material": "documentation"},
@@ -141,7 +141,7 @@ class FrameworkTests(unittest.TestCase):
     def test_qualified_projection_rejects_claim_for_different_entity_edition(self):
         identifier = uuid4().hex
         claim = {"id": "wrong-edition", "revision": 1, "predicate": "permission",
-                 "category": "normative", "polarity": "affirmative",
+                 "category": "normative", "polarity": "affirmative", "modality": "permitted",
                  "subject": "e-" + identifier,
                  "scope": {"licensing-attribute": "use_software", "edition": "edition-a",
                            "authority": "publisher-a"},
@@ -169,7 +169,7 @@ class FrameworkTests(unittest.TestCase):
     def test_expression_scoped_claim_cannot_become_base_license_grant(self):
         identifier = uuid4().hex
         claim = {"id": "expression-grant", "revision": 1, "predicate": "permission",
-                 "category": "normative", "polarity": "affirmative",
+                 "category": "normative", "polarity": "affirmative", "modality": "permitted",
                  "subject": "e-" + identifier,
                  "scope": {"licensing-attribute": "use_software",
                            "edition": "fixture-1", "authority": "fixture-publisher",
@@ -271,7 +271,7 @@ class FrameworkTests(unittest.TestCase):
         tagged = {
             "claim": {
                 "id": "qualified-commercial-use", "revision": 2,
-                "predicate": "permission", "category": "normative", "polarity": "affirmative",
+                "predicate": "permission", "category": "normative", "polarity": "affirmative", "modality": "permitted",
                 "subject": "e-" + identifier,
                 "scope": {"licensing-attribute": "commercial_use", "edition": "fixture-1",
                           "material": "fixture-code", "activity": "commercial-use"},
@@ -301,6 +301,13 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].claim["revision"], 2)
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].qualification,
                          "selected-sces")
+        for modality in ("unspecified", "prohibited", "obligatory"):
+            ungrounded = json.loads(json.dumps(export))
+            ungrounded["claims"][0]["claim"]["modality"] = modality
+            with self.subTest(modality=modality), self.assertRaisesRegex(
+                    DataError, "state or modality"):
+                KnowledgeSnapshot._from_pinned_export(
+                    ungrounded, (definition("commercial_use"),))
         conflicting_export = json.loads(json.dumps(export))
         conflicting_claim = conflicting_export["claims"][0]["claim"]
         conflicting_claim["value"] = json.dumps({
@@ -340,7 +347,7 @@ class FrameworkTests(unittest.TestCase):
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
                                 "name": "Fixture", "identity_scope": {}, "crosswalks": []}],
                   "claims": [{"claim": {"id": "bad", "revision": 1, "predicate": "permission",
-                                        "category": "normative", "polarity": "affirmative",
+                                        "category": "normative", "polarity": "affirmative", "modality": "permitted",
                                         "subject": "e-" + identifier,
                                         "scope": {"licensing-attribute": "commercial_use"},
                                         "value": json.dumps({"schema": "software-commons/license-attribute-v1",
@@ -354,7 +361,7 @@ class FrameworkTests(unittest.TestCase):
         identifier = uuid4().hex
         claim = {"id": "synthetic-legacy-claim", "revision": 1,
                  "predicate": "permission", "category": "normative",
-                 "polarity": "affirmative", "subject": "e-" + identifier,
+                 "polarity": "affirmative", "modality": "permitted", "subject": "e-" + identifier,
                  "scope": {"edition": "fixture", "material": "fixture", "activity": "use"},
                  "value": "legacy free text", "statement": "Synthetic statement.",
                  "conditions": [], "limitations": []}
@@ -366,7 +373,7 @@ class FrameworkTests(unittest.TestCase):
                          "conditions": [], "applicability": {}}
         mapping_claim = {"id": mapping_ref["id"], "revision": 1,
                          "predicate": "attribute-mapping", "category": "derived",
-                         "polarity": "affirmative", "subject": "e-" + identifier,
+                         "polarity": "affirmative", "modality": "descriptive", "subject": "e-" + identifier,
                          "scope": {}, "value": json.dumps(mapping_value),
                          "statement": "Synthetic selected mapping."}
         export = {"release": {"repository": "software-commons/license-index",
@@ -392,6 +399,18 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        ungrounded = json.loads(json.dumps(export))
+        ungrounded["claims"][0]["claim"]["modality"] = "unspecified"
+        with self.assertRaisesRegex(DataError, "misstates selected claim semantics"):
+            KnowledgeSnapshot._from_pinned_export(
+                ungrounded, (definition("commercial_use"),),
+                bindings=[binding], bindings_reviewed=True)
+        ungrounded_mapping = json.loads(json.dumps(export))
+        ungrounded_mapping["claims"][1]["claim"]["modality"] = "prohibited"
+        with self.assertRaisesRegex(DataError, "wrong meaning"):
+            KnowledgeSnapshot._from_pinned_export(
+                ungrounded_mapping, (definition("commercial_use"),),
+                bindings=[binding], bindings_reviewed=True)
         counterevidence = json.loads(json.dumps(export))
         counterevidence["claims"][1]["dependencies"][0]["relation"] = "counterevidence"
         with self.assertRaisesRegex(DataError, "does not bind its source"):
