@@ -1,0 +1,29 @@
+{
+  "kind": "owner-grant",
+  "id": "adaptive-six-original-clauses-v2-owner-grant",
+  "revision": 1,
+  "status": "owner-stated-rights-conditional; authorship-and-chain-unverified",
+  "repository": "software-commons/license-index",
+  "recorded_from": "requesting user's authorization in the 2026-12-10 Codex chat; authenticated legal identity and rights chain not independently established",
+  "authorization_verbatim": "I authorize the reuse, reproduction, modification, combination, and redistribution of the six proposed original clauses, to the extent that I hold the applicable rights, for the Software Commons License Index and its license generation capabilities.\n\nThis authorization extends to downstream users incorporating, modifying, combining, and redistributing these clauses in generated licenses without royalties or additional permission, including for commercial purposes.\n\nRecord this authorization as a durable, version-controlled owner grant within the repository's SCES evidence framework. Bind it to the exact clause identifiers, revisions, and SHA-256 fingerprints, and preserve the authorization through the protected integration process.\n\nVerify that the clauses are independently authored or otherwise supported by sufficient reuse rights. This grant does not extend to third-party material for which I do not hold the necessary rights.\n\nProceed with independent clause review, composition qualification, and engine implementation. This authorization establishes reuse permission, not legal enforceability or substantive clause correctness.",
+  "binding": {
+    "source_path": "research/adaptive-engines/revised-clause-research-v2.md",
+    "source_git_commit_at_capture": "0fe57af564115559de6bf0049f4fc94f6a49ef25",
+    "source_file_sha256": "f0358df6fdcbdd25a4b58d8cc83867d80d54162440b2b9233909a51e8547a7a6",
+    "paragraph_extraction": "For each numbered Candidate assembled text clause, remove exactly the Markdown '> ' prefix from its single blockquote paragraph; UTF-8 encode the paragraph without a line ending; SHA-256 hash those bytes.",
+    "clauses": [
+      {"id": "C1-covered-material", "revision": 2, "paragraph_sha256": "1912c4f81257597289f1520136eff6893ecfba2b54995a52ae6df8c6286ac0ac"},
+      {"id": "C2-copyright-permission", "revision": 2, "paragraph_sha256": "9107c38fad851cad86796ddf6c3641e8a527a3b9cf99c1edddbe23c3a4d9c1f6"},
+      {"id": "C3-notice-preservation", "revision": 2, "paragraph_sha256": "d2888964f21c21bd7f0a74602eebaaf69dec5790702a573c5e7bc33b4e3ce117"},
+      {"id": "C4-warranty-statement", "revision": 2, "paragraph_sha256": "a34330211015451a0c23676c75c43c2f5306bb1bcfe1cc4cf5137f962a8b5161"},
+      {"id": "C5-liability-statement", "revision": 2, "paragraph_sha256": "71d77e9545a84329b8f75affe8c26ebc7c303fe543e9147ebb6a447d2dd0eec5"},
+      {"id": "C6-termination-and-cure", "revision": 2, "paragraph_sha256": "28cc9e661d5dd93936b268b915e84aac183fa123f4a663c7152e4fcfab20ecf8"}
+    ]
+  },
+  "scope_notes": [
+    "The authorization covers reuse, reproduction, modification, combination, and redistribution for the Index and its license generation capabilities, including downstream generated-license use, commercial use, royalty-free use, and use without additional permission, but only to the extent of applicable rights held by the user.",
+    "It does not extend to third-party material for which the user lacks necessary rights.",
+    "It establishes a stated text-reuse permission, not independent authorship, a verified rights chain, underlying software-license authority, legal enforceability, substantive clause correctness, an approved assembled instrument, SPDX or OSI status, or publication selection.",
+    "This exact-byte binding identifies the six v2 paragraphs. Any changed paragraph or assembled output needs its own revision/identity and applicable scope assessment; no assembled-output bytes are bound here."
+  ]
+}
