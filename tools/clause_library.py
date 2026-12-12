@@ -210,6 +210,10 @@ class ClauseLibrary:
                    f"{label}: selected claim does not qualify composition rights")
         _check(claim.get("modality") != "conditional" and not claim.get("conditions"),
                f"{label}: conditional {role} finding requires a checked prerequisite gate")
+        if role == "composition" and target.get("target_kind") == "clause":
+            _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
+                   or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
+                   f"{label}: selected composition finding does not permit this clause assembly")
         if role == "reuse":
             _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
                    or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
@@ -392,13 +396,16 @@ class ClauseLibrary:
                 "profile_entity_id": raw.get("profile_entity_id")}
 
     def _validate_equivalence(self, raw):
-        _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
+        _check(isinstance(raw, dict) and raw.keys() == {
+                   "spec_sha256", "entity_id", "identifier", "text_route", "qualification"}
+               and isinstance(raw.get("spec_sha256"), str)
                and _HEX.fullmatch(raw["spec_sha256"])
                and isinstance(raw.get("entity_id"), str) and raw["entity_id"]
                and isinstance(raw.get("identifier"), str) and raw["identifier"],
                "invalid exact existing-license equivalence")
         route = raw.get("text_route")
-        _check(isinstance(route, dict) and route.get("identifier") == raw["identifier"]
+        _check(isinstance(route, dict) and route.keys() == {"identifier", "sha256"}
+               and route.get("identifier") == raw["identifier"]
                and isinstance(route.get("sha256"), str) and _HEX.fullmatch(route["sha256"]),
                "existing-license equivalence needs an exact authoritative text route")
         entity = self.eligible_entities.get(raw["entity_id"])

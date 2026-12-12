@@ -579,14 +579,16 @@ class ClauseTests(unittest.TestCase):
                     "polarity": "affirmative", "subject": f"e-{entity_id}",
                     "value": json.dumps(binding),
                     "scope": {"material": "software", "jurisdiction": "US"}}
-        catalog = ClauseLibrary(
-            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
-             "clauses": [], "rules": [], "equivalences": [
-                 {"spec_sha256": spec_sha256, "entity_id": entity_id,
-                  "identifier": route["identifier"], "text_route": route,
-                  "qualification": ref}]},
-            selected_claims=[selected],
-            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+        entry = {"spec_sha256": spec_sha256, "entity_id": entity_id,
+                 "identifier": route["identifier"], "text_route": route,
+                 "qualification": ref}
+        def checked(row):
+            return ClauseLibrary(
+                {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                 "clauses": [], "rules": [], "equivalences": [row]},
+                selected_claims=[selected],
+                eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+        catalog = checked(entry)
         equivalent = catalog.equivalences[0]
         self.assertEqual(equivalent["applicability"],
                          {"material": "software", "jurisdiction": "US"})
@@ -595,6 +597,13 @@ class ClauseTests(unittest.TestCase):
                                                     {"material": "software", "jurisdiction": "CA"}))
         self.assertTrue(catalog.equivalence_applies(equivalent,
                                                    {"material": "software", "jurisdiction": "US"}))
+        for extra in ({"approval": "OSI-approved"},
+                      {"applicability": {"material": "documentation"}}):
+            with self.subTest(extra=extra), self.assertRaisesRegex(
+                    ClauseError, "invalid exact existing-license equivalence"):
+                checked({**entry, **extra})
+        with self.assertRaisesRegex(ClauseError, "exact authoritative text route"):
+            checked({**entry, "text_route": {**route, "approval": "OSI-approved"}})
 
     def test_rendered_unit_digest_covers_only_emitted_segment(self):
         original = "Synthetic clause. \t\n"
@@ -699,6 +708,14 @@ class ClauseTests(unittest.TestCase):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, meaning, {**reuse, "category": "descriptive"}, composition])
+        for modality in ("prohibited", "obligatory", "descriptive"):
+            with self.subTest(composition_modality=modality), self.assertRaisesRegex(
+                    ClauseError, "composition finding does not permit"):
+                checked([identity, meaning, reuse,
+                         {**composition, "modality": modality}])
+        self.assertIn("test-clause", checked(
+            [identity, meaning, reuse,
+             {**composition, "category": "derived", "modality": "descriptive"}]).clauses)
         for modality in ("prohibited", "obligatory", "descriptive"):
             with self.subTest(modality=modality), self.assertRaisesRegex(
                     ClauseError, "reuse finding does not permit composition"):
