@@ -357,7 +357,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(progress["candidate_count"], 3)
         self.assertEqual(progress["tiers"], {
             "demonstrated": 1, "conditional": 1, "unresolved": 1,
-            "unassessed": 0, "excluded": 1
+            "preference_conflict": 0, "unassessed": 0, "excluded": 1
         })
         by_name = {row["name"]: row for row in session.inspect_candidates()}
         self.assertEqual(by_name["d"]["tier"] if "d" in by_name else by_name["D"]["tier"],
@@ -455,7 +455,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
                          "supported")
 
-    def test_scoped_fact_can_prompt_without_generalizing_it(self):
+    def test_scoped_fact_does_not_score_as_known_for_generic_question(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "a", "name": "A", "facts": {"use": {
                 "state": "conditional", "conditions": ["covered source use"],
@@ -464,14 +464,36 @@ class SelectionTests(unittest.TestCase):
             {"id": "b", "name": "B"},
         ])
         session = SelectionSession(snapshot)
-        question = session.next_question()
-        self.assertEqual(question["id"], "use")
-        self.assertEqual(question["scoped_candidates"], 1)
+        self.assertIsNone(session.next_question())
         progress = session.answer("use", "permit", strength="mandatory")
         self.assertEqual(progress["candidate_count"], 2)
         self.assertEqual({item["tier"] for item in session.inspect_candidates()},
                          {"conditional", "unresolved"})
         self.assertIsNone(session.result()["recommended"])
+
+    def test_scoped_fact_is_counted_but_not_known_when_other_facts_score(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "scoped", "name": "Scoped", "facts": {"use": {
+                "state": "permit", "applicability": {"activity": "redistribute-source"}}}},
+            {"id": "permit", "name": "Permit", "facts": {"use": "permit"}},
+            {"id": "prohibit", "name": "Prohibit", "facts": {"use": "prohibit"}},
+        ])
+        question = SelectionSession(snapshot).next_question()
+        self.assertEqual(question["scoped_candidates"], 1)
+        self.assertEqual(question["known_candidates"], 2)
+        self.assertEqual(question["unknown_candidates"], 1)
+
+    def test_preference_conflict_cannot_be_unique_demonstrated_result(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "only", "name": "Only", "facts": {"use": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="preference")
+        result = session.result()
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["tiers"]["preference_conflict"], 1)
+        self.assertIsNone(result["recommended"])
+        self.assertFalse(result["unique"])
 
     def test_simple_question_wins_comparable_information(self):
         snapshot = KnowledgeSnapshot.from_fixture((

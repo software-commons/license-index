@@ -135,7 +135,9 @@ def _rank_key(item):
 
 
 def _usable_for_default_question(fact: AttributeFact) -> bool:
-    default_context = {"material": "software"}
+    # The CLI's generic question supplies no applicability context. A narrow
+    # finding can count only after the user states its material and activity.
+    default_context = {}
     return (all(default_context.get(key) == value
                 for key, value in fact.applicability.items())
             and all(key in fact.applicability or default_context.get(key) == fact.scope[key]
@@ -225,6 +227,8 @@ class SelectionSession:
                               for key in substantive)
             has_conditional = any(evaluations[key]["outcome"] == "conditional"
                                   for key in substantive)
+            has_supported = any(evaluations[key]["outcome"] == "supported"
+                                for key in substantive)
             if has_conflict:
                 tier = "excluded"
             elif not substantive:
@@ -233,6 +237,8 @@ class SelectionSession:
                 tier = "unresolved"
             elif has_conditional:
                 tier = "conditional"
+            elif not has_supported:
+                tier = "preference_conflict"
             else:
                 tier = "demonstrated"
             record = {
@@ -259,9 +265,8 @@ class SelectionSession:
             facts = candidate.facts.get(definition.id, ())
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
-            # Narrow qualified facts may distinguish a candidate even when a
-            # generic answer can establish only a conditional match.
-            values = {fact.state for fact in qualified}
+            usable = [fact for fact in qualified if _usable_for_default_question(fact)]
+            values = {fact.state for fact in usable}
             if qualified and all(not _usable_for_default_question(fact)
                                  for fact in qualified):
                 scoped_candidates += 1
@@ -322,7 +327,7 @@ class SelectionSession:
             "population_count": len(records), "candidate_count": len(eligible),
             "tiers": {tier: sum(item["tier"] == tier for item in records)
                       for tier in ("demonstrated", "conditional", "unresolved",
-                                   "unassessed", "excluded")},
+                                   "preference_conflict", "unassessed", "excluded")},
             "answers": [answer.to_dict() for answer in active.values()],
             "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
                                  if key not in active],
@@ -335,7 +340,8 @@ class SelectionSession:
         eligible = [item for item in records if item["tier"] != "excluded"]
         demonstrated = sorted((item for item in eligible if item["tier"] == "demonstrated"),
                               key=_rank_key)
-        uncertain = [item for item in eligible if item["tier"] != "demonstrated"]
+        uncertain = [item for item in eligible if item["tier"] not in
+                     {"demonstrated", "preference_conflict"}]
         active = self._active_answers()
         substantive = any(answer.state != "no_preference" for answer in active.values())
         front_runners = []
