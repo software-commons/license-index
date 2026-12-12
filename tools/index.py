@@ -92,6 +92,7 @@ def parser():
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
         if command == "generate":
+            sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("."), help="directory for the license package")
             sub.add_argument("--archive", type=Path, help="write one deterministic ZIP package instead")
             sub.add_argument("--write", action="store_true", help="install the previewed package")

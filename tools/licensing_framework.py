@@ -164,7 +164,8 @@ class AttributeDefinition:
         # A conditional grant still permits the parent activity subject to a
         # condition, so follow-up obligations for that activity remain relevant.
         return all(answers.get(key) in states
-                   or (answers.get(key) == "conditional" and "permit" in states)
+                   or (answers.get(key) == "conditional"
+                       and ({"permit", "require"} & set(states)))
                    for key, states in self.activate_when.items())
 
 
@@ -556,6 +557,7 @@ class KnowledgeSnapshot:
                 raise DataError(f"mapping claim has no structured value: {mapping_key}") from error
             require(recorded_value == expected_value
                     and any(dependency.get("basis") == ref
+                            and dependency.get("relation") == "premise"
                             for dependency in mapping_item.get("dependencies", ())),
                     f"selected mapping claim does not bind its source and output: {mapping_key}")
             conditions = tuple(dict.fromkeys([

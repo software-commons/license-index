@@ -264,6 +264,34 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertNotIn({"term": "source_disclosure", "qualifies": "redistribute_binary"},
                          current.specification()["relationships"]["conditions"])
 
+    def test_conditional_termination_keeps_reinstatement_question_active(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:termination", "specify")
+        current.answer("termination_for_breach", "conditional")
+        current.answer("condition:termination_for_breach", "After an uncured violation")
+        current.answer("reinstatement_after_cure", "permit")
+        self.assertIn("reinstatement_after_cure",
+                      {row["attribute"] for row in current.specification()["decisions"]})
+
+    def test_required_followup_can_reopen_skipped_category(self):
+        rule = {"id": "require-warranty-answer", "version": "1.0.0",
+                "kind": "require_answer", "when": [{"attribute": "usage", "decision": "permit"}],
+                "question_ids": ["warranty"], "message": "Choose the warranty treatment.",
+                "qualification": INTERACTION}
+        current = session(rules=[rule])
+        current.answer("category:warranty", "no_preference")
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        question = current.next_question()
+        self.assertEqual(question["kind"], "resolution")
+        self.assertEqual(question["question_ids"], ["category:warranty"])
+        current.revise("category:warranty", "specify")
+        self.assertEqual(current.next_question()["id"], "warranty")
+
     def test_question_dependencies_are_not_legal_conditions_or_remedies(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
@@ -507,6 +535,10 @@ class ClauseTests(unittest.TestCase):
                      selected_row(REUSE, "reuse", "clause-reuse"),
                      selected_row(COMPOSITION, "composition", "clause-composition")])
         record["applicability"] = {"material": "software", "activity": "use"}
+        with self.assertRaisesRegex(ClauseError, "omits selected meaning scope"):
+            checked([identity, {**meaning,
+                                "scope": {**meaning["scope"], "territory": "zone-a"}},
+                     reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):

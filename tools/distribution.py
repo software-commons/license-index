@@ -240,6 +240,12 @@ BUNDLE_SUPPORT = {
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
+ARCHIVED_LICENSING_PROJECTION = (
+    "licensing/qualified-snapshot-v1.json",
+    "licensing/selected-claims-v1.json",
+    "licensing/qualified-entities-v1.json",
+    "licensing/qualified-snapshot-manifest-v1.json",
+)
 
 
 def descriptor(value):
@@ -1289,7 +1295,15 @@ def bundle(catalog, output, *, policy=None):
     validate_build_destination(catalog.root, output)
     report, checked_claims = (qualified(catalog, policy) if _has_active_selection(catalog)
                               else (None, ()))
-    validate_licensing_inputs(catalog, report, checked_claims)
+    archived = report is None and any(
+        (catalog.root / name).exists() for name in ARCHIVED_LICENSING_PROJECTION)
+    if archived:
+        # Rebundling an offline distribution retains only checked archive
+        # observations. Its sibling manifest is an integrity check, not SCES.
+        from .licensing_cli import load_knowledge
+        load_knowledge(catalog, None)
+    else:
+        validate_licensing_inputs(catalog, report, checked_claims)
     coverage, retained_sources = _validate_discovery(catalog, checked_claims, policy=policy)
     root = catalog.root
     files = BUNDLE_SUPPORT | {
@@ -1306,6 +1320,8 @@ def bundle(catalog, output, *, policy=None):
                      for row in catalog.packaged.values() if row["path"] != "LICENSE")
     if catalog.profiles:
         files.add(PROFILES)
+    if archived:
+        files.update(ARCHIVED_LICENSING_PROJECTION)
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))

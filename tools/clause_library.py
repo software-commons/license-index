@@ -29,6 +29,9 @@ _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"
 _RULE_KINDS = {"contradiction", "risk", "require_answer"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
+_CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",
+                          "reuse-action", "rights-holder", "edition", "provenance",
+                          "representation", "revision", "spec-revision"}
 
 
 def _check(condition, message):
@@ -292,6 +295,12 @@ class ClauseLibrary:
             _check(all(applicability.get(field) == meaning_scope[field]
                        for field in ("material", "activity")),
                    f"{identifier}: catalog applicability does not match selected meaning scope")
+            for role in ("meaning", "reuse"):
+                scope = selected[role]["scope"]
+                _check(all(applicability.get(field) == value
+                           for field, value in scope.items()
+                           if field not in _CLAUSE_SCOPE_METADATA),
+                       f"{identifier}: catalog applicability omits selected {role} scope")
         return {
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,

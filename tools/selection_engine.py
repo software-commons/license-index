@@ -285,7 +285,9 @@ class SelectionSession:
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
-            values = {fact.state for fact in usable}
+            # The same nominal grant with and without conditions can answer
+            # a user's requirement differently; both are question signal.
+            values = {(fact.state, fact.conditions) for fact in usable}
             if qualified and all(not _usable_for_default_question(fact)
                                  for fact in qualified):
                 scoped_candidates += 1

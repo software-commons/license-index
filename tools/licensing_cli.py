@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -345,8 +347,30 @@ def generate_command(catalog, args):
             "production generation from an offline archive requires --policy with the pinned SCES checkout")
     library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
                             eligible_entities=provenance.get("entities", ()))
+    context_option = getattr(args, "context", None)
+    if context_option is not None:
+        try:
+            context = json.loads(context_option)
+        except (TypeError, ValueError) as error:
+            raise DataError("--context must be a JSON object of exact scope values") from error
+        require(isinstance(context, dict), "--context must be a JSON object of exact scope values")
+    elif args.answers is None and not args.json and library.clauses:
+        scopes = sorted({tuple(sorted(row["applicability"].items()))
+                         for row in library.clauses.values()})
+        _print_line("Choose the scope these license terms should cover:")
+        for number, scope in enumerate(scopes, 1):
+            _print_line(f"  {number}. " + "; ".join(
+                f"{key.replace('_', ' ')}: {value.replace('-', ' ')}"
+                for key, value in scope))
+        response = _read_line("Scope number:")
+        require(response.isdigit() and 1 <= int(response) <= len(scopes),
+                "choose one available qualified scope")
+        context = dict(scopes[int(response) - 1])
+    else:
+        context = None
     session = GenerationSession(
         snapshot, library,
+        context=context,
         category_prompts=load_category_prompts(provenance["definitions_bytes"]),
     )
     for action in _answer_actions(args.answers):
@@ -375,8 +399,18 @@ def generate_command(catalog, args):
             if rule is None or rule.get("type") not in {"integer", "number"}:
                 return raw
             try:
-                return int(raw) if rule["type"] == "integer" else float(raw)
-            except ValueError as error:
+                if rule["type"] == "integer":
+                    return int(raw)
+                exact = Decimal(raw)
+                if not exact.is_finite():
+                    raise ValueError("non-finite number")
+                if exact == exact.to_integral_value():
+                    return int(exact)
+                approximate = float(exact)
+                if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
+                    raise ValueError("number cannot be represented without changing its value")
+                return approximate
+            except (ValueError, InvalidOperation, OverflowError) as error:
                 raise DataError("enter a number for this detail") from error
 
         def apply_revision_command(response):

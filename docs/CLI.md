@@ -16,7 +16,7 @@ Use the launcher from the project where you want to create a license file. Use `
 | `review-plan [ID ...]` | List provisional facets, source leads and draft fingerprints for [claim-by-claim review](PROFILE_QUALIFICATION.md). Add `--admission` to plan source and identity review for catalog candidates, including entries without a profile. |
 | `expression EXPRESSION` | Parse SPDX 3.0.1 syntax and show unresolved document-local references. |
 | `choose --policy PATH` | Interactive, evidence-qualified adaptive comparison of active canonical licenses; `--json` returns the current question, candidate tiers, and result. |
-| `generate --policy PATH` | Interactive custom-license specification and qualified clause composition; `--json` previews the package and explicit unsupported provisions. |
+| `generate --policy PATH` | Interactive custom-license specification and qualified clause composition; `--json` previews the package and explicit unsupported provisions. `--context` supplies exact applicability for a machine replay. |
 | `export --qualified --policy PATH` | Export the active qualification report, canonical entities and scoped claims using the pinned SCES checkout. |
 | `--version` | Print the software version. |
 

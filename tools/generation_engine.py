@@ -213,12 +213,23 @@ class GenerationSession:
             if rule["kind"] == "require_answer":
                 for identifier in rule["question_ids"]:
                     definition = self.by_id.get(identifier)
-                    if definition and identifier not in self._active_records() \
-                            and self.category_answers.get(definition.category) == "specify" \
-                            and definition.applies(decisions):
-                        question = self._question(definition)
-                        question["reason"] = rule["message"]
-                        return question
+                    if definition is None or identifier in self._active_records():
+                        continue
+                    if self.category_answers.get(definition.category) != "specify":
+                        return {"id": f"resolve:{rule['id']}:category", "kind": "resolution",
+                                "text": (rule["message"] + " Review the "
+                                         + definition.category.replace("_", " ")
+                                         + " category before answering this follow-up."),
+                                "question_ids": [f"category:{definition.category}"],
+                                "options": ["revise"]}
+                    if not definition.applies(decisions):
+                        return {"id": f"resolve:{rule['id']}:prerequisite",
+                                "kind": "resolution", "text": rule["message"],
+                                "question_ids": sorted(definition.activate_when),
+                                "options": ["revise"]}
+                    question = self._question(definition)
+                    question["reason"] = rule["message"]
+                    return question
         for identifier, name, parameter in self._pending_parameters():
             return {"id": f"parameter:{identifier}:{name}", "kind": "parameter",
                     "category": self.by_id[identifier].category,

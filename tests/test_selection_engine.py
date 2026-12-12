@@ -249,7 +249,8 @@ class FrameworkTests(unittest.TestCase):
                                 "name": "Fixture", "identity_scope": {}, "crosswalks": []}],
                   "claims": [{"claim": claim, "dependencies": []},
                              {"claim": mapping_claim,
-                              "dependencies": [{"basis": source_ref}]}]}
+                              "dependencies": [{"basis": source_ref,
+                                                "relation": "premise"}]}]}
         binding = {"claim": source_ref, "mapping_claim": mapping_ref,
                    "attribute_id": "commercial_use", "state": "permit",
                    "conditions": [], "applicability": {}}
@@ -264,6 +265,12 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        counterevidence = json.loads(json.dumps(export))
+        counterevidence["claims"][1]["dependencies"][0]["relation"] = "counterevidence"
+        with self.assertRaisesRegex(DataError, "does not bind its source"):
+            KnowledgeSnapshot.from_qualified_export(
+                counterevidence, (definition("commercial_use"),), validated=True,
+                bindings=[binding], bindings_reviewed=True)
         narrowed = json.loads(json.dumps(export))
         mapping = narrowed["claims"][1]["claim"]
         mapping["scope"] = {"channel": "hosted-service"}
@@ -405,6 +412,29 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(result["unique"])
         self.assertEqual([item["id"] for item in result["alternatives"]], ["b"])
         self.assertEqual(result["recommended"]["known_terms"]["use"][0]["state"], "permit")
+
+    def test_question_distinguishes_conditioned_from_unconditional_permission(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "plain", "name": "Plain", "facts": {"use": "permit"}},
+            {"id": "conditioned", "name": "Conditioned", "facts": {
+                "use": {"state": "permit", "conditions": ["Include notice"]}}},
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.next_question()["id"], "use")
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["id"], "plain")
+        self.assertEqual(session.inspect_candidates()[1]["tier"], "conditional")
+
+    def test_conditional_termination_keeps_cure_choice_applicable(self):
+        shared = load_definitions(Path(__file__).resolve().parents[1]
+                                  / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(shared, [
+            {"id": "one", "name": "One", "facts": {}}
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("termination_for_breach", "conditional")
+        session.answer("reinstatement_after_cure", "permit")
+        self.assertIn("reinstatement_after_cure", session.answers)
 
     def test_conditional_alternative_precedes_known_preference_conflict(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [

@@ -8,11 +8,12 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from tools.index import parser
 from tools.licensing_cli import (_checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
-from tools.distribution import validate_licensing_inputs
+from tools.distribution import bundle, validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
 from tools.records import DataError, encode
@@ -136,6 +137,32 @@ class LicensingCliTests(unittest.TestCase):
             }
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+            source_name = "research/sources/offline.json"
+            coverage_name = "registry/coverage/snapshots/offline.json"
+            for name in (source_name, coverage_name):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"{}")
+            offline_catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0", "source_manifest": source_name,
+                        "snapshot": coverage_name}
+            with patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.BUNDLE_SUPPORT", {
+                        "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                        "licensing/clauses/v1.json"}):
+                rebuilt = root / "rebuilt.zip"
+                bundle(offline_catalog, rebuilt)
+            with TemporaryDirectory() as rebuilt_directory, ZipFile(rebuilt) as archive:
+                for name in ("licensing/qualified-snapshot-v1.json",
+                             "licensing/selected-claims-v1.json",
+                             "licensing/qualified-entities-v1.json",
+                             "licensing/qualified-snapshot-manifest-v1.json"):
+                    self.assertEqual(archive.read(name), (root / name).read_bytes())
+                archive.extractall(rebuilt_directory)
+                restored, _ = load_knowledge(
+                    SimpleNamespace(root=Path(rebuilt_directory)), policy=None)
+                self.assertEqual(restored.qualification, "archive-observation")
             with patch("tools.licensing_cli._answer_actions", return_value=[]):
                 generated, _ = generate_command(SimpleNamespace(root=root), Namespace(
                     policy=None, answers=Path("synthetic.json"), json=True,
@@ -264,8 +291,11 @@ class LicensingCliTests(unittest.TestCase):
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, human = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
-                write=False, archive=None))
+                write=False, archive=None,
+                context=json.dumps({"material": "software", "activity": "use"})))
         self.assertIsNone(result["package"]["LICENSE"])
+        self.assertEqual(result["package"]["license.json"]["context"],
+                         {"material": "software", "activity": "use"})
         self.assertTrue(any(row.get("attribute") == "use_software"
                             for row in result["package"]["review.json"]["unsupported_provisions"]))
         self.assertIn("Generation status: incomplete", human)
@@ -345,6 +375,27 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(record["parameters"]["threshold"], 60000)
         self.assertTrue(any("Invalid change: enter a number" in str(call)
                             for call in printed.call_args_list))
+
+    def test_generate_interactive_number_preserves_large_exact_integer(self):
+        definition = AttributeDefinition(
+            id="commercial_limit", category="commercial", complexity=1,
+            question="Set a commercial revenue limit?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "number", "prompt": "Annual limit?",
+                                      "required_when": ["conditional"], "min": 0}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        exact = 9007199254740993
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line",
+                      side_effect=["specify", "conditional", str(exact), "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        decision = result["package"]["license.json"]["decisions"][0]
+        self.assertEqual(decision["parameters"]["threshold"], exact)
 
 
 if __name__ == "__main__":
