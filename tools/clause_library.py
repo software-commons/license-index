@@ -532,16 +532,19 @@ class ClauseLibrary:
         rendered = []
         for clause in ordered:
             filled = _VARIABLE.sub(fill, clause["text"])
+            # The catalog pin covers its exact source text. A rendered unit
+            # covers exactly the segment emitted between license separators.
+            emitted = filled.rstrip()
             rendered.append({
                 "id": clause["id"], "version": clause["version"],
                 "text_sha256": clause["text_sha256"],
                 "record_sha256": clause["record_sha256"],
-                "rendered_sha256": sha256(filled.encode("utf-8")).hexdigest(),
+                "rendered_sha256": sha256(emitted.encode("utf-8")).hexdigest(),
                 "qualifications": _plain(clause["qualifications"]),
                 "source": _plain(clause["source"]),
-                "applicability": _plain(clause["applicability"]), "text": filled,
+                "applicability": _plain(clause["applicability"]), "text": emitted,
             })
-        text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
+        text = "\n\n".join(row["text"] for row in rendered) + "\n"
         if "{{" in text or "}}" in text:
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "Rendered license text contains an unresolved template placeholder."}],

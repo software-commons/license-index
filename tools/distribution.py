@@ -21,7 +21,7 @@ from .records import (
     NoRedirects, checked_bytes, decode, encode, is_removed, local_path, read, require,
 )
 
-DATA_DIRECTORIES = ("sces", "registry", "research", "legal-texts")
+DATA_DIRECTORIES = ("sces", "registry", "research", "legal-texts", "licensing")
 DISCOVERY_EXPORT = "catalog.json"
 SCES_PUBLICATION = "sces/publication.json"
 COVERAGE_SCES_SECTIONS = ("sces/records/claim", "sces/records/disposition", "sces/records/verification")

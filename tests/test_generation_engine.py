@@ -417,6 +417,22 @@ class QuestionnaireTests(unittest.TestCase):
 
 
 class ClauseTests(unittest.TestCase):
+    def test_rendered_unit_digest_covers_only_emitted_segment(self):
+        original = "Synthetic clause. \t\n"
+        record = clause("trailing-unit", original, [("usage", "permit")])
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": [], "equivalences": []}
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        rendered = checked.compose({"usage": "permit"})
+        self.assertEqual(rendered["text"], "Synthetic clause.\n")
+        unit = rendered["clauses"][0]
+        self.assertEqual(unit["text_sha256"], sha256(original.encode()).hexdigest())
+        self.assertEqual(unit["text"], "Synthetic clause.")
+        self.assertEqual(unit["rendered_sha256"],
+                         sha256(unit["text"].encode()).hexdigest())
+        self.assertEqual("\n\n".join(row["text"] for row in rendered["clauses"]) + "\n",
+                         rendered["text"])
+
     def test_unselected_claim_and_digest_fail_closed(self):
         record = clause("test-clause", "Synthetic text.", [("usage", "permit")])
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,

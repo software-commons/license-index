@@ -251,7 +251,7 @@ class ReleaseStageTests(unittest.TestCase):
         self.assertFalse(output.exists())
 
     def test_output_under_validated_input_directory_is_rejected_before_collection(self):
-        for section in ("sces", "registry", "research", "legal-texts"):
+        for section in ("sces", "registry", "research", "legal-texts", "licensing"):
             with self.subTest(section=section):
                 parent = self.root / section / "staging"
                 parent.mkdir(parents=True)

@@ -23,7 +23,7 @@ class DistributionTests(unittest.TestCase):
             with (patch("tools.distribution.validate_discovery",
                         side_effect=AssertionError("discovery validation should not start")) as validate,
                   patch("tools.distribution.write_license") as write):
-                for section in ("registry", "sces", "research", "legal-texts"):
+                for section in ("registry", "sces", "research", "legal-texts", "licensing"):
                     with self.subTest(section=section):
                         output = root / section / "nested" / "discovery.zip"
                         output.parent.mkdir(parents=True)
