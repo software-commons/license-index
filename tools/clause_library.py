@@ -10,6 +10,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 import re
+from types import MappingProxyType
 from typing import Mapping
 
 from .records import DataError, OPAQUE_ID
@@ -71,6 +72,22 @@ def _fingerprint(value):
     return sha256(payload).hexdigest()
 
 
+def _freeze(value):
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _plain(value):
+    if isinstance(value, Mapping):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
+
+
 class ClauseLibrary:
     """Validate and render a deterministic, evidence-gated clause set.
 
@@ -105,6 +122,11 @@ class ClauseLibrary:
                "duplicate composition rule")
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
+        self.selected_claims = _freeze(self.selected_claims)
+        self.eligible_entities = _freeze(self.eligible_entities)
+        self.clauses = _freeze(self.clauses)
+        self.rules = _freeze(self.rules)
+        self.equivalences = _freeze(self.equivalences)
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
@@ -385,7 +407,7 @@ class ClauseLibrary:
             visit(identifier)
 
     def matching_rules(self, decisions):
-        return [dict(rule) for rule in self.rules if _match(rule["when"], decisions)]
+        return [_plain(rule) for rule in self.rules if _match(rule["when"], decisions)]
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None):
         """Return text and provenance, or explicit unsupported and conflict items."""
@@ -515,8 +537,9 @@ class ClauseLibrary:
                 "text_sha256": clause["text_sha256"],
                 "record_sha256": clause["record_sha256"],
                 "rendered_sha256": sha256(filled.encode("utf-8")).hexdigest(),
-                "qualifications": clause["qualifications"], "source": clause["source"],
-                "applicability": clause["applicability"], "text": filled,
+                "qualifications": _plain(clause["qualifications"]),
+                "source": _plain(clause["source"]),
+                "applicability": _plain(clause["applicability"]), "text": filled,
             })
         text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
         if "{{" in text or "}}" in text:

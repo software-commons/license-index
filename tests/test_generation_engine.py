@@ -91,6 +91,18 @@ def session(*, rules=(), extra_clauses=()):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_validated_clause_rows_are_detached_and_immutable(self):
+        record = clause("frozen-grant", "Original text.", [("usage", "permit")])
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        record["text"] = "Altered after validation."
+        self.assertEqual(checked.clauses["frozen-grant"]["text"], "Original text.")
+        with self.assertRaises(TypeError):
+            checked.clauses["frozen-grant"]["text"] = "Altered in session."
+        self.assertEqual(checked.compose({"usage": "permit"})["text"],
+                         "Original text.\n")
+
     def test_condition_must_appear_in_selected_clause_text(self):
         definition = AttributeDefinition(
             id="use_software", category="usage", question="Use?", complexity=1,

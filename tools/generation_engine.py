@@ -14,7 +14,7 @@ import re
 from typing import Mapping, Sequence
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
-from .clause_library import ClauseError, ClauseLibrary
+from .clause_library import ClauseError, ClauseLibrary, _plain
 from .li_install import InstallError, write_license
 from .licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from .records import DataError, encode
@@ -625,7 +625,7 @@ class GenerationSession:
             "context": spec["context"]})).hexdigest()
         rendered_sha256 = (sha256(composition["text"].encode("utf-8")).hexdigest()
                            if composition["text"] is not None else None)
-        equivalents = sorted((row for row in self.library.equivalences
+        equivalents = sorted((_plain(row) for row in self.library.equivalences
                               if status in {"ready", "synthetic-test-only"}
                               and row["spec_sha256"] == semantic_fingerprint
                               and row["text_route"]["sha256"] == rendered_sha256),
