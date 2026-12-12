@@ -68,6 +68,8 @@ class GenerationSession:
                  *, knowledge_revision: str | None = None, allow_synthetic: bool = False,
                  context: Mapping[str, str] | None = None,
                  category_prompts: Mapping[str, str] | None = None):
+        knowledge_qualification = (definitions.qualification
+                                   if hasattr(definitions, "qualification") else None)
         if hasattr(definitions, "definitions") and hasattr(definitions, "revision"):
             snapshot = definitions
             definitions = snapshot.definitions
@@ -84,6 +86,8 @@ class GenerationSession:
                "synthetic clause library cannot be used as production knowledge")
         self.library = library
         self.knowledge_revision = knowledge_revision
+        self.knowledge_qualification = ("synthetic" if library.synthetic else
+                                        knowledge_qualification or "selected-sces")
         self.context = {"material": "software"} if context is None else dict(context)
         _check(all(isinstance(key, str) and key and isinstance(value, str) and value
                    for key, value in self.context.items()), "invalid generation context")
@@ -600,13 +604,17 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
+        rendered_sha256 = (sha256(composition["text"].encode("utf-8")).hexdigest()
+                           if composition["text"] is not None else None)
         equivalents = sorted((row for row in self.library.equivalences
-                              if row["spec_sha256"] == semantic_fingerprint),
+                              if status in {"ready", "synthetic-test-only"}
+                              and row["spec_sha256"] == semantic_fingerprint
+                              and row["text_route"]["sha256"] == rendered_sha256),
                              key=lambda row: (row["identifier"], row["entity_id"]))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
-            "qualification": "synthetic" if self.library.synthetic else "selected-sces",
+            "qualification": self.knowledge_qualification,
             "clauses": [{key: value for key, value in clause.items() if key != "text"}
                         for clause in composition["clauses"]],
             "applied_variables": {
@@ -619,8 +627,7 @@ class GenerationSession:
                  "rule_sha256": rule["rule_sha256"],
                  "qualification": rule["qualification"]}
                 for rule in self.library.matching_rules(decisions)],
-            "license_sha256": sha256(composition["text"].encode("utf-8")).hexdigest()
-                              if composition["text"] and not incomplete else None,
+            "license_sha256": rendered_sha256 if not incomplete else None,
         }
         report = {
             "schema_version": "1.0.0", "status": status,

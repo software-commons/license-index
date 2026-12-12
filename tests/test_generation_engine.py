@@ -605,6 +605,7 @@ class PackageTests(unittest.TestCase):
 
     def test_exact_qualified_existing_alternative_is_lost_after_material_change(self):
         current = self.ready()
+        text_sha256 = sha256(current.package()["LICENSE"].encode()).hexdigest()
         spec = current.specification()
         digest = sha256(encode({"decisions": spec["decisions"],
                                 "category_decisions": spec["category_decisions"],
@@ -612,12 +613,56 @@ class PackageTests(unittest.TestCase):
         alternative = {
             "spec_sha256": digest, "entity_id": "synthetic-existing-instrument",
             "identifier": "Synthetic-1.0", "qualification": INTERACTION,
-            "text_route": {"identifier": "Synthetic-1.0", "sha256": "a" * 64},
+            "text_route": {"identifier": "Synthetic-1.0", "sha256": text_sha256},
         }
         current.library = library(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)
         current.revise("commercial_use", "conditional", parameters={"threshold": 200})
         self.assertEqual(current.package()["existing_alternatives"], [])
+
+    def test_exact_existing_alternative_is_lost_after_variable_change(self):
+        record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
+                        [("usage", "permit")])
+        record["variables"] = ["PROJECT_NAME"]
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        current = GenerationSession(definitions(),
+                                    ClauseLibrary(data, selected_claims=SELECTED, synthetic=True),
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category == "usage" else "no_preference")
+        current.answer("usage", "permit")
+        current.answer("variable:PROJECT_NAME", "First")
+        initial = current.package()
+        spec = current.specification()
+        digest = sha256(encode({"decisions": spec["decisions"],
+                                "category_decisions": spec["category_decisions"],
+                                "context": spec["context"]})).hexdigest()
+        alternative = {"spec_sha256": digest,
+                       "entity_id": "synthetic-existing-instrument",
+                       "identifier": "Synthetic-1.0", "qualification": INTERACTION,
+                       "text_route": {"identifier": "Synthetic-1.0",
+                                      "sha256": sha256(initial["LICENSE"].encode()).hexdigest()}}
+        data["equivalences"] = [alternative]
+        current.library = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        self.assertEqual(current.package()["existing_alternative"], alternative)
+        current.revise("variable:PROJECT_NAME", "Second")
+        self.assertEqual(current.specification(), spec)
+        self.assertEqual(current.package()["existing_alternatives"], [])
+
+    def test_variable_cannot_introduce_unresolved_placeholder(self):
+        record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
+                        [("usage", "permit")])
+        record["variables"] = ["PROJECT_NAME"]
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        result = checked.compose({"usage": "permit"},
+                                 variables={"PROJECT_NAME": "{{RECIPIENT}}"})
+        self.assertIsNone(result["text"])
+        self.assertIn("unresolved template placeholder",
+                      result["unsupported"][0]["reason"])
 
     def test_live_definitions_with_empty_qualified_library_report_unsupported(self):
         root = Path(__file__).resolve().parents[1]

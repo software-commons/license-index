@@ -497,4 +497,8 @@ class ClauseLibrary:
                 "applicability": clause["applicability"], "text": filled,
             })
         text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
+        if "{{" in text or "}}" in text:
+            return {"text": None, "clauses": [],
+                    "unsupported": [{"reason": "Rendered license text contains an unresolved template placeholder."}],
+                    "conflicts": []}
         return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": []}

@@ -26,7 +26,7 @@ REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="u
 class LicensingCliTests(unittest.TestCase):
     def test_qualified_question_vocabulary_must_match_frozen_source(self):
         with TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
                 target = root / "licensing" / name
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -77,6 +77,10 @@ class LicensingCliTests(unittest.TestCase):
             }
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+            with patch("tools.licensing_cli._answer_actions", return_value=[]):
+                generated, _ = generate_command(SimpleNamespace(root=root), Namespace(
+                    policy=None, answers=Path("synthetic.json"), json=True,
+                    write=False, archive=None))
         self.assertEqual(loaded.qualification, "archive-observation")
         self.assertEqual(loaded.candidates[0].facts["use_software"][0].qualification,
                          "archive-observation")
@@ -86,6 +90,8 @@ class LicensingCliTests(unittest.TestCase):
         result = session.result()
         self.assertEqual(result["status"], "unverified_archive")
         self.assertIsNone(result["recommended"])
+        self.assertEqual(generated["package"]["provenance.json"]["qualification"],
+                         "archive-observation")
 
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
         catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
