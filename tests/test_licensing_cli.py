@@ -10,10 +10,13 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
+from jsonschema import ValidationError
 
 from tools.index import parser
-from tools.licensing_cli import (_answer_actions, _checked_offline_clause_provenance,
+from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
+                                 _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
+from tools.schema_check import _validate_local
 from tools.distribution import bundle, validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
@@ -31,6 +34,58 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_snapshot_contract_requires_selected_claim_and_reviewed_mapping(self):
+        schema = json.loads((ROOT / "schemas/domain/licensing-snapshot-v1.schema.json").read_bytes())
+        fact_schema = {"$schema": schema["$schema"], "$defs": schema["$defs"],
+                       "$ref": "#/$defs/fact"}
+        claim = {"kind": "claim", "id": "source-term", "revision": 1}
+        mapping = {"kind": "claim", "id": "mapping-term", "revision": 1}
+        fact = AttributeFact(
+            state="require", claim=claim, statement="Keep notices in copies",
+            qualification="selected-sces",
+            projection={"kind": "reviewed-binding", "mapping_claim": mapping}).to_dict()
+        _validate_local(fact_schema, fact)
+        for changed in ("claim", "mapping_claim"):
+            invalid = json.loads(json.dumps(fact))
+            if changed == "claim":
+                invalid["claim"] = None
+            else:
+                del invalid["projection"]["mapping_claim"]
+            with self.subTest(changed=changed), self.assertRaises(ValidationError):
+                _validate_local(fact_schema, invalid)
+        synthetic = AttributeFact(state="permit", projection={"kind": "direct-tagged-claim"}).to_dict()
+        _validate_local(fact_schema, synthetic)
+
+    def test_offline_reviewed_mapping_is_labeled_as_archive_observation(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        fact = AttributeFact(
+            state="permit", claim={"kind": "claim", "id": "source-term", "revision": 1},
+            statement="Archived use observation", qualification="archive-observation",
+            projection={"kind": "reviewed-binding", "mapping_claim": {
+                "kind": "claim", "id": "mapping-term", "revision": 1}})
+        snapshot = KnowledgeSnapshot(
+            REVISION, definitions, (LicenseCandidate(
+                id="00000000000040008000000000000000", name="Archive candidate",
+                edition="1", identifiers=(), facts={"use_software": (fact,)}),),
+            "archive-observation", "a" * 40)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[{
+                    "attribute_id": "use_software", "state": "permit", "strength": "mandatory"}]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["status"], "unverified_archive")
+        self.assertIn("Archived observation attribute mapping mapping-term@1", human)
+        self.assertNotIn("Selected SCES attribute mapping", human)
+        self.assertIn(result["best_supported"][0]["evaluations"]["use_software"]["reason"], human)
+        self.assertIn("does not verify which license governs a particular work", human)
+        qualified_lines = []
+        _append_evaluated_evidence(qualified_lines, {
+            "claim": {"kind": "claim", "id": "source-term", "revision": 1},
+            "statement": "Qualified use term", "evaluation_outcome": "supported",
+            "projection": {"kind": "reviewed-binding", "mapping_claim": {
+                "kind": "claim", "id": "mapping-term", "revision": 1}}}, "Selected SCES")
+        self.assertIn("  Selected SCES attribute mapping mapping-term@1", qualified_lines)
+
     def test_offline_archive_input_must_be_contained_regular_file(self):
         with TemporaryDirectory() as directory, TemporaryDirectory() as outside:
             root = Path(directory).resolve()

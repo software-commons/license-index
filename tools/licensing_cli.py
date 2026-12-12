@@ -195,7 +195,7 @@ def _append_evaluated_evidence(lines, evidence, label):
                  f"[{evidence['evaluation_outcome']}]: {evidence.get('statement', '')}")
     mapping = evidence.get("projection", {}).get("mapping_claim")
     if mapping:
-        lines.append(f"  Selected SCES attribute mapping {mapping['id']}@{mapping['revision']}")
+        lines.append(f"  {label} attribute mapping {mapping['id']}@{mapping['revision']}")
     for key in ("scope", "applicability"):
         if evidence.get(key):
             lines.append(f"  {key.title()}: " + json.dumps(evidence[key], sort_keys=True))
@@ -266,7 +266,8 @@ def _format_selection(result):
     else:
         lines.append("No unique qualified recommendation is justified by the available evidence.")
         for item in result.get("best_supported", ())[:3]:
-            assessed = [f"{key}: {value['outcome']}" for key, value in item["evaluations"].items()
+            assessed = [f"{key}: {value['outcome']} — {value['reason']}"
+                        for key, value in item["evaluations"].items()
                         if value["outcome"] != "skipped"]
             if assessed:
                 lines.append(f"Candidate {item['name']} ({item['id']}) [{item['tier']}]: "
@@ -283,11 +284,14 @@ def _format_selection(result):
             f"{item['name']} [{item['tier']}]" for item in result["alternatives"][:10]))
         if recommended:
             for item in result["alternatives"][:3]:
-                differences = [f"{key}: {value['outcome']}"
+                differences = [f"{key}: {value['outcome']} — {value['reason']}"
                                for key, value in item["evaluations"].items()
                                if value["outcome"] != recommended["evaluations"].get(key, {}).get("outcome")]
                 if differences:
                     lines.append(f"Alternative {item['name']}: " + ", ".join(differences))
+    if result.get("answers"):
+        lines.append("A matched term does not verify which license governs a particular work "
+                     "or compliance with all its conditions.")
     return "\n".join(lines)
 
 

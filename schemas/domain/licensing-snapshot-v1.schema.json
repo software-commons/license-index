@@ -57,7 +57,17 @@
         "projection": {"type": "object", "required": ["kind"],
                        "properties": {"kind": {"enum": ["direct-tagged-claim", "reviewed-binding"]}},
                        "additionalProperties": true}
-      }
+      },
+      "allOf": [
+        {"if": {"properties": {"qualification": {"enum": ["selected-sces", "archive-observation"]}}},
+         "then": {"properties": {"claim": {"$ref": "#/$defs/claim"},
+                                "statement": {"type": "string", "minLength": 1}}}},
+        {"if": {"properties": {"projection": {"properties": {"kind": {"const": "reviewed-binding"}}}}},
+         "then": {"properties": {"projection": {
+           "required": ["kind", "mapping_claim"],
+           "properties": {"mapping_claim": {"$ref": "#/$defs/claim"}}
+         }}}}
+      ]
     },
     "candidate": {
       "type": "object",
