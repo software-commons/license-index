@@ -495,7 +495,10 @@ class SelectionSession:
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
             # The same nominal grant with and without conditions can answer
             # a user's requirement differently; both are question signal.
-            values = {(fact.state, frozenset(fact.conditions)) for fact in usable}
+            values = {(fact.state, frozenset(fact.conditions),
+                       fact.projection.get("source_predicate") == "restriction"
+                       if fact.state == "conditional" else False)
+                      for fact in usable}
             if qualified and all(not _usable_for_default_question(fact)
                                  for fact in qualified):
                 scoped_candidates += 1

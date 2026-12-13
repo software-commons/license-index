@@ -379,6 +379,10 @@ class FrameworkTests(unittest.TestCase):
         snapshot = KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),))
         session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertIsNotNone(question)
+        self.assertEqual(question["id"], "use_software")
+        self.assertEqual(question["distinct_known_states"], 2)
         session.answer("use_software", "conditional", strength="mandatory",
                        conditions=["research only"])
         outcomes = {row["name"]: row["evaluations"]["use_software"]["outcome"]

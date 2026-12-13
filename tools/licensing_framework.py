@@ -155,8 +155,8 @@ class AttributeDefinition:
                         f"numeric parameter cannot have a regex: {self.id}.{name}")
                 for bound in (lower, upper):
                     require(bound is None or (type(bound) is int if rule["type"] == "integer"
-                                              else type(bound) in {int, float}
-                                              and math.isfinite(bound)),
+                                              else (type(bound) is int or
+                                                    (type(bound) is float and math.isfinite(bound)))),
                             f"invalid numeric parameter bound: {self.id}.{name}")
             require(lower is None or upper is None or lower <= upper,
                     f"parameter min exceeds max: {self.id}.{name}")

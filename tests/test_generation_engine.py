@@ -291,6 +291,17 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("parameter:commercial_use:threshold", large)
         self.assertEqual(current.answers["commercial_use"]["parameters"]["threshold"], large)
 
+    def test_large_integer_number_bounds_load_without_float_conversion(self):
+        large = 10 ** 309
+        bounded = AttributeDefinition(
+            id="large_bound", category="synthetic", complexity=1,
+            question="What is the value?", options=("conditional", "no_preference"),
+            parameters={"amount": {"type": "number", "prompt": "Amount?",
+                                   "required_when": ["conditional"],
+                                   "min": large, "max": large + 1}},
+        )
+        self.assertEqual(bounded.parameters["amount"]["min"], large)
+
     def test_unicode_line_separator_is_rejected_at_input_and_composition(self):
         current = session()
         with self.assertRaisesRegex(GenerationError, "single-line"):
