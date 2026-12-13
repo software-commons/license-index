@@ -42,7 +42,7 @@ _PREDICATE_STATES = {
 _NORMATIVE_MODALITIES_BY_STATE = {
     "permit": {"permitted"},
     "prohibit": {"prohibited"},
-    "require": {"obligatory"},
+    "require": {"required"},
     "conditional": {"conditional"},
     "explicit_absence": {"descriptive"},
     "inapplicable": {"descriptive"},

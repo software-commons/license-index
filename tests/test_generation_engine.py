@@ -434,8 +434,10 @@ class QuestionnaireTests(unittest.TestCase):
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:distribution", "specify")
         current.answer("redistribute_binary", "conditional")
-        self.assertTrue(next(item for item in shared if item.id == "source_disclosure")
-                        .applies({"redistribute_binary": "conditional"}))
+        disclosure = next(item for item in shared if item.id == "source_disclosure")
+        self.assertEqual(disclosure.activate_when["redistribute_binary"],
+                         ("permit", "conditional"))
+        self.assertTrue(disclosure.applies({"redistribute_binary": "conditional"}))
         current.answer("source_disclosure", "require")
         decisions = {row["attribute"]: row["decision"]
                      for row in current.specification()["decisions"]}
@@ -947,6 +949,16 @@ class ClauseTests(unittest.TestCase):
             definitions())
         self.assertEqual([row.id for row in snapshot.candidates], [license_entity["id"]])
 
+    def test_clause_rejects_extra_unchecked_qualification_in_populated_catalog(self):
+        record = clause("bounded-grant", "Recipients may run this synthetic work.",
+                        [("usage", "permit")])
+        record["qualifications"]["unchecked"] = {"kind": "claim",
+                                                   "id": "unreviewed", "revision": 1}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        with self.assertRaisesRegex(ClauseError, "exactly meaning, reuse, and composition"):
+            ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+
     def test_global_rule_uses_profile_subject_and_distinct_scope(self):
         profile_id = "44444444444444448444444444444444"
         identity_ref = {"kind": "claim", "id": "profile-identity", "revision": 1}
@@ -1150,6 +1162,8 @@ class PackageTests(unittest.TestCase):
             self.skipTest("jsonschema is only installed in the schema validation job")
         root = Path(__file__).resolve().parent.parent
         package = self.ready().package()
+        self.assertIsNotNone(package["LICENSE"])
+        self.assertTrue(package["provenance.json"]["clauses"])
         validate_generated_package(package, root)
         altered = {**package, "provenance.json": {
             key: value for key, value in package["provenance.json"].items()

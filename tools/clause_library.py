@@ -260,8 +260,9 @@ class ClauseLibrary:
                    f"{identifier}: accepted clause identity is not selected")
             subject = f"e-{entity_id}"
         qualifications = raw.get("qualifications")
-        _check(isinstance(qualifications, dict),
-               f"{identifier}: meaning and reuse qualifications are required")
+        _check(isinstance(qualifications, dict)
+               and qualifications.keys() == {"meaning", "reuse", "composition"},
+               f"{identifier}: exactly meaning, reuse, and composition qualifications are required")
         source = raw.get("source")
         _check(isinstance(source, dict) and bool(source),
                f"{identifier}: clause source provenance is required")

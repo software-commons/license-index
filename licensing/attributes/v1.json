@@ -83,7 +83,7 @@
       "id": "source_disclosure", "category": "distribution", "complexity": 2,
       "question": "When recipients share compiled software, should they have to make source code available?",
       "options": ["require", "conditional", "explicit_absence", "no_preference"],
-      "activate_when": {"redistribute_binary": "permit"},
+      "activate_when": {"redistribute_binary": ["permit", "conditional"]},
       "consequences": {"require": "Specify how you want distributors to provide source code."}
     },
     {

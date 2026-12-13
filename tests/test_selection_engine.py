@@ -409,7 +409,7 @@ class FrameworkTests(unittest.TestCase):
             claims.append({"claim": {
                 "id": f"bounded-{predicate}", "revision": 1,
                 "predicate": predicate, "category": "normative",
-                "polarity": "affirmative", "modality": "obligatory",
+                "polarity": "affirmative", "modality": "required",
                 "subject": "e-" + identifier,
                 "scope": {"licensing-attribute": "source_disclosure"},
                 "value": json.dumps({
