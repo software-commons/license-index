@@ -93,6 +93,32 @@ def session(*, rules=(), extra_clauses=(), equivalences=()):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_unassessed_requested_context_withholds_license(self):
+        record = clause("scoped-use", "Recipients may run this synthetic work.",
+                        [("usage", "permit")])
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        definition = definitions()[0]
+        current = GenerationSession((definition,), ClauseLibrary(
+            data, selected_claims=SELECTED, synthetic=True),
+            knowledge_revision=REVISION, allow_synthetic=True,
+            context={"material": "software", "jurisdiction": "zone-a"})
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        unsupported = current.package()
+        self.assertEqual(unsupported["status"], "unsupported")
+        self.assertIsNone(unsupported["LICENSE"])
+        self.assertEqual(unsupported["review.json"]["unsupported_provisions"][0]
+                         ["context_dimensions"], ["jurisdiction"])
+        record["applicability"] = {"jurisdiction": "zone-a"}
+        covered = GenerationSession((definition,), ClauseLibrary(
+            data, selected_claims=SELECTED, synthetic=True),
+            knowledge_revision=REVISION, allow_synthetic=True,
+            context={"material": "software", "jurisdiction": "zone-a"})
+        covered.answer("category:usage", "specify")
+        covered.answer("usage", "permit")
+        self.assertEqual(covered.package()["status"], "synthetic-test-only")
+
     def test_incomplete_preview_checks_populated_json_schemas(self):
         current = session()
         self.assertEqual(current.package()["status"], "incomplete")

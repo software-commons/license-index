@@ -611,6 +611,24 @@ class GenerationSession:
                                        f"{name.replace('_', ' ')} for {identifier.replace('_', ' ')}."),
                         })
             return composition
+        # A caller-supplied dimension cannot silently disappear from the
+        # composed text's selected evidence. The software material default is
+        # intrinsic to this generator; every other supplied dimension needs
+        # an exact qualified clause scope until a reviewed immateriality rule
+        # exists in the composition vocabulary.
+        requested_scope = set(self.context)
+        if self.context.get("material") == "software":
+            requested_scope.discard("material")
+        unassessed = sorted({dimension
+                             for clause in composition["clauses"]
+                             for dimension in requested_scope
+                             if dimension not in clause["applicability"]
+                             and dimension not in clause["selected_scope"]})
+        if unassessed:
+            composition["unsupported"].append({
+                "context_dimensions": unassessed,
+                "reason": ("No qualified clause assesses every requested context dimension: "
+                           + ", ".join(unassessed) + ".")})
         declared = {name for row in composition["clauses"]
                     for name in self.library.clauses[row["id"]]["variables"]}
         for identifier, record in self._active_records().items():
