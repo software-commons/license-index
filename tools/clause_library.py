@@ -572,7 +572,14 @@ class ClauseLibrary:
             if any(key in context and context[key] != value
                    for key, value in rule["applicability"].items()):
                 continue
-            _check(not any(key in context and context[key] != value
+            selected_representation = rule["selected_scope"].get("representation")
+            if (selected_representation is not None
+                    and "representation" in context
+                    and context["representation"] != selected_representation):
+                # Distinct qualified source/binary rule forms are alternatives.
+                continue
+            _check(not any(key != "representation" and key in context
+                           and context[key] != value
                            for key, value in rule["selected_scope"].items()),
                    f"rule {rule['id']}: selected rule scope conflicts with frozen evidence")
             missing = sorted({key for key in rule["applicability"] if key not in context}

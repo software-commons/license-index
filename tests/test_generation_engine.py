@@ -1254,6 +1254,42 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in scoped_representation.matching_rules(
             {"usage": "permit"}, context={"representation": "source-form"})],
             ["usage-rule"])
+        self.assertEqual(scoped_representation.matching_rules(
+            {"usage": "permit"}, context={"representation": "binary-form"}), [])
+        dual_rules = [{**rule, "id": "usage-source"}, {**rule, "id": "usage-binary"}]
+        dual_data = {**data, "rules": dual_rules}
+        provisional = ClauseLibrary(dual_data, selected_claims=[INTERACTION],
+                                    synthetic=True)
+        scoped_claims = []
+        for member, representation in zip(provisional.rules,
+                                          ("source-form", "binary-form")):
+            scoped_binding = {**binding, "target_id": member["id"],
+                              "rule_sha256": member["rule_sha256"]}
+            scoped_claims.append({
+                **selected, "id": "selected-" + member["id"],
+                "value": json.dumps(scoped_binding),
+                "scope": {**selected["scope"], "rule-id": member["id"],
+                          "spec-revision": member["rule_sha256"],
+                          "representation": representation},
+            })
+        dual_data["rules"] = [
+            {**member, "qualification": {"kind": "claim",
+                                         "id": "selected-" + member["id"],
+                                         "revision": 1}}
+            for member in dual_rules
+        ]
+        dual = ClauseLibrary(dual_data, selected_claims=[identity, *scoped_claims],
+                             eligible_entities=[profile])
+        self.assertEqual([item["id"] for item in dual.unresolved_rules(
+            {"usage": "permit"})], ["usage-source", "usage-binary"])
+        for representation, expected in (("source-form", "usage-source"),
+                                         ("binary-form", "usage-binary")):
+            with self.subTest(representation=representation):
+                self.assertEqual([item["id"] for item in dual.matching_rules(
+                    {"usage": "permit"}, context={"representation": representation})],
+                    [expected])
+                self.assertEqual(dual.unresolved_rules(
+                    {"usage": "permit"}, context={"representation": representation}), [])
         scoped_documentary = checked({**selected, "scope": {**selected["scope"],
                                                               "edition": "edition-a",
                                                               "revision": "source-a"}})
