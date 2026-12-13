@@ -353,7 +353,7 @@ class FrameworkTests(unittest.TestCase):
     def test_conditional_restriction_is_not_a_matching_permission(self):
         candidates = []
         claims = []
-        for predicate in ("permission", "restriction"):
+        for predicate in ("permission", "restriction", "condition", "notice-obligation"):
             identifier = uuid4().hex
             candidates.append({"id": identifier, "name": predicate,
                                "kind": "license", "state": "active",
@@ -388,7 +388,9 @@ class FrameworkTests(unittest.TestCase):
         outcomes = {row["name"]: row["evaluations"]["use_software"]["outcome"]
                     for row in session.inspect_candidates()}
         self.assertEqual(outcomes, {"permission": "supported",
-                                    "restriction": "conditional"})
+                                    "restriction": "conditional",
+                                    "condition": "conditional",
+                                    "notice-obligation": "conditional"})
         self.assertEqual(session.result()["status"], "supported_with_uncertainty")
         self.assertIsNone(session.result()["recommended"])
         restriction = next(row for row in snapshot.candidates

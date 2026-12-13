@@ -625,8 +625,9 @@ class GenerationSession:
             termination_message = ("This draft omits a termination-for-breach procedure. "
                                    "Review how rights should end after a violation.")
         elif decisions.get("reinstatement_after_cure") == "explicit_absence":
-            termination_message = ("This draft omits reinstatement after a recipient cures "
-                                   "a violation. A selected termination provision still applies.")
+            termination_message = ("You chose to omit reinstatement after a recipient cures "
+                                   "a violation. Review whether your requested termination "
+                                   "provision can be constructed and how rights should be restored.")
         if termination_message:
             risks.append({"id": "omitted-termination", "kind": "risk",
                           "message": termination_message,

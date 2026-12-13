@@ -276,8 +276,11 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("reinstatement_after_cure", "explicit_absence")
         warning = next(row["message"] for row in current.analyze()["risks"]
                        if row["id"] == "omitted-termination")
-        self.assertIn("omits reinstatement", warning)
+        self.assertIn("omit reinstatement", warning)
+        self.assertIn("requested termination", warning)
+        self.assertNotIn("selected termination", warning)
         self.assertNotIn("no contractual termination", warning)
+        self.assertIsNone(current.package()["LICENSE"])
         current.revise("category:termination", "explicit_absence")
         warning = next(row["message"] for row in current.analyze()["risks"]
                        if row["id"] == "omitted-termination")
@@ -968,7 +971,8 @@ class ClauseTests(unittest.TestCase):
                    "profile_version": rule["profile_version"]}
         selected = {**INTERACTION, "subject": f"e-{profile_id}",
                     "predicate": "rule-composition", "category": "normative",
-                    "polarity": "affirmative", "value": json.dumps(binding),
+                    "polarity": "affirmative", "modality": "permitted",
+                    "value": json.dumps(binding),
                     "scope": {"profile-key": "basic-profile", "profile-version": "1.0.0",
                               "rule-id": "usage-rule", "rule-version": "1.0.0",
                               "spec-revision": digest}}
@@ -976,6 +980,8 @@ class ClauseTests(unittest.TestCase):
             return ClauseLibrary(data, selected_claims=[identity, claim],
                                  eligible_entities=[profile])
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
+        with self.assertRaisesRegex(ClauseError, "does not permit this clause assembly"):
+            checked({**selected, "modality": "prohibited"})
         scoped = checked({**selected, "scope": {**selected["scope"],
                                                   "jurisdiction": "zone-a"}})
         self.assertEqual(scoped.matching_rules({"usage": "permit"}), [])

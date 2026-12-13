@@ -18,6 +18,13 @@ from .records import require
 
 STRENGTHS = frozenset({"mandatory", "preference"})
 _OUTCOMES = frozenset({"supported", "conflict", "conditional", "unknown", "inapplicable"})
+_CONDITIONAL_SUPPORT_PREDICATES = {
+    "grant": frozenset({"permission", "patent-grant"}),
+    "duty": frozenset({"notice-obligation", "source-disclosure",
+                       "reciprocity", "attribution"}),
+}
+
+
 _SCOPE_METADATA_FIELDS = frozenset({
     "authority", "edition", "revision", "provenance", "representation",
     "source-revision", "source-commit", "source-artifact", "wiki-revision",
@@ -49,6 +56,7 @@ class SelectionAnswer:
     conditions: tuple[str, ...] = ()
     context: Mapping[str, str] = field(default_factory=dict)
     context_actions: Mapping[str, str] = field(default_factory=dict)
+    direction: str | None = None
 
     def to_dict(self):
         return {
@@ -57,6 +65,19 @@ class SelectionAnswer:
             "context": dict(self.context),
             "context_actions": dict(self.context_actions),
         }
+
+
+def _question_direction(definition: AttributeDefinition) -> str | None:
+    grant = "permit" in definition.options
+    duty = "require" in definition.options
+    return "grant" if grant and not duty else "duty" if duty and not grant else None
+
+
+def _conditional_supports(fact: AttributeFact, direction: str | None) -> bool:
+    predicate = fact.projection.get("source_predicate")
+    if fact.qualification == "synthetic" and predicate is None:
+        return True
+    return predicate in _CONDITIONAL_SUPPORT_PREDICATES.get(direction, ())
 
 
 def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
@@ -101,10 +122,9 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
         if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions):
-            # A conditional prohibition cannot demonstrate that the same use
-            # is allowed. The source predicate retains that direction.
-            return ("conditional" if fact.projection.get("source_predicate") == "restriction"
-                    else "supported")
+            # Matching conditions establish support only when the
+            # selected predicate has the question's grant or duty direction.
+            return "supported" if _conditional_supports(fact, answer.direction) else "conditional"
         return "conditional"
     if fact.conditions:
         if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions) \
@@ -263,7 +283,7 @@ class SelectionSession:
         previous = self.answers.get(attribute_id)
         self.answers[attribute_id] = SelectionAnswer(
             attribute_id, state, strength, tuple(conditions), dict(context),
-            dict(context_actions)
+            dict(context_actions), _question_direction(definition)
         )
         if state == "no_preference":
             self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
@@ -496,7 +516,7 @@ class SelectionSession:
             # The same nominal grant with and without conditions can answer
             # a user's requirement differently; both are question signal.
             values = {(fact.state, frozenset(fact.conditions),
-                       fact.projection.get("source_predicate") == "restriction"
+                       _conditional_supports(fact, _question_direction(definition))
                        if fact.state == "conditional" else False)
                       for fact in usable}
             if qualified and all(not _usable_for_default_question(fact)
