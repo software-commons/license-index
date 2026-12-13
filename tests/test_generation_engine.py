@@ -118,6 +118,20 @@ class QuestionnaireTests(unittest.TestCase):
         covered.answer("category:usage", "specify")
         covered.answer("usage", "permit")
         self.assertEqual(covered.package()["status"], "synthetic-test-only")
+        generic = clause("generic-first", "Generic synthetic permission.",
+                         [("usage", "permit")], order=1)
+        record["order"] = 2
+        data["clauses"].insert(0, generic)
+        competing = GenerationSession((definition,), ClauseLibrary(
+            data, selected_claims=SELECTED, synthetic=True),
+            knowledge_revision=REVISION, allow_synthetic=True,
+            context={"material": "software", "jurisdiction": "zone-a"})
+        competing.answer("category:usage", "specify")
+        competing.answer("usage", "permit")
+        selected = competing.package()
+        self.assertEqual(selected["status"], "synthetic-test-only")
+        self.assertIn(record["text"], selected["LICENSE"])
+        self.assertNotIn(generic["text"], selected["LICENSE"])
 
     def test_incomplete_preview_checks_populated_json_schemas(self):
         current = session()

@@ -802,12 +802,22 @@ class ClauseLibrary:
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "No operative licensing provision was selected."}],
                     "conflicts": []}
-        potential = [row for row in self.clauses.values()
-                     if all(decisions.get(attribute) == decision
-                            for attribute, decision in row["expresses"])
-                     and all(context.get(key) == value
-                             for key, value in row["applicability"].items())
-                     and _selected_scope_applies(row["selected_scope"], context)]
+        applicable = [row for row in self.clauses.values()
+                      if all(decisions.get(attribute) == decision
+                             for attribute, decision in row["expresses"])
+                      and all(context.get(key) == value
+                              for key, value in row["applicability"].items())
+                      and _selected_scope_applies(row["selected_scope"], context)]
+        requested_scope = set(context)
+        if context.get("material") == "software":
+            requested_scope.discard("material")
+        # Every selected clause must assess each caller-supplied dimension.
+        # Filter before search so a generic earlier clause cannot conceal a
+        # qualified scoped alternative for the same decision.
+        potential = [row for row in applicable
+                     if all(dimension in row["applicability"]
+                            or dimension in row["selected_scope"]
+                            for dimension in requested_scope)]
         # Validate each variable only against a composition that uses it.
         # A revised answer can leave an old value in session state while a
         # different qualified alternative no longer needs that variable.
@@ -821,13 +831,24 @@ class ClauseLibrary:
                                    self.clauses[identifier]["order"], identifier)))
             for pair in requested
         }
-        unsupported = [
-            {"attribute": pair[0], "decision": pair[1],
-             "reason": ("Available qualified clauses require a detail for an inactive licensing choice."
-                        if any(pair in row["expresses"] for row in potential)
-                        else "No qualified reusable clause expresses this decision in this scope.")}
-            for pair in sorted(requested) if not choices[pair]
-        ]
+        unsupported = []
+        for pair in sorted(requested):
+            if choices[pair]:
+                continue
+            unassessed = sorted({dimension
+                                 for row in applicable if pair in row["expresses"]
+                                 for dimension in requested_scope
+                                 if dimension not in row["applicability"]
+                                 and dimension not in row["selected_scope"]})
+            reason = ("No qualified clause assesses every requested context dimension: "
+                      + ", ".join(unassessed) + ".") if unassessed else (
+                          "Available qualified clauses require a detail for an inactive licensing choice."
+                          if any(pair in row["expresses"] for row in potential)
+                          else "No qualified reusable clause expresses this decision in this scope.")
+            item = {"attribute": pair[0], "decision": pair[1], "reason": reason}
+            if unassessed:
+                item["context_dimensions"] = unassessed
+            unsupported.append(item)
         if unsupported:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
