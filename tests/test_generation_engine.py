@@ -935,6 +935,29 @@ class QuestionnaireTests(unittest.TestCase):
 
 
 class ClauseTests(unittest.TestCase):
+    def test_clause_and_rule_fingerprint_inputs_require_arrays(self):
+        record = clause("array-binding", "{{COMMERCIAL_USE_THRESHOLD}} synthetic units.",
+                        [("commercial_use", "conditional")], requires=["usage-grant"])
+        base = clause("usage-grant", "Recipients may run this synthetic work.",
+                      [("usage", "permit")])
+        for field, replacement, message in (
+                ("requires", {"usage-grant": "unreviewed"}, "dependencies must be JSON arrays"),
+                ("excludes", {"usage-grant": "unreviewed"}, "dependencies must be JSON arrays"),
+                ("variables", {"COMMERCIAL_USE_THRESHOLD": "unreviewed"},
+                 "variables must be a JSON array")):
+            altered = {**record, field: replacement}
+            with self.subTest(field=field), self.assertRaisesRegex(ClauseError, message):
+                ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                               "clauses": [base, altered], "rules": [], "equivalences": []},
+                              selected_claims=SELECTED, synthetic=True)
+        rule = {"id": "array-rule", "version": "1.0.0", "kind": "risk",
+                "when": [{"attribute": "usage", "decision": "permit"}],
+                "message": "Review the choice.",
+                "question_ids": {"usage": "unreviewed"},
+                "qualification": INTERACTION}
+        with self.assertRaisesRegex(ClauseError, "question IDs must be a JSON array"):
+            library(rules=[rule])
+
     def test_withheld_draft_has_no_license_digest(self):
         current = session()
         current.answer("category:commercial", "no_preference")

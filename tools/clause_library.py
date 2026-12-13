@@ -372,6 +372,9 @@ class ClauseLibrary:
             else:
                 _check("direction" not in pair,
                        f"{identifier}: direction belongs only to a conditional decision")
+        _check(isinstance(raw.get("requires", []), list)
+               and isinstance(raw.get("excludes", []), list),
+               f"{identifier}: clause dependencies must be JSON arrays")
         requires = tuple(raw.get("requires", ()))
         excludes = tuple(raw.get("excludes", ()))
         for value in (*requires, *excludes):
@@ -382,6 +385,8 @@ class ClauseLibrary:
         order = raw.get("order")
         _check(type(order) is int and 0 <= order <= 1_000_000,
                f"{identifier}: invalid clause order")
+        _check(isinstance(raw.get("variables", []), list),
+               f"{identifier}: clause variables must be a JSON array")
         variables = tuple(raw.get("variables", ()))
         _check(len(variables) == len(set(variables))
                and all(isinstance(value, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", value)
@@ -562,6 +567,8 @@ class ClauseLibrary:
         _check(when, f"rule {identifier} needs an activation condition")
         _check(len(when) == len({attribute for attribute, _ in when}),
                f"rule {identifier} has conflicting activation conditions")
+        _check(isinstance(raw.get("question_ids", []), list),
+               f"rule {identifier}: question IDs must be a JSON array")
         question_ids = tuple(raw.get("question_ids", ()))
         _check(all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
                    for value in question_ids), f"rule {identifier} has invalid question IDs")
