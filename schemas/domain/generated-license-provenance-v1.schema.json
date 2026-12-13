@@ -34,7 +34,8 @@
             }
           },
           "source": {"type": "object", "minProperties": 1},
-          "applicability": {"$ref": "#/$defs/stringMap"}
+          "applicability": {"$ref": "#/$defs/stringMap"},
+          "selected_scope": {"$ref": "#/$defs/stringMap"}
         }
       }
     },

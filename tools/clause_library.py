@@ -317,7 +317,19 @@ class ClauseLibrary:
             selected[role] = self._selected(
                 qualifications.get(role), f"{identifier} {role}",
                 role=role, target=binding_target, subject=subject)
+        scope_guard = {}
         if not self.synthetic:
+            # Edition and representation can identify the controlled source
+            # rather than a user-facing licensing activity. They need no
+            # questionnaire answer, but an explicit conflicting context must
+            # never receive text qualified under a different scope.
+            for role in ("meaning", "reuse", "composition"):
+                for field in ("edition", "representation"):
+                    value = selected[role]["scope"].get(field)
+                    if value is not None:
+                        _check(field not in scope_guard or scope_guard[field] == value,
+                               f"{identifier}: selected clause scope conflicts across claims")
+                        scope_guard[field] = value
             meaning_scope = selected["meaning"]["scope"]
             _check(all(applicability.get(field) == meaning_scope[field]
                        for field in ("material", "activity")),
@@ -335,6 +347,7 @@ class ClauseLibrary:
             "requires": requires, "excludes": excludes, "variables": variables,
             "qualifications": qualifications,
             "source": source, "applicability": applicability,
+            "selected_scope": scope_guard,
             "entity_id": entity["id"],
         }
 
@@ -529,7 +542,9 @@ class ClauseLibrary:
                      if all(decisions.get(attribute) == decision
                             for attribute, decision in row["expresses"])
                      and all(context.get(key) == value
-                             for key, value in row["applicability"].items())]
+                             for key, value in row["applicability"].items())
+                     and all(context.get(key) in (None, value)
+                             for key, value in row["selected_scope"].items())]
         eligible = [row for row in potential
                     if not set(row["variables"]) & unavailable_variables]
         choices = {
@@ -565,7 +580,9 @@ class ClauseLibrary:
                 if (any(decisions.get(attribute) != decision
                         for attribute, decision in clause["expresses"])
                         or any(context.get(key) != value
-                               for key, value in clause["applicability"].items())):
+                               for key, value in clause["applicability"].items())
+                        or any(context.get(key) not in (None, value)
+                               for key, value in clause["selected_scope"].items())):
                     return None
                 for dependency in clause["requires"]:
                     if dependency not in expanded:
@@ -678,7 +695,8 @@ class ClauseLibrary:
                 "rendered_sha256": sha256(emitted.encode("utf-8")).hexdigest(),
                 "qualifications": _plain(clause["qualifications"]),
                 "source": _plain(clause["source"]),
-                "applicability": _plain(clause["applicability"]), "text": emitted,
+                "applicability": _plain(clause["applicability"]),
+                "selected_scope": _plain(clause["selected_scope"]), "text": emitted,
             })
         text = "\n\n".join(row["text"] for row in rendered) + "\n"
         if "{{" in text or "}}" in text:
