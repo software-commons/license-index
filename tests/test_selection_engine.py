@@ -54,6 +54,15 @@ def fixture():
 
 
 class FrameworkTests(unittest.TestCase):
+    def test_progress_and_result_disclose_question_vocabulary_status(self):
+        snapshot = KnowledgeSnapshot("fixture", (definition("use"),), (),
+                                     "synthetic", "a" * 40,
+                                     "unqualified-working-tree")
+        session = SelectionSession(snapshot)
+        for record in (session.progress(), session.result()):
+            self.assertEqual(record["question_vocabulary_qualification"],
+                             "unqualified-working-tree")
+
     def test_each_fact_retains_its_own_applicability_outcome(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),
                                                    definition("commercial_use")), (

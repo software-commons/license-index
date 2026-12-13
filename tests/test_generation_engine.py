@@ -1657,10 +1657,21 @@ class PackageTests(unittest.TestCase):
                                     knowledge_revision=REVISION)
         package = current.package()
         self.assertEqual(package["provenance.json"]["qualification"], "unverified")
+        self.assertEqual(package["provenance.json"]["question_vocabulary_qualification"],
+                         "unverified")
+        self.assertEqual(GenerationSession(
+            definitions(), catalog, knowledge_revision=REVISION,
+            question_vocabulary_qualification="selected-sces").package()
+            ["provenance.json"]["question_vocabulary_qualification"], "unverified")
         unchecked = KnowledgeSnapshot(REVISION, definitions(), (),
                                       "selected-sces", "a" * 40)
-        self.assertEqual(GenerationSession(unchecked, catalog).package()
-                         ["provenance.json"]["qualification"], "unverified")
+        unchecked_provenance = GenerationSession(unchecked, catalog).package()["provenance.json"]
+        self.assertEqual(unchecked_provenance["qualification"], "unverified")
+        self.assertEqual(unchecked_provenance["question_vocabulary_qualification"],
+                         "unverified")
+        with self.assertRaisesRegex(GenerationError, "question vocabulary qualification"):
+            GenerationSession(unchecked, catalog,
+                              question_vocabulary_qualification="selected-sces")
 
     def test_exact_qualified_existing_alternative_is_lost_after_material_change(self):
         current = self.ready()

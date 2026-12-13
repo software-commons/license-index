@@ -89,10 +89,13 @@ class GenerationSession:
                 validated_inventory = (snapshot._validated_claims_digest,
                                        snapshot._validated_entities_digest)
             definitions = snapshot.definitions
+            vocabulary_qualification = snapshot.question_vocabulary_qualification
+            if vocabulary_qualification == "selected-sces" and not snapshot._validated_export:
+                vocabulary_qualification = "unverified"
             _check(question_vocabulary_qualification is None or
-                   question_vocabulary_qualification == snapshot.question_vocabulary_qualification,
+                   question_vocabulary_qualification == vocabulary_qualification,
                    "explicit question vocabulary qualification differs from snapshot")
-            question_vocabulary_qualification = snapshot.question_vocabulary_qualification
+            question_vocabulary_qualification = vocabulary_qualification
             _check(knowledge_revision is None or knowledge_revision == snapshot.revision,
                    "explicit knowledge revision differs from snapshot")
             knowledge_revision = snapshot.revision
@@ -123,6 +126,8 @@ class GenerationSession:
                                         knowledge_qualification or "unverified")
         self.question_vocabulary_qualification = (
             question_vocabulary_qualification or self.knowledge_qualification)
+        if validated_inventory is None and self.question_vocabulary_qualification == "selected-sces":
+            self.question_vocabulary_qualification = "unverified"
         _check(self.question_vocabulary_qualification in {
             "selected-sces", "archive-observation", "synthetic", "unverified",
             "unqualified-working-tree"}, "invalid question vocabulary qualification")

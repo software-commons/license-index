@@ -652,6 +652,7 @@ class SelectionSession:
         return {
             "knowledge_revision": self.snapshot.revision,
             "knowledge_qualification": self.snapshot.qualification,
+            "question_vocabulary_qualification": self.snapshot.question_vocabulary_qualification,
             "population_count": len(records), "candidate_count": len(eligible),
             "tiers": {tier: sum(item["tier"] == tier for item in records)
                       for tier in ("demonstrated", "conditional", "unresolved",
