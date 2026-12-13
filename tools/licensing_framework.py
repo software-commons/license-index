@@ -605,6 +605,13 @@ class KnowledgeSnapshot:
             claim = item.get("claim", item)
             selected_claims[(claim["id"], claim["revision"])] = item
             scope = claim.get("scope", {})
+            if claim.get("predicate") == "attribute-mapping":
+                # Mapping claims are consumed with their premise below. A
+                # scoped target is a binding assertion, not a direct term.
+                if "licensing-attribute" in scope:
+                    require(scope["licensing-attribute"] in by_id,
+                            f"unknown selected licensing attribute: {claim.get('id')}")
+                continue
             if "licensing-attribute" not in scope:
                 continue
             attribute_id = scope["licensing-attribute"]
@@ -731,6 +738,9 @@ class KnowledgeSnapshot:
             require(isinstance(applicability, dict), f"invalid binding applicability: {key}")
             source_scope = claim.get("scope", {})
             mapping_scope = mapping_claim.get("scope", {})
+            require("licensing-attribute" not in mapping_scope
+                    or mapping_scope["licensing-attribute"] == attribute_id,
+                    f"mapping scope conflicts with mapped attribute: {mapping_key}")
             check_subject_identity(subject, mapping_scope, mapping_key)
             require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
                     and all(isinstance(field, str) and isinstance(value, str)

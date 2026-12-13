@@ -38,6 +38,12 @@ _RULE_SCOPE_METADATA = _CLAUSE_SCOPE_METADATA | {
     "profile-key", "profile-version", "rule-id", "rule-version"}
 _EQUIVALENCE_SCOPE_METADATA = _CLAUSE_SCOPE_METADATA | {
     "source-revision", "source-commit", "source-artifact", "wiki-revision"}
+# These selected source constraints may qualify a caller's situation. Internal
+# claim/record IDs are checked against frozen catalog records, never supplied
+# as user context that could disable a contradiction or prerequisite rule.
+_CONTEXT_SCOPE_METADATA = {"edition", "representation", "revision", "provenance",
+                           "source-revision", "source-commit", "source-artifact",
+                           "wiki-revision"}
 
 
 def _check(condition, message):
@@ -362,7 +368,7 @@ class ClauseLibrary:
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
             for claim in (*meanings, selected["reuse"], selected["composition"]):
-                for field in _CLAUSE_SCOPE_METADATA:
+                for field in _CONTEXT_SCOPE_METADATA:
                     value = claim["scope"].get(field)
                     if value is not None:
                         _check(field not in scope_guard or scope_guard[field] == value,
@@ -453,7 +459,7 @@ class ClauseLibrary:
             if key not in _RULE_SCOPE_METADATA})
         selected_scope = ({} if self.synthetic else {
             key: value for key, value in selected["scope"].items()
-            if key in _RULE_SCOPE_METADATA})
+            if key in _CONTEXT_SCOPE_METADATA})
         return {"id": identifier, "version": raw["version"], "kind": raw["kind"],
                 "when": when, "message": raw["message"],
                 "question_ids": question_ids, "qualification": raw["qualification"],
@@ -496,7 +502,7 @@ class ClauseLibrary:
                 if key not in _EQUIVALENCE_SCOPE_METADATA}
             result["selected_scope"] = {
                 key: value for key, value in selected["scope"].items()
-                if key in _EQUIVALENCE_SCOPE_METADATA}
+                if key in _CONTEXT_SCOPE_METADATA}
         return result
 
     @staticmethod

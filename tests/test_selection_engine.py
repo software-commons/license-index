@@ -710,6 +710,15 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        tagged = json.loads(json.dumps(export))
+        tagged["claims"][1]["claim"]["scope"] = {
+            "licensing-attribute": "commercial_use"}
+        tagged_fact = KnowledgeSnapshot._from_pinned_export(
+            tagged, (definition("commercial_use"),)).candidates[0].facts["commercial_use"][0]
+        self.assertEqual(tagged_fact.state, "permit")
+        tagged["claims"][1]["claim"]["scope"]["licensing-attribute"] = "wrong_question"
+        with self.assertRaisesRegex(DataError, "unknown selected licensing attribute"):
+            KnowledgeSnapshot._from_pinned_export(tagged, (definition("commercial_use"),))
         # A selected mapping claim carries the entire binding. A new one must
         # work without editing the release-wide legacy manifest.
         from_claim = KnowledgeSnapshot._from_pinned_export(

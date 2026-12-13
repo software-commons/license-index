@@ -1195,9 +1195,11 @@ def licensing_catalog_bytes(catalog, report):
 
 
 def _selected_licensing_claims(claims):
-    """Detect engine claims even when their selected scope has ordinary keys."""
-    return any(row["claim"].get("predicate") == "attribute-mapping"
-               or row["claim"].get("predicate", "").startswith("clause-")
+    """Detect all engine claims even when their scope uses ordinary keys."""
+    engine_predicates = {"attribute-mapping", "clause-identity", "clause-meaning",
+                         "clause-reuse", "clause-composition", "rule-composition",
+                         "composition-profile-identity", "license-equivalence"}
+    return any(row["claim"].get("predicate") in engine_predicates
                or any(key.startswith("licensing-")
                       for key in row["claim"].get("scope", {}))
                for row in claims)

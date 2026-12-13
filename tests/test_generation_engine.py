@@ -1154,6 +1154,9 @@ class ClauseTests(unittest.TestCase):
             return ClauseLibrary(data, selected_claims=[identity, claim],
                                  eligible_entities=[profile])
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
+        self.assertEqual([item["id"] for item in checked().matching_rules(
+            {"usage": "permit"}, context={"rule-id": "unrelated"})],
+            ["usage-rule"])
         scoped_documentary = checked({**selected, "scope": {**selected["scope"],
                                                               "edition": "edition-a",
                                                               "revision": "source-a"}})

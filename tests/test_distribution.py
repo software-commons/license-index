@@ -31,10 +31,13 @@ class DistributionTests(unittest.TestCase):
             catalog = SimpleNamespace(root=root)
             report = {"release": "adaptive-attribute-reference-0-2-72"}
             self.assertEqual(len(legacy_licensing_inputs(catalog, report, [])), 3)
-            selected = [{"claim": {"predicate": "attribute-mapping", "scope": {
-                "edition": "2.0", "material": "software", "activity": "use"}}}]
-            with self.assertRaisesRegex(DataError, "selected licensing facts"):
-                legacy_licensing_inputs(catalog, report, selected)
+            for predicate in ("attribute-mapping", "rule-composition",
+                              "license-equivalence", "composition-profile-identity"):
+                with self.subTest(predicate=predicate):
+                    selected = [{"claim": {"predicate": predicate, "scope": {
+                        "edition": "2.0", "material": "software", "activity": "use"}}}]
+                    with self.assertRaisesRegex(DataError, "selected licensing facts"):
+                        legacy_licensing_inputs(catalog, report, selected)
 
     def test_legacy_offline_rebundle_does_not_read_missing_catalogs(self):
         with TemporaryDirectory() as directory:
