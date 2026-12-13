@@ -372,6 +372,31 @@ class LicensingCliTests(unittest.TestCase):
                 generated, _ = generate_command(SimpleNamespace(root=root), Namespace(
                     policy=None, answers=Path("synthetic.json"), json=True,
                     write=False, archive=None))
+            original_clauses = (licensing / "clauses/v1.json").read_bytes()
+            altered_clauses = json.loads(original_clauses)
+            altered_clauses["knowledge_revision"] = "different-release"
+            (licensing / "clauses/v1.json").write_bytes(encode(altered_clauses))
+            altered_manifest = {**manifest, "clauses_sha256": sha256(
+                (licensing / "clauses/v1.json").read_bytes()).hexdigest()}
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(altered_manifest))
+            with self.assertRaisesRegex(DataError, "clause catalog release mismatch"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "clauses/v1.json").write_bytes(original_clauses)
+
+            original_definitions = (licensing / "attributes/v1.json").read_bytes()
+            altered_definitions = json.loads(original_definitions)
+            altered_definitions["categories"].pop("commercial")
+            (licensing / "attributes/v1.json").write_bytes(encode(altered_definitions))
+            altered_manifest = {**manifest, "definitions_sha256": sha256(
+                (licensing / "attributes/v1.json").read_bytes()).hexdigest()}
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(altered_manifest))
+            with self.assertRaisesRegex(DataError, "category questions must cover"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "attributes/v1.json").write_bytes(original_definitions)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(manifest))
             for omitted in ("qualified_entities_sha256", "clauses_sha256"):
                 incomplete = {key: value for key, value in manifest.items() if key != omitted}
                 (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(

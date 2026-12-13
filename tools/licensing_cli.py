@@ -127,7 +127,10 @@ def load_knowledge(catalog, policy):
             "offline qualified snapshot integrity check failed")
     snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
     definitions = load_definitions(definitions_raw)
+    load_category_prompts(definitions_raw)
     load_attribute_bindings(bindings_raw, snapshot.revision)
+    require(json.loads(clause_header).get("knowledge_revision") == snapshot.revision,
+            "offline clause catalog release mismatch")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions
