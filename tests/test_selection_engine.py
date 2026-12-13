@@ -814,6 +814,8 @@ class FrameworkTests(unittest.TestCase):
                     self.assertEqual(archive.read(name), payload)
                 archive.extractall(extracted)
             restored, _ = load_knowledge(SimpleNamespace(root=Path(extracted).resolve()), None)
+            self.assertEqual(len(restored.candidates), 1)
+            self.assertEqual(restored.candidates[0].id, identifier)
             archived_fact = restored.candidates[0].facts["commercial_use"][0]
             self.assertEqual(archived_fact.qualification, "archive-observation")
             self.assertEqual(archived_fact.projection["mapping_claim"], mapping_ref)

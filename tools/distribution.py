@@ -1355,8 +1355,7 @@ def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_b
         question_vocabulary_qualification="frozen-source-unselected")
     payload = encode(projection.to_dict())
     claims_payload = encode(checked_claims)
-    entities_payload = encode([row for row in selected_export["entities"]
-                               if row["kind"] in {"clause", "composition-profile"}])
+    entities_payload = encode(selected_export["entities"])
     manifest = {
         "schema_version": "1.0.0", "status": "checked-development-projection",
         "release": report["release"], "source_commit": report["source_commit"],
