@@ -497,6 +497,12 @@ class LicensingCliTests(unittest.TestCase):
         forged_entities[0]["name"] = "Forged"
         with self.assertRaisesRegex(DataError, "entity binding differs"):
             _checked_archived_projection(forged_name, selected, forged_entities)
+        omitted_spdx = json.loads(json.dumps(raw))
+        omitted_entities = json.loads(json.dumps(entities))
+        omitted_spdx["candidates"][0]["identifiers"] = []
+        omitted_entities[0]["crosswalks"] = []
+        with self.assertRaisesRegex(DataError, "selected SPDX crosswalk missing"):
+            _checked_archived_projection(omitted_spdx, selected, omitted_entities)
         forged_spdx = json.loads(json.dumps(raw))
         forged_entities = json.loads(json.dumps(entities))
         forged_spdx["candidates"][0]["identifiers"] = ["Forged-1.0"]

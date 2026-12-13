@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
+    ADAPTIVE_BUNDLE_SUPPORT, BUNDLE_SUPPORT,
     bundle, licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, read_rights_document,
     validate, validate_discovery, validate_incoming_snapshots,
     validate_licensing_inputs, validate_texts,
@@ -115,6 +116,33 @@ class DistributionTests(unittest.TestCase):
             with ZipFile(output) as archive:
                 self.assertFalse(any(name.startswith("licensing/") for name in archive.namelist()))
                 self.assertIn("catalog.json", archive.namelist())
+
+    def test_legacy_offline_rebundle_keeps_previous_support_member_set(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            producer_support = BUNDLE_SUPPORT - ADAPTIVE_BUNDLE_SUPPORT
+            source_root = Path(__file__).resolve().parents[1]
+            for name in (*sorted(producer_support),
+                         "research/sources/offline.json",
+                         "registry/coverage/snapshots/offline.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                original = source_root / name
+                target.write_bytes(original.read_bytes() if original.is_file()
+                                   else b"{}\n")
+            catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0",
+                        "source_manifest": "research/sources/offline.json",
+                        "snapshot": "registry/coverage/snapshots/offline.json"}
+            with patch("tools.distribution._has_active_selection", return_value=False), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}):
+                output = root / "legacy-rebundle.zip"
+                bundle(catalog, output)
+            with ZipFile(output) as archive:
+                members = set(archive.namelist())
+            self.assertTrue(producer_support <= members)
+            self.assertFalse(ADAPTIVE_BUNDLE_SUPPORT & members)
 
     def test_projection_entities_are_selected_identities_only(self):
         def entity(identifier, claim_id):

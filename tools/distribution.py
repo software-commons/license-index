@@ -246,6 +246,23 @@ BUNDLE_SUPPORT = {
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
+# Files introduced with the adaptive engines have no counterpart in a
+# pre-engine distribution. Preserve the previous producer's support member set
+# when rebundling that validated legacy archive.
+ADAPTIVE_BUNDLE_SUPPORT = set(LICENSING_CATALOGS) | {
+    "docs/ADAPTIVE_LICENSING.md",
+    "schemas/domain/generated-license-spec-v1.schema.json",
+    "schemas/domain/generated-license-provenance-v1.schema.json",
+    "schemas/domain/generated-license-review-v1.schema.json",
+    "schemas/domain/licensing-snapshot-v1.schema.json",
+    "schemas/domain/licensing-snapshot-manifest-v1.schema.json",
+    "tools/clause_library.py", "tools/clause_records.py",
+    "tools/generated_schema.py", "tools/generation_engine.py",
+    "tools/licensing_cli.py", "tools/licensing_framework.py",
+    "tools/selection_engine.py",
+}
+assert ADAPTIVE_BUNDLE_SUPPORT <= BUNDLE_SUPPORT
+
 ARCHIVED_LICENSING_PROJECTION = (
     "licensing/qualified-snapshot-v1.json",
     "licensing/selected-claims-v1.json",
@@ -1460,7 +1477,7 @@ def bundle(catalog, output, *, policy=None):
     elif catalog_bytes is None:
         # A validated pre-engine release and its extracted offline bundle have
         # no adaptive catalogs to read or rebundle.
-        files.difference_update(LICENSING_CATALOGS)
+        files.difference_update(ADAPTIVE_BUNDLE_SUPPORT)
     data = BytesIO()
     projected = (licensing_projection_artifacts(
         catalog, report, checked_claims, catalog_bytes=catalog_bytes)

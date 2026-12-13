@@ -60,6 +60,7 @@ def _checked_archived_entities(snapshot, entities, selected):
 
     require(isinstance(entities, list), "invalid offline qualified entities")
     by_id = {}
+    bound_keys = set()
     for entity in entities:
         require(isinstance(entity, dict) and isinstance(entity.get("id"), str)
                 and entity["id"] not in by_id,
@@ -71,6 +72,7 @@ def _checked_archived_entities(snapshot, entities, selected):
             raise DataError("invalid offline qualified entity binding") from error
         for reference, predicate, value, scope in specs:
             key = reference["id"], reference["revision"]
+            bound_keys.add(key)
             claim = selected.get(key)
             require(isinstance(claim, dict)
                     and claim.get("subject") == "e-" + entity["id"]
@@ -78,6 +80,23 @@ def _checked_archived_entities(snapshot, entities, selected):
                     and claim.get("value") == value
                     and claim.get("scope") == scope,
                     "offline entity binding differs from selected claim")
+    # Every selected SPDX crosswalk must also survive in the archived entity.
+    # Checking only retained entity bindings would permit a matching omission
+    # from both the entity and its projected candidate identifier list.
+    for key, claim in selected.items():
+        if claim.get("predicate") == "spdx-membership":
+            require(key in bound_keys,
+                    "offline selected SPDX crosswalk missing from qualified entities")
+        elif (claim.get("predicate") == "instrument-identity"
+              and isinstance(claim.get("value"), str)):
+            try:
+                value = decode(claim["value"].encode("utf-8"))
+            except (ValueError, UnicodeError):
+                continue
+            if (isinstance(value, dict)
+                    and value.keys() == {"origin", "revision", "key"}):
+                require(key in bound_keys,
+                        "offline selected crosswalk missing from qualified entities")
     for entity in entities:
         for relation in entity["relations"]:
             _validate_target(relation["target"], entity, relation["type"], by_id)
