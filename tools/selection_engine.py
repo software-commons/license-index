@@ -266,7 +266,8 @@ class SelectionSession:
             self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
         else:
             self.context_skips = {item for item in self.context_skips
-                                  if item[0] != attribute_id or item[1] not in context}
+                                  if item[0] != attribute_id
+                                  or item[1] not in context and item[1] not in context_actions}
         progress = self.progress()
         self.history.append({
             "action": "revise" if previous else "answer", "attribute_id": attribute_id,
