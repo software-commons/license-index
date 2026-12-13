@@ -35,7 +35,7 @@ _DEFAULT_OPTION_LABELS = {
 
 def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
                                        records=None):
-    from .clause_records import clause_records_digest
+    from .clause_records import assemble_clause_catalog, clause_records_digest
 
     require(isinstance(manifest, dict)
             and isinstance(manifest.get("clauses_sha256"), str)
@@ -46,6 +46,9 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
             and isinstance(manifest.get("qualified_entities_sha256"), str)
             and sha256(entities_raw).hexdigest() == manifest["qualified_entities_sha256"],
             "offline qualified entity integrity check failed")
+    # A matching digest proves byte consistency, not that the catalog header
+    # is parseable or has the supported structure.
+    assemble_clause_catalog(clauses_raw, records or {})
     entities = json.loads(entities_raw)
     require(isinstance(entities, list), "invalid offline qualified entities")
     return entities

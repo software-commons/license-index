@@ -6,6 +6,7 @@ facts. The separate clause library is the sole authority for emitted legal text.
 
 from __future__ import annotations
 
+from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 import math
@@ -346,8 +347,23 @@ class GenerationSession:
                     "options": ["revise", "stop"]}
         return None
 
+    def _atomic_transition(self, operation, *args, **kwargs):
+        checkpoint = (dict(self.category_answers), deepcopy(self.answers),
+                      dict(self.variables), deepcopy(self.history),
+                      self.focus_category, self.revision)
+        try:
+            return operation(*args, **kwargs)
+        except Exception:
+            (self.category_answers, self.answers, self.variables, self.history,
+             self.focus_category, self.revision) = checkpoint
+            raise
+
     def answer(self, question_id: str, decision, *, parameters: Mapping | None = None):
         """Answer or revise a decision and return new contextual notifications."""
+        return self._atomic_transition(self._answer_impl, question_id, decision,
+                                       parameters=parameters)
+
+    def _answer_impl(self, question_id: str, decision, *, parameters: Mapping | None = None):
         _check(isinstance(question_id, str) and bool(question_id),
                "question ID must be a nonempty string")
         before = {risk["id"] for risk in self.analyze()["risks"]}
@@ -433,6 +449,9 @@ class GenerationSession:
 
     def remove(self, question_id):
         """Withdraw a recorded decision or detail, including inactive children."""
+        return self._atomic_transition(self._remove_impl, question_id)
+
+    def _remove_impl(self, question_id):
         _check(isinstance(question_id, str) and bool(question_id),
                "question ID must be a nonempty string")
         if question_id.startswith("category:"):

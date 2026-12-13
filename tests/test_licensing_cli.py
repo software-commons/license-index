@@ -35,6 +35,14 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_digest_matching_malformed_offline_clause_header_is_rejected(self):
+        clause_bytes = b"{malformed"
+        entity_bytes = b"[]"
+        manifest = {"clauses_sha256": sha256(clause_bytes).hexdigest(),
+                    "qualified_entities_sha256": sha256(entity_bytes).hexdigest()}
+        with self.assertRaisesRegex(DataError, "clause catalog"):
+            _checked_offline_clause_provenance(manifest, clause_bytes, entity_bytes)
+
     def test_interactive_scope_offers_required_representation(self):
         catalog = SimpleNamespace(clauses={"source": {
             "applicability": {"material": "software", "activity": "use"},
@@ -440,7 +448,8 @@ class LicensingCliTests(unittest.TestCase):
                          "archive-observation")
 
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
-        catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
+        catalog = json.dumps({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                              "clauses": [], "rules": [], "equivalences": []}).encode()
         entities = json.dumps([{"id": "accepted-clause", "kind": "clause"}]).encode()
         manifest = {"clauses_sha256": sha256(catalog).hexdigest(),
                     "qualified_entities_sha256": sha256(entities).hexdigest()}

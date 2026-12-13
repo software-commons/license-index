@@ -1246,6 +1246,14 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in checked().matching_rules(
             {"usage": "permit"}, context={"rule-id": "unrelated"})],
             ["usage-rule"])
+        scoped_representation = checked({**selected, "scope": {**selected["scope"],
+                                                                   "representation": "source-form"}})
+        self.assertEqual(scoped_representation.matching_rules({"usage": "permit"}), [])
+        self.assertEqual(scoped_representation.unresolved_rules(
+            {"usage": "permit"})[0]["missing_context"], ["representation"])
+        self.assertEqual([row["id"] for row in scoped_representation.matching_rules(
+            {"usage": "permit"}, context={"representation": "source-form"})],
+            ["usage-rule"])
         scoped_documentary = checked({**selected, "scope": {**selected["scope"],
                                                               "edition": "edition-a",
                                                               "revision": "source-a"}})
@@ -1268,8 +1276,11 @@ class ClauseTests(unittest.TestCase):
             current = GenerationSession((definitions()[0],), scoped_source,
                                         knowledge_revision=REVISION, context=context)
             current.answer("category:usage", "specify")
+            before = current.state()
             with self.assertRaisesRegex(ClauseError, "selected rule scope conflicts"):
                 current.answer("usage", "permit")
+            self.assertEqual(current.state(), before)
+            current.revise("category:usage", "no_preference")
         with self.assertRaisesRegex(ClauseError, "does not permit this clause assembly"):
             checked({**selected, "modality": "prohibited"})
         scoped = checked({**selected, "scope": {**selected["scope"],

@@ -575,7 +575,9 @@ class ClauseLibrary:
             _check(not any(key in context and context[key] != value
                            for key, value in rule["selected_scope"].items()),
                    f"rule {rule['id']}: selected rule scope conflicts with frozen evidence")
-            missing = sorted(key for key in rule["applicability"] if key not in context)
+            missing = sorted({key for key in rule["applicability"] if key not in context}
+                             | {key for key in _REQUIRED_CONTEXT_SCOPE
+                                if key in rule["selected_scope"] and key not in context})
             if missing:
                 unresolved.append({"id": rule["id"], "kind": rule["kind"],
                                    "missing_context": missing,
