@@ -150,6 +150,9 @@ def _windows_final_path(descriptor):
 def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
     """Read only immediate JSON files from verified directory and file handles."""
     root = Path(root)
+    # The caller may reach its trusted root through a stable parent junction
+    # (for example a CI temporary directory). Pin that physical root once.
+    physical_root = root.resolve(strict=True) if os.name == "nt" else root
     base = root / "licensing" / "clauses"
 
     def linked(path):
@@ -214,7 +217,8 @@ def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
                                 f"{record_path}: clause record changed during read")
                         if os.name == "nt":
                             require(_windows_final_path(descriptor) ==
-                                    os.path.normcase(os.path.abspath(item)),
+                                    os.path.normcase(os.path.abspath(
+                                        physical_root / item.relative_to(root))),
                                     f"{record_path}: clause record escaped catalog directory")
                         if not has_dir_fd:
                             for directory in chain:
