@@ -249,6 +249,10 @@ def _checked_archived_claim_graph(dependencies_by_claim):
                 stack.pop()
             elif child in active:
                 raise DataError("archived selected claim provenance-cycle")
+            elif child not in graph:
+                # A separately qualified premise may be absent from the
+                # publication selection, so its outgoing graph is unavailable.
+                continue
             elif child not in done:
                 active.add(child)
                 stack.append((child, iter(graph[child])))
@@ -268,6 +272,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     from .records import ROOT
     validate_licensing_snapshot(raw_snapshot, ROOT)
     selected = {}
+    selected_ids = set()
     archived_dependencies = {}
     dependency_keys = set()
     for row in raw_claims:
@@ -276,7 +281,9 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
         claim = row["claim"]
         _checked_sces_claim(claim)
         key = claim["id"], claim["revision"]
-        require(key not in selected, "duplicate archived selected claim")
+        require(claim["id"] not in selected_ids,
+                "archived release-duplicate-claim")
+        selected_ids.add(claim["id"])
         selected[key] = claim
         dependencies = row["dependencies"]
         require(isinstance(dependencies, list),
@@ -345,9 +352,9 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
                     and type(basis.get("revision")) is int
                     and 1 <= basis["revision"] <= 2147483647,
                     "archived selected dependency has an invalid basis reference")
-            if basis["kind"] == "claim":
-                require((basis["id"], basis["revision"]) in selected,
-                        "archived selected dependency refers to a missing premise")
+            # A qualified premise need not itself be selected for publication.
+            # The archived edge records its identity; only selected claims can
+            # be inspected for cycles or replayed as projected attributes.
     _checked_archived_claim_graph(archived_dependencies)
     _checked_archived_entities(raw_snapshot, raw_entities, selected)
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
@@ -990,12 +997,18 @@ def generate_command(catalog, args):
                     "'remove QUESTION', or 'done' to preview.")
 
         def parse_value(question_id, raw):
-            if not question_id.startswith("parameter:"):
+            if question_id.startswith("parameter:"):
+                parts = question_id.split(":", 2)
+                require(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
+                        "parameter question ID must name an attribute and detail")
+                _, identifier, name = parts
+            elif question_id.startswith("condition:"):
+                parts = question_id.split(":")
+                require(len(parts) == 2 and bool(parts[1]),
+                        "condition question ID must name an attribute")
+                identifier, name = parts[1], "condition"
+            else:
                 return raw
-            parts = question_id.split(":", 2)
-            require(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
-                    "parameter question ID must name an attribute and detail")
-            _, identifier, name = parts
             definition = session.by_id.get(identifier)
             rule = definition.parameters.get(name) if definition is not None else None
             if rule is None or rule.get("type") not in {"integer", "number"}:

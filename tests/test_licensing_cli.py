@@ -525,6 +525,14 @@ class LicensingCliTests(unittest.TestCase):
                 "dependencies"].append(edge)
         with self.assertRaisesRegex(DataError, "duplicate-id"):
             _checked_archived_projection(raw, duplicate_edges, entities)
+        two_revisions = json.loads(json.dumps(selected))
+        second_revision = json.loads(json.dumps(next(
+            row for row in two_revisions if row["claim"]["id"] == "first-alias")))
+        second_revision["claim"]["revision"] = 2
+        second_revision["dependencies"] = []
+        two_revisions.append(second_revision)
+        with self.assertRaisesRegex(DataError, "release-duplicate-claim"):
+            _checked_archived_projection(raw, two_revisions, entities)
         missing_dependencies = json.loads(json.dumps(selected))
         next(row for row in missing_dependencies if row["claim"]["id"] == "first-alias")[
             "dependencies"] = []
@@ -587,9 +595,10 @@ class LicensingCliTests(unittest.TestCase):
         missing_premise_snapshot = json.loads(json.dumps(source_copy))
         missing_premise_snapshot["candidates"][0]["facts"]["use_software"][0][
             "sources"].append({**premise_edge, "owner_claim": premise_edge["claim"]})
-        with self.assertRaisesRegex(DataError, "missing premise"):
+        self.assertEqual(
             _checked_archived_projection(missing_premise_snapshot, missing_premise,
-                                         entities)
+                                         entities).qualification,
+            "archive-observation")
         malformed = json.loads(json.dumps(missing_citation))
         next(row for row in malformed if row["claim"]["id"] == "term")[
             "dependencies"][0]["citation"].pop("modality")
@@ -1548,6 +1557,28 @@ class LicensingCliTests(unittest.TestCase):
                     patch("tools.licensing_cli._answer_actions", return_value=actions):
                 with self.assertRaisesRegex(DataError, message):
                     generate_command(SimpleNamespace(root=ROOT), args)
+
+    def test_generate_interactive_numeric_condition_and_revision(self):
+        definition = AttributeDefinition(
+            id="commercial_use", category="commercial", complexity=1,
+            question="Set a conditional commercial threshold?",
+            options=("conditional", "no_preference"),
+            parameters={"condition": {"type": "integer", "min": 1,
+                                      "prompt": "What is the threshold?"}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "specify", "conditional", "42",
+                    "revise condition:commercial_use 43", "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        record = next(row for row in result["package"]["license.json"]["decisions"]
+                      if row["attribute"] == "commercial_use")
+        self.assertEqual(record["parameters"]["condition"], 43)
 
     def test_generate_interactive_numeric_revision_preserves_session_on_bad_input(self):
         definition = AttributeDefinition(
