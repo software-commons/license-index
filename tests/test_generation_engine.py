@@ -511,6 +511,19 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertEqual(question["question_ids"], ["category:warranty"])
         current.revise("category:warranty", "specify")
         self.assertEqual(current.next_question()["id"], "warranty")
+        current.answer("warranty", "no_preference")
+        self.assertEqual(current.next_question()["id"], "warranty")
+        self.assertTrue(any(issue.get("id") == "require-warranty-answer"
+                            for issue in current.analyze()["issues"]))
+        for category in current.categories:
+            if category not in current.category_answers:
+                current.answer(f"category:{category}", "no_preference")
+        skipped = current.package()
+        self.assertEqual(skipped["status"], "incomplete")
+        self.assertIsNone(skipped["LICENSE"])
+        current.revise("warranty", "explicit_absence")
+        self.assertFalse(any(issue.get("id") == "require-warranty-answer"
+                             for issue in current.analyze()["issues"]))
 
     def test_question_dependencies_are_not_legal_conditions_or_remedies(self):
         root = Path(__file__).resolve().parents[1]

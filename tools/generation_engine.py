@@ -181,6 +181,10 @@ class GenerationSession:
         return {identifier: record["decision"]
                 for identifier, record in self._active_records().items()}
 
+    def _has_effective_answer(self, identifier):
+        record = self._active_records().get(identifier)
+        return record is not None and record["decision"] != "no_preference"
+
     def _rule_decisions(self):
         """Include intentional category omissions when matching qualified rules."""
         decisions = self._effective_decisions()
@@ -253,7 +257,7 @@ class GenerationSession:
             if rule["kind"] == "require_answer":
                 for identifier in rule["question_ids"]:
                     definition = self.by_id.get(identifier)
-                    if definition is None or identifier in self._active_records():
+                    if definition is None or self._has_effective_answer(identifier):
                         continue
                     if self.category_answers.get(definition.category) != "specify":
                         return {"id": f"resolve:{rule['id']}:category", "kind": "resolution",
@@ -601,7 +605,8 @@ class GenerationSession:
                                       else self.knowledge_qualification),
                     "claim": rule["qualification"]}
             if rule["kind"] == "require_answer" and all(
-                    identifier in self._active_records() for identifier in rule["question_ids"]):
+                    self._has_effective_answer(identifier)
+                    for identifier in rule["question_ids"]):
                 continue
             if rule["kind"] == "risk":
                 risks.append(item)

@@ -11,7 +11,7 @@ import sys
 
 from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
-from .records import DataError, encode, require
+from .records import DataError, encode, require, unique_fields
 from .selection_engine import SelectionSession
 
 
@@ -141,7 +141,8 @@ def _answer_actions(path):
         return []
     raw = sys.stdin.buffer.read() if str(path) == "-" else Path(path).read_bytes()
     try:
-        data = json.loads(raw, parse_float=_exact_json_float)
+        data = json.loads(raw, parse_float=_exact_json_float,
+                          object_pairs_hook=unique_fields)
     except (ValueError, UnicodeError, InvalidOperation) as error:
         raise DataError(f"invalid answers JSON: {error}") from error
     if isinstance(data, list):
@@ -458,7 +459,7 @@ def generate_command(catalog, args):
     context_option = getattr(args, "context", None)
     if context_option is not None:
         try:
-            context = json.loads(context_option)
+            context = json.loads(context_option, object_pairs_hook=unique_fields)
         except (TypeError, ValueError) as error:
             raise DataError("--context must be a JSON object of exact scope values") from error
         require(isinstance(context, dict), "--context must be a JSON object of exact scope values")

@@ -788,6 +788,22 @@ class LicensingCliTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "cannot be represented exactly"):
                 _answer_actions(Path("-"))
 
+    def test_answer_replay_rejects_duplicate_decisions_and_context_keys(self):
+        payload = b'[{"question_id":"use_software","decision":"permit","decision":"prohibit"}]'
+        with patch("tools.licensing_cli.sys.stdin",
+                   SimpleNamespace(buffer=BytesIO(payload))):
+            with self.assertRaisesRegex(DataError, "duplicate"):
+                _answer_actions(Path("-"))
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)):
+            with self.assertRaisesRegex(DataError, "--context"):
+                generate_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=Path("synthetic.json"), json=True,
+                    write=False, archive=None,
+                    context='{"material":"software","material":"documentation"}'))
+
     def test_generate_short_huge_exponent_is_bounded_for_json_and_interactive(self):
         payload = b'[{"question_id":"commercial_limit","value":1e1000000000}]'
         with patch("tools.licensing_cli.sys.stdin",
