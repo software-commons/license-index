@@ -104,6 +104,22 @@ class FrameworkTests(unittest.TestCase):
         session.answer("use", "permit", strength="mandatory")
         self.assertEqual(session.result()["status"], "unverified_archive")
 
+    def test_tagged_selected_claim_with_unknown_question_fails_closed(self):
+        identifier = uuid4().hex
+        export = {"release": {"repository": "software-commons/license-index",
+                              "synthetic": False,
+                              "outcome": "structure-and-recorded-review-qualified",
+                              "release": "fixture", "source_commit": "a" * 40},
+                  "entities": [{"id": identifier, "name": "Synthetic", "kind": "license",
+                                "state": "active", "identity_scope": {}, "crosswalks": []}],
+                  "claims": [{"id": "tagged-typo", "revision": 1,
+                              "subject": "e-" + identifier, "predicate": "permission",
+                              "category": "normative", "polarity": "affirmative",
+                              "modality": "permitted",
+                              "scope": {"licensing-attribute": "misspelled_use"}}]}
+        with self.assertRaisesRegex(DataError, "unknown selected licensing attribute"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use"),))
+
     def test_direct_qualified_scope_cannot_be_generalized_to_software(self):
         identifier = uuid4().hex
         claim = {"id": "document-only", "revision": 1, "predicate": "permission",

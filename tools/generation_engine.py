@@ -781,6 +781,9 @@ class GenerationSession:
         package = self.package()
         permitted = {"ready"} | ({"synthetic-test-only"} if allow_synthetic else set())
         _check(package["status"] in permitted, "package is incomplete or unsupported")
+        from .generated_schema import validate_generated_package
+        from .records import ROOT
+        validate_generated_package(package, ROOT)
         return {
             "LICENSE": package["LICENSE"].encode("utf-8"),
             "license.json": encode(package["license.json"]),

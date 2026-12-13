@@ -574,6 +574,24 @@ class SelectionSession:
             "scoped_candidates": scoped_candidates,
         }
 
+    def _unlock_signal(self, attribute_id, candidates, seen=frozenset()):
+        """Information available after answering an activating prerequisite."""
+        if attribute_id in seen:
+            return None
+        seen = seen | {attribute_id}
+        best = None
+        parent = self.definitions[attribute_id]
+        for child in self.snapshot.definitions:
+            options = child.activate_when.get(attribute_id, ())
+            if not options or not set(options) & set(parent.options):
+                continue
+            direct = self._score_question(child, candidates)
+            nested = self._unlock_signal(child.id, candidates, seen)
+            for item in (direct, nested):
+                if item is not None and (best is None or item["score"] > best["score"]):
+                    best = item
+        return best
+
     def next_question(self):
         applicability = self._next_applicability_question()
         if applicability is not None:
@@ -586,6 +604,19 @@ class SelectionSession:
             if definition.id in self.answers or not definition.applies(states):
                 continue
             item = self._score_question(definition, candidates)
+            unlock = self._unlock_signal(definition.id, candidates)
+            if unlock is not None:
+                unlock_score = 0.5 * unlock["score"] / (
+                    1 + 0.3 * (definition.complexity - 1))
+                if item is None:
+                    item = {"attribute_id": definition.id, "score": unlock_score,
+                            "information": 0, "known_candidates": 0,
+                            "unknown_candidates": len(candidates),
+                            "distinct_known_states": 0,
+                            "complexity": definition.complexity,
+                            "scoped_candidates": 0}
+                else:
+                    item = {**item, "score": max(item["score"], unlock_score)}
             if item is not None:
                 scores.append(item)
         if not scores:

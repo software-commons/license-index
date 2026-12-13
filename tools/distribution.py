@@ -242,6 +242,7 @@ BUNDLE_SUPPORT = {
     "tools/run_isolated.py", "tools/schema_check.py", "tools/spdx_replay.py",
     "tools/licensing_framework.py", "tools/selection_engine.py", "tools/generation_engine.py",
     "tools/clause_library.py", "tools/clause_records.py", "tools/licensing_cli.py",
+    "tools/generated_schema.py",
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }

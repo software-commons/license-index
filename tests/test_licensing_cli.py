@@ -471,6 +471,33 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 2)
         self.assertIn("material uncertainty", human)
 
+    def test_choose_asks_parent_to_unlock_informative_source_duty(self):
+        binary = AttributeDefinition(
+            id="redistribute_binary", category="distribution", complexity=1,
+            question="May people share compiled software?",
+            options=("permit", "prohibit", "no_preference"))
+        disclosure = AttributeDefinition(
+            id="source_disclosure", category="distribution", complexity=2,
+            question="Must distributors provide source code?",
+            options=("require", "explicit_absence", "no_preference"),
+            activate_when={"redistribute_binary": ("permit",)})
+        snapshot = KnowledgeSnapshot.from_fixture((binary, disclosure), (
+            {"id": "a", "name": "A", "facts": {"source_disclosure": "require"}},
+            {"id": "b", "name": "B", "facts": {"source_disclosure": "explicit_absence"}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[]):
+            initial, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(initial["next_question"]["id"], "redistribute_binary")
+        self.assertFalse(initial["complete"])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "redistribute_binary", "state": "permit"}]):
+            after, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(after["next_question"]["id"], "source_disclosure")
+
     def test_choose_context_action_can_restore_a_mandatory_exclusion(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

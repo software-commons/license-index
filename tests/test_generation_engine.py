@@ -16,7 +16,7 @@ from tools.generation_engine import GenerationError, GenerationSession
 from tools.li_install import InstallError
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
 from tools.qualification import _binding_specs, _validate_entities
-from tools.records import encode
+from tools.records import DataError, encode
 
 
 MEANING = {"kind": "claim", "id": "synthetic-meaning", "revision": 1}
@@ -1407,6 +1407,23 @@ class PackageTests(unittest.TestCase):
                 current.revise("category:warranty", "explicit_absence")
                 current.revise("category:warranty", "no_preference")
             self.assertEqual(current.package(), expected)
+
+    def test_ready_archive_validates_its_populated_members(self):
+        current = self.ready()
+        original = current.package()
+        for member, change in (
+                ("license.json", lambda row: row["decisions"][0].update(
+                    decision="unsupported")),
+                ("provenance.json", lambda row: row["clauses"][0].update(
+                    rendered_sha256="bad")),
+                ("review.json", lambda row: row["risks"].append(
+                    {"kind": "risk"}))):
+            with self.subTest(member=member):
+                changed = json.loads(json.dumps(original))
+                change(changed[member])
+                with patch.object(current, "package", return_value=changed), \
+                        self.assertRaises(DataError):
+                    current.package_archive(allow_synthetic=True)
 
     def test_complete_deterministic_preview_and_install(self):
         current = self.ready()

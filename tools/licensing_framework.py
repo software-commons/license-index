@@ -605,9 +605,11 @@ class KnowledgeSnapshot:
             claim = item.get("claim", item)
             selected_claims[(claim["id"], claim["revision"])] = item
             scope = claim.get("scope", {})
-            attribute_id = scope.get("licensing-attribute")
-            if attribute_id not in by_id:
+            if "licensing-attribute" not in scope:
                 continue
+            attribute_id = scope["licensing-attribute"]
+            require(attribute_id in by_id,
+                    f"unknown selected licensing attribute: {claim.get('id')}: {attribute_id}")
             require(claim.get("predicate") in _PREDICATE_STATES,
                     f"unsupported normalized predicate: {claim.get('id')}")
             require(claim.get("category") in {"normative", "derived"}
