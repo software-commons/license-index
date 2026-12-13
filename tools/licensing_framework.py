@@ -654,17 +654,19 @@ class KnowledgeSnapshot:
                 return matched.group(1) if matched else None
 
             canonical_digest = digest_token(canonical_revision)
-            revision_bound = (canonical_revision is not None and any(
-                scope.get(field) == canonical_revision
-                or (canonical_digest is not None
-                    and digest_token(scope.get(field)) == canonical_digest)
-                for field in ("revision", "provenance")))
-            # An exact digest for another document cannot be rescued by
-            # a second field that happens to name the canonical digest.
-            for field in ("revision", "provenance"):
-                value_digest = digest_token(scope.get(field))
-                if value_digest is not None and value_digest != canonical_digest:
-                    revision_bound = False
+            if canonical_digest is not None:
+                # A canonical content digest may be named in either field.
+                # Any second explicit digest must agree with it.
+                supplied_digests = [digest_token(scope.get(field))
+                                    for field in ("revision", "provenance")]
+                revision_bound = canonical_digest in supplied_digests and all(
+                    value in (None, canonical_digest) for value in supplied_digests)
+            else:
+                # A publisher edition token is a revision, not a content
+                # digest. An unrelated provenance digest is supplementary;
+                # a provenance string cannot rescue a wrong edition token.
+                revision_bound = (canonical_revision is not None
+                                  and scope.get("revision") == canonical_revision)
             if "expression" in scope:
                 expression = scope["expression"]
                 identifiers = {item.get("key") for item in entity.get("crosswalks", ())

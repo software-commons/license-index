@@ -222,6 +222,21 @@ class FrameworkTests(unittest.TestCase):
         entity["identity_scope"]["revision"] = "a" * 64
         self.assertEqual(KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),)).candidates[0].id, identifier)
+        entity["identity_scope"]["revision"] = "epl-20"
+        claim["scope"]["revision"] = "epl-20"
+        claim["scope"]["provenance"] = "sha256:" + "c" * 64
+        token_bound = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertEqual(token_bound.candidates[0].facts["use_software"][0].state,
+                         "permit")
+        claim["scope"]["revision"] = "epl-10"
+        claim["scope"]["provenance"] = "epl-20"
+        wrong_token = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertFalse(wrong_token.candidates[0].facts)
+        claim["scope"].pop("revision")
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].facts)
 
     def test_historical_tagged_term_does_not_disable_active_selection(self):
         active_id, historical_id = uuid4().hex, uuid4().hex
