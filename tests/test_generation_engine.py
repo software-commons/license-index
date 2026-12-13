@@ -86,8 +86,9 @@ def library(*, extra_clauses=(), rules=(), equivalences=()):
     return ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
 
 
-def session(*, rules=(), extra_clauses=()):
-    return GenerationSession(definitions(), library(rules=rules, extra_clauses=extra_clauses),
+def session(*, rules=(), extra_clauses=(), equivalences=()):
+    return GenerationSession(definitions(), library(rules=rules, extra_clauses=extra_clauses,
+                                                    equivalences=equivalences),
                              knowledge_revision=REVISION, allow_synthetic=True)
 
 
@@ -173,6 +174,11 @@ class QuestionnaireTests(unittest.TestCase):
                    "clauses": [], "rules": []}
         selected = ClauseLibrary(catalog)
         current = GenerationSession(snapshot, selected)
+        # An equally digested catalog is not the validated session object.
+        current.library = ClauseLibrary(catalog)
+        with self.assertRaisesRegex(GenerationError, "records changed after session validation"):
+            current.package()
+        current.library = selected
         unselected = ClauseLibrary(catalog, selected_claims=[
             {"kind": "claim", "id": "unselected-clause-meaning", "revision": 1}])
         with self.assertRaisesRegex(GenerationError, "same validated selection"):
@@ -472,6 +478,12 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("commercial_redistribution", "permit")
         self.assertTrue(any(item["kind"] == "contradiction"
                             for item in current.analyze()["issues"]))
+        with self.assertRaisesRegex(AttributeError, "validated clause library rules is read-only"):
+            current.library.rules = ()
+        self.assertTrue(any(item["kind"] == "contradiction"
+                            for item in current.analyze()["issues"]))
+        self.assertTrue(any(item["id"] == "commercial-conflict"
+                            for item in current.package()["provenance.json"]["composition_rules"]))
         current.revise("commercial_redistribution", "no_preference")
         self.assertFalse(any(item["kind"] == "contradiction"
                              for item in current.analyze()["issues"]))
@@ -1661,8 +1673,8 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validate_generated_package(altered, root)
 
-    def ready(self):
-        current = session()
+    def ready(self, *, equivalences=()):
+        current = session(equivalences=equivalences)
         for category in current.categories:
             current.answer(f"category:{category}",
                            "specify" if category in {"usage", "commercial"} else "no_preference")
@@ -1850,7 +1862,7 @@ class PackageTests(unittest.TestCase):
             "identifier": "Synthetic-1.0", "qualification": INTERACTION,
             "text_route": {"identifier": "Synthetic-1.0", "sha256": text_sha256},
         }
-        current.library = library(equivalences=[alternative])
+        current = self.ready(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)
         current.revise("commercial_use", "conditional", parameters={"threshold": 200})
         self.assertEqual(current.package()["existing_alternatives"], [])
@@ -1880,7 +1892,14 @@ class PackageTests(unittest.TestCase):
                        "text_route": {"identifier": "Synthetic-1.0",
                                       "sha256": sha256(initial["LICENSE"].encode()).hexdigest()}}
         data["equivalences"] = [alternative]
-        current.library = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession(definitions(),
+                                    ClauseLibrary(data, selected_claims=SELECTED, synthetic=True),
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category == "usage" else "no_preference")
+        current.answer("usage", "permit")
+        current.answer("variable:PROJECT_NAME", "First")
         self.assertEqual(current.package()["existing_alternative"], alternative)
         current.revise("variable:PROJECT_NAME", "Second")
         self.assertEqual(current.specification(), spec)

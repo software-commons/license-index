@@ -134,6 +134,10 @@ class GenerationSession:
         _check(not library.synthetic or allow_synthetic,
                "synthetic clause library cannot be used as production knowledge")
         self.library = library
+        self._validated_library_records = (
+            library, library.clauses, library.rules, library.equivalences,
+            library.selected_claims, library.eligible_entities, library.synthetic,
+        )
         self.knowledge_revision = knowledge_revision
         self.knowledge_qualification = ("synthetic" if library.synthetic else
                                         knowledge_qualification or "unverified")
@@ -179,6 +183,15 @@ class GenerationSession:
                        self.library.selected_claims_digest,
                        self.library.eligible_entities_digest),
                    "clause library evidence is not from the same validated selection")
+        bound = self._validated_library_records
+        _check(self.library is bound[0]
+               and self.library.clauses is bound[1]
+               and self.library.rules is bound[2]
+               and self.library.equivalences is bound[3]
+               and self.library.selected_claims is bound[4]
+               and self.library.eligible_entities is bound[5]
+               and self.library.synthetic == bound[6],
+               "clause library records changed after session validation")
 
     @classmethod
     def from_snapshot(cls, snapshot, library: ClauseLibrary, *, allow_synthetic=False,
@@ -287,6 +300,7 @@ class GenerationSession:
 
     def next_question(self):
         """Select the next applicable question from the shared definitions."""
+        self._require_selected_library()
         decisions = self._effective_decisions()
         if self._structural_issues():
             issue = self._structural_issues()[0]
@@ -646,6 +660,7 @@ class GenerationSession:
                                           if category not in self.category_answers]}
 
     def analyze(self):
+        self._require_selected_library()
         decisions = self._effective_decisions()
         issues = self._structural_issues()
         risks = []

@@ -122,6 +122,17 @@ class ClauseLibrary:
     machine-readable claim value binds its role, exact text and source.
     """
 
+    _SEALED_RECORDS = frozenset({
+        "selected_claims_digest", "eligible_entities_digest", "selected_claims",
+        "eligible_entities", "clauses", "rules", "equivalences",
+        "knowledge_revision", "version",
+    })
+
+    def __setattr__(self, name, value):
+        if self.__dict__.get("_sealed", False) and name in self._SEALED_RECORDS:
+            raise AttributeError(f"validated clause library {name} is read-only")
+        object.__setattr__(self, name, value)
+
     def __init__(self, data: Mapping, *, selected_claims=(), eligible_entities=(), synthetic=False):
         selected_claims = tuple(selected_claims)
         eligible_entities = tuple(eligible_entities)
@@ -163,6 +174,7 @@ class ClauseLibrary:
         self.clauses = _freeze(self.clauses)
         self.rules = _freeze(self.rules)
         self.equivalences = _freeze(self.equivalences)
+        self._sealed = True
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
