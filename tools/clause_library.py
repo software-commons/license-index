@@ -839,7 +839,8 @@ class ClauseLibrary:
                                  for row in applicable if pair in row["expresses"]
                                  for dimension in requested_scope
                                  if dimension not in row["applicability"]
-                                 and dimension not in row["selected_scope"]})
+                                 and dimension not in row["selected_scope"]}) if not any(
+                                     pair in row["expresses"] for row in potential) else []
             reason = ("No qualified clause assesses every requested context dimension: "
                       + ", ".join(unassessed) + ".") if unassessed else (
                           "Available qualified clauses require a detail for an inactive licensing choice."
