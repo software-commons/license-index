@@ -127,8 +127,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             return "supported" if _conditional_supports(fact, answer.direction) else "conditional"
         return "conditional"
     if fact.conditions:
-        if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions) \
-                and fact.state in {"permit", "require"}:
+        if (answer.state == "conditional"
+                and frozenset(answer.conditions) == frozenset(fact.conditions)
+                and fact.state in {"permit", "require"}
+                and _conditional_supports(fact, answer.direction)):
             return "supported"
         return "conditional"
     if fact.state == answer.state:
@@ -517,7 +519,7 @@ class SelectionSession:
             # a user's requirement differently; both are question signal.
             values = {(fact.state, frozenset(fact.conditions),
                        _conditional_supports(fact, _question_direction(definition))
-                       if fact.state == "conditional" else False)
+                       if fact.state == "conditional" or fact.conditions else False)
                       for fact in usable}
             if qualified and all(not _usable_for_default_question(fact)
                                  for fact in qualified):

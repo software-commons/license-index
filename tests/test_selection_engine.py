@@ -398,6 +398,44 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(restriction.facts["use_software"][0]
                          .projection["source_predicate"], "restriction")
 
+    def test_conditioned_obligation_direction_drives_question_and_evaluation(self):
+        candidates = []
+        claims = []
+        for predicate in ("condition", "notice-obligation"):
+            identifier = uuid4().hex
+            candidates.append({"id": identifier, "name": predicate,
+                               "kind": "license", "state": "active",
+                               "identity_scope": {}, "crosswalks": []})
+            claims.append({"claim": {
+                "id": f"bounded-{predicate}", "revision": 1,
+                "predicate": predicate, "category": "normative",
+                "polarity": "affirmative", "modality": "obligatory",
+                "subject": "e-" + identifier,
+                "scope": {"licensing-attribute": "source_disclosure"},
+                "value": json.dumps({
+                    "schema": "software-commons/license-attribute-v1",
+                    "state": "require", "conditions": ["on distribution"],
+                    "applicability": {}}),
+                "statement": "Synthetic conditioned term.",
+                "conditions": ["on distribution"], "limitations": []},
+                "dependencies": []})
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": candidates, "claims": claims}
+        terms = definition("source_disclosure", options=(
+            "require", "conditional", "explicit_absence", "no_preference"))
+        session = SelectionSession(KnowledgeSnapshot._from_pinned_export(
+            export, (terms,)))
+        self.assertEqual(session.next_question()["distinct_known_states"], 2)
+        session.answer("source_disclosure", "conditional", strength="mandatory",
+                       conditions=["on distribution"])
+        outcomes = {row["name"]: row["evaluations"]["source_disclosure"]["outcome"]
+                    for row in session.inspect_candidates()}
+        self.assertEqual(outcomes, {"condition": "conditional",
+                                    "notice-obligation": "supported"})
+
     def test_predicate_state_mismatch_is_rejected(self):
         identifier = uuid4().hex
         export = {"release": {"repository": "software-commons/license-index",
