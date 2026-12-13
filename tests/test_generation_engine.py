@@ -310,7 +310,25 @@ class QuestionnaireTests(unittest.TestCase):
         current.revise("category:termination", "explicit_absence")
         warning = next(row["message"] for row in current.analyze()["risks"]
                        if row["id"] == "omitted-termination")
-        self.assertIn("no contractual termination or reinstatement", warning)
+        self.assertIn("omit a contractual termination or reinstatement", warning)
+
+    def test_unrendered_package_review_reports_requested_omission(self):
+        empty = ClauseLibrary({"schema_version": "1.0.0",
+                               "knowledge_revision": REVISION,
+                               "clauses": [], "rules": []},
+                              selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession(definitions(), empty,
+                                    knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("category:warranty", "explicit_absence")
+        package = current.package()
+        self.assertIsNone(package["LICENSE"])
+        warning = next(row["message"] for row in package["review.json"]["risks"]
+                       if row["id"] == "omitted-warranty")
+        self.assertIn("You asked to omit", warning)
+        self.assertNotIn("This draft will contain", warning)
 
     def test_unselected_second_attribute_consequence_is_hidden_everywhere(self):
         explained = AttributeDefinition(
@@ -935,7 +953,8 @@ class ClauseTests(unittest.TestCase):
                     "polarity": "affirmative", "modality": "descriptive",
                     "subject": f"e-{entity_id}",
                     "value": json.dumps(binding),
-                    "scope": {"material": "software", "jurisdiction": "US"}}
+                    "scope": {"material": "software", "jurisdiction": "US",
+                              "edition": "edition-a", "revision": "source-a"}}
         entry = {"spec_sha256": spec_sha256, "entity_id": entity_id,
                  "identifier": route["identifier"], "text_route": route,
                  "qualification": ref}
@@ -944,7 +963,9 @@ class ClauseTests(unittest.TestCase):
                 {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                  "clauses": [], "rules": [], "equivalences": [row]},
                 selected_claims=[selected],
-                eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+                eligible_entities=[{"id": entity_id, "kind": "license", "state": "active",
+                                    "identity_scope": {"edition": "edition-a",
+                                                       "revision": "source-a"}}])
         catalog = checked(entry)
         equivalent = catalog.equivalences[0]
         self.assertEqual(equivalent["applicability"],
@@ -961,8 +982,20 @@ class ClauseTests(unittest.TestCase):
             {"schema_version": "1.0.0", "knowledge_revision": REVISION,
              "clauses": [], "rules": [], "equivalences": [entry]},
             selected_claims=[scoped_claim],
-            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active",
+                                "identity_scope": {"edition": "edition-a",
+                                                   "revision": "source-a"}}])
         scoped_equivalent = scoped_catalog.equivalences[0]
+        stale_revision = {**selected, "scope": {**selected["scope"],
+                                                "revision": "source-old"}}
+        with self.assertRaisesRegex(ClauseError, "canonical edition or revision"):
+            ClauseLibrary(
+                {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                 "clauses": [], "rules": [], "equivalences": [entry]},
+                selected_claims=[stale_revision],
+                eligible_entities=[{"id": entity_id, "kind": "license",
+                                    "state": "active", "identity_scope": {
+                                        "edition": "edition-a", "revision": "source-a"}}])
         self.assertFalse(scoped_catalog.equivalence_applies(
             scoped_equivalent, {"material": "software", "jurisdiction": "US",
                                 "edition": "edition-b"}))
@@ -978,7 +1011,9 @@ class ClauseTests(unittest.TestCase):
             {"schema_version": "1.0.0", "knowledge_revision": REVISION,
              "clauses": [], "rules": [], "equivalences": [entry]},
             selected_claims=[holder_claim],
-            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active",
+                                "identity_scope": {"edition": "edition-a",
+                                                   "revision": "source-a"}}])
         holder_equivalent = holder_catalog.equivalences[0]
         self.assertFalse(holder_catalog.equivalence_applies(
             holder_equivalent, {"material": "software", "jurisdiction": "US"}))

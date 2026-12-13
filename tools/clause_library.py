@@ -603,6 +603,16 @@ class ClauseLibrary:
                                   subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
         result = dict(raw)
         if not self.synthetic:
+            # The selected equivalence must identify the canonical edition
+            # and exact source revision, independently of caller context.
+            identity = entity.get("identity_scope")
+            _check(isinstance(identity, Mapping)
+                   and all(isinstance(identity.get(key), str) and identity[key]
+                           for key in ("edition", "revision")),
+                   "existing-license equivalence needs canonical edition and revision")
+            _check(all(selected["scope"].get(key) == identity[key]
+                       for key in ("edition", "revision")),
+                   "existing-license equivalence scope differs from canonical edition or revision")
             result["applicability"] = {
                 key: value for key, value in selected["scope"].items()
                 if key not in _EQUIVALENCE_SCOPE_METADATA}

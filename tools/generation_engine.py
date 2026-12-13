@@ -706,9 +706,9 @@ class GenerationSession:
                            "claim": rule["qualification"]})
         for category, identifier, message in (
                 ("warranty", "omitted-warranty",
-                 "This draft will contain no contractual warranty disclaimer. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law."),
+                 "You asked to omit a contractual warranty disclaimer. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law."),
                 ("liability", "omitted-liability",
-                 "This draft will contain no contractual liability limit. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law.")):
+                 "You asked to omit a contractual liability limit. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law.")):
             if self.category_answers.get(category) == "explicit_absence" or any(
                     self.by_id[key].category == category and value == "explicit_absence"
                     for key, value in decisions.items()):
@@ -716,10 +716,10 @@ class GenerationSession:
                               "qualification": "procedural-uncertainty"})
         termination_message = None
         if self.category_answers.get("termination") == "explicit_absence":
-            termination_message = ("This draft will contain no contractual termination or "
+            termination_message = ("You asked to omit a contractual termination or "
                                    "reinstatement procedure. Review how rights should end or be restored.")
         elif decisions.get("termination_for_breach") == "explicit_absence":
-            termination_message = ("This draft omits a termination-for-breach procedure. "
+            termination_message = ("You asked to omit a termination-for-breach procedure. "
                                    "Review how rights should end after a violation.")
         elif decisions.get("reinstatement_after_cure") == "explicit_absence":
             termination_message = ("You chose to omit reinstatement after a recipient cures "
