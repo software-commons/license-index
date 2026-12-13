@@ -1,0 +1,932 @@
+"""Adaptive, reproducible selection over qualified License Index attributes.
+
+The engine operates on a KnowledgeSnapshot and has no license-specific branches.
+Unknown evidence is retained as uncertainty, never treated as a contrary fact.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from collections import Counter
+from typing import Mapping
+
+from .licensing_framework import (
+    AttributeDefinition, AttributeFact, KnowledgeSnapshot, LicenseCandidate,
+    DEFAULT_DECISION_LABELS,
+)
+from .records import require
+
+
+STRENGTHS = frozenset({"mandatory", "preference"})
+_OUTCOMES = frozenset({"supported", "conflict", "conditional", "unknown", "inapplicable"})
+_CONDITIONAL_SUPPORT_PREDICATES = {
+    "grant": frozenset({"permission", "patent-grant"}),
+    "duty": frozenset({"notice-obligation", "source-disclosure",
+                       "reciprocity", "attribution"}),
+}
+
+
+_SCOPE_METADATA_FIELDS = frozenset({
+    "authority", "edition", "revision", "provenance",
+    "source-revision", "source-commit", "source-artifact", "wiki-revision",
+    "licensing-attribute",
+})
+
+
+def _scope_fields(fact: AttributeFact):
+    # Unknown future scope dimensions remain decision-relevant until an exact
+    # reviewed applicability translation says otherwise.
+    return fact.scope.keys() - _SCOPE_METADATA_FIELDS
+
+
+def _required_context(fact: AttributeFact) -> dict[str, str]:
+    """Return the qualified applicability dimensions a user must answer."""
+    # An explicit applicability value is decision-relevant even when the
+    # same key is otherwise documentary scope metadata.
+    required = dict(fact.applicability)
+    for key in _scope_fields(fact) - fact.applicability.keys():
+        required[key] = fact.scope[key]
+    return required
+
+
+@dataclass(frozen=True)
+class SelectionAnswer:
+    attribute_id: str
+    state: str
+    strength: str = "preference"
+    conditions: tuple[str, ...] = ()
+    context: Mapping[str, str] = field(default_factory=dict)
+    context_actions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    direction: str | None = None
+
+    def to_dict(self):
+        return {
+            "attribute_id": self.attribute_id, "state": self.state,
+            "strength": self.strength, "conditions": list(self.conditions),
+            "context": dict(self.context),
+            "context_actions": {key: list(values)
+                                for key, values in self.context_actions.items()},
+        }
+
+
+def _question_direction(definition: AttributeDefinition) -> str | None:
+    if definition.direction is not None:
+        return definition.direction
+    grant = "permit" in definition.options
+    duty = "require" in definition.options
+    return "grant" if grant and not duty else "duty" if duty and not grant else None
+
+
+def _conditional_supports(fact: AttributeFact, direction: str | None) -> bool:
+    predicate = fact.projection.get("source_predicate")
+    if fact.qualification == "synthetic" and predicate is None:
+        return True
+    return predicate in _CONDITIONAL_SUPPORT_PREDICATES.get(direction, ())
+
+
+def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
+    # Documentary metadata alone is not required for a generic answer. When
+    # supplied, it must match the selected scope or explicit applicability.
+    unknown_metadata = False
+    for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
+        expected = fact.scope.get(key, fact.applicability.get(key))
+        if expected is None:
+            unknown_metadata = True
+        elif answer.context[key] != expected:
+            return "inapplicable"
+    # The selected claim binds edition metadata to the candidate. An exact
+    # activity or material in SCES scope still requires the user's context.
+    required = _required_context(fact)
+    # A different situation rejects only the exact values offered at the
+    # time. Newly eligible values remain unresolved after another answer changes.
+    for key, rejected in answer.context_actions.items():
+        if key in required and required[key] in rejected:
+            return "inapplicable"
+    missing = False
+    for key, expected in required.items():
+        actual = answer.context.get(key)
+        if actual is None:
+            missing = True
+        elif actual != expected:
+            return "inapplicable"
+    # Definitive context mismatches above take precedence over unresolved
+    # evidence. A term about a different activity cannot obscure an exact one.
+    if fact.state == "unresolved":
+        return "unknown"
+    # An additional requested dimension cannot be inferred from silence in
+    # the selected claim, even if every known dimension matches exactly.
+    unknown_context = ((answer.context.keys() | answer.context_actions.keys())
+                       - fact.scope.keys() - fact.applicability.keys())
+    if unknown_metadata or unknown_context or required.keys() & answer.context_actions.keys():
+        return "unknown"
+    if missing:
+        return "unknown" if fact.state == "inapplicable" else "conditional"
+    if fact.state == "inapplicable":
+        # A scoped absence can itself depend on a prerequisite. Scope alone
+        # cannot establish the prerequisite or remove a competing finding.
+        if fact.conditions:
+            return ("opposing_inapplicable" if answer.state == "conditional"
+                    and frozenset(answer.conditions) == frozenset(fact.conditions)
+                    else "conditional")
+        return "opposing_inapplicable"
+    if answer.state == "explicit_absence" and fact.state in {
+            "permit", "prohibit", "require", "conditional"}:
+        # A scoped affirmative term is present in the instrument even when
+        # exercising a grant or performing a duty depends on conditions.
+        return "conflict"
+    if fact.state == "conditional":
+        # An explicitly requested condition is only a demonstrated match when
+        # it is the exact condition assessed by the selected claim.
+        if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions):
+            # Matching conditions establish support only when the
+            # selected predicate has the question's grant or duty direction.
+            return "supported" if _conditional_supports(fact, answer.direction) else "conditional"
+        return "conditional"
+    if fact.conditions:
+        if (answer.state == "conditional"
+                and frozenset(answer.conditions) == frozenset(fact.conditions)
+                and fact.state in {"permit", "require"}
+                and (_conditional_supports(fact, answer.direction)
+                     or (fact.state == "require" and answer.direction == "duty"
+                         and fact.projection.get("source_predicate") == "condition"))):
+            return "supported"
+        return "conditional"
+    if fact.state == "explicit_absence" and answer.state == "prohibit":
+        # No express grant does not establish an express prohibition.
+        return "unknown"
+    if fact.state == answer.state:
+        return "supported"
+    return "conflict"
+
+
+def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
+    if answer.state == "no_preference":
+        return {"outcome": "skipped", "evidence": [], "reason": "No preference does not filter licenses."}
+    facts = candidate.facts.get(answer.attribute_id, ())
+    if not facts:
+        return {"outcome": "unknown", "evidence": [], "reason": "No evidence for this attribute."}
+    evidence_label = ("archived observation" if any(
+        fact.qualification == "archive-observation" for fact in facts)
+        else "synthetic fixture" if any(fact.qualification == "synthetic" for fact in facts)
+        else "selected claim")
+    evidence_article = "An" if evidence_label.startswith("archived") else "A"
+    outcomes = [_fact_outcome(fact, answer) for fact in facts]
+    # Divergent qualified facts may have different scopes. Without a checked
+    # scope implication rule the result cannot be collapsed to one legal fact.
+    material = {outcome for outcome in outcomes if outcome not in {"inapplicable", "unknown"}}
+    if len(material) > 1:
+        outcome = "unknown"
+        reason = f"The {evidence_label} facts disagree or differ in applicability."
+    elif "unknown" in outcomes and material:
+        # Another potentially applicable selected fact may change the answer.
+        # Only an inapplicable fact can safely be ignored in the aggregate.
+        outcome = "unknown"
+        reason = f"The {evidence_label} includes an unresolved potentially applicable term."
+    elif "supported" in outcomes:
+        conditional_match = any(result == "supported" and
+                                (fact.state == "conditional" or fact.conditions)
+                                for fact, result in zip(facts, outcomes))
+        reason = (f"The requested condition matches a conditional term in the {evidence_label}; "
+                  "this does not verify a particular work meets it."
+                  if conditional_match else f"{evidence_article} {evidence_label} supports this choice.")
+        outcome = "supported"
+    elif "conditional" in outcomes:
+        outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
+    elif "conflict" in outcomes:
+        outcome, reason = "conflict", f"{evidence_article} {evidence_label} conflicts with this choice."
+    elif "opposing_inapplicable" in outcomes:
+        outcome, reason = "inapplicable", (
+            f"The {evidence_label} affirmatively marks this attribute inapplicable in this context.")
+    elif "inapplicable" in outcomes and "unknown" not in outcomes:
+        outcome, reason = "inapplicable", f"The {evidence_label} does not apply in this context."
+    else:
+        outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
+    assert outcome in _OUTCOMES
+    return {"outcome": outcome,
+            "evidence": [{**fact.to_dict(), "evaluation_outcome": (
+                "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
+                         for fact, fact_outcome in zip(facts, outcomes)],
+            "reason": reason}
+
+
+def _rank_key(item):
+    """Higher qualification support first; opaque identity gives stable ties."""
+    return (-item["preference_matches"], item["preference_conflicts"],
+            -item["mandatory_matches"], item["unknown_count"],
+            item["name"].casefold(), item["edition"], item["id"])
+
+
+_TIER_ORDER = {"demonstrated": 0, "conditional": 1, "unresolved": 2,
+               "preference_conflict": 3, "unassessed": 4, "excluded": 5}
+
+_CONTEXT_QUESTIONS = {
+    "activity": "Which activity does your requirement concern?",
+    "material": "Which material does your requirement concern?",
+    "expression": "Which exact license edition concerns your requirement?",
+}
+_CONTEXT_LABELS = {
+    "use-contributor-version": "Using a version containing a contributor's changes",
+    "contributor-version": "A version containing a contributor's changes",
+    "redistribute-source": "Sharing source code",
+    "covered-source": "Source code covered by this license",
+}
+_CONTEXT_ORDER = {"activity": 0, "material": 1}
+
+
+def _applicability_actions(values):
+    """Allocate action tokens outside the finite set of evidence values."""
+    occupied = set(values)
+    actions = {}
+    for name in ("other", "unsure"):
+        token = f":{name}"
+        suffix = 2
+        while token in occupied:
+            token = f":{name}:{suffix}"
+            suffix += 1
+        occupied.add(token)
+        actions[name] = token
+    return actions
+
+
+def _plain_context(value: str) -> str:
+    return _CONTEXT_LABELS.get(value, value.replace("-", " ").replace("_", " "))
+
+
+def _evidence_rank_key(item):
+    return (_TIER_ORDER[item["tier"]], *_rank_key(item))
+
+
+def _usable_for_default_question(fact: AttributeFact) -> bool:
+    # The CLI's generic question supplies no applicability context. A narrow
+    # finding can count only after the user states its material and activity.
+    default_context = {}
+    return all(default_context.get(key) == value
+               for key, value in _required_context(fact).items())
+
+
+class SelectionSession:
+    """Mutable answers over an immutable, pinned knowledge snapshot."""
+
+    def __init__(self, snapshot: KnowledgeSnapshot):
+        require(isinstance(snapshot, KnowledgeSnapshot)
+                and (snapshot.qualification != "selected-sces" or snapshot._validated_export)
+                and (snapshot.question_vocabulary_qualification != "selected-sces"
+                     or (snapshot.qualification == "selected-sces"
+                         and snapshot._validated_export)),
+                "selected recommendations or question wording require a validated qualified export snapshot")
+        self.snapshot = snapshot
+        self.definitions = {item.id: item for item in snapshot.definitions}
+        self.answers: dict[str, SelectionAnswer] = {}
+        self.context_skips: set[tuple[str, str]] = set()
+        self.history: list[dict] = []
+
+    @classmethod
+    def from_saved(cls, snapshot: KnowledgeSnapshot, saved: Mapping):
+        """Restore active and inactive decisions from a validated saved result."""
+        require(isinstance(saved, dict) and saved.get("knowledge_revision") == snapshot.revision,
+                "saved selection knowledge revision differs from the current snapshot")
+        active = saved.get("answers")
+        inactive = saved.get("inactive_answers", [])
+        skips = saved.get("applicability_skips", [])
+        require(isinstance(active, list) and isinstance(inactive, list)
+                and isinstance(skips, list), "invalid saved selection state")
+        session = cls(snapshot)
+        for row in (*active, *inactive):
+            require(isinstance(row, dict)
+                    and set(row) == {"attribute_id", "state", "strength", "conditions",
+                                     "context", "context_actions"},
+                    "invalid saved selection answer")
+            identifier = row["attribute_id"]
+            require(isinstance(identifier, str) and identifier in session.definitions
+                    and identifier not in session.answers,
+                    "duplicate or unknown saved selection answer")
+            # Existing answers are revocable even while their prerequisite is
+            # inactive. The placeholder permits the ordinary answer validator
+            # to check every saved field without inventing a temporary choice.
+            session.answers[identifier] = SelectionAnswer(identifier, "no_preference")
+            session.answer(identifier, row["state"], strength=row["strength"],
+                           conditions=row["conditions"], context=row["context"],
+                           context_actions=row["context_actions"])
+        for item in skips:
+            require(isinstance(item, dict)
+                    and set(item) == {"attribute_id", "dimension"},
+                    "invalid saved applicability skip")
+            identifier, dimension = item["attribute_id"], item["dimension"]
+            require(isinstance(identifier, str) and identifier in session.answers
+                    and session.answers[identifier].state != "no_preference"
+                    and isinstance(dimension, str) and dimension
+                    and dimension not in session.answers[identifier].context
+                    and dimension not in session.answers[identifier].context_actions
+                    and any(dimension in _required_context(fact)
+                            for candidate in snapshot.candidates
+                            for fact in candidate.facts.get(identifier, ())),
+                    "saved applicability skip does not match an answered scope")
+            session.context_skips.add((identifier, dimension))
+        current = session.progress()
+        require(current["answers"] == active
+                and current["inactive_answers"] == inactive
+                and current["applicability_skips"] == skips,
+                "saved selection activation or applicability differs from current knowledge")
+        session.history.clear()
+        return session
+
+    def _active_answers(self) -> dict[str, SelectionAnswer]:
+        active: dict[str, SelectionAnswer] = {}
+        pending = dict(self.answers)
+        while pending:
+            states = {key: answer.state for key, answer in active.items()}
+            ready = [key for key in pending if self.definitions[key].applies(states, self.definitions)]
+            if not ready:
+                break
+            for key in ready:
+                active[key] = pending.pop(key)
+        return active
+
+    def answer(self, attribute_id: str, state: str, *, strength: str = "preference",
+               conditions=(), context=None, context_actions=None):
+        require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
+        definition = self.definitions[attribute_id]
+        require(state in definition.options, f"invalid answer for {attribute_id}: {state}")
+        require(strength in STRENGTHS, f"invalid requirement strength: {strength}")
+        require(attribute_id in self.answers
+                or definition.applies({key: answer.state for key, answer in self._active_answers().items()},
+                                      self.definitions),
+                f"question is not active: {attribute_id}")
+        require(isinstance(conditions, (list, tuple))
+                and all(isinstance(item, str) and item.strip() for item in conditions),
+                "answer conditions must be nonempty strings")
+        require(state == "conditional" or not conditions,
+                "answer conditions require a conditional decision")
+        context = {} if context is None else context
+        require(isinstance(context, dict) and all(isinstance(key, str) and isinstance(value, str)
+                                                  for key, value in context.items()),
+                "invalid answer context")
+        context_actions = {} if context_actions is None else context_actions
+        require(isinstance(context_actions, dict), "invalid applicability actions")
+        normalized_actions = {}
+        for key, value in context_actions.items():
+            require(isinstance(key, str) and key and key not in context,
+                    "invalid applicability actions")
+            # Legacy saved `other` lacks the choices shown to the user. It is
+            # retained as uncertainty, never proof of inapplicability.
+            rejected = () if value == "other" else value
+            require(isinstance(rejected, (list, tuple))
+                    and all(isinstance(item, str) and item for item in rejected),
+                    "invalid applicability actions")
+            normalized_actions[key] = tuple(sorted(set(rejected)))
+        previous = self.answers.get(attribute_id)
+        self.answers[attribute_id] = SelectionAnswer(
+            attribute_id, state, strength, tuple(conditions), dict(context),
+            normalized_actions, _question_direction(definition)
+        )
+        if state == "no_preference":
+            self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
+        else:
+            self.context_skips = {item for item in self.context_skips
+                                  if item[0] != attribute_id
+                                  or item[1] not in context and item[1] not in context_actions}
+        progress = self.progress()
+        self.history.append({
+            "action": "revise" if previous else "answer", "attribute_id": attribute_id,
+            "candidate_count": progress["candidate_count"],
+        })
+        return progress
+
+    def revise(self, attribute_id: str, state: str, **kwargs):
+        require(attribute_id in self.answers, f"no earlier answer for {attribute_id}")
+        previous = self.answers[attribute_id]
+        kwargs.setdefault("strength", previous.strength)
+        kwargs.setdefault("conditions", previous.conditions if state == "conditional" else ())
+        kwargs.setdefault("context", dict(previous.context))
+        kwargs.setdefault("context_actions", {
+            key: value for key, value in previous.context_actions.items()
+            if key not in kwargs["context"]})
+        return self.answer(attribute_id, state, **kwargs)
+
+    def remove(self, attribute_id: str):
+        require(attribute_id in self.answers, f"no earlier answer for {attribute_id}")
+        del self.answers[attribute_id]
+        self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
+        progress = self.progress()
+        self.history.append({"action": "remove", "attribute_id": attribute_id,
+                             "candidate_count": progress["candidate_count"]})
+        return progress
+
+    def _context_values(self, attribute_id: str, *, ignore_context=False,
+                        revising_dimension=None) -> dict[str, set[str]]:
+        """Qualified scope values in candidates not excluded by other answers."""
+        active = self._active_answers()
+        require(not (ignore_context and revising_dimension is not None),
+                "invalid applicability revision probe")
+        if ignore_context or revising_dimension is not None:
+            # Revision choices must remain available when this very answer
+            # excluded the only candidate carrying the scoped fact. Keep
+            # all other mandatory exclusions in force.
+            other_mandatory = [answer for key, answer in active.items()
+                               if key != attribute_id and answer.strength == "mandatory"
+                               and answer.state != "no_preference"]
+            remaining = {candidate.id for candidate in self.snapshot.candidates
+                         if candidate.kind == "license" and candidate.state == "active"
+                         and all(_evaluate_one(candidate, other)["outcome"] != "conflict"
+                                 for other in other_mandatory)}
+        else:
+            remaining = {item["id"] for item in self.inspect_candidates()
+                         if item["tier"] != "excluded"}
+        answer = active[attribute_id]
+        if revising_dimension is not None:
+            # Withdraw only this dimension for the revision probe. Other
+            # selected material/activity scopes continue to bound the menu.
+            answer = SelectionAnswer(
+                answer.attribute_id, answer.state, answer.strength,
+                answer.conditions,
+                {key: value for key, value in answer.context.items()
+                 if key != revising_dimension},
+                {key: value for key, value in answer.context_actions.items()
+                 if key != revising_dimension}, answer.direction)
+        current = answer.context
+        values: dict[str, set[str]] = {}
+        for candidate in self.snapshot.candidates:
+            if candidate.id not in remaining:
+                continue
+            for fact in candidate.facts.get(attribute_id, ()):
+                if fact.state == "unresolved":
+                    continue
+                # Scoped absence can be the only finding that names a
+                # dimension needed to resolve a competing grant.
+                if not ignore_context and _fact_outcome(fact, answer) == "inapplicable":
+                    continue
+                required = _required_context(fact)
+                if not ignore_context and any(
+                        key in current and current[key] != value
+                        for key, value in required.items()):
+                    continue
+                if not ignore_context and any(
+                        key in answer.context_actions and value in answer.context_actions[key]
+                        for key, value in required.items()):
+                    continue
+                for dimension, value in required.items():
+                    if (not ignore_context and dimension != revising_dimension
+                            and (attribute_id, dimension) in self.context_skips):
+                        continue
+                    values.setdefault(dimension, set()).add(value)
+        return values
+
+    def condition_set_details(self, attribute_id: str):
+        """Return documented conditions and their exact still-applicable scopes."""
+        require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
+        active = self._active_answers()
+        other_mandatory = [answer for key, answer in active.items()
+                           if key != attribute_id and answer.strength == "mandatory"
+                           and answer.state != "no_preference"]
+        prior = active.get(attribute_id)
+        context_probe = (SelectionAnswer(
+            attribute_id, "conditional", context=prior.context,
+            context_actions=prior.context_actions,
+            direction=_question_direction(self.definitions[attribute_id]))
+            if prior is not None and prior.state != "no_preference" else None)
+        options = {}
+        for candidate in self.snapshot.candidates:
+            if candidate.kind != "license" or candidate.state != "active":
+                continue
+            if any(_evaluate_one(candidate, answer)["outcome"] == "conflict"
+                   for answer in other_mandatory):
+                continue
+            for fact in candidate.facts.get(attribute_id, ()):
+                if not fact.conditions:
+                    continue
+                if context_probe is not None and _fact_outcome(fact, context_probe) == "inapplicable":
+                    continue
+                conditions = tuple(fact.conditions)
+                scope = tuple(sorted(_required_context(fact).items()))
+                options.setdefault(conditions, set()).add(scope)
+        return tuple({"conditions": conditions,
+                      "scopes": [dict(scope) for scope in sorted(options[conditions])]}
+                     for conditions in sorted(options))
+
+    def condition_sets(self, attribute_id: str):
+        """Return complete evidence condition tuples still relevant to this answer."""
+        return tuple(item["conditions"] for item in self.condition_set_details(attribute_id))
+
+    def answer_applicability(self, attribute_id: str, dimension: str, value: str):
+        """Answer or revise a scope followup without asserting an unknown fact."""
+        active = self._active_answers()
+        require(attribute_id in active and active[attribute_id].state != "no_preference",
+                f"no active substantive answer for {attribute_id}")
+        values = self._context_values(attribute_id, ignore_context=True).get(dimension, set())
+        require(values, "unknown applicability dimension")
+        offered = self._context_values(attribute_id).get(dimension, set())
+        # A direct revision has no current prompt. Withdraw this dimension
+        # while retaining every other selected scope, then record only the
+        # values that would actually be offered in that situation.
+        if dimension in active[attribute_id].context or not offered:
+            offered = self._context_values(
+                attribute_id, revising_dimension=dimension).get(dimension, set())
+        actions = _applicability_actions(values)
+        # Saved result replay uses null as an explicit skip. Allocate the
+        # live token here so even a source value named ':unsure' is safe.
+        if value is None:
+            value = actions["unsure"]
+        legacy_other = value == "other" and value not in values
+        if value == "unsure" and value not in values:
+            # Preserve the old skip action; an exact 'unsure' fact remains selectable.
+            value = actions["unsure"]
+        require(legacy_other or value in values or value in actions.values(),
+                f"invalid applicability choice for {dimension}: {value}")
+        prior = active[attribute_id]
+        context = dict(prior.context)
+        context_actions = dict(prior.context_actions)
+        if value == actions["unsure"]:
+            context.pop(dimension, None)
+            context_actions.pop(dimension, None)
+            self.context_skips.add((attribute_id, dimension))
+        elif legacy_other or value == actions["other"]:
+            context.pop(dimension, None)
+            # Reject only the exact options displayed in this question.
+            # Other source scopes may become relevant after an earlier revision.
+            context_actions[dimension] = tuple(sorted(
+                set(context_actions.get(dimension, ())) | set(offered)))
+            self.context_skips.discard((attribute_id, dimension))
+        else:
+            context[dimension] = value
+            context_actions.pop(dimension, None)
+            self.context_skips.discard((attribute_id, dimension))
+        self.answers[attribute_id] = SelectionAnswer(
+            attribute_id, prior.state, prior.strength, prior.conditions, context,
+            context_actions, prior.direction)
+        progress = self.progress()
+        self.history.append({
+            "action": "answer_applicability", "attribute_id": attribute_id,
+            "dimension": dimension, "value": value,
+            "candidate_count": progress["candidate_count"],
+        })
+        return progress
+
+    def _next_applicability_question(self):
+        for attribute_id, answer in self._active_answers().items():
+            if answer.state == "no_preference":
+                continue
+            values = self._context_values(attribute_id)
+            pending = [(dimension, options) for dimension, options in values.items()
+                       if dimension not in answer.context
+                       and (attribute_id, dimension) not in self.context_skips]
+            if not pending:
+                continue
+            dimension, options = min(
+                pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
+                                           len(item[1]), item[0]))
+            choices = sorted(options)
+            actions = _applicability_actions(
+                self._context_values(attribute_id, ignore_context=True).get(dimension, options))
+            labels = {value: _plain_context(value) for value in choices}
+            labels.update({actions["other"]: "A different situation",
+                           actions["unsure"]: "I'm not sure"})
+            label_counts = Counter(labels.values())
+            labels = {value: (f"{label} [exact: {value}]"
+                              if label_counts[label] > 1 else label)
+                      for value, label in labels.items()}
+            return {
+                "id": f"{attribute_id}.context.{dimension}",
+                "kind": "applicability", "attribute_id": attribute_id,
+                "dimension": dimension,
+                "question": _CONTEXT_QUESTIONS.get(
+                    dimension,
+                    f"Which {_plain_context(dimension)} does your requirement concern?"),
+                "options": choices + [actions["other"], actions["unsure"]],
+                "option_labels": labels,
+                "consequences": {
+                    actions["other"]: "The listed scoped findings may not apply to your situation.",
+                    actions["unsure"]: "These findings remain uncertain for your situation.",
+                },
+                "context_for": self.definitions[attribute_id].question,
+            }
+        return None
+
+    def inspect_candidates(self):
+        active = self._active_answers()
+        population = [item for item in self.snapshot.candidates
+                      if item.kind == "license" and item.state == "active"]
+        records = []
+        substantive = {key: answer for key, answer in active.items()
+                       if answer.state != "no_preference"}
+        for candidate in population:
+            evaluations = {key: _evaluate_one(candidate, answer)
+                           for key, answer in active.items()}
+            mandatory = [(active[key], evaluation) for key, evaluation in evaluations.items()
+                         if active[key].strength == "mandatory" and active[key].state != "no_preference"]
+            preferences = [(active[key], evaluation) for key, evaluation in evaluations.items()
+                           if active[key].strength == "preference" and active[key].state != "no_preference"]
+            has_conflict = any(item["outcome"] == "conflict" for _, item in mandatory)
+            has_unknown = any(evaluations[key]["outcome"] in {"unknown", "inapplicable"}
+                              for key in substantive)
+            has_conditional = any(evaluations[key]["outcome"] == "conditional"
+                                  for key in substantive)
+            has_supported = any(evaluations[key]["outcome"] == "supported"
+                                for key in substantive)
+            if has_conflict:
+                tier = "excluded"
+            elif not substantive:
+                tier = "unassessed"
+            elif has_unknown:
+                tier = "unresolved"
+            elif has_conditional:
+                tier = "conditional"
+            elif not has_supported:
+                tier = "preference_conflict"
+            else:
+                tier = "demonstrated"
+            record = {
+                "id": candidate.id, "name": candidate.name, "edition": candidate.edition,
+                "identifiers": list(candidate.identifiers), "tier": tier,
+                "mandatory_matches": sum(item["outcome"] == "supported" for _, item in mandatory),
+                "preference_matches": sum(item["outcome"] == "supported" for _, item in preferences),
+                "preference_conflicts": sum(item["outcome"] == "conflict" for _, item in preferences),
+                "unknown_count": sum(item["outcome"] in {"unknown", "inapplicable"}
+                                     for item in evaluations.values()),
+                "evaluations": evaluations,
+            }
+            records.append(record)
+        return sorted(records, key=_evidence_rank_key)
+
+    def _score_question(self, definition: AttributeDefinition, candidates: list[dict]):
+        if not candidates:
+            return None
+        states = []
+        scoped_candidates = 0
+        by_id = {item.id: item for item in self.snapshot.candidates}
+        direction = _question_direction(definition)
+        probes = [SelectionAnswer(definition.id, option, direction=direction)
+                  for option in definition.options if option != "no_preference"]
+        if "conditional" in definition.options:
+            condition_sets = sorted({tuple(fact.conditions)
+                                     for record in candidates
+                                     for fact in by_id[record["id"]].facts.get(definition.id, ())
+                                     if fact.conditions})
+            probes.extend(SelectionAnswer(definition.id, "conditional",
+                                          conditions=conditions, direction=direction)
+                          for conditions in condition_sets)
+        for record in candidates:
+            candidate = by_id[record["id"]]
+            facts = candidate.facts.get(definition.id, ())
+            # The key is the actual evaluator's result for every reachable
+            # answer, including documented conditional choices. Raw claim
+            # predicates can differ while producing the same user outcome.
+            outcomes = tuple(_evaluate_one(candidate, answer)["outcome"]
+                             for answer in probes)
+            qualified = [fact for fact in facts
+                         if fact.state not in {"unresolved", "inapplicable"}]
+            usable = [fact for fact in qualified if _usable_for_default_question(fact)]
+            state = outcomes if usable and any(
+                outcome not in {"unknown", "inapplicable"} for outcome in outcomes) else None
+            if state is None and qualified and len(usable) < len(qualified):
+                scoped_candidates += 1
+            states.append(state)
+        total_pairs = max(1, len(states) * (len(states) - 1) / 2)
+        counts = Counter(state for state in states if state is not None)
+        known = sum(counts.values())
+        unknown = len(states) - known - scoped_candidates
+        # An unknown option is never evidence of a different legal answer.
+        # Compare only options resolved on both sides; documented outcomes
+        # versus wholly unknown candidates contribute the smaller signal below.
+        distinct = sum(left_count * right_count
+                       for i, (left, left_count) in enumerate(counts.items())
+                       for right, right_count in list(counts.items())[i + 1:]
+                       if any(a != b and a not in {"unknown", "inapplicable"}
+                              and b not in {"unknown", "inapplicable"}
+                              for a, b in zip(left, right)))
+        known_unknown = known * unknown
+        # Scoped findings are question signal, not generic proof. They justify
+        # asking the attribute and then a precise applicability followup, but
+        # never count as a known yes/no for candidate elimination.
+        scoped_signal = scoped_candidates * (unknown + known) + 0.1 * scoped_candidates
+        information = (distinct + 0.2 * known_unknown + 0.1 * scoped_signal) / total_pairs
+        if information <= 0:
+            return None
+        score = information / (1 + 0.3 * (definition.complexity - 1))
+        return {
+            "attribute_id": definition.id, "score": score,
+            "information": information, "known_candidates": sum(value is not None for value in states),
+            "unknown_candidates": unknown,
+            "distinct_known_states": len({value for value in states if value is not None}),
+            "complexity": definition.complexity,
+            "scoped_candidates": scoped_candidates,
+        }
+
+    def _unlock_signal(self, attribute_id, score_for, memo, seen=frozenset(), possible=None):
+        """Best information reachable under every prerequisite on a question path."""
+        if attribute_id in seen:
+            return None
+        if possible is None:
+            possible = {key: (frozenset((self.answers[key].state,))
+                              if key in self.answers else frozenset(definition.options))
+                        for key, definition in self.definitions.items()}
+        memo_key = (attribute_id, tuple(sorted(
+            (key, tuple(sorted(states))) for key, states in possible.items())))
+        if memo_key in memo:
+            return memo[memo_key]
+        seen = seen | {attribute_id}
+        best = None
+
+        def constrain_ancestors(identifier, choices):
+            # The validated activation graph is acyclic. Each ancestor's own
+            # activation rule is independent of which child reached it, while
+            # all children can still narrow its available answer states.
+            pending = [identifier]
+            visited = set()
+            while pending:
+                current = pending.pop()
+                if current in visited:
+                    continue
+                visited.add(current)
+                definition = self.definitions[current]
+                for parent in definition.activate_when:
+                    eligible = frozenset(
+                        state for state in choices[parent]
+                        if definition.prerequisite_matches(parent, state,
+                                                           self.definitions))
+                    if not eligible:
+                        return False
+                    choices[parent] = eligible
+                    pending.append(parent)
+            return True
+
+        for child in self.snapshot.definitions:
+            if attribute_id not in child.activate_when:
+                continue
+            narrowed = dict(possible)
+            if not constrain_ancestors(child.id, narrowed):
+                continue
+            direct = None if child.id in self.answers else score_for(child.id)
+            nested = self._unlock_signal(child.id, score_for, memo, seen, narrowed)
+            for item in (direct, nested):
+                if item is not None and (best is None or item["score"] > best["score"]):
+                    best = item
+        memo[memo_key] = best
+        return best
+
+    def next_question(self):
+        applicability = self._next_applicability_question()
+        if applicability is not None:
+            return applicability
+        active = self._active_answers()
+        states = {key: answer.state for key, answer in active.items()}
+        candidates = [item for item in self.inspect_candidates() if item["tier"] != "excluded"]
+        direct_scores = {}
+        unlock_scores = {}
+
+        def score_for(identifier):
+            if identifier not in direct_scores:
+                direct_scores[identifier] = self._score_question(
+                    self.definitions[identifier], candidates)
+            return direct_scores[identifier]
+
+        scores = []
+        for definition in self.snapshot.definitions:
+            if definition.id in self.answers or not definition.applies(states, self.definitions):
+                continue
+            item = score_for(definition.id)
+            unlock = self._unlock_signal(definition.id, score_for, unlock_scores)
+            if unlock is not None:
+                unlock_score = 0.5 * unlock["score"] / (
+                    1 + 0.3 * (definition.complexity - 1))
+                if item is None:
+                    item = {"attribute_id": definition.id, "score": unlock_score,
+                            "information": 0, "known_candidates": 0,
+                            "unknown_candidates": len(candidates),
+                            "distinct_known_states": 0,
+                            "complexity": definition.complexity,
+                            "scoped_candidates": 0}
+                else:
+                    item = {**item, "score": max(item["score"], unlock_score)}
+            if item is not None:
+                scores.append(item)
+        if not scores:
+            return None
+        best = max(item["score"] for item in scores)
+        # Comparable information values favor shorter, simpler questions.
+        near = [item for item in scores if item["score"] >= 0.95 * best]
+        chosen = min(near, key=lambda item: (item["complexity"], -item["score"], item["attribute_id"]))
+        definition = self.definitions[chosen["attribute_id"]]
+        question = definition.to_dict()
+        # Selected term claims do not qualify arbitrary catalog consequences.
+        if self.snapshot.question_vocabulary_qualification not in {"selected-sces", "synthetic"}:
+            question["consequences"] = {}
+            question["option_labels"] = {
+                option: DEFAULT_DECISION_LABELS.get(option, option.replace("_", " "))
+                for option in definition.options}
+        return {**question,
+                "selection_score": round(chosen["score"], 8),
+                "known_candidates": chosen["known_candidates"],
+                "unknown_candidates": chosen["unknown_candidates"],
+                "distinct_known_states": chosen["distinct_known_states"],
+                "scoped_candidates": chosen["scoped_candidates"]}
+
+    def progress(self):
+        records = self.inspect_candidates()
+        eligible = [item for item in records if item["tier"] != "excluded"]
+        active = self._active_answers()
+        next_question = self.next_question()
+        return {
+            "knowledge_revision": self.snapshot.revision,
+            "knowledge_qualification": self.snapshot.qualification,
+            "question_vocabulary_qualification": self.snapshot.question_vocabulary_qualification,
+            "population_count": len(records), "candidate_count": len(eligible),
+            "tiers": {tier: sum(item["tier"] == tier for item in records)
+                      for tier in ("demonstrated", "conditional", "unresolved",
+                                   "preference_conflict", "unassessed", "excluded")},
+            "answers": [answer.to_dict() for answer in active.values()],
+            "applicability_skips": [
+                {"attribute_id": attribute, "dimension": dimension}
+                for attribute, dimension in sorted(self.context_skips)
+            ],
+            "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
+                                 if key not in active],
+            "next_question": next_question,
+            "complete": next_question is None,
+        }
+
+    def result(self):
+        records = self.inspect_candidates()
+        eligible = [item for item in records if item["tier"] != "excluded"]
+        demonstrated = sorted((item for item in eligible if item["tier"] == "demonstrated"),
+                              key=_rank_key)
+        uncertain = [item for item in eligible if item["tier"] not in
+                     {"demonstrated", "preference_conflict"}]
+        active = self._active_answers()
+        substantive = any(answer.state != "no_preference" for answer in active.values())
+        front_runners = []
+        if substantive and demonstrated:
+            top = _rank_key(demonstrated[0])[:4]
+            front_runners = [item for item in demonstrated if _rank_key(item)[:4] == top]
+        unique = (substantive and len(front_runners) == 1 and not uncertain
+                  and self.snapshot.qualification != "archive-observation")
+        recommended = front_runners[0] if unique else None
+        if recommended is not None:
+            candidate = next(item for item in self.snapshot.candidates
+                             if item.id == recommended["id"])
+            recommended = {**recommended,
+                           "known_terms": {key: [fact.to_dict() for fact in values]
+                                           for key, values in sorted(candidate.facts.items())}}
+        conflicts = []
+        single_revision_suffices = False
+        if not eligible:
+            mandatory = {key: answer for key, answer in active.items()
+                         if answer.strength == "mandatory" and answer.state != "no_preference"}
+            active_candidates = [candidate for candidate in self.snapshot.candidates
+                                 if candidate.kind == "license" and candidate.state == "active"]
+            outcomes = {candidate.id: {key: _evaluate_one(candidate, answer)["outcome"]
+                                       for key, answer in mandatory.items()}
+                        for candidate in active_candidates}
+            conflicts = [key for key in mandatory
+                         if any(row[key] == "conflict" for row in outcomes.values())]
+            # A parent answer can activate several conflicting details even
+            # when the parent itself has no contrary evidence. Recompute the
+            # whole active set after revising each substantive answer.
+            for key, answer in active.items():
+                if answer.state == "no_preference":
+                    continue
+                revised = SelectionSession(self.snapshot)
+                revised.answers = dict(self.answers)
+                revised.context_skips = set(self.context_skips)
+                revised.answers[key] = SelectionAnswer(
+                    key, "no_preference", answer.strength)
+                revised.context_skips = {item for item in revised.context_skips
+                                         if item[0] != key}
+                if any(item["tier"] != "excluded"
+                       for item in revised.inspect_candidates()):
+                    single_revision_suffices = True
+                    break
+        return {
+            **self.progress(),
+            "status": ("no_substantive_answers" if not substantive
+                       else "unverified_archive" if self.snapshot.qualification == "archive-observation"
+                       else "no_candidate" if not eligible else "unique_supported" if unique
+                       else "supported_with_uncertainty" if len(front_runners) == 1
+                       else "unresolved_or_tied"),
+            "recommended": recommended,
+            "unique": unique,
+            "front_runners": front_runners,
+            "best_supported": sorted(eligible, key=_evidence_rank_key)[:10] if substantive else [],
+            "uncertain_alternatives_count": len(uncertain),
+            "alternatives": sorted((item for item in eligible
+                                    if recommended is None or item["id"] != recommended["id"]),
+                                   key=_evidence_rank_key)[:10],
+            "conflicting_requirements": conflicts,
+            "excluded_candidates": [item for item in records if item["tier"] == "excluded"]
+            if not eligible else [],
+            "single_revision_suffices": single_revision_suffices if not eligible else None,
+            "reconsideration": (
+                "Revise one evidenced conflicting requirement or consider custom generation."
+                if not eligible and single_revision_suffices else
+                "Multiple mandatory requirements conflict with every candidate; review their combination or consider custom generation."
+                if not eligible and conflicts else
+                "No active license candidate is available for these requirements."
+                if not eligible else None),
+        }
+
+    def to_dict(self):
+        progress = self.progress()
+        return {"knowledge_revision": self.snapshot.revision,
+                "answers": progress["answers"],
+                "inactive_answers": progress["inactive_answers"],
+                "applicability_skips": progress["applicability_skips"],
+                "history": list(self.history), "progress": progress}

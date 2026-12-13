@@ -20,9 +20,14 @@ The [archived provisional question vocabulary](attribute-vocabulary-v1-snapshot.
 
 The candidate in this pull request retains the 0.2.71 selection on `main`, which has no selected normalized attribute claims. This pull request makes no selection or qualification claim about later, unmerged candidates. Further provisional pilot findings remain outside this pull request pending their own evidence and selection gates.
 
+The earlier CDDL 1.1 executable-source pilot packet was withdrawn from this
+candidate after an exact edition mismatch with the selected canonical identity.
+Its prior Git objects remain available for audit; any corrected projection needs
+new edition-bound research and independent review before selection.
+
 No packet is promoted by its presence here. A future production attribute
 binding requires a selected qualified claim and an exact supported mapping
-under a predicate adopted by that candidate's pinned SCES policy. This research-only PR changes no SCES predicate adoption and contains no
+under a predicate adopted by that candidate's pinned SCES policy. This engine PR changes no SCES predicate adoption and contains no
 selected normalized attribute claim or mapping.
 Production clauses require selected meaning, reuse, and composition claims,
 including exact text and interaction checks. This pull request contains no
