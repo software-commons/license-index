@@ -129,6 +129,7 @@ class GenerationSession:
                        f"{variable_sources.get(variable)} and {source}")
                 variable_sources[variable] = source
         self._parameter_variables = frozenset(variable_sources)
+        self._parameter_variable_sources = tuple(sorted(variable_sources.items()))
         _check(library.knowledge_revision == knowledge_revision,
                "clause library and attribute knowledge revisions differ")
         _check(not library.synthetic or allow_synthetic,
@@ -379,6 +380,20 @@ class GenerationSession:
             missing = item.get("variables", ())
             if missing:
                 name = missing[0]
+                source = dict(self._parameter_variable_sources).get(name)
+                if source is not None:
+                    identifier, parameter = source
+                    if parameter == "condition":
+                        return {"id": f"condition:{identifier}", "kind": "condition",
+                                "attribute": identifier,
+                                "text": "What exact condition or scope should apply to this choice?",
+                                "reason": "The supplied condition is outside the qualified clause choices."}
+                    rule = self.by_id[identifier].parameters[parameter]
+                    return {"id": f"parameter:{identifier}:{parameter}",
+                            "kind": "parameter", "category": self.by_id[identifier].category,
+                            "text": rule["prompt"], "attribute": identifier,
+                            "parameter": parameter, "type": rule["type"],
+                            "reason": "The supplied detail is outside the qualified clause choices."}
                 return {"id": f"variable:{name}", "kind": "variable", "variable": name,
                         "text": f"What exact value should appear for {name.replace('_', ' ').lower()}?",
                         "reason": "The selected qualified clause requires this text field."}

@@ -2002,6 +2002,36 @@ class PackageTests(unittest.TestCase):
         self.assertIsNone(rejected["text"])
         self.assertIn("PROJECT_NAME", rejected["unsupported"][0]["variables"])
 
+    def test_invalid_qualified_parameter_contract_can_be_revised(self):
+        governing = AttributeDefinition(
+            id="governing_law", category="administration", complexity=1,
+            question="Which jurisdiction should govern?",
+            options=("require", "no_preference"),
+            parameters={"jurisdiction": {"type": "string",
+                                         "prompt": "Name the jurisdiction.",
+                                         "required_when": ["require"]}})
+        record = clause("named-law", "Law {{GOVERNING_LAW_JURISDICTION}}.",
+                        [("governing_law", "require")])
+        record["variables"] = ["GOVERNING_LAW_JURISDICTION"]
+        record["variable_contracts"] = {
+            "GOVERNING_LAW_JURISDICTION": {"kind": "enum", "values": ["US", "CA"]}}
+        catalog = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [record], "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession((governing,), catalog,
+                                    knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        current.answer("category:administration", "specify")
+        current.answer("governing_law", "require",
+                       parameters={"jurisdiction": "ZZ"})
+        question = current.next_question()
+        self.assertEqual(question["id"], "parameter:governing_law:jurisdiction")
+        self.assertEqual(question["kind"], "parameter")
+        self.assertIsNone(current.package()["LICENSE"])
+        current.answer(question["id"], "US")
+        self.assertEqual(current.package()["LICENSE"], "Law US.\n")
+
     def test_stale_variable_does_not_block_valid_revised_composition(self):
         original = clause("named-permit", "Permit {{PROJECT_NAME}}.",
                           [("usage", "permit")], order=1)
