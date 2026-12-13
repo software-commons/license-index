@@ -79,7 +79,9 @@ def _checked_archived_entities(snapshot, entities, selected):
                     and claim.get("subject") == "e-" + entity["id"]
                     and claim.get("predicate") == predicate
                     and claim.get("value") == value
-                    and claim.get("scope") == scope,
+                    and claim.get("scope") == scope
+                    and (predicate not in {"instrument-identity", "spdx-membership"}
+                         or claim.get("polarity") == "affirmative"),
                     "offline entity binding differs from selected claim")
     # Checking only retained entity bindings permits matching omissions from
     # the entity and projection while the exact selected claim remains. Two
@@ -118,6 +120,7 @@ def _checked_archived_entities(snapshot, entities, selected):
     selected_active = set()
     for claim in selected.values():
         if (claim.get("predicate") != "instrument-identity"
+                or claim.get("polarity") != "affirmative"
                 or not isinstance(claim.get("value"), str)):
             continue
         try:

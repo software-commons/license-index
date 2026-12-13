@@ -445,9 +445,12 @@ class FrameworkTests(unittest.TestCase):
                 "statement": "Synthetic grant for parser qualification.",
                 "conditions": [], "limitations": ["Only this synthetic fixture."],
             },
-            "dependencies": [{"basis": {"kind": "source", "id": "synthetic", "revision": 1},
+            "dependencies": [{"claim": {"kind": "claim", "id": "tagged", "revision": 1},
+                              "basis": {"kind": "source", "id": "synthetic", "revision": 1},
                               "relation": "support", "citation": {"locator": "fixture"}}],
         }
+        tagged["dependencies"][0]["claim"]["id"] = tagged["claim"]["id"]
+        tagged["dependencies"][0]["claim"]["revision"] = tagged["claim"]["revision"]
         legacy = {"claim": {**tagged["claim"], "id": "legacy", "scope": {}, "value": "permit"}}
         export = {"release": report, "entities": [{
             "id": identifier, "name": "Synthetic", "kind": "license", "state": "active",
@@ -812,10 +815,12 @@ class FrameworkTests(unittest.TestCase):
                                 "name": "Fixture", "identity_scope": {"edition": "fixture"},
                                 "candidate_ids": [identifier], "crosswalks": []}],
                   "claims": [{"claim": claim, "dependencies": [{
+                      "claim": source_ref,
                       "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
                       "relation": "support", "citation": {"locator": "source text"}}]},
                              {"claim": mapping_claim,
-                              "dependencies": [{"basis": source_ref,
+                              "dependencies": [{"claim": mapping_ref,
+                                                "basis": source_ref,
                                                 "relation": "premise"}]}]}
         from tools.qualification import _binding_specs
         entity = export["entities"][0]
@@ -825,7 +830,8 @@ class FrameworkTests(unittest.TestCase):
         identity_ref, predicate, value, scope = next(_binding_specs(entity))
         export["claims"].append({"claim": {
             **identity_ref, "predicate": predicate, "value": value, "scope": scope,
-            "subject": "e-" + identifier}, "dependencies": []})
+            "subject": "e-" + identifier, "polarity": "affirmative"},
+            "dependencies": []})
         binding = {"claim": source_ref, "mapping_claim": mapping_ref,
                    "attribute_id": "commercial_use", "state": "permit",
                    "conditions": [], "applicability": {}}
@@ -922,6 +928,16 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(from_claim.candidates[0].facts["commercial_use"][0].to_dict(),
                          fact.to_dict())
         self.assertEqual(len(snapshot.candidates[0].facts["commercial_use"]), 1)
+        wrong_premise_owner = json.loads(json.dumps(export))
+        wrong_premise_owner["claims"][1]["dependencies"][0]["claim"] = source_ref
+        with self.assertRaisesRegex(DataError, "does not bind its source"):
+            KnowledgeSnapshot._from_pinned_export(
+                wrong_premise_owner, (definition("commercial_use"),))
+        wrong_source_owner = json.loads(json.dumps(export))
+        wrong_source_owner["claims"][0]["dependencies"][0]["claim"] = mapping_ref
+        with self.assertRaisesRegex(DataError, "exact owner"):
+            KnowledgeSnapshot._from_pinned_export(
+                wrong_source_owner, (definition("commercial_use"),))
         # Separate reviewed mapping claims can project one source term to
         # different applicability scopes without collapsing either fact.
         scoped = json.loads(json.dumps(export))
@@ -931,6 +947,7 @@ class FrameworkTests(unittest.TestCase):
         source_form["value"] = json.dumps(source_value)
         binary_form = json.loads(json.dumps(scoped["claims"][1]))
         binary_form["claim"]["id"] = "synthetic-selected-mapping-binary"
+        binary_form["dependencies"][0]["claim"]["id"] = binary_form["claim"]["id"]
         binary_value = json.loads(binary_form["claim"]["value"])
         binary_value["applicability"] = {"representation": "binary-form"}
         binary_form["claim"]["value"] = json.dumps(binary_value)

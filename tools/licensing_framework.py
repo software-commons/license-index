@@ -719,8 +719,9 @@ class KnowledgeSnapshot:
                 require(isinstance(dependency, dict)
                         and isinstance(dependency.get("relation"), str)
                         and dependency["relation"]
-                        and isinstance(dependency.get("basis"), dict),
-                        "selected dependency lacks its role or basis")
+                        and isinstance(dependency.get("basis"), dict)
+                        and dependency.get("claim") == owner,
+                        "selected dependency lacks its exact owner, role or basis")
                 result.append({**dependency, "owner_claim": owner})
             return tuple(result)
 
@@ -864,6 +865,7 @@ class KnowledgeSnapshot:
                     and any(dependency.get("relation") == "premise"
                             and _exact_claim_ref(dependency.get("basis"))
                             and dependency["basis"] == ref
+                            and dependency.get("claim") == mapping_ref
                             for dependency in mapping_item.get("dependencies", ())),
                     f"selected mapping claim does not bind its source and output: {mapping_key}")
             conditions = tuple(dict.fromkeys([

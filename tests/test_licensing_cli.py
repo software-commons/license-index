@@ -467,12 +467,20 @@ class LicensingCliTests(unittest.TestCase):
                      "relations": [], "identity_claim": {
                          "kind": "claim", "id": "second-identity", "revision": 1}}]
         bound = [{"claim": {**ref, "subject": "e-" + entity["id"],
-                             "predicate": predicate, "value": value, "scope": scope}}
+                             "predicate": predicate, "value": value, "scope": scope,
+                             "polarity": "affirmative"}}
                  for entity in entities for ref, predicate, value, scope in _binding_specs(entity)]
         selected = [*bound, {"claim": {"kind": "claim", "id": "term", "revision": 1,
                                        "subject": "e-" + first}}]
         self.assertEqual(_checked_archived_projection(raw, selected, entities).qualification,
                          "archive-observation")
+        for ident in ("first-identity", "first-spdx"):
+            changed = json.loads(json.dumps(selected))
+            next(row for row in changed if row["claim"]["id"] == ident)["claim"][
+                "polarity"] = "documented-absence"
+            with self.subTest(ident=ident), self.assertRaisesRegex(
+                    DataError, "entity binding differs"):
+                _checked_archived_projection(raw, changed, entities)
         # The second license has no facts or outgoing relations. It must still
         # survive the offline archive because its identity claim is selected.
         truncated = json.loads(json.dumps(raw))
@@ -582,7 +590,8 @@ class LicensingCliTests(unittest.TestCase):
             ref, predicate, value, scope = next(_binding_specs(entity))
             claims = encode([*json.loads(claims), {"claim": {
                 **ref, "subject": "e-" + entity["id"],
-                "predicate": predicate, "value": value, "scope": scope}}])
+                "predicate": predicate, "value": value, "scope": scope,
+                "polarity": "affirmative"}}])
             entities = encode([entity])
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
