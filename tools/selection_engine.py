@@ -321,7 +321,7 @@ class SelectionSession:
         pending = dict(self.answers)
         while pending:
             states = {key: answer.state for key, answer in active.items()}
-            ready = [key for key in pending if self.definitions[key].applies(states)]
+            ready = [key for key in pending if self.definitions[key].applies(states, self.definitions)]
             if not ready:
                 break
             for key in ready:
@@ -335,7 +335,8 @@ class SelectionSession:
         require(state in definition.options, f"invalid answer for {attribute_id}: {state}")
         require(strength in STRENGTHS, f"invalid requirement strength: {strength}")
         require(attribute_id in self.answers
-                or definition.applies({key: answer.state for key, answer in self._active_answers().items()}),
+                or definition.applies({key: answer.state for key, answer in self._active_answers().items()},
+                                      self.definitions),
                 f"question is not active: {attribute_id}")
         require(isinstance(conditions, (list, tuple))
                 and all(isinstance(item, str) and item.strip() for item in conditions),
@@ -717,7 +718,7 @@ class SelectionSession:
 
         scores = []
         for definition in self.snapshot.definitions:
-            if definition.id in self.answers or not definition.applies(states):
+            if definition.id in self.answers or not definition.applies(states, self.definitions):
                 continue
             item = score_for(definition.id)
             unlock = self._unlock_signal(definition.id, score_for, unlock_scores)

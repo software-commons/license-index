@@ -18,12 +18,13 @@ from tools.licensing_cli import _format_selection, _read_condition_choice
 from tools.selection_engine import SelectionSession
 
 
-def definition(identifier, *, complexity=1, options=None, activate_when=None):
+def definition(identifier, *, complexity=1, options=None, activate_when=None, direction=None):
     return AttributeDefinition(
         id=identifier, category="synthetic", question=f"What about {identifier}?",
         complexity=complexity,
         options=tuple(options or ("permit", "prohibit", "conditional", "no_preference")),
         activate_when=activate_when or {},
+        direction=direction,
     )
 
 
@@ -322,9 +323,22 @@ class FrameworkTests(unittest.TestCase):
                 load_definitions(json.dumps({"version": "1.0.0",
                                              "attributes": rows}).encode())
         rows[0]["options"].append("conditional")
+        rows[1]["activate_when"] = {"parent": ["require"]}
+        with self.assertRaisesRegex(DataError, "unreachable licensing question activation"):
+            load_definitions(json.dumps({"version": "1.0.0",
+                                         "attributes": rows}).encode())
         rows[1]["activate_when"] = {"parent": ["permit"]}
-        self.assertEqual(len(load_definitions(json.dumps({
-            "version": "1.0.0", "attributes": rows}).encode())), 2)
+        loaded = load_definitions(json.dumps({
+            "version": "1.0.0", "attributes": rows}).encode())
+        self.assertEqual(len(loaded), 2)
+        by_id = {item.id: item for item in loaded}
+        self.assertTrue(by_id["child"].applies({"parent": "conditional"}, by_id))
+        rows[0]["options"] = ["require", "conditional", "no_preference"]
+        rows[1]["activate_when"] = {"parent": ["require"]}
+        loaded = load_definitions(json.dumps({
+            "version": "1.0.0", "attributes": rows}).encode())
+        by_id = {item.id: item for item in loaded}
+        self.assertTrue(by_id["child"].applies({"parent": "conditional"}, by_id))
 
     def test_binding_manifest_is_release_pinned(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attribute-bindings/v1.json"
@@ -1844,7 +1858,8 @@ class SelectionTests(unittest.TestCase):
 
     def test_conditional_parent_unlocks_distinguishing_child(self):
         definitions = (
-            definition("parent", options=("conditional", "no_preference")),
+            definition("parent", options=("conditional", "no_preference"),
+                       direction="grant"),
             definition("child", activate_when={"parent": ("permit",)}),
         )
         snapshot = KnowledgeSnapshot.from_fixture(definitions, [

@@ -211,7 +211,7 @@ class GenerationSession:
         while pending:
             states = {identifier: record["decision"] for identifier, record in active.items()}
             ready = sorted(identifier for identifier in pending
-                           if self.by_id[identifier].applies(states))
+                           if self.by_id[identifier].applies(states, self.by_id))
             if not ready:
                 break
             for identifier in ready:
@@ -321,7 +321,7 @@ class GenerationSession:
                                          + " category before answering this follow-up."),
                                 "question_ids": [f"category:{definition.category}"],
                                 "options": ["revise"]}
-                    if not definition.applies(decisions):
+                    if not definition.applies(decisions, self.by_id):
                         return {"id": f"resolve:{rule['id']}:prerequisite",
                                 "kind": "resolution", "text": rule["message"],
                                 "question_ids": sorted(definition.activate_when),
@@ -347,7 +347,7 @@ class GenerationSession:
         eligible = [definition for definition in self.definitions
                     if self.category_answers.get(definition.category) == "specify"
                     and definition.id not in self._active_records()
-                    and definition.applies(decisions)]
+                    and definition.applies(decisions, self.by_id)]
         focused = [definition for definition in eligible
                    if definition.category == self.focus_category]
         if focused:
@@ -487,7 +487,7 @@ class GenerationSession:
             definition = self.by_id.get(question_id)
             _check(definition is not None, f"unknown licensing attribute: {question_id}")
             _check(self.category_answers.get(definition.category) == "specify"
-                   and definition.applies(self._effective_decisions()),
+                   and definition.applies(self._effective_decisions(), self.by_id),
                    f"question {question_id} is not currently applicable")
             choice = _normalize(decision)
             _check(choice in definition.options, f"invalid decision for {question_id}: {choice}")
@@ -822,7 +822,7 @@ class GenerationSession:
             composition["clauses"] = []
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
-                      and definition.applies(self._effective_decisions())
+                      and definition.applies(self._effective_decisions(), self.by_id)
                       and definition.id not in self._active_records()]
         incomplete = bool(analysis["unanswered_categories"] or unanswered or any(
             issue["kind"] != "unresolved-rule-context" for issue in analysis["issues"]))

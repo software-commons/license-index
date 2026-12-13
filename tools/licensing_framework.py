@@ -100,6 +100,17 @@ def _plain(value):
     return value
 
 
+def _question_direction(definition):
+    if definition.direction is not None:
+        return definition.direction
+    options = set(definition.options)
+    if "permit" in options and "require" not in options:
+        return "grant"
+    if "require" in options and "permit" not in options:
+        return "duty"
+    return None
+
+
 @dataclass(frozen=True)
 class AttributeDefinition:
     id: str
@@ -207,13 +218,17 @@ class AttributeDefinition:
             "parameters": _plain(self.parameters), "direction": self.direction,
         }
 
-    def applies(self, answers: Mapping[str, str]) -> bool:
-        # A conditional grant still permits the parent activity subject to a
-        # condition, so follow-up obligations for that activity remain relevant.
-        return all(answers.get(key) in states
-                   or (answers.get(key) == "conditional"
-                       and ({"permit", "require"} & set(states)))
-                   for key, states in self.activate_when.items())
+    def applies(self, answers: Mapping[str, str],
+                parents: Mapping[str, "AttributeDefinition"] | None = None) -> bool:
+        def matches(key, states):
+            if answers.get(key) in states:
+                return True
+            if answers.get(key) != "conditional" or parents is None or key not in parents:
+                return False
+            direction = _question_direction(parents[key])
+            return ((direction == "grant" and "permit" in states)
+                    or (direction == "duty" and "require" in states))
+        return all(matches(key, states) for key, states in self.activate_when.items())
 
 
 def _licensing_json(source: Path | bytes):
@@ -235,9 +250,11 @@ def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
     for definition in definitions:
         for parent, states in definition.activate_when.items():
             options = set(by_id[parent].options)
+            direction = _question_direction(by_id[parent])
             require(bool(options & set(states))
-                    or ("conditional" in options
-                        and bool({"permit", "require"} & set(states))),
+                    or ("conditional" in options and
+                        ((direction == "grant" and "permit" in states)
+                         or (direction == "duty" and "require" in states))),
                     f"unreachable licensing question activation: {definition.id} via {parent}")
     # Check longer cycles as well; otherwise neither engine could reach a question.
     def visit(identifier, visiting, visited):
