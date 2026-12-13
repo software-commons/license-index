@@ -75,7 +75,9 @@ def load_knowledge(catalog, policy):
                                            selected_claims=claims)
         return KnowledgeSnapshot._from_pinned_export(
             export, definitions, bindings=bindings,
-            bindings_reviewed=True), {
+            bindings_reviewed=True,
+            question_vocabulary_qualification=(
+                "unqualified-working-tree" if legacy_catalogs else "selected-sces")), {
             "release": report, "claims": claims, "entities": export["entities"],
             "definitions_bytes": source_bytes[DEFINITIONS],
             "clauses_bytes": clause_bytes,
@@ -481,9 +483,6 @@ def generate_command(catalog, args):
         snapshot, library,
         context=context,
         category_prompts=load_category_prompts(provenance["definitions_bytes"]),
-        question_vocabulary_qualification=(
-            "unqualified-working-tree" if provenance.get("legacy_question_vocabulary")
-            else None),
     )
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")

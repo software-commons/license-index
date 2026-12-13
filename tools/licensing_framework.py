@@ -409,6 +409,7 @@ class KnowledgeSnapshot:
     candidates: tuple[LicenseCandidate, ...]
     qualification: str
     source_commit: str | None = None
+    question_vocabulary_qualification: str | None = None
     _validated_export: bool = field(default=False, init=False, repr=False, compare=False)
     _validated_claims_digest: str | None = field(default=None, init=False, repr=False, compare=False)
     _validated_entities_digest: str | None = field(default=None, init=False, repr=False, compare=False)
@@ -418,6 +419,16 @@ class KnowledgeSnapshot:
         object.__setattr__(self, "candidates", tuple(self.candidates))
         require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid knowledge qualification")
+        if self.question_vocabulary_qualification is None:
+            object.__setattr__(self, "question_vocabulary_qualification", self.qualification)
+        require(self.question_vocabulary_qualification in {
+            "selected-sces", "archive-observation", "synthetic", "unverified",
+            "unqualified-working-tree"}, "invalid question vocabulary qualification")
+        if self.question_vocabulary_qualification is None:
+            object.__setattr__(self, "question_vocabulary_qualification", self.qualification)
+        require(self.question_vocabulary_qualification in {
+            "selected-sces", "archive-observation", "synthetic", "unverified",
+            "unqualified-working-tree"}, "invalid question vocabulary qualification")
         require(len({item.id for item in self.definitions}) == len(self.definitions),
                 "duplicate attribute definitions")
         require(len({item.id for item in self.candidates}) == len(self.candidates),
@@ -445,9 +456,10 @@ class KnowledgeSnapshot:
         are always archive observations. Only the pinned-policy export path
         can produce a selected SCES snapshot.
         """
-        require(isinstance(data, dict) and data.keys() == {
-            "revision", "qualification", "source_commit", "definitions", "candidates"
-        }, "invalid serialized knowledge snapshot")
+        base_fields = {"revision", "qualification", "source_commit", "definitions", "candidates"}
+        require(isinstance(data, dict) and data.keys() in (
+            base_fields, base_fields | {"question_vocabulary_qualification"}
+        ), "invalid serialized knowledge snapshot")
         qualification = data["qualification"]
         require((qualification in {"selected-sces", "archive-observation"}
                  and verified_manifest)
@@ -486,9 +498,11 @@ class KnowledgeSnapshot:
                 identifiers=tuple(row["identifiers"]), facts=facts,
                 state=row["state"], kind=row["kind"],
             ))
+        vocabulary = data.get("question_vocabulary_qualification", "unverified")
+        if vocabulary == "selected-sces":
+            vocabulary = "archive-observation"
         return cls(data["revision"], definitions, tuple(candidates),
-                   restored_qualification,
-                   data["source_commit"])
+                   restored_qualification, data["source_commit"], vocabulary)
 
     @classmethod
     def from_fixture(cls, definitions: Sequence[AttributeDefinition], candidates: Sequence[Mapping],
@@ -544,15 +558,17 @@ class KnowledgeSnapshot:
     @classmethod
     def _from_pinned_export(cls, export: Mapping, definitions: Sequence[AttributeDefinition],
                             *, bindings: Sequence[Mapping] = (),
-                            bindings_reviewed: bool = False):
+                            bindings_reviewed: bool = False,
+                            question_vocabulary_qualification: str | None = None):
         """Internal projection after the caller has run pinned SCES validation."""
         return cls._project_export(export, definitions, bindings=bindings,
                                    bindings_reviewed=bindings_reviewed,
-                                   qualification="selected-sces")
+                                   qualification="selected-sces",
+                                   question_vocabulary_qualification=question_vocabulary_qualification)
 
     @classmethod
     def _project_export(cls, export, definitions, *, bindings, bindings_reviewed,
-                        qualification):
+                        qualification, question_vocabulary_qualification=None):
         require(not bindings or bindings_reviewed,
                 "provisional claim-to-attribute bindings cannot enter qualified knowledge")
         report = export.get("release", {})
@@ -823,7 +839,8 @@ class KnowledgeSnapshot:
             ))
         rows.sort(key=lambda item: (item.name.casefold(), item.edition, item.id))
         snapshot = cls(report["release"], tuple(definitions), tuple(rows),
-                       qualification, report.get("source_commit"))
+                       qualification, report.get("source_commit"),
+                       question_vocabulary_qualification)
         if qualification == "selected-sces":
             object.__setattr__(snapshot, "_validated_export", True)
             object.__setattr__(snapshot, "_validated_claims_digest",
@@ -836,6 +853,7 @@ class KnowledgeSnapshot:
         return {
             "revision": self.revision, "qualification": self.qualification,
             "source_commit": self.source_commit,
+            "question_vocabulary_qualification": self.question_vocabulary_qualification,
             "definitions": [item.to_dict() for item in self.definitions],
             "candidates": [item.to_dict() for item in self.candidates],
         }

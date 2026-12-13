@@ -11,6 +11,8 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from tools.clause_library import ClauseLibrary
+from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
                                  _checked_offline_clause_provenance,
@@ -324,7 +326,9 @@ class LicensingCliTests(unittest.TestCase):
             "outcome": "structure-and-recorded-review-qualified",
             "release": REVISION, "source_commit": "a" * 40},
             "entities": [], "claims": []}
-        snapshot = KnowledgeSnapshot._from_pinned_export(export, definitions)
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, definitions,
+            question_vocabulary_qualification="unqualified-working-tree")
         provenance = {**TEST_GENERATION_PROVENANCE, "entities": [],
                       "legacy_question_vocabulary": True}
         with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, provenance)), \
@@ -342,6 +346,40 @@ class LicensingCliTests(unittest.TestCase):
                          ["question_vocabulary_qualification"],
                          "unqualified-working-tree")
         self.assertIsNone(result["package"]["LICENSE"])
+
+    def test_pre_catalog_release_python_api_preserves_legacy_question_provenance(self):
+        release = "0.2.71"
+        report = {"repository": "software-commons/license-index",
+                  "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified",
+                  "release": release, "source_commit": "a" * 40}
+        header = {"schema_version": "1.0.0", "knowledge_revision": release,
+                  "clauses": [], "rules": [], "equivalences": []}
+        source_bytes = {
+            "licensing/attributes/v1.json": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+            "licensing/attribute-bindings/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": release,
+                "bindings": []}),
+            "licensing/clauses/v1.json": encode(header),
+        }
+        export = {"release": report, "entities": [], "claims": []}
+        with patch("tools.distribution.validate", return_value=(report, [])), \
+             patch("tools.distribution.licensing_catalog_bytes", return_value=None), \
+             patch("tools.distribution.legacy_licensing_inputs", return_value=source_bytes), \
+             patch("tools.distribution.qualified_export", return_value=export):
+            snapshot, _ = load_knowledge(SimpleNamespace(root=ROOT),
+                                         policy=Path("pinned-policy"))
+        self.assertEqual(snapshot.qualification, "selected-sces")
+        self.assertEqual(snapshot.question_vocabulary_qualification,
+                         "unqualified-working-tree")
+        library = ClauseLibrary(header, selected_claims=[], eligible_entities=[])
+        api = GenerationSession.from_snapshot(snapshot, library)
+        with self.assertRaisesRegex(DataError, "qualification differs from snapshot"):
+            GenerationSession(snapshot, library,
+                              question_vocabulary_qualification="selected-sces")
+        self.assertEqual(api.package()["provenance.json"]
+                         ["question_vocabulary_qualification"],
+                         "unqualified-working-tree")
 
     def test_offline_populated_catalog_allows_unqualified_specification_preview(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
