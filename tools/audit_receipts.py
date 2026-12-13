@@ -155,14 +155,20 @@ def execution(events_path, session_path):
     rows = parsed.get("claims", [parsed])
     require(isinstance(rows, list) and rows and all(isinstance(row, dict) for row in rows),
             "Codex claim assessments are incomplete")
+    structured = any("dependencies" in row for row in rows)
     assessments = {}
     for row in rows:
         digest = row.get("claim_sha256")
+        if "sha256" in row:
+            require("claim_sha256" not in row or row["sha256"] == digest,
+                    "Codex claim assessment has conflicting digests")
+            require(structured and isinstance(row.get("id"), str) and row["id"],
+                    "Codex alternate digest requires a structured claim identity")
+            digest = row["sha256"]
         require(isinstance(digest, str) and HEX_256.fullmatch(digest)
                 and isinstance(row.get("conclusion"), str) and digest not in assessments,
                 "Codex claim assessments are incomplete or ambiguous")
         assessments[digest] = row
-    structured = any("dependencies" in row for row in rows)
     if structured:
         require(all("dependencies" in row for row in rows), "structured Codex claim assessments are incomplete")
     else:
@@ -450,10 +456,14 @@ def check_acquisition(run, recorded, dependencies, byte_bindings=None):
     return "web-open"
 
 
-def check_assessment(run, review):
+def check_assessment(run, review, claim_ref=None):
     assessment = run["assessments"].get(review["claim_sha256"])
     require(assessment is not None and assessment["conclusion"] == review["conclusion"],
             "Codex final assessment differs from the recorded claim or conclusion")
+    if "id" in assessment:
+        target = claim_ref if claim_ref is not None else review.get("claim")
+        require(isinstance(target, dict) and assessment["id"] == target.get("id"),
+                "Codex final assessment differs from the recorded claim identity")
     structured = run["structured"]
     require(all(field in review and assessment.get(field) == review[field]
                 for field in ("reasoning", "limitations") if structured or field in assessment),
@@ -534,7 +544,7 @@ def audit_receipts(registry, executions):
                     and recorded["started"] == seconds(run["started"])
                     and recorded["completed"] == seconds(run["completed"]),
                     "recorded execution metadata differs from the Codex session")
-            unverified = check_assessment(run, review)
+            unverified = check_assessment(run, review, row["claim"])
             if unverified:
                 unverified_dependency_findings.append({
                     "claim": row["claim"],
