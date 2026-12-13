@@ -15,7 +15,7 @@ from tools.clause_library import ClauseLibrary
 from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
-                                  _format_selection,
+                                  _format_selection, _offered_generation_scopes,
                                  _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
 from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
@@ -35,6 +35,15 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_interactive_scope_offers_required_representation(self):
+        catalog = SimpleNamespace(clauses={"source": {
+            "applicability": {"material": "software", "activity": "use"},
+            "selected_scope": {"representation": "source-form",
+                               "source-commit": "documentary-pin"}}})
+        self.assertEqual(_offered_generation_scopes(catalog), [
+            (("activity", "use"), ("material", "software"),
+             ("representation", "source-form"))])
+
     def test_spdx_text_route_does_not_claim_edition_equality(self):
         result = {
             "knowledge_revision": "fixture", "candidate_count": 1,

@@ -47,6 +47,13 @@ _EQUIVALENCE_SCOPE_METADATA = {
 _CONTEXT_SCOPE_METADATA = {"edition", "representation", "revision", "provenance",
                            "source-revision", "source-commit", "source-artifact",
                            "wiki-revision"}
+_REQUIRED_CONTEXT_SCOPE = {"representation"}
+
+
+def _selected_scope_applies(scope, context):
+    return all((context.get(key) == value if key in _REQUIRED_CONTEXT_SCOPE
+                else context.get(key) in (None, value))
+               for key, value in scope.items())
 
 
 def _check(condition, message):
@@ -530,8 +537,7 @@ class ClauseLibrary:
     def equivalence_applies(row, context):
         return (all(context.get(key) == value
                     for key, value in row.get("applicability", {}).items())
-                and all(context.get(key) in (None, value)
-                        for key, value in row.get("selected_scope", {}).items()))
+                and _selected_scope_applies(row.get("selected_scope", {}), context))
 
     def _check_cycles(self):
         pending = set()
@@ -648,8 +654,7 @@ class ClauseLibrary:
                             for attribute, decision in row["expresses"])
                      and all(context.get(key) == value
                              for key, value in row["applicability"].items())
-                     and all(context.get(key) in (None, value)
-                             for key, value in row["selected_scope"].items())]
+                     and _selected_scope_applies(row["selected_scope"], context)]
         eligible = [row for row in potential
                     if not set(row["variables"]) & unavailable_variables]
         choices = {
@@ -693,8 +698,7 @@ class ClauseLibrary:
                         for attribute, decision in clause["expresses"])
                         or any(context.get(key) != value
                                for key, value in clause["applicability"].items())
-                        or any(context.get(key) not in (None, value)
-                               for key, value in clause["selected_scope"].items())):
+                        or not _selected_scope_applies(clause["selected_scope"], context)):
                     return None
                 for dependency in clause["requires"]:
                     if dependency not in expanded:

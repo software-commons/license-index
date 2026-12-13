@@ -959,6 +959,9 @@ class ClauseTests(unittest.TestCase):
                           reuse, composition])
         self.assertIsNone(scoped.compose(
             {"usage": "permit"}, context={"material": "software",
+                                          "activity": "use"})["text"])
+        self.assertIsNone(scoped.compose(
+            {"usage": "permit"}, context={"material": "software",
                                           "activity": "use",
                                           "representation": "binary-form"})["text"])
         matched = scoped.compose(

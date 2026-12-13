@@ -449,6 +449,14 @@ def choose_command(catalog, args):
     return result, _format_selection(result)
 
 
+def _offered_generation_scopes(library):
+    return sorted({tuple(sorted({
+        **row["applicability"],
+        **{key: value for key, value in row["selected_scope"].items()
+           if key == "representation"},
+    }.items())) for row in library.clauses.values()})
+
+
 def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
     from .clause_library import ClauseLibrary
@@ -468,8 +476,7 @@ def generate_command(catalog, args):
             raise DataError("--context must be a JSON object of exact scope values") from error
         require(isinstance(context, dict), "--context must be a JSON object of exact scope values")
     elif args.answers is None and not args.json and library.clauses:
-        scopes = sorted({tuple(sorted(row["applicability"].items()))
-                         for row in library.clauses.values()})
+        scopes = _offered_generation_scopes(library)
         _print_line("Choose the scope these license terms should cover:")
         for number, scope in enumerate(scopes, 1):
             _print_line(f"  {number}. " + "; ".join(
