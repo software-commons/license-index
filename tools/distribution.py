@@ -1264,7 +1264,8 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     if report is not None:
         require(library.knowledge_revision == report["release"],
                 "clause library knowledge revision differs from qualified release")
-        bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"], report["release"])
+        bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"], report["release"],
+                                           selected_claims=claims)
         KnowledgeSnapshot._from_pinned_export(
             qualified_export(catalog, report, claims), definitions,
             bindings=bindings, bindings_reviewed=True)
@@ -1315,7 +1316,7 @@ def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_b
     require(catalog_bytes is not None, "licensing catalogs are required for projection")
     definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
     bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"],
-                                       report["release"])
+                                       report["release"], selected_claims=checked_claims)
     selected_export = qualified_export(catalog, report, checked_claims)
     projection = KnowledgeSnapshot._from_pinned_export(
         selected_export, definitions, bindings=bindings, bindings_reviewed=True)

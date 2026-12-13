@@ -13,7 +13,7 @@ from uuid import uuid4
 from tools.licensing_framework import (
     AttributeDefinition, KnowledgeSnapshot, load_attribute_bindings, load_definitions,
 )
-from tools.records import DataError
+from tools.records import DataError, encode
 from tools.licensing_cli import _format_selection, _read_condition_choice
 from tools.selection_engine import SelectionSession
 
@@ -395,6 +395,66 @@ class FrameworkTests(unittest.TestCase):
         binding = {"claim": source_ref, "mapping_claim": mapping_ref,
                    "attribute_id": "commercial_use", "state": "permit",
                    "conditions": [], "applicability": {}}
+        stable_header = encode({"schema_version": "1.0.0",
+                                "knowledge_revision": "fixture", "bindings": []})
+        self.assertEqual(load_attribute_bindings(stable_header, "fixture",
+                                                 selected_claims=export["claims"]), (binding,))
+        self.assertEqual(load_attribute_bindings(stable_header, "fixture"), ())
+        from hashlib import sha256
+        from tools.distribution import licensing_projection_artifacts
+        from tools.records import decode
+        clause_header = encode({"schema_version": "1.0.0", "knowledge_revision": "fixture",
+                                "clauses": [], "rules": [], "equivalences": []})
+        catalogs = {"licensing/attributes/v1.json":
+                    (Path(__file__).resolve().parent.parent / "licensing/attributes/v1.json").read_bytes(),
+                    "licensing/attribute-bindings/v1.json": stable_header,
+                    "licensing/clauses/v1.json": clause_header}
+        with patch("tools.distribution.qualified_export", return_value=export):
+            artifacts = licensing_projection_artifacts(
+                None, export["release"], export["claims"], catalog_bytes=catalogs)
+        projected = decode(artifacts["licensing/qualified-snapshot-v1.json"])
+        self.assertEqual(projected["candidates"][0]["facts"]["commercial_use"][0]
+                         ["projection"]["mapping_claim"], mapping_ref)
+        archive_manifest = decode(artifacts["licensing/qualified-snapshot-manifest-v1.json"])
+        self.assertEqual(archive_manifest["bindings_sha256"], sha256(stable_header).hexdigest())
+        self.assertEqual(archive_manifest["selected_claims_sha256"],
+                         sha256(artifacts["licensing/selected-claims-v1.json"]).hexdigest())
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from zipfile import ZipFile
+        from tools.distribution import bundle
+        from tools.licensing_cli import load_knowledge
+        with TemporaryDirectory() as directory, TemporaryDirectory() as extracted:
+            root = Path(directory).resolve()
+            for name, payload in {**catalogs, **artifacts}.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            for name in ("research/sources/offline.json",
+                         "registry/coverage/snapshots/offline.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"{}\n")
+            offline = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0",
+                        "source_manifest": "research/sources/offline.json",
+                        "snapshot": "registry/coverage/snapshots/offline.json"}
+            with patch("tools.distribution._has_active_selection", return_value=False), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.BUNDLE_SUPPORT", set(catalogs)):
+                bundle(offline, root / "rebuilt.zip")
+            with ZipFile(root / "rebuilt.zip") as archive:
+                for name, payload in artifacts.items():
+                    self.assertEqual(archive.read(name), payload)
+                archive.extractall(extracted)
+            restored, _ = load_knowledge(SimpleNamespace(root=Path(extracted).resolve()), None)
+            archived_fact = restored.candidates[0].facts["commercial_use"][0]
+            self.assertEqual(archived_fact.qualification, "archive-observation")
+            self.assertEqual(archived_fact.projection["mapping_claim"], mapping_ref)
+        source_only = {**export, "claims": [export["claims"][0]]}
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            source_only, (definition("commercial_use"),)).candidates[0].facts)
         with self.assertRaises(DataError):
             KnowledgeSnapshot._from_pinned_export(
                 export, (definition("commercial_use"),),
@@ -406,6 +466,34 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        # A selected mapping claim carries the entire binding. A new one must
+        # work without editing the release-wide legacy manifest.
+        from_claim = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("commercial_use"),))
+        self.assertEqual(from_claim.candidates[0].facts["commercial_use"][0].to_dict(),
+                         fact.to_dict())
+        self.assertEqual(len(snapshot.candidates[0].facts["commercial_use"]), 1)
+        no_premise = json.loads(json.dumps(export))
+        no_premise["claims"][1]["dependencies"] = []
+        with self.assertRaisesRegex(DataError, "does not bind its source"):
+            KnowledgeSnapshot._from_pinned_export(
+                no_premise, (definition("commercial_use"),))
+        unselected_source = json.loads(json.dumps(export))
+        unselected_source["claims"] = [unselected_source["claims"][1]]
+        with self.assertRaisesRegex(DataError, "unselected claim"):
+            KnowledgeSnapshot._from_pinned_export(
+                unselected_source, (definition("commercial_use"),))
+        wrong_subject = json.loads(json.dumps(export))
+        wrong_subject["claims"][1]["claim"]["subject"] = "e-" + uuid4().hex
+        with self.assertRaisesRegex(DataError, "wrong meaning or subject"):
+            KnowledgeSnapshot._from_pinned_export(
+                wrong_subject, (definition("commercial_use"),))
+        malformed = json.loads(json.dumps(export))
+        malformed["claims"][1]["claim"]["value"] = json.dumps({
+            **mapping_value, "unreviewed": True})
+        with self.assertRaisesRegex(DataError, "unsupported selected attribute mapping value"):
+            KnowledgeSnapshot._from_pinned_export(
+                malformed, (definition("commercial_use"),))
         ungrounded = json.loads(json.dumps(export))
         ungrounded["claims"][0]["claim"]["modality"] = "unspecified"
         with self.assertRaisesRegex(DataError, "misstates selected claim semantics"):

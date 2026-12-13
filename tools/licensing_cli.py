@@ -71,7 +71,8 @@ def load_knowledge(catalog, policy):
                         if records else clause_header)
         definitions = load_definitions(source_bytes[DEFINITIONS])
         export = qualified_export(catalog, report, claims)
-        bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"])
+        bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"],
+                                           selected_claims=claims)
         return KnowledgeSnapshot._from_pinned_export(
             export, definitions, bindings=bindings,
             bindings_reviewed=True), {

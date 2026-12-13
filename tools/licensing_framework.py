@@ -15,7 +15,7 @@ import re
 from types import MappingProxyType
 from typing import Mapping, Sequence
 
-from .records import DataError, OPAQUE_ID, encode, require
+from .records import DataError, OPAQUE_ID, decode, encode, require
 
 
 ATTRIBUTE_SCHEMA = "software-commons/license-attribute-v1"
@@ -252,8 +252,9 @@ def load_category_prompts(path: Path | bytes) -> dict[str, str]:
     return dict(prompts)
 
 
-def load_attribute_bindings(path: Path | bytes, revision: str) -> tuple[dict, ...]:
-    """Load versioned bindings; individual claims are checked during projection."""
+def load_attribute_bindings(path: Path | bytes, revision: str, *,
+                            selected_claims=()) -> tuple[dict, ...]:
+    """Load legacy bindings and any bindings carried by selected mapping claims."""
     data = _licensing_json(path)
     require(isinstance(data, dict) and data.keys() == {
         "schema_version", "knowledge_revision", "bindings"
@@ -261,7 +262,51 @@ def load_attribute_bindings(path: Path | bytes, revision: str) -> tuple[dict, ..
             and data["knowledge_revision"] == revision
             and isinstance(data["bindings"], list),
             "invalid or mismatched reviewed attribute binding manifest")
-    return tuple(data["bindings"])
+    return _selected_mapping_bindings(selected_claims, data["bindings"])
+
+
+def _selected_mapping_bindings(claims, declared):
+    """Project every selected mapping claim, including ones absent from the old manifest.
+
+    The mapping claim itself records the complete binding. The normal binding
+    projector below still checks its selected source, subject, modality, scope,
+    premise dependency, and exact structured value before admitting a fact.
+    """
+    bindings = list(declared)
+    declared_refs = set()
+    for binding in bindings:
+        if isinstance(binding, dict) and isinstance(binding.get("mapping_claim"), dict):
+            ref = binding["mapping_claim"]
+            if isinstance(ref.get("id"), str) and type(ref.get("revision")) is int:
+                declared_refs.add((ref["id"], ref["revision"]))
+    seen = set()
+    for item in claims:
+        claim = item.get("claim", item)
+        if claim.get("predicate") != "attribute-mapping":
+            continue
+        key = claim.get("id"), claim.get("revision")
+        require(isinstance(key[0], str) and key[0]
+                and type(key[1]) is int and key[1] > 0 and key not in seen,
+                "invalid or duplicate selected attribute mapping identity")
+        seen.add(key)
+        try:
+            value = decode(claim["value"].encode("utf-8"))
+        except (KeyError, AttributeError, ValueError, UnicodeError) as error:
+            raise DataError(f"invalid selected attribute mapping value: {key}") from error
+        require(isinstance(value, dict) and value.keys() == {
+                    "schema", "source_claim", "attribute_id", "state",
+                    "conditions", "applicability"}
+                and value["schema"] == ATTRIBUTE_BINDING_SCHEMA,
+                f"unsupported selected attribute mapping value: {key}")
+        if key not in declared_refs:
+            bindings.append({
+                "claim": value["source_claim"],
+                "mapping_claim": {"kind": "claim", "id": key[0], "revision": key[1]},
+                "attribute_id": value["attribute_id"], "state": value["state"],
+                "conditions": value["conditions"],
+                "applicability": value["applicability"],
+            })
+    return tuple(bindings)
 
 
 @dataclass(frozen=True)
@@ -580,7 +625,7 @@ class KnowledgeSnapshot:
             )
             facts[subject[2:]].setdefault(attribute_id, []).append(fact)
         bound_keys = set()
-        for binding in bindings:
+        for binding in _selected_mapping_bindings(export["claims"], bindings):
             require(isinstance(binding, dict)
                     and {"claim", "mapping_claim", "attribute_id", "state"} <= binding.keys()
                     and binding.keys() <= {"claim", "attribute_id", "state", "conditions",

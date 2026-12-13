@@ -95,7 +95,7 @@ def main(argv=None, *, checked=None, catalog=None):
             snapshot = KnowledgeSnapshot._from_pinned_export(
                 exported, load_definitions(vocabulary),
                 bindings=load_attribute_bindings(root / "licensing/attribute-bindings/v1.json",
-                                                 report["release"]),
+                                                 report["release"], selected_claims=claims),
                 bindings_reviewed=True)
             library = ClauseLibrary(assemble_clause_catalog(
                 catalog_bytes["licensing/clauses/v1.json"],
