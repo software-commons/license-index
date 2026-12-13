@@ -1437,6 +1437,49 @@ class SelectionTests(unittest.TestCase):
                          "supported")
         self.assertEqual(session.answers["use"].context_actions, {})
 
+    def test_repeated_other_scope_rejection_accumulates_across_revisions(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("gate")), [
+                {"id": "a", "name": "A", "facts": {
+                    "use": {"state": "permit", "applicability": {"activity": "alpha"}},
+                    "gate": "permit"}},
+                {"id": "b", "name": "B", "facts": {
+                    "use": {"state": "permit", "applicability": {"activity": "beta"}},
+                    "gate": "prohibit"}},
+            ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        session.answer("gate", "permit", strength="mandatory")
+        session.answer_applicability("use", "activity", "other")
+        self.assertEqual(session.answers["use"].context_actions,
+                         {"activity": ("alpha",)})
+        session.remove("gate")
+        session.answer_applicability("use", "activity", "other")
+        self.assertEqual(session.answers["use"].context_actions,
+                         {"activity": ("alpha", "beta")})
+        restored = SelectionSession.from_saved(snapshot, session.to_dict())
+        self.assertEqual(restored.answers["use"].context_actions,
+                         {"activity": ("alpha", "beta")})
+        self.assertTrue(all(row["evaluations"]["use"]["outcome"] != "supported"
+                            for row in restored.inspect_candidates()))
+
+    def test_condition_menu_preserves_exact_tuple_boundaries(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "conditional", "conditions": ["A; B"]}}},
+            {"id": "b", "name": "B", "facts": {"use": {
+                "state": "conditional", "conditions": ["A", "B"]}}},
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.condition_sets("use"),
+                         (("A", "B"), ("A; B",)))
+        with patch("tools.licensing_cli._print_line") as printed, patch(
+                "tools.licensing_cli._read_line", return_value="2"):
+            self.assertEqual(_read_condition_choice(session, "use"), ("A; B",))
+        lines = [call.args[0] for call in printed.call_args_list]
+        self.assertIn('  1. ["A", "B"]', lines)
+        self.assertIn('  2. ["A; B"]', lines)
+
     def test_scope_action_tokens_never_shadow_exact_evidence_values(self):
         values = ("other", "unsure", ":other", ":unsure")
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [

@@ -494,7 +494,8 @@ class SelectionSession:
             context.pop(dimension, None)
             # Reject only the exact options displayed in this question.
             # Other source scopes may become relevant after an earlier revision.
-            context_actions[dimension] = tuple(sorted(offered))
+            context_actions[dimension] = tuple(sorted(
+                set(context_actions.get(dimension, ())) | set(offered)))
             self.context_skips.discard((attribute_id, dimension))
         else:
             context[dimension] = value

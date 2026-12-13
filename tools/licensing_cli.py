@@ -331,7 +331,7 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
     if options:
         _print_line("Documented condition sets for this question:")
         for number, conditions in enumerate(options, 1):
-            _print_line(f"  {number}. " + "; ".join(conditions))
+            _print_line(f"  {number}. " + json.dumps(list(conditions), ensure_ascii=False))
         _print_line("Matching a term does not prove your project meets its conditions.")
     response = _read_line(
         "Set number or semicolon-separated conditions; leave blank if unsure"
