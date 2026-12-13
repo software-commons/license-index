@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 try:
     from jsonschema import Draft202012Validator
@@ -14,6 +15,49 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class EntityKeySchemaTests(unittest.TestCase):
+    @unittest.skipIf(Draft202012Validator is None, "jsonschema is not installed")
+    def test_generation_schema_check_uses_exact_captured_catalog_bytes(self):
+        from tools import licensing_framework as framework
+        from tools.schema_check import _generation_package_from_frozen_catalog
+
+        names = ("licensing/attributes/v1.json",
+                 "licensing/attribute-bindings/v1.json", "licensing/clauses/v1.json")
+        frozen = {name: (ROOT / name).read_bytes() for name in names}
+        revision = json.loads(frozen[names[2]])["knowledge_revision"]
+        report = {"release": revision, "source_commit": "a" * 40}
+        exported = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            **report}, "entities": [], "claims": []}
+        original_definitions = framework.load_definitions
+        original_bindings = framework.load_attribute_bindings
+        original_prompts = framework.load_category_prompts
+        seen = {"vocabulary": 0, "bindings": 0, "prompts": 0}
+
+        def checked_definitions(source):
+            self.assertIs(source, frozen[names[0]])
+            seen["vocabulary"] += 1
+            return original_definitions(source)
+
+        def checked_bindings(source, *args, **kwargs):
+            self.assertIs(source, frozen[names[1]])
+            seen["bindings"] += 1
+            return original_bindings(source, *args, **kwargs)
+
+        def checked_prompts(source):
+            self.assertIs(source, frozen[names[0]])
+            seen["prompts"] += 1
+            return original_prompts(source)
+
+        with patch("tools.licensing_framework.load_definitions",
+                   side_effect=checked_definitions),                 patch("tools.licensing_framework.load_attribute_bindings",
+                      side_effect=checked_bindings),                 patch("tools.licensing_framework.load_category_prompts",
+                      side_effect=checked_prompts):
+            package = _generation_package_from_frozen_catalog(
+                exported, report, [], frozen)
+        self.assertEqual(seen, {"vocabulary": 2, "bindings": 1, "prompts": 1})
+        self.assertEqual(package["provenance.json"]["knowledge_revision"], revision)
+
     @unittest.skipIf(Draft202012Validator is None, "jsonschema is not installed")
     def test_clause_and_profile_keys_are_kind_specific(self):
         schema = json.loads((ROOT / "schemas/domain/registry-v1.schema.json").read_text())

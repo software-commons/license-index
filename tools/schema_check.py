@@ -39,6 +39,31 @@ def validate_generated_package(package, root):
         _validate_local(schema, package[member])
 
 
+def _generation_package_from_frozen_catalog(exported, report, claims, catalog_bytes):
+    """Exercise generation against the same frozen bytes as the projection."""
+    from .clause_library import ClauseLibrary
+    from .clause_records import assemble_clause_catalog
+    from .generation_engine import GenerationSession
+    from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                      load_category_prompts, load_definitions)
+
+    vocabulary = catalog_bytes["licensing/attributes/v1.json"]
+    binding_bytes = catalog_bytes["licensing/attribute-bindings/v1.json"]
+    snapshot = KnowledgeSnapshot._from_pinned_export(
+        exported, load_definitions(vocabulary),
+        bindings=load_attribute_bindings(binding_bytes, report["release"],
+                                         selected_claims=claims),
+        bindings_reviewed=True)
+    library = ClauseLibrary(assemble_clause_catalog(
+        catalog_bytes["licensing/clauses/v1.json"],
+        {name: payload for name, payload in catalog_bytes.items()
+         if name.startswith("licensing/clauses/")
+         and name != "licensing/clauses/v1.json"}),
+        selected_claims=claims, eligible_entities=exported["entities"])
+    return GenerationSession(
+        snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
+
+
 def main(argv=None, *, checked=None, catalog=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--policy", type=Path, help="pinned SCES policy checkout for active qualification")
@@ -86,25 +111,8 @@ def main(argv=None, *, checked=None, catalog=None):
                      "licensing-snapshot-manifest-v1.schema.json")):
                 output_schema = read(root / "schemas/domain" / schema_name)
                 _validate_local(output_schema, decode(artifacts[name]))
-            from .clause_library import ClauseLibrary
-            from .clause_records import assemble_clause_catalog
-            from .generation_engine import GenerationSession
-            from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
-                                              load_category_prompts, load_definitions)
-            vocabulary = root / "licensing/attributes/v1.json"
-            snapshot = KnowledgeSnapshot._from_pinned_export(
-                exported, load_definitions(vocabulary),
-                bindings=load_attribute_bindings(root / "licensing/attribute-bindings/v1.json",
-                                                 report["release"], selected_claims=claims),
-                bindings_reviewed=True)
-            library = ClauseLibrary(assemble_clause_catalog(
-                catalog_bytes["licensing/clauses/v1.json"],
-                {name: payload for name, payload in catalog_bytes.items()
-                 if name.startswith("licensing/clauses/")
-                 and name != "licensing/clauses/v1.json"}),
-                selected_claims=claims, eligible_entities=entities)
-            package = GenerationSession(
-                snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
+            package = _generation_package_from_frozen_catalog(
+                exported, report, claims, catalog_bytes)
             validate_generated_package(package, root)
 
     for name, rows in groups.items():
