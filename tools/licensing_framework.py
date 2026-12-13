@@ -619,15 +619,24 @@ class KnowledgeSnapshot:
             # Otherwise retain the license as unknown, without projecting
             # a conclusion from a potentially different document.
             canonical_revision = identity.get("revision")
-            revision_bound = (canonical_revision is not None
-                              and (scope.get("revision") == canonical_revision
-                                   or scope.get("provenance") == canonical_revision))
+
+            def digest_token(value):
+                if not isinstance(value, str):
+                    return None
+                matched = re.fullmatch(r"(?:sha256:)?([0-9a-f]{64})", value)
+                return matched.group(1) if matched else None
+
+            canonical_digest = digest_token(canonical_revision)
+            revision_bound = (canonical_revision is not None and any(
+                scope.get(field) == canonical_revision
+                or (canonical_digest is not None
+                    and digest_token(scope.get(field)) == canonical_digest)
+                for field in ("revision", "provenance")))
             # An exact digest for another document cannot be rescued by
             # a second field that happens to name the canonical digest.
             for field in ("revision", "provenance"):
-                value = scope.get(field)
-                if (isinstance(value, str) and value.startswith("sha256:")
-                        and value != canonical_revision):
+                value_digest = digest_token(scope.get(field))
+                if value_digest is not None and value_digest != canonical_digest:
                     revision_bound = False
             if "expression" in scope:
                 expression = scope["expression"]
@@ -636,8 +645,7 @@ class KnowledgeSnapshot:
                 require(expression == identity.get("expression")
                         if "expression" in identity else expression in identifiers,
                         f"normalized claim expression differs from canonical entity: {label}")
-            digest_provenance = (isinstance(scope.get("provenance"), str)
-                                 and scope["provenance"].startswith("sha256:"))
+            digest_provenance = digest_token(scope.get("provenance")) is not None
             return revision_bound if ("revision" in scope or "revision" in identity
                                       or digest_provenance) else True
         def source_edges(item, owner):

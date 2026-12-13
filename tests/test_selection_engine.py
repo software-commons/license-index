@@ -208,6 +208,12 @@ class FrameworkTests(unittest.TestCase):
         self.assertFalse(missing_canonical.candidates[0].facts)
         entity["identity_scope"]["revision"] = "b" * 64
         claim["scope"]["provenance"] = "b" * 64
+        # Two explicit digests on one selected claim must agree. The bare
+        # revision for A cannot be rescued by provenance for canonical B.
+        conflicting = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertFalse(conflicting.candidates[0].facts)
+        claim["scope"]["revision"] = "dated-publisher-edition"
         bridged = KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),))
         self.assertEqual(bridged.candidates[0].facts["use_software"][0].state, "permit")
