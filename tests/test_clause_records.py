@@ -108,6 +108,18 @@ class ClauseRecordTests(unittest.TestCase):
                 f"licensing/clauses/equivalences/{ENTITY}--{'b' * 64}.json":
                     encode(equivalence())})
 
+    def test_windows_device_names_rejected_for_clauses_and_rules(self):
+        for section, make in (("records", clause), ("rules", rule)):
+            for identifier in ("con", "prn", "aux", "nul", "com1", "com9", "lpt1", "lpt9"):
+                with self.subTest(section=section, identifier=identifier):
+                    with self.assertRaisesRegex(DataError, "Windows reserved"):
+                        assemble_clause_catalog(header(), {
+                            f"licensing/clauses/{section}/{identifier}.json":
+                                encode(make(identifier))})
+        self.assertEqual(assemble_clause_catalog(header(), {
+            "licensing/clauses/records/consulting.json": encode(clause("consulting"))
+        })["clauses"][0]["id"], "consulting")
+
     def test_reader_accepts_absent_directories_and_rejects_extra_entries(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

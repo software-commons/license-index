@@ -22,6 +22,9 @@ _SECTIONS = {"records": "clauses", "rules": "rules", "equivalences": "equivalenc
 _SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _ENTITY_ID = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}\Z")
+# These stems cannot be checked out on Windows, even with a .json extension.
+_WINDOWS_DEVICE_STEMS = {"con", "prn", "aux", "nul"} | {
+    f"{prefix}{number}" for prefix in ("com", "lpt") for number in range(10)}
 _CLAUSE_FIELDS = {"id", "version", "order", "text", "text_sha256", "expresses",
                   "requires", "excludes", "variables", "qualifications",
                   "reuse_scope", "source", "entity_id", "applicability"}
@@ -51,6 +54,8 @@ def _record_path(path: str) -> tuple[str, str]:
                 f"invalid equivalence record filename: {path}")
     else:
         require(bool(_SLUG.fullmatch(stem)), f"invalid clause record filename: {path}")
+        require(stem not in _WINDOWS_DEVICE_STEMS,
+                f"Windows reserved clause record filename: {path}")
     return section, stem
 
 
@@ -100,6 +105,8 @@ def assemble_clause_catalog(header_bytes: bytes, records: Mapping[str, bytes]) -
             require(isinstance(row["id"], str) and _SLUG.fullmatch(row["id"])
                     and stem == row["id"],
                     f"{path}: record filename must equal its stable ID")
+            require(row["id"] not in _WINDOWS_DEVICE_STEMS,
+                    f"{path}: Windows reserved clause record ID")
             identity = row["id"]
         require(identity not in seen_ids, f"{path}: duplicate clause catalog ID")
         seen_ids.add(identity)
