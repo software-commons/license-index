@@ -1125,6 +1125,25 @@ class ClauseTests(unittest.TestCase):
             {"usage": "permit"}, context={"material": "software", "activity": "use"})
         self.assertIsNone(public["text"])
         self.assertIn("validated knowledge snapshot", public["unsupported"][0]["reason"])
+        production = checked()
+        with self.assertRaisesRegex(AttributeError, "synthetic is read-only"):
+            production.synthetic = True
+        with self.assertRaisesRegex(AttributeError, "_sealed is read-only"):
+            production._sealed = False
+        self.assertFalse(production.synthetic)
+        self.assertIsNone(production.compose(
+            {"usage": "permit"}, context={"material": "software",
+                                          "activity": "use"})["text"])
+        archived = KnowledgeSnapshot(REVISION, definitions(), (),
+                                     "archive-observation", "a" * 40)
+        archived_session = GenerationSession(
+            archived, production, context={"material": "software", "activity": "use"})
+        for category in archived_session.categories:
+            archived_session.answer(f"category:{category}",
+                                    "specify" if category == "usage" else "no_preference")
+        archived_session.answer("usage", "permit")
+        self.assertEqual(archived_session.package()["status"], "unsupported")
+        self.assertIsNone(archived_session.package()["LICENSE"])
         self.assertIsNone(checked()._compose_unchecked({"usage": "permit"})["text"])
         self.assertIsNone(checked()._compose_unchecked(
             {"usage": "permit"}, context={"material": "software",
@@ -1586,6 +1605,15 @@ class ClauseTests(unittest.TestCase):
             {"usage": "permit"})[0]["missing_context"], ["jurisdiction"])
         self.assertEqual(contradiction.matching_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
+        with self.assertRaisesRegex(AttributeError, "synthetic is read-only"):
+            contradiction.synthetic = True
+        with self.assertRaisesRegex(AttributeError, "_sealed is read-only"):
+            contradiction._sealed = False
+        self.assertEqual([row["id"] for row in contradiction.matching_rules(
+            {"usage": "permit"}, context={"jurisdiction": "zone-a"})],
+            ["usage-rule"])
+        self.assertIsNone(contradiction.compose(
+            {"usage": "permit"}, context={"jurisdiction": "zone-a"})["text"])
 
     def test_deep_clause_graph_and_large_search_return_structured_result(self):
         chain = [clause(f"deep-{index:04d}", f"Deep {index}.", [],
@@ -1692,19 +1720,21 @@ class PackageTests(unittest.TestCase):
                     validate_generated_package(self.ready().package(), Path.cwd())
             fetch.assert_not_called()
 
-    def test_unverified_session_does_not_label_risk_as_selected(self):
+    def test_synthetic_risk_cannot_be_labeled_selected(self):
         risk = {"id": "usage-risk", "version": "1.0.0", "kind": "risk",
                 "when": [{"attribute": "usage", "decision": "permit"}],
                 "message": "Review the scope of use.", "question_ids": ["usage"],
                 "qualification": INTERACTION}
         catalog = library(rules=[risk])
-        catalog.synthetic = False
-        current = GenerationSession(definitions(), catalog, knowledge_revision=REVISION)
+        with self.assertRaisesRegex(AttributeError, "synthetic is read-only"):
+            catalog.synthetic = False
+        current = GenerationSession(definitions(), catalog, knowledge_revision=REVISION,
+                                    allow_synthetic=True)
         current.answer("category:usage", "specify")
         current.answer("usage", "permit")
         matched = next(row for row in current.package()["review.json"]["risks"]
                        if row["id"] == "usage-risk")
-        self.assertEqual(matched["qualification"], "unverified")
+        self.assertEqual(matched["qualification"], "synthetic")
 
     def test_archive_install_rejects_canonical_input_directories(self):
         current = self.ready()
@@ -1884,8 +1914,9 @@ class PackageTests(unittest.TestCase):
     def test_archive_observation_cannot_emit_production_text(self):
         snapshot = KnowledgeSnapshot(REVISION, definitions(), (),
                                      "archive-observation", "a" * 40)
-        catalog = library()
-        catalog.synthetic = False  # Exercise the production gate with fixture clauses.
+        catalog = ClauseLibrary({"schema_version": "1.0.0",
+                                 "knowledge_revision": REVISION,
+                                 "clauses": [], "rules": []})
         current = GenerationSession(snapshot, catalog)
         for category in current.categories:
             current.answer(f"category:{category}",
@@ -1900,8 +1931,9 @@ class PackageTests(unittest.TestCase):
                          "archive-observation")
 
     def test_bare_definitions_cannot_claim_selected_provenance(self):
-        catalog = library()
-        catalog.synthetic = False  # Exercise the public nonfixture constructor path.
+        catalog = ClauseLibrary({"schema_version": "1.0.0",
+                                 "knowledge_revision": REVISION,
+                                 "clauses": [], "rules": []})
         current = GenerationSession(definitions(), catalog,
                                     knowledge_revision=REVISION)
         package = current.package()

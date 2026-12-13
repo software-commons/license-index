@@ -125,7 +125,7 @@ class ClauseLibrary:
     _SEALED_RECORDS = frozenset({
         "selected_claims_digest", "eligible_entities_digest", "selected_claims",
         "eligible_entities", "clauses", "rules", "equivalences",
-        "knowledge_revision", "version",
+        "knowledge_revision", "version", "synthetic", "_sealed",
     })
 
     def __setattr__(self, name, value):
