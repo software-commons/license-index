@@ -1629,6 +1629,27 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.progress()["candidate_count"], 1)
         self.assertEqual(len(session.progress()["inactive_answers"]), 1)
 
+    def test_one_parent_revision_deactivates_two_conflicting_details(self):
+        definitions = (
+            definition("parent"),
+            definition("first", activate_when={"parent": ("permit",)}),
+            definition("second", activate_when={"parent": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {
+                "parent": "permit", "first": "prohibit", "second": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("parent", "permit", strength="preference")
+        session.answer("first", "permit", strength="mandatory")
+        session.answer("second", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["conflicting_requirements"], ["first", "second"])
+        self.assertTrue(result["single_revision_suffices"])
+        session.revise("parent", "no_preference")
+        self.assertEqual(session.progress()["candidate_count"], 1)
+        self.assertEqual(len(session.progress()["inactive_answers"]), 2)
+
     def test_impossible_combination_and_new_license_without_engine_edit(self):
         definitions = (definition("use"), definition("share"))
         rows = [

@@ -768,14 +768,17 @@ class SelectionSession:
                         for candidate in active_candidates}
             conflicts = [key for key in mandatory
                          if any(row[key] == "conflict" for row in outcomes.values())]
-            # Re-evaluate prerequisites after each possible revision. A child
-            # answer may become inactive when its mandatory parent is relaxed.
-            for key in conflicts:
+            # A parent answer can activate several conflicting details even
+            # when the parent itself has no contrary evidence. Recompute the
+            # whole active set after revising each substantive answer.
+            for key, answer in active.items():
+                if answer.state == "no_preference":
+                    continue
                 revised = SelectionSession(self.snapshot)
                 revised.answers = dict(self.answers)
                 revised.context_skips = set(self.context_skips)
                 revised.answers[key] = SelectionAnswer(
-                    key, "no_preference", mandatory[key].strength)
+                    key, "no_preference", answer.strength)
                 revised.context_skips = {item for item in revised.context_skips
                                          if item[0] != key}
                 if any(item["tier"] != "excluded"

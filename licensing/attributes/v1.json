@@ -174,7 +174,7 @@
       "id": "reinstatement_after_cure", "category": "termination", "complexity": 3,
       "question": "Should rights return after the recipient fixes a violation?",
       "options": ["permit", "prohibit", "conditional", "explicit_absence", "no_preference"],
-      "consequences": {"explicit_absence": "Leave reinstatement unaddressed; this can make the effect of curing a violation uncertain."},
+      "consequences": {"explicit_absence": "Leave reinstatement unaddressed in the draft."},
       "activate_when": {"termination_for_breach": "require"}
     },
     {
