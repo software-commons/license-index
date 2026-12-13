@@ -92,6 +92,22 @@ def session(*, rules=(), extra_clauses=()):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_unqualified_commercial_question_describes_intent_only(self):
+        root = Path(__file__).resolve().parent.parent
+        definitions = load_definitions(root / "licensing/attributes/v1.json")
+        revision = json.loads((root / "licensing/clauses/v1.json").read_bytes())["knowledge_revision"]
+        empty = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": revision,
+                               "clauses": [], "rules": [], "equivalences": []})
+        current = GenerationSession(definitions, empty, knowledge_revision=revision)
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "prohibit")
+        current.answer("commercial_redistribution", "prohibit")
+        summary = current.package()["summary.txt"]
+        self.assertIn("You are asking the draft to restrict commercial redistribution.", summary)
+        self.assertIn("Drafting note:", summary)
+        self.assertNotIn("would need separate permission", summary)
+        self.assertNotIn("Intended effect:", summary)
+
     def test_production_session_binds_clause_evidence_to_same_validated_export(self):
         report = {"repository": "software-commons/license-index",
                   "synthetic": False, "outcome": "structure-and-recorded-review-qualified",

@@ -636,7 +636,7 @@ class GenerationSession:
             consequence = definition.consequences.get(row["decision"])
             lines.append(f"{definition.question} {label}.")
             if consequence:
-                lines.append(f"  Intended effect: {consequence}")
+                lines.append(f"  Drafting note: {consequence}")
             for key, value in row["parameters"].items():
                 lines.append(f"  {key.replace('_', ' ').title()}: {value}")
         for category in self.categories:

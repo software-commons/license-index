@@ -21,13 +21,13 @@
       "id": "use_software", "category": "usage", "complexity": 1,
       "question": "Should recipients be allowed to run and use the software?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "consequences": {"prohibit": "The license would not grant ordinary use rights.", "conditional": "Use would depend on stated conditions."}
+      "consequences": {"prohibit": "You are asking the draft to withhold permission for ordinary use.", "conditional": "State the conditions under which you want to allow use."}
     },
     {
       "id": "commercial_use", "category": "commercial", "complexity": 1,
       "question": "Should recipients be allowed to use the software for commercial purposes?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "consequences": {"prohibit": "Businesses may need separate permission to use the software.", "conditional": "Commercial use would depend on stated limits."}
+      "consequences": {"prohibit": "You are asking the draft to restrict commercial use; define the covered activities.", "conditional": "State the limits you want to apply to commercial use."}
     },
     {
       "id": "commercial_revenue_threshold", "category": "commercial", "complexity": 3,
@@ -38,25 +38,25 @@
         "annual_revenue_usd": {"type": "number", "prompt": "What annual revenue limit in US dollars should apply?", "required_when": ["conditional"], "min": 0},
         "measurement_period": {"type": "string", "prompt": "How should the annual measurement period be defined?", "required_when": ["conditional"]}
       },
-      "consequences": {"conditional": "The threshold and measurement period must be specified.", "explicit_absence": "No revenue threshold would be written."}
+      "consequences": {"conditional": "Specify the revenue threshold and measurement period you want.", "explicit_absence": "You are choosing to omit a revenue threshold provision."}
     },
     {
       "id": "commercial_redistribution", "category": "commercial", "complexity": 2,
       "question": "Should recipients be allowed to redistribute the software in a commercial product?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "consequences": {"prohibit": "Commercial redistribution would need separate permission."}
+      "consequences": {"prohibit": "You are asking the draft to restrict commercial redistribution."}
     },
     {
       "id": "competing_product_use", "category": "commercial", "complexity": 3,
       "question": "Should recipients be allowed to use the software in a product that competes with yours?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "consequences": {"prohibit": "A competing-product restriction needs a precise product and competition scope."}
+      "consequences": {"prohibit": "Define the product and competition scope you want this restriction to cover."}
     },
     {
       "id": "provide_competing_product", "category": "commercial", "complexity": 3,
       "question": "Should recipients be allowed to offer a product that competes with the covered software?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "consequences": {"conditional": "Competition and any exceptions must be defined for the covered product."}
+      "consequences": {"conditional": "Define the competition scope and any exceptions you want."}
     },
     {
       "id": "modify_software", "category": "modification", "complexity": 1,
@@ -84,7 +84,7 @@
       "question": "When recipients share compiled software, should they have to make source code available?",
       "options": ["require", "conditional", "explicit_absence", "no_preference"],
       "activate_when": {"redistribute_binary": "permit"},
-      "consequences": {"require": "Distributors would need a defined way to provide source code."}
+      "consequences": {"require": "Specify how you want distributors to provide source code."}
     },
     {
       "id": "reciprocity_file", "category": "reciprocity", "complexity": 2,
@@ -125,7 +125,7 @@
       "id": "patent_grant", "category": "intellectual_property", "complexity": 2,
       "question": "Should contributors expressly grant patent rights needed to use their contributions?",
       "options": ["permit", "prohibit", "conditional", "explicit_absence", "no_preference"],
-      "consequences": {"permit": "An express patent grant can affect contributor rights.", "explicit_absence": "Silence does not settle what patent rights might apply."}
+      "consequences": {"permit": "Identify whose patents and which uses you want an express grant to cover.", "explicit_absence": "You are choosing to omit an express patent grant; the legal consequences need separate review."}
     },
     {
       "id": "trademark_use", "category": "intellectual_property", "complexity": 2,
@@ -151,19 +151,19 @@
       "id": "ai_training", "category": "emerging_use", "complexity": 2,
       "question": "Should recipients be allowed to use the software or its contents to train AI models?",
       "options": ["permit", "prohibit", "conditional", "no_preference"],
-      "consequences": {"prohibit": "The scope of training and covered material needs precise definitions."}
+      "consequences": {"prohibit": "Define the training activity and material you want to restrict."}
     },
     {
       "id": "warranty_disclaimer", "category": "warranty", "complexity": 1,
       "question": "Should the draft expressly say the software comes without warranties?",
       "options": ["require", "conditional", "explicit_absence", "no_preference"],
-      "consequences": {"explicit_absence": "Omitting a disclaimer can change the licensor's risk; the effect depends on law."}
+      "consequences": {"explicit_absence": "You are choosing to omit warranty disclaimer language; review the resulting exposure separately."}
     },
     {
       "id": "liability_limit", "category": "liability", "complexity": 1,
       "question": "Should the draft expressly limit the licensor's liability for losses?",
       "options": ["require", "conditional", "explicit_absence", "no_preference"],
-      "consequences": {"explicit_absence": "Omitting a liability limit can change exposure; the effect depends on law."}
+      "consequences": {"explicit_absence": "You are choosing to omit liability-limit language; review the resulting exposure separately."}
     },
     {
       "id": "termination_for_breach", "category": "termination", "complexity": 2,
@@ -181,7 +181,7 @@
       "question": "Should the draft name a jurisdiction whose law governs disputes?",
       "options": ["require", "explicit_absence", "no_preference"],
       "parameters": {"jurisdiction": {"type": "string", "prompt": "Which jurisdiction should the draft name?", "required_when": ["require"]}},
-      "consequences": {"require": "A jurisdiction must be named and reviewed for the intended users."}
+      "consequences": {"require": "Name the jurisdiction you want the draft to specify and review its applicability."}
     },
     {
       "id": "special_exception", "category": "exceptions", "complexity": 3,
@@ -191,7 +191,7 @@
         "affected_restriction": {"type": "string", "prompt": "Which restriction would this exception change?", "required_when": ["permit"]},
         "exception_scope": {"type": "string", "prompt": "Precisely when should the exception apply?", "required_when": ["permit"]}
       },
-      "consequences": {"permit": "The affected restriction and exception scope must be stated."}
+      "consequences": {"permit": "Identify the restriction and exception scope you want."}
     }
   ]
 }
