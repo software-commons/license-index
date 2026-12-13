@@ -429,9 +429,6 @@ class SelectionSession:
                     continue
                 required = _required_context(fact)
                 if not ignore_context and any(
-                        (attribute_id, key) in self.context_skips for key in required):
-                    continue
-                if not ignore_context and any(
                         key in current and current[key] != value
                         for key, value in required.items()):
                     continue
@@ -440,6 +437,8 @@ class SelectionSession:
                         for key, value in required.items()):
                     continue
                 for dimension, value in required.items():
+                    if not ignore_context and (attribute_id, dimension) in self.context_skips:
+                        continue
                     values.setdefault(dimension, set()).add(value)
         return values
 

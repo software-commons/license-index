@@ -1040,6 +1040,22 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
                          "inapplicable")
 
+    def test_unsure_activity_still_asks_material_for_scoped_fact(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "two-scopes", "name": "Two scopes", "facts": {"use": {
+                "state": "permit",
+                "applicability": {"activity": "covered-use",
+                                  "material": "covered-source"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.next_question()["dimension"], "activity")
+        session.answer_applicability("use", "activity", "unsure")
+        self.assertEqual(session.next_question()["dimension"], "material")
+        session.answer_applicability("use", "material", "other")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+
     def test_direct_selected_snapshot_cannot_enter_selection_session(self):
         unchecked = KnowledgeSnapshot("fixture", (definition("use"),), (),
                                       "selected-sces", "a" * 40)
