@@ -57,6 +57,10 @@ class EntityKeySchemaTests(unittest.TestCase):
                 exported, report, [], frozen)
         self.assertEqual(seen, {"vocabulary": 2, "bindings": 1, "prompts": 1})
         self.assertEqual(package["provenance.json"]["knowledge_revision"], revision)
+        self.assertEqual(package["provenance.json"]["question_vocabulary_qualification"],
+                         "frozen-source-unselected")
+        from tools.schema_check import validate_generated_package
+        validate_generated_package(package, ROOT)
 
     @unittest.skipIf(Draft202012Validator is None, "jsonschema is not installed")
     def test_clause_and_profile_keys_are_kind_specific(self):

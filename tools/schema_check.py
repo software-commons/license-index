@@ -53,7 +53,8 @@ def _generation_package_from_frozen_catalog(exported, report, claims, catalog_by
         exported, load_definitions(vocabulary),
         bindings=load_attribute_bindings(binding_bytes, report["release"],
                                          selected_claims=claims),
-        bindings_reviewed=True)
+        bindings_reviewed=True,
+        question_vocabulary_qualification="frozen-source-unselected")
     library = ClauseLibrary(assemble_clause_catalog(
         catalog_bytes["licensing/clauses/v1.json"],
         {name: payload for name, payload in catalog_bytes.items()

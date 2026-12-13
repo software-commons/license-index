@@ -102,7 +102,7 @@
   "properties": {
     "revision": {"type": "string", "minLength": 1},
     "qualification": {"enum": ["selected-sces", "archive-observation", "synthetic"]},
-    "question_vocabulary_qualification": {"enum": ["selected-sces", "archive-observation", "synthetic", "unverified", "unqualified-working-tree"]},
+    "question_vocabulary_qualification": {"enum": ["selected-sces", "archive-observation", "synthetic", "unverified", "unqualified-working-tree", "frozen-source-unselected"]},
     "source_commit": {"anyOf": [{"type": "string", "pattern": "^[0-9a-f]{40}$"}, {"type": "null"}]},
     "definitions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/definition"}},
     "candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate"}}

@@ -11,7 +11,7 @@
     "knowledge_revision": {"type": "string", "minLength": 1},
     "clause_library_version": {"type": "string", "minLength": 1},
     "qualification": {"enum": ["selected-sces", "archive-observation", "synthetic", "unverified"]},
-    "question_vocabulary_qualification": {"enum": ["selected-sces", "archive-observation", "synthetic", "unverified", "unqualified-working-tree"]},
+    "question_vocabulary_qualification": {"enum": ["selected-sces", "archive-observation", "synthetic", "unverified", "unqualified-working-tree", "frozen-source-unselected"]},
     "clauses": {
       "type": "array",
       "items": {
