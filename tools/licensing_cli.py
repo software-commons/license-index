@@ -605,6 +605,16 @@ def _scope_choice(response, count, *, allow_zero=False):
     return number
 
 
+def _scope_menu_rows(scopes):
+    """Show exact scope values whenever friendly rows would be ambiguous."""
+    friendly = ["; ".join(
+        f"{key.replace('_', ' ')}: {value.replace('-', ' ')}"
+        for key, value in scope) for scope in scopes]
+    return [label if friendly.count(label) == 1 else
+            label + " [exact: " + "; ".join(f"{key}={value}" for key, value in scope) + "]"
+            for label, scope in zip(friendly, scopes)]
+
+
 def _complete_generation_scope(library, context):
     """Ask only for exact additional dimensions compatible with the chosen scope."""
     skipped = set()
@@ -626,8 +636,11 @@ def _complete_generation_scope(library, context):
         values = sorted(options[key])
         _print_line(f"Additional scope: {key.replace('_', ' ')}")
         _print_line("  0. Skip this detail")
-        for number, value in enumerate(values, 1):
-            _print_line(f"  {number}. {value.replace('-', ' ')}")
+        friendly = [value.replace("-", " ") for value in values]
+        for number, (value, label) in enumerate(zip(values, friendly), 1):
+            if friendly.count(label) > 1:
+                label += f" [exact: {value}]"
+            _print_line(f"  {number}. {label}")
         response = _read_line("Scope detail number:")
         number = _scope_choice(response, len(values), allow_zero=True)
         if number == 0:
@@ -657,10 +670,8 @@ def generate_command(catalog, args):
     elif args.answers is None and not args.json and library.clauses:
         scopes = _offered_generation_scopes(library)
         _print_line("Choose the scope these license terms should cover:")
-        for number, scope in enumerate(scopes, 1):
-            _print_line(f"  {number}. " + "; ".join(
-                f"{key.replace('_', ' ')}: {value.replace('-', ' ')}"
-                for key, value in scope))
+        for number, label in enumerate(_scope_menu_rows(scopes), 1):
+            _print_line(f"  {number}. {label}")
         response = _read_line("Scope number:")
         number = _scope_choice(response, len(scopes))
         context = _complete_generation_scope(library, dict(scopes[number - 1]))

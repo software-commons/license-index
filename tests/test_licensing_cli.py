@@ -17,7 +17,8 @@ from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_option_choice, _answer_actions, _append_evaluated_evidence,
                                   _format_selection, _present_question, _print_line, _offered_generation_scopes,
-                                  _complete_generation_scope, _scope_choice,
+                                  _complete_generation_scope, _scope_menu_rows,
+                                  _scope_choice,
                                  _checked_offline_clause_provenance,
                                  _checked_archived_projection,
                                  choose_command, generate_command, load_knowledge)
@@ -131,6 +132,46 @@ class LicensingCliTests(unittest.TestCase):
                     "qualified_entities_sha256": sha256(entity_bytes).hexdigest()}
         with self.assertRaisesRegex(DataError, "clause catalog"):
             _checked_offline_clause_provenance(manifest, clause_bytes, entity_bytes)
+
+    def test_interactive_scope_collision_displays_exact_values(self):
+        snapshot = KnowledgeSnapshot.from_fixture((
+            AttributeDefinition(id="use_software", category="usage", question="Use?",
+                                complexity=1, options=("permit", "no_preference")),
+        ), (
+            {"id": "hyphen", "name": "Hyphen", "facts": {"use_software":
+                {"state": "permit", "applicability": {"activity": "source-code"}}}},
+            {"id": "space", "name": "Space", "facts": {"use_software":
+                {"state": "permit", "applicability": {"activity": "source code"}}}},
+        ))
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit")
+        question = session.next_question()
+        self.assertEqual(question["kind"], "applicability")
+        output = BytesIO()
+        with patch("tools.licensing_cli.sys.stdout", SimpleNamespace(buffer=output)):
+            _present_question(question, 2, "synthetic")
+        display = output.getvalue().decode("utf-8")
+        self.assertIn("source code [exact: source-code]", display)
+        self.assertIn("source code [exact: source code]", display)
+
+        scopes = [(("material", "source-code"),),
+                  (("material", "source code"),)]
+        rows = _scope_menu_rows(scopes)
+        self.assertEqual(len(set(rows)), 2)
+        self.assertIn("[exact: material=source-code]", rows[0])
+        self.assertIn("[exact: material=source code]", rows[1])
+        library = SimpleNamespace(clauses={
+            "hyphen": {"applicability": {"material": "source-code"},
+                       "selected_scope": {}},
+            "space": {"applicability": {"material": "source code"},
+                      "selected_scope": {}},
+        }, rules=())
+        with patch("tools.licensing_cli._read_line", return_value="1"),              patch("tools.licensing_cli._print_line") as displayed:
+            self.assertEqual(_complete_generation_scope(library, {}),
+                             {"material": "source code"})
+        lines = [call.args[0] for call in displayed.call_args_list]
+        self.assertTrue(any("source code [exact: source-code]" in line for line in lines))
+        self.assertTrue(any("source code [exact: source code]" in line for line in lines))
 
     def test_interactive_scope_offers_required_representation(self):
         catalog = SimpleNamespace(clauses={"source": {

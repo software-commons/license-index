@@ -531,6 +531,10 @@ class SelectionSession:
             labels = {value: _plain_context(value) for value in choices}
             labels.update({actions["other"]: "A different situation",
                            actions["unsure"]: "I'm not sure"})
+            label_counts = Counter(labels.values())
+            labels = {value: (f"{label} [exact: {value}]"
+                              if label_counts[label] > 1 else label)
+                      for value, label in labels.items()}
             return {
                 "id": f"{attribute_id}.context.{dimension}",
                 "kind": "applicability", "attribute_id": attribute_id,
