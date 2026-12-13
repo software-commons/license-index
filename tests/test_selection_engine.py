@@ -724,7 +724,7 @@ class FrameworkTests(unittest.TestCase):
 
     def test_reviewed_legacy_binding_gate_and_exact_claim(self):
         identifier = uuid4().hex
-        claim = {"id": "synthetic-legacy-claim", "revision": 1,
+        claim = {"kind": "claim", "id": "synthetic-legacy-claim", "revision": 1,
                  "predicate": "permission", "category": "normative",
                  "polarity": "affirmative", "modality": "permitted", "subject": "e-" + identifier,
                  "scope": {"edition": "fixture", "material": "fixture", "activity": "use"},
@@ -736,7 +736,7 @@ class FrameworkTests(unittest.TestCase):
                          "source_claim": source_ref,
                          "attribute_id": "commercial_use", "state": "permit",
                          "conditions": [], "applicability": {}}
-        mapping_claim = {"id": mapping_ref["id"], "revision": 1,
+        mapping_claim = {"kind": "claim", "id": mapping_ref["id"], "revision": 1,
                          "predicate": "attribute-mapping", "category": "derived",
                          "polarity": "affirmative", "modality": "descriptive", "subject": "e-" + identifier,
                          "scope": {}, "value": json.dumps(mapping_value),
@@ -1377,6 +1377,25 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(unsure["evaluations"]["use"]["outcome"], "supported")
         session.answer_applicability("use", "activity", unsure_action)
         self.assertNotIn("activity", session.answers["use"].context)
+
+    def test_mixed_generic_and_scoped_unknown_still_asks_useful_question(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("commercial_use"),), [
+            {"id": "a", "name": "A", "facts": {"commercial_use": [
+                {"state": "permit"},
+                {"state": "prohibit", "applicability": {"activity": "special-use"}}]}},
+            {"id": "b", "name": "B", "facts": {"commercial_use": [
+                {"state": "prohibit"},
+                {"state": "permit", "applicability": {"activity": "special-use"}}]}},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "commercial_use")
+        self.assertEqual(question["scoped_candidates"], 2)
+        session.answer("commercial_use", "permit", strength="mandatory")
+        self.assertEqual(session.next_question()["dimension"], "activity")
+        session.answer_applicability("commercial_use", "activity", "other")
+        self.assertEqual(session.progress()["candidate_count"], 1)
+        self.assertEqual(session.result()["recommended"]["name"], "A")
 
     def test_scoped_fact_prompts_for_applicability_without_generic_proof(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [

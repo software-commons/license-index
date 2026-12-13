@@ -419,6 +419,32 @@ class LicensingCliTests(unittest.TestCase):
                     bundle(offline_catalog, root / "missing-claim.zip")
             (licensing / "selected-claims-v1.json").write_bytes(claims)
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(original_manifest)
+            duplicate_snapshot = payload.replace(
+                b'  "source_commit":',
+                b'  "source_commit": "wrong",\n  "source_commit":', 1)
+            duplicate_claims = claims.replace(
+                b'      "id":',
+                b'      "id": "wrong",\n      "id":', 1)
+            duplicate_entities = b'[{"id":"wrong","id":"also-wrong"}]'
+            duplicate_manifest = original_manifest.replace(
+                b'"release":', b'"release":"wrong","release":', 1)
+            for filename, poisoned, digest_key in (
+                    ("qualified-snapshot-v1.json", duplicate_snapshot, "sha256"),
+                    ("selected-claims-v1.json", duplicate_claims, "selected_claims_sha256"),
+                    ("qualified-entities-v1.json", duplicate_entities, "qualified_entities_sha256"),
+                    ("qualified-snapshot-manifest-v1.json", duplicate_manifest, None)):
+                with self.subTest(filename=filename):
+                    target = licensing / filename
+                    original = target.read_bytes()
+                    self.assertNotEqual(poisoned, original)
+                    target.write_bytes(poisoned)
+                    if digest_key:
+                        (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                            encode({**manifest, digest_key: sha256(poisoned).hexdigest()}))
+                    with self.assertRaisesRegex(DataError, "duplicate JSON field"):
+                        load_knowledge(SimpleNamespace(root=root), None)
+                    target.write_bytes(original)
+                    (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(original_manifest)
             with TemporaryDirectory() as rebuilt_directory, ZipFile(rebuilt) as archive:
                 for name in ("licensing/qualified-snapshot-v1.json",
                              "licensing/selected-claims-v1.json",

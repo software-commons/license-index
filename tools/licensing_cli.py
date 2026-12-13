@@ -11,7 +11,7 @@ import sys
 
 from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
-from .records import DataError, encode, require, unique_fields
+from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import SelectionSession
 
 
@@ -49,7 +49,7 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
     # A matching digest proves byte consistency, not that the catalog header
     # is parseable or has the supported structure.
     assemble_clause_catalog(clauses_raw, records or {})
-    entities = json.loads(entities_raw)
+    entities = decode(entities_raw)
     require(isinstance(entities, list), "invalid offline qualified entities")
     return entities
 
@@ -163,7 +163,7 @@ def load_knowledge(catalog, policy):
     claims_raw = archived_bytes[ARCHIVED_CLAIMS]
     definitions_raw = archived_bytes[DEFINITIONS]
     bindings_raw = archived_bytes[BINDINGS]
-    manifest = json.loads(archived_bytes[ARCHIVED_MANIFEST])
+    manifest = decode(archived_bytes[ARCHIVED_MANIFEST])
     clause_header = archived_bytes["licensing/clauses/v1.json"]
     entities_raw = archived_bytes[ARCHIVED_ENTITIES]
     entities = _checked_offline_clause_provenance(manifest, clause_header, entities_raw,
@@ -183,12 +183,12 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    selected_claims = json.loads(claims_raw)
-    snapshot = _checked_archived_projection(json.loads(raw), selected_claims)
+    selected_claims = decode(claims_raw)
+    snapshot = _checked_archived_projection(decode(raw), selected_claims)
     definitions = load_definitions(definitions_raw)
     load_category_prompts(definitions_raw)
     load_attribute_bindings(bindings_raw, snapshot.revision)
-    require(json.loads(clause_header).get("knowledge_revision") == snapshot.revision,
+    require(decode(clause_header).get("knowledge_revision") == snapshot.revision,
             "offline clause catalog release mismatch")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")

@@ -610,12 +610,16 @@ class SelectionSession:
             # predicates can differ while producing the same user outcome.
             outcomes = tuple(_evaluate_one(candidate, answer)["outcome"]
                              for answer in probes)
-            if "unknown" in outcomes:
-                states.append(None)
-                continue
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
+            if "unknown" in outcomes:
+                # A generic and a scoped finding can make the aggregate
+                # uncertain while an applicability follow-up remains useful.
+                if len(usable) < len(qualified):
+                    scoped_candidates += 1
+                states.append(None)
+                continue
             if qualified and not usable:
                 scoped_candidates += 1
             states.append(outcomes if usable else None)
