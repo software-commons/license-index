@@ -62,6 +62,8 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
             and isinstance(raw_snapshot["candidates"], list)
             and isinstance(raw_claims, list),
             "invalid offline snapshot contract or selected claim inventory")
+    require(raw_snapshot["question_vocabulary_qualification"] != "synthetic",
+            "offline archive cannot claim synthetic question vocabulary")
     from .generated_schema import validate_licensing_snapshot
     from .records import ROOT
     validate_licensing_snapshot(raw_snapshot, ROOT)

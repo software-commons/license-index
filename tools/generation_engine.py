@@ -141,6 +141,9 @@ class GenerationSession:
             question_vocabulary_qualification or self.knowledge_qualification)
         if validated_inventory is None and self.question_vocabulary_qualification == "selected-sces":
             self.question_vocabulary_qualification = "unverified"
+        if (self.question_vocabulary_qualification == "synthetic"
+                and not (allow_synthetic and self.knowledge_qualification == "synthetic")):
+            self.question_vocabulary_qualification = "unverified"
         _check(self.question_vocabulary_qualification in {
             "selected-sces", "archive-observation", "synthetic", "unverified",
             "unqualified-working-tree", "frozen-source-unselected"

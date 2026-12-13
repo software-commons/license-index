@@ -453,6 +453,22 @@ class LicensingCliTests(unittest.TestCase):
             }
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+            # Even a rehashed sibling manifest cannot turn an offline
+            # observation into an explicitly synthetic test session.
+            mixed = json.loads(payload)
+            mixed["question_vocabulary_qualification"] = "synthetic"
+            mixed_payload = encode(mixed)
+            (licensing / "qualified-snapshot-v1.json").write_bytes(mixed_payload)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode({**manifest, "sha256": sha256(mixed_payload).hexdigest()}))
+            with self.assertRaisesRegex(DataError, "cannot claim synthetic"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            self.assertEqual(KnowledgeSnapshot.from_dict(
+                mixed, verified_manifest=True
+            ).question_vocabulary_qualification, "unverified")
+            (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(manifest))
             source_name = "research/sources/offline.json"
             coverage_name = "registry/coverage/snapshots/offline.json"
             for name in (source_name, coverage_name):

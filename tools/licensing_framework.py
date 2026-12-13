@@ -513,6 +513,9 @@ class KnowledgeSnapshot:
         elif vocabulary == "frozen-source-unselected":
             # A sibling manifest cannot verify the named source revision.
             vocabulary = "unverified"
+        elif vocabulary == "synthetic" and not (qualification == "synthetic"
+                                               and allow_synthetic):
+            vocabulary = "unverified"
         return cls(data["revision"], definitions, tuple(candidates),
                    restored_qualification, data["source_commit"], vocabulary)
 

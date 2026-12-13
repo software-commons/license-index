@@ -320,6 +320,19 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("reinstatement_after_cure", "explicit_absence")
         summary = current.package()["summary.txt"]
         self.assertNotIn("effect of curing", summary)
+        spoofed = KnowledgeSnapshot(
+            catalog["knowledge_revision"], shipped, (), "archive-observation",
+            "a" * 40, "synthetic")
+        for permitted in (False, True):
+            with self.subTest(allow_synthetic=permitted):
+                session = GenerationSession(
+                    spoofed, ClauseLibrary(catalog), allow_synthetic=permitted)
+                self.assertEqual(session.question_vocabulary_qualification,
+                                 "unverified")
+                session.answer("category:termination", "specify")
+                session.answer("termination_for_breach", "require")
+                self.assertNotIn("explicit_absence",
+                                 session.next_question()["consequences"])
 
     def test_selected_terms_do_not_trust_unqualified_question_pattern(self):
         definition = AttributeDefinition(
