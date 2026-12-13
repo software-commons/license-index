@@ -207,6 +207,32 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),)).candidates[0].id, identifier)
 
+    def test_historical_tagged_term_does_not_disable_active_selection(self):
+        active_id, historical_id = uuid4().hex, uuid4().hex
+        claim = {"id": "historical-grant", "revision": 1,
+                 "predicate": "permission", "category": "normative",
+                 "polarity": "affirmative", "modality": "permitted",
+                 "subject": "e-" + historical_id,
+                 "scope": {"licensing-attribute": "use_software"},
+                 "value": json.dumps({"schema": "software-commons/license-attribute-v1",
+                                      "state": "permit", "conditions": [],
+                                      "applicability": {}}),
+                 "statement": "Synthetic historical term."}
+        export = {"release": {"repository": "software-commons/license-index",
+                              "synthetic": False,
+                              "outcome": "structure-and-recorded-review-qualified",
+                              "release": "fixture", "source_commit": "a" * 40},
+                  "entities": [
+                      {"id": active_id, "name": "Active", "kind": "license",
+                       "state": "active", "identity_scope": {}, "crosswalks": []},
+                      {"id": historical_id, "name": "Historical", "kind": "license",
+                       "state": "historical", "identity_scope": {}, "crosswalks": []}],
+                  "claims": [{"claim": claim, "dependencies": []}]}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertEqual([item.id for item in snapshot.candidates], [active_id])
+        self.assertFalse(snapshot.candidates[0].facts)
+
     def test_expression_scoped_claim_cannot_become_base_license_grant(self):
         identifier = uuid4().hex
         claim = {"id": "expression-grant", "revision": 1, "predicate": "permission",
@@ -246,6 +272,13 @@ class FrameworkTests(unittest.TestCase):
                        context={"expression": "Fixture-1"})
         evaluation = session.inspect_candidates()[0]["evaluations"]["use_software"]
         self.assertEqual(evaluation["outcome"], "supported")
+        claim["scope"].pop("expression")
+        claim["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1",
+            "state": "permit", "conditions": [],
+            "applicability": {"expression": "Fixture-1 WITH Exception"}})
+        with self.assertRaisesRegex(DataError, "expression differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
 
     def test_exact_conditional_request_matches_conditioned_permission(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), (
@@ -755,6 +788,11 @@ class FrameworkTests(unittest.TestCase):
         bridged = KnowledgeSnapshot._from_pinned_export(
             different_revision, (definition("commercial_use"),))
         self.assertEqual(bridged.candidates[0].facts["commercial_use"][0].state, "permit")
+        different_revision["entities"][0]["identity_scope"]["revision"] = "a" * 64
+        different_revision["claims"][0]["claim"]["scope"]["provenance"] = "a" * 64
+        different_revision["claims"][1]["claim"]["scope"] = {"revision": "b" * 64}
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            different_revision, (definition("commercial_use"),)).candidates[0].facts)
         no_premise = json.loads(json.dumps(export))
         no_premise["claims"][1]["dependencies"] = []
         with self.assertRaisesRegex(DataError, "does not bind its source"):

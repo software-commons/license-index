@@ -566,6 +566,7 @@ class KnowledgeSnapshot:
         entities = [entity for entity in export["entities"]
                     if entity.get("kind") == "license" and entity.get("state") == "active"]
         entity_by_id = {entity["id"]: entity for entity in entities}
+        known_entity_ids = {entity["id"] for entity in export["entities"]}
 
         def check_subject_identity(subject, scope, label):
             entity = entity_by_id[subject[2:]]
@@ -587,6 +588,13 @@ class KnowledgeSnapshot:
             revision_bound = (canonical_revision is not None
                               and (scope.get("revision") == canonical_revision
                                    or scope.get("provenance") == canonical_revision))
+            # An exact digest for another document cannot be rescued by
+            # a second field that happens to name the canonical digest.
+            for field in ("revision", "provenance"):
+                value = scope.get(field)
+                if (isinstance(value, str) and value.startswith("sha256:")
+                        and value != canonical_revision):
+                    revision_bound = False
             if "expression" in scope:
                 expression = scope["expression"]
                 identifiers = {item.get("key") for item in entity.get("crosswalks", ())
@@ -633,8 +641,10 @@ class KnowledgeSnapshot:
                     and claim.get("polarity") == "affirmative",
                     f"normalized claim is not an affirmative legal finding: {claim.get('id')}")
             subject = claim.get("subject", "")
-            require(subject.startswith("e-") and subject[2:] in facts,
-                    f"normalized attribute targets an ineligible entity: {claim.get('id')}")
+            require(subject.startswith("e-") and subject[2:] in known_entity_ids,
+                    f"normalized attribute targets an unknown entity: {claim.get('id')}")
+            if subject[2:] not in facts:
+                continue
             if not check_subject_identity(subject, scope, claim.get("id")):
                 continue
             try:
@@ -653,6 +663,8 @@ class KnowledgeSnapshot:
             applicability = value.get("applicability", {})
             require(isinstance(applicability, dict) and isinstance(value.get("conditions", []), list),
                     f"invalid normalized claim qualifiers: {claim.get('id')}")
+            if not check_subject_identity(subject, {**scope, **applicability}, claim.get("id")):
+                continue
             require(isinstance(scope, dict)
                     and all(field not in scope or scope[field] == expected
                             for field, expected in applicability.items()),
@@ -698,8 +710,10 @@ class KnowledgeSnapshot:
                     and _modality_supports_state(claim, state),
                     f"binding misstates selected claim semantics: {key}")
             subject = claim.get("subject", "")
-            require(subject.startswith("e-") and subject[2:] in facts,
-                    f"binding targets an ineligible entity: {key}")
+            require(subject.startswith("e-") and subject[2:] in known_entity_ids,
+                    f"binding targets an unknown entity: {key}")
+            if subject[2:] not in facts:
+                continue
             source_revision_bound = check_subject_identity(
                 subject, claim.get("scope", {}), key)
             mapping_ref = binding["mapping_claim"]
@@ -759,6 +773,8 @@ class KnowledgeSnapshot:
             # override an explicit source revision that conflicts with
             # the canonical text. Such a term remains unknown.
             if (("revision" in source_scope and not source_revision_bound)
+                    or ("revision" in mapping_scope and not mapping_revision_bound)
+                    or ("provenance" in mapping_scope and not mapping_revision_bound)
                     or not (source_revision_bound or mapping_revision_bound)):
                 continue
             require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
@@ -773,6 +789,8 @@ class KnowledgeSnapshot:
             require(all(field not in scope or scope[field] == value
                         for field, value in applicability.items()),
                     f"binding applicability conflicts with reviewed scope: {mapping_key}")
+            if not check_subject_identity(subject, {**scope, **applicability}, mapping_key):
+                continue
             if state == "conditional":
                 require(conditions, f"conditional binding lacks conditions: {key}")
             binding_key = key, attribute_id
