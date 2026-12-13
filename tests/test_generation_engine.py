@@ -133,6 +133,30 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertIn(record["text"], selected["LICENSE"])
         self.assertNotIn(generic["text"], selected["LICENSE"])
 
+    def test_scoped_dependency_retries_qualified_alternative(self):
+        dependent = clause("dependent-first", "Dependent synthetic permission.",
+                           [("usage", "permit")],
+                           requires=("unscoped-required",), order=1)
+        dependent["applicability"] = {"jurisdiction": "zone-a"}
+        independent = clause("independent-second", "Independent synthetic permission.",
+                             [("usage", "permit")], order=2)
+        independent["applicability"] = {"jurisdiction": "zone-a"}
+        required = clause("unscoped-required", "Unscoped dependent text.",
+                          [("usage", "permit")], order=99)
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [dependent, independent, required], "rules": []}
+        current = GenerationSession((definitions()[0],), ClauseLibrary(
+            data, selected_claims=SELECTED, synthetic=True),
+            knowledge_revision=REVISION, allow_synthetic=True,
+            context={"material": "software", "jurisdiction": "zone-a"})
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        package = current.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertIn(independent["text"], package["LICENSE"])
+        self.assertNotIn(dependent["text"], package["LICENSE"])
+        self.assertNotIn(required["text"], package["LICENSE"])
+
     def test_incomplete_preview_checks_populated_json_schemas(self):
         current = session()
         self.assertEqual(current.package()["status"], "incomplete")

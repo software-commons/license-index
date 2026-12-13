@@ -877,7 +877,10 @@ class ClauseLibrary:
                         for attribute, decision in clause["expresses"])
                         or any(context.get(key) != value
                                for key, value in clause["applicability"].items())
-                        or not _selected_scope_applies(clause["selected_scope"], context)):
+                        or not _selected_scope_applies(clause["selected_scope"], context)
+                        or any(dimension not in clause["applicability"]
+                               and dimension not in clause["selected_scope"]
+                               for dimension in requested_scope)):
                     return None
                 for dependency in clause["requires"]:
                     if dependency not in expanded:
