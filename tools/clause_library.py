@@ -34,9 +34,12 @@ _MEANING_PREDICATES = {"clause-meaning"}
 _CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",
                           "reuse-action", "rights-holder", "edition", "provenance",
                           "representation", "revision", "spec-revision"}
-_RULE_SCOPE_METADATA = _CLAUSE_SCOPE_METADATA | {
-    "profile-key", "profile-version", "rule-id", "rule-version"}
-_EQUIVALENCE_SCOPE_METADATA = _CLAUSE_SCOPE_METADATA | {
+_RULE_SCOPE_METADATA = {
+    "profile-key", "profile-version", "rule-id", "rule-version",
+    "spec-revision", "edition", "representation", "revision", "provenance",
+    "source-revision", "source-commit", "source-artifact", "wiki-revision"}
+_EQUIVALENCE_SCOPE_METADATA = {
+    "edition", "representation", "revision", "provenance",
     "source-revision", "source-commit", "source-artifact", "wiki-revision"}
 # These selected source constraints may qualify a caller's situation. Internal
 # claim/record IDs are checked against frozen catalog records, never supplied

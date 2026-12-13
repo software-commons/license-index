@@ -745,6 +745,16 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(from_claim.candidates[0].facts["commercial_use"][0].to_dict(),
                          fact.to_dict())
         self.assertEqual(len(snapshot.candidates[0].facts["commercial_use"]), 1)
+        different_revision = json.loads(json.dumps(export))
+        different_revision["entities"][0]["identity_scope"]["revision"] = "b" * 64
+        different_revision["claims"][0]["claim"]["scope"]["revision"] = "a" * 64
+        different_revision["claims"][1]["claim"]["scope"]["provenance"] = "b" * 64
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            different_revision, (definition("commercial_use"),)).candidates[0].facts)
+        different_revision["claims"][0]["claim"]["scope"].pop("revision")
+        bridged = KnowledgeSnapshot._from_pinned_export(
+            different_revision, (definition("commercial_use"),))
+        self.assertEqual(bridged.candidates[0].facts["commercial_use"][0].state, "permit")
         no_premise = json.loads(json.dumps(export))
         no_premise["claims"][1]["dependencies"] = []
         with self.assertRaisesRegex(DataError, "does not bind its source"):

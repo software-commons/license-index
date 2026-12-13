@@ -755,7 +755,11 @@ class KnowledgeSnapshot:
                     f"mapping scope conflicts with mapped attribute: {mapping_key}")
             mapping_revision_bound = check_subject_identity(
                 subject, mapping_scope, mapping_key)
-            if not (source_revision_bound or mapping_revision_bound):
+            # A mapping can fill a missing source revision, but cannot
+            # override an explicit source revision that conflicts with
+            # the canonical text. Such a term remains unknown.
+            if (("revision" in source_scope and not source_revision_bound)
+                    or not (source_revision_bound or mapping_revision_bound)):
                 continue
             require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
                     and all(isinstance(field, str) and isinstance(value, str)

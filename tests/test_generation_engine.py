@@ -806,6 +806,22 @@ class ClauseTests(unittest.TestCase):
         self.assertTrue(scoped_catalog.equivalence_applies(
             scoped_equivalent, {"material": "software", "jurisdiction": "US",
                                 "edition": "edition-a", "revision": "source-a"}))
+        holder_claim = {**selected, "scope": {**selected["scope"],
+                                                "rights-holder": "owner-a"}}
+        holder_catalog = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [], "rules": [], "equivalences": [entry]},
+            selected_claims=[holder_claim],
+            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+        holder_equivalent = holder_catalog.equivalences[0]
+        self.assertFalse(holder_catalog.equivalence_applies(
+            holder_equivalent, {"material": "software", "jurisdiction": "US"}))
+        self.assertFalse(holder_catalog.equivalence_applies(
+            holder_equivalent, {"material": "software", "jurisdiction": "US",
+                                "rights-holder": "owner-b"}))
+        self.assertTrue(holder_catalog.equivalence_applies(
+            holder_equivalent, {"material": "software", "jurisdiction": "US",
+                                "rights-holder": "owner-a"}))
         duplicate = {**selected, "value": selected["value"].replace(
             '"role": "equivalence"', '"role": "equivalence", "role": "equivalence"')}
         with self.assertRaisesRegex(ClauseError, "machine-readable clause binding"):
@@ -1198,6 +1214,15 @@ class ClauseTests(unittest.TestCase):
             ["usage-rule"])
         self.assertEqual(scoped.unresolved_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-a"}), [])
+        holder = checked({**selected, "scope": {**selected["scope"],
+                                               "rights-holder": "owner-a"}})
+        self.assertEqual(holder.unresolved_rules(
+            {"usage": "permit"})[0]["missing_context"], ["rights-holder"])
+        self.assertEqual(holder.matching_rules(
+            {"usage": "permit"}, context={"rights-holder": "owner-b"}), [])
+        self.assertEqual([row["id"] for row in holder.matching_rules(
+            {"usage": "permit"}, context={"rights-holder": "owner-a"})],
+                         ["usage-rule"])
         current = GenerationSession((definitions()[0],), scoped,
                                     knowledge_revision=REVISION)
         current.answer("category:usage", "specify")
