@@ -1399,6 +1399,39 @@ class SelectionTests(unittest.TestCase):
                                        "unconditional-duty": "conflict"})
         self.assertEqual(progress["candidate_count"], 1)
 
+    def test_explicit_absence_conflicts_with_scoped_conditional_grants(self):
+        patent = definition("patent_grant", options=(
+            "permit", "conditional", "explicit_absence", "no_preference"),
+            direction="grant")
+        scope = {"activity": "use-contributor-version"}
+        projection = {"source_predicate": "patent-grant"}
+        snapshot = KnowledgeSnapshot.from_fixture((patent,), [
+            {"id": "conditional-grant", "name": "Conditional grant", "facts": {
+                "patent_grant": {"state": "conditional", "conditions": ["contributor version"],
+                                 "applicability": scope, "projection": projection}}},
+            {"id": "conditioned-permit", "name": "Conditioned permit", "facts": {
+                "patent_grant": {"state": "permit", "conditions": ["contributor version"],
+                                 "applicability": scope, "projection": projection}}},
+            {"id": "demonstrated-absence", "name": "Demonstrated absence", "facts": {
+                "patent_grant": {"state": "explicit_absence", "applicability": scope}}},
+            {"id": "unresolved", "name": "Unresolved", "facts": {}},
+            {"id": "different-activity", "name": "Different activity", "facts": {
+                "patent_grant": {"state": "conditional", "conditions": ["other"],
+                                 "applicability": {"activity": "network-use"},
+                                 "projection": projection}}},
+        ])
+        session = SelectionSession(snapshot)
+        progress = session.answer("patent_grant", "explicit_absence",
+                                  strength="mandatory", context=scope)
+        evaluations = {row["id"]: row["evaluations"]["patent_grant"]["outcome"]
+                       for row in session.inspect_candidates()}
+        self.assertEqual(evaluations["conditional-grant"], "conflict")
+        self.assertEqual(evaluations["conditioned-permit"], "conflict")
+        self.assertEqual(evaluations["demonstrated-absence"], "supported")
+        self.assertEqual(evaluations["unresolved"], "unknown")
+        self.assertEqual(evaluations["different-activity"], "inapplicable")
+        self.assertEqual(progress["candidate_count"], 3)
+
     def test_mandatory_conflict_conditional_and_unknown(self):
         session = SelectionSession(fixture())
         progress = session.answer("commercial_use", "permit", strength="mandatory")

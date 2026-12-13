@@ -128,6 +128,13 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                     and frozenset(answer.conditions) == frozenset(fact.conditions)
                     else "conditional")
         return "opposing_inapplicable"
+    if (answer.state == "explicit_absence" and answer.direction == "grant"
+            and fact.state in {"permit", "conditional"}
+            and _conditional_supports(fact, "grant")):
+        # A scoped grant is present in the instrument even when exercising it
+        # depends on conditions. An explicit decision to omit the provision
+        # therefore conflicts with this selected affirmative grant.
+        return "conflict"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
