@@ -1007,6 +1007,39 @@ class SelectionTests(unittest.TestCase):
                          {"supported", "conditional"})
         self.assertEqual(session.result()["candidate_count"], 1)
 
+    def test_other_situation_and_literal_context_keep_unlisted_fact_unknown(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "mixed", "name": "Mixed", "facts": {"use": [
+                {"state": "permit"},
+                {"state": "permit", "applicability": {"activity": "covered-use"}},
+            ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.progress()["next_question"]["id"],
+                         "use.context.activity")
+        session.answer_applicability("use", "activity", "other")
+        action_outcome = session.inspect_candidates()[0]["evaluations"]["use"]["outcome"]
+        self.assertEqual(action_outcome, "unknown")
+        session.revise("use", "permit", strength="mandatory",
+                       context={"activity": "unlisted-use"})
+        literal_outcome = session.inspect_candidates()[0]["evaluations"]["use"]["outcome"]
+        self.assertEqual(literal_outcome, action_outcome)
+
+    def test_scoped_absence_alone_offers_applicability_resolution(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "absence", "name": "Absence", "facts": {"use": {
+                "state": "inapplicable",
+                "applicability": {"activity": "covered-use"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.progress()["next_question"]["id"],
+                         "use.context.activity")
+        session.answer_applicability("use", "activity", "covered-use")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+
     def test_direct_selected_snapshot_cannot_enter_selection_session(self):
         unchecked = KnowledgeSnapshot("fixture", (definition("use"),), (),
                                       "selected-sces", "a" * 40)
@@ -1434,8 +1467,10 @@ class SelectionTests(unittest.TestCase):
         session.answer("commercial_use", "permit", strength="mandatory")
         self.assertEqual(session.next_question()["dimension"], "activity")
         session.answer_applicability("commercial_use", "activity", "other")
-        self.assertEqual(session.progress()["candidate_count"], 1)
-        self.assertEqual(session.result()["recommended"]["name"], "A")
+        self.assertEqual(session.progress()["candidate_count"], 2)
+        self.assertTrue(all(row["evaluations"]["commercial_use"]["outcome"] == "unknown"
+                            for row in session.inspect_candidates()))
+        self.assertIsNone(session.result()["recommended"])
 
     def test_scoped_fact_prompts_for_applicability_without_generic_proof(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [

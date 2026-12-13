@@ -114,7 +114,8 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         return "unknown"
     # An additional requested dimension cannot be inferred from silence in
     # the selected claim, even if every known dimension matches exactly.
-    unknown_context = answer.context.keys() - fact.scope.keys() - fact.applicability.keys()
+    unknown_context = ((answer.context.keys() | answer.context_actions.keys())
+                       - fact.scope.keys() - fact.applicability.keys())
     if unknown_metadata or unknown_context or required.keys() & answer.context_actions.keys():
         return "unknown"
     if missing:
@@ -420,8 +421,10 @@ class SelectionSession:
             if candidate.id not in remaining:
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
-                if fact.state in {"unresolved", "inapplicable"}:
+                if fact.state == "unresolved":
                     continue
+                # Scoped absence can be the only finding that names a
+                # dimension needed to resolve a competing grant.
                 if not ignore_context and _fact_outcome(fact, answer) == "inapplicable":
                     continue
                 required = _required_context(fact)
