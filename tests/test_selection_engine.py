@@ -2112,6 +2112,22 @@ class SelectionTests(unittest.TestCase):
             self.assertIsNone(session.next_question())
         self.assertLessEqual(scorer.call_count, len(definitions))
 
+    def test_prohibited_other_parent_cannot_unlock_a_child(self):
+        definitions = (
+            definition("first"), definition("second"),
+            definition("child", activate_when={"first": ("permit",),
+                                               "second": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {"child": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"child": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("first", "prohibit")
+        self.assertIsNone(session.next_question())
+        session.revise("first", "permit")
+        self.assertEqual(session.next_question()["id"], "second")
+
     def test_conditional_parent_unlocks_distinguishing_child(self):
         definitions = (
             definition("parent", options=("conditional", "no_preference"),

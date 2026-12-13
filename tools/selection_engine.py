@@ -719,14 +719,18 @@ class SelectionSession:
         seen = seen | {attribute_id}
         best = None
         parent = self.definitions[attribute_id]
+        fixed = {key: answer.state for key, answer in self.answers.items()}
         for child in self.snapshot.definitions:
-            options = child.activate_when.get(attribute_id, ())
-            if not options or not (
-                    set(options) & set(parent.options)
-                    or ("conditional" in parent.options
-                        and {"permit", "require"} & set(options))):
+            if attribute_id not in child.activate_when:
                 continue
-            direct = score_for(child.id)
+            if not any(child.prerequisite_matches(attribute_id, option, self.definitions)
+                       for option in parent.options):
+                continue
+            if any(key != attribute_id and key in fixed
+                   and not child.prerequisite_matches(key, fixed[key], self.definitions)
+                   for key in child.activate_when):
+                continue
+            direct = None if child.id in self.answers else score_for(child.id)
             nested = self._unlock_signal(child.id, score_for, memo, seen)
             for item in (direct, nested):
                 if item is not None and (best is None or item["score"] > best["score"]):

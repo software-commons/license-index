@@ -242,17 +242,21 @@ class AttributeDefinition:
             "parameters": _plain(self.parameters), "direction": self.direction,
         }
 
+    def prerequisite_matches(self, key: str, state: str | None,
+                             parents: Mapping[str, "AttributeDefinition"] | None = None) -> bool:
+        states = self.activate_when[key]
+        if state in states:
+            return True
+        if state != "conditional" or parents is None or key not in parents:
+            return False
+        direction = _question_direction(parents[key])
+        return ((direction == "grant" and "permit" in states)
+                or (direction == "duty" and "require" in states))
+
     def applies(self, answers: Mapping[str, str],
                 parents: Mapping[str, "AttributeDefinition"] | None = None) -> bool:
-        def matches(key, states):
-            if answers.get(key) in states:
-                return True
-            if answers.get(key) != "conditional" or parents is None or key not in parents:
-                return False
-            direction = _question_direction(parents[key])
-            return ((direction == "grant" and "permit" in states)
-                    or (direction == "duty" and "require" in states))
-        return all(matches(key, states) for key, states in self.activate_when.items())
+        return all(self.prerequisite_matches(key, answers.get(key), parents)
+                   for key in self.activate_when)
 
 
 def _licensing_json(source: Path | bytes):

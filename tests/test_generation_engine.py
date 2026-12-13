@@ -915,6 +915,27 @@ class QuestionnaireTests(unittest.TestCase):
                                                        "termination-reinstatement"}
                                      for row in current.analyze()["issues"]))
 
+    def test_combined_copyright_grant_conflicts_with_denied_rights(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        for category, attribute, issue_id in (
+                ("modification", "modify_software", "copyright-modification"),
+                ("distribution", "redistribute_source", "copyright-source-sharing"),
+                ("distribution", "redistribute_binary", "copyright-binary-sharing")):
+            with self.subTest(attribute=attribute):
+                current = GenerationSession(shared, ClauseLibrary(data),
+                                            knowledge_revision=data["knowledge_revision"])
+                current.answer("category:intellectual_property", "specify")
+                current.answer("copyright_grant", "permit")
+                current.answer(f"category:{category}", "specify")
+                current.answer(attribute, "prohibit")
+                self.assertIn(issue_id, {row["id"] for row in current.analyze()["issues"]})
+                self.assertEqual(current.next_question()["kind"], "resolution")
+                self.assertIn(issue_id, {row["id"] for row in current.package()["review.json"]["issues"]})
+                current.revise(attribute, "no_preference")
+                self.assertNotIn(issue_id, {row["id"] for row in current.analyze()["issues"]})
+
     def test_declining_combined_copyright_grant_does_not_infer_conflict(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
