@@ -14,7 +14,7 @@ from zipfile import ZipFile
 from tools.clause_library import ClauseLibrary
 from tools.generation_engine import GenerationSession
 from tools.index import parser
-from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
+from tools.licensing_cli import (_option_choice, _answer_actions, _append_evaluated_evidence,
                                   _format_selection, _present_question, _print_line, _offered_generation_scopes,
                                   _complete_generation_scope, _scope_choice,
                                  _checked_offline_clause_provenance,
@@ -594,6 +594,14 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(api.package()["provenance.json"]
                          ["question_vocabulary_qualification"],
                          "unqualified-working-tree")
+
+    def test_question_menu_rejects_oversize_numeric_input(self):
+        question = {"options": ["permit", "prohibit"]}
+        self.assertEqual(_option_choice(question, "01"), "permit")
+        for invalid in ("9" * 5000, "²", "٣"):
+            with self.subTest(invalid=invalid[:8]):
+                with self.assertRaisesRegex(DataError, "choose one of"):
+                    _option_choice(question, invalid)
 
     def test_scope_menu_rejects_unicode_and_oversize_digits(self):
         self.assertEqual(_scope_choice("1", 2), 1)

@@ -293,8 +293,10 @@ def _read_line(prompt):
 
 def _option_choice(question, response):
     options = question["options"]
-    if response.isdecimal() and 1 <= int(response) <= len(options):
-        return options[int(response) - 1]
+    if response.isascii() and response.isdecimal() and len(response) <= 32:
+        number = int(response)
+        if 1 <= number <= len(options):
+            return options[number - 1]
     require(response in options, f"choose one of: {', '.join(options)}")
     return response
 
@@ -312,8 +314,10 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
         + (" or to keep the earlier answer:" if prior else ":"))
     if not response:
         return tuple(prior)
-    if response.isdecimal() and 1 <= int(response) <= len(options):
-        return options[int(response) - 1]
+    if response.isascii() and response.isdecimal() and len(response) <= 32:
+        number = int(response)
+        if 1 <= number <= len(options):
+            return options[number - 1]
     conditions = tuple(item.strip() for item in response.split(";"))
     require(all(conditions), "conditions must be nonempty; separate them with semicolons")
     return conditions
