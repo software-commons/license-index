@@ -15,6 +15,7 @@ from tools.clause_library import ClauseLibrary
 from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
+                                  _format_selection,
                                  _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
 from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
@@ -34,6 +35,22 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_spdx_text_route_does_not_claim_edition_equality(self):
+        result = {
+            "knowledge_revision": "fixture", "candidate_count": 1,
+            "population_count": 1, "knowledge_qualification": "selected-sces",
+            "tiers": {}, "status": "recommended", "unique": True,
+            "next_question": None, "uncertain_alternatives_count": 0,
+            "front_runners": [], "alternatives": [],
+            "recommended": {"id": "a" * 32, "name": "Fixture", "edition": "1",
+                            "identifiers": ["Fixture-1"], "evaluations": {},
+                            "known_terms": {}},
+        }
+        human = _format_selection(result)
+        self.assertIn("Retrieve SPDX-keyed text (verify the edition and notices): "
+                      "license-index text Fixture-1", human)
+        self.assertNotIn("Retrieve exact text", human)
+
     def test_snapshot_contract_requires_selected_claim_and_reviewed_mapping(self):
         try:
             from jsonschema import ValidationError

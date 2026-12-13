@@ -618,7 +618,10 @@ class KnowledgeSnapshot:
                 require(expression == identity.get("expression")
                         if "expression" in identity else expression in identifiers,
                         f"normalized claim expression differs from canonical entity: {label}")
-            return revision_bound if "revision" in scope or "revision" in identity else True
+            digest_provenance = (isinstance(scope.get("provenance"), str)
+                                 and scope["provenance"].startswith("sha256:"))
+            return revision_bound if ("revision" in scope or "revision" in identity
+                                      or digest_provenance) else True
         def source_edges(item, owner):
             dependencies = item.get("dependencies", ())
             require(isinstance(dependencies, (list, tuple)),

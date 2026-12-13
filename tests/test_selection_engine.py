@@ -778,6 +778,15 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(from_claim.candidates[0].facts["commercial_use"][0].to_dict(),
                          fact.to_dict())
         self.assertEqual(len(snapshot.candidates[0].facts["commercial_use"]), 1)
+        unbound_digest = json.loads(json.dumps(export))
+        unbound_digest["claims"][0]["claim"]["scope"]["provenance"] = "sha256:" + "a" * 64
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            unbound_digest, (definition("commercial_use"),)).candidates[0].facts)
+        direct_digest = json.loads(json.dumps(export))
+        direct_digest["claims"][1]["claim"]["scope"] = {
+            "licensing-attribute": "commercial_use", "provenance": "sha256:" + "a" * 64}
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            direct_digest, (definition("commercial_use"),)).candidates[0].facts)
         different_revision = json.loads(json.dumps(export))
         different_revision["entities"][0]["identity_scope"]["revision"] = "b" * 64
         different_revision["claims"][0]["claim"]["scope"]["revision"] = "a" * 64

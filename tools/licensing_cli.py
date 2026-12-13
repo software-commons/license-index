@@ -319,7 +319,8 @@ def _format_selection(result):
             lines.append("Compare provisional profiles: license-index compare "
                          + recommended["identifiers"][0] + " " + alternative["identifiers"][0])
         if recommended["identifiers"]:
-            lines.append("Retrieve exact text: license-index text " + recommended["identifiers"][0])
+            lines.append("Retrieve SPDX-keyed text (verify the edition and notices): "
+                         "license-index text " + recommended["identifiers"][0])
             lines.append("Check installation recipe: license-index add " + recommended["identifiers"][0]
                          + " --dry-run")
     else:
