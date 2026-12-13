@@ -444,22 +444,49 @@ class LicensingCliTests(unittest.TestCase):
             projection={"kind": "direct-tagged-claim",
                         "source_predicate": "permission"})
         snapshot = KnowledgeSnapshot("synthetic-archive-test", (definition,), (
-            LicenseCandidate(first, "First", "1", (), {"use_software": (fact,)}),
+            LicenseCandidate(first, "First", "1", ("Synthetic-1.0",),
+                             {"use_software": (fact,)}),
             LicenseCandidate(second, "Second", "1", (), {}),
         ), "selected-sces", "a" * 40)
         raw = snapshot.to_dict()
-        selected = [{"claim": {"kind": "claim", "id": "term", "revision": 1,
-                               "subject": "e-" + first}}]
-        self.assertEqual(_checked_archived_projection(raw, selected).qualification,
+        from tools.qualification import _binding_specs
+        entities = [{"id": first, "name": "First", "kind": "license", "state": "active",
+                     "identity_scope": {"edition": "1"}, "aliases": [], "relations": [],
+                     "identity_claim": {"kind": "claim", "id": "first-identity", "revision": 1},
+                     "crosswalks": [{"claim": {"kind": "claim", "id": "first-spdx", "revision": 1},
+                                     "origin": "spdx", "revision": "b" * 40,
+                                     "key": "Synthetic-1.0"}]},
+                    {"id": second, "name": "Second", "kind": "license", "state": "active",
+                     "identity_scope": {"edition": "1"}, "aliases": [], "crosswalks": [],
+                     "relations": [], "identity_claim": {
+                         "kind": "claim", "id": "second-identity", "revision": 1}}]
+        bound = [{"claim": {**ref, "subject": "e-" + entity["id"],
+                             "predicate": predicate, "value": value, "scope": scope}}
+                 for entity in entities for ref, predicate, value, scope in _binding_specs(entity)]
+        selected = [*bound, {"claim": {"kind": "claim", "id": "term", "revision": 1,
+                                       "subject": "e-" + first}}]
+        self.assertEqual(_checked_archived_projection(raw, selected, entities).qualification,
                          "archive-observation")
         invalid = json.loads(json.dumps(raw))
         invalid["candidates"][0]["name"] = None
         with self.assertRaisesRegex(DataError, "name must be string"):
-            _checked_archived_projection(invalid, selected)
-        misattributed = [{"claim": {"kind": "claim", "id": "term", "revision": 1,
-                                     "subject": "e-" + second}}]
+            _checked_archived_projection(invalid, selected, entities)
+        misattributed = [*bound, {"claim": {"kind": "claim", "id": "term", "revision": 1,
+                                           "subject": "e-" + second}}]
         with self.assertRaisesRegex(DataError, "subject differs from candidate"):
-            _checked_archived_projection(raw, misattributed)
+            _checked_archived_projection(raw, misattributed, entities)
+        forged_name = json.loads(json.dumps(raw))
+        forged_entities = json.loads(json.dumps(entities))
+        forged_name["candidates"][0]["name"] = "Forged"
+        forged_entities[0]["name"] = "Forged"
+        with self.assertRaisesRegex(DataError, "identity or crosswalk differs"):
+            _checked_archived_projection(forged_name, selected, forged_entities)
+        forged_spdx = json.loads(json.dumps(raw))
+        forged_entities = json.loads(json.dumps(entities))
+        forged_spdx["candidates"][0]["identifiers"] = ["Forged-1.0"]
+        forged_entities[0]["crosswalks"][0]["key"] = "Forged-1.0"
+        with self.assertRaisesRegex(DataError, "identity or crosswalk differs"):
+            _checked_archived_projection(forged_spdx, selected, forged_entities)
 
     def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
         # A modified projected permission can have a self-consistent sibling manifest.
@@ -495,10 +522,18 @@ class LicensingCliTests(unittest.TestCase):
                 "statement": "Altered archive observation",
                 "value": '{"schema":"software-commons/license-attribute-v1","state":"prohibit"}'},
                 "dependencies": []}])
-            entities = encode([{
+            from tools.qualification import _binding_specs
+            entity = {
                 "id": "00000000000040008000000000000000",
                 "name": "Archive candidate", "kind": "license", "state": "active",
-                "identity_scope": {"edition": "1"}}])
+                "identity_scope": {"edition": "1"}, "aliases": [], "crosswalks": [],
+                "relations": [], "identity_claim": {
+                    "kind": "claim", "id": "archive-identity", "revision": 1}}
+            ref, predicate, value, scope = next(_binding_specs(entity))
+            claims = encode([*json.loads(claims), {"claim": {
+                **ref, "subject": "e-" + entity["id"],
+                "predicate": predicate, "value": value, "scope": scope}}])
+            entities = encode([entity])
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
             (licensing / "qualified-entities-v1.json").write_bytes(entities)
@@ -609,7 +644,7 @@ class LicensingCliTests(unittest.TestCase):
                  patch("tools.distribution.BUNDLE_SUPPORT", {
                      "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
                      "licensing/clauses/v1.json"}):
-                with self.assertRaisesRegex(DataError, "missing selected claim"):
+                with self.assertRaisesRegex(DataError, "selected claim"):
                     bundle(offline_catalog, root / "missing-claim.zip")
             (licensing / "selected-claims-v1.json").write_bytes(claims)
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(original_manifest)

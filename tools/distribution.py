@@ -1462,14 +1462,16 @@ def bundle(catalog, output, *, policy=None):
         # no adaptive catalogs to read or rebundle.
         files.difference_update(LICENSING_CATALOGS)
     data = BytesIO()
+    projected = (licensing_projection_artifacts(
+        catalog, report, checked_claims, catalog_bytes=catalog_bytes)
+        if report is not None and catalog_bytes is not None else {})
+    files.update(projected)
     with ZipFile(data, "w") as archive:
         archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))
-        if report is not None and catalog_bytes is not None:
-            for name, payload in licensing_projection_artifacts(
-                    catalog, report, checked_claims, catalog_bytes=catalog_bytes).items():
-                archive_entry(archive, name, payload)
         for name in sorted(files):
-            archive_entry(archive, name, catalog_bytes[name] if catalog_bytes and name in catalog_bytes
-                          else _exact_file(local_path(root, name)))
+            payload = (projected[name] if name in projected else
+                       catalog_bytes[name] if catalog_bytes and name in catalog_bytes else
+                       _exact_file(local_path(root, name)))
+            archive_entry(archive, name, payload)
     write_license(Path(output), data.getvalue())
     return {"output": str(output), "software_version": VERSION, "status": QUALIFICATION_SCOPE}

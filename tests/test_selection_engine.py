@@ -753,6 +753,15 @@ class FrameworkTests(unittest.TestCase):
                              {"claim": mapping_claim,
                               "dependencies": [{"basis": source_ref,
                                                 "relation": "premise"}]}]}
+        from tools.qualification import _binding_specs
+        entity = export["entities"][0]
+        entity.update({"identity_claim": {"kind": "claim", "id": "fixture-identity",
+                                          "revision": 1},
+                       "aliases": [], "relations": []})
+        identity_ref, predicate, value, scope = next(_binding_specs(entity))
+        export["claims"].append({"claim": {
+            **identity_ref, "predicate": predicate, "value": value, "scope": scope,
+            "subject": "e-" + identifier}, "dependencies": []})
         binding = {"claim": source_ref, "mapping_claim": mapping_ref,
                    "attribute_id": "commercial_use", "state": "permit",
                    "conditions": [], "applicability": {}}

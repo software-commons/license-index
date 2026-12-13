@@ -54,7 +54,50 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
     return entities
 
 
-def _checked_archived_projection(raw_snapshot, raw_claims):
+def _checked_archived_entities(snapshot, entities, selected):
+    """Reconcile archived candidate identity and crosswalks to exact claims."""
+    from .qualification import _binding_specs
+
+    require(isinstance(entities, list), "invalid offline qualified entities")
+    by_id = {}
+    for entity in entities:
+        require(isinstance(entity, dict) and isinstance(entity.get("id"), str)
+                and entity["id"] not in by_id,
+                "invalid or duplicate offline qualified entity")
+        by_id[entity["id"]] = entity
+        try:
+            specs = list(_binding_specs(entity))
+            crosswalk_start = 1 + len(entity["aliases"])
+            identity_and_crosswalks = [specs[0], *specs[
+                crosswalk_start:crosswalk_start + len(entity["crosswalks"])]]
+        except (KeyError, TypeError, IndexError, ValueError) as error:
+            raise DataError("invalid offline qualified entity binding") from error
+        for reference, predicate, value, scope in identity_and_crosswalks:
+            key = reference["id"], reference["revision"]
+            claim = selected.get(key)
+            require(isinstance(claim, dict)
+                    and claim.get("subject") == "e-" + entity["id"]
+                    and claim.get("predicate") == predicate
+                    and claim.get("value") == value
+                    and claim.get("scope") == scope,
+                    "offline entity identity or crosswalk differs from selected claim")
+    active = {key: row for key, row in by_id.items()
+              if row.get("kind") == "license" and row.get("state") == "active"}
+    candidates = snapshot["candidates"]
+    require(len(candidates) == len(active)
+            and {row.get("id") for row in candidates} == set(active),
+            "offline candidates differ from qualified license entities")
+    for candidate in candidates:
+        entity = active[candidate["id"]]
+        expected_ids = sorted({item["key"] for item in entity["crosswalks"]
+                               if item.get("origin") == "spdx"})
+        require(candidate.get("name") == entity["name"]
+                and candidate.get("edition") == entity["identity_scope"].get("edition", "")
+                and candidate.get("identifiers") == expected_ids,
+                "offline candidate identity or SPDX keys differ from qualified entity")
+
+
+def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     """Check the exact archive contract and claim graph before restoring it."""
     require(isinstance(raw_snapshot, dict) and raw_snapshot.keys() == {
                 "revision", "qualification", "source_commit",
@@ -76,7 +119,8 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
                 "invalid archived selected claim")
         key = claim["id"], claim["revision"]
         require(key not in selected, "duplicate archived selected claim")
-        selected[key] = claim.get("subject")
+        selected[key] = claim
+    _checked_archived_entities(raw_snapshot, raw_entities, selected)
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
                    "statement", "limitations", "sources", "qualification", "projection"}
     for candidate in raw_snapshot["candidates"]:
@@ -104,7 +148,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
                 for reference in references[:2 if fact["projection"].get("kind")
                                            == "reviewed-binding" else 1]:
                     key = reference["id"], reference["revision"]
-                    require(selected[key] == "e-" + candidate["id"],
+                    require(selected[key].get("subject") == "e-" + candidate["id"],
                             "offline projection claim subject differs from candidate")
     snapshot = KnowledgeSnapshot.from_dict(raw_snapshot, verified_manifest=True)
     # The producer's serializer is the offline schema contract. Its only
@@ -198,7 +242,7 @@ def load_knowledge(catalog, policy):
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
     selected_claims = decode(claims_raw)
-    snapshot = _checked_archived_projection(decode(raw), selected_claims)
+    snapshot = _checked_archived_projection(decode(raw), selected_claims, entities)
     definitions = load_definitions(definitions_raw)
     load_category_prompts(definitions_raw)
     # Rehashed sibling manifests are only archive integrity checks. Re-run

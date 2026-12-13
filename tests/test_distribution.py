@@ -324,6 +324,27 @@ class DistributionTests(unittest.TestCase):
             with ZipFile(output) as archive:
                 for name in names:
                     self.assertEqual(archive.read(name), frozen[name])
+            # The source and offline routes must serialize the complete ZIP
+            # identically, including member order and metadata.
+            source_bundle = root / "source-bundle.zip"
+            source_catalog = {**frozen}
+            projected = {name: frozen[name] for name in names
+                         if name.startswith("licensing/qualified-")
+                         or name == "licensing/selected-claims-v1.json"}
+            with patch("tools.distribution._has_active_selection", return_value=True), \
+                    patch("tools.distribution.qualified", return_value=({"release": "fixture"}, ())), \
+                    patch("tools.distribution.licensing_catalog_bytes", return_value=source_catalog), \
+                    patch("tools.distribution.validate_licensing_inputs"), \
+                    patch("tools.distribution.licensing_projection_artifacts",
+                          return_value=projected), \
+                    patch("tools.distribution._validate_discovery",
+                          return_value=({"schema_version": "3.0.0",
+                                         "source_manifest": "research/sources/offline.json",
+                                         "snapshot": "registry/coverage/snapshots/offline.json"}, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.BUNDLE_SUPPORT", set(names)):
+                bundle(catalog, source_bundle)
+            self.assertEqual(output.read_bytes(), source_bundle.read_bytes())
 
     def test_bundle_keeps_frozen_licensing_bytes_after_worktree_changes(self):
         names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
