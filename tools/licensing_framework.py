@@ -510,6 +510,9 @@ class KnowledgeSnapshot:
         vocabulary = data.get("question_vocabulary_qualification", "unverified")
         if vocabulary == "selected-sces":
             vocabulary = "archive-observation"
+        elif vocabulary == "frozen-source-unselected":
+            # A sibling manifest cannot verify the named source revision.
+            vocabulary = "unverified"
         return cls(data["revision"], definitions, tuple(candidates),
                    restored_qualification, data["source_commit"], vocabulary)
 

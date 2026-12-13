@@ -16,7 +16,7 @@ from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
                                   _format_selection, _present_question, _print_line, _offered_generation_scopes,
-                                  _complete_generation_scope,
+                                  _complete_generation_scope, _scope_choice,
                                  _checked_offline_clause_provenance,
                                  _checked_archived_projection,
                                  choose_command, generate_command, load_knowledge)
@@ -595,6 +595,15 @@ class LicensingCliTests(unittest.TestCase):
                          ["question_vocabulary_qualification"],
                          "unqualified-working-tree")
 
+    def test_scope_menu_rejects_unicode_and_oversize_digits(self):
+        self.assertEqual(_scope_choice("1", 2), 1)
+        self.assertEqual(_scope_choice("0", 2, allow_zero=True), 0)
+        self.assertEqual(_scope_choice("00", 2, allow_zero=True), 0)
+        for invalid in ("¹", "²", "١", "１２", "9" * 5000, "3"):
+            with self.subTest(invalid=invalid[:8]):
+                with self.assertRaisesRegex(DataError, "choose .* scope"):
+                    _scope_choice(invalid, 2, allow_zero=True)
+
     def test_frozen_catalog_is_not_selected_question_evidence(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         export = {"release": {
@@ -609,7 +618,7 @@ class LicensingCliTests(unittest.TestCase):
                          "frozen-source-unselected")
         self.assertEqual(KnowledgeSnapshot.from_dict(
             snapshot.to_dict(), verified_manifest=True
-        ).question_vocabulary_qualification, "frozen-source-unselected")
+        ).question_vocabulary_qualification, "unverified")
         self.assertEqual(KnowledgeSnapshot(REVISION, definitions, (),
                                            "selected-sces", "a" * 40
                                            ).question_vocabulary_qualification, "unverified")

@@ -113,6 +113,8 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
     lowered["qualification"] = "archive-observation"
     if lowered["question_vocabulary_qualification"] == "selected-sces":
         lowered["question_vocabulary_qualification"] = "archive-observation"
+    elif lowered["question_vocabulary_qualification"] == "frozen-source-unselected":
+        lowered["question_vocabulary_qualification"] = "unverified"
     for candidate in lowered["candidates"]:
         for facts in candidate["facts"].values():
             for fact in facts:
@@ -564,6 +566,17 @@ def _offered_generation_scopes(library):
 
 
 
+def _scope_choice(response, count, *, allow_zero=False):
+    """Parse one displayed menu token without Unicode or integer ambiguity."""
+    message = ("choose an available qualified scope detail or 0 to skip"
+               if allow_zero else "choose one available qualified scope")
+    require(response.isascii() and response.isdecimal()
+            and len(response) <= max(32, len(str(count)) + 2), message)
+    number = int(response)
+    require((0 if allow_zero else 1) <= number <= count, message)
+    return number
+
+
 def _complete_generation_scope(library, context):
     """Ask only for exact additional dimensions compatible with the chosen scope."""
     skipped = set()
@@ -588,11 +601,7 @@ def _complete_generation_scope(library, context):
         for number, value in enumerate(values, 1):
             _print_line(f"  {number}. {value.replace('-', ' ')}")
         response = _read_line("Scope detail number:")
-        require(response.isdigit(),
-                "choose an available qualified scope detail or 0 to skip")
-        number = int(response)
-        require(0 <= number <= len(values),
-                "choose an available qualified scope detail or 0 to skip")
+        number = _scope_choice(response, len(values), allow_zero=True)
         if number == 0:
             skipped.add(key)
         else:
@@ -625,9 +634,8 @@ def generate_command(catalog, args):
                 f"{key.replace('_', ' ')}: {value.replace('-', ' ')}"
                 for key, value in scope))
         response = _read_line("Scope number:")
-        require(response.isdigit() and 1 <= int(response) <= len(scopes),
-                "choose one available qualified scope")
-        context = _complete_generation_scope(library, dict(scopes[int(response) - 1]))
+        number = _scope_choice(response, len(scopes))
+        context = _complete_generation_scope(library, dict(scopes[number - 1]))
     else:
         context = None
     session = GenerationSession(

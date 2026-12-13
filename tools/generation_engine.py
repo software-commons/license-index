@@ -44,7 +44,7 @@ def _parameter_applies(rule, choice):
         not allowed or choice in allowed)
 
 
-def _validate_parameter(value, rule, label):
+def _validate_parameter(value, rule, label, *, trusted_pattern=True):
     kind = rule["type"]
     if kind == "string":
         _check(isinstance(value, str) and value.strip() == value and bool(value)
@@ -55,6 +55,8 @@ def _validate_parameter(value, rule, label):
         _check("max" not in rule or len(value) <= rule["max"],
                f"{label} exceeds the maximum length")
         if "pattern" in rule:
+            _check(trusted_pattern,
+                   f"{label} has an unverified format constraint; use --policy with the pinned SCES checkout")
             _check(re.fullmatch(rule["pattern"], value) is not None,
                    f"{label} does not match the required format")
         return value
@@ -405,7 +407,8 @@ class GenerationSession:
             _check(rule is not None, f"unknown parameter: {name}")
             _check(_parameter_applies(rule, self.answers[identifier]["decision"]),
                    f"parameter {name} is not applicable to the {identifier} decision")
-            value = _validate_parameter(decision, rule, question_id)
+            value = _validate_parameter(decision, rule, question_id,
+                                        trusted_pattern=self.knowledge_qualification != "archive-observation")
             self.answers[identifier]["parameters"][name] = value
             stored = {"question": question_id, "value": value}
         elif question_id.startswith("condition:"):
@@ -416,7 +419,8 @@ class GenerationSession:
             rule = self.by_id[identifier].parameters.get("condition", {"type": "string"})
             _check(_parameter_applies(rule, "conditional"),
                    f"condition is not applicable to the {identifier} decision")
-            value = _validate_parameter(decision, rule, question_id)
+            value = _validate_parameter(decision, rule, question_id,
+                                        trusted_pattern=self.knowledge_qualification != "archive-observation")
             self.answers[identifier]["parameters"]["condition"] = value
             stored = {"question": question_id, "value": value}
         elif question_id.startswith("variable:"):
@@ -451,7 +455,8 @@ class GenerationSession:
                        for name in supplied),
                    f"parameter is not applicable to the {question_id} decision")
             validated = {name: _validate_parameter(value, definition.parameters.get(name, {"type": "string"}),
-                                                   f"{question_id}.{name}")
+                                                   f"{question_id}.{name}",
+                                                   trusted_pattern=self.knowledge_qualification != "archive-observation")
                          for name, value in supplied.items()}
             self.answers[question_id] = {"decision": choice, "parameters": validated}
             self.focus_category = definition.category

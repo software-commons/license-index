@@ -320,6 +320,22 @@ class QuestionnaireTests(unittest.TestCase):
         summary = current.package()["summary.txt"]
         self.assertNotIn("effect of curing", summary)
 
+    def test_archive_parameter_pattern_is_not_executed(self):
+        definition = AttributeDefinition(
+            id="usage", category="usage", complexity=1,
+            question="Set a usage condition?", options=("conditional", "no_preference"),
+            parameters={"detail": {"type": "string", "prompt": "What detail?",
+                                   "pattern": "(a+)+$"}})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (),
+                                     "archive-observation", "a" * 40)
+        empty = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                               "clauses": [], "rules": [], "equivalences": []})
+        current = GenerationSession(snapshot, empty)
+        current.answer("category:usage", "specify")
+        with self.assertRaisesRegex(GenerationError, "unverified format constraint"):
+            current.answer("usage", "conditional",
+                           parameters={"detail": "a" * 64 + "!"})
+
     def test_large_integer_parameter_is_finite_without_float_conversion(self):
         current = session()
         current.answer("category:commercial", "specify")
