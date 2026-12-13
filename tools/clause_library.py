@@ -15,7 +15,7 @@ from typing import Mapping
 
 from .clause_records import _CLAUSE_FIELDS, _RULE_FIELDS
 from .licensing_framework import selected_inventory_digest
-from .records import DataError, OPAQUE_ID
+from .records import DataError, OPAQUE_ID, unique_fields
 
 
 class ClauseError(DataError):
@@ -170,8 +170,8 @@ class ClauseLibrary:
                and claim.get("category") in categories[role],
                f"{label}: selected claim is not an affirmative {role} finding")
         try:
-            binding = json.loads(claim["value"])
-        except (KeyError, TypeError, ValueError) as error:
+            binding = json.loads(claim["value"], object_pairs_hook=unique_fields)
+        except (KeyError, TypeError, ValueError, DataError) as error:
             raise ClauseError(f"{label}: selected claim lacks a machine-readable clause binding") from error
         _check(isinstance(binding, dict) and binding.get("schema") == _BINDING_SCHEMA
                and binding.get("role") == role

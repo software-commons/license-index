@@ -55,7 +55,7 @@ class SelectionAnswer:
     strength: str = "preference"
     conditions: tuple[str, ...] = ()
     context: Mapping[str, str] = field(default_factory=dict)
-    context_actions: Mapping[str, str] = field(default_factory=dict)
+    context_actions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     direction: str | None = None
 
     def to_dict(self):
@@ -63,7 +63,8 @@ class SelectionAnswer:
             "attribute_id": self.attribute_id, "state": self.state,
             "strength": self.strength, "conditions": list(self.conditions),
             "context": dict(self.context),
-            "context_actions": dict(self.context_actions),
+            "context_actions": {key: list(values)
+                                for key, values in self.context_actions.items()},
         }
 
 
@@ -97,11 +98,11 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     # The selected claim binds edition metadata to the candidate. An exact
     # activity or material in SCES scope still requires the user's context.
     required = _required_context(fact)
-    # Actions are not literal scope values, including after another answer is
-    # removed and the eligible evidence population changes.
-    if answer.context_actions:
-        return ("inapplicable" if required.keys() & answer.context_actions.keys()
-                else "unknown")
+    # A different situation rejects only the exact values offered at the
+    # time. Newly eligible values remain unresolved after another answer changes.
+    for key, rejected in answer.context_actions.items():
+        if key in required and required[key] in rejected:
+            return "inapplicable"
     missing = False
     for key, expected in required.items():
         actual = answer.context.get(key)
@@ -112,7 +113,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     # An additional requested dimension cannot be inferred from silence in
     # the selected claim, even if every known dimension matches exactly.
     unknown_context = answer.context.keys() - fact.scope.keys() - fact.applicability.keys()
-    if unknown_metadata or unknown_context:
+    if unknown_metadata or unknown_context or required.keys() & answer.context_actions.keys():
         return "unknown"
     if missing:
         return "unknown" if fact.state == "inapplicable" else "conditional"
@@ -280,14 +281,22 @@ class SelectionSession:
                                                   for key, value in context.items()),
                 "invalid answer context")
         context_actions = {} if context_actions is None else context_actions
-        require(isinstance(context_actions, dict)
-                and all(isinstance(key, str) and value == "other" and key not in context
-                        for key, value in context_actions.items()),
-                "invalid applicability actions")
+        require(isinstance(context_actions, dict), "invalid applicability actions")
+        normalized_actions = {}
+        for key, value in context_actions.items():
+            require(isinstance(key, str) and key and key not in context,
+                    "invalid applicability actions")
+            # Legacy saved `other` lacks the choices shown to the user. It is
+            # retained as uncertainty, never proof of inapplicability.
+            rejected = () if value == "other" else value
+            require(isinstance(rejected, (list, tuple))
+                    and all(isinstance(item, str) and item for item in rejected),
+                    "invalid applicability actions")
+            normalized_actions[key] = tuple(sorted(set(rejected)))
         previous = self.answers.get(attribute_id)
         self.answers[attribute_id] = SelectionAnswer(
             attribute_id, state, strength, tuple(conditions), dict(context),
-            dict(context_actions), _question_direction(definition)
+            normalized_actions, _question_direction(definition)
         )
         if state == "no_preference":
             self.context_skips = {item for item in self.context_skips if item[0] != attribute_id}
@@ -358,7 +367,9 @@ class SelectionSession:
                         key in current and current[key] != value
                         for key, value in required.items()):
                     continue
-                if not ignore_context and required.keys() & answer.context_actions.keys():
+                if not ignore_context and any(
+                        key in answer.context_actions and value in answer.context_actions[key]
+                        for key, value in required.items()):
                     continue
                 for dimension, value in required.items():
                     values.setdefault(dimension, set()).add(value)
@@ -405,7 +416,7 @@ class SelectionSession:
             self.context_skips.add((attribute_id, dimension))
         elif legacy_other or value == actions["other"]:
             context.pop(dimension, None)
-            context_actions[dimension] = "other"
+            context_actions[dimension] = tuple(sorted(values))
             self.context_skips.discard((attribute_id, dimension))
         else:
             context[dimension] = value
@@ -429,7 +440,6 @@ class SelectionSession:
             values = self._context_values(attribute_id)
             pending = [(dimension, options) for dimension, options in values.items()
                        if dimension not in answer.context
-                       and dimension not in answer.context_actions
                        and (attribute_id, dimension) not in self.context_skips]
             if not pending:
                 continue

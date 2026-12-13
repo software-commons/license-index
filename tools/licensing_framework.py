@@ -15,7 +15,7 @@ import re
 from types import MappingProxyType
 from typing import Mapping, Sequence
 
-from .records import DataError, OPAQUE_ID, decode, encode, require
+from .records import DataError, OPAQUE_ID, decode, encode, require, unique_fields
 
 
 ATTRIBUTE_SCHEMA = "software-commons/license-attribute-v1"
@@ -210,7 +210,7 @@ class AttributeDefinition:
 
 def _licensing_json(source: Path | bytes):
     return json.loads(source if isinstance(source, bytes)
-                      else Path(source).read_bytes())
+                      else Path(source).read_bytes(), object_pairs_hook=unique_fields)
 
 
 def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
@@ -615,9 +615,9 @@ class KnowledgeSnapshot:
                     f"normalized attribute targets an ineligible entity: {claim.get('id')}")
             check_subject_identity(subject, scope, claim.get("id"))
             try:
-                value = json.loads(claim["value"])
+                value = json.loads(claim["value"], object_pairs_hook=unique_fields)
             except (ValueError, KeyError, TypeError) as error:
-                raise DataError(f"invalid normalized claim value: {claim.get('id')}") from error
+                raise DataError(f"invalid normalized claim value: {claim.get('id')}: {error}") from error
             require(isinstance(value, dict) and value.get("schema") == ATTRIBUTE_SCHEMA
                     and value.get("state") in _PREDICATE_STATES[claim["predicate"]]
                     and _modality_supports_state(claim, value.get("state")),
@@ -709,7 +709,8 @@ class KnowledgeSnapshot:
                 "applicability": binding.get("applicability", {}),
             }
             try:
-                recorded_value = json.loads(mapping_claim["value"])
+                recorded_value = json.loads(mapping_claim["value"],
+                                            object_pairs_hook=unique_fields)
             except (KeyError, TypeError, ValueError) as error:
                 raise DataError(f"mapping claim has no structured value: {mapping_key}") from error
             require(recorded_value == expected_value

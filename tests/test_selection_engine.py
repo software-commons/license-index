@@ -350,6 +350,29 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn("selected claim", reason)
         self.assertIsNone(session.result()["recommended"])
 
+    def test_selected_embedded_attribute_json_rejects_duplicate_keys(self):
+        identifier = uuid4().hex
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Fixture", "kind": "license",
+                          "state": "active", "identity_scope": {}, "crosswalks": []}],
+            "claims": [{"claim": {
+                "id": "duplicate-attribute-value", "revision": 1,
+                "predicate": "permission", "category": "normative",
+                "polarity": "affirmative", "modality": "permitted",
+                "subject": "e-" + identifier,
+                "scope": {"licensing-attribute": "use_software"},
+                "value": ('{"schema":"software-commons/license-attribute-v1",'
+                          '"state":"permit","conditions":[],"applicability":'
+                          '{"activity":"covered-use"},"applicability":{}}'),
+                "statement": "Synthetic term.", "conditions": [],
+                "limitations": []}, "dependencies": []}]}
+        with self.assertRaisesRegex(DataError, "duplicate JSON field: applicability"):
+            KnowledgeSnapshot._from_pinned_export(
+                export, (definition("use_software"),))
+
     def test_selected_representation_scope_requires_exact_context(self):
         identifier = uuid4().hex
         export = {"release": {
@@ -1083,19 +1106,20 @@ class SelectionTests(unittest.TestCase):
         session.answer_applicability("use", "activity", "other")
         self.assertEqual(session.answers["use"].context, {})
         self.assertEqual(session.answers["use"].context_actions,
-                         {"activity": "other"})
+                         {"activity": ("alpha",)})
         session.remove("gate")
         returned = next(row for row in session.inspect_candidates()
                         if row["id"] == "b")
         self.assertEqual(returned["evaluations"]["use"]["outcome"],
-                         "inapplicable")
+                         "unknown")
+        self.assertEqual(session.next_question()["dimension"], "activity")
         session.revise("use", "permit", strength="mandatory")
         returned = next(row for row in session.inspect_candidates()
                         if row["id"] == "b")
         self.assertEqual(returned["evaluations"]["use"]["outcome"],
-                         "inapplicable")
+                         "unknown")
         self.assertEqual(session.to_dict()["answers"][0]["context_actions"],
-                         {"activity": "other"})
+                         {"activity": ["alpha"]})
         session.revise("use", "permit", strength="mandatory",
                        context={"activity": "other"})
         returned = next(row for row in session.inspect_candidates()

@@ -778,6 +778,14 @@ class ClauseTests(unittest.TestCase):
                                                     {"material": "software", "jurisdiction": "CA"}))
         self.assertTrue(catalog.equivalence_applies(equivalent,
                                                    {"material": "software", "jurisdiction": "US"}))
+        duplicate = {**selected, "value": selected["value"].replace(
+            '"role": "equivalence"', '"role": "equivalence", "role": "equivalence"')}
+        with self.assertRaisesRegex(ClauseError, "machine-readable clause binding"):
+            ClauseLibrary(
+                {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                 "clauses": [], "rules": [], "equivalences": [entry]},
+                selected_claims=[duplicate],
+                eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
         prohibited = {**selected, "category": "normative", "modality": "prohibited"}
         with self.assertRaisesRegex(ClauseError, "positive equivalence"):
             ClauseLibrary(

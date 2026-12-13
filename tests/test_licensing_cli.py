@@ -467,7 +467,15 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 2)
         self.assertEqual(result["answers"][0]["context"], {})
         self.assertEqual(result["answers"][0]["context_actions"],
-                         {"activity": "other"})
+                         {"activity": ["covered-use"]})
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=result["answers"]):
+            replayed, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("saved.json"), json=True))
+        self.assertEqual(replayed["answers"], result["answers"])
+        self.assertEqual(replayed["candidate_count"], result["candidate_count"])
+        self.assertEqual(replayed["status"], result["status"])
+        self.assertEqual(replayed["alternatives"], result["alternatives"])
 
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(

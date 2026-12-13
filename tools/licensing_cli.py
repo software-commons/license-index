@@ -364,13 +364,16 @@ def choose_command(catalog, args):
         else:
             require(operation in {"answer", "revise"}, f"unknown answer action: {operation}")
             if operation == "revise":
-                supplied = {key: action[key] for key in ("strength", "conditions", "context")
+                supplied = {key: action[key] for key in ("strength", "conditions", "context",
+                                                         "context_actions")
                             if key in action}
                 session.revise(attribute_id, action.get("state"), **supplied)
             else:
                 session.answer(attribute_id, action.get("state"),
                                strength=action.get("strength", "preference"),
-                               conditions=action.get("conditions", ()), context=action.get("context"))
+                               conditions=action.get("conditions", ()),
+                               context=action.get("context"),
+                               context_actions=action.get("context_actions"))
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
