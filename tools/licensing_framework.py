@@ -226,6 +226,14 @@ def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
     require(len(ids) == len(definitions), "duplicate licensing attribute ID")
     require(all(set(definition.activate_when) <= ids and definition.id not in definition.activate_when
                 for definition in definitions), "unknown or cyclic direct activation prerequisite")
+    by_id = {definition.id: definition for definition in definitions}
+    for definition in definitions:
+        for parent, states in definition.activate_when.items():
+            options = set(by_id[parent].options)
+            require(bool(options & set(states))
+                    or ("conditional" in options
+                        and bool({"permit", "require"} & set(states))),
+                    f"unreachable licensing question activation: {definition.id} via {parent}")
     # Check longer cycles as well; otherwise neither engine could reach a question.
     def visit(identifier, visiting, visited):
         require(identifier not in visiting, "cyclic licensing question activation")
