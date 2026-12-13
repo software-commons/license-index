@@ -427,6 +427,53 @@ class LicensingCliTests(unittest.TestCase):
                          ["question_vocabulary_qualification"],
                          "unqualified-working-tree")
 
+    def test_frozen_catalog_is_not_selected_question_evidence(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": REVISION, "source_commit": "a" * 40},
+            "entities": [], "claims": []}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, definitions,
+            question_vocabulary_qualification="frozen-source-unselected")
+        self.assertEqual(snapshot.question_vocabulary_qualification,
+                         "frozen-source-unselected")
+        self.assertEqual(KnowledgeSnapshot.from_dict(
+            snapshot.to_dict(), verified_manifest=True
+        ).question_vocabulary_qualification, "frozen-source-unselected")
+        self.assertEqual(KnowledgeSnapshot(REVISION, definitions, (),
+                                           "selected-sces", "a" * 40
+                                           ).question_vocabulary_qualification, "unverified")
+
+    def test_policy_cli_marks_frozen_but_unselected_question_vocabulary(self):
+        report = {"repository": "software-commons/license-index",
+                  "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified",
+                  "release": REVISION, "source_commit": "a" * 40}
+        source_bytes = {
+            "licensing/attributes/v1.json": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+            "licensing/attribute-bindings/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "bindings": []}),
+            "licensing/clauses/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [], "rules": [], "equivalences": []}),
+        }
+        with patch("tools.distribution.validate", return_value=(report, [])), \
+             patch("tools.distribution.licensing_catalog_bytes", return_value=source_bytes), \
+             patch("tools.distribution.qualified_export", return_value={
+                 "release": report, "entities": [], "claims": []}):
+            snapshot, provenance = load_knowledge(
+                SimpleNamespace(root=ROOT), policy=Path("pinned-policy"))
+        self.assertFalse(provenance["legacy_question_vocabulary"])
+        self.assertEqual(snapshot.qualification, "selected-sces")
+        self.assertEqual(snapshot.question_vocabulary_qualification,
+                         "frozen-source-unselected")
+        self.assertEqual(SelectionSession(snapshot).result()
+                         ["question_vocabulary_qualification"],
+                         "frozen-source-unselected")
+
     def test_offline_populated_catalog_allows_unqualified_specification_preview(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot(REVISION, definitions, (), "archive-observation", "a" * 40)

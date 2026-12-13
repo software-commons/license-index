@@ -1345,7 +1345,8 @@ def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_b
                                        report["release"], selected_claims=checked_claims)
     selected_export = qualified_export(catalog, report, checked_claims)
     projection = KnowledgeSnapshot._from_pinned_export(
-        selected_export, definitions, bindings=bindings, bindings_reviewed=True)
+        selected_export, definitions, bindings=bindings, bindings_reviewed=True,
+        question_vocabulary_qualification="frozen-source-unselected")
     payload = encode(projection.to_dict())
     claims_payload = encode(checked_claims)
     entities_payload = encode([row for row in selected_export["entities"]

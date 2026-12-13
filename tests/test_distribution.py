@@ -141,11 +141,36 @@ class DistributionTests(unittest.TestCase):
                       return_value=SimpleNamespace(to_dict=lambda: {})) as project:
             artifacts = licensing_projection_artifacts(
                 catalog, report, claims, catalog_bytes=catalog_bytes)
+        self.assertEqual(project.call_args.kwargs["question_vocabulary_qualification"],
+                         "frozen-source-unselected")
         self.assertEqual(project.call_args.args[0]["entities"], [selected])
         self.assertEqual(decode(artifacts["licensing/qualified-entities-v1.json"]), [selected])
         manifest = decode(artifacts["licensing/qualified-snapshot-manifest-v1.json"])
         self.assertEqual(manifest["qualified_entities_sha256"],
                          sha256(artifacts["licensing/qualified-entities-v1.json"]).hexdigest())
+
+    def test_serialized_projection_does_not_select_frozen_question_catalog(self):
+        report = {"repository": "software-commons/license-index",
+                  "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified",
+                  "release": "fixture", "source_commit": "a" * 40}
+        catalog_bytes = {
+            "licensing/attributes/v1.json": b"{}",
+            "licensing/attribute-bindings/v1.json": b"{}",
+            "licensing/clauses/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": "fixture",
+                "clauses": [], "rules": [], "equivalences": []}),
+        }
+        with patch("tools.licensing_framework.load_definitions", return_value=()), \
+             patch("tools.licensing_framework.load_attribute_bindings", return_value=()), \
+             patch("tools.distribution.qualified_export", return_value={
+                 "release": report, "entities": [], "claims": []}):
+            artifacts = licensing_projection_artifacts(
+                SimpleNamespace(), report, [], catalog_bytes=catalog_bytes)
+        snapshot = decode(artifacts["licensing/qualified-snapshot-v1.json"])
+        self.assertEqual(snapshot["qualification"], "selected-sces")
+        self.assertEqual(snapshot["question_vocabulary_qualification"],
+                         "frozen-source-unselected")
 
     def test_clause_records_are_bound_to_frozen_source_path_set_and_bytes(self):
         with TemporaryDirectory() as directory:

@@ -420,15 +420,13 @@ class KnowledgeSnapshot:
         require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid knowledge qualification")
         if self.question_vocabulary_qualification is None:
-            object.__setattr__(self, "question_vocabulary_qualification", self.qualification)
+            # Selected claims qualify their own contents, not the question catalog.
+            label = "unverified" if self.qualification == "selected-sces" else self.qualification
+            object.__setattr__(self, "question_vocabulary_qualification", label)
         require(self.question_vocabulary_qualification in {
             "selected-sces", "archive-observation", "synthetic", "unverified",
-            "unqualified-working-tree"}, "invalid question vocabulary qualification")
-        if self.question_vocabulary_qualification is None:
-            object.__setattr__(self, "question_vocabulary_qualification", self.qualification)
-        require(self.question_vocabulary_qualification in {
-            "selected-sces", "archive-observation", "synthetic", "unverified",
-            "unqualified-working-tree"}, "invalid question vocabulary qualification")
+            "unqualified-working-tree", "frozen-source-unselected"
+        }, "invalid question vocabulary qualification")
         require(len({item.id for item in self.definitions}) == len(self.definitions),
                 "duplicate attribute definitions")
         require(len({item.id for item in self.candidates}) == len(self.candidates),

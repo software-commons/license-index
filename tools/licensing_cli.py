@@ -80,7 +80,7 @@ def load_knowledge(catalog, policy):
             export, definitions, bindings=bindings,
             bindings_reviewed=True,
             question_vocabulary_qualification=(
-                "unqualified-working-tree" if legacy_catalogs else "selected-sces")), {
+                "unqualified-working-tree" if legacy_catalogs else "frozen-source-unselected")), {
             "release": report, "claims": claims, "entities": export["entities"],
             "definitions_bytes": source_bytes[DEFINITIONS],
             "clauses_bytes": clause_bytes,
@@ -267,6 +267,8 @@ def _format_selection(result):
     if qualification == "synthetic":
         lines.append("Synthetic fixture data only; this is not a qualified license recommendation.")
     evidence_label = labels[qualification]
+    if result.get("question_vocabulary_qualification") == "frozen-source-unselected":
+        lines.append("The question wording matches the release source, but has no selected SCES claim of its own.")
     tiers = result["tiers"]
     lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
     if result["status"] == "no_substantive_answers":
@@ -603,6 +605,8 @@ def generate_command(catalog, args):
         sections.append("Offline archive observations are unverified; production text requires --policy and pinned SCES validation.")
     if provenance.get("legacy_question_vocabulary"):
         sections.append("This qualified release predates the question catalog; no reusable clause is selected.")
+    elif snapshot.question_vocabulary_qualification == "frozen-source-unselected":
+        sections.append("The question wording matches the release source, but has no selected SCES claim of its own.")
     for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
         value = package[name]
         sections.append(f"--- {name} ---\n"

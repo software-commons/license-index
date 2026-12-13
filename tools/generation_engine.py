@@ -130,7 +130,8 @@ class GenerationSession:
             self.question_vocabulary_qualification = "unverified"
         _check(self.question_vocabulary_qualification in {
             "selected-sces", "archive-observation", "synthetic", "unverified",
-            "unqualified-working-tree"}, "invalid question vocabulary qualification")
+            "unqualified-working-tree", "frozen-source-unselected"
+        }, "invalid question vocabulary qualification")
         self._validated_inventory = validated_inventory
         self._require_selected_library()
         self.library.validate_rule_references(self.definitions)
