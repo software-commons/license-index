@@ -540,6 +540,16 @@ class SelectionSession:
         for record in candidates:
             candidate = by_id[record["id"]]
             facts = candidate.facts.get(definition.id, ())
+            # Count a candidate as known only if the same evaluator used
+            # for answers can reach a definite result. An unresolved
+            # parallel finding can defeat an otherwise generic grant.
+            probes = (option for option in definition.options
+                      if option != "no_preference")
+            if any(_evaluate_one(candidate, SelectionAnswer(
+                    definition.id, option, direction=_question_direction(definition))
+                    )["outcome"] == "unknown" for option in probes):
+                states.append(None)
+                continue
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]

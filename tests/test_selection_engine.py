@@ -1051,6 +1051,21 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(progress["next_question"]["id"], "commercial_use")
         self.assertEqual(progress["next_question"]["known_candidates"], 3)
 
+    def test_question_score_respects_unresolved_parallel_fact(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
+            {"id": "mixed", "name": "Mixed", "facts": {
+                "use_software": ["permit", "unresolved"]}},
+            {"id": "yes", "name": "Yes", "facts": {"use_software": "permit"}},
+            {"id": "no", "name": "No", "facts": {"use_software": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["known_candidates"], 2)
+        self.assertEqual(question["unknown_candidates"], 1)
+        session.answer("use_software", "permit", strength="mandatory")
+        mixed = next(row for row in session.inspect_candidates() if row["id"] == "mixed")
+        self.assertEqual(mixed["evaluations"]["use_software"]["outcome"], "unknown")
+
     def test_mandatory_conflict_conditional_and_unknown(self):
         session = SelectionSession(fixture())
         progress = session.answer("commercial_use", "permit", strength="mandatory")

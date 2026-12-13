@@ -39,56 +39,40 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         if {row["claim"]["id"] for row in selected} != CLAIM_IDS:
             raise unittest.SkipTest("scoped GPL and OpenLDAP facts are not selected in the active release")
         report = json.loads((release / "qualification.json").read_bytes())
-        entities = [{
-            "id": row["claim"]["subject"][2:],
-            "name": row["claim"]["id"], "kind": "license", "state": "active",
-            "identity_scope": {"edition": row["claim"]["scope"]["edition"]},
-            "crosswalks": [],
-        } for row in selected]
+        selected_refs = {(row["claim"]["id"], row["claim"]["revision"])
+                         for row in rows}
+        entities = []
+        for item in selected:
+            identifier = item["claim"]["subject"][2:]
+            path = ROOT / "registry/entities" / identifier[:2] / f"{identifier}.json"
+            entity = json.loads(path.read_bytes())
+            entity["crosswalks"] = [crosswalk for crosswalk in entity["crosswalks"]
+                                    if (crosswalk["claim"]["id"],
+                                        crosswalk["claim"]["revision"]) in selected_refs]
+            entities.append(entity)
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         cls.snapshot = KnowledgeSnapshot._from_pinned_export(
             {"release": report, "entities": entities, "claims": selected},
             definitions)
 
-    def test_generic_interactive_answers_leave_both_claims_conditional(self):
+    def test_generic_interactive_answers_leave_supported_fact_conditional(self):
         for candidate in self.snapshot.candidates:
-            attribute_id = next(iter(candidate.facts))
-            session = SelectionSession(self.snapshot)
-            session.answer(attribute_id, "conditional", strength="mandatory")
-            evaluation = next(item for item in session.inspect_candidates()
-                              if item["id"] == candidate.id)["evaluations"][attribute_id]
-            self.assertEqual(evaluation["outcome"], "conditional", candidate.name)
+            for attribute_id in candidate.facts:
+                session = SelectionSession(self.snapshot)
+                session.answer(attribute_id, "conditional", strength="mandatory")
+                evaluation = next(item for item in session.inspect_candidates()
+                                  if item["id"] == candidate.id)["evaluations"][attribute_id]
+                self.assertEqual(evaluation["outcome"], "conditional", candidate.name)
 
-    def test_explicit_material_mismatch_and_unsupported_representation(self):
+    def test_unreconciled_openldap_revision_remains_unknown(self):
         notice = next(candidate for candidate in self.snapshot.candidates
-                      if "oldap" in candidate.name)
-        attribute_id = "preserve_copyright_notice"
-        fact = notice.facts[attribute_id][0]
+                      if "OpenLDAP" in candidate.name)
+        self.assertFalse(notice.facts)
         session = SelectionSession(self.snapshot)
-        session.answer(attribute_id, "conditional", strength="mandatory",
-                       conditions=fact.conditions, context=dict(fact.applicability))
+        session.answer("preserve_copyright_notice", "conditional", strength="mandatory")
         evaluation = next(item for item in session.inspect_candidates()
-                          if item["id"] == notice.id)["evaluations"][attribute_id]
-        self.assertEqual(evaluation["outcome"], "supported")
-        session.revise(attribute_id, "conditional", conditions=fact.conditions,
-                       context={**fact.applicability, "territory": "some-jurisdiction"})
-        evaluation = next(item for item in session.inspect_candidates()
-                          if item["id"] == notice.id)["evaluations"][attribute_id]
+                          if item["id"] == notice.id)["evaluations"]["preserve_copyright_notice"]
         self.assertEqual(evaluation["outcome"], "unknown")
-        session.revise(attribute_id, "conditional", context={
-            **fact.applicability, "representation": "source"})
-        evaluation = next(item for item in session.inspect_candidates()
-                          if item["id"] == notice.id)["evaluations"][attribute_id]
-        self.assertEqual(evaluation["outcome"], "unknown")
-        session.revise(attribute_id, "conditional", conditions=fact.conditions,
-                       context={**fact.applicability, "expression": "GPL-3.0-only"})
-        evaluation = next(item for item in session.inspect_candidates()
-                          if item["id"] == notice.id)["evaluations"][attribute_id]
-        self.assertEqual(evaluation["outcome"], "unknown")
-        session.revise(attribute_id, "conditional", context={"material": "software"})
-        evaluation = next(item for item in session.inspect_candidates()
-                          if item["id"] == notice.id)["evaluations"][attribute_id]
-        self.assertEqual(evaluation["outcome"], "inapplicable")
 
     def test_gpl_expression_is_required_before_a_supported_patent_match(self):
         patent = next(candidate for candidate in self.snapshot.candidates
@@ -110,20 +94,6 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
                           if item["id"] == patent.id)["evaluations"]["patent_grant"]
         self.assertEqual(evaluation["outcome"], "supported")
 
-    def test_excluded_notice_candidate_can_revise_its_own_applicability(self):
-        notice = next(candidate for candidate in self.snapshot.candidates
-                      if "oldap" in candidate.name)
-        fact = notice.facts["preserve_copyright_notice"][0]
-        session = SelectionSession(self.snapshot)
-        session.answer("preserve_copyright_notice", "explicit_absence",
-                       strength="mandatory", context=dict(fact.applicability))
-        before = next(item for item in session.inspect_candidates()
-                      if item["id"] == notice.id)
-        self.assertEqual(before["tier"], "excluded")
-        session.answer_applicability("preserve_copyright_notice", "activity", "other")
-        after = next(item for item in session.inspect_candidates()
-                     if item["id"] == notice.id)
-        self.assertEqual(after["tier"], "unresolved")
 
 
 if __name__ == "__main__":
