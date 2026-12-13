@@ -269,6 +269,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     validate_licensing_snapshot(raw_snapshot, ROOT)
     selected = {}
     archived_dependencies = {}
+    dependency_keys = set()
     for row in raw_claims:
         require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"},
                 "archived selected claim row lacks exact claim and dependencies")
@@ -293,7 +294,14 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
                     and _SCES_KEY.fullmatch(dependency["id"])
                     and type(dependency.get("revision")) is int
                     and 1 <= dependency["revision"] <= 2147483647
-                    and dependency.get("claim") == owner
+                    and isinstance(dependency.get("claim"), dict)
+                    and dependency["claim"].keys() == {"kind", "id", "revision"}
+                    and dependency["claim"].get("kind") == "claim"
+                    and isinstance(dependency["claim"].get("id"), str)
+                    and _SCES_KEY.fullmatch(dependency["claim"]["id"])
+                    and type(dependency["claim"].get("revision")) is int
+                    and 1 <= dependency["claim"]["revision"] <= 2147483647
+                    and dependency["claim"] == owner
                     and isinstance(dependency.get("relation"), str)
                     and dependency.get("relation") in {
                         "support", "counterevidence", "context", "premise", "corroboration"}
@@ -302,6 +310,10 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
                     and isinstance(dependency["basis"].get("kind"), str)
                     and dependency["basis"].get("kind") in {"source", "claim"},
                     "archived selected dependency lacks its exact owner, role or basis")
+            dependency_key = dependency["id"], dependency["revision"]
+            require(dependency_key not in dependency_keys,
+                    "archived selected dependency duplicate-id")
+            dependency_keys.add(dependency_key)
             if dependency["basis"]["kind"] == "claim":
                 require(dependency["relation"] in {"premise", "context", "counterevidence"}
                         and "citation" not in dependency,

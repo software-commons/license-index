@@ -502,6 +502,29 @@ class LicensingCliTests(unittest.TestCase):
             with self.subTest(ident=ident), self.assertRaisesRegex(
                     DataError, "entity binding differs"):
                 _checked_archived_projection(raw, changed, entities)
+        malformed_owner = json.loads(json.dumps(selected))
+        owner_edge = {
+            "kind": "dependency", "id": "alias-owner", "revision": 1,
+            "claim": {"kind": "claim", "id": "first-alias", "revision": True},
+            "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
+            "relation": "support",
+            "citation": {"locator": "source text", "modality": "permitted"}}
+        next(row for row in malformed_owner if row["claim"]["id"] == "first-alias")[
+            "dependencies"].append(owner_edge)
+        with self.assertRaisesRegex(DataError, "exact owner"):
+            _checked_archived_projection(raw, malformed_owner, entities)
+        duplicate_edges = json.loads(json.dumps(selected))
+        for claim_id in ("first-alias", "first-related"):
+            edge = {
+                "kind": "dependency", "id": "same-identity", "revision": 1,
+                "claim": {"kind": "claim", "id": claim_id, "revision": 1},
+                "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
+                "relation": "support",
+                "citation": {"locator": "source text", "modality": "permitted"}}
+            next(row for row in duplicate_edges if row["claim"]["id"] == claim_id)[
+                "dependencies"].append(edge)
+        with self.assertRaisesRegex(DataError, "duplicate-id"):
+            _checked_archived_projection(raw, duplicate_edges, entities)
         missing_dependencies = json.loads(json.dumps(selected))
         next(row for row in missing_dependencies if row["claim"]["id"] == "first-alias")[
             "dependencies"] = []
