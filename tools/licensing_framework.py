@@ -592,9 +592,10 @@ class KnowledgeSnapshot:
             # The selected subject ID is not, by itself, proof that an edition
             # claim describes the entity currently attached to that ID.
             for field in ("edition", "authority"):
-                require(field not in scope or (field in identity
-                        and scope[field] == identity[field]),
-                        f"normalized claim {field} differs from canonical entity: {label}")
+                if field in scope and scope[field] != identity.get(field):
+                    # Keep the canonical candidate, but do not project a
+                    # selected term about another edition or authority.
+                    return False
             # The selected finding must bind the canonical text revision.
             # A selected source may name a dated revision while its exact
             # provenance digest identifies the canonical representation.

@@ -1152,7 +1152,15 @@ def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_a
         compare_registry(catalog, origins, source, predecessor)
     elif fetch_spdx_archive:
         replay_download(catalog, source, predecessor, archives=archives)
-    validate_licensing_inputs(catalog, result[0], result[1])
+    archived = result[0] is None and any(
+        (catalog.root / name).exists() for name in ARCHIVED_LICENSING_PROJECTION)
+    if archived:
+        # Validate an extracted adaptive bundle through its complete sibling
+        # manifest and selected-entity archive, while retaining archive status.
+        from .licensing_cli import load_knowledge
+        load_knowledge(catalog, None)
+    else:
+        validate_licensing_inputs(catalog, result[0], result[1])
     return result
 
 

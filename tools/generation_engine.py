@@ -778,10 +778,14 @@ class GenerationSession:
             "enforceability": "Not assessed; jurisdiction-specific professional review may be needed.",
             "external_recognition": "No SPDX identifier, OSI approval, or other recognition is asserted.",
         }
-        return {"status": status, "LICENSE": license_text, "license.json": spec,
-                "summary.txt": summary, "provenance.json": provenance,
-                "review.json": report, "existing_alternatives": equivalents,
-                "existing_alternative": equivalents[0] if len(equivalents) == 1 else None}
+        package = {"status": status, "LICENSE": license_text, "license.json": spec,
+                   "summary.txt": summary, "provenance.json": provenance,
+                   "review.json": report, "existing_alternatives": equivalents,
+                   "existing_alternative": equivalents[0] if len(equivalents) == 1 else None}
+        from .generated_schema import validate_generated_package
+        from .records import ROOT
+        validate_generated_package(package, ROOT)
+        return package
 
     to_dict = state
     result = package

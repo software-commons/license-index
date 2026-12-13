@@ -12,12 +12,32 @@ from zipfile import ZipFile
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
     bundle, licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, read_rights_document,
-    validate_discovery, validate_incoming_snapshots, validate_licensing_inputs, validate_texts,
+    validate, validate_discovery, validate_incoming_snapshots,
+    validate_licensing_inputs, validate_texts,
 )
 from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, decode, encode
 
 
 class DistributionTests(unittest.TestCase):
+    def test_validate_extracted_adaptive_archive_checks_snapshot_manifest(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            projection = root / "licensing/qualified-snapshot-v1.json"
+            projection.parent.mkdir(parents=True)
+            projection.write_bytes(b"{}\n")
+            catalog = SimpleNamespace(root=root)
+            with patch("tools.distribution.qualified", return_value=(None, ())), \
+                 patch("tools.distribution._validate_discovery",
+                       return_value=({"source_manifest": "unused"}, ())):
+                with self.assertRaisesRegex(DataError, "offline"):
+                    validate(catalog)
+                with patch("tools.licensing_cli.load_knowledge",
+                           return_value=(None, {"archived_bytes": {}})) as checked, \
+                     patch("tools.distribution.validate_licensing_inputs") as legacy:
+                    self.assertEqual(validate(catalog), (None, ()))
+                    checked.assert_called_once_with(catalog, None)
+                    legacy.assert_not_called()
+
     def test_legacy_release_rejects_selected_mapping_with_ordinary_scope(self):
         from tools.distribution import legacy_licensing_inputs
         with TemporaryDirectory() as directory:

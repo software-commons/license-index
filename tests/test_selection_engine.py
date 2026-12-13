@@ -175,18 +175,18 @@ class FrameworkTests(unittest.TestCase):
                               "outcome": "structure-and-recorded-review-qualified",
                               "release": "fixture", "source_commit": "a" * 40},
                   "entities": [entity], "claims": [{"claim": claim, "dependencies": []}]}
-        with self.assertRaisesRegex(DataError, "edition differs from canonical entity"):
-            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].facts)
         entity["identity_scope"]["edition"] = "edition-a"
         entity["identity_scope"]["authority"] = "publisher-b"
-        with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
-            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].facts)
         entity["identity_scope"] = {"authority": "publisher-a"}
-        with self.assertRaisesRegex(DataError, "edition differs from canonical entity"):
-            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].facts)
         entity["identity_scope"] = {"edition": "edition-a"}
-        with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
-            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].facts)
         claim["scope"]["revision"] = "a" * 64
         entity["identity_scope"] = {"edition": "edition-a", "authority": "publisher-a",
                                     "revision": "b" * 64}

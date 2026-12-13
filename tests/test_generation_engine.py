@@ -92,6 +92,15 @@ def session(*, rules=(), extra_clauses=()):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_incomplete_preview_checks_populated_json_schemas(self):
+        current = session()
+        self.assertEqual(current.package()["status"], "incomplete")
+        invalid = current.specification()
+        invalid.pop("schema_version")
+        with patch.object(current, "specification", return_value=invalid):
+            with self.assertRaisesRegex(DataError, "generated package schema"):
+                current.package()
+
     def test_parameter_placeholders_cannot_alias_across_attributes(self):
         colliding = (
             AttributeDefinition(
