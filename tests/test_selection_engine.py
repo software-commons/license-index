@@ -786,6 +786,43 @@ class SelectionTests(unittest.TestCase):
                 session, "use", prior=("retain notice", "share source")),
                 ("retain notice", "share source"))
 
+    def test_other_action_stays_distinct_when_excluded_literal_returns(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("gate")), [
+                {"id": "a", "name": "A", "facts": {
+                    "use": {"state": "permit", "applicability": {"activity": "alpha"}},
+                    "gate": "permit"}},
+                {"id": "b", "name": "B", "facts": {
+                    "use": {"state": "permit", "applicability": {"activity": "other"}},
+                    "gate": "prohibit"}},
+            ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        session.answer("gate", "permit", strength="mandatory")
+        session.answer_applicability("use", "activity", "other")
+        self.assertEqual(session.answers["use"].context, {})
+        self.assertEqual(session.answers["use"].context_actions,
+                         {"activity": "other"})
+        session.remove("gate")
+        returned = next(row for row in session.inspect_candidates()
+                        if row["id"] == "b")
+        self.assertEqual(returned["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+        session.revise("use", "permit", strength="mandatory")
+        returned = next(row for row in session.inspect_candidates()
+                        if row["id"] == "b")
+        self.assertEqual(returned["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+        self.assertEqual(session.to_dict()["answers"][0]["context_actions"],
+                         {"activity": "other"})
+        session.revise("use", "permit", strength="mandatory",
+                       context={"activity": "other"})
+        returned = next(row for row in session.inspect_candidates()
+                        if row["id"] == "b")
+        self.assertEqual(returned["evaluations"]["use"]["outcome"],
+                         "supported")
+        self.assertEqual(session.answers["use"].context_actions, {})
+
     def test_scope_action_tokens_never_shadow_exact_evidence_values(self):
         values = ("other", "unsure", ":other", ":unsure")
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
