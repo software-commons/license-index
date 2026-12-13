@@ -133,6 +133,18 @@ def _question_direction(definition):
     return None
 
 
+# Application-controlled meanings used whenever question wording is unverified.
+DEFAULT_DECISION_LABELS = {
+    "permit": "Allow this",
+    "prohibit": "Do not allow this",
+    "restrict": "Restrict this",
+    "require": "Make this required",
+    "conditional": "Set conditions for this",
+    "explicit_absence": "Leave this provision out",
+    "no_preference": "No preference; skip",
+}
+
+
 @dataclass(frozen=True)
 class AttributeDefinition:
     id: str

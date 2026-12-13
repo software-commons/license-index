@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 import sys
 
-from .licensing_framework import (KnowledgeSnapshot, exact_json_number,
-                                  _licensing_json, load_attribute_bindings,
+from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
+                                  exact_json_number, _licensing_json, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import SelectionSession
@@ -21,15 +21,7 @@ ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
 ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
 ARCHIVED_ENTITIES = "licensing/qualified-entities-v1.json"
 ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
-_DEFAULT_OPTION_LABELS = {
-    "permit": "Allow this",
-    "prohibit": "Do not allow this",
-    "restrict": "Restrict this",
-    "require": "Make this required",
-    "conditional": "Set conditions for this",
-    "explicit_absence": "Leave this provision out",
-    "no_preference": "No preference; skip",
-}
+_DEFAULT_OPTION_LABELS = DEFAULT_DECISION_LABELS
 
 
 def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
@@ -506,6 +498,17 @@ def _format_selection(result):
         lines.append("No candidate satisfies every mandatory requirement on available evidence.")
         if result["conflicting_requirements"]:
             lines.append("Evidenced conflicts: " + ", ".join(result["conflicting_requirements"]))
+        excluded = result.get("excluded_candidates", ())
+        for item in excluded[:5]:
+            lines.append(f"Excluded: {item['name']} ({item['id']})")
+            for attribute_id, evaluation in item["evaluations"].items():
+                if evaluation["outcome"] != "conflict":
+                    continue
+                lines.append(f"  {attribute_id}: {evaluation['reason']}")
+                for evidence in evaluation["evidence"]:
+                    _append_evaluated_evidence(lines, evidence, evidence_label)
+        if len(excluded) > 5:
+            lines.append(f"{len(excluded) - 5} more exclusions; use --json for every evaluation.")
         if result["reconsideration"]:
             lines.append(result["reconsideration"])
         lines.append("You can revise answers or use license-index generate.")

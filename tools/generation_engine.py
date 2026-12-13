@@ -17,7 +17,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 from .clause_library import ClauseError, ClauseLibrary, _plain
 from .li_install import write_license
-from .licensing_framework import AttributeDefinition, KnowledgeSnapshot
+from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, DEFAULT_DECISION_LABELS
 from .records import DataError, encode
 
 
@@ -301,10 +301,17 @@ class GenerationSession:
             return {}
         return dict(definition.consequences)
 
+    def _option_labels(self, definition):
+        labels = {option: DEFAULT_DECISION_LABELS.get(option, option.replace("_", " "))
+                  for option in definition.options}
+        if self.question_vocabulary_qualification in {"selected-sces", "synthetic"}:
+            labels.update(definition.option_labels)
+        return labels
+
     def _question(self, definition, *, kind="attribute"):
         return {"id": definition.id, "kind": kind, "category": definition.category,
                 "text": definition.question, "options": list(definition.options),
-                "option_labels": dict(definition.option_labels),
+                "option_labels": self._option_labels(definition),
                 "consequences": self._consequences(definition),
                 "complexity": definition.complexity}
 
@@ -821,7 +828,7 @@ class GenerationSession:
                  "This summary describes your choices, not a legal interpretation.", ""]
         for row in specification["decisions"]:
             definition = self.by_id[row["attribute"]]
-            label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
+            label = self._option_labels(definition)[row["decision"]]
             consequence = self._consequences(definition).get(row["decision"])
             lines.append(f"{_summary_inline(definition.question)} {_summary_inline(label)}.")
             if consequence:

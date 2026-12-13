@@ -915,6 +915,15 @@ class FrameworkTests(unittest.TestCase):
             export, (definition("commercial_use"),),
             bindings=[binding], bindings_reviewed=True)
         fact = snapshot.candidates[0].facts["commercial_use"][0]
+        excluded_session = SelectionSession(snapshot)
+        excluded_session.answer("commercial_use", "prohibit", strength="mandatory",
+                                context={"edition": "fixture", "material": "fixture",
+                                         "activity": "use"})
+        excluded = excluded_session.result()
+        self.assertEqual(excluded["status"], "no_candidate")
+        self.assertEqual(excluded["excluded_candidates"][0]["evaluations"]
+                         ["commercial_use"]["evidence"][0]["claim"], source_ref)
+        self.assertIn("synthetic-legacy-claim@1", _format_selection(excluded))
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
@@ -2127,6 +2136,31 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(session.next_question())
         session.revise("first", "permit")
         self.assertEqual(session.next_question()["id"], "second")
+
+    def test_incompatible_ancestor_paths_never_unlock_a_question(self):
+        impossible = (
+            definition("root"),
+            definition("middle", activate_when={"root": ("permit",)}),
+            definition("detail", activate_when={"root": ("prohibit",),
+                                                "middle": ("permit",)}),
+        )
+        rows = [
+            {"id": "one", "name": "One", "facts": {"detail": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"detail": "prohibit"}},
+        ]
+        self.assertIsNone(SelectionSession(
+            KnowledgeSnapshot.from_fixture(impossible, rows)).next_question())
+        feasible = (
+            impossible[0], impossible[1],
+            definition("detail", activate_when={"root": ("permit",),
+                                                "middle": ("permit",)}),
+        )
+        session = SelectionSession(KnowledgeSnapshot.from_fixture(feasible, rows))
+        self.assertEqual(session.next_question()["id"], "root")
+        session.answer("root", "permit")
+        self.assertEqual(session.next_question()["id"], "middle")
+        session.answer("middle", "permit")
+        self.assertEqual(session.next_question()["id"], "detail")
 
     def test_conditional_parent_unlocks_distinguishing_child(self):
         definitions = (

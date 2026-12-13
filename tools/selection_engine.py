@@ -12,6 +12,7 @@ from typing import Mapping
 
 from .licensing_framework import (
     AttributeDefinition, AttributeFact, KnowledgeSnapshot, LicenseCandidate,
+    DEFAULT_DECISION_LABELS,
 )
 from .records import require
 
@@ -710,32 +711,49 @@ class SelectionSession:
             "scoped_candidates": scoped_candidates,
         }
 
-    def _unlock_signal(self, attribute_id, score_for, memo, seen=frozenset()):
-        """Best reachable information, memoized across shared descendants."""
-        if attribute_id in memo:
-            return memo[attribute_id]
+    def _unlock_signal(self, attribute_id, score_for, memo, seen=frozenset(), possible=None):
+        """Best information reachable under every prerequisite on a question path."""
         if attribute_id in seen:
             return None
+        if possible is None:
+            possible = {key: (frozenset((self.answers[key].state,))
+                              if key in self.answers else frozenset(definition.options))
+                        for key, definition in self.definitions.items()}
+        memo_key = (attribute_id, tuple(sorted(
+            (key, tuple(sorted(states))) for key, states in possible.items())))
+        if memo_key in memo:
+            return memo[memo_key]
         seen = seen | {attribute_id}
         best = None
-        parent = self.definitions[attribute_id]
-        fixed = {key: answer.state for key, answer in self.answers.items()}
+
+        def constrain_ancestors(identifier, choices, visiting=frozenset()):
+            if identifier in visiting:
+                return False
+            visiting = visiting | {identifier}
+            definition = self.definitions[identifier]
+            for parent in definition.activate_when:
+                eligible = frozenset(
+                    state for state in choices[parent]
+                    if definition.prerequisite_matches(parent, state, self.definitions))
+                if not eligible:
+                    return False
+                choices[parent] = eligible
+                if not constrain_ancestors(parent, choices, visiting):
+                    return False
+            return True
+
         for child in self.snapshot.definitions:
             if attribute_id not in child.activate_when:
                 continue
-            if not any(child.prerequisite_matches(attribute_id, option, self.definitions)
-                       for option in parent.options):
-                continue
-            if any(key != attribute_id and key in fixed
-                   and not child.prerequisite_matches(key, fixed[key], self.definitions)
-                   for key in child.activate_when):
+            narrowed = dict(possible)
+            if not constrain_ancestors(child.id, narrowed):
                 continue
             direct = None if child.id in self.answers else score_for(child.id)
-            nested = self._unlock_signal(child.id, score_for, memo, seen)
+            nested = self._unlock_signal(child.id, score_for, memo, seen, narrowed)
             for item in (direct, nested):
                 if item is not None and (best is None or item["score"] > best["score"]):
                     best = item
-        memo[attribute_id] = best
+        memo[memo_key] = best
         return best
 
     def next_question(self):
@@ -785,6 +803,9 @@ class SelectionSession:
         # Selected term claims do not qualify arbitrary catalog consequences.
         if self.snapshot.question_vocabulary_qualification not in {"selected-sces", "synthetic"}:
             question["consequences"] = {}
+            question["option_labels"] = {
+                option: DEFAULT_DECISION_LABELS.get(option, option.replace("_", " "))
+                for option in definition.options}
         return {**question,
                 "selection_score": round(chosen["score"], 8),
                 "known_candidates": chosen["known_candidates"],
@@ -883,6 +904,8 @@ class SelectionSession:
                                     if recommended is None or item["id"] != recommended["id"]),
                                    key=_evidence_rank_key)[:10],
             "conflicting_requirements": conflicts,
+            "excluded_candidates": [item for item in records if item["tier"] == "excluded"]
+            if not eligible else [],
             "single_revision_suffices": single_revision_suffices if not eligible else None,
             "reconsideration": (
                 "Revise one evidenced conflicting requirement or consider custom generation."

@@ -240,7 +240,7 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("commercial_use", "prohibit")
         current.answer("commercial_redistribution", "prohibit")
         summary = current.package()["summary.txt"]
-        self.assertIn("commercial product? prohibit.", summary)
+        self.assertIn("commercial product? Do not allow this.", summary)
         self.assertNotIn("Drafting note:", summary)
         self.assertNotIn("would need separate permission", summary)
         self.assertNotIn("Intended effect:", summary)
@@ -453,6 +453,24 @@ class QuestionnaireTests(unittest.TestCase):
                 session.answer("termination_for_breach", "require")
                 self.assertNotIn("explicit_absence",
                                  session.next_question()["consequences"])
+
+    def test_unverified_option_label_cannot_reverse_recorded_decision(self):
+        definition = AttributeDefinition(
+            id="usage", category="usage", question="May recipients use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"),
+            option_labels={"prohibit": "Allow this"})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (),
+                                     "archive-observation", "a" * 40)
+        catalog = library()
+        current = GenerationSession(snapshot, catalog, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        self.assertEqual(current.next_question()["option_labels"]["prohibit"],
+                         "Do not allow this")
+        current.answer("usage", "prohibit")
+        self.assertEqual(current.package()["license.json"]["decisions"][0]["decision"],
+                         "prohibit")
+        self.assertIn("May recipients use it? Do not allow this.",
+                      current.package()["summary.txt"])
 
     def test_selected_terms_do_not_trust_unqualified_question_pattern(self):
         definition = AttributeDefinition(
