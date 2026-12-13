@@ -219,6 +219,9 @@ class ClauseLibrary:
             _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
                    or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
                    f"{label}: selected reuse finding does not permit composition")
+        if role == "equivalence":
+            _check(claim["category"] == "derived" and claim.get("modality") == "descriptive",
+                   f"{label}: selected claim does not establish positive equivalence")
         return claim
 
     def _validate_clause(self, raw):
@@ -498,7 +501,7 @@ class ClauseLibrary:
         return self._partition_rules(decisions, context)[1]
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
-                required_variables=()):
+                required_variables=(), unavailable_variables=()):
         """Return text and provenance, or explicit unsupported and conflict items."""
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
@@ -508,6 +511,11 @@ class ClauseLibrary:
                    for key, value in variables.items()),
                "template variables must be explicit, single-line text")
         required_variables = frozenset(required_variables)
+        unavailable_variables = frozenset(unavailable_variables)
+        _check(not required_variables & unavailable_variables
+               and all(isinstance(name, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", name)
+                       for name in unavailable_variables),
+               "invalid unavailable license text variables")
         _check(all(isinstance(name, str) and name in variables
                    for name in required_variables),
                "required decision parameters must have explicit values")
@@ -517,11 +525,13 @@ class ClauseLibrary:
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "No operative licensing provision was selected."}],
                     "conflicts": []}
-        eligible = [row for row in self.clauses.values()
-                    if all(decisions.get(attribute) == decision
-                           for attribute, decision in row["expresses"])
-                    and all(context.get(key) == value
-                            for key, value in row["applicability"].items())]
+        potential = [row for row in self.clauses.values()
+                     if all(decisions.get(attribute) == decision
+                            for attribute, decision in row["expresses"])
+                     and all(context.get(key) == value
+                             for key, value in row["applicability"].items())]
+        eligible = [row for row in potential
+                    if not set(row["variables"]) & unavailable_variables]
         choices = {
             pair: tuple(sorted((row["id"] for row in eligible if pair in row["expresses"]),
                                key=lambda identifier: (
@@ -532,7 +542,9 @@ class ClauseLibrary:
         }
         unsupported = [
             {"attribute": pair[0], "decision": pair[1],
-             "reason": "No qualified reusable clause expresses this decision in this scope."}
+             "reason": ("Available qualified clauses require a detail for an inactive licensing choice."
+                        if any(pair in row["expresses"] for row in potential)
+                        else "No qualified reusable clause expresses this decision in this scope.")}
             for pair in sorted(requested) if not choices[pair]
         ]
         if unsupported:
@@ -548,6 +560,8 @@ class ClauseLibrary:
             while pending:
                 identifier = pending.pop()
                 clause = self.clauses[identifier]
+                if set(clause["variables"]) & unavailable_variables:
+                    return None
                 if (any(decisions.get(attribute) != decision
                         for attribute, decision in clause["expresses"])
                         or any(context.get(key) != value

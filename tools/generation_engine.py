@@ -474,9 +474,11 @@ class GenerationSession:
             for identifier, record in self._active_records().items()
             if record["decision"] not in {"no_preference", "explicit_absence"}
             for name in record["parameters"]}
-        composition = self.library.compose(decisions, variables=self._all_variables(),
-                                           context=self.context,
-                                           required_variables=required_variables)
+        variables = self._all_variables()
+        composition = self.library.compose(
+            decisions, variables=variables, context=self.context,
+            required_variables=required_variables,
+            unavailable_variables=self._parameter_variables - variables.keys())
         unresolved_rules = []
         for rule in self.library.unresolved_rules(self._rule_decisions(), context=self.context):
             unresolved_rules.append({

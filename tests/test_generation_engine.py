@@ -718,6 +718,34 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual(package["status"], "synthetic-test-only")
         self.assertEqual(package["LICENSE"], "The governing law is Wisconsin.\n")
 
+    def test_inactive_parameter_clause_cannot_hide_answerable_alternative(self):
+        usage = AttributeDefinition(
+            id="usage", category="usage", complexity=1, question="Allow use?",
+            options=("permit", "no_preference"))
+        law = AttributeDefinition(
+            id="governing_law", category="legal", complexity=1,
+            question="Set law?", options=("require", "no_preference"),
+            parameters={"jurisdiction": {"type": "string", "prompt": "Which law?",
+                                         "required_when": ["require"]}})
+        inactive = clause("inactive-detail", "Use under {{GOVERNING_LAW_JURISDICTION}}.",
+                          [("usage", "permit")], order=1)
+        inactive["variables"] = ["GOVERNING_LAW_JURISDICTION"]
+        answerable = clause("answerable-detail", "Use {{PROJECT_NAME}}.",
+                            [("usage", "permit")], order=2)
+        answerable["variables"] = ["PROJECT_NAME"]
+        catalog = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [inactive, answerable], "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession((usage, law), catalog,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("category:legal", "no_preference")
+        self.assertEqual(current.next_question()["id"], "variable:PROJECT_NAME")
+        current.answer("variable:PROJECT_NAME", "Example")
+        self.assertEqual(current.package()["LICENSE"], "Use Example.\n")
+
     def test_equivalence_preserves_selected_scope(self):
         entity_id = "123456789abc4def8abc123456789abc"
         spec_sha256 = "a" * 64
@@ -728,7 +756,8 @@ class ClauseTests(unittest.TestCase):
                    "target_id": entity_id, "identifier": route["identifier"],
                    "spec_sha256": spec_sha256, "text_route": route}
         selected = {**ref, "predicate": "license-equivalence", "category": "derived",
-                    "polarity": "affirmative", "subject": f"e-{entity_id}",
+                    "polarity": "affirmative", "modality": "descriptive",
+                    "subject": f"e-{entity_id}",
                     "value": json.dumps(binding),
                     "scope": {"material": "software", "jurisdiction": "US"}}
         entry = {"spec_sha256": spec_sha256, "entity_id": entity_id,
@@ -749,6 +778,13 @@ class ClauseTests(unittest.TestCase):
                                                     {"material": "software", "jurisdiction": "CA"}))
         self.assertTrue(catalog.equivalence_applies(equivalent,
                                                    {"material": "software", "jurisdiction": "US"}))
+        prohibited = {**selected, "category": "normative", "modality": "prohibited"}
+        with self.assertRaisesRegex(ClauseError, "positive equivalence"):
+            ClauseLibrary(
+                {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                 "clauses": [], "rules": [], "equivalences": [entry]},
+                selected_claims=[prohibited],
+                eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
         for extra in ({"approval": "OSI-approved"},
                       {"applicability": {"material": "documentation"}}):
             with self.subTest(extra=extra), self.assertRaisesRegex(
