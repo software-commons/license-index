@@ -406,7 +406,9 @@ class LicensingCliTests(unittest.TestCase):
             result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True))
         self.assertEqual(result["candidate_count"], 2)
-        self.assertEqual(result["answers"][0]["context"], {"activity": "other"})
+        self.assertEqual(result["answers"][0]["context"], {})
+        self.assertEqual(result["answers"][0]["context_actions"],
+                         {"activity": "other"})
 
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
