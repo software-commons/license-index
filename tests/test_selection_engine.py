@@ -5,6 +5,7 @@ No fixture in this module represents a claim about an actual license.
 
 import json
 import random
+import time
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -66,6 +67,24 @@ class FrameworkTests(unittest.TestCase):
                 "attributes": [item.to_dict() for item in definitions]}))
         with self.assertRaisesRegex(DataError, "supported depth 64"):
             KnowledgeSnapshot.from_fixture(definitions, [])
+
+    def test_shared_ancestors_do_not_multiply_question_search(self):
+        definitions = []
+        for level in range(32):
+            parents = ({f"layer{level - 1}{side}": ("permit",)
+                        for side in ("a", "b")} if level else {})
+            for side in ("a", "b"):
+                definitions.append(definition(
+                    f"layer{level}{side}", activate_when=parents))
+        snapshot = KnowledgeSnapshot.from_fixture(tuple(definitions), [
+            {"id": "a", "name": "A", "facts": {"layer31a": "permit"}},
+            {"id": "b", "name": "B", "facts": {"layer31a": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        started = time.monotonic()
+        question = session.next_question()
+        self.assertIn(question["id"], {"layer0a", "layer0b"})
+        self.assertLess(time.monotonic() - started, 15)
 
     def test_offline_condition_menu_labels_archive_observations_on_revision(self):
         from types import SimpleNamespace

@@ -726,20 +726,27 @@ class SelectionSession:
         seen = seen | {attribute_id}
         best = None
 
-        def constrain_ancestors(identifier, choices, visiting=frozenset()):
-            if identifier in visiting:
-                return False
-            visiting = visiting | {identifier}
-            definition = self.definitions[identifier]
-            for parent in definition.activate_when:
-                eligible = frozenset(
-                    state for state in choices[parent]
-                    if definition.prerequisite_matches(parent, state, self.definitions))
-                if not eligible:
-                    return False
-                choices[parent] = eligible
-                if not constrain_ancestors(parent, choices, visiting):
-                    return False
+        def constrain_ancestors(identifier, choices):
+            # The validated activation graph is acyclic. Each ancestor's own
+            # activation rule is independent of which child reached it, while
+            # all children can still narrow its available answer states.
+            pending = [identifier]
+            visited = set()
+            while pending:
+                current = pending.pop()
+                if current in visited:
+                    continue
+                visited.add(current)
+                definition = self.definitions[current]
+                for parent in definition.activate_when:
+                    eligible = frozenset(
+                        state for state in choices[parent]
+                        if definition.prerequisite_matches(parent, state,
+                                                           self.definitions))
+                    if not eligible:
+                        return False
+                    choices[parent] = eligible
+                    pending.append(parent)
             return True
 
         for child in self.snapshot.definitions:
