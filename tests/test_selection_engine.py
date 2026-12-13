@@ -55,6 +55,31 @@ def fixture():
 
 
 class FrameworkTests(unittest.TestCase):
+    def test_activation_chain_has_reported_depth_limit_before_recursion(self):
+        definitions = tuple(definition(
+            f"q{index}", activate_when=(
+                {f"q{index - 1}": ("permit",)} if index else {}))
+            for index in range(65))
+        with self.assertRaisesRegex(DataError, "supported depth 64"):
+            load_definitions(encode({
+                "version": "1.0.0",
+                "attributes": [item.to_dict() for item in definitions]}))
+        with self.assertRaisesRegex(DataError, "supported depth 64"):
+            KnowledgeSnapshot.from_fixture(definitions, [])
+
+    def test_offline_condition_menu_labels_archive_observations_on_revision(self):
+        from types import SimpleNamespace
+        session = SimpleNamespace(
+            snapshot=SimpleNamespace(qualification="archive-observation"),
+            condition_set_details=lambda _attribute: (
+                {"conditions": ("retain notice",), "scopes": ()},))
+        with patch("tools.licensing_cli._print_line") as printed, patch(
+                "tools.licensing_cli._read_line", return_value=""):
+            self.assertEqual(_read_condition_choice(
+                session, "use", prior=("older choice",)), ("older choice",))
+        self.assertIn("Unverified archived condition sets for this question:",
+                      [call.args[0] for call in printed.call_args_list])
+
     def test_progress_and_result_disclose_question_vocabulary_status(self):
         snapshot = KnowledgeSnapshot("fixture", (definition("use"),), (),
                                      "synthetic", "a" * 40,

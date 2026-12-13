@@ -7,6 +7,7 @@ explicitly tagged, selected claims; it never infers normative meaning from prose
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from collections import deque
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
@@ -28,6 +29,7 @@ ATTRIBUTE_STATES = frozenset({
 DECISION_STATES = ATTRIBUTE_STATES - {"unresolved", "inapplicable"} | {"no_preference"}
 _ID = re.compile(r"[a-z][a-z0-9_]*")
 MAX_EXACT_NUMBER_DIGITS = 1024
+MAX_ACTIVATION_DEPTH = 64
 
 
 def exact_json_number(raw: str):
@@ -281,6 +283,35 @@ def _licensing_json(source: Path | bytes):
         raise DataError(f"invalid licensing catalog JSON: {error}") from error
 
 
+def _check_activation_graph(definitions):
+    """Check DAG and a supported path depth before recursive search code runs."""
+    by_id = {item.id: item for item in definitions}
+    require(len(by_id) == len(definitions), "duplicate licensing attribute ID")
+    parents = {item.id: set(item.activate_when) for item in definitions}
+    require(all(needed <= by_id.keys() and key not in needed
+                for key, needed in parents.items()),
+            "unknown or cyclic direct activation prerequisite")
+    children = {key: [] for key in by_id}
+    remaining = {key: len(needed) for key, needed in parents.items()}
+    for child, needed in parents.items():
+        for parent in needed:
+            children[parent].append(child)
+    depths = {key: 1 for key in by_id}
+    ready = deque(sorted(key for key, count in remaining.items() if count == 0))
+    visited = 0
+    while ready:
+        identifier = ready.popleft()
+        visited += 1
+        require(depths[identifier] <= MAX_ACTIVATION_DEPTH,
+                f"licensing question activation exceeds supported depth {MAX_ACTIVATION_DEPTH}")
+        for child in children[identifier]:
+            depths[child] = max(depths[child], depths[identifier] + 1)
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                ready.append(child)
+    require(visited == len(by_id), "cyclic licensing question activation")
+
+
 def load_definitions(path: Path | bytes, *,
                      compile_patterns: bool = True) -> tuple[AttributeDefinition, ...]:
     data = _licensing_json(path)
@@ -289,10 +320,7 @@ def load_definitions(path: Path | bytes, *,
             "unsupported licensing attribute definitions")
     definitions = tuple(AttributeDefinition.from_dict(
         row, compile_patterns=compile_patterns) for row in data["attributes"])
-    ids = {definition.id for definition in definitions}
-    require(len(ids) == len(definitions), "duplicate licensing attribute ID")
-    require(all(set(definition.activate_when) <= ids and definition.id not in definition.activate_when
-                for definition in definitions), "unknown or cyclic direct activation prerequisite")
+    _check_activation_graph(definitions)
     by_id = {definition.id: definition for definition in definitions}
     for definition in definitions:
         for parent, states in definition.activate_when.items():
@@ -303,21 +331,6 @@ def load_definitions(path: Path | bytes, *,
                         ((direction == "grant" and "permit" in states)
                          or (direction == "duty" and "require" in states))),
                     f"unreachable licensing question activation: {definition.id} via {parent}")
-    # Check longer cycles as well; otherwise neither engine could reach a question.
-    def visit(identifier, visiting, visited):
-        require(identifier not in visiting, "cyclic licensing question activation")
-        if identifier in visited:
-            return
-        visiting.add(identifier)
-        definition = next(item for item in definitions if item.id == identifier)
-        for parent in definition.activate_when:
-            visit(parent, visiting, visited)
-        visiting.remove(identifier)
-        visited.add(identifier)
-
-    visited: set[str] = set()
-    for identifier in sorted(ids):
-        visit(identifier, set(), visited)
     return definitions
 
 
@@ -514,8 +527,7 @@ class KnowledgeSnapshot:
             "selected-sces", "archive-observation", "synthetic", "unverified",
             "unqualified-working-tree", "frozen-source-unselected"
         }, "invalid question vocabulary qualification")
-        require(len({item.id for item in self.definitions}) == len(self.definitions),
-                "duplicate attribute definitions")
+        _check_activation_graph(self.definitions)
         require(len({item.id for item in self.candidates}) == len(self.candidates),
                 "duplicate candidate IDs")
         ids = {item.id for item in self.definitions}

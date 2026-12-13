@@ -584,7 +584,10 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
     details = session.condition_set_details(attribute_id)
     options = tuple(item["conditions"] for item in details)
     if options:
-        _print_line("Documented condition sets for this question:")
+        label = {"selected-sces": "Selected evidence condition sets",
+                 "archive-observation": "Unverified archived condition sets",
+                 "synthetic": "Synthetic fixture condition sets"}[session.snapshot.qualification]
+        _print_line(label + " for this question:")
         for number, item in enumerate(details, 1):
             _print_line(f"  {number}. " + json.dumps(list(item["conditions"]), ensure_ascii=False))
             if any(item["scopes"]):
