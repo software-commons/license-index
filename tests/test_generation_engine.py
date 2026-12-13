@@ -690,6 +690,28 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertFalse(any(row["id"] == "use-commercial"
                              for row in current.analyze()["issues"]))
 
+    def test_hosted_service_conflict_appears_in_review_and_revisions_clear_it(self):
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shared, ClauseLibrary(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:usage", "specify")
+        current.answer("use_software", "prohibit")
+        current.answer("category:hosted_service", "specify")
+        current.answer("hosted_service_use", "permit")
+        self.assertEqual(current.next_question()["question_ids"],
+                         ["use_software", "hosted_service_use"])
+        self.assertTrue(any(row["id"] == "use-hosted-service"
+                            for row in current.package()["review.json"]["issues"]))
+        current.revise("hosted_service_use", "no_preference")
+        self.assertFalse(any(row["id"] == "use-hosted-service"
+                             for row in current.analyze()["issues"]))
+        current.revise("hosted_service_use", "permit")
+        current.revise("use_software", "permit")
+        self.assertFalse(any(row["id"] == "use-hosted-service"
+                             for row in current.analyze()["issues"]))
+
     def test_detail_does_not_silently_supply_parent_condition(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
