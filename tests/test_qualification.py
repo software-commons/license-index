@@ -169,7 +169,8 @@ class BindingsTests(unittest.TestCase):
             args = parser().parse_args(["show", "--qualified", "--policy", "fixture-policy", identifier])
             return execute(catalog, args)[0]
 
-        with patch("tools.distribution.validate", return_value=({"release": "fixture"}, [])):
+        with patch("tools.distribution.validate", return_value=(
+                {"release": "fixture"}, [identity_claim(target), identity_claim(owner)])):
             expected = {"entity": target, "incoming_relations": [{"source": OTHER, **relation}]}
             self.assertEqual(lookup(MIT), expected)
             self.assertEqual(lookup("STRASSE LICENSE"), expected)

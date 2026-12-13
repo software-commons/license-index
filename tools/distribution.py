@@ -21,7 +21,7 @@ from .records import (
     NoRedirects, checked_bytes, decode, encode, is_removed, local_path, read, require,
 )
 
-DATA_DIRECTORIES = ("sces", "registry", "research", "legal-texts")
+DATA_DIRECTORIES = ("sces", "registry", "research", "legal-texts", "licensing")
 DISCOVERY_EXPORT = "catalog.json"
 SCES_PUBLICATION = "sces/publication.json"
 COVERAGE_SCES_SECTIONS = ("sces/records/claim", "sces/records/disposition", "sces/records/verification")
@@ -34,6 +34,11 @@ SPDX_SOURCE = re.compile(
 PACKAGED_TEXTS = "legal-texts/manifest.json"
 PROFILES = "research/campaigns/profiles.json"
 QUALIFICATION_SCOPE = "development-discovery"
+LICENSING_CATALOGS = (
+    "licensing/attributes/v1.json",
+    "licensing/attribute-bindings/v1.json",
+    "licensing/clauses/v1.json",
+)
 CC_REVISION = "91780e140892982eb3e0d530591ccbbca0d4690d"
 CC_PUBLISHER_TREE = f"https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/{CC_REVISION}"
 CC_RIGHTS = f"{CC_PUBLISHER_TREE}/README.md"
@@ -226,15 +231,27 @@ BUNDLE_SUPPORT = {
     "docs/ADAPTIVE_LICENSING.md", "docs/CLI.md", "docs/CODEX_GATE.md", "docs/GOVERNANCE_REVIEW.md", "docs/MAINTENANCE.md",
     "docs/PROFILE_QUALIFICATION.md", "docs/PUBLICATION.md", "docs/RESEARCH_STATUS.md", "docs/SCOPE.md",
     "research/sources/predecessor-assessment.md", "schemas/domain/registry-v1.schema.json",
+    "schemas/domain/licensing-snapshot-v1.schema.json",
+    "schemas/domain/licensing-snapshot-manifest-v1.schema.json",
+    "schemas/domain/generated-license-spec-v1.schema.json",
+    "schemas/domain/generated-license-provenance-v1.schema.json",
+    "schemas/domain/generated-license-review-v1.schema.json",
     "tools/__init__.py", "tools/coverage_context.py", "tools/distribution.py", "tools/index.py", "tools/li_install.py",
     "tools/qualification.py", "tools/reconcile.py", "tools/records.py", "tools/review_plan.py",
     "tools/sces_batched_git.py",
     "tools/run_isolated.py", "tools/schema_check.py", "tools/spdx_replay.py",
     "tools/licensing_framework.py", "tools/selection_engine.py", "tools/generation_engine.py",
-    "tools/clause_library.py", "tools/licensing_cli.py",
+    "tools/clause_library.py", "tools/clause_records.py", "tools/licensing_cli.py",
+    "tools/generated_schema.py",
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
+ARCHIVED_LICENSING_PROJECTION = (
+    "licensing/qualified-snapshot-v1.json",
+    "licensing/selected-claims-v1.json",
+    "licensing/qualified-entities-v1.json",
+    "licensing/qualified-snapshot-manifest-v1.json",
+)
 
 
 def descriptor(value):
@@ -1135,46 +1152,144 @@ def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_a
         compare_registry(catalog, origins, source, predecessor)
     elif fetch_spdx_archive:
         replay_download(catalog, source, predecessor, archives=archives)
-    validate_licensing_inputs(catalog, result[0], result[1])
+    archived = result[0] is None and any(
+        (catalog.root / name).exists() for name in ARCHIVED_LICENSING_PROJECTION)
+    if archived:
+        # Validate an extracted adaptive bundle through its complete sibling
+        # manifest and selected-entity archive, while retaining archive status.
+        from .licensing_cli import load_knowledge
+        load_knowledge(catalog, None)
+    else:
+        validate_licensing_inputs(catalog, result[0], result[1])
     return result
 
 
-def validate_licensing_inputs(catalog, report, claims):
+def licensing_catalog_bytes(catalog, report):
+    """Capture exact catalogs and independently maintained clause records."""
+    from .clause_records import read_clause_record_bytes
+
+    root = catalog.root
+    records = read_clause_record_bytes(root)
+    if not any((root / name).exists() for name in LICENSING_CATALOGS):
+        require(not records, "clause records require a licensing catalog header")
+        if report is not None:
+            frozen = _git_blobs(root, report["source_commit"], *LICENSING_CATALOGS,
+                                "licensing/clauses/records", "licensing/clauses/rules",
+                                "licensing/clauses/equivalences")
+            require(not frozen, "frozen licensing catalogs are missing from the worktree")
+        return None
+    require(all((root / name).is_file() for name in LICENSING_CATALOGS),
+            "licensing question and clause catalogs are required")
+    current = {**{name: _exact_file(root / name) for name in LICENSING_CATALOGS},
+               **records}
+    if report is None:
+        return current
+    blobs = _git_blobs(root, report["source_commit"], *LICENSING_CATALOGS,
+                       "licensing/clauses/records", "licensing/clauses/rules",
+                       "licensing/clauses/equivalences")
+    if not blobs:
+        # Releases predating the engines have no qualified licensing catalog.
+        return None
+    require(set(blobs) == set(current),
+            "licensing catalogs or clause records differ from the frozen qualified source")
+    frozen = {name: _git(root, "cat-file", "blob", oid) for name, oid in blobs.items()}
+    labels = {"licensing/attributes/v1.json": "licensing question vocabulary",
+              "licensing/attribute-bindings/v1.json": "attribute binding manifest",
+              "licensing/clauses/v1.json": "clause catalog"}
+    for name, payload in frozen.items():
+        require(payload == current[name],
+                f"{labels.get(name, 'clause record')} differs from the frozen qualified source: {name}")
+    return frozen
+
+
+def _selected_licensing_claims(claims):
+    """Detect all engine claims even when their scope uses ordinary keys."""
+    engine_predicates = {"attribute-mapping", "clause-identity", "clause-meaning",
+                         "clause-reuse", "clause-composition", "rule-composition",
+                         "composition-profile-identity", "license-equivalence"}
+    return any(row["claim"].get("predicate") in engine_predicates
+               or any(key.startswith("licensing-")
+                      for key in row["claim"].get("scope", {}))
+               for row in claims)
+
+
+def legacy_licensing_inputs(catalog, report, claims):
+    """Use only an empty engine catalog with a pre-engine qualified release."""
+    from .clause_library import ClauseLibrary
+    from .clause_records import read_clause_record_bytes
+    from .licensing_framework import load_attribute_bindings, load_category_prompts, load_definitions
+
+    require(report is not None, "legacy licensing inputs require an active release")
+    require(not read_clause_record_bytes(catalog.root),
+            "pre-engine release cannot use unqualified clause records")
+    require(not _selected_licensing_claims(claims),
+            "selected licensing facts require catalogs at the frozen qualified source")
+    definitions = _exact_file(catalog.root / LICENSING_CATALOGS[0])
+    bindings = _exact_file(catalog.root / LICENSING_CATALOGS[1])
+    clauses = _exact_file(catalog.root / LICENSING_CATALOGS[2])
+    load_definitions(definitions)
+    load_category_prompts(definitions)
+    raw_library = decode(clauses)
+    library = ClauseLibrary(raw_library, selected_claims=(), eligible_entities=())
+    selected_bindings = load_attribute_bindings(bindings, library.knowledge_revision)
+    require(not selected_bindings and not library.clauses and not library.rules
+            and not raw_library.get("equivalences"),
+            "pre-engine release cannot use unqualified licensing facts or clauses")
+    empty_bindings = encode({"schema_version": "1.0.0", "knowledge_revision": report["release"],
+                             "bindings": []})
+    empty_clauses = encode({"schema_version": "1.0.0", "knowledge_revision": report["release"],
+                            "clauses": [], "rules": [], "equivalences": []})
+    return dict(zip(LICENSING_CATALOGS, (definitions, empty_bindings, empty_clauses)))
+
+
+def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     """Check versioned engine knowledge without promoting provisional research."""
     from .clause_library import ClauseLibrary
+    from .clause_records import assemble_clause_catalog
     from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                       load_category_prompts, load_definitions)
 
-    definitions_path = catalog.root / "licensing/attributes/v1.json"
-    library_path = catalog.root / "licensing/clauses/v1.json"
-    bindings_path = catalog.root / "licensing/attribute-bindings/v1.json"
-    if (not definitions_path.exists() and not library_path.exists()
-            and not bindings_path.exists()
-            and not (catalog.root / "tools/licensing_framework.py").exists()):
-        # Older data-only fixtures and discovery inputs have no engine package.
+    definitions_path, bindings_path, library_path = (catalog.root / name
+                                                     for name in LICENSING_CATALOGS)
+    if not any(path.exists() for path in (definitions_path, bindings_path, library_path)):
+        if report is not None:
+            # A release with frozen adaptive inputs cannot be treated as legacy
+            # merely because the working copies were removed.
+            licensing_catalog_bytes(catalog, report)
+        if not (catalog.root / "tools/licensing_framework.py").exists():
+            # Older data-only fixtures and discovery inputs have no engine package.
+            return {"attributes": 0, "clauses": 0, "composition_rules": 0}
+        require((catalog.root / DISCOVERY_EXPORT).is_file()
+                and not _selected_licensing_claims(claims),
+                "licensing catalogs are required outside a legacy offline bundle")
+        # A legacy archive has no adaptive projection or selected licensing facts.
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}
-    require(definitions_path.is_file() and library_path.is_file() and bindings_path.is_file(),
-            "licensing question and clause catalogs are required")
-    definitions = load_definitions(definitions_path)
-    load_category_prompts(definitions_path)
-    library = ClauseLibrary(read(library_path), selected_claims=claims,
-                            eligible_entities=(qualified_export(catalog, report, claims)["entities"]
-                                               if report is not None else ()))
+    catalog_bytes = catalog_bytes if catalog_bytes is not None else licensing_catalog_bytes(catalog, report)
+    if report is not None and catalog_bytes is None:
+        legacy_licensing_inputs(catalog, report, claims)
+        return {"attributes": 0, "clauses": 0, "composition_rules": 0, "bindings": 0}
+    require(catalog_bytes is not None and set(LICENSING_CATALOGS) <= set(catalog_bytes),
+            "licensing question and clause catalog headers are required")
+    definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
+    load_category_prompts(catalog_bytes["licensing/attributes/v1.json"])
+    library = ClauseLibrary(assemble_clause_catalog(
+        catalog_bytes["licensing/clauses/v1.json"],
+        {name: payload for name, payload in catalog_bytes.items()
+         if name.startswith("licensing/clauses/") and name != "licensing/clauses/v1.json"}),
+        selected_claims=claims,
+        eligible_entities=(qualified_export(catalog, report, claims)["entities"]
+                           if report is not None else ()))
+    library.validate_rule_references(definitions)
     if report is not None:
         require(library.knowledge_revision == report["release"],
                 "clause library knowledge revision differs from qualified release")
-        if library.clauses or library.rules or library.equivalences:
-            path = "licensing/clauses/v1.json"
-            frozen = _git_blobs(catalog.root, report["source_commit"], path).get(path)
-            require(frozen is not None and _git(catalog.root, "cat-file", "blob", frozen)
-                    == _exact_file(library_path),
-                    "clause catalog differs from the frozen qualified source")
-        bindings = load_attribute_bindings(bindings_path, report["release"])
-        KnowledgeSnapshot.from_qualified_export(
+        bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"], report["release"],
+                                           selected_claims=claims)
+        KnowledgeSnapshot._from_pinned_export(
             qualified_export(catalog, report, claims), definitions,
-            validated=True, bindings=bindings, bindings_reviewed=True)
+            bindings=bindings, bindings_reviewed=True)
     else:
-        bindings = load_attribute_bindings(bindings_path, library.knowledge_revision)
+        bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"], library.knowledge_revision)
     return {"attributes": len(definitions), "clauses": len(library.clauses),
             "composition_rules": len(library.rules), "bindings": len(bindings)}
 
@@ -1196,9 +1311,65 @@ def discovery_export(catalog):
 
 
 def qualified_export(catalog, report, claims):
-    """Build the consumer view from the catalog and its validated active selection."""
+    """Build the consumer view from identities in the validated active selection."""
     require(report, "no active SCES-qualified release")
-    return {"release": report, "entities": list(catalog.entities.values()), "claims": claims}
+    selected = {}
+    for item in claims:
+        claim = item.get("claim", item)
+        selected[(claim["id"], claim["revision"])] = claim.get("subject")
+    entities = []
+    for row in catalog.entities.values():
+        identity = row["identity_claim"]
+        if selected.get((identity["id"], identity["revision"])) == f"e-{row['id']}":
+            qualified_fields = {}
+            for field in ("crosswalks", "aliases", "relations"):
+                if field in row:
+                    qualified_fields[field] = [item for item in row[field]
+                                               if selected.get((item["claim"]["id"],
+                                                                item["claim"]["revision"]))
+                                               == f"e-{row['id']}"]
+            entities.append({**row, **qualified_fields})
+    return {"release": report, "entities": entities, "claims": claims}
+
+
+def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_bytes=None):
+    """Build the exact checked development projection and its byte manifest."""
+    from .clause_records import clause_records_digest
+    from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                      load_definitions)
+
+    catalog_bytes = catalog_bytes if catalog_bytes is not None else licensing_catalog_bytes(catalog, report)
+    require(catalog_bytes is not None, "licensing catalogs are required for projection")
+    definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
+    bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"],
+                                       report["release"], selected_claims=checked_claims)
+    selected_export = qualified_export(catalog, report, checked_claims)
+    projection = KnowledgeSnapshot._from_pinned_export(
+        selected_export, definitions, bindings=bindings, bindings_reviewed=True,
+        question_vocabulary_qualification="frozen-source-unselected")
+    payload = encode(projection.to_dict())
+    claims_payload = encode(checked_claims)
+    entities_payload = encode([row for row in selected_export["entities"]
+                               if row["kind"] in {"clause", "composition-profile"}])
+    manifest = {
+        "schema_version": "1.0.0", "status": "checked-development-projection",
+        "release": report["release"], "source_commit": report["source_commit"],
+        "sha256": sha256(payload).hexdigest(),
+        "definitions_sha256": sha256(catalog_bytes["licensing/attributes/v1.json"]).hexdigest(),
+        "bindings_sha256": sha256(catalog_bytes["licensing/attribute-bindings/v1.json"]).hexdigest(),
+        "selected_claims_sha256": sha256(claims_payload).hexdigest(),
+        "qualified_entities_sha256": sha256(entities_payload).hexdigest(),
+        "clauses_sha256": clause_records_digest(
+            catalog_bytes["licensing/clauses/v1.json"],
+            {name: blob for name, blob in catalog_bytes.items()
+             if name.startswith("licensing/clauses/") and name != "licensing/clauses/v1.json"}),
+    }
+    return {
+        "licensing/qualified-snapshot-v1.json": payload,
+        "licensing/selected-claims-v1.json": claims_payload,
+        "licensing/qualified-entities-v1.json": entities_payload,
+        "licensing/qualified-snapshot-manifest-v1.json": encode(manifest),
+    }
 
 
 def qualified_lookup(entities, identifier):
@@ -1247,7 +1418,18 @@ def bundle(catalog, output, *, policy=None):
     validate_build_destination(catalog.root, output)
     report, checked_claims = (qualified(catalog, policy) if _has_active_selection(catalog)
                               else (None, ()))
-    validate_licensing_inputs(catalog, report, checked_claims)
+    archived = report is None and any(
+        (catalog.root / name).exists() for name in ARCHIVED_LICENSING_PROJECTION)
+    catalog_bytes = None
+    if archived:
+        # Rebundling an offline distribution retains only checked archive
+        # observations. Its sibling manifest is an integrity check, not SCES.
+        from .licensing_cli import load_knowledge
+        _, checked = load_knowledge(catalog, None)
+        catalog_bytes = checked["archived_bytes"]
+    else:
+        catalog_bytes = licensing_catalog_bytes(catalog, report)
+        validate_licensing_inputs(catalog, report, checked_claims, catalog_bytes=catalog_bytes)
     coverage, retained_sources = _validate_discovery(catalog, checked_claims, policy=policy)
     root = catalog.root
     files = BUNDLE_SUPPORT | {
@@ -1264,37 +1446,25 @@ def bundle(catalog, output, *, policy=None):
                      for row in catalog.packaged.values() if row["path"] != "LICENSE")
     if catalog.profiles:
         files.add(PROFILES)
+    if catalog_bytes is not None:
+        files.update(name for name in catalog_bytes
+                     if name.startswith("licensing/clauses/")
+                     and name != "licensing/clauses/v1.json")
+    if archived:
+        files.update(ARCHIVED_LICENSING_PROJECTION)
+    elif catalog_bytes is None:
+        # A validated pre-engine release and its extracted offline bundle have
+        # no adaptive catalogs to read or rebundle.
+        files.difference_update(LICENSING_CATALOGS)
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))
-        if report is not None:
-            from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
-                                              load_definitions)
-            definitions = load_definitions(root / "licensing/attributes/v1.json")
-            bindings = load_attribute_bindings(
-                root / "licensing/attribute-bindings/v1.json", report["release"])
-            projection = KnowledgeSnapshot.from_qualified_export(
-                qualified_export(catalog, report, checked_claims), definitions,
-                validated=True, bindings=bindings, bindings_reviewed=True)
-            payload = encode(projection.to_dict())
-            claims_payload = encode(checked_claims)
-            entities_payload = encode([row for row in catalog.entities.values()
-                                       if row["kind"] in {"clause", "composition-profile"}])
-            manifest = {
-                "schema_version": "1.0.0", "status": "checked-development-projection",
-                "release": report["release"], "source_commit": report["source_commit"],
-                "sha256": sha256(payload).hexdigest(),
-                "definitions_sha256": sha256(_exact_file(root / "licensing/attributes/v1.json")).hexdigest(),
-                "bindings_sha256": sha256(_exact_file(root / "licensing/attribute-bindings/v1.json")).hexdigest(),
-                "selected_claims_sha256": sha256(claims_payload).hexdigest(),
-                "qualified_entities_sha256": sha256(entities_payload).hexdigest(),
-                "clauses_sha256": sha256(_exact_file(root / "licensing/clauses/v1.json")).hexdigest(),
-            }
-            archive_entry(archive, "licensing/qualified-snapshot-v1.json", payload)
-            archive_entry(archive, "licensing/selected-claims-v1.json", claims_payload)
-            archive_entry(archive, "licensing/qualified-entities-v1.json", entities_payload)
-            archive_entry(archive, "licensing/qualified-snapshot-manifest-v1.json", encode(manifest))
+        if report is not None and catalog_bytes is not None:
+            for name, payload in licensing_projection_artifacts(
+                    catalog, report, checked_claims, catalog_bytes=catalog_bytes).items():
+                archive_entry(archive, name, payload)
         for name in sorted(files):
-            archive_entry(archive, name, _exact_file(local_path(root, name)))
+            archive_entry(archive, name, catalog_bytes[name] if catalog_bytes and name in catalog_bytes
+                          else _exact_file(local_path(root, name)))
     write_license(Path(output), data.getvalue())
     return {"output": str(output), "software_version": VERSION, "status": QUALIFICATION_SCOPE}

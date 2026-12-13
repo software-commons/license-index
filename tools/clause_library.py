@@ -8,12 +8,14 @@ Synthetic fixtures exercise the mechanism but must be identified as synthetic.
 from __future__ import annotations
 
 from hashlib import sha256
-from copy import deepcopy
 import json
 import re
+from types import MappingProxyType
 from typing import Mapping
 
-from .records import DataError, OPAQUE_ID
+from .clause_records import _CLAUSE_FIELDS, _RULE_FIELDS
+from .licensing_framework import selected_inventory_digest
+from .records import DataError, OPAQUE_ID, unique_fields
 
 
 class ClauseError(DataError):
@@ -26,9 +28,32 @@ _VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
-_RULE_KINDS = {"contradiction", "risk", "require_answer", "allow-composition"}
+_RULE_KINDS = {"contradiction", "risk", "require_answer"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
+_CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",
+                          "reuse-action", "rights-holder", "edition", "provenance",
+                          "representation", "revision", "spec-revision"}
+_RULE_SCOPE_METADATA = {
+    "profile-key", "profile-version", "rule-id", "rule-version",
+    "spec-revision", "edition", "representation", "revision", "provenance",
+    "source-revision", "source-commit", "source-artifact", "wiki-revision"}
+_EQUIVALENCE_SCOPE_METADATA = {
+    "edition", "representation", "revision", "provenance",
+    "source-revision", "source-commit", "source-artifact", "wiki-revision"}
+# These selected source constraints may qualify a caller's situation. Internal
+# claim/record IDs are checked against frozen catalog records, never supplied
+# as user context that could disable a contradiction or prerequisite rule.
+_CONTEXT_SCOPE_METADATA = {"edition", "representation", "revision", "provenance",
+                           "source-revision", "source-commit", "source-artifact",
+                           "wiki-revision"}
+_REQUIRED_CONTEXT_SCOPE = {"representation"}
+
+
+def _selected_scope_applies(scope, context):
+    return all((context.get(key) == value if key in _REQUIRED_CONTEXT_SCOPE
+                else context.get(key) in (None, value))
+               for key, value in scope.items())
 
 
 def _check(condition, message):
@@ -55,7 +80,8 @@ def _claim_row(item):
 
 
 def _pair(row):
-    _check(isinstance(row, dict) and isinstance(row.get("attribute"), str)
+    _check(isinstance(row, dict) and row.keys() <= {"attribute", "decision", "direction"}
+           and isinstance(row.get("attribute"), str)
            and _ATTRIBUTE_ID.fullmatch(row["attribute"])
            and row.get("decision") in _DECISIONS,
            f"invalid clause decision binding: {row!r}")
@@ -72,6 +98,22 @@ def _fingerprint(value):
     return sha256(payload).hexdigest()
 
 
+def _freeze(value):
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _plain(value):
+    if isinstance(value, Mapping):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
+
+
 class ClauseLibrary:
     """Validate and render a deterministic, evidence-gated clause set.
 
@@ -81,13 +123,17 @@ class ClauseLibrary:
     """
 
     def __init__(self, data: Mapping, *, selected_claims=(), eligible_entities=(), synthetic=False):
+        selected_claims = tuple(selected_claims)
+        eligible_entities = tuple(eligible_entities)
+        self.selected_claims_digest = selected_inventory_digest(selected_claims, claims=True)
+        self.eligible_entities_digest = selected_inventory_digest(eligible_entities, claims=False)
         _check(isinstance(data, Mapping) and data.get("schema_version") == "1.0.0",
                "unsupported clause library schema")
         self.version = data["schema_version"]
         self.knowledge_revision = data.get("knowledge_revision")
         _check(isinstance(self.knowledge_revision, str) and self.knowledge_revision,
                "clause library requires a pinned knowledge revision")
-        self._synthetic_mode = bool(synthetic)
+        self.synthetic = bool(synthetic)
         self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
                                 for item in selected_claims}
         self.eligible_entities = {row["id"]: row for row in eligible_entities}
@@ -101,19 +147,22 @@ class ClauseLibrary:
                 _check(dependency in self.clauses,
                        f"{clause['id']}: missing clause dependency {dependency}")
         self._check_cycles()
-        self._clause_inventory_pin = _fingerprint(self.clauses)
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
                "duplicate composition rule")
-        self._rule_pins = {row["id"]: row["rule_sha256"] for row in self.rules}
-        self._rule_inventory_pin = _fingerprint(self.rules)
+        if not self.synthetic:
+            selected_rule_refs = {key for key, claim in self.selected_claims.items()
+                                  if claim.get("predicate") == "rule-composition"}
+            catalog_rule_refs = {_claim_key(rule["qualification"]) for rule in self.rules}
+            _check(catalog_rule_refs == selected_rule_refs,
+                   "clause library omits or duplicates a selected composition rule")
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
-
-    @property
-    def synthetic(self):
-        """The qualification mode is fixed when the library is validated."""
-        return self._synthetic_mode
+        self.selected_claims = _freeze(self.selected_claims)
+        self.eligible_entities = _freeze(self.eligible_entities)
+        self.clauses = _freeze(self.clauses)
+        self.rules = _freeze(self.rules)
+        self.equivalences = _freeze(self.equivalences)
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_key(ref)
@@ -144,8 +193,8 @@ class ClauseLibrary:
                and claim.get("category") in categories[role],
                f"{label}: selected claim is not an affirmative {role} finding")
         try:
-            binding = json.loads(claim["value"])
-        except (KeyError, TypeError, ValueError) as error:
+            binding = json.loads(claim["value"], object_pairs_hook=unique_fields)
+        except (KeyError, TypeError, ValueError, DataError) as error:
             raise ClauseError(f"{label}: selected claim lacks a machine-readable clause binding") from error
         _check(isinstance(binding, dict) and binding.get("schema") == _BINDING_SCHEMA
                and binding.get("role") == role
@@ -153,6 +202,13 @@ class ClauseLibrary:
                f"{label}: selected claim does not bind this exact target")
         scope = claim.get("scope")
         _check(isinstance(scope, dict), f"{label}: selected claim lacks clause scope")
+        _check(all(isinstance(key, str) and key and isinstance(value, str) and value
+                   for key, value in scope.items()),
+               f"{label}: selected claim has invalid scope values")
+        # A meaning or composition finding limited to quotation cannot qualify
+        # a generator that composes and redistributes this clause text.
+        _check(scope.get("reuse-action", "compose") == "compose",
+               f"{label}: selected {role} reuse-action does not qualify composition")
         if target.get("target_kind") == "clause":
             _check(scope.get("clause-id") == target["target_id"]
                    and scope.get("clause-version") == target["target_version"],
@@ -169,6 +225,9 @@ class ClauseLibrary:
                        and bool(scope["rights-holder"]),
                        f"{label}: selected reuse scope is incomplete")
         if role == "composition":
+            if target.get("target_kind") == "clause" and "text-revision" in scope:
+                _check(scope["text-revision"] == target["text_sha256"],
+                       f"{label}: selected composition text revision differs from clause")
             _check(scope.get("spec-revision") == target.get("record_sha256", target.get("rule_sha256")),
                    f"{label}: selected composition scope does not match the record")
             if target.get("target_kind") == "composition-rule":
@@ -180,10 +239,25 @@ class ClauseLibrary:
         if role == "reuse":
             _check(binding.get("reuse_scope") == "compose",
                    f"{label}: selected claim does not qualify composition rights")
-        return ref
+        _check(claim.get("modality") != "conditional" and not claim.get("conditions"),
+               f"{label}: conditional {role} finding requires a checked prerequisite gate")
+        if role == "composition":
+            _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
+                   or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
+                   f"{label}: selected composition finding does not permit this clause assembly")
+        if role == "reuse":
+            _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
+                   or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
+                   f"{label}: selected reuse finding does not permit composition")
+        if role == "equivalence":
+            _check(claim["category"] == "derived" and claim.get("modality") == "descriptive",
+                   f"{label}: selected claim does not establish positive equivalence")
+        return claim
 
     def _validate_clause(self, raw):
         _check(isinstance(raw, dict), "clause must be an object")
+        _check(raw.keys() <= (_CLAUSE_FIELDS | ({"synthetic_entity"} if self.synthetic else set())),
+               "unsupported clause fields require qualified construction rules")
         identifier, version = raw.get("id"), raw.get("version")
         _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
                and isinstance(version, str) and _VERSION.fullmatch(version),
@@ -222,14 +296,28 @@ class ClauseLibrary:
                    f"{identifier}: accepted clause identity is not selected")
             subject = f"e-{entity_id}"
         qualifications = raw.get("qualifications")
-        _check(isinstance(qualifications, dict),
-               f"{identifier}: meaning and reuse qualifications are required")
+        _check(isinstance(qualifications, dict)
+               and qualifications.keys() == {"meaning", "reuse", "composition"},
+               f"{identifier}: exactly meaning, reuse, and composition qualifications are required")
         source = raw.get("source")
         _check(isinstance(source, dict) and bool(source),
                f"{identifier}: clause source provenance is required")
         expresses = tuple(_pair(pair) for pair in raw.get("expresses", ()))
         _check(len(expresses) == len({attribute for attribute, _ in expresses}),
                f"{identifier}: conflicting or duplicate decision binding")
+        conditional_directions = {}
+        for pair in raw.get("expresses", ()):
+            if pair["decision"] == "conditional":
+                direction = pair.get("direction")
+                _check(self.synthetic or direction in {"grant", "duty"},
+                       f"{identifier}: conditional decision needs a qualified grant or duty direction")
+                if direction is not None:
+                    _check(direction in {"grant", "duty"},
+                           f"{identifier}: invalid conditional decision direction")
+                    conditional_directions[pair["attribute"]] = direction
+            else:
+                _check("direction" not in pair,
+                       f"{identifier}: direction belongs only to a conditional decision")
         requires = tuple(raw.get("requires", ()))
         excludes = tuple(raw.get("excludes", ()))
         for value in (*requires, *excludes):
@@ -263,25 +351,82 @@ class ClauseLibrary:
             "applicability": applicability, "source": source,
             "reuse_scope": raw["reuse_scope"],
             "entity_id": raw.get("entity_id", entity["id"]),
+            **({"conditional_directions": conditional_directions}
+               if conditional_directions else {}),
         })
         binding_target = {"target_kind": "clause", "target_id": identifier,
                           "target_version": version, "text_sha256": digest,
                           "record_sha256": record_digest, "source": source}
-        for role in ("meaning", "reuse", "composition"):
-            self._selected(qualifications.get(role), f"{identifier} {role}",
-                           role=role, target=binding_target, subject=subject)
+        raw_meanings = qualifications["meaning"]
+        meaning_refs = (raw_meanings if isinstance(raw_meanings, list) else [raw_meanings])
+        _check(bool(meaning_refs) and len(meaning_refs) == len({
+            _claim_key(ref) for ref in meaning_refs}),
+            f"{identifier}: meaning qualifications must be distinct exact claims")
+        meanings = tuple(self._selected(
+            ref, f"{identifier} meaning", role="meaning",
+            target=binding_target, subject=subject) for ref in meaning_refs)
+        selected = {role: self._selected(
+            qualifications.get(role), f"{identifier} {role}", role=role,
+            target=binding_target, subject=subject)
+            for role in ("reuse", "composition")}
+        scope_guard = {}
+        if not self.synthetic:
+            decisions = {decision for _, decision in expresses}
+            # Each normative direction in the generated specification requires
+            # its own selected meaning evidence for this exact clause text.
+            modalities = set()
+            if "permit" in decisions:
+                modalities.add("permitted")
+            if "prohibit" in decisions:
+                modalities.add("prohibited")
+            if "require" in decisions:
+                modalities.add("required")
+            modalities.update("permitted" if direction == "grant" else "required"
+                              for direction in conditional_directions.values())
+            if modalities:
+                available = {claim.get("modality") for claim in meanings
+                             if claim.get("category") == "normative"}
+                _check(modalities <= available,
+                       f"{identifier}: selected meaning does not support expressed decision direction")
+            # Documentary source scope need not become a questionnaire
+            # answer, but an explicit conflicting context cannot receive text.
+            for claim in (*meanings, selected["reuse"], selected["composition"]):
+                for field in _CONTEXT_SCOPE_METADATA:
+                    value = claim["scope"].get(field)
+                    if value is not None:
+                        _check(field not in scope_guard or scope_guard[field] == value,
+                               f"{identifier}: selected clause scope conflicts across claims")
+                        scope_guard[field] = value
+            for meaning in meanings:
+                meaning_scope = meaning["scope"]
+                _check(all(applicability.get(field) == meaning_scope[field]
+                           for field in ("material", "activity")),
+                       f"{identifier}: catalog applicability does not match selected meaning scope")
+            scoped_claims = tuple(("meaning", row) for row in meanings) + (
+                ("reuse", selected["reuse"]), ("composition", selected["composition"]))
+            for role, claim in scoped_claims:
+                scope = claim["scope"]
+                _check(all(applicability.get(field) == value
+                           for field, value in scope.items()
+                           if (field not in _CLAUSE_SCOPE_METADATA
+                               or (role != "reuse" and field == "rights-holder"))),
+                       f"{identifier}: catalog applicability omits selected {role} scope")
         return {
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,
             "order": order, "expresses": expresses,
+            "conditional_directions": conditional_directions,
             "requires": requires, "excludes": excludes, "variables": variables,
             "qualifications": qualifications,
             "source": source, "applicability": applicability,
+            "selected_scope": scope_guard,
             "entity_id": entity["id"],
         }
 
     def _validate_rule(self, raw):
         _check(isinstance(raw, dict), "composition rule must be an object")
+        _check(raw.keys() <= _RULE_FIELDS,
+               "unsupported composition rule fields require qualified construction rules")
         identifier = raw.get("id")
         _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
                and isinstance(raw.get("version"), str)
@@ -289,170 +434,31 @@ class ClauseLibrary:
                and raw.get("kind") in _RULE_KINDS
                and isinstance(raw.get("message"), str) and raw["message"].strip(),
                "invalid composition rule")
-        when = tuple(_pair(row) for row in raw.get("when", ()))
+        when_rows = raw.get("when", ())
+        _check(all(isinstance(row, dict) and "direction" not in row
+                   for row in when_rows),
+               f"rule {identifier}: activation direction is unsupported")
+        when = tuple(_pair(row) for row in when_rows)
         _check(when, f"rule {identifier} needs an activation condition")
         _check(len(when) == len({attribute for attribute, _ in when}),
                f"rule {identifier} has conflicting activation conditions")
         question_ids = tuple(raw.get("question_ids", ()))
         _check(all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
                    for value in question_ids), f"rule {identifier} has invalid question IDs")
-        _check(raw["kind"] in {"risk", "allow-composition"} or bool(question_ids),
+        _check(raw["kind"] == "risk" or bool(question_ids),
                f"rule {identifier} requires targeted question IDs")
-        profile_clauses = ()
-        template_sha256 = None
-        omissions = ()
-        omitted_categories = ()
-        disclosures = ()
-        _check(raw["kind"] == "allow-composition" or not raw.get("profile_disclosures"),
-               f"rule {identifier}: only a whole-license profile may disclose composed effects")
-        if raw["kind"] == "allow-composition":
-            omission_rows = raw.get("omissions", ())
-            _check(isinstance(omission_rows, (list, tuple)),
-                   f"rule {identifier}: omissions must be a list")
-            omissions = tuple(_pair(row) for row in omission_rows)
-            _check(all(decision == "explicit_absence" for _, decision in omissions)
-                   and len(omissions) == len({attribute for attribute, _ in omissions})
-                   and {attribute for attribute, _ in omissions}.isdisjoint(
-                       attribute for attribute, _ in when),
-                   f"rule {identifier}: invalid or conflicting explicit omissions")
-            category_rows = raw.get("omitted_categories", ())
-            _check(isinstance(category_rows, (list, tuple))
-                   and all(isinstance(category, str)
-                           and _ATTRIBUTE_ID.fullmatch(category)
-                           for category in category_rows)
-                   and len(category_rows) == len(set(category_rows)),
-                   f"rule {identifier}: invalid omitted categories")
-            omitted_categories = tuple(category_rows)
-            refs = raw.get("clauses")
-            _check(isinstance(refs, list) and bool(refs)
-                   and all(isinstance(ref, dict)
-                           and all(isinstance(ref.get(key), str) for key in
-                                   ("id", "version", "text_sha256", "record_sha256"))
-                           for ref in refs),
-                   f"rule {identifier}: exact ordered clause records are required")
-            profile_clauses = tuple(ref["id"] for ref in refs)
-            _check(len(set(profile_clauses)) == len(profile_clauses),
-                   f"rule {identifier}: duplicate profile clause")
-            for ref in refs:
-                clause = self.clauses.get(ref["id"])
-                _check(clause is not None and all(clause[key] == ref[key] for key in
-                                                  ("version", "text_sha256", "record_sha256")),
-                       f"rule {identifier}: profile clause bytes or record changed")
-            ordered = tuple(sorted(profile_clauses,
-                                   key=lambda key: (self.clauses[key]["order"], key)))
-            _check(profile_clauses == ordered,
-                   f"rule {identifier}: profile clause order changed")
-            template = "\n\n".join(self.clauses[key]["text"].rstrip()
-                                    for key in profile_clauses).rstrip() + "\n"
-            template_sha256 = sha256(template.encode("utf-8")).hexdigest()
-            _check(raw.get("template_sha256") == template_sha256,
-                   f"rule {identifier}: whole profile template digest changed")
-            expressed = {pair for key in profile_clauses
-                         for pair in self.clauses[key]["expresses"]}
-            _check(set(when) == expressed
-                   and all(decision != "explicit_absence" for _, decision in when),
-                   f"rule {identifier}: profile decisions differ from clauses")
-            disclosure_rows = raw.get("profile_disclosures", ())
-            _check(isinstance(disclosure_rows, (list, tuple)),
-                   f"rule {identifier}: profile disclosures must be a list")
-            disclosures = tuple(disclosure_rows)
-            _check(len({row.get("id") for row in disclosures if isinstance(row, dict)})
-                   == len(disclosures),
-                   f"rule {identifier}: duplicate or malformed profile disclosure")
-            for disclosure in disclosures:
-                _check(isinstance(disclosure, dict)
-                       and set(disclosure) == {"id", "related_answers", "requires_all",
-                                               "applies_to", "delivery_alternatives",
-                                               "summary", "consequence",
-                                               "application_prerequisites", "attribute_limits",
-                                               "recipient_reliance"}
-                       and isinstance(disclosure["id"], str)
-                       and _ID.fullmatch(disclosure["id"]),
-                       f"rule {identifier}: invalid profile disclosure")
-                related = disclosure["related_answers"]
-                requirements = disclosure["requires_all"]
-                delivery = disclosure["delivery_alternatives"]
-                prerequisites = disclosure["application_prerequisites"]
-                applicability = disclosure["applies_to"]
-                limits = disclosure["attribute_limits"]
-                reliance = disclosure["recipient_reliance"]
-                _check(isinstance(related, list) and bool(related)
-                       and all(isinstance(attribute, str)
-                               and _ATTRIBUTE_ID.fullmatch(attribute)
-                               for attribute in related)
-                       and len(related) == len(set(related))
-                       and all(any((attribute, decision) in when
-                                   for decision in ("permit", "conditional"))
-                               for attribute in related)
-                       and isinstance(requirements, list) and bool(requirements)
-                       and all(isinstance(attribute, str)
-                               and _ATTRIBUTE_ID.fullmatch(attribute)
-                               for attribute in requirements)
-                       and len(requirements) == len(set(requirements))
-                       and all((attribute, "require") in when for attribute in requirements)
-                       and set(related).isdisjoint(requirements)
-                       and isinstance(applicability, dict)
-                       and set(applicability) == {"event", "quantifier", "material"}
-                       and all(isinstance(value, str) and _ATTRIBUTE_ID.fullmatch(value)
-                               for value in applicability.values())
-                       and isinstance(delivery, list) and bool(delivery)
-                       and all(isinstance(item, str) and _ATTRIBUTE_ID.fullmatch(item)
-                               for item in delivery)
-                       and len(delivery) == len(set(delivery))
-                       and isinstance(prerequisites, list) and bool(prerequisites)
-                       and all(isinstance(item, str) and item.strip() == item and item
-                               for item in prerequisites)
-                       and all(isinstance(disclosure[field], str)
-                               and disclosure[field].strip() == disclosure[field]
-                               and disclosure[field]
-                               for field in ("summary", "consequence")),
-                       f"rule {identifier}: disclosure differs from exact profile decisions")
-                _check(isinstance(limits, list)
-                       and all(isinstance(item, dict)
-                               and set(item) == {"attribute", "scope"}
-                               and isinstance(item["attribute"], str)
-                               and any(attribute == item["attribute"]
-                                       for attribute, _ in when)
-                               and isinstance(item["scope"], str)
-                               and item["scope"].strip() == item["scope"]
-                               and item["scope"] for item in limits)
-                       and len({item["attribute"] for item in limits}) == len(limits),
-                       f"rule {identifier}: invalid profile attribute limit")
-                _check(isinstance(reliance, dict)
-                       and set(reliance) == {"when", "evidence_source", "requires_all",
-                                             "effect", "onward_distribution"}
-                       and all(isinstance(reliance[field], str)
-                               and _ATTRIBUTE_ID.fullmatch(reliance[field])
-                               for field in ("when", "evidence_source"))
-                       and isinstance(reliance["requires_all"], list)
-                       and bool(reliance["requires_all"])
-                       and all(isinstance(item, str) and _ATTRIBUTE_ID.fullmatch(item)
-                               for item in reliance["requires_all"])
-                       and len(reliance["requires_all"])
-                           == len(set(reliance["requires_all"]))
-                       and all(isinstance(reliance[field], str)
-                               and reliance[field].strip() == reliance[field]
-                               and reliance[field]
-                               for field in ("effect", "onward_distribution")),
-                       f"rule {identifier}: invalid recipient reliance condition")
         profile_key, profile_version = raw.get("profile_key"), raw.get("profile_version")
         if not self.synthetic:
             _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
                    and isinstance(profile_version, str) and _VERSION.fullmatch(profile_version),
                    f"rule {identifier}: exact composition profile key and version are required")
-        rule_record = {
+        rule_digest = _fingerprint({
             "id": identifier, "version": raw["version"], "kind": raw["kind"],
             "when": list(when), "message": raw["message"],
             "question_ids": list(question_ids),
             "profile_key": profile_key, "profile_version": profile_version,
             "profile_entity_id": raw.get("profile_entity_id"),
-        }
-        if raw["kind"] == "allow-composition":
-            rule_record.update(clauses=refs, template_sha256=template_sha256,
-                               omissions=list(omissions),
-                               omitted_categories=list(omitted_categories),
-                               profile_disclosures=list(disclosures))
-        rule_digest = _fingerprint(rule_record)
+        })
         subject = None
         if not self.synthetic:
             profile_id = raw.get("profile_entity_id")
@@ -469,35 +475,39 @@ class ClauseLibrary:
                    and identity.get("polarity") == "affirmative",
                    f"rule {identifier}: composition profile identity is not selected")
             subject = f"e-{profile_id}"
-        self._selected(raw.get("qualification"), f"rule {identifier}",
-                       role="composition",
-                       target={"target_kind": "composition-rule", "target_id": identifier,
-                               "target_version": raw["version"],
-                               "rule_sha256": rule_digest,
-                               "profile_entity_id": raw.get("profile_entity_id"),
-                               "profile_key": profile_key,
-                               "profile_version": profile_version},
-                       subject=subject)
+        selected = self._selected(
+            raw.get("qualification"), f"rule {identifier}", role="composition",
+            target={"target_kind": "composition-rule", "target_id": identifier,
+                    "target_version": raw["version"], "rule_sha256": rule_digest,
+                    "profile_entity_id": raw.get("profile_entity_id"),
+                    "profile_key": profile_key, "profile_version": profile_version},
+            subject=subject)
+        applicability = ({} if self.synthetic else {
+            key: value for key, value in selected["scope"].items()
+            if key not in _RULE_SCOPE_METADATA})
+        selected_scope = ({} if self.synthetic else {
+            key: value for key, value in selected["scope"].items()
+            if key in _CONTEXT_SCOPE_METADATA})
         return {"id": identifier, "version": raw["version"], "kind": raw["kind"],
                 "when": when, "message": raw["message"],
                 "question_ids": question_ids, "qualification": raw["qualification"],
                 "rule_sha256": rule_digest,
+                "applicability": applicability,
+                "selected_scope": selected_scope,
                 "profile_key": profile_key, "profile_version": profile_version,
-                "profile_entity_id": raw.get("profile_entity_id"),
-                "clauses": profile_clauses, "template_sha256": template_sha256,
-                "omissions": omissions, "omitted_categories": omitted_categories,
-                "profile_disclosures": json.dumps(list(disclosures), sort_keys=True,
-                                                  separators=(",", ":"),
-                                                  ensure_ascii=False, allow_nan=False)}
+                "profile_entity_id": raw.get("profile_entity_id")}
 
     def _validate_equivalence(self, raw):
-        _check(isinstance(raw, dict) and isinstance(raw.get("spec_sha256"), str)
+        _check(isinstance(raw, dict) and raw.keys() == {
+                   "spec_sha256", "entity_id", "identifier", "text_route", "qualification"}
+               and isinstance(raw.get("spec_sha256"), str)
                and _HEX.fullmatch(raw["spec_sha256"])
                and isinstance(raw.get("entity_id"), str) and raw["entity_id"]
                and isinstance(raw.get("identifier"), str) and raw["identifier"],
                "invalid exact existing-license equivalence")
         route = raw.get("text_route")
-        _check(isinstance(route, dict) and route.get("identifier") == raw["identifier"]
+        _check(isinstance(route, dict) and route.keys() == {"identifier", "sha256"}
+               and route.get("identifier") == raw["identifier"]
                and isinstance(route.get("sha256"), str) and _HEX.fullmatch(route["sha256"]),
                "existing-license equivalence needs an exact authoritative text route")
         entity = self.eligible_entities.get(raw["entity_id"])
@@ -505,127 +515,185 @@ class ClauseLibrary:
             _check(isinstance(entity, dict) and entity.get("kind") == "license"
                    and entity.get("state") == "active",
                    "existing-license equivalence requires an accepted license entity")
-        self._selected(raw.get("qualification"), "existing-license equivalence",
-                       role="equivalence",
-                       target={"target_kind": "license-equivalence",
-                               "target_id": raw["entity_id"],
-                               "identifier": raw["identifier"],
-                               "spec_sha256": raw["spec_sha256"],
-                               "text_route": route},
-                       subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
-        try:
-            # JSON normalization strips caller-defined copy hooks and nested aliases.
-            return json.loads(json.dumps(raw, sort_keys=True, allow_nan=False))
-        except (TypeError, ValueError, OverflowError) as error:
-            raise ClauseError("invalid exact existing-license equivalence") from error
+        selected = self._selected(raw.get("qualification"), "existing-license equivalence",
+                                  role="equivalence",
+                                  target={"target_kind": "license-equivalence",
+                                          "target_id": raw["entity_id"],
+                                          "identifier": raw["identifier"],
+                                          "spec_sha256": raw["spec_sha256"],
+                                          "text_route": route},
+                                  subject=f"e-{raw['entity_id']}" if not self.synthetic else None)
+        result = dict(raw)
+        if not self.synthetic:
+            result["applicability"] = {
+                key: value for key, value in selected["scope"].items()
+                if key not in _EQUIVALENCE_SCOPE_METADATA}
+            result["selected_scope"] = {
+                key: value for key, value in selected["scope"].items()
+                if key in _CONTEXT_SCOPE_METADATA}
+        return result
+
+    @staticmethod
+    def equivalence_applies(row, context):
+        return (all(context.get(key) == value
+                    for key, value in row.get("applicability", {}).items())
+                and _selected_scope_applies(row.get("selected_scope", {}), context))
 
     def _check_cycles(self):
         pending = set()
         done = set()
+        for root in self.clauses:
+            if root in done:
+                continue
+            pending.add(root)
+            stack = [(root, iter(self.clauses[root]["requires"]))]
+            while stack:
+                identifier, dependencies = stack[-1]
+                dependency = next(dependencies, None)
+                if dependency is None:
+                    pending.remove(identifier)
+                    done.add(identifier)
+                    stack.pop()
+                else:
+                    _check(dependency not in pending,
+                           f"cyclic clause dependency at {dependency}")
+                    if dependency not in done:
+                        pending.add(dependency)
+                        stack.append((dependency,
+                                      iter(self.clauses[dependency]["requires"])))
 
-        def visit(identifier):
-            _check(identifier not in pending, f"cyclic clause dependency at {identifier}")
-            if identifier in done:
-                return
-            pending.add(identifier)
-            for dependency in self.clauses[identifier]["requires"]:
-                visit(dependency)
-            pending.remove(identifier)
-            done.add(identifier)
+    def _partition_rules(self, decisions, context):
+        context = {} if context is None else context
+        matched = []
+        unresolved = []
+        for rule in self.rules:
+            if not _match(rule["when"], decisions):
+                continue
+            if any(key in context and context[key] != value
+                   for key, value in rule["applicability"].items()):
+                continue
+            selected_representation = rule["selected_scope"].get("representation")
+            if (selected_representation is not None
+                    and "representation" in context
+                    and context["representation"] != selected_representation):
+                # Distinct qualified source/binary rule forms are alternatives.
+                continue
+            _check(not any(key != "representation" and key in context
+                           and context[key] != value
+                           for key, value in rule["selected_scope"].items()),
+                   f"rule {rule['id']}: selected rule scope conflicts with frozen evidence")
+            missing = sorted({key for key in rule["applicability"] if key not in context}
+                             | {key for key in _REQUIRED_CONTEXT_SCOPE
+                                if key in rule["selected_scope"] and key not in context})
+            if missing:
+                unresolved.append({"id": rule["id"], "kind": rule["kind"],
+                                   "missing_context": missing,
+                                   "question_ids": list(rule["question_ids"]),
+                                   "qualification": _plain(rule["qualification"])})
+            else:
+                matched.append(_plain(rule))
+        return matched, unresolved
 
-        for identifier in self.clauses:
-            visit(identifier)
+    def validate_rule_references(self, definitions):
+        """Reject selected rules the shared questionnaire cannot activate or target."""
+        definitions = tuple(definitions)
+        by_id = {definition.id: definition for definition in definitions}
+        _check(len(by_id) == len(definitions),
+               "composition rule vocabulary has duplicate attributes")
+        for clause in self.clauses.values():
+            if not self.synthetic:
+                for attribute, decision in clause["expresses"]:
+                    definition = by_id.get(attribute)
+                    _check(definition is not None and decision in definition.options,
+                           f"clause {clause['id']}: expressed decision is absent from the vocabulary")
+            for attribute, direction in clause["conditional_directions"].items():
+                definition = by_id.get(attribute)
+                _check(definition is not None and "conditional" in definition.options,
+                       f"clause {clause['id']}: conditional question is absent from the vocabulary")
+                expected = definition.direction
+                if expected is None:
+                    expected = ("grant" if "permit" in definition.options
+                                and "require" not in definition.options else
+                                "duty" if "require" in definition.options
+                                and "permit" not in definition.options else None)
+                _check(expected == direction,
+                       f"clause {clause['id']}: conditional direction differs from the vocabulary")
+        for rule in self.rules:
+            for attribute, decision in rule["when"]:
+                _check(attribute in by_id and decision in by_id[attribute].options,
+                       f"rule {rule['id']}: activation decision is absent from the vocabulary")
+            for identifier in rule["question_ids"]:
+                _check(identifier in by_id,
+                       f"rule {rule['id']}: target question is absent from the vocabulary")
 
-    def _check_rule_inventory_pin(self):
-        """Keep validated rule records and claim bindings fixed after load."""
-        try:
-            current = _fingerprint(self.rules)
-        except (TypeError, ValueError, OverflowError) as error:
-            raise ClauseError("validated composition rule inventory changed") from error
-        _check(current == self._rule_inventory_pin,
-               "validated composition rule inventory changed")
+    def matching_rules(self, decisions, *, context=None):
+        return self._partition_rules(decisions, context)[0]
 
-    def matching_rules(self, decisions):
-        self._check_rule_inventory_pin()
-        return [deepcopy(rule) for rule in self.rules if _match(rule["when"], decisions)]
-
-    def _check_profile_rule_pin(self, rule):
-        """Reject live record changes after its exact SCES binding was checked."""
-        try:
-            record = {
-                "id": rule["id"], "version": rule["version"], "kind": rule["kind"],
-                "when": list(rule["when"]), "message": rule["message"],
-                "question_ids": list(rule["question_ids"]),
-                "profile_key": rule["profile_key"],
-                "profile_version": rule["profile_version"],
-                "profile_entity_id": rule["profile_entity_id"],
-                "clauses": [{key: self.clauses[identifier][key] for key in
-                             ("id", "version", "text_sha256", "record_sha256")}
-                            for identifier in rule["clauses"]],
-                "template_sha256": rule["template_sha256"],
-                "omissions": list(rule["omissions"]),
-                "omitted_categories": list(rule["omitted_categories"]),
-                "profile_disclosures": json.loads(rule["profile_disclosures"]),
-            }
-        except (KeyError, TypeError, ValueError, IndexError) as error:
-            raise ClauseError("validated whole-license profile rule changed") from error
-        _check(rule["rule_sha256"] == self._rule_pins.get(rule["id"])
-               and _fingerprint(record) == self._rule_pins[rule["id"]],
-               "validated whole-license profile rule changed")
+    def unresolved_rules(self, decisions, *, context=None):
+        """Return decision-matching rules whose applicability cannot be decided."""
+        return self._partition_rules(decisions, context)[1]
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
-                omitted_categories=()):
+                required_variables=(), unavailable_variables=()):
         """Return text and provenance, or explicit unsupported and conflict items."""
-        self._check_rule_inventory_pin()
-        try:
-            current_clauses = _fingerprint(self.clauses)
-        except (TypeError, ValueError, OverflowError) as error:
-            raise ClauseError("validated clause inventory changed") from error
-        _check(current_clauses == self._clause_inventory_pin,
-               "validated clause inventory changed")
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
-        _check(isinstance(omitted_categories, (list, tuple, set, frozenset))
-               and all(isinstance(category, str)
-                       and _ATTRIBUTE_ID.fullmatch(category)
-                       for category in omitted_categories)
-               and len(set(omitted_categories)) == len(omitted_categories),
-               "invalid explicit category omissions")
-        category_omissions = set(omitted_categories)
-        attribute_omissions = {(key, value) for key, value in decisions.items()
-                               if value == "explicit_absence"}
         _check(all(isinstance(key, str) and isinstance(value, str)
                    and value.strip() and value == value.strip()
-                   and not any(ord(character) < 32 or ord(character) == 127
-                               for character in value)
+                   and value.isprintable()
                    for key, value in variables.items()),
                "template variables must be explicit, single-line text")
+        required_variables = frozenset(required_variables)
+        unavailable_variables = frozenset(unavailable_variables)
+        _check(not required_variables & unavailable_variables
+               and all(isinstance(name, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", name)
+                       for name in unavailable_variables),
+               "invalid unavailable license text variables")
+        _check(all(isinstance(name, str) and name in variables
+                   for name in required_variables),
+               "required decision parameters must have explicit values")
         requested = {(key, value) for key, value in decisions.items()
                      if value not in {"no_preference", "explicit_absence"}}
         if not requested:
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "No operative licensing provision was selected."}],
                     "conflicts": []}
-        eligible = [row for row in self.clauses.values()
-                    if all(decisions.get(attribute) == decision
-                           for attribute, decision in row["expresses"])
-                    and all(context.get(key) == value
-                            for key, value in row["applicability"].items())]
+        potential = [row for row in self.clauses.values()
+                     if all(decisions.get(attribute) == decision
+                            for attribute, decision in row["expresses"])
+                     and all(context.get(key) == value
+                             for key, value in row["applicability"].items())
+                     and _selected_scope_applies(row["selected_scope"], context)]
+        eligible = [row for row in potential
+                    if not set(row["variables"]) & unavailable_variables]
         choices = {
             pair: tuple(sorted((row["id"] for row in eligible if pair in row["expresses"]),
                                key=lambda identifier: (
+                                   -len(set(self.clauses[identifier]["variables"]) & required_variables),
                                    len(set(self.clauses[identifier]["variables"]) - variables.keys()),
                                    self.clauses[identifier]["order"], identifier)))
             for pair in requested
         }
         unsupported = [
             {"attribute": pair[0], "decision": pair[1],
-             "reason": "No qualified reusable clause expresses this decision in this scope."}
+             "reason": ("Available qualified clauses require a detail for an inactive licensing choice."
+                        if any(pair in row["expresses"] for row in potential)
+                        else "No qualified reusable clause expresses this decision in this scope.")}
             for pair in sorted(requested) if not choices[pair]
         ]
         if unsupported:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
+
+        # Each recursive search step resolves a requested decision or a
+        # required variable. Bound that depth before Python's stack limit so
+        # oversized specifications return an explicit unsupported result.
+        if len(requested) + len(required_variables) > 256:
+            return {"text": None, "clauses": [],
+                    "unsupported": [{"reason": "Qualified clause search depth limit reached; narrow the specification."}],
+                    "conflicts": []}
+        missing_variables_seen = set()
+        unused_parameters_seen = set()
 
         def closure(initial):
             expanded = set(initial)
@@ -633,10 +701,13 @@ class ClauseLibrary:
             while pending:
                 identifier = pending.pop()
                 clause = self.clauses[identifier]
+                if set(clause["variables"]) & unavailable_variables:
+                    return None
                 if (any(decisions.get(attribute) != decision
                         for attribute, decision in clause["expresses"])
                         or any(context.get(key) != value
-                               for key, value in clause["applicability"].items())):
+                               for key, value in clause["applicability"].items())
+                        or not _selected_scope_applies(clause["selected_scope"], context)):
                     return None
                 for dependency in clause["requires"]:
                     if dependency not in expanded:
@@ -644,6 +715,12 @@ class ClauseLibrary:
                         pending.append(dependency)
             if any(set(self.clauses[identifier]["excludes"]) & expanded
                    for identifier in expanded):
+                return None
+            missing = {variable for identifier in expanded
+                       for variable in self.clauses[identifier]["variables"]
+                       if variable not in variables}
+            if missing:
+                missing_variables_seen.update(missing)
                 return None
             return frozenset(expanded)
 
@@ -663,6 +740,28 @@ class ClauseLibrary:
                        for pair in self.clauses[identifier]["expresses"]}
             remaining = requested - covered
             if not remaining:
+                unused = required_variables - {variable for identifier in selected
+                                               for variable in self.clauses[identifier]["variables"]}
+                if unused:
+                    # A second qualified clause may express the same decision
+                    # while incorporating a different required parameter.
+                    additions = sorted(
+                        (row for row in eligible if row["id"] not in selected
+                         and set(row["variables"]) & unused),
+                        key=lambda row: (-len(set(row["variables"]) & unused),
+                                         row["order"], row["id"]))
+                    for row in additions:
+                        expanded = closure(selected | {row["id"]})
+                        if expanded is None:
+                            continue
+                        result = search(expanded)
+                        if result is not None:
+                            return result
+                        if exhausted:
+                            break
+                    unused_parameters_seen.update(unused)
+                    failed.add(selected)
+                    return None
                 return selected
             pair = min(remaining, key=lambda item: (len(choices[item]), item))
             for identifier in choices[pair]:
@@ -677,63 +776,32 @@ class ClauseLibrary:
             failed.add(selected)
             return None
 
-        profiles = sorted((rule for rule in self.rules
-                           if rule["kind"] == "allow-composition"
-                           and set(rule["when"]) == requested
-                           and set(rule["omissions"]) == attribute_omissions
-                           and set(rule["omitted_categories"]) == category_omissions),
-                          key=lambda rule: (rule["profile_key"] or "", rule["id"]))
-        applied_profile = None
-        if profiles:
-            for profile in profiles:
-                self._check_profile_rule_pin(profile)
-            eligible_ids = {row["id"] for row in eligible}
-            viable = [profile for profile in profiles
-                      if frozenset(profile["clauses"]) <= eligible_ids
-                      and closure(frozenset(profile["clauses"])) == frozenset(profile["clauses"])]
-            if len(viable) > 1:
-                return {"text": None, "clauses": [], "unsupported": [],
-                        "conflicts": [{"rules": [rule["id"] for rule in viable],
-                                       "reason": "Multiple qualified whole-license profiles match; the request needs a distinguishing decision."}]}
-            expanded = frozenset(viable[0]["clauses"]) if viable else None
-            applied_profile = viable[0] if viable else None
-        elif not self.synthetic or any(rule["kind"] == "allow-composition"
-                                       for rule in self.rules):
-            return {"text": None, "clauses": [],
-                    "unsupported": [{"reason":
-                        "No selected whole-license composition profile covers these decisions."}],
-                    "conflicts": []}
-        else:
-            expanded = search(frozenset())
+        expanded = search(frozenset())
         if expanded is None:
             if exhausted:
                 return {"text": None, "clauses": [],
                         "unsupported": [{"reason": "Qualified clause search limit reached; narrow the specification."}],
+                        "conflicts": []}
+            if missing_variables_seen:
+                return {"text": None, "clauses": [],
+                        "unsupported": [{"variables": sorted(missing_variables_seen),
+                                         "reason": "Required license text fields have not been supplied."}],
+                        "conflicts": []}
+            if unused_parameters_seen:
+                return {"text": None, "clauses": [],
+                        "unsupported": [{"unused_parameters": sorted(unused_parameters_seen),
+                                         "reason": "No compatible qualified clause incorporates every stated decision parameter."}],
                         "conflicts": []}
             return {"text": None, "clauses": [], "unsupported": [],
                     "conflicts": [{"attributes": sorted(attribute for attribute, _ in requested),
                                    "reason": "No compatible qualified clause composition expresses all decisions."}]}
         ordered = sorted((self.clauses[identifier] for identifier in expanded),
                          key=lambda row: (row["order"], row["id"]))
-        if applied_profile is not None:
-            current_template = ("\n\n".join(row["text"].rstrip() for row in ordered)
-                                .rstrip() + "\n")
-            if (tuple(row["id"] for row in ordered) != applied_profile["clauses"]
-                    or sha256(current_template.encode("utf-8")).hexdigest()
-                    != applied_profile["template_sha256"]):
-                return {"text": None, "clauses": [], "unsupported": [],
-                        "conflicts": [{"rule": applied_profile["id"],
-                                       "reason": "Qualified whole-license template changed after validation."}]}
         missing_variables = sorted({variable for clause in ordered
                                     for variable in clause["variables"] if variable not in variables})
         if missing_variables:
             unsupported.append({"variables": missing_variables,
                                 "reason": "Required license text fields have not been supplied."})
-        unused_variables = sorted(set(variables) -
-                                  {name for clause in ordered for name in clause["variables"]})
-        if applied_profile is not None and unused_variables:
-            unsupported.append({"variables": unused_variables,
-                                "reason": "Supplied license text fields are not used by this qualified composition."})
         if unsupported:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
@@ -742,15 +810,22 @@ class ClauseLibrary:
         rendered = []
         for clause in ordered:
             filled = _VARIABLE.sub(fill, clause["text"])
+            # The catalog pin covers its exact source text. A rendered unit
+            # covers exactly the segment emitted between license separators.
+            emitted = filled.rstrip()
             rendered.append({
                 "id": clause["id"], "version": clause["version"],
                 "text_sha256": clause["text_sha256"],
                 "record_sha256": clause["record_sha256"],
-                "rendered_sha256": sha256(filled.encode("utf-8")).hexdigest(),
-                "qualifications": deepcopy(clause["qualifications"]),
-                "source": deepcopy(clause["source"]),
-                "applicability": deepcopy(clause["applicability"]), "text": filled,
+                "rendered_sha256": sha256(emitted.encode("utf-8")).hexdigest(),
+                "qualifications": _plain(clause["qualifications"]),
+                "source": _plain(clause["source"]),
+                "applicability": _plain(clause["applicability"]),
+                "selected_scope": _plain(clause["selected_scope"]), "text": emitted,
             })
-        text = "\n\n".join(row["text"].rstrip() for row in rendered).rstrip() + "\n"
-        return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": [],
-                "applied_rule": deepcopy(applied_profile)}
+        text = "\n\n".join(row["text"] for row in rendered) + "\n"
+        if "{{" in text or "}}" in text:
+            return {"text": None, "clauses": [],
+                    "unsupported": [{"reason": "Rendered license text contains an unresolved template placeholder."}],
+                    "conflicts": []}
+        return {"text": text, "clauses": rendered, "unsupported": [], "conflicts": []}

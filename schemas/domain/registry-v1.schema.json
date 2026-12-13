@@ -145,10 +145,13 @@
         }
       },
       "allOf": [
-        {"if": {"properties": {"kind": {"const": "clause"}}}, "then": {"required": ["clause_key"]}},
-        {"if": {"properties": {"kind": {"const": "composition-profile"}}}, "then": {"required": ["profile_key"]}},
+        {"if": {"properties": {"kind": {"const": "clause"}}},
+         "then": {"required": ["clause_key"], "not": {"required": ["profile_key"]}}},
+        {"if": {"properties": {"kind": {"const": "composition-profile"}}},
+         "then": {"required": ["profile_key"], "not": {"required": ["clause_key"]}}},
         {"if": {"properties": {"kind": {"enum": ["license", "exception", "related-instrument", "family"]}}},
-         "then": {"properties": {"candidate_ids": {"minItems": 1}}}}
+         "then": {"properties": {"candidate_ids": {"minItems": 1}},
+                  "not": {"anyOf": [{"required": ["clause_key"]}, {"required": ["profile_key"]}]}}}
       ]
     },
     "qualified_export": {
