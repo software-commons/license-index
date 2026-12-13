@@ -350,6 +350,18 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn("selected claim", reason)
         self.assertIsNone(session.result()["recommended"])
 
+    def test_explicit_null_parameter_bound_or_pattern_is_rejected(self):
+        for kind, key in (("string", "max"), ("string", "min"),
+                          ("string", "pattern"), ("number", "max"),
+                          ("integer", "min")):
+            with self.subTest(kind=kind, key=key), self.assertRaisesRegex(
+                    DataError, "null parameter bound or pattern"):
+                AttributeDefinition(
+                    id="limit", category="synthetic", question="Set a limit?",
+                    complexity=1, options=("conditional", "no_preference"),
+                    parameters={"threshold": {"type": kind,
+                                              "prompt": "Which limit?", key: None}})
+
     def test_selected_embedded_attribute_json_rejects_duplicate_keys(self):
         identifier = uuid4().hex
         export = {"release": {

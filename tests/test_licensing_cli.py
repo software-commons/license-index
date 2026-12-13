@@ -317,6 +317,32 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(generated["package"]["provenance.json"]["qualification"],
                          "archive-observation")
 
+    def test_legacy_selected_release_marks_unfrozen_question_vocabulary_in_json(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": REVISION, "source_commit": "a" * 40},
+            "entities": [], "claims": []}
+        snapshot = KnowledgeSnapshot._from_pinned_export(export, definitions)
+        provenance = {**TEST_GENERATION_PROVENANCE, "entities": [],
+                      "legacy_question_vocabulary": True}
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, provenance)), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"question_id": "category:usage", "decision": "specify"},
+                    {"question_id": "use_software", "decision": "permit"}]):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=Path("pinned-policy"), answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertEqual(result["knowledge_qualification"], "selected-sces")
+        self.assertIn("unqualified-question-vocabulary", result["catalog_status"])
+        self.assertEqual(result["package"]["provenance.json"]["qualification"],
+                         "selected-sces")
+        self.assertEqual(result["package"]["provenance.json"]
+                         ["question_vocabulary_qualification"],
+                         "unqualified-working-tree")
+        self.assertIsNone(result["package"]["LICENSE"])
+
     def test_offline_populated_catalog_allows_unqualified_specification_preview(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot(REVISION, definitions, (), "archive-observation", "a" * 40)

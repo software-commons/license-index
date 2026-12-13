@@ -75,7 +75,8 @@ class GenerationSession:
     def __init__(self, definitions: Sequence[AttributeDefinition], library: ClauseLibrary,
                  *, knowledge_revision: str | None = None, allow_synthetic: bool = False,
                  context: Mapping[str, str] | None = None,
-                 category_prompts: Mapping[str, str] | None = None):
+                 category_prompts: Mapping[str, str] | None = None,
+                 question_vocabulary_qualification: str | None = None):
         knowledge_qualification = None
         validated_inventory = None
         if isinstance(definitions, KnowledgeSnapshot):
@@ -115,6 +116,11 @@ class GenerationSession:
         self.knowledge_revision = knowledge_revision
         self.knowledge_qualification = ("synthetic" if library.synthetic else
                                         knowledge_qualification or "unverified")
+        self.question_vocabulary_qualification = (
+            question_vocabulary_qualification or self.knowledge_qualification)
+        _check(self.question_vocabulary_qualification in {
+            "selected-sces", "archive-observation", "synthetic", "unverified",
+            "unqualified-working-tree"}, "invalid question vocabulary qualification")
         self._validated_inventory = validated_inventory
         self._require_selected_library()
         self.library.validate_rule_references(self.definitions)
@@ -733,6 +739,7 @@ class GenerationSession:
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
             "qualification": self.knowledge_qualification,
+            "question_vocabulary_qualification": self.question_vocabulary_qualification,
             "clauses": [{key: value for key, value in clause.items() if key != "text"}
                         for clause in composition["clauses"]],
             "applied_variables": {

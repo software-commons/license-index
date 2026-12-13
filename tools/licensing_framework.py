@@ -140,6 +140,9 @@ class AttributeDefinition:
                     and isinstance(rule.get("required_when", []), (tuple, list))
                     and set(rule.get("required_when", ())) <= set(self.options),
                     f"invalid parameter rule for {self.id}.{name}")
+            require(all(rule[key] is not None for key in ("min", "max", "pattern")
+                        if key in rule),
+                    f"null parameter bound or pattern for {self.id}.{name}")
             lower, upper = rule.get("min"), rule.get("max")
             if rule["type"] == "string":
                 require(all(bound is None or (type(bound) is int and bound >= 0)

@@ -478,6 +478,9 @@ def generate_command(catalog, args):
         snapshot, library,
         context=context,
         category_prompts=load_category_prompts(provenance["definitions_bytes"]),
+        question_vocabulary_qualification=(
+            "unqualified-working-tree" if provenance.get("legacy_question_vocabulary")
+            else None),
     )
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")
@@ -573,6 +576,8 @@ def generate_command(catalog, args):
     result = {"package": package, "next_question": session.next_question(),
               "knowledge_revision": snapshot.revision,
               "knowledge_qualification": snapshot.qualification}
+    if provenance.get("legacy_question_vocabulary"):
+        result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
     if args.write:
         target = args.archive if args.archive is not None else args.output
         result["installation"] = session.install_archive(target, force=args.force)
