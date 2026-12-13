@@ -281,6 +281,16 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertNotIn("selected termination", warning)
         self.assertNotIn("no contractual termination", warning)
         self.assertIsNone(current.package()["LICENSE"])
+        root = Path(__file__).resolve().parents[1]
+        shipped = load_definitions(root / "licensing/attributes/v1.json")
+        catalog = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        shipped_session = GenerationSession(shipped, ClauseLibrary(catalog),
+                                            knowledge_revision=catalog["knowledge_revision"])
+        shipped_session.answer("category:termination", "specify")
+        shipped_session.answer("termination_for_breach", "require")
+        shipped_session.answer("reinstatement_after_cure", "explicit_absence")
+        self.assertTrue(any(row["id"] == "omitted-termination"
+                            for row in shipped_session.analyze()["risks"]))
         current.revise("category:termination", "explicit_absence")
         warning = next(row["message"] for row in current.analyze()["risks"]
                        if row["id"] == "omitted-termination")

@@ -190,8 +190,14 @@ class FrameworkTests(unittest.TestCase):
         claim["scope"]["revision"] = "a" * 64
         entity["identity_scope"] = {"edition": "edition-a", "authority": "publisher-a",
                                     "revision": "b" * 64}
-        with self.assertRaisesRegex(DataError, "revision differs from canonical entity"):
-            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertFalse(snapshot.candidates[0].facts)
+        claim["scope"]["provenance"] = "b" * 64
+        bridged = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertEqual(bridged.candidates[0].facts["use_software"][0].state, "permit")
+        claim["scope"].pop("provenance")
         entity["identity_scope"]["revision"] = "a" * 64
         self.assertEqual(KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),)).candidates[0].id, identifier)

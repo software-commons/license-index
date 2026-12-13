@@ -578,13 +578,13 @@ class KnowledgeSnapshot:
                 require(field not in scope or (field in identity
                         and scope[field] == identity[field]),
                         f"normalized claim {field} differs from canonical entity: {label}")
-            claim_revision = scope.get("revision")
-            entity_revision = identity.get("revision")
-            if (isinstance(claim_revision, str) and isinstance(entity_revision, str)
-                    and re.fullmatch(r"[0-9a-fA-F]{64}", claim_revision)
-                    and re.fullmatch(r"[0-9a-fA-F]{64}", entity_revision)):
-                require(claim_revision.lower() == entity_revision.lower(),
-                        f"normalized claim revision differs from canonical entity: {label}")
+            # The selected finding must bind the canonical text revision.
+            # A selected source may name a dated revision while its exact
+            # provenance digest identifies the canonical representation.
+            # Otherwise retain the license as unknown, without projecting
+            # a conclusion from a potentially different document.
+            revision_bound = (scope.get("revision") == identity.get("revision")
+                              or scope.get("provenance") == identity.get("revision"))
             if "expression" in scope:
                 expression = scope["expression"]
                 identifiers = {item.get("key") for item in entity.get("crosswalks", ())
@@ -592,6 +592,7 @@ class KnowledgeSnapshot:
                 require(expression == identity.get("expression")
                         if "expression" in identity else expression in identifiers,
                         f"normalized claim expression differs from canonical entity: {label}")
+            return revision_bound if "revision" in scope or "revision" in identity else True
         def source_edges(item, owner):
             dependencies = item.get("dependencies", ())
             require(isinstance(dependencies, (list, tuple)),
@@ -632,7 +633,8 @@ class KnowledgeSnapshot:
             subject = claim.get("subject", "")
             require(subject.startswith("e-") and subject[2:] in facts,
                     f"normalized attribute targets an ineligible entity: {claim.get('id')}")
-            check_subject_identity(subject, scope, claim.get("id"))
+            if not check_subject_identity(subject, scope, claim.get("id")):
+                continue
             try:
                 value = json.loads(claim["value"], object_pairs_hook=unique_fields)
             except (ValueError, KeyError, TypeError) as error:
@@ -696,7 +698,8 @@ class KnowledgeSnapshot:
             subject = claim.get("subject", "")
             require(subject.startswith("e-") and subject[2:] in facts,
                     f"binding targets an ineligible entity: {key}")
-            check_subject_identity(subject, claim.get("scope", {}), key)
+            source_revision_bound = check_subject_identity(
+                subject, claim.get("scope", {}), key)
             mapping_ref = binding["mapping_claim"]
             require(isinstance(mapping_ref, dict)
                     and mapping_ref.keys() == {"kind", "id", "revision"}
@@ -748,7 +751,10 @@ class KnowledgeSnapshot:
             require("licensing-attribute" not in mapping_scope
                     or mapping_scope["licensing-attribute"] == attribute_id,
                     f"mapping scope conflicts with mapped attribute: {mapping_key}")
-            check_subject_identity(subject, mapping_scope, mapping_key)
+            mapping_revision_bound = check_subject_identity(
+                subject, mapping_scope, mapping_key)
+            if not (source_revision_bound or mapping_revision_bound):
+                continue
             require(isinstance(source_scope, dict) and isinstance(mapping_scope, dict)
                     and all(isinstance(field, str) and isinstance(value, str)
                             for scope_part in (source_scope, mapping_scope)
