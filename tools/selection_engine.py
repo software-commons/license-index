@@ -121,8 +121,6 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         return "unknown" if fact.state == "inapplicable" else "conditional"
     if fact.state == "inapplicable":
         return "inapplicable"
-    if answer.state == "explicit_absence" and fact.state in {"permit", "prohibit", "require", "conditional"}:
-        return "conflict"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
@@ -140,6 +138,8 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                          and fact.projection.get("source_predicate") == "condition"))):
             return "supported"
         return "conditional"
+    if answer.state == "explicit_absence" and fact.state in {"permit", "prohibit", "require"}:
+        return "conflict"
     if fact.state == answer.state:
         return "supported"
     return "conflict"

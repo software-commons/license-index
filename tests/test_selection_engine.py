@@ -875,7 +875,7 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
-    def test_explicit_omission_conflicts_with_scoped_requirement(self):
+    def test_explicit_omission_preserves_conditioned_requirement(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("notice", options=(
             "require", "explicit_absence", "no_preference")),), [{
                 "id": "notice-required", "name": "Synthetic Notice", "facts": {
@@ -890,8 +890,8 @@ class SelectionTests(unittest.TestCase):
                        context={"material": "covered source",
                                 "activity": "redistribute-source"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["notice"]["outcome"],
-                         "conflict")
-        self.assertEqual(session.result()["candidate_count"], 0)
+                         "conditional")
+        self.assertEqual(session.result()["candidate_count"], 1)
 
     def test_inapplicable_fact_requires_its_qualified_scope(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
@@ -1065,6 +1065,29 @@ class SelectionTests(unittest.TestCase):
         session.answer("use_software", "permit", strength="mandatory")
         mixed = next(row for row in session.inspect_candidates() if row["id"] == "mixed")
         self.assertEqual(mixed["evaluations"]["use_software"]["outcome"], "unknown")
+
+    def test_explicit_absence_preserves_conditioned_duty_candidate(self):
+        terms = definition("source_disclosure", options=(
+            "require", "conditional", "explicit_absence", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((terms,), [
+            {"id": "conditional-duty", "name": "Conditional duty", "facts": {
+                "source_disclosure": {
+                    "state": "require", "conditions": ["on distribution"],
+                    "applicability": {"material": "software", "activity": "distribution"}}}},
+            {"id": "unconditional-duty", "name": "Unconditional duty", "facts": {
+                "source_disclosure": {
+                    "state": "require",
+                    "applicability": {"material": "software", "activity": "distribution"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        progress = session.answer("source_disclosure", "explicit_absence",
+                                  strength="mandatory",
+                                  context={"material": "software", "activity": "distribution"})
+        evaluations = {row["id"]: row["evaluations"]["source_disclosure"]["outcome"]
+                       for row in session.inspect_candidates()}
+        self.assertEqual(evaluations, {"conditional-duty": "conditional",
+                                       "unconditional-duty": "conflict"})
+        self.assertEqual(progress["candidate_count"], 1)
 
     def test_mandatory_conflict_conditional_and_unknown(self):
         session = SelectionSession(fixture())
