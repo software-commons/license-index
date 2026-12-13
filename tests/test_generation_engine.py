@@ -1405,6 +1405,27 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "exactly meaning, reuse, and composition"):
             ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
 
+    def test_populated_clause_provenance_rejects_extra_reference_fields(self):
+        record = clause("bounded-grant", "Recipients may run this synthetic work.",
+                        [("usage", "permit")])
+        record["qualifications"]["reuse"] = {**REUSE, "unchecked": "injected"}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        with self.assertRaisesRegex(ClauseError, "invalid exact claim reference"):
+            ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        record["qualifications"]["reuse"] = REUSE
+        checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        definition = AttributeDefinition(id="usage", category="usage", question="Use?",
+                                         complexity=1, options=("permit", "no_preference"))
+        current = GenerationSession((definition,), checked, knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        package = current.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual(package["provenance.json"]["clauses"][0]["qualifications"]["reuse"],
+                         REUSE)
+
     def test_direct_catalog_rejects_unenforced_clause_and_rule_fields(self):
         grant = {**clause("bounded", "Recipients may run this synthetic work.",
                            [("usage", "permit")]), "output_name": "LICENSE"}

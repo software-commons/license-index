@@ -69,6 +69,12 @@ def _claim_key(ref):
     return ref["id"], ref["revision"]
 
 
+def _claim_ref_key(ref):
+    _check(isinstance(ref, dict) and ref.keys() == {"kind", "id", "revision"},
+           f"invalid exact claim reference: {ref!r}")
+    return _claim_key(ref)
+
+
 def _claim_row(item):
     _check(isinstance(item, dict), "selected claim must be an object")
     if isinstance(item.get("claim"), dict):
@@ -164,7 +170,7 @@ class ClauseLibrary:
         if not self.synthetic:
             selected_rule_refs = {key for key, claim in self.selected_claims.items()
                                   if claim.get("predicate") == "rule-composition"}
-            catalog_rule_refs = {_claim_key(rule["qualification"]) for rule in self.rules}
+            catalog_rule_refs = {_claim_ref_key(rule["qualification"]) for rule in self.rules}
             _check(catalog_rule_refs == selected_rule_refs,
                    "clause library omits or duplicates a selected composition rule")
         self.equivalences = tuple(self._validate_equivalence(row)
@@ -177,7 +183,7 @@ class ClauseLibrary:
         self._sealed = True
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
-        key = _claim_key(ref)
+        key = _claim_ref_key(ref)
         _check(key in self.selected_claims,
                f"{label}: claim {key[0]} revision {key[1]} is not in the validated selection")
         claim = self.selected_claims[key]
@@ -336,7 +342,7 @@ class ClauseLibrary:
                    and entity.get("clause_key") == identifier,
                    f"{identifier}: no matching accepted clause entity")
             identity_ref = entity.get("identity_claim")
-            identity_key = _claim_key(identity_ref)
+            identity_key = _claim_ref_key(identity_ref)
             identity = self.selected_claims.get(identity_key)
             _check(isinstance(identity, dict) and identity.get("subject") == f"e-{entity_id}"
                    and identity.get("predicate") == "clause-identity"
@@ -435,7 +441,7 @@ class ClauseLibrary:
         raw_meanings = qualifications["meaning"]
         meaning_refs = (raw_meanings if isinstance(raw_meanings, list) else [raw_meanings])
         _check(bool(meaning_refs) and len(meaning_refs) == len({
-            _claim_key(ref) for ref in meaning_refs}),
+            _claim_ref_key(ref) for ref in meaning_refs}),
             f"{identifier}: meaning qualifications must be distinct exact claims")
         meanings = tuple(self._selected(
             ref, f"{identifier} meaning", role="meaning",
@@ -547,7 +553,7 @@ class ClauseLibrary:
                    and profile.get("state") == "active"
                    and profile.get("profile_key") == profile_key,
                    f"rule {identifier}: no matching accepted composition profile")
-            identity = self.selected_claims.get(_claim_key(profile.get("identity_claim")))
+            identity = self.selected_claims.get(_claim_ref_key(profile.get("identity_claim")))
             _check(isinstance(identity, dict) and identity.get("subject") == f"e-{profile_id}"
                    and identity.get("predicate") == "composition-profile-identity"
                    and identity.get("polarity") == "affirmative",
