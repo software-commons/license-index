@@ -536,19 +536,25 @@ class ClauseLibrary:
     def _check_cycles(self):
         pending = set()
         done = set()
-
-        def visit(identifier):
-            _check(identifier not in pending, f"cyclic clause dependency at {identifier}")
-            if identifier in done:
-                return
-            pending.add(identifier)
-            for dependency in self.clauses[identifier]["requires"]:
-                visit(dependency)
-            pending.remove(identifier)
-            done.add(identifier)
-
-        for identifier in self.clauses:
-            visit(identifier)
+        for root in self.clauses:
+            if root in done:
+                continue
+            pending.add(root)
+            stack = [(root, iter(self.clauses[root]["requires"]))]
+            while stack:
+                identifier, dependencies = stack[-1]
+                dependency = next(dependencies, None)
+                if dependency is None:
+                    pending.remove(identifier)
+                    done.add(identifier)
+                    stack.pop()
+                else:
+                    _check(dependency not in pending,
+                           f"cyclic clause dependency at {dependency}")
+                    if dependency not in done:
+                        pending.add(dependency)
+                        stack.append((dependency,
+                                      iter(self.clauses[dependency]["requires"])))
 
     def _partition_rules(self, decisions, context):
         context = {} if context is None else context
@@ -557,10 +563,11 @@ class ClauseLibrary:
         for rule in self.rules:
             if not _match(rule["when"], decisions):
                 continue
-            if (any(key in context and context[key] != value
-                    for key, value in rule["applicability"].items())
-                    or any(key in context and context[key] != value
-                           for key, value in rule["selected_scope"].items())):
+            _check(not any(key in context and context[key] != value
+                           for key, value in rule["selected_scope"].items()),
+                   f"rule {rule['id']}: selected rule scope conflicts with frozen evidence")
+            if any(key in context and context[key] != value
+                   for key, value in rule["applicability"].items()):
                 continue
             missing = sorted(key for key in rule["applicability"] if key not in context)
             if missing:
@@ -664,6 +671,13 @@ class ClauseLibrary:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
 
+        # Each recursive search step resolves a requested decision or a
+        # required variable. Bound that depth before Python's stack limit so
+        # oversized specifications return an explicit unsupported result.
+        if len(requested) + len(required_variables) > 256:
+            return {"text": None, "clauses": [],
+                    "unsupported": [{"reason": "Qualified clause search depth limit reached; narrow the specification."}],
+                    "conflicts": []}
         missing_variables_seen = set()
         unused_parameters_seen = set()
 

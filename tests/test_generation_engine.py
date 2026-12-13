@@ -1249,10 +1249,24 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in scoped_documentary.matching_rules(
             {"usage": "permit"})], ["usage-rule"])
         for context in ({"edition": "edition-b"}, {"revision": "source-b"}):
-            self.assertEqual(scoped_documentary.matching_rules(
-                {"usage": "permit"}, context=context), [])
-            self.assertEqual(scoped_documentary.unresolved_rules(
-                {"usage": "permit"}, context=context), [])
+            with self.assertRaisesRegex(ClauseError, "selected rule scope conflicts"):
+                scoped_documentary.matching_rules(
+                    {"usage": "permit"}, context=context)
+            with self.assertRaisesRegex(ClauseError, "selected rule scope conflicts"):
+                scoped_documentary.unresolved_rules(
+                    {"usage": "permit"}, context=context)
+        scoped_source = checked({**selected, "scope": {**selected["scope"],
+                                                      "source-commit": "source-a",
+                                                      "source-artifact": "artifact-a"}})
+        for context in ({"source-commit": "source-b"},
+                        {"source-artifact": "artifact-b"}):
+            with self.assertRaisesRegex(ClauseError, "selected rule scope conflicts"):
+                scoped_source.matching_rules({"usage": "permit"}, context=context)
+            current = GenerationSession((definitions()[0],), scoped_source,
+                                        knowledge_revision=REVISION, context=context)
+            current.answer("category:usage", "specify")
+            with self.assertRaisesRegex(ClauseError, "selected rule scope conflicts"):
+                current.answer("usage", "permit")
         with self.assertRaisesRegex(ClauseError, "does not permit this clause assembly"):
             checked({**selected, "modality": "prohibited"})
         scoped = checked({**selected, "scope": {**selected["scope"],
@@ -1314,6 +1328,24 @@ class ClauseTests(unittest.TestCase):
             {"usage": "permit"})[0]["missing_context"], ["jurisdiction"])
         self.assertEqual(contradiction.matching_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
+
+    def test_deep_clause_graph_and_large_search_return_structured_result(self):
+        chain = [clause(f"deep-{index:04d}", f"Deep {index}.", [],
+                        requires=[f"deep-{index + 1:04d}"] if index < 1099 else [])
+                 for index in range(1100)]
+        deep = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                              "clauses": chain, "rules": []},
+                             selected_claims=SELECTED, synthetic=True)
+        self.assertEqual(len(deep.clauses), 1100)
+        many = [clause(f"choice-{index:04d}", f"Choice {index}.",
+                       [(f"choice_{index:04d}", "permit")])
+                for index in range(300)]
+        wide = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                              "clauses": many, "rules": []},
+                             selected_claims=SELECTED, synthetic=True)
+        result = wide.compose({f"choice_{index:04d}": "permit" for index in range(300)})
+        self.assertIsNone(result["text"])
+        self.assertIn("search depth limit", result["unsupported"][0]["reason"])
 
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])
