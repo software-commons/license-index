@@ -28,7 +28,11 @@
             "type": "object", "required": ["meaning", "reuse", "composition"],
             "additionalProperties": false,
             "properties": {
-              "meaning": {"$ref": "#/$defs/claimRef"},
+              "meaning": {"oneOf": [
+                {"$ref": "#/$defs/claimRef"},
+                {"type": "array", "minItems": 1,
+                 "items": {"$ref": "#/$defs/claimRef"}}
+              ]},
               "reuse": {"$ref": "#/$defs/claimRef"},
               "composition": {"$ref": "#/$defs/claimRef"}
             }

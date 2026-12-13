@@ -1287,6 +1287,32 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(result["recommended"])
         self.assertEqual(result["status"], "unresolved_or_tied")
 
+    def test_other_scope_action_rejects_only_displayed_values(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
+            {"id": "a", "name": "A", "facts": {"share": {
+                "state": "permit", "applicability": {"material": "source",
+                                                    "activity": "source-share"}}}},
+            {"id": "b", "name": "B", "facts": {"share": {
+                "state": "permit", "applicability": {"material": "binary",
+                                                    "activity": "binary-share"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("share", "permit", strength="mandatory")
+        session.answer_applicability("share", "material", "source")
+        question = session.next_question()
+        self.assertEqual(question["dimension"], "activity")
+        self.assertIn("source-share", question["options"])
+        self.assertNotIn("binary-share", question["options"])
+        session.answer_applicability("share", "activity", "other")
+        self.assertEqual(session.answers["share"].context_actions,
+                         {"activity": ("source-share",)})
+        session.answer_applicability("share", "material", "binary")
+        self.assertNotIn("binary-share", session.answers["share"].context_actions["activity"])
+        session.answer_applicability("share", "activity", "binary-share")
+        candidate_b = next(row for row in session.inspect_candidates()
+                           if row["id"] == "b")
+        self.assertEqual(candidate_b["evaluations"]["share"]["outcome"], "supported")
+
     def test_definitively_other_scope_does_not_obscure_supported_fact(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
             {"id": "a", "name": "A", "facts": {"share": [

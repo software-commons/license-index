@@ -407,6 +407,11 @@ class SelectionSession:
                 f"no active substantive answer for {attribute_id}")
         values = self._context_values(attribute_id, ignore_context=True).get(dimension, set())
         require(values, "unknown applicability dimension")
+        offered = self._context_values(attribute_id).get(dimension, set())
+        # A direct revision of an already answered dimension had no current
+        # prompt. Preserve its full available option set when withdrawing it.
+        if dimension in active[attribute_id].context or not offered:
+            offered = values
         actions = _applicability_actions(values)
         legacy_other = value == "other" and value not in values
         if value == "unsure" and value not in values:
@@ -423,7 +428,9 @@ class SelectionSession:
             self.context_skips.add((attribute_id, dimension))
         elif legacy_other or value == actions["other"]:
             context.pop(dimension, None)
-            context_actions[dimension] = tuple(sorted(values))
+            # Reject only the exact options displayed in this question.
+            # Other source scopes may become relevant after an earlier revision.
+            context_actions[dimension] = tuple(sorted(offered))
             self.context_skips.discard((attribute_id, dimension))
         else:
             context[dimension] = value

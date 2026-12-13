@@ -328,46 +328,55 @@ class ClauseLibrary:
         binding_target = {"target_kind": "clause", "target_id": identifier,
                           "target_version": version, "text_sha256": digest,
                           "record_sha256": record_digest, "source": source}
-        selected = {}
-        for role in ("meaning", "reuse", "composition"):
-            selected[role] = self._selected(
-                qualifications.get(role), f"{identifier} {role}",
-                role=role, target=binding_target, subject=subject)
+        raw_meanings = qualifications["meaning"]
+        meaning_refs = (raw_meanings if isinstance(raw_meanings, list) else [raw_meanings])
+        _check(bool(meaning_refs) and len(meaning_refs) == len({
+            _claim_key(ref) for ref in meaning_refs}),
+            f"{identifier}: meaning qualifications must be distinct exact claims")
+        meanings = tuple(self._selected(
+            ref, f"{identifier} meaning", role="meaning",
+            target=binding_target, subject=subject) for ref in meaning_refs)
+        selected = {role: self._selected(
+            qualifications.get(role), f"{identifier} {role}", role=role,
+            target=binding_target, subject=subject)
+            for role in ("reuse", "composition")}
         scope_guard = {}
         if not self.synthetic:
-            meaning = selected["meaning"]
             decisions = {decision for _, decision in expresses}
-            # A selected meaning claim must substantiate the direction of each
-            # operative decision. A composed grant may also impose a condition,
-            # but a prohibition cannot establish its permission direction.
+            # Each normative direction in the generated specification requires
+            # its own selected meaning evidence for this exact clause text.
             modalities = set()
             if "permit" in decisions:
                 modalities.add("permitted")
             if "prohibit" in decisions:
                 modalities.add("prohibited")
-            if "require" in decisions and not {"permit", "prohibit"} & decisions:
+            if "require" in decisions:
                 modalities.add("required")
             modalities.update("permitted" if direction == "grant" else "required"
                               for direction in conditional_directions.values())
             if modalities:
-                _check(meaning["category"] == "normative"
-                       and {meaning.get("modality")} == modalities,
+                available = {claim.get("modality") for claim in meanings
+                             if claim.get("category") == "normative"}
+                _check(modalities <= available,
                        f"{identifier}: selected meaning does not support expressed decision direction")
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
-            for role in ("meaning", "reuse", "composition"):
+            for claim in (*meanings, selected["reuse"], selected["composition"]):
                 for field in _CLAUSE_SCOPE_METADATA:
-                    value = selected[role]["scope"].get(field)
+                    value = claim["scope"].get(field)
                     if value is not None:
                         _check(field not in scope_guard or scope_guard[field] == value,
                                f"{identifier}: selected clause scope conflicts across claims")
                         scope_guard[field] = value
-            meaning_scope = selected["meaning"]["scope"]
-            _check(all(applicability.get(field) == meaning_scope[field]
-                       for field in ("material", "activity")),
-                   f"{identifier}: catalog applicability does not match selected meaning scope")
-            for role in ("meaning", "reuse", "composition"):
-                scope = selected[role]["scope"]
+            for meaning in meanings:
+                meaning_scope = meaning["scope"]
+                _check(all(applicability.get(field) == meaning_scope[field]
+                           for field in ("material", "activity")),
+                       f"{identifier}: catalog applicability does not match selected meaning scope")
+            scoped_claims = tuple(("meaning", row) for row in meanings) + (
+                ("reuse", selected["reuse"]), ("composition", selected["composition"]))
+            for role, claim in scoped_claims:
+                scope = claim["scope"]
                 _check(all(applicability.get(field) == value
                            for field, value in scope.items()
                            if field not in _CLAUSE_SCOPE_METADATA),
@@ -543,6 +552,11 @@ class ClauseLibrary:
         _check(len(by_id) == len(definitions),
                "composition rule vocabulary has duplicate attributes")
         for clause in self.clauses.values():
+            if not self.synthetic:
+                for attribute, decision in clause["expresses"]:
+                    definition = by_id.get(attribute)
+                    _check(definition is not None and decision in definition.options,
+                           f"clause {clause['id']}: expressed decision is absent from the vocabulary")
             for attribute, direction in clause["conditional_directions"].items():
                 definition = by_id.get(attribute)
                 _check(definition is not None and "conditional" in definition.options,

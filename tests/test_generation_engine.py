@@ -979,6 +979,28 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "expressed decision direction"):
             checked([identity, {**conditional_meaning, "modality": "prohibited"},
                      conditional_reuse, conditional_composition])
+        record["expresses"] = [{"attribute": "usage", "decision": "permit"},
+                               {"attribute": "notice", "decision": "require"}]
+        duty_ref = {"kind": "claim", "id": "test-clause-duty-meaning", "revision": 1}
+        mixed_grant = selected_row(MEANING, "meaning", "clause-meaning")
+        mixed_reuse = selected_row(REUSE, "reuse", "clause-reuse")
+        mixed_composition = selected_row(COMPOSITION, "composition", "clause-composition")
+        with self.assertRaisesRegex(ClauseError, "expressed decision direction"):
+            checked([identity, mixed_grant, mixed_reuse, mixed_composition])
+        mixed_duty = {**selected_row(duty_ref, "meaning", "clause-meaning"),
+                      "modality": "required"}
+        record["qualifications"]["meaning"] = [MEANING, duty_ref]
+        mixed_library = checked([identity, mixed_grant, mixed_duty,
+                                 mixed_reuse, mixed_composition])
+        self.assertEqual(mixed_library.compose(
+            {"usage": "permit", "notice": "require"},
+            context={"material": "software", "activity": "use"})["text"],
+            "Synthetic text.\n")
+        with self.assertRaisesRegex(ClauseError, "expressed decision is absent"):
+            mixed_library.validate_rule_references((AttributeDefinition(
+                id="usage", category="usage", question="Use?", complexity=1,
+                options=("permit", "no_preference")),))
+        record["qualifications"]["meaning"] = MEANING
         record["expresses"] = [{"attribute": "usage", "decision": "permit"}]
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
