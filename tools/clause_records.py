@@ -1,0 +1,138 @@
+"""Assemble an exact, deterministic clause catalog from individual JSON records.
+
+The versioned catalog file is a stable release header. Record files remain the
+source of clause, rule, and equivalence entries; this module does not infer or
+qualify their legal meaning.
+"""
+
+from __future__ import annotations
+
+from hashlib import sha256
+from pathlib import Path
+import re
+from typing import Mapping
+
+from .records import DataError, decode, encode, require
+
+
+_BASE = "licensing/clauses"
+_SECTIONS = {"records": "clauses", "rules": "rules", "equivalences": "equivalences"}
+_SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
+_HEX = re.compile(r"[0-9a-f]{64}\Z")
+_ENTITY_ID = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}\Z")
+_CLAUSE_FIELDS = {"id", "version", "order", "text", "text_sha256", "expresses",
+                  "requires", "excludes", "variables", "qualifications",
+                  "reuse_scope", "source", "entity_id", "applicability"}
+_RULE_FIELDS = {"id", "version", "kind", "when", "message", "question_ids",
+                "qualification", "profile_entity_id", "profile_key", "profile_version"}
+_EQUIVALENCE_FIELDS = {"spec_sha256", "entity_id", "identifier", "text_route",
+                       "qualification"}
+_FIELDS = {"records": _CLAUSE_FIELDS, "rules": _RULE_FIELDS,
+           "equivalences": _EQUIVALENCE_FIELDS}
+
+
+def _record_path(path: str) -> tuple[str, str]:
+    require(isinstance(path, str) and path.startswith(_BASE + "/"),
+            f"invalid clause record path: {path!r}")
+    parts = path.split("/")
+    require(len(parts) == 4 and parts[:2] == ["licensing", "clauses"]
+            and parts[2] in _SECTIONS and parts[3].endswith(".json"),
+            f"invalid clause record path: {path!r}")
+    section, stem = parts[2], parts[3][:-5]
+    if section == "equivalences":
+        require(bool(re.fullmatch(r"[0-9a-f]{32}--[0-9a-f]{64}", stem)),
+                f"invalid equivalence record filename: {path}")
+    else:
+        require(bool(_SLUG.fullmatch(stem)), f"invalid clause record filename: {path}")
+    return section, stem
+
+
+def _header(header_bytes: bytes) -> dict:
+    require(isinstance(header_bytes, bytes), "clause catalog header must be exact bytes")
+    try:
+        header = decode(header_bytes)
+    except (ValueError, UnicodeError) as error:
+        raise DataError(f"invalid clause catalog header: {error}") from error
+    require(isinstance(header, dict)
+            and header.keys() == {"schema_version", "knowledge_revision",
+                                  "clauses", "rules", "equivalences"}
+            and header["schema_version"] == "1.0.0"
+            and isinstance(header["knowledge_revision"], str)
+            and bool(header["knowledge_revision"].strip())
+            and all(header[section] == [] for section in ("clauses", "rules", "equivalences")),
+            "clause catalog header must contain only version, revision, and empty arrays")
+    return header
+
+
+def assemble_clause_catalog(header_bytes: bytes, records: Mapping[str, bytes]) -> dict:
+    """Return the existing ClauseLibrary shape from exact, canonical record bytes."""
+    result = _header(header_bytes)
+    require(isinstance(records, Mapping), "clause records must be a path-to-bytes mapping")
+    require(all(isinstance(path, str) for path in records),
+            "clause record paths must be strings")
+    seen_ids = set()
+    for path in sorted(records):
+        section, stem = _record_path(path)
+        raw = records[path]
+        require(isinstance(raw, bytes), f"{path}: clause record must be exact bytes")
+        try:
+            row = decode(raw)
+        except (ValueError, UnicodeError) as error:
+            raise DataError(f"{path}: invalid clause record: {error}") from error
+        require(isinstance(row, dict) and row.keys() == _FIELDS[section]
+                and encode(row) == raw,
+                f"{path}: clause record must use exact fields and canonical JSON bytes")
+        if section == "equivalences":
+            require(isinstance(row["entity_id"], str) and _ENTITY_ID.fullmatch(row["entity_id"])
+                    and isinstance(row["spec_sha256"], str) and _HEX.fullmatch(row["spec_sha256"])
+                    and stem == f"{row['entity_id']}--{row['spec_sha256']}",
+                    f"{path}: equivalence filename must bind entity and specification")
+            identity = (section, stem)
+        else:
+            require(isinstance(row["id"], str) and _SLUG.fullmatch(row["id"])
+                    and stem == row["id"],
+                    f"{path}: record filename must equal its stable ID")
+            identity = row["id"]
+        require(identity not in seen_ids, f"{path}: duplicate clause catalog ID")
+        seen_ids.add(identity)
+        result[_SECTIONS[section]].append(row)
+    return result
+
+
+def clause_records_digest(header_bytes: bytes, records: Mapping[str, bytes]) -> str:
+    """Bind the header and ordered exact record bytes; retain the empty legacy hash."""
+    assemble_clause_catalog(header_bytes, records)
+    header_hash = sha256(header_bytes).hexdigest()
+    if not records:
+        return header_hash
+    inventory = {"header_sha256": header_hash,
+                 "records": [{"path": path, "sha256": sha256(records[path]).hexdigest()}
+                             for path in sorted(records)]}
+    return sha256(encode(inventory)).hexdigest()
+
+
+def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
+    """Read only immediate JSON files in the three fixed record directories."""
+    root = Path(root)
+    base = root / "licensing" / "clauses"
+    def linked(path):
+        return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+    for directory in (root / "licensing", base):
+        require(not linked(directory), f"linked clause catalog directory: {directory}")
+    result = {}
+    for section in _SECTIONS:
+        folder = base / section
+        require(not linked(folder), f"linked clause record directory: {folder}")
+        if not folder.exists():
+            continue
+        require(folder.is_dir(), f"clause record path is not a directory: {folder}")
+        for item in folder.iterdir():
+            require(not linked(item) and item.is_file() and item.suffix == ".json",
+                    f"unexpected clause record entry: {item}")
+            path = item.relative_to(root).as_posix()
+            _record_path(path)
+            try:
+                result[path] = item.read_bytes()
+            except OSError as error:
+                raise DataError(f"{path}: could not read clause record: {error}") from error
+    return {path: result[path] for path in sorted(result)}
