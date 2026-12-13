@@ -157,19 +157,9 @@ def _answer_actions(path):
         return data
     require(isinstance(data, dict) and isinstance(data.get("answers"), list),
             "answers must be a list or an object with an answers list")
-    skips = data.get("applicability_skips", ())
-    require(isinstance(skips, list) or skips == (),
-            "applicability_skips must be a list")
-    actions = list(data["answers"])
-    for item in skips:
-        require(isinstance(item, dict) and set(item) == {"attribute_id", "dimension"}
-                and all(isinstance(item[key], str) and item[key]
-                        for key in ("attribute_id", "dimension")),
-                "invalid applicability skip")
-        actions.append({"action": "applicability",
-                        "attribute_id": item["attribute_id"],
-                        "dimension": item["dimension"], "value": None})
-    return actions
+    if "inactive_answers" in data or "applicability_skips" in data:
+        return [{"action": "restore_selection", "state": data}]
+    return data["answers"]
 
 
 def _exact_json_float(raw):
@@ -383,7 +373,9 @@ def choose_command(catalog, args):
         require(isinstance(action, dict), "answer action must be an object")
         operation = action.get("action", "answer")
         attribute_id = action.get("attribute_id")
-        if operation == "remove":
+        if operation == "restore_selection":
+            session = SelectionSession.from_saved(snapshot, action.get("state"))
+        elif operation == "remove":
             session.remove(attribute_id)
         elif operation == "applicability":
             session.answer_applicability(attribute_id, action.get("dimension"),

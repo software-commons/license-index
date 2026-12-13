@@ -259,6 +259,56 @@ class SelectionSession:
         self.context_skips: set[tuple[str, str]] = set()
         self.history: list[dict] = []
 
+    @classmethod
+    def from_saved(cls, snapshot: KnowledgeSnapshot, saved: Mapping):
+        """Restore active and inactive decisions from a validated saved result."""
+        require(isinstance(saved, dict) and saved.get("knowledge_revision") == snapshot.revision,
+                "saved selection knowledge revision differs from the current snapshot")
+        active = saved.get("answers")
+        inactive = saved.get("inactive_answers", [])
+        skips = saved.get("applicability_skips", [])
+        require(isinstance(active, list) and isinstance(inactive, list)
+                and isinstance(skips, list), "invalid saved selection state")
+        session = cls(snapshot)
+        for row in (*active, *inactive):
+            require(isinstance(row, dict)
+                    and set(row) == {"attribute_id", "state", "strength", "conditions",
+                                     "context", "context_actions"},
+                    "invalid saved selection answer")
+            identifier = row["attribute_id"]
+            require(isinstance(identifier, str) and identifier in session.definitions
+                    and identifier not in session.answers,
+                    "duplicate or unknown saved selection answer")
+            # Existing answers are revocable even while their prerequisite is
+            # inactive. The placeholder permits the ordinary answer validator
+            # to check every saved field without inventing a temporary choice.
+            session.answers[identifier] = SelectionAnswer(identifier, "no_preference")
+            session.answer(identifier, row["state"], strength=row["strength"],
+                           conditions=row["conditions"], context=row["context"],
+                           context_actions=row["context_actions"])
+        for item in skips:
+            require(isinstance(item, dict)
+                    and set(item) == {"attribute_id", "dimension"},
+                    "invalid saved applicability skip")
+            identifier, dimension = item["attribute_id"], item["dimension"]
+            require(isinstance(identifier, str) and identifier in session.answers
+                    and session.answers[identifier].state != "no_preference"
+                    and isinstance(dimension, str) and dimension
+                    and dimension not in session.answers[identifier].context
+                    and dimension not in session.answers[identifier].context_actions
+                    and any(dimension in _required_context(fact)
+                            for candidate in snapshot.candidates
+                            for fact in candidate.facts.get(identifier, ())),
+                    "saved applicability skip does not match an answered scope")
+            session.context_skips.add((identifier, dimension))
+        current = session.progress()
+        require(current["answers"] == active
+                and current["inactive_answers"] == inactive
+                and current["applicability_skips"] == skips,
+                "saved selection activation or applicability differs from current knowledge")
+        session.history.clear()
+        return session
+
     def _active_answers(self) -> dict[str, SelectionAnswer]:
         active: dict[str, SelectionAnswer] = {}
         pending = dict(self.answers)

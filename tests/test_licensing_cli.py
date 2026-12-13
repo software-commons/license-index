@@ -677,7 +677,7 @@ class LicensingCliTests(unittest.TestCase):
             saved = Path(directory) / "result.json"
             saved.write_text(json.dumps(result), encoding="utf-8")
             restored_actions = _answer_actions(saved)
-        self.assertEqual(restored_actions[-1]["value"], None)
+        self.assertEqual(restored_actions[0]["action"], "restore_selection")
         with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
                 patch("tools.licensing_cli._answer_actions", return_value=restored_actions):
             replayed, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
@@ -686,6 +686,51 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(replayed["next_question"], result["next_question"])
         self.assertEqual(replayed["complete"], result["complete"])
         self.assertEqual(replayed["candidate_count"], result["candidate_count"])
+
+    def test_saved_result_restores_inactive_answer_and_its_scope_skip(self):
+        parent = AttributeDefinition(
+            id="redistribute_binary", category="synthetic",
+            question="May people share compiled software?", complexity=1,
+            options=("permit", "prohibit", "no_preference"))
+        child = AttributeDefinition(
+            id="source_disclosure", category="synthetic",
+            question="Must distributors provide source?", complexity=2,
+            options=("require", "explicit_absence", "no_preference"),
+            activate_when={"redistribute_binary": ("permit",)})
+        snapshot = KnowledgeSnapshot.from_fixture((parent, child), (
+            {"id": "a", "name": "A", "facts": {"source_disclosure": {
+                "state": "require", "applicability": {"activity": "distribution"}}}},
+            {"id": "b", "name": "B", "facts": {"source_disclosure": {
+                "state": "explicit_absence",
+                "applicability": {"activity": "distribution"}}}},
+        ))
+        session = SelectionSession(snapshot)
+        session.answer("redistribute_binary", "permit")
+        session.answer("source_disclosure", "require", strength="mandatory")
+        session.answer_applicability("source_disclosure", "activity", None)
+        session.revise("redistribute_binary", "prohibit")
+        saved = session.result()
+        self.assertEqual(saved["inactive_answers"][0]["attribute_id"],
+                         "source_disclosure")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "saved.json"
+            path.write_text(json.dumps(saved), encoding="utf-8")
+            actions = _answer_actions(path)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            replayed, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("saved.json"), json=True))
+        self.assertEqual(replayed["inactive_answers"], saved["inactive_answers"])
+        self.assertEqual(replayed["applicability_skips"], saved["applicability_skips"])
+        self.assertEqual(replayed["next_question"], saved["next_question"])
+        restored = SelectionSession.from_saved(snapshot, replayed)
+        restored.revise("redistribute_binary", "permit")
+        self.assertEqual(restored.progress()["answers"][1]["attribute_id"],
+                         "source_disclosure")
+        self.assertEqual(restored.progress()["applicability_skips"],
+                         saved["applicability_skips"])
+        restored.answer_applicability("source_disclosure", "activity", "distribution")
+        self.assertEqual(restored.progress()["candidate_count"], 1)
 
     def test_choose_asks_parent_to_unlock_informative_source_duty(self):
         binary = AttributeDefinition(
