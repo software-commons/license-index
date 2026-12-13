@@ -408,7 +408,9 @@ class GenerationSession:
             _check(_parameter_applies(rule, self.answers[identifier]["decision"]),
                    f"parameter {name} is not applicable to the {identifier} decision")
             value = _validate_parameter(decision, rule, question_id,
-                                        trusted_pattern=self.knowledge_qualification != "archive-observation")
+                                        trusted_pattern=(self.question_vocabulary_qualification == "selected-sces"
+                                                         or (self.question_vocabulary_qualification == "synthetic"
+                                                             and self.library.synthetic)))
             self.answers[identifier]["parameters"][name] = value
             stored = {"question": question_id, "value": value}
         elif question_id.startswith("condition:"):
@@ -420,7 +422,9 @@ class GenerationSession:
             _check(_parameter_applies(rule, "conditional"),
                    f"condition is not applicable to the {identifier} decision")
             value = _validate_parameter(decision, rule, question_id,
-                                        trusted_pattern=self.knowledge_qualification != "archive-observation")
+                                        trusted_pattern=(self.question_vocabulary_qualification == "selected-sces"
+                                                         or (self.question_vocabulary_qualification == "synthetic"
+                                                             and self.library.synthetic)))
             self.answers[identifier]["parameters"]["condition"] = value
             stored = {"question": question_id, "value": value}
         elif question_id.startswith("variable:"):
@@ -456,7 +460,9 @@ class GenerationSession:
                    f"parameter is not applicable to the {question_id} decision")
             validated = {name: _validate_parameter(value, definition.parameters.get(name, {"type": "string"}),
                                                    f"{question_id}.{name}",
-                                                   trusted_pattern=self.knowledge_qualification != "archive-observation")
+                                                   trusted_pattern=(self.question_vocabulary_qualification == "selected-sces"
+                                                         or (self.question_vocabulary_qualification == "synthetic"
+                                                             and self.library.synthetic)))
                          for name, value in supplied.items()}
             self.answers[question_id] = {"decision": choice, "parameters": validated}
             self.focus_category = definition.category

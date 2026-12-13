@@ -1650,6 +1650,21 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.progress()["candidate_count"], 1)
         self.assertEqual(len(session.progress()["inactive_answers"]), 2)
 
+    def test_conditional_parent_unlocks_distinguishing_child(self):
+        definitions = (
+            definition("parent", options=("conditional", "no_preference")),
+            definition("child", activate_when={"parent": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {"child": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"child": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.next_question()["id"], "parent")
+        self.assertFalse(session.progress()["complete"])
+        session.answer("parent", "conditional", conditions=("the specified use",))
+        self.assertEqual(session.next_question()["id"], "child")
+
     def test_impossible_combination_and_new_license_without_engine_edit(self):
         definitions = (definition("use"), definition("share"))
         rows = [

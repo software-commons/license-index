@@ -655,7 +655,10 @@ class SelectionSession:
         parent = self.definitions[attribute_id]
         for child in self.snapshot.definitions:
             options = child.activate_when.get(attribute_id, ())
-            if not options or not set(options) & set(parent.options):
+            if not options or not (
+                    set(options) & set(parent.options)
+                    or ("conditional" in parent.options
+                        and {"permit", "require"} & set(options))):
                 continue
             direct = self._score_question(child, candidates)
             nested = self._unlock_signal(child.id, candidates, seen)

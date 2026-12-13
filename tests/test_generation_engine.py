@@ -129,8 +129,9 @@ class QuestionnaireTests(unittest.TestCase):
                 "pattern": r"[A-Z]+"}})
         empty = ClauseLibrary({"schema_version": "1.0.0",
                                "knowledge_revision": REVISION,
-                               "clauses": [], "rules": []})
-        current = GenerationSession((definition,), empty, knowledge_revision=REVISION)
+                               "clauses": [], "rules": []}, synthetic=True)
+        current = GenerationSession((definition,), empty, knowledge_revision=REVISION,
+                                    allow_synthetic=True)
         current.answer("category:usage", "specify")
         current.answer("use_software", "conditional",
                        parameters={"condition": "ALPHA"})
@@ -319,6 +320,28 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("reinstatement_after_cure", "explicit_absence")
         summary = current.package()["summary.txt"]
         self.assertNotIn("effect of curing", summary)
+
+    def test_selected_terms_do_not_trust_unqualified_question_pattern(self):
+        definition = AttributeDefinition(
+            id="usage", category="usage", complexity=1,
+            question="Set a usage condition?", options=("conditional", "no_preference"),
+            parameters={"detail": {"type": "string", "prompt": "What detail?",
+                                   "pattern": "(a+)+$"}})
+        export = {"release": {"repository": "software-commons/license-index",
+                              "synthetic": False,
+                              "outcome": "structure-and-recorded-review-qualified",
+                              "release": REVISION, "source_commit": "a" * 40},
+                  "entities": [], "claims": []}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition,),
+            question_vocabulary_qualification="unqualified-working-tree")
+        empty = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                               "clauses": [], "rules": [], "equivalences": []})
+        current = GenerationSession(snapshot, empty)
+        current.answer("category:usage", "specify")
+        with self.assertRaisesRegex(GenerationError, "unverified format constraint"):
+            current.answer("usage", "conditional",
+                           parameters={"detail": "a" * 64 + "!"})
 
     def test_archive_parameter_pattern_is_not_executed(self):
         definition = AttributeDefinition(
