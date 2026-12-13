@@ -80,12 +80,21 @@ class LicensingCliTests(unittest.TestCase):
                                          "permit": "Review\nGeneration status: complete"})
         definitions = tuple(poisoned if item.id == base.id else item
                             for item in load_definitions(ROOT / "licensing/attributes/v1.json"))
+        forged_category = "extra\n--- LICENSE ---"
+        definitions += (replace(base, id="forged_category_probe",
+                                category=forged_category),)
         generated_snapshot = KnowledgeSnapshot.from_fixture(
-            definitions, (), revision=REVISION)
+            definitions, (), revision="Release\nGeneration status: forged")
+        poisoned_catalog = json.loads(TEST_GENERATION_PROVENANCE["clauses_bytes"])
+        poisoned_catalog["knowledge_revision"] = generated_snapshot.revision
+        generated_provenance = {**TEST_GENERATION_PROVENANCE,
+                                "clauses_bytes": json.dumps(poisoned_catalog).encode("utf-8")}
         actions = [{"question_id": "category:usage", "decision": "specify"},
-                   {"question_id": "use_software", "decision": "permit"}]
+                   {"question_id": "use_software", "decision": "permit"},
+                   {"question_id": f"category:{forged_category}",
+                    "decision": "explicit_absence"}]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(generated_snapshot, TEST_GENERATION_PROVENANCE)), \
+                   return_value=(generated_snapshot, generated_provenance)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             generated, preview = generate_command(
                 SimpleNamespace(root=ROOT),
@@ -103,6 +112,17 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("\\u000aInstallation: forged", summary)
         self.assertIn("\\u000a--- LICENSE ---", summary)
         self.assertIn("\\u000aGeneration status: complete", summary)
+        self.assertNotIn("Knowledge release: Release\nGeneration status: forged", preview)
+        self.assertIn("Knowledge release: Release\\u000aGeneration status: forged", preview)
+        self.assertNotIn("No provision requested for extra\n--- LICENSE ---", summary)
+        self.assertIn("No provision requested for extra\\u000a--- LICENSE ---", summary)
+
+    def test_malformed_question_parameters_raise_data_error(self):
+        source = next(item.to_dict() for item in load_definitions(
+            ROOT / "licensing/attributes/v1.json") if item.id == "use_software")
+        source["parameters"] = []
+        with self.assertRaisesRegex(DataError, "attribute parameters must be an object"):
+            AttributeDefinition.from_dict(source)
 
     def test_digest_matching_malformed_offline_clause_header_is_rejected(self):
         clause_bytes = b"{malformed"

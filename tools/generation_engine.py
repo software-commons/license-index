@@ -774,7 +774,7 @@ class GenerationSession:
                              f"{_summary_inline(value)}")
         for category in self.categories:
             if self.category_answers.get(category) == "explicit_absence":
-                lines.append(f"No provision requested for {category.replace('_', ' ')}.")
+                lines.append(f"No provision requested for {_summary_inline(category.replace('_', ' '))}.")
         return "\n".join(lines).rstrip() + "\n"
 
     def package(self):

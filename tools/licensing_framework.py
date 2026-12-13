@@ -183,6 +183,8 @@ class AttributeDefinition:
         activation = data.get("activate_when", {})
         require(isinstance(activation, dict), "activate_when must be an object")
         require(isinstance(data["options"], list), "attribute options must be a list")
+        require(isinstance(data.get("parameters", {}), dict),
+                "attribute parameters must be an object")
         require(all(isinstance(values, (list, str)) for values in activation.values()),
                 "activation values must be states or state lists")
         return cls(

@@ -766,7 +766,7 @@ def generate_command(catalog, args):
     elif args.archive is not None:
         raise DataError("--archive requires --write")
     sections = [f"Generation status: {package['status']}",
-                f"Knowledge release: {snapshot.revision}"]
+                f"Knowledge release: {_terminal_safe_text(snapshot.revision)}"]
     if snapshot.qualification == "archive-observation":
         sections.append("Offline archive observations are unverified; production text requires --policy and pinned SCES validation.")
     if provenance.get("legacy_question_vocabulary"):
