@@ -1289,7 +1289,18 @@ class ClauseTests(unittest.TestCase):
             checked([identity, mixed_grant, mixed_reuse, mixed_composition])
         mixed_duty = {**selected_row(duty_ref, "meaning", "clause-meaning"),
                       "modality": "required"}
+        mixed_grant["value"] = json.dumps({**json.loads(mixed_grant["value"]),
+                                           "expression": record["expresses"][0]})
+        mixed_duty["value"] = json.dumps({**json.loads(mixed_duty["value"]),
+                                          "expression": record["expresses"][1]})
         record["qualifications"]["meaning"] = [MEANING, duty_ref]
+        reversed_grant = {**mixed_grant, "value": json.dumps({
+            **json.loads(mixed_grant["value"]), "expression": record["expresses"][1]})}
+        reversed_duty = {**mixed_duty, "value": json.dumps({
+            **json.loads(mixed_duty["value"]), "expression": record["expresses"][0]})}
+        with self.assertRaisesRegex(ClauseError, "bound decision direction"):
+            checked([identity, reversed_grant, reversed_duty,
+                     mixed_reuse, mixed_composition])
         mixed_library = checked([identity, mixed_grant, mixed_duty,
                                  mixed_reuse, mixed_composition])
         self.assertEqual(mixed_library._compose_unchecked(

@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 
-from tools.clause_records import (assemble_clause_catalog, clause_records_digest,
-                                  read_clause_record_bytes)
+from tools.clause_records import (assemble_clause_catalog,
+                                  clause_records_digest, read_clause_record_bytes)
 from tools.records import DataError, encode
 
 
@@ -173,6 +173,18 @@ class ClauseRecordTests(unittest.TestCase):
                 with self.assertRaises(DataError):
                     read_clause_record_bytes(root)
             self.assertTrue(replaced)
+
+    @unittest.skipUnless(os.name == "nt", "Windows final-handle path check")
+    def test_windows_reader_rejects_transient_parent_redirection(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "licensing/clauses/records"
+            folder.mkdir(parents=True)
+            (folder / "alpha.json").write_bytes(encode(clause("alpha")))
+            with patch("tools.clause_records._windows_final_path",
+                       return_value=os.path.normcase(str(root / "outside.json"))):
+                with self.assertRaisesRegex(DataError, "escaped catalog directory"):
+                    read_clause_record_bytes(root)
 
     def test_reader_rejects_linked_record(self):
         with TemporaryDirectory() as directory:

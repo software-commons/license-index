@@ -469,6 +469,27 @@ class ClauseLibrary:
                              if claim.get("category") == "normative"}
                 _check(modalities <= available,
                        f"{identifier}: selected meaning does not support expressed decision direction")
+            if len(expresses) > 1:
+                # A whole-clause digest alone does not say which selected
+                # meaning supports each distinct normative expression.
+                seen_expressions = []
+                for meaning in meanings:
+                    binding = json.loads(meaning["value"], object_pairs_hook=unique_fields)
+                    expression = binding.get("expression")
+                    _check(isinstance(expression, dict)
+                           and expression in raw["expresses"]
+                           and expression not in seen_expressions,
+                           f"{identifier}: each meaning must bind one exact expressed decision")
+                    direction = expression.get("direction")
+                    modality = ({"permit": "permitted", "prohibit": "prohibited",
+                                 "require": "required"}.get(expression["decision"])
+                                or ("permitted" if direction == "grant" else "required"))
+                    _check(meaning.get("category") == "normative"
+                           and meaning.get("modality") == modality,
+                           f"{identifier}: selected meaning differs from bound decision direction")
+                    seen_expressions.append(expression)
+                _check(len(seen_expressions) == len(raw["expresses"]),
+                       f"{identifier}: each expressed decision needs an exact meaning binding")
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
             for claim in (*meanings, selected["reuse"], selected["composition"]):

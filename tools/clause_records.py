@@ -119,6 +119,34 @@ def clause_records_digest(header_bytes: bytes, records: Mapping[str, bytes]) -> 
     return sha256(encode(inventory)).hexdigest()
 
 
+def _windows_final_path(descriptor):
+    """Resolve the opened file handle, independent of later path changes."""
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetFinalPathNameByHandleW.argtypes = (wintypes.HANDLE, wintypes.LPWSTR,
+                                                 wintypes.DWORD, wintypes.DWORD)
+    kernel.GetFinalPathNameByHandleW.restype = wintypes.DWORD
+    handle = msvcrt.get_osfhandle(descriptor)
+    length = kernel.GetFinalPathNameByHandleW(handle, None, 0, 0)
+    if not length:
+        raise OSError(ctypes.get_last_error(), "cannot resolve opened clause record")
+    buffer = ctypes.create_unicode_buffer(length + 1)
+    actual = kernel.GetFinalPathNameByHandleW(handle, buffer, len(buffer), 0)
+    if not actual or actual >= len(buffer):
+        raise OSError(ctypes.get_last_error(), "cannot resolve opened clause record")
+    value = buffer.value
+    prefix = chr(92) * 2 + "?" + chr(92)
+    unc_prefix = prefix + "UNC" + chr(92)
+    if value.startswith(unc_prefix):
+        value = chr(92) * 2 + value[len(unc_prefix):]
+    elif value.startswith(prefix):
+        value = value[len(prefix):]
+    return os.path.normcase(os.path.abspath(value))
+
+
 def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
     """Read only immediate JSON files from verified directory and file handles."""
     root = Path(root)
@@ -184,6 +212,10 @@ def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
                         require(stat.S_ISREG(actual.st_mode)
                                 and same_object(before, actual),
                                 f"{record_path}: clause record changed during read")
+                        if os.name == "nt":
+                            require(_windows_final_path(descriptor) ==
+                                    os.path.normcase(os.path.abspath(item)),
+                                    f"{record_path}: clause record escaped catalog directory")
                         if not has_dir_fd:
                             for directory in chain:
                                 require(not linked(directory) and
