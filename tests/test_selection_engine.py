@@ -350,6 +350,48 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn("selected claim", reason)
         self.assertIsNone(session.result()["recommended"])
 
+    def test_conditional_only_revenue_question_uses_explicit_grant_direction(self):
+        catalog = load_definitions(Path(__file__).resolve().parent.parent /
+                                   "licensing/attributes/v1.json")
+        revenue = next(item for item in catalog
+                       if item.id == "commercial_revenue_threshold")
+        self.assertEqual(revenue.direction, "grant")
+        self.assertEqual(AttributeDefinition.from_dict(revenue.to_dict()), revenue)
+        candidates = []
+        claims = []
+        for predicate in ("permission", "restriction"):
+            identifier = uuid4().hex
+            candidates.append({"id": identifier, "name": predicate,
+                               "kind": "license", "state": "active",
+                               "identity_scope": {}, "crosswalks": []})
+            claims.append({"claim": {
+                "id": f"revenue-{predicate}", "revision": 1,
+                "predicate": predicate, "category": "normative",
+                "polarity": "affirmative", "modality": "conditional",
+                "subject": "e-" + identifier,
+                "scope": {"licensing-attribute": "commercial_revenue_threshold"},
+                "value": json.dumps({
+                    "schema": "software-commons/license-attribute-v1",
+                    "state": "conditional", "conditions": ["below $1 million"],
+                    "applicability": {}}),
+                "statement": "Synthetic revenue-conditioned term.",
+                "conditions": ["below $1 million"], "limitations": []},
+                "dependencies": []})
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": candidates, "claims": claims}
+        standalone = AttributeDefinition.from_dict({**revenue.to_dict(),
+                                                    "activate_when": {}})
+        session = SelectionSession(KnowledgeSnapshot._from_pinned_export(
+            export, (standalone,)))
+        session.answer("commercial_revenue_threshold", "conditional",
+                       strength="mandatory", conditions=["below $1 million"])
+        outcomes = {row["name"]: row["evaluations"]["commercial_revenue_threshold"]["outcome"]
+                    for row in session.inspect_candidates()}
+        self.assertEqual(outcomes, {"permission": "supported", "restriction": "conditional"})
+
     def test_conditional_restriction_is_not_a_matching_permission(self):
         candidates = []
         claims = []

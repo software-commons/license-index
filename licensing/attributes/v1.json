@@ -30,7 +30,7 @@
       "consequences": {"prohibit": "You are asking the draft to restrict commercial use; define the covered activities.", "conditional": "State the limits you want to apply to commercial use."}
     },
     {
-      "id": "commercial_revenue_threshold", "category": "commercial", "complexity": 3,
+      "id": "commercial_revenue_threshold", "category": "commercial", "complexity": 3, "direction": "grant",
       "question": "Should commercial permission depend on a recipient's revenue?",
       "options": ["conditional", "explicit_absence", "no_preference"],
       "activate_when": {"commercial_use": "conditional"},

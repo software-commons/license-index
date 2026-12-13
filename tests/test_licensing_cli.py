@@ -100,6 +100,33 @@ class LicensingCliTests(unittest.TestCase):
                 "kind": "claim", "id": "mapping-term", "revision": 1}}}, "Selected SCES")
         self.assertIn("  Selected SCES attribute mapping mapping-term@1", qualified_lines)
 
+    def test_interactive_archive_scoped_question_is_labeled_before_answer(self):
+        definition = AttributeDefinition(
+            id="use_software", category="usage", question="May recipients use it?",
+            complexity=1, options=("permit", "prohibit", "conditional", "no_preference"))
+        scoped = AttributeFact(
+            state="permit", scope={"activity": "covered-use"},
+            claim={"kind": "claim", "id": "archived-scoped", "revision": 1},
+            statement="Archived scoped observation", qualification="archive-observation",
+            projection={"kind": "direct-tagged-claim", "source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(
+            REVISION, (definition,), (LicenseCandidate(
+                id="00000000000040008000000000000000", name="Scoped archive",
+                edition="1", identifiers=(), facts={"use_software": (scoped,)}),
+                LicenseCandidate(id="00000000000040008000000000000001",
+                                 name="Unresolved archive", edition="1",
+                                 identifiers=(), facts={})),
+            "archive-observation", "a" * 40)
+        captured = []
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", return_value="done"), \
+                patch("tools.licensing_cli._print_line", side_effect=captured.append):
+            choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        prompt = "\n".join(captured)
+        self.assertIn("Some archived observations apply only in specific contexts", prompt)
+        self.assertNotIn("Some selected evidence", prompt)
+
     def test_offline_archive_input_must_be_contained_regular_file(self):
         with TemporaryDirectory() as directory, TemporaryDirectory() as outside:
             root = Path(directory).resolve()

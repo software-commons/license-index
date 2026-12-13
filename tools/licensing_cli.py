@@ -214,13 +214,16 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
     return conditions
 
 
-def _present_question(question, count):
+def _present_question(question, count, qualification):
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
         _print_line("For your earlier answer: " + question["context_for"])
     _print_line(question["question"])
     if question.get("scoped_candidates") and question.get("kind") != "applicability":
-        _print_line("Some selected evidence applies only in specific contexts; "
+        source = ("archived observations" if qualification == "archive-observation"
+                  else "synthetic fixture facts" if qualification == "synthetic"
+                  else "selected evidence")
+        _print_line(f"Some {source} apply only in specific contexts; "
                     "your answer may leave those candidates conditional.")
     for number, option in enumerate(question["options"], 1):
         label = question.get("option_labels", {}).get(
@@ -374,7 +377,8 @@ def choose_command(catalog, args):
         while True:
             question = session.next_question()
             if question is not None:
-                _present_question(question, session.progress()["candidate_count"])
+                _present_question(question, session.progress()["candidate_count"],
+                                  snapshot.qualification)
                 response = _read_line("Choice:")
             elif session.answers:
                 _print_line(f"{session.progress()['candidate_count']} candidates remain. "

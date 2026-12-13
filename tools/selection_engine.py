@@ -68,6 +68,8 @@ class SelectionAnswer:
 
 
 def _question_direction(definition: AttributeDefinition) -> str | None:
+    if definition.direction is not None:
+        return definition.direction
     grant = "permit" in definition.options
     duty = "require" in definition.options
     return "grant" if grant and not duty else "duty" if duty and not grant else None

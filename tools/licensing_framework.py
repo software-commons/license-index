@@ -108,6 +108,7 @@ class AttributeDefinition:
     option_labels: Mapping[str, str] = field(default_factory=dict)
     consequences: Mapping[str, str] = field(default_factory=dict)
     parameters: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
+    direction: str | None = None
 
     def __post_init__(self):
         require(bool(_ID.fullmatch(self.id)), f"invalid attribute ID: {self.id!r}")
@@ -121,6 +122,8 @@ class AttributeDefinition:
         require(all(_ID.fullmatch(key) and values and set(values) <= DECISION_STATES
                     for key, values in self.activate_when.items()),
                 f"invalid activation rule for {self.id}")
+        require(self.direction in {None, "grant", "duty"},
+                f"invalid question direction for {self.id}")
         require(set(self.option_labels) <= set(self.options)
                 and all(isinstance(value, str) and value.strip()
                         for value in self.option_labels.values()),
@@ -168,7 +171,7 @@ class AttributeDefinition:
     def from_dict(cls, data: Mapping):
         require(isinstance(data, dict), "attribute definition must be an object")
         required = {"id", "category", "question", "complexity", "options"}
-        optional = {"activate_when", "option_labels", "consequences", "parameters"}
+        optional = {"activate_when", "option_labels", "consequences", "parameters", "direction"}
         require(required <= data.keys() and data.keys() <= required | optional,
                 "invalid attribute definition fields")
         activation = data.get("activate_when", {})
@@ -183,7 +186,7 @@ class AttributeDefinition:
                            for key, values in activation.items()},
             option_labels=data.get("option_labels", {}),
             consequences=data.get("consequences", {}),
-            parameters=data.get("parameters", {}),
+            parameters=data.get("parameters", {}), direction=data.get("direction"),
         )
 
     def to_dict(self):
@@ -193,7 +196,7 @@ class AttributeDefinition:
             "activate_when": {key: list(values) for key, values in self.activate_when.items()},
             "option_labels": dict(self.option_labels),
             "consequences": dict(self.consequences),
-            "parameters": _plain(self.parameters),
+            "parameters": _plain(self.parameters), "direction": self.direction,
         }
 
     def applies(self, answers: Mapping[str, str]) -> bool:
