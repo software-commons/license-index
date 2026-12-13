@@ -169,8 +169,8 @@ class GenerationSession:
         active = {}
         while pending:
             states = {identifier: record["decision"] for identifier, record in active.items()}
-            ready = [identifier for identifier in pending
-                     if self.by_id[identifier].applies(states)]
+            ready = sorted(identifier for identifier in pending
+                           if self.by_id[identifier].applies(states))
             if not ready:
                 break
             for identifier in ready:
@@ -661,6 +661,9 @@ class GenerationSession:
                 risks.append({"id": f"emerging-use-{identifier}", "kind": "risk",
                               "message": "Review the boundaries and practical effect of this AI-use restriction.",
                               "qualification": "procedural-uncertainty"})
+        # Notifications depend on the final decisions, not the path through
+        # the interactive questionnaire. This also stabilizes review.json.
+        risks.sort(key=lambda item: item["id"])
         return {"issues": issues, "risks": risks,
                 "unanswered_categories": [category for category in self.categories
                                           if category not in self.category_answers]}

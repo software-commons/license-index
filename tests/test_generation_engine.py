@@ -1273,6 +1273,39 @@ class PackageTests(unittest.TestCase):
         current.answer("commercial_redistribution", "no_preference")
         return current
 
+    def test_ready_package_independent_of_answer_insertion_order(self):
+        patent = AttributeDefinition(
+            id="patent_grant", category="patent", complexity=1,
+            question="Grant patent rights?", options=("permit", "no_preference"))
+        trademark = AttributeDefinition(
+            id="trademark_use", category="trademark", complexity=1,
+            question="Grant trademark rights?", options=("permit", "no_preference"))
+        clauses = (
+            clause("patent-grant", "Synthetic patent grant.",
+                   [("patent_grant", "permit")], order=30),
+            clause("trademark-grant", "Synthetic trademark grant.",
+                   [("trademark_use", "permit")], order=40),
+        )
+        def build(order):
+            current = GenerationSession(
+                (*definitions(), patent, trademark),
+                library(extra_clauses=clauses), knowledge_revision=REVISION,
+                allow_synthetic=True)
+            for category in current.categories:
+                current.answer(f"category:{category}",
+                               "specify" if category in {"usage", "patent", "trademark"}
+                               else "no_preference")
+            current.answer("usage", "permit")
+            for identifier in order:
+                current.answer(identifier, "permit")
+            self.assertEqual(current.package()["status"], "synthetic-test-only")
+            return current
+        first = build(("patent_grant", "trademark_use"))
+        second = build(("trademark_use", "patent_grant"))
+        self.assertEqual(first.package(), second.package())
+        self.assertEqual(first.package_archive(allow_synthetic=True),
+                         second.package_archive(allow_synthetic=True))
+
     def test_package_depends_on_final_decisions_not_edit_history(self):
         expected = self.ready().package()
         current = self.ready()
