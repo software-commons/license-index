@@ -500,6 +500,11 @@ class ClauseLibrary:
             if len(expresses) > 1:
                 _check(len(seen_expressions) == len(raw["expresses"]),
                        f"{identifier}: each expressed decision needs an exact meaning binding")
+                normative = [json.loads(claim["value"], object_pairs_hook=unique_fields)
+                             .get("expression") for claim in meanings
+                             if claim.get("category") == "normative"]
+                _check(all(expression in normative for expression in raw["expresses"]),
+                       f"{identifier}: each operative expression needs normative meaning evidence")
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
             for claim in (*meanings, selected["reuse"], selected["composition"]):

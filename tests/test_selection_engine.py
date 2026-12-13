@@ -902,6 +902,15 @@ class FrameworkTests(unittest.TestCase):
         different_revision["claims"][1]["claim"]["scope"] = {"revision": "b" * 64}
         self.assertFalse(KnowledgeSnapshot._from_pinned_export(
             different_revision, (definition("commercial_use"),)).candidates[0].facts)
+        for revision in (True, 1.0, "1"):
+            forged_source = json.loads(json.dumps(export))
+            forged_source["claims"][1]["claim"]["value"] = json.dumps({
+                **mapping_value,
+                "source_claim": {**source_ref, "revision": revision}})
+            with self.subTest(revision=revision), self.assertRaisesRegex(
+                    DataError, "invalid selected attribute mapping source reference"):
+                KnowledgeSnapshot._from_pinned_export(
+                    forged_source, (definition("commercial_use"),))
         no_premise = json.loads(json.dumps(export))
         no_premise["claims"][1]["dependencies"] = []
         with self.assertRaisesRegex(DataError, "does not bind its source"):

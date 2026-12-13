@@ -1312,6 +1312,11 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "bound decision direction"):
             checked([identity, reversed_grant, reversed_duty,
                      mixed_reuse, mixed_composition])
+        derived_duty = {**mixed_duty, "category": "derived",
+                        "modality": "descriptive"}
+        with self.assertRaisesRegex(ClauseError, "selected meaning does not support"):
+            checked([identity, mixed_grant, derived_duty,
+                     mixed_reuse, mixed_composition])
         mixed_library = checked([identity, mixed_grant, mixed_duty,
                                  mixed_reuse, mixed_composition])
         self.assertEqual(mixed_library._compose_unchecked(
@@ -1322,6 +1327,23 @@ class ClauseTests(unittest.TestCase):
             mixed_library.validate_rule_references((AttributeDefinition(
                 id="usage", category="usage", question="Use?", complexity=1,
                 options=("permit", "no_preference")),))
+        record["expresses"][1]["decision"] = "permit"
+        record["qualifications"]["meaning"] = MEANING
+        two_grants = selected_row(MEANING, "meaning", "clause-meaning")
+        two_grants["value"] = json.dumps({
+            **json.loads(two_grants["value"]), "expression": record["expresses"][0]})
+        descriptive_second = selected_row(duty_ref, "meaning", "clause-meaning")
+        descriptive_second["category"] = "derived"
+        descriptive_second["modality"] = "descriptive"
+        descriptive_second["value"] = json.dumps({
+            **json.loads(descriptive_second["value"]),
+            "expression": record["expresses"][1]})
+        two_reuse = selected_row(REUSE, "reuse", "clause-reuse")
+        two_composition = selected_row(COMPOSITION, "composition", "clause-composition")
+        record["qualifications"]["meaning"] = [MEANING, duty_ref]
+        with self.assertRaisesRegex(ClauseError, "operative expression needs normative"):
+            checked([identity, two_grants, descriptive_second,
+                     two_reuse, two_composition])
         record["qualifications"]["meaning"] = MEANING
         record["expresses"] = [{"attribute": "usage", "decision": "permit"}]
         with self.assertRaisesRegex(ClauseError, "affirmative"):

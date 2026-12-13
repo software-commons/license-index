@@ -301,6 +301,14 @@ def load_attribute_bindings(path: Path | bytes, revision: str, *,
     return _selected_mapping_bindings(selected_claims, data["bindings"])
 
 
+def _exact_claim_ref(value):
+    return (isinstance(value, dict)
+            and value.keys() == {"kind", "id", "revision"}
+            and value.get("kind") == "claim"
+            and isinstance(value.get("id"), str) and bool(value["id"])
+            and type(value.get("revision")) is int and value["revision"] >= 1)
+
+
 def _selected_mapping_bindings(claims, declared):
     """Project every selected mapping claim, including ones absent from the old manifest.
 
@@ -334,6 +342,8 @@ def _selected_mapping_bindings(claims, declared):
                     "conditions", "applicability"}
                 and value["schema"] == ATTRIBUTE_BINDING_SCHEMA,
                 f"unsupported selected attribute mapping value: {key}")
+        require(_exact_claim_ref(value["source_claim"]),
+                f"invalid selected attribute mapping source reference: {key}")
         if key not in declared_refs:
             bindings.append({
                 "claim": value["source_claim"],
@@ -813,9 +823,12 @@ class KnowledgeSnapshot:
                                             object_pairs_hook=unique_fields)
             except (KeyError, TypeError, ValueError) as error:
                 raise DataError(f"mapping claim has no structured value: {mapping_key}") from error
-            require(recorded_value == expected_value
-                    and any(dependency.get("basis") == ref
-                            and dependency.get("relation") == "premise"
+            require(isinstance(recorded_value, dict)
+                    and _exact_claim_ref(recorded_value.get("source_claim"))
+                    and encode(recorded_value) == encode(expected_value)
+                    and any(dependency.get("relation") == "premise"
+                            and _exact_claim_ref(dependency.get("basis"))
+                            and dependency["basis"] == ref
                             for dependency in mapping_item.get("dependencies", ())),
                     f"selected mapping claim does not bind its source and output: {mapping_key}")
             conditions = tuple(dict.fromkeys([
