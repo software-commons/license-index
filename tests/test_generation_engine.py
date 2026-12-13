@@ -1283,6 +1283,15 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in scoped.matching_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-a"})],
             ["usage-rule"])
+        scoped_both = checked({**selected, "scope": {**selected["scope"],
+                                                     "jurisdiction": "zone-a",
+                                                     "source-commit": "source-a"}})
+        self.assertEqual(scoped_both.matching_rules(
+            {"usage": "permit"}, context={"jurisdiction": "zone-b",
+                                           "source-commit": "source-b"}), [])
+        with self.assertRaisesRegex(ClauseError, "selected rule scope conflicts"):
+            scoped_both.matching_rules({"usage": "permit"}, context={
+                "jurisdiction": "zone-a", "source-commit": "source-b"})
         self.assertEqual(scoped.unresolved_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-a"}), [])
         holder = checked({**selected, "scope": {**selected["scope"],

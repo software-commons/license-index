@@ -292,7 +292,8 @@ def _format_selection(result):
             for evidence in evaluation["evidence"]:
                 _append_evaluated_evidence(lines, evidence, evidence_label)
         remaining_terms = {key: value for key, value in recommended.get("known_terms", {}).items()
-                           if key not in recommended["evaluations"]}
+                           if (key not in recommended["evaluations"]
+                               or recommended["evaluations"][key]["outcome"] == "skipped")}
         for attribute_id, facts in remaining_terms.items():
             for fact in facts:
                 claim = fact.get("claim") or {}

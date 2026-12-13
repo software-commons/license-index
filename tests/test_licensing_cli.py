@@ -43,13 +43,22 @@ class LicensingCliTests(unittest.TestCase):
             "next_question": None, "uncertain_alternatives_count": 0,
             "front_runners": [], "alternatives": [],
             "recommended": {"id": "a" * 32, "name": "Fixture", "edition": "1",
-                            "identifiers": ["Fixture-1"], "evaluations": {},
-                            "known_terms": {}},
+                            "identifiers": ["Fixture-1"],
+                            "evaluations": {"notice": {"outcome": "skipped"}},
+                            "known_terms": {"notice": [{
+                                "state": "require", "statement": "Keep the notice.",
+                                "claim": {"id": "notice-duty", "revision": 1},
+                                "conditions": [], "limitations": ["In redistributed copies"],
+                                "scope": {"activity": "redistribution"},
+                                "applicability": {}}]}},
         }
         human = _format_selection(result)
         self.assertIn("Retrieve SPDX-keyed text (verify the edition and notices): "
                       "license-index text Fixture-1", human)
         self.assertNotIn("Retrieve exact text", human)
+        self.assertIn("Other selected term, notice: require", human)
+        self.assertIn("Keep the notice.", human)
+        self.assertIn("In redistributed copies", human)
 
     def test_snapshot_contract_requires_selected_claim_and_reviewed_mapping(self):
         try:

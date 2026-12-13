@@ -563,12 +563,12 @@ class ClauseLibrary:
         for rule in self.rules:
             if not _match(rule["when"], decisions):
                 continue
-            _check(not any(key in context and context[key] != value
-                           for key, value in rule["selected_scope"].items()),
-                   f"rule {rule['id']}: selected rule scope conflicts with frozen evidence")
             if any(key in context and context[key] != value
                    for key, value in rule["applicability"].items()):
                 continue
+            _check(not any(key in context and context[key] != value
+                           for key, value in rule["selected_scope"].items()),
+                   f"rule {rule['id']}: selected rule scope conflicts with frozen evidence")
             missing = sorted(key for key in rule["applicability"] if key not in context)
             if missing:
                 unresolved.append({"id": rule["id"], "kind": rule["kind"],
