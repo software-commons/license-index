@@ -487,12 +487,15 @@ def _complete_generation_scope(library, context):
         for number, value in enumerate(values, 1):
             _print_line(f"  {number}. {value.replace('-', ' ')}")
         response = _read_line("Scope detail number:")
-        require(response.isdigit() and 0 <= int(response) <= len(values),
+        require(response.isdigit(),
                 "choose an available qualified scope detail or 0 to skip")
-        if response == "0":
+        number = int(response)
+        require(0 <= number <= len(values),
+                "choose an available qualified scope detail or 0 to skip")
+        if number == 0:
             skipped.add(key)
         else:
-            context[key] = values[int(response) - 1]
+            context[key] = values[number - 1]
 
 
 def generate_command(catalog, args):

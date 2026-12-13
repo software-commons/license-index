@@ -61,15 +61,20 @@ class LicensingCliTests(unittest.TestCase):
             "binary": {"applicability": {"material": "software", "activity": "use",
                                           "distribution": "binary"},
                        "selected_scope": {}},
+            "source-package": {"applicability": {"material": "software", "activity": "use",
+                                                 "distribution": "source"},
+                               "selected_scope": {}},
         }, rules=())
         base = {"material": "software", "activity": "use", "audience": "individual"}
         with patch("tools.licensing_cli._read_line", return_value="1"), \
              patch("tools.licensing_cli._print_line"):
             self.assertEqual(_complete_generation_scope(library, dict(base)),
                              {**base, "distribution": "binary"})
-        with patch("tools.licensing_cli._read_line", return_value="0"), \
-             patch("tools.licensing_cli._print_line"):
-            self.assertEqual(_complete_generation_scope(library, dict(base)), base)
+        for skip in ("0", "00"):
+            with self.subTest(skip=skip), \
+                 patch("tools.licensing_cli._read_line", return_value=skip), \
+                 patch("tools.licensing_cli._print_line"):
+                self.assertEqual(_complete_generation_scope(library, dict(base)), base)
 
     def test_spdx_text_route_does_not_claim_edition_equality(self):
         result = {
