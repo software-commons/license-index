@@ -715,10 +715,9 @@ class SelectionSession:
         chosen = min(near, key=lambda item: (item["complexity"], -item["score"], item["attribute_id"]))
         definition = self.definitions[chosen["attribute_id"]]
         question = definition.to_dict()
-        if (definition.id == "reinstatement_after_cure"
-                and self.snapshot.question_vocabulary_qualification not in
-                {"selected-sces", "synthetic"}):
-            question["consequences"].pop("explicit_absence", None)
+        # Selected term claims do not qualify arbitrary catalog consequences.
+        if self.snapshot.question_vocabulary_qualification not in {"selected-sces", "synthetic"}:
+            question["consequences"] = {}
         return {**question,
                 "selection_score": round(chosen["score"], 8),
                 "known_candidates": chosen["known_candidates"],

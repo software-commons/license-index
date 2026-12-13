@@ -285,14 +285,11 @@ class GenerationSession:
                     yield identifier, name, rule
 
     def _consequences(self, definition):
-        consequences = dict(definition.consequences)
-        if (definition.id == "reinstatement_after_cure"
-                and self.question_vocabulary_qualification not in
-                {"selected-sces", "synthetic"}):
-            # This working-tree statement predicts a legal consequence of
-            # omission. It must not reach users before vocabulary selection.
-            consequences.pop("explicit_absence", None)
-        return consequences
+        # The catalog is explanatory prose, not selected legal evidence unless
+        # its exact vocabulary has its own validated qualification.
+        if self.question_vocabulary_qualification not in {"selected-sces", "synthetic"}:
+            return {}
+        return dict(definition.consequences)
 
     def _question(self, definition, *, kind="attribute"):
         return {"id": definition.id, "kind": kind, "category": definition.category,

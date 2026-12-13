@@ -159,8 +159,8 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("commercial_use", "prohibit")
         current.answer("commercial_redistribution", "prohibit")
         summary = current.package()["summary.txt"]
-        self.assertIn("You are asking the draft to restrict commercial redistribution.", summary)
-        self.assertIn("Drafting note:", summary)
+        self.assertIn("commercial product? prohibit.", summary)
+        self.assertNotIn("Drafting note:", summary)
         self.assertNotIn("would need separate permission", summary)
         self.assertNotIn("Intended effect:", summary)
 
@@ -311,6 +311,21 @@ class QuestionnaireTests(unittest.TestCase):
         warning = next(row["message"] for row in current.analyze()["risks"]
                        if row["id"] == "omitted-termination")
         self.assertIn("no contractual termination or reinstatement", warning)
+
+    def test_unselected_second_attribute_consequence_is_hidden_everywhere(self):
+        explained = AttributeDefinition(
+            id="usage", category="usage", question="May recipients run it?",
+            complexity=1, options=("permit", "no_preference"),
+            consequences={"permit": "Unqualified legal effect assertion."})
+        snapshot = KnowledgeSnapshot(
+            REVISION, (explained,), (), "synthetic", None,
+            "unqualified-working-tree")
+        current = GenerationSession(snapshot, library(), allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        self.assertEqual(current.next_question()["consequences"], {})
+        current.answer("usage", "permit")
+        self.assertNotIn("Unqualified legal effect assertion.",
+                         current.package()["summary.txt"])
 
     def test_unselected_question_consequences_do_not_make_legal_claims(self):
         root = Path(__file__).resolve().parents[1]
@@ -1946,10 +1961,37 @@ class PackageTests(unittest.TestCase):
         self.assertNotIn("PROJECT_NAME", current.variables)
         current.answer("variable:PROJECT_NAME", "Project-One")
         self.assertEqual(current.package()["LICENSE"], "Recipients may run Project-One.\n")
-        with self.assertRaisesRegex(ClauseError, "single identifier token"):
-            library_under_test._compose_unchecked(
-                {"usage": "permit"},
-                variables={"PROJECT_NAME": "Project. No warranty applies"})
+        rejected = library_under_test._compose_unchecked(
+            {"usage": "permit"},
+            variables={"PROJECT_NAME": "Project. No warranty applies"})
+        self.assertIsNone(rejected["text"])
+        self.assertIn("PROJECT_NAME", rejected["unsupported"][0]["variables"])
+
+    def test_stale_variable_does_not_block_valid_revised_composition(self):
+        original = clause("named-permit", "Permit {{PROJECT_NAME}}.",
+                          [("usage", "permit")], order=1)
+        changed = clause("named-prohibit", "Prohibit {{PROJECT_NAME}}.",
+                         [("usage", "prohibit")], order=1)
+        plain = clause("plain-prohibit", "Prohibit use.",
+                       [("usage", "prohibit")], order=2)
+        for record, allowed in ((original, "OLD"), (changed, "NEW")):
+            record["variables"] = ["PROJECT_NAME"]
+            record["variable_contracts"] = {
+                "PROJECT_NAME": {"kind": "enum", "values": [allowed]}}
+        catalog = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [original, changed, plain], "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession((definitions()[0],), catalog,
+                                    knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("variable:PROJECT_NAME", "OLD")
+        self.assertEqual(current.package()["LICENSE"], "Permit OLD.\n")
+        current.revise("usage", "prohibit")
+        self.assertEqual(current.package()["LICENSE"], "Prohibit use.\n")
+        self.assertEqual(current.variables["PROJECT_NAME"], "OLD")
 
     def test_disjoint_clause_scopes_do_not_intersect_variable_contracts(self):
         us = clause("us-use", "US {{PROJECT_NAME}}.", [("usage", "permit")])
@@ -1971,9 +2013,10 @@ class PackageTests(unittest.TestCase):
                                            variables={"PROJECT_NAME": value})
                 self.assertEqual(rendered["text"],
                                  f"{jurisdiction} {value}.\n")
-        with self.assertRaisesRegex(ClauseError, "qualified exact choices"):
-            checked.compose({"usage": "permit"}, context={"jurisdiction": "US"},
-                            variables={"PROJECT_NAME": "EUPROJECT"})
+        rejected = checked.compose({"usage": "permit"}, context={"jurisdiction": "US"},
+                                   variables={"PROJECT_NAME": "EUPROJECT"})
+        self.assertIsNone(rejected["text"])
+        self.assertIn("PROJECT_NAME", rejected["unsupported"][0]["variables"])
         current = GenerationSession((definitions()[0],), checked,
                                     knowledge_revision=REVISION,
                                     allow_synthetic=True,
@@ -2016,9 +2059,10 @@ class PackageTests(unittest.TestCase):
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": [record], "rules": []}
         checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
-        with self.assertRaisesRegex(ClauseError, "single identifier token"):
-            checked.compose({"usage": "permit"},
-                            variables={"PROJECT_NAME": "{{RECIPIENT}}"})
+        rejected = checked.compose({"usage": "permit"},
+                                   variables={"PROJECT_NAME": "{{RECIPIENT}}"})
+        self.assertIsNone(rejected["text"])
+        self.assertIn("PROJECT_NAME", rejected["unsupported"][0]["variables"])
 
     def test_live_definitions_with_empty_qualified_library_report_unsupported(self):
         root = Path(__file__).resolve().parents[1]

@@ -756,11 +756,9 @@ class ClauseLibrary:
                      and all(context.get(key) == value
                              for key, value in row["applicability"].items())
                      and _selected_scope_applies(row["selected_scope"], context)]
-        for name, value in variables.items():
-            relevant = {row["id"] for row in potential if name in row["variables"]}
-            if relevant:
-                self.validate_variable(name, value, context=context,
-                                       clause_ids=relevant, any_match=True)
+        # Validate each variable only against a composition that uses it.
+        # A revised answer can leave an old value in session state while a
+        # different qualified alternative no longer needs that variable.
         eligible = [row for row in potential
                     if not set(row["variables"]) & unavailable_variables]
         choices = {

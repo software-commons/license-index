@@ -1167,6 +1167,22 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["id"], "plain")
         self.assertEqual(session.inspect_candidates()[1]["tier"], "conditional")
 
+    def test_unselected_second_attribute_consequence_is_hidden(self):
+        explained = AttributeDefinition(
+            id="use", category="usage", question="May users run it?", complexity=1,
+            options=("permit", "prohibit", "no_preference"),
+            consequences={"permit": "Unqualified legal effect assertion."})
+        candidates = KnowledgeSnapshot.from_fixture((explained,), [
+            {"id": "a", "name": "A", "facts": {"use": "permit"}},
+            {"id": "b", "name": "B", "facts": {"use": "prohibit"}},
+        ]).candidates
+        snapshot = KnowledgeSnapshot("synthetic-unselected", (explained,),
+                                     candidates, "synthetic", None,
+                                     "unqualified-working-tree")
+        question = SelectionSession(snapshot).next_question()
+        self.assertEqual(question["id"], "use")
+        self.assertEqual(question["consequences"], {})
+
     def test_unselected_cure_consequence_is_hidden_in_selection(self):
         shared = load_definitions(Path(__file__).resolve().parents[1]
                                   / "licensing/attributes/v1.json")

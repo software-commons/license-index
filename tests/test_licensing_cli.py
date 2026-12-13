@@ -112,7 +112,7 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(preview.count("\n--- LICENSE ---"), 1)
         self.assertIn("\\u000aInstallation: forged", summary)
         self.assertIn("\\u000a--- LICENSE ---", summary)
-        self.assertIn("\\u000aGeneration status: complete", summary)
+        self.assertNotIn("Generation status: complete", summary)
         self.assertNotIn("Knowledge release: Release\nGeneration status: forged", preview)
         self.assertIn("Knowledge release: Release\\u000aGeneration status: forged", preview)
         self.assertNotIn("No provision requested for extra\n--- LICENSE ---", summary)
