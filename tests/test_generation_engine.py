@@ -305,6 +305,21 @@ class QuestionnaireTests(unittest.TestCase):
                        if row["id"] == "omitted-termination")
         self.assertIn("no contractual termination or reinstatement", warning)
 
+    def test_unselected_question_consequences_do_not_make_legal_claims(self):
+        root = Path(__file__).resolve().parents[1]
+        shipped = load_definitions(root / "licensing/attributes/v1.json")
+        catalog = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+        current = GenerationSession(shipped, ClauseLibrary(catalog),
+                                    knowledge_revision=catalog["knowledge_revision"])
+        current.answer("category:termination", "specify")
+        current.answer("termination_for_breach", "require")
+        question = current.next_question()
+        self.assertEqual(question["id"], "reinstatement_after_cure")
+        self.assertNotIn("explicit_absence", question["consequences"])
+        current.answer("reinstatement_after_cure", "explicit_absence")
+        summary = current.package()["summary.txt"]
+        self.assertNotIn("effect of curing", summary)
+
     def test_large_integer_parameter_is_finite_without_float_conversion(self):
         current = session()
         current.answer("category:commercial", "specify")

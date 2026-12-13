@@ -252,11 +252,21 @@ class GenerationSession:
                         and name not in record["parameters"]):
                     yield identifier, name, rule
 
+    def _consequences(self, definition):
+        consequences = dict(definition.consequences)
+        if (definition.id == "reinstatement_after_cure"
+                and self.question_vocabulary_qualification not in
+                {"selected-sces", "synthetic"}):
+            # This working-tree statement predicts a legal consequence of
+            # omission. It must not reach users before vocabulary selection.
+            consequences.pop("explicit_absence", None)
+        return consequences
+
     def _question(self, definition, *, kind="attribute"):
         return {"id": definition.id, "kind": kind, "category": definition.category,
                 "text": definition.question, "options": list(definition.options),
                 "option_labels": dict(definition.option_labels),
-                "consequences": dict(definition.consequences),
+                "consequences": self._consequences(definition),
                 "complexity": definition.complexity}
 
     def next_question(self):
@@ -729,7 +739,7 @@ class GenerationSession:
         for row in specification["decisions"]:
             definition = self.by_id[row["attribute"]]
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
-            consequence = definition.consequences.get(row["decision"])
+            consequence = self._consequences(definition).get(row["decision"])
             lines.append(f"{definition.question} {label}.")
             if consequence:
                 lines.append(f"  Drafting note: {consequence}")

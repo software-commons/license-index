@@ -762,11 +762,20 @@ class SelectionSession:
                         for candidate in active_candidates}
             conflicts = [key for key in mandatory
                          if any(row[key] == "conflict" for row in outcomes.values())]
-            single_revision_suffices = any(
-                any(all(other_key == key or outcome != "conflict"
-                        for other_key, outcome in row.items())
-                    for row in outcomes.values())
-                for key in conflicts)
+            # Re-evaluate prerequisites after each possible revision. A child
+            # answer may become inactive when its mandatory parent is relaxed.
+            for key in conflicts:
+                revised = SelectionSession(self.snapshot)
+                revised.answers = dict(self.answers)
+                revised.context_skips = set(self.context_skips)
+                revised.answers[key] = SelectionAnswer(
+                    key, "no_preference", mandatory[key].strength)
+                revised.context_skips = {item for item in revised.context_skips
+                                         if item[0] != key}
+                if any(item["tier"] != "excluded"
+                       for item in revised.inspect_candidates()):
+                    single_revision_suffices = True
+                    break
         return {
             **self.progress(),
             "status": ("no_substantive_answers" if not substantive

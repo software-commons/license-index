@@ -1590,6 +1590,26 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("Multiple mandatory", result["reconsideration"])
         self.assertNotIn("c", _format_selection(result).split("Evidenced conflicts:", 1)[1].split("\n", 1)[0])
 
+    def test_parent_revision_deactivates_child_when_reconsidering_conflict(self):
+        definitions = (
+            definition("parent"),
+            definition("child", activate_when={"parent": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {
+                "parent": "prohibit", "child": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("parent", "permit", strength="mandatory")
+        session.answer("child", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["status"], "no_candidate")
+        self.assertTrue(result["single_revision_suffices"])
+        self.assertEqual(result["candidate_count"], 0)
+        session.revise("parent", "no_preference")
+        self.assertEqual(session.progress()["candidate_count"], 1)
+        self.assertEqual(len(session.progress()["inactive_answers"]), 1)
+
     def test_impossible_combination_and_new_license_without_engine_edit(self):
         definitions = (definition("use"), definition("share"))
         rows = [
