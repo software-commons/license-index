@@ -900,8 +900,23 @@ class ClauseTests(unittest.TestCase):
                                           "activity": "use",
                                           "representation": "source-form"})
         self.assertEqual(matched["text"], "Synthetic text.\n")
-        self.assertEqual(matched["clauses"][0]["selected_scope"],
-                         {"representation": "source-form"})
+        self.assertEqual(matched["clauses"][0]["selected_scope"]["representation"],
+                         "source-form")
+        for field in ("revision", "provenance"):
+            with self.subTest(scope_field=field):
+                scoped_reuse = checked([identity, meaning,
+                                       {**reuse, "scope": {**reuse["scope"],
+                                                           field: "source-a"}},
+                                       composition])
+                self.assertIsNone(scoped_reuse.compose(
+                    {"usage": "permit"}, context={"material": "software",
+                                                  "activity": "use",
+                                                  field: "source-b"})["text"])
+                self.assertEqual(scoped_reuse.compose(
+                    {"usage": "permit"}, context={"material": "software",
+                                                  "activity": "use",
+                                                  field: "source-a"})["text"],
+                    "Synthetic text.\n")
         record["applicability"] = {"material": "software"}
         with self.assertRaisesRegex(ClauseError, "selected meaning scope"):
             checked([identity,

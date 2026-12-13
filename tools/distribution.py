@@ -1193,6 +1193,15 @@ def licensing_catalog_bytes(catalog, report):
     return frozen
 
 
+def _selected_licensing_claims(claims):
+    """Detect engine claims even when their selected scope has ordinary keys."""
+    return any(row["claim"].get("predicate") == "attribute-mapping"
+               or row["claim"].get("predicate", "").startswith("clause-")
+               or any(key.startswith("licensing-")
+                      for key in row["claim"].get("scope", {}))
+               for row in claims)
+
+
 def legacy_licensing_inputs(catalog, report, claims):
     """Use only an empty engine catalog with a pre-engine qualified release."""
     from .clause_library import ClauseLibrary
@@ -1202,8 +1211,7 @@ def legacy_licensing_inputs(catalog, report, claims):
     require(report is not None, "legacy licensing inputs require an active release")
     require(not read_clause_record_bytes(catalog.root),
             "pre-engine release cannot use unqualified clause records")
-    require(not any(any(key.startswith("licensing-") for key in row["claim"]["scope"])
-                    for row in claims),
+    require(not _selected_licensing_claims(claims),
             "selected licensing facts require catalogs at the frozen qualified source")
     definitions = _exact_file(catalog.root / LICENSING_CATALOGS[0])
     bindings = _exact_file(catalog.root / LICENSING_CATALOGS[1])
@@ -1241,8 +1249,7 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
             # Older data-only fixtures and discovery inputs have no engine package.
             return {"attributes": 0, "clauses": 0, "composition_rules": 0}
         require((catalog.root / DISCOVERY_EXPORT).is_file()
-                and not any(any(key.startswith("licensing-") for key in row["claim"]["scope"])
-                            for row in claims),
+                and not _selected_licensing_claims(claims),
                 "licensing catalogs are required outside a legacy offline bundle")
         # A legacy archive has no adaptive projection or selected licensing facts.
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}

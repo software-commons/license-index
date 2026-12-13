@@ -319,12 +319,10 @@ class ClauseLibrary:
                 role=role, target=binding_target, subject=subject)
         scope_guard = {}
         if not self.synthetic:
-            # Edition and representation can identify the controlled source
-            # rather than a user-facing licensing activity. They need no
-            # questionnaire answer, but an explicit conflicting context must
-            # never receive text qualified under a different scope.
+            # Documentary source scope need not become a questionnaire
+            # answer, but an explicit conflicting context cannot receive text.
             for role in ("meaning", "reuse", "composition"):
-                for field in ("edition", "representation"):
+                for field in _CLAUSE_SCOPE_METADATA:
                     value = selected[role]["scope"].get(field)
                     if value is not None:
                         _check(field not in scope_guard or scope_guard[field] == value,

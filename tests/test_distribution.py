@@ -18,6 +18,24 @@ from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, 
 
 
 class DistributionTests(unittest.TestCase):
+    def test_legacy_release_rejects_selected_mapping_with_ordinary_scope(self):
+        from tools.distribution import legacy_licensing_inputs
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in ("licensing/attributes/v1.json",
+                         "licensing/attribute-bindings/v1.json",
+                         "licensing/clauses/v1.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((Path(__file__).resolve().parent.parent / name).read_bytes())
+            catalog = SimpleNamespace(root=root)
+            report = {"release": "adaptive-attribute-reference-0-2-72"}
+            self.assertEqual(len(legacy_licensing_inputs(catalog, report, [])), 3)
+            selected = [{"claim": {"predicate": "attribute-mapping", "scope": {
+                "edition": "2.0", "material": "software", "activity": "use"}}}]
+            with self.assertRaisesRegex(DataError, "selected licensing facts"):
+                legacy_licensing_inputs(catalog, report, selected)
+
     def test_legacy_offline_rebundle_does_not_read_missing_catalogs(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
