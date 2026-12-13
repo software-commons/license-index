@@ -94,6 +94,19 @@ class GenerationSession:
         self.by_id = {definition.id: definition for definition in self.definitions}
         _check(len(self.by_id) == len(self.definitions) and bool(self.definitions),
                "generation requires unique shared attribute definitions")
+        variable_sources = {}
+        for definition in self.definitions:
+            names = set(definition.parameters)
+            if "conditional" in definition.options:
+                names.add("condition")
+            for name in names:
+                variable = f"{definition.id}_{name}".upper()
+                source = (definition.id, name)
+                _check(variable not in variable_sources or variable_sources[variable] == source,
+                       f"ambiguous license text variable {variable}: "
+                       f"{variable_sources.get(variable)} and {source}")
+                variable_sources[variable] = source
+        self._parameter_variables = frozenset(variable_sources)
         _check(library.knowledge_revision == knowledge_revision,
                "clause library and attribute knowledge revisions differ")
         _check(not library.synthetic or allow_synthetic,
@@ -341,13 +354,18 @@ class GenerationSession:
             _check(identifier in self._active_records()
                    and self.answers[identifier]["decision"] == "conditional",
                    "condition question is not currently applicable")
-            value = _validate_parameter(decision, {"type": "string"}, question_id)
+            rule = self.by_id[identifier].parameters.get("condition", {"type": "string"})
+            _check(_parameter_applies(rule, "conditional"),
+                   f"condition is not applicable to the {identifier} decision")
+            value = _validate_parameter(decision, rule, question_id)
             self.answers[identifier]["parameters"]["condition"] = value
             stored = {"question": question_id, "value": value}
         elif question_id.startswith("variable:"):
             name = question_id.partition(":")[2]
             _check(re.fullmatch(r"[A-Z][A-Z0-9_]*", name) is not None,
                    "invalid license text variable")
+            _check(name not in self._parameter_variables,
+                   f"{name} is reserved for an attribute parameter")
             _check(isinstance(decision, str) and decision.strip() == decision
                    and bool(decision) and decision.isprintable(),
                    "license text value must be explicit single-line text")
@@ -369,7 +387,7 @@ class GenerationSession:
                 allowed_parameters.add("condition")
             _check(set(supplied) <= allowed_parameters,
                    f"unknown parameter for {question_id}")
-            _check(all(name == "condition" or _parameter_applies(definition.parameters[name], choice)
+            _check(all(_parameter_applies(definition.parameters.get(name, {"type": "string"}), choice)
                        for name in supplied),
                    f"parameter is not applicable to the {question_id} decision")
             validated = {name: _validate_parameter(value, definition.parameters.get(name, {"type": "string"}),

@@ -92,6 +92,51 @@ def session(*, rules=(), extra_clauses=()):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_parameter_placeholders_cannot_alias_across_attributes(self):
+        colliding = (
+            AttributeDefinition(
+                id="a_b", category="usage", question="First?", complexity=1,
+                options=("permit", "no_preference"),
+                parameters={"c": {"type": "string", "prompt": "First detail?"}}),
+            AttributeDefinition(
+                id="a", category="usage", question="Second?", complexity=1,
+                options=("permit", "no_preference"),
+                parameters={"b_c": {"type": "string", "prompt": "Second detail?"}}),
+        )
+        empty = ClauseLibrary({"schema_version": "1.0.0",
+                               "knowledge_revision": REVISION,
+                               "clauses": [], "rules": []})
+        with self.assertRaisesRegex(GenerationError,
+                                    "ambiguous license text variable A_B_C"):
+            GenerationSession(colliding, empty, knowledge_revision=REVISION)
+
+    def test_condition_replay_honors_declared_format(self):
+        definition = AttributeDefinition(
+            id="use_software", category="usage", question="Use?", complexity=1,
+            options=("conditional", "no_preference"),
+            parameters={"condition": {
+                "type": "string", "prompt": "Which projects?",
+                "required_when": ["conditional"], "min": 4, "max": 8,
+                "pattern": r"[A-Z]+"}})
+        empty = ClauseLibrary({"schema_version": "1.0.0",
+                               "knowledge_revision": REVISION,
+                               "clauses": [], "rules": []})
+        current = GenerationSession((definition,), empty, knowledge_revision=REVISION)
+        current.answer("category:usage", "specify")
+        current.answer("use_software", "conditional",
+                       parameters={"condition": "ALPHA"})
+        revision = current.revision
+        for invalid in ("abc", "TOOLONGER", "lower"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(GenerationError):
+                    current.answer("condition:use_software", invalid)
+                self.assertEqual(current.revision, revision)
+                self.assertEqual(current.answers["use_software"]["parameters"]["condition"],
+                                 "ALPHA")
+        current.answer("condition:use_software", "BETA")
+        self.assertEqual(current.answers["use_software"]["parameters"]["condition"],
+                         "BETA")
+
     def test_unqualified_commercial_question_describes_intent_only(self):
         root = Path(__file__).resolve().parent.parent
         definitions = load_definitions(root / "licensing/attributes/v1.json")
