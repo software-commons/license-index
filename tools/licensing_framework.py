@@ -868,12 +868,37 @@ class KnowledgeSnapshot:
                             and dependency.get("claim") == mapping_ref
                             for dependency in mapping_item.get("dependencies", ())),
                     f"selected mapping claim does not bind its source and output: {mapping_key}")
+            # A selected source claim can already carry normalized qualifiers.
+            # Mapping it to another question must retain those qualifiers.
+            try:
+                premise_value = json.loads(claim["value"], object_pairs_hook=unique_fields)
+            except (ValueError, KeyError, TypeError):
+                premise_value = None
+            source_conditions = ()
+            source_applicability = {}
+            if isinstance(premise_value, dict) and premise_value.get("schema") == ATTRIBUTE_SCHEMA:
+                require(premise_value.keys() <= {"schema", "state", "conditions", "applicability"}
+                        and premise_value.get("state") == state
+                        and isinstance(premise_value.get("conditions", []), list)
+                        and all(isinstance(item, str) and item.strip()
+                                for item in premise_value.get("conditions", []))
+                        and isinstance(premise_value.get("applicability", {}), dict)
+                        and all(isinstance(field, str) and isinstance(value, str)
+                                for field, value in premise_value.get("applicability", {}).items()),
+                        f"invalid normalized premise qualifiers: {key}")
+                source_conditions = premise_value.get("conditions", ())
+                source_applicability = premise_value.get("applicability", {})
             conditions = tuple(dict.fromkeys([
-                *claim.get("conditions", ()), *mapping_claim.get("conditions", ()),
-                *binding.get("conditions", ())
+                *claim.get("conditions", ()), *source_conditions,
+                *mapping_claim.get("conditions", ()), *binding.get("conditions", ())
             ]))
-            applicability = binding.get("applicability", {})
-            require(isinstance(applicability, dict), f"invalid binding applicability: {key}")
+            mapped_applicability = binding.get("applicability", {})
+            require(isinstance(mapped_applicability, dict)
+                    and all(field not in mapped_applicability
+                            or mapped_applicability[field] == value
+                            for field, value in source_applicability.items()),
+                    f"binding applicability conflicts with normalized premise: {key}")
+            applicability = {**source_applicability, **mapped_applicability}
             source_scope = claim.get("scope", {})
             mapping_scope = mapping_claim.get("scope", {})
             require("licensing-attribute" not in mapping_scope

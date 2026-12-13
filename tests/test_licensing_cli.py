@@ -1000,6 +1000,28 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(parser().parse_args(["choose", "--json"]).command, "choose")
         self.assertEqual(parser().parse_args(["generate", "--json"]).command, "generate")
 
+    def test_archived_entity_without_optional_identity_scope_round_trips(self):
+        from tools.licensing_cli import _checked_archived_entities
+        from tools.qualification import _binding_specs
+
+        identifier = "00000000000040008000000000000123"
+        reference = {"kind": "claim", "id": "optional-scope-identity", "revision": 1}
+        entity = {
+            "id": identifier, "name": "Synthetic license", "kind": "license",
+            "state": "active", "candidate_ids": [identifier], "aliases": [],
+            "crosswalks": [], "relations": [], "identity_claim": reference,
+        }
+        bound, predicate, value, scope = next(_binding_specs(entity))
+        selected = {(bound["id"], bound["revision"]): {
+            **bound, "subject": "e-" + identifier, "predicate": predicate,
+            "value": value, "scope": scope, "polarity": "affirmative",
+        }}
+        snapshot = {"candidates": [{
+            "id": identifier, "name": "Synthetic license", "edition": "",
+            "identifiers": [],
+        }]}
+        _checked_archived_entities(snapshot, [entity], selected)
+
     def test_choose_replays_answers_and_reports_evidence_tiers(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

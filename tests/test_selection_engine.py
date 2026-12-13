@@ -912,6 +912,23 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        qualified_source = json.loads(json.dumps(export))
+        qualified_source["claims"][0]["claim"]["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1",
+            "state": "permit", "conditions": ["covered source activity"],
+            "applicability": {"representation": "source-form"}})
+        projected = KnowledgeSnapshot._from_pinned_export(
+            qualified_source, (definition("commercial_use"),))
+        qualified_fact = projected.candidates[0].facts["commercial_use"][0]
+        self.assertEqual(qualified_fact.conditions, ("covered source activity",))
+        self.assertEqual(qualified_fact.applicability, {"representation": "source-form"})
+        conflicting = json.loads(json.dumps(qualified_source))
+        mapped = json.loads(conflicting["claims"][1]["claim"]["value"])
+        mapped["applicability"] = {"representation": "binary-form"}
+        conflicting["claims"][1]["claim"]["value"] = json.dumps(mapped)
+        with self.assertRaisesRegex(DataError, "conflicts with normalized premise"):
+            KnowledgeSnapshot._from_pinned_export(
+                conflicting, (definition("commercial_use"),))
         tagged = json.loads(json.dumps(export))
         tagged["claims"][1]["claim"]["scope"] = {
             "licensing-attribute": "commercial_use"}
@@ -1461,6 +1478,22 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(evaluations["unresolved"], "unknown")
         self.assertEqual(evaluations["different-activity"], "inapplicable")
         self.assertEqual(progress["candidate_count"], 3)
+
+    def test_partial_patent_evidence_remains_a_useful_question(self):
+        patent = definition("patent_grant", options=(
+            "permit", "prohibit", "explicit_absence", "no_preference"),
+            direction="grant")
+        snapshot = KnowledgeSnapshot.from_fixture((patent,), [
+            {"id": "documented", "name": "Documented absence", "facts": {
+                "patent_grant": "explicit_absence"}},
+            {"id": "unknown", "name": "No selected patent term", "facts": {}},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "patent_grant")
+        self.assertEqual(question["known_candidates"], 1)
+        self.assertEqual(question["unknown_candidates"], 1)
+        self.assertEqual(session.answer("patent_grant", "prohibit")['candidate_count'], 2)
 
     def test_absent_grant_does_not_prove_express_prohibition(self):
         patent = definition("patent_grant", options=(

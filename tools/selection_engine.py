@@ -653,21 +653,24 @@ class SelectionSession:
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
-            if "unknown" in outcomes:
-                # A generic and a scoped finding can make the aggregate
-                # uncertain while an applicability follow-up remains useful.
-                if len(usable) < len(qualified):
-                    scoped_candidates += 1
-                states.append(None)
-                continue
-            if qualified and not usable:
+            state = outcomes if usable and any(
+                outcome not in {"unknown", "inapplicable"} for outcome in outcomes) else None
+            if state is None and qualified and len(usable) < len(qualified):
                 scoped_candidates += 1
-            states.append(outcomes if usable else None)
+            states.append(state)
         total_pairs = max(1, len(states) * (len(states) - 1) / 2)
         counts = Counter(state for state in states if state is not None)
         known = sum(counts.values())
         unknown = len(states) - known - scoped_candidates
-        distinct = (known * known - sum(count * count for count in counts.values())) / 2
+        # An unknown option is never evidence of a different legal answer.
+        # Compare only options resolved on both sides; documented outcomes
+        # versus wholly unknown candidates contribute the smaller signal below.
+        distinct = sum(left_count * right_count
+                       for i, (left, left_count) in enumerate(counts.items())
+                       for right, right_count in list(counts.items())[i + 1:]
+                       if any(a != b and a not in {"unknown", "inapplicable"}
+                              and b not in {"unknown", "inapplicable"}
+                              for a, b in zip(left, right)))
         known_unknown = known * unknown
         # Scoped findings are question signal, not generic proof. They justify
         # asking the attribute and then a precise applicability followup, but

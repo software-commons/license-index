@@ -144,7 +144,7 @@ def _checked_archived_entities(snapshot, entities, selected):
         expected_ids = sorted({item["key"] for item in entity["crosswalks"]
                                if item.get("origin") == "spdx"})
         require(candidate.get("name") == entity["name"]
-                and candidate.get("edition") == entity["identity_scope"].get("edition", "")
+                and candidate.get("edition") == entity.get("identity_scope", {}).get("edition", "")
                 and candidate.get("identifiers") == expected_ids,
                 "offline candidate identity or SPDX keys differ from qualified entity")
 
