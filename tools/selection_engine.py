@@ -697,7 +697,13 @@ class SelectionSession:
         # Comparable information values favor shorter, simpler questions.
         near = [item for item in scores if item["score"] >= 0.95 * best]
         chosen = min(near, key=lambda item: (item["complexity"], -item["score"], item["attribute_id"]))
-        return {**self.definitions[chosen["attribute_id"]].to_dict(),
+        definition = self.definitions[chosen["attribute_id"]]
+        question = definition.to_dict()
+        if (definition.id == "reinstatement_after_cure"
+                and self.snapshot.question_vocabulary_qualification not in
+                {"selected-sces", "synthetic"}):
+            question["consequences"].pop("explicit_absence", None)
+        return {**question,
                 "selection_score": round(chosen["score"], 8),
                 "known_candidates": chosen["known_candidates"],
                 "unknown_candidates": chosen["unknown_candidates"],

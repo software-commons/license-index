@@ -1097,6 +1097,25 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["id"], "plain")
         self.assertEqual(session.inspect_candidates()[1]["tier"], "conditional")
 
+    def test_unselected_cure_consequence_is_hidden_in_selection(self):
+        shared = load_definitions(Path(__file__).resolve().parents[1]
+                                  / "licensing/attributes/v1.json")
+        chosen = tuple(item for item in shared if item.id in {
+            "termination_for_breach", "reinstatement_after_cure"})
+        snapshot = KnowledgeSnapshot("synthetic-unselected", chosen, (
+            KnowledgeSnapshot.from_fixture(chosen, [
+                {"id": "one", "name": "One", "facts": {
+                    "reinstatement_after_cure": "permit"}},
+                {"id": "two", "name": "Two", "facts": {
+                    "reinstatement_after_cure": "prohibit"}},
+            ]).candidates
+        ), "synthetic", None, "unqualified-working-tree")
+        session = SelectionSession(snapshot)
+        session.answer("termination_for_breach", "require")
+        question = session.next_question()
+        self.assertEqual(question["id"], "reinstatement_after_cure")
+        self.assertNotIn("explicit_absence", question["consequences"])
+
     def test_conditional_termination_keeps_cure_choice_applicable(self):
         shared = load_definitions(Path(__file__).resolve().parents[1]
                                   / "licensing/attributes/v1.json")

@@ -18,6 +18,7 @@ from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
                                   _format_selection, _present_question, _print_line, _offered_generation_scopes,
                                   _complete_generation_scope,
                                  _checked_offline_clause_provenance,
+                                 _checked_archived_projection,
                                  choose_command, generate_command, load_knowledge)
 from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
@@ -333,6 +334,35 @@ class LicensingCliTests(unittest.TestCase):
                         validate_licensing_inputs(SimpleNamespace(root=root),
                                                   {"source_commit": "d" * 40}, [])
 
+    def test_archived_snapshot_rejects_invalid_candidate_and_wrong_subject(self):
+        definition = AttributeDefinition(id="use_software", category="usage",
+                                         question="May recipients use it?", complexity=1,
+                                         options=("permit", "prohibit", "no_preference"))
+        first = "00000000000040008000000000000000"
+        second = "00000000000040008000000000000001"
+        fact = AttributeFact(
+            state="permit", claim={"kind": "claim", "id": "term", "revision": 1},
+            statement="Synthetic archive observation", qualification="selected-sces",
+            projection={"kind": "direct-tagged-claim",
+                        "source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot("synthetic-archive-test", (definition,), (
+            LicenseCandidate(first, "First", "1", (), {"use_software": (fact,)}),
+            LicenseCandidate(second, "Second", "1", (), {}),
+        ), "selected-sces", "a" * 40)
+        raw = snapshot.to_dict()
+        selected = [{"claim": {"kind": "claim", "id": "term", "revision": 1,
+                               "subject": "e-" + first}}]
+        self.assertEqual(_checked_archived_projection(raw, selected).qualification,
+                         "archive-observation")
+        invalid = json.loads(json.dumps(raw))
+        invalid["candidates"][0]["name"] = None
+        with self.assertRaisesRegex(DataError, "name must be string"):
+            _checked_archived_projection(invalid, selected)
+        misattributed = [{"claim": {"kind": "claim", "id": "term", "revision": 1,
+                                     "subject": "e-" + second}}]
+        with self.assertRaisesRegex(DataError, "subject differs from candidate"):
+            _checked_archived_projection(raw, misattributed)
+
     def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
         # A modified projected permission can have a self-consistent sibling manifest.
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
@@ -356,7 +386,8 @@ class LicensingCliTests(unittest.TestCase):
                 target.write_bytes((ROOT / "licensing" / name).read_bytes())
             payload = encode(snapshot.to_dict())
             claims = encode([{"claim": {"kind": "claim", "id": "archived-source",
-                                        "revision": 1}}])
+                                        "revision": 1,
+                                        "subject": "e-00000000000040008000000000000000"}}])
             entities = b"[]"
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
@@ -404,7 +435,7 @@ class LicensingCliTests(unittest.TestCase):
                      patch("tools.distribution.BUNDLE_SUPPORT", {
                          "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
                          "licensing/clauses/v1.json"}):
-                    with self.assertRaisesRegex(DataError, "fact contract"):
+                    with self.assertRaisesRegex(DataError, "lacks qualification"):
                         bundle(offline_catalog, root / "invalid-schema.zip")
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(b"[]")

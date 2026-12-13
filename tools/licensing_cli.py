@@ -62,7 +62,10 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
             and isinstance(raw_snapshot["candidates"], list)
             and isinstance(raw_claims, list),
             "invalid offline snapshot contract or selected claim inventory")
-    selected = set()
+    from .generated_schema import validate_licensing_snapshot
+    from .records import ROOT
+    validate_licensing_snapshot(raw_snapshot, ROOT)
+    selected = {}
     for row in raw_claims:
         claim = row.get("claim") if isinstance(row, dict) else None
         require(isinstance(claim, dict) and claim.get("kind") == "claim"
@@ -71,7 +74,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
                 "invalid archived selected claim")
         key = claim["id"], claim["revision"]
         require(key not in selected, "duplicate archived selected claim")
-        selected.add(key)
+        selected[key] = claim.get("subject")
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
                    "statement", "limitations", "sources", "qualification", "projection"}
     for candidate in raw_snapshot["candidates"]:
@@ -94,6 +97,13 @@ def _checked_archived_projection(raw_snapshot, raw_claims):
                     require(isinstance(reference, dict)
                             and (reference.get("id"), reference.get("revision")) in selected,
                             "offline projection refers to a missing selected claim")
+                # The term and its reviewed mapping must describe this exact
+                # canonical entity, not merely exist somewhere in the archive.
+                for reference in references[:2 if fact["projection"].get("kind")
+                                           == "reviewed-binding" else 1]:
+                    key = reference["id"], reference["revision"]
+                    require(selected[key] == "e-" + candidate["id"],
+                            "offline projection claim subject differs from candidate")
     snapshot = KnowledgeSnapshot.from_dict(raw_snapshot, verified_manifest=True)
     # The producer's serializer is the offline schema contract. Its only
     # permitted normalization here is lowering selected evidence to archive

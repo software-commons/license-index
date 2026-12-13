@@ -22,7 +22,8 @@ _FILES = {
 _KEYWORDS = {"$schema", "$id", "$defs", "$ref", "title", "description",
              "type", "required", "additionalProperties", "properties", "items",
              "enum", "const", "pattern", "minLength", "minItems",
-             "minProperties", "minimum", "anyOf", "oneOf"}
+             "minProperties", "minimum", "maximum", "anyOf", "oneOf",
+             "allOf", "if", "then", "uniqueItems"}
 
 
 def _fails(message):
@@ -56,6 +57,16 @@ def _check(schema, value, definitions, path):
         if key not in definitions:
             _fails(f"missing local definition at {path}")
         _check(definitions[key], value, definitions, path)
+    for condition in schema.get("allOf", ()):
+        _check(condition, value, definitions, path)
+    if "if" in schema:
+        try:
+            _check(schema["if"], value, definitions, path)
+        except DataError:
+            pass
+        else:
+            if "then" in schema:
+                _check(schema["then"], value, definitions, path)
     if "type" in schema:
         kind = schema["type"]
         if kind not in {"object", "array", "string", "integer", "number", "boolean", "null"}:
@@ -98,6 +109,10 @@ def _check(schema, value, definitions, path):
     if isinstance(value, list):
         if "minItems" in schema and len(value) < schema["minItems"]:
             _fails(f"{path} has too few items")
+        if schema.get("uniqueItems") and any(
+                _same(left, right) for index, left in enumerate(value)
+                for right in value[index + 1:]):
+            _fails(f"{path} has duplicate items")
         if "items" in schema:
             for index, item in enumerate(value):
                 _check(schema["items"], item, definitions, f"{path}[{index}]")
@@ -108,6 +123,8 @@ def _check(schema, value, definitions, path):
             _fails(f"{path} fails its pattern")
     if type(value) in (int, float) and "minimum" in schema and value < schema["minimum"]:
         _fails(f"{path} is below its minimum")
+    if type(value) in (int, float) and "maximum" in schema and value > schema["maximum"]:
+        _fails(f"{path} exceeds its maximum")
 
 
 def validate_generated_package(package, root: Path):
@@ -119,3 +136,13 @@ def validate_generated_package(package, root: Path):
         except (OSError, ValueError, UnicodeError) as error:
             raise DataError(f"generated package schema unavailable: {filename}") from error
         _check(schema, package[member], schema.get("$defs", {}), member)
+
+
+def validate_licensing_snapshot(snapshot, root: Path):
+    """Check offline observations against the shipped snapshot contract."""
+    path = Path(root) / "schemas/domain/licensing-snapshot-v1.schema.json"
+    try:
+        schema = json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+    except (OSError, ValueError, UnicodeError) as error:
+        raise DataError("licensing snapshot schema unavailable") from error
+    _check(schema, snapshot, schema.get("$defs", {}), "licensing snapshot")
