@@ -1287,6 +1287,40 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(result["recommended"])
         self.assertEqual(result["status"], "unresolved_or_tied")
 
+    def test_unresolved_fact_blocks_supported_aggregate(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": [
+                {"state": "permit", "scope": {"material": "software"}},
+                {"state": "unresolved", "scope": {"material": "software"}},
+            ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory",
+                       context={"material": "software"})
+        result = session.result()
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["front_runners"], [])
+        evaluation = result["alternatives"][0]["evaluations"]["use"]
+        self.assertEqual(evaluation["outcome"], "unknown")
+        self.assertEqual([row["evaluation_outcome"] for row in evaluation["evidence"]],
+                         ["supported", "unknown"])
+
+    def test_impossible_combination_reports_only_evidenced_conflicts(self):
+        definitions = tuple(definition(key) for key in ("a", "b", "c"))
+        rows = [{"id": "one", "name": "One", "facts": {
+            "a": "prohibit", "b": "prohibit", "c": "permit"}},
+                {"id": "two", "name": "Two", "facts": {
+            "a": "prohibit", "b": "prohibit", "c": "permit"}}]
+        session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, rows))
+        for key in ("a", "b", "c"):
+            session.answer(key, "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["status"], "no_candidate")
+        self.assertEqual(result["conflicting_requirements"], ["a", "b"])
+        self.assertFalse(result["single_revision_suffices"])
+        self.assertIn("Multiple mandatory", result["reconsideration"])
+        self.assertNotIn("c", _format_selection(result).split("Evidenced conflicts:", 1)[1].split("\n", 1)[0])
+
     def test_impossible_combination_and_new_license_without_engine_edit(self):
         definitions = (definition("use"), definition("share"))
         rows = [

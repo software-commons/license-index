@@ -159,6 +159,11 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
     if len(material) > 1:
         outcome = "unknown"
         reason = f"The {evidence_label} facts disagree or differ in applicability."
+    elif "unknown" in outcomes and material:
+        # Another potentially applicable selected fact may change the answer.
+        # Only an inapplicable fact can safely be ignored in the aggregate.
+        outcome = "unknown"
+        reason = f"The {evidence_label} includes an unresolved potentially applicable term."
     elif "supported" in outcomes:
         conditional_match = any(result == "supported" and
                                 (fact.state == "conditional" or fact.conditions)
@@ -633,20 +638,22 @@ class SelectionSession:
                            "known_terms": {key: [fact.to_dict() for fact in values]
                                            for key, values in sorted(candidate.facts.items())}}
         conflicts = []
+        single_revision_suffices = False
         if not eligible:
-            for key, answer in active.items():
-                if answer.strength != "mandatory" or answer.state == "no_preference":
-                    continue
-                if any(all(other_key == key or other_answer.state == "no_preference"
-                           or other_answer.strength != "mandatory"
-                           or _evaluate_one(candidate, other_answer)["outcome"] != "conflict"
-                           for other_key, other_answer in active.items())
-                       for candidate in self.snapshot.candidates
-                       if candidate.kind == "license" and candidate.state == "active"):
-                    conflicts.append(key)
-            if not conflicts:
-                conflicts = [key for key, answer in active.items()
-                             if answer.strength == "mandatory" and answer.state != "no_preference"]
+            mandatory = {key: answer for key, answer in active.items()
+                         if answer.strength == "mandatory" and answer.state != "no_preference"}
+            active_candidates = [candidate for candidate in self.snapshot.candidates
+                                 if candidate.kind == "license" and candidate.state == "active"]
+            outcomes = {candidate.id: {key: _evaluate_one(candidate, answer)["outcome"]
+                                       for key, answer in mandatory.items()}
+                        for candidate in active_candidates}
+            conflicts = [key for key in mandatory
+                         if any(row[key] == "conflict" for row in outcomes.values())]
+            single_revision_suffices = any(
+                any(all(other_key == key or outcome != "conflict"
+                        for other_key, outcome in row.items())
+                    for row in outcomes.values())
+                for key in conflicts)
         return {
             **self.progress(),
             "status": ("no_substantive_answers" if not substantive
@@ -663,8 +670,14 @@ class SelectionSession:
                                     if recommended is None or item["id"] != recommended["id"]),
                                    key=_evidence_rank_key)[:10],
             "conflicting_requirements": conflicts,
-            "reconsideration": ("Revise a mandatory answer or consider custom generation."
-                                if not eligible else None),
+            "single_revision_suffices": single_revision_suffices if not eligible else None,
+            "reconsideration": (
+                "Revise one evidenced conflicting requirement or consider custom generation."
+                if not eligible and single_revision_suffices else
+                "Multiple mandatory requirements conflict with every candidate; review their combination or consider custom generation."
+                if not eligible and conflicts else
+                "No active license candidate is available for these requirements."
+                if not eligible else None),
         }
 
     def to_dict(self):

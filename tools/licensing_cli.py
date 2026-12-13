@@ -270,7 +270,9 @@ def _format_selection(result):
     if result["status"] == "no_candidate":
         lines.append("No candidate satisfies every mandatory requirement on available evidence.")
         if result["conflicting_requirements"]:
-            lines.append("Reconsider: " + ", ".join(result["conflicting_requirements"]))
+            lines.append("Evidenced conflicts: " + ", ".join(result["conflicting_requirements"]))
+        if result["reconsideration"]:
+            lines.append(result["reconsideration"])
         lines.append("You can revise answers or use license-index generate.")
         return "\n".join(lines)
     recommended = result.get("recommended")
