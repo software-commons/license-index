@@ -11,7 +11,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from tools.licensing_framework import (
-    AttributeDefinition, KnowledgeSnapshot, load_attribute_bindings, load_definitions,
+    AttributeDefinition, KnowledgeSnapshot, load_attribute_bindings, load_category_prompts, load_definitions,
 )
 from tools.records import DataError, encode
 from tools.licensing_cli import _format_selection, _read_condition_choice
@@ -398,10 +398,15 @@ class FrameworkTests(unittest.TestCase):
             "parameters": {"value": {"type": "string", "prompt": "Value?",
                                      "pattern": pattern}},
         }]}
+        source["categories"] = {"synthetic": "Set format terms?"}
         raw = encode(source)
         with self.assertRaisesRegex(DataError, "invalid parameter regex"):
             load_definitions(raw)
         deferred = load_definitions(raw, compile_patterns=False)
+        self.assertEqual(load_category_prompts(raw, compile_patterns=False),
+                         {"synthetic": "Set format terms?"})
+        with self.assertRaisesRegex(DataError, "invalid parameter regex"):
+            load_category_prompts(raw)
         self.assertEqual(deferred[0].parameters["value"]["pattern"], pattern)
         archived = fixture().to_dict()
         archived["qualification"] = "selected-sces"

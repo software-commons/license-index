@@ -293,7 +293,7 @@ def load_knowledge(catalog, policy):
     selected_claims = decode(claims_raw)
     snapshot = _checked_archived_projection(_licensing_json(raw), selected_claims, entities)
     definitions = load_definitions(definitions_raw, compile_patterns=False)
-    load_category_prompts(definitions_raw)
+    load_category_prompts(definitions_raw, compile_patterns=False)
     # Rehashed sibling manifests are only archive integrity checks. Re-run
     # the selected-claim, entity, and question-reference gates on every
     # assembled clause/rule before accepting or rebundling observations.
@@ -760,7 +760,9 @@ def generate_command(catalog, args):
     session = GenerationSession(
         snapshot, library,
         context=context,
-        category_prompts=load_category_prompts(provenance["definitions_bytes"]),
+        category_prompts=load_category_prompts(
+            provenance["definitions_bytes"],
+            compile_patterns=(snapshot.question_vocabulary_qualification == "selected-sces")),
     )
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")

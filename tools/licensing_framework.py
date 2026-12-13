@@ -305,13 +305,13 @@ def load_definitions(path: Path | bytes, *,
     return definitions
 
 
-def load_category_prompts(path: Path | bytes) -> dict[str, str]:
+def load_category_prompts(path: Path | bytes, *, compile_patterns: bool = True) -> dict[str, str]:
     """Read versioned category gates from the same question framework."""
     data = _licensing_json(path)
     prompts = data.get("categories", {})
     require(isinstance(prompts, dict) and prompts,
             "missing licensing category questions")
-    definitions = load_definitions(path)
+    definitions = load_definitions(path, compile_patterns=compile_patterns)
     categories = {definition.category for definition in definitions}
     require(set(prompts) == categories
             and all(isinstance(value, str) and value.strip() for value in prompts.values()),
