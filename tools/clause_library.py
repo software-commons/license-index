@@ -635,7 +635,21 @@ class ClauseLibrary:
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 required_variables=(), unavailable_variables=()):
-        """Return text and provenance, or explicit unsupported and conflict items."""
+        """Expose only synthetic rendering; production text needs session gates."""
+        if not self.synthetic:
+            return {"text": None, "clauses": [], "conflicts": [],
+                    "unsupported": [{"reason": (
+                        "Use GenerationSession.package with a validated knowledge "
+                        "snapshot to apply all composition and contradiction gates.")}] }
+        return self._compose_unchecked(
+            decisions, variables=variables, context=context,
+            required_variables=required_variables,
+            unavailable_variables=unavailable_variables)
+
+    def _compose_unchecked(self, decisions: Mapping[str, str], *, variables=None,
+                           context=None, required_variables=(),
+                           unavailable_variables=()):
+        """Internal renderer; GenerationSession applies the production gates."""
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
         _check(all(isinstance(key, str) and isinstance(value, str)

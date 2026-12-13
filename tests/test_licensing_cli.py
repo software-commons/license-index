@@ -653,6 +653,40 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 2)
         self.assertIn("material uncertainty", human)
 
+    def test_choose_replays_saved_applicability_skip(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": {
+                "state": "permit", "applicability": {"activity": "covered-use"}}}},
+            {"id": "b", "name": "Synthetic B"},
+        ))
+        actions = [{"attribute_id": "use_software", "state": "permit",
+                    "strength": "mandatory"},
+                   {"action": "applicability", "attribute_id": "use_software",
+                    "dimension": "activity", "value": None}]
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["applicability_skips"], [
+            {"attribute_id": "use_software", "dimension": "activity"}])
+        with TemporaryDirectory() as directory:
+            saved = Path(directory) / "result.json"
+            saved.write_text(json.dumps(result), encoding="utf-8")
+            restored_actions = _answer_actions(saved)
+        self.assertEqual(restored_actions[-1]["value"], None)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=restored_actions):
+            replayed, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("saved.json"), json=True))
+        self.assertEqual(replayed["applicability_skips"], result["applicability_skips"])
+        self.assertEqual(replayed["next_question"], result["next_question"])
+        self.assertEqual(replayed["complete"], result["complete"])
+        self.assertEqual(replayed["candidate_count"], result["candidate_count"])
+
     def test_choose_asks_parent_to_unlock_informative_source_duty(self):
         binary = AttributeDefinition(
             id="redistribute_binary", category="distribution", complexity=1,

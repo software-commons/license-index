@@ -516,7 +516,7 @@ class GenerationSession:
             if record["decision"] not in {"no_preference", "explicit_absence"}
             for name in record["parameters"]}
         variables = self._all_variables()
-        composition = self.library.compose(
+        composition = self.library._compose_unchecked(
             decisions, variables=variables, context=self.context,
             required_variables=required_variables,
             unavailable_variables=self._parameter_variables - variables.keys())

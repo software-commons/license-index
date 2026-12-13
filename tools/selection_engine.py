@@ -460,6 +460,10 @@ class SelectionSession:
         if dimension in active[attribute_id].context or not offered:
             offered = values
         actions = _applicability_actions(values)
+        # Saved result replay uses null as an explicit skip. Allocate the
+        # live token here so even a source value named ':unsure' is safe.
+        if value is None:
+            value = actions["unsure"]
         legacy_other = value == "other" and value not in values
         if value == "unsure" and value not in values:
             # Preserve the old skip action; an exact 'unsure' fact remains selectable.
