@@ -654,7 +654,9 @@ class FrameworkTests(unittest.TestCase):
             "require", "conditional", "explicit_absence", "no_preference"))
         session = SelectionSession(KnowledgeSnapshot._from_pinned_export(
             export, (terms,)))
-        self.assertEqual(session.next_question()["distinct_known_states"], 2)
+        self.assertIsNone(session.next_question())
+        self.assertIsNone(session._score_question(
+            terms, session.inspect_candidates()))
         session.answer("source_disclosure", "conditional", strength="mandatory",
                        conditions=["on distribution"])
         outcomes = {row["name"]: row["evaluations"]["source_disclosure"]["outcome"]

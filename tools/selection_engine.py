@@ -591,32 +591,34 @@ class SelectionSession:
         states = []
         scoped_candidates = 0
         by_id = {item.id: item for item in self.snapshot.candidates}
+        direction = _question_direction(definition)
+        probes = [SelectionAnswer(definition.id, option, direction=direction)
+                  for option in definition.options if option != "no_preference"]
+        if "conditional" in definition.options:
+            condition_sets = sorted({tuple(fact.conditions)
+                                     for record in candidates
+                                     for fact in by_id[record["id"]].facts.get(definition.id, ())
+                                     if fact.conditions})
+            probes.extend(SelectionAnswer(definition.id, "conditional",
+                                          conditions=conditions, direction=direction)
+                          for conditions in condition_sets)
         for record in candidates:
             candidate = by_id[record["id"]]
             facts = candidate.facts.get(definition.id, ())
-            # Count a candidate as known only if the same evaluator used
-            # for answers can reach a definite result. An unresolved
-            # parallel finding can defeat an otherwise generic grant.
-            probes = (option for option in definition.options
-                      if option != "no_preference")
-            if any(_evaluate_one(candidate, SelectionAnswer(
-                    definition.id, option, direction=_question_direction(definition))
-                    )["outcome"] == "unknown" for option in probes):
+            # The key is the actual evaluator's result for every reachable
+            # answer, including documented conditional choices. Raw claim
+            # predicates can differ while producing the same user outcome.
+            outcomes = tuple(_evaluate_one(candidate, answer)["outcome"]
+                             for answer in probes)
+            if "unknown" in outcomes:
                 states.append(None)
                 continue
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
-            # The same nominal grant with and without conditions can answer
-            # a user's requirement differently; both are question signal.
-            values = {(fact.state, frozenset(fact.conditions),
-                       _conditional_supports(fact, _question_direction(definition))
-                       if fact.state == "conditional" or fact.conditions else False)
-                      for fact in usable}
-            if qualified and all(not _usable_for_default_question(fact)
-                                 for fact in qualified):
+            if qualified and not usable:
                 scoped_candidates += 1
-            states.append(next(iter(values)) if len(values) == 1 else None)
+            states.append(outcomes if usable else None)
         total_pairs = max(1, len(states) * (len(states) - 1) / 2)
         counts = Counter(state for state in states if state is not None)
         known = sum(counts.values())

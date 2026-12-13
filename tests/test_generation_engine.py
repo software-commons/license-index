@@ -566,6 +566,34 @@ class QuestionnaireTests(unittest.TestCase):
         with self.assertRaisesRegex(GenerationError, "parameter question ID"):
             current.remove("parameter:commercial_use")
 
+    def test_package_blocks_general_use_ban_with_competing_use_grant(self):
+        terms = (
+            AttributeDefinition(
+                id="use_software", category="usage", complexity=1,
+                question="May recipients use the software?",
+                options=("permit", "prohibit", "no_preference")),
+            AttributeDefinition(
+                id="competing_product_use", category="usage", complexity=2,
+                question="May recipients use it in a competing product?",
+                options=("permit", "prohibit", "no_preference")),
+        )
+        catalog = library(extra_clauses=(
+            clause("general-use-ban", "Synthetic general use ban.",
+                   [("use_software", "prohibit")]),
+            clause("competing-use-grant", "Synthetic competing use grant.",
+                   [("competing_product_use", "permit")]),
+        ))
+        current = GenerationSession(terms, catalog, knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("use_software", "prohibit")
+        current.answer("competing_product_use", "permit")
+        package = current.package()
+        self.assertEqual(package["status"], "incomplete")
+        self.assertIsNone(package["LICENSE"])
+        self.assertTrue(any(item["id"] == "use-competing-product"
+                            for item in package["review.json"]["issues"]))
+
     def test_structural_conflict_is_targeted_and_revision_resolves_it(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
