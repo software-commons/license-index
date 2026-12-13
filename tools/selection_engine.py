@@ -675,8 +675,10 @@ class SelectionSession:
             "scoped_candidates": scoped_candidates,
         }
 
-    def _unlock_signal(self, attribute_id, candidates, seen=frozenset()):
-        """Information available after answering an activating prerequisite."""
+    def _unlock_signal(self, attribute_id, score_for, memo, seen=frozenset()):
+        """Best reachable information, memoized across shared descendants."""
+        if attribute_id in memo:
+            return memo[attribute_id]
         if attribute_id in seen:
             return None
         seen = seen | {attribute_id}
@@ -689,11 +691,12 @@ class SelectionSession:
                     or ("conditional" in parent.options
                         and {"permit", "require"} & set(options))):
                 continue
-            direct = self._score_question(child, candidates)
-            nested = self._unlock_signal(child.id, candidates, seen)
+            direct = score_for(child.id)
+            nested = self._unlock_signal(child.id, score_for, memo, seen)
             for item in (direct, nested):
                 if item is not None and (best is None or item["score"] > best["score"]):
                     best = item
+        memo[attribute_id] = best
         return best
 
     def next_question(self):
@@ -703,12 +706,21 @@ class SelectionSession:
         active = self._active_answers()
         states = {key: answer.state for key, answer in active.items()}
         candidates = [item for item in self.inspect_candidates() if item["tier"] != "excluded"]
+        direct_scores = {}
+        unlock_scores = {}
+
+        def score_for(identifier):
+            if identifier not in direct_scores:
+                direct_scores[identifier] = self._score_question(
+                    self.definitions[identifier], candidates)
+            return direct_scores[identifier]
+
         scores = []
         for definition in self.snapshot.definitions:
             if definition.id in self.answers or not definition.applies(states):
                 continue
-            item = self._score_question(definition, candidates)
-            unlock = self._unlock_signal(definition.id, candidates)
+            item = score_for(definition.id)
+            unlock = self._unlock_signal(definition.id, score_for, unlock_scores)
             if unlock is not None:
                 unlock_score = 0.5 * unlock["score"] / (
                     1 + 0.3 * (definition.complexity - 1))

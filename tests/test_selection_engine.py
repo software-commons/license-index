@@ -1823,6 +1823,25 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.progress()["candidate_count"], 1)
         self.assertEqual(len(session.progress()["inactive_answers"]), 2)
 
+    def test_shared_prerequisite_descendants_are_scored_once(self):
+        levels = [["root"]]
+        definitions = [definition("root")]
+        for depth in range(1, 10):
+            names = [f"level_{depth}_{arm}" for arm in range(2)]
+            definitions.extend(definition(
+                name, activate_when={parent: ("permit",) for parent in levels[-1]})
+                               for name in names)
+            levels.append(names)
+        snapshot = KnowledgeSnapshot.from_fixture(tuple(definitions), [
+            {"id": "one", "name": "One", "facts": {}},
+            {"id": "two", "name": "Two", "facts": {}},
+        ])
+        session = SelectionSession(snapshot)
+        with patch.object(session, "_score_question",
+                          wraps=session._score_question) as scorer:
+            self.assertIsNone(session.next_question())
+        self.assertLessEqual(scorer.call_count, len(definitions))
+
     def test_conditional_parent_unlocks_distinguishing_child(self):
         definitions = (
             definition("parent", options=("conditional", "no_preference")),
