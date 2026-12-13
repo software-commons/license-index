@@ -390,6 +390,30 @@ class FrameworkTests(unittest.TestCase):
                     parameters={"value": rule},
                 )
 
+    def test_unverified_archive_defers_regex_compilation(self):
+        pattern = "a{9999999999999999999999999999999999999}"
+        source = {"version": "1.0.0", "attributes": [{
+            "id": "format_rule", "category": "synthetic", "question": "What format?",
+            "complexity": 1, "options": ["permit", "no_preference"],
+            "parameters": {"value": {"type": "string", "prompt": "Value?",
+                                     "pattern": pattern}},
+        }]}
+        raw = encode(source)
+        with self.assertRaisesRegex(DataError, "invalid parameter regex"):
+            load_definitions(raw)
+        deferred = load_definitions(raw, compile_patterns=False)
+        self.assertEqual(deferred[0].parameters["value"]["pattern"], pattern)
+        archived = fixture().to_dict()
+        archived["qualification"] = "selected-sces"
+        archived["question_vocabulary_qualification"] = "selected-sces"
+        archived["definitions"] = [deferred[0].to_dict()]
+        archived["candidates"] = []
+        archived["source_commit"] = "a" * 40
+        restored = KnowledgeSnapshot.from_dict(archived, verified_manifest=True)
+        self.assertEqual(restored.qualification, "archive-observation")
+        self.assertEqual(restored.question_vocabulary_qualification,
+                         "archive-observation")
+
     def test_roundtrip_requires_explicit_fixture_gate(self):
         snapshot = fixture()
         with self.assertRaises(DataError):

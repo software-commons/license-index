@@ -157,6 +157,23 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertNotIn(dependent["text"], package["LICENSE"])
         self.assertNotIn(required["text"], package["LICENSE"])
 
+    def test_catalog_number_bound_preserves_exact_large_integer(self):
+        raw = (b'{"version":"1.0.0","attributes":[{'
+               b'"id":"usage","category":"usage","question":"May recipients use it?",'
+               b'"complexity":1,"options":["permit","no_preference"],'
+               b'"parameters":{"limit":{"type":"number","prompt":"Limit?",'
+               b'"min":9007199254740993.0}}}]}')
+        loaded = load_definitions(raw)
+        bound = loaded[0].parameters["limit"]["min"]
+        self.assertEqual(bound, 9007199254740993)
+        self.assertIs(type(bound), int)
+        current = GenerationSession(loaded, library(),
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        with self.assertRaisesRegex(GenerationError, "below the minimum"):
+            current.answer("usage", "permit", parameters={"limit": 9007199254740992})
+        current.answer("usage", "permit", parameters={"limit": 9007199254740993})
+
     def test_incomplete_preview_checks_populated_json_schemas(self):
         current = session()
         self.assertEqual(current.package()["status"], "incomplete")

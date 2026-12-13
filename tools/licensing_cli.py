@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
 from hashlib import sha256
 import json
-import math
 from pathlib import Path
 import sys
 
-from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+from .licensing_framework import (KnowledgeSnapshot, exact_json_number,
+                                  _licensing_json, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import SelectionSession
@@ -18,7 +18,6 @@ from .selection_engine import SelectionSession
 DEFINITIONS = "licensing/attributes/v1.json"
 BINDINGS = "licensing/attribute-bindings/v1.json"
 ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
-MAX_EXACT_NUMBER_DIGITS = 1024
 ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
 ARCHIVED_ENTITIES = "licensing/qualified-entities-v1.json"
 ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
@@ -292,8 +291,8 @@ def load_knowledge(catalog, policy):
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
     selected_claims = decode(claims_raw)
-    snapshot = _checked_archived_projection(decode(raw), selected_claims, entities)
-    definitions = load_definitions(definitions_raw)
+    snapshot = _checked_archived_projection(_licensing_json(raw), selected_claims, entities)
+    definitions = load_definitions(definitions_raw, compile_patterns=False)
     load_category_prompts(definitions_raw)
     # Rehashed sibling manifests are only archive integrity checks. Re-run
     # the selected-claim, entity, and question-reference gates on every
@@ -356,20 +355,7 @@ def _exact_json_float(raw):
 
 
 def _exact_number(raw):
-    exact = Decimal(raw)
-    if not exact.is_finite():
-        raise ValueError("non-finite answer number")
-    if exact != 0 and exact.adjusted() >= MAX_EXACT_NUMBER_DIGITS:
-        raise ValueError("answer number exceeds the supported decimal size")
-    if exact == exact.to_integral_value():
-        return int(exact)
-    try:
-        approximate = float(exact)
-    except OverflowError as error:
-        raise ValueError("answer number cannot be represented exactly") from error
-    if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
-        raise ValueError("answer number cannot be represented exactly")
-    return approximate
+    return exact_json_number(raw)
 
 
 def _terminal_safe_text(value, *, preserve_newlines=False):

@@ -7,6 +7,7 @@ explicitly tagged, selected claims; it never infers normative meaning from prose
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
 import math
@@ -26,6 +27,27 @@ ATTRIBUTE_STATES = frozenset({
 })
 DECISION_STATES = ATTRIBUTE_STATES - {"unresolved", "inapplicable"} | {"no_preference"}
 _ID = re.compile(r"[a-z][a-z0-9_]*")
+MAX_EXACT_NUMBER_DIGITS = 1024
+
+
+def exact_json_number(raw: str):
+    """Preserve a catalog or answer JSON number, or reject lossy conversion."""
+    exact = Decimal(raw)
+    if not exact.is_finite():
+        raise ValueError("non-finite numeric value")
+    if exact != 0 and exact.adjusted() >= MAX_EXACT_NUMBER_DIGITS:
+        raise ValueError("numeric value exceeds the supported decimal size")
+    if exact == exact.to_integral_value():
+        return int(exact)
+    try:
+        approximate = float(exact)
+    except OverflowError as error:
+        raise ValueError("numeric value cannot be represented exactly") from error
+    if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
+        raise ValueError("numeric value cannot be represented exactly")
+    return approximate
+
+
 _PREDICATE_STATES = {
     "permission": {"permit", "conditional"},
     "restriction": {"prohibit", "conditional"},
@@ -123,6 +145,7 @@ class AttributeDefinition:
     consequences: Mapping[str, str] = field(default_factory=dict)
     parameters: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
     direction: str | None = None
+    _compile_patterns: bool = field(default=True, repr=False, compare=False)
 
     def __post_init__(self):
         require(bool(_ID.fullmatch(self.id)), f"invalid attribute ID: {self.id!r}")
@@ -165,10 +188,10 @@ class AttributeDefinition:
                 pattern = rule.get("pattern")
                 require(pattern is None or isinstance(pattern, str),
                         f"invalid string parameter pattern: {self.id}.{name}")
-                if pattern is not None:
+                if pattern is not None and self._compile_patterns:
                     try:
                         re.compile(pattern)
-                    except re.error as error:
+                    except (re.error, OverflowError, ValueError) as error:
                         raise DataError(f"invalid parameter regex for {self.id}.{name}: {error}") from error
             else:
                 require("pattern" not in rule,
@@ -185,7 +208,7 @@ class AttributeDefinition:
             object.__setattr__(self, name, _freeze(getattr(self, name)))
 
     @classmethod
-    def from_dict(cls, data: Mapping):
+    def from_dict(cls, data: Mapping, *, compile_patterns: bool = True):
         require(isinstance(data, dict), "attribute definition must be an object")
         required = {"id", "category", "question", "complexity", "options"}
         optional = {"activate_when", "option_labels", "consequences", "parameters", "direction"}
@@ -206,6 +229,7 @@ class AttributeDefinition:
             option_labels=data.get("option_labels", {}),
             consequences=data.get("consequences", {}),
             parameters=data.get("parameters", {}), direction=data.get("direction"),
+            _compile_patterns=compile_patterns,
         )
 
     def to_dict(self):
@@ -232,16 +256,23 @@ class AttributeDefinition:
 
 
 def _licensing_json(source: Path | bytes):
-    return json.loads(source if isinstance(source, bytes)
-                      else Path(source).read_bytes(), object_pairs_hook=unique_fields)
+    try:
+        return json.loads(source if isinstance(source, bytes)
+                          else Path(source).read_bytes(),
+                          parse_float=exact_json_number,
+                          object_pairs_hook=unique_fields)
+    except (ValueError, UnicodeError, InvalidOperation, OverflowError) as error:
+        raise DataError(f"invalid licensing catalog JSON: {error}") from error
 
 
-def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
+def load_definitions(path: Path | bytes, *,
+                     compile_patterns: bool = True) -> tuple[AttributeDefinition, ...]:
     data = _licensing_json(path)
     require(isinstance(data, dict) and data.get("version") == "1.0.0"
             and isinstance(data.get("attributes"), list),
             "unsupported licensing attribute definitions")
-    definitions = tuple(AttributeDefinition.from_dict(row) for row in data["attributes"])
+    definitions = tuple(AttributeDefinition.from_dict(
+        row, compile_patterns=compile_patterns) for row in data["attributes"])
     ids = {definition.id for definition in definitions}
     require(len(ids) == len(definitions), "duplicate licensing attribute ID")
     require(all(set(definition.activate_when) <= ids and definition.id not in definition.activate_when
@@ -508,7 +539,9 @@ class KnowledgeSnapshot:
         require(isinstance(data["definitions"], list)
                 and isinstance(data["candidates"], list),
                 "invalid serialized knowledge collections")
-        definitions = tuple(AttributeDefinition.from_dict(row) for row in data["definitions"])
+        definitions = tuple(AttributeDefinition.from_dict(
+            row, compile_patterns=(qualification == "synthetic"))
+                            for row in data["definitions"])
         candidates = []
         for row in data["candidates"]:
             require(isinstance(row, dict) and row.keys() == {
