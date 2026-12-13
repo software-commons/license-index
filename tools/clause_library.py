@@ -210,6 +210,9 @@ class ClauseLibrary:
         _check(scope.get("reuse-action", "compose") == "compose",
                f"{label}: selected {role} reuse-action does not qualify composition")
         if target.get("target_kind") == "clause":
+            if "spec-revision" in scope:
+                _check(scope["spec-revision"] == target["record_sha256"],
+                       f"{label}: selected {role} spec revision differs from clause record")
             _check(scope.get("clause-id") == target["target_id"]
                    and scope.get("clause-version") == target["target_version"],
                    f"{label}: selected claim scope does not match the clause")
@@ -436,12 +439,15 @@ class ClauseLibrary:
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
             for claim in (*meanings, selected["reuse"], selected["composition"]):
-                for field in _CONTEXT_SCOPE_METADATA:
+                for field in _CONTEXT_SCOPE_METADATA | {"rights-holder"}:
                     value = claim["scope"].get(field)
                     if value is not None:
                         _check(field not in scope_guard or scope_guard[field] == value,
                                f"{identifier}: selected clause scope conflicts across claims")
                         scope_guard[field] = value
+            if "rights-holder" in applicability:
+                _check(scope_guard.get("rights-holder") == applicability["rights-holder"],
+                       f"{identifier}: catalog rights holder conflicts with selected reuse scope")
             for meaning in meanings:
                 meaning_scope = meaning["scope"]
                 _check(all(applicability.get(field) == meaning_scope[field]

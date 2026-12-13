@@ -1043,7 +1043,7 @@ class ClauseTests(unittest.TestCase):
                                                 "jurisdiction": "zone-a"}}])
         holder_meaning = {**meaning, "scope": {**meaning["scope"],
                                                 "rights-holder": "owner-a"}}
-        with self.assertRaisesRegex(ClauseError, "omits selected meaning scope"):
+        with self.assertRaisesRegex(ClauseError, "scope conflicts across claims"):
             checked([identity, holder_meaning, reuse, composition])
         record["applicability"] = {**record["applicability"],
                                    "rights-holder": "owner-a"}
@@ -1051,6 +1051,10 @@ class ClauseTests(unittest.TestCase):
         holder_meaning["scope"]["rights-holder"] = "owner-a"
         holder_reuse = selected_row(REUSE, "reuse", "clause-reuse")
         holder_composition = selected_row(COMPOSITION, "composition", "clause-composition")
+        with self.assertRaisesRegex(ClauseError, "scope conflicts across claims"):
+            checked([identity, holder_meaning, holder_reuse, holder_composition])
+        holder_reuse = {**holder_reuse, "scope": {**holder_reuse["scope"],
+                                                  "rights-holder": "owner-a"}}
         holder_catalog = checked([identity, holder_meaning,
                                   holder_reuse, holder_composition])
         self.assertIsNone(holder_catalog._compose_unchecked(
@@ -1060,6 +1064,18 @@ class ClauseTests(unittest.TestCase):
             {"usage": "permit"}, context={"material": "software", "activity": "use",
                                           "rights-holder": "owner-a"})["text"])
         record["applicability"].pop("rights-holder")
+        for role, selected_claim, predicate in (
+                ("meaning", meaning, "clause-meaning"),
+                ("reuse", reuse, "clause-reuse")):
+            with self.subTest(role=role), self.assertRaisesRegex(
+                    ClauseError, f"selected {role} spec revision"):
+                invalid = {**selected_claim,
+                           "scope": {**selected_claim["scope"],
+                                     "spec-revision": "0" * 64}}
+                checked([identity,
+                         invalid if role == "meaning" else meaning,
+                         invalid if role == "reuse" else reuse,
+                         composition])
         with self.assertRaisesRegex(ClauseError, "selected composition text revision"):
             checked([identity, meaning, reuse,
                      {**composition, "scope": {**composition["scope"],
