@@ -54,6 +54,64 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
     return entities
 
 
+def _checked_archived_projection(raw_snapshot, raw_claims):
+    """Check the exact archive contract and claim graph before restoring it."""
+    require(isinstance(raw_snapshot, dict) and raw_snapshot.keys() == {
+                "revision", "qualification", "source_commit",
+                "question_vocabulary_qualification", "definitions", "candidates"}
+            and isinstance(raw_snapshot["candidates"], list)
+            and isinstance(raw_claims, list),
+            "invalid offline snapshot contract or selected claim inventory")
+    selected = set()
+    for row in raw_claims:
+        claim = row.get("claim") if isinstance(row, dict) else None
+        require(isinstance(claim, dict) and claim.get("kind") == "claim"
+                and isinstance(claim.get("id"), str) and claim["id"]
+                and type(claim.get("revision")) is int and claim["revision"] > 0,
+                "invalid archived selected claim")
+        key = claim["id"], claim["revision"]
+        require(key not in selected, "duplicate archived selected claim")
+        selected.add(key)
+    fact_fields = {"state", "conditions", "applicability", "scope", "claim",
+                   "statement", "limitations", "sources", "qualification", "projection"}
+    for candidate in raw_snapshot["candidates"]:
+        require(isinstance(candidate, dict) and isinstance(candidate.get("facts"), dict),
+                "invalid offline snapshot candidate")
+        for facts in candidate["facts"].values():
+            require(isinstance(facts, list), "invalid offline snapshot fact list")
+            for fact in facts:
+                require(isinstance(fact, dict) and fact.keys() == fact_fields
+                        and fact["qualification"] == raw_snapshot["qualification"]
+                        and isinstance(fact["projection"], dict)
+                        and isinstance(fact["sources"], list),
+                        "invalid offline snapshot fact contract")
+                references = [fact["claim"]]
+                if fact["projection"].get("kind") == "reviewed-binding":
+                    references.append(fact["projection"].get("mapping_claim"))
+                references.extend(edge.get("owner_claim") if isinstance(edge, dict) else None
+                                  for edge in fact["sources"])
+                for reference in references:
+                    require(isinstance(reference, dict)
+                            and (reference.get("id"), reference.get("revision")) in selected,
+                            "offline projection refers to a missing selected claim")
+    snapshot = KnowledgeSnapshot.from_dict(raw_snapshot, verified_manifest=True)
+    # The producer's serializer is the offline schema contract. Its only
+    # permitted normalization here is lowering selected evidence to archive
+    # observations; missing or extra serialized fields cannot be concealed.
+    from copy import deepcopy
+    lowered = deepcopy(raw_snapshot)
+    lowered["qualification"] = "archive-observation"
+    if lowered["question_vocabulary_qualification"] == "selected-sces":
+        lowered["question_vocabulary_qualification"] = "archive-observation"
+    for candidate in lowered["candidates"]:
+        for facts in candidate["facts"].values():
+            for fact in facts:
+                fact["qualification"] = "archive-observation"
+    require(lowered == snapshot.to_dict(),
+            "offline snapshot differs from the published serialization contract")
+    return snapshot
+
+
 def load_knowledge(catalog, policy):
     """Load checked SCES data or explicitly unverified archive observations."""
     if policy is not None:
@@ -125,7 +183,8 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
+    selected_claims = json.loads(claims_raw)
+    snapshot = _checked_archived_projection(json.loads(raw), selected_claims)
     definitions = load_definitions(definitions_raw)
     load_category_prompts(definitions_raw)
     load_attribute_bindings(bindings_raw, snapshot.revision)
@@ -133,14 +192,13 @@ def load_knowledge(catalog, policy):
             "offline clause catalog release mismatch")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
-            and snapshot.definitions == definitions
-            and isinstance(json.loads(claims_raw), list),
+            and snapshot.definitions == definitions,
             "offline qualified snapshot release mismatch")
     return snapshot, {"release": {"release": snapshot.revision},
                       "claims": [], "entities": [],
                       "definitions_bytes": definitions_raw,
                       "clauses_bytes": clause_bytes,
-                      "archived_claims_count": len(json.loads(claims_raw)),
+                      "archived_claims_count": len(selected_claims),
                       "archived_bytes": archived_bytes}
 
 

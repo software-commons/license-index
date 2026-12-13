@@ -355,7 +355,8 @@ class LicensingCliTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / "licensing" / name).read_bytes())
             payload = encode(snapshot.to_dict())
-            claims = b"[]"
+            claims = encode([{"claim": {"kind": "claim", "id": "archived-source",
+                                        "revision": 1}}])
             entities = b"[]"
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
@@ -388,6 +389,36 @@ class LicensingCliTests(unittest.TestCase):
                         "licensing/clauses/v1.json"}):
                 rebuilt = root / "rebuilt.zip"
                 bundle(offline_catalog, rebuilt)
+            # A recomputed sibling manifest cannot hide a schema-invalid fact
+            # or a snapshot whose cited claim is absent from the claim file.
+            original_manifest = (licensing / "qualified-snapshot-manifest-v1.json").read_bytes()
+            for missing_field in ("qualification",):
+                malformed = json.loads(payload)
+                del malformed["candidates"][0]["facts"]["use_software"][0][missing_field]
+                altered_payload = encode(malformed)
+                (licensing / "qualified-snapshot-v1.json").write_bytes(altered_payload)
+                (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                    encode({**manifest, "sha256": sha256(altered_payload).hexdigest()}))
+                with patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                     patch("tools.distribution.discovery_export", return_value={}), \
+                     patch("tools.distribution.BUNDLE_SUPPORT", {
+                         "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                         "licensing/clauses/v1.json"}):
+                    with self.assertRaisesRegex(DataError, "fact contract"):
+                        bundle(offline_catalog, root / "invalid-schema.zip")
+            (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
+            (licensing / "selected-claims-v1.json").write_bytes(b"[]")
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode({**manifest, "selected_claims_sha256": sha256(b"[]").hexdigest()}))
+            with patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                 patch("tools.distribution.discovery_export", return_value={}), \
+                 patch("tools.distribution.BUNDLE_SUPPORT", {
+                     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                     "licensing/clauses/v1.json"}):
+                with self.assertRaisesRegex(DataError, "missing selected claim"):
+                    bundle(offline_catalog, root / "missing-claim.zip")
+            (licensing / "selected-claims-v1.json").write_bytes(claims)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(original_manifest)
             with TemporaryDirectory() as rebuilt_directory, ZipFile(rebuilt) as archive:
                 for name in ("licensing/qualified-snapshot-v1.json",
                              "licensing/selected-claims-v1.json",
