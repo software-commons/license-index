@@ -828,14 +828,17 @@ class ClauseLibrary:
             if missing:
                 missing_variables_seen.update(missing)
                 return None
-            for identifier in expanded:
-                for name in self.clauses[identifier]["variables"]:
+            invalid = False
+            for identifier in sorted(expanded):
+                for name in sorted(self.clauses[identifier]["variables"]):
                     try:
                         self.validate_variable(name, variables[name],
                                                context=context, clause_ids={identifier})
                     except ClauseError:
                         invalid_variables_seen.add(name)
-                        return None
+                        invalid = True
+            if invalid:
+                return None
             return frozenset(expanded)
 
         failed = set()

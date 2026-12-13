@@ -83,6 +83,26 @@ def _checked_archived_entities(snapshot, entities, selected):
             _validate_target(relation["target"], entity, relation["type"], by_id)
     active = {key: row for key, row in by_id.items()
               if row.get("kind") == "license" and row.get("state") == "active"}
+    # The entity file cannot define its own completeness. A selected active
+    # canonical identity still requires an offline candidate, even if it has
+    # no projected licensing facts or incoming relationship.
+    selected_active = set()
+    for claim in selected.values():
+        if (claim.get("predicate") != "instrument-identity"
+                or not isinstance(claim.get("value"), str)):
+            continue
+        try:
+            identity = decode(claim["value"].encode("utf-8"))
+        except (ValueError, UnicodeError):
+            continue
+        if (isinstance(identity, dict)
+                and identity.keys() == {"kind", "name", "state"}
+                and identity["kind"] == "license" and identity["state"] == "active"
+                and isinstance(claim.get("subject"), str)
+                and claim["subject"].startswith("e-")):
+            selected_active.add(claim["subject"][2:])
+    require(set(active) == selected_active,
+            "offline active license population differs from selected identity claims")
     candidates = snapshot["candidates"]
     require(len(candidates) == len(active)
             and {row.get("id") for row in candidates} == set(active),

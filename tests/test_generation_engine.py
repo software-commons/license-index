@@ -2091,6 +2091,27 @@ class PackageTests(unittest.TestCase):
         current.answer("variable:PROJECT_NAME", "USPROJECT")
         self.assertEqual(current.package()["LICENSE"], "US USPROJECT.\n")
 
+    def test_dependency_reports_every_invalid_variable_deterministically(self):
+        primary = clause("primary", "Permit {{FIRST}}.",
+                         [("usage", "permit")], requires=("dependent",))
+        dependent = clause("dependent", "Limit {{SECOND}}.",
+                           [("warranty", "require")])
+        for record, name in ((primary, "FIRST"), (dependent, "SECOND")):
+            record["variables"] = [name]
+            record["variable_contracts"] = {
+                name: {"kind": "enum", "values": ["VALID"]}}
+        checked = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [primary, dependent], "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        for _ in range(3):
+            rejected = checked.compose(
+                {"usage": "permit", "warranty": "require"},
+                variables={"FIRST": "BAD", "SECOND": "BAD"})
+            self.assertIsNone(rejected["text"])
+            self.assertEqual(rejected["unsupported"][0]["variables"],
+                             ["FIRST", "SECOND"])
+
     def test_explicit_variable_contract_is_part_of_clause_fingerprint(self):
         record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
                         [("usage", "permit")])

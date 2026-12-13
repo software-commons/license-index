@@ -472,6 +472,17 @@ class LicensingCliTests(unittest.TestCase):
                                        "subject": "e-" + first}}]
         self.assertEqual(_checked_archived_projection(raw, selected, entities).qualification,
                          "archive-observation")
+        # The second license has no facts or outgoing relations. It must still
+        # survive the offline archive because its identity claim is selected.
+        truncated = json.loads(json.dumps(raw))
+        truncated["candidates"] = truncated["candidates"][:1]
+        truncated_entities = json.loads(json.dumps(entities))[:1]
+        truncated_entities[0]["relations"] = []
+        truncated_selected = [row for row in selected
+                              if row["claim"]["id"] != "first-related"]
+        with self.assertRaisesRegex(DataError, "active license population differs"):
+            _checked_archived_projection(truncated, truncated_selected,
+                                         truncated_entities)
         invalid = json.loads(json.dumps(raw))
         invalid["candidates"][0]["name"] = None
         with self.assertRaisesRegex(DataError, "name must be string"):
