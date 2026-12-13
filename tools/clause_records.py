@@ -31,11 +31,8 @@ _EQUIVALENCE_FIELDS = {"spec_sha256", "entity_id", "identifier", "text_route",
 _REQUIRED_FIELDS = {"records": _CLAUSE_FIELDS, "rules": _RULE_FIELDS,
                     "equivalences": _EQUIVALENCE_FIELDS}
 _ALLOWED_FIELDS = {
-    "records": _CLAUSE_FIELDS | {"output_name"},
-    "rules": _RULE_FIELDS | {"clauses", "template_sha256", "omissions",
-                             "omitted_categories", "profile_disclosures",
-                             "questionnaire_answers", "package_templates",
-                             "package_renderers"},
+    "records": _CLAUSE_FIELDS,
+    "rules": _RULE_FIELDS,
     "equivalences": _EQUIVALENCE_FIELDS,
 }
 

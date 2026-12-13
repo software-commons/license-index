@@ -440,9 +440,10 @@ def generate_command(catalog, args):
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
     library_data = json.loads(provenance["clauses_bytes"])
-    require(args.policy is not None or not any(library_data.get(key) for key in
-                                           ("clauses", "rules", "equivalences")),
-            "production generation from an offline archive requires --policy with the pinned SCES checkout")
+    if args.policy is None:
+        # The checked archive supplies the questionnaire vocabulary but
+        # cannot authorize operative legal text without pinned SCES review.
+        library_data = {**library_data, "clauses": [], "rules": [], "equivalences": []}
     library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
                             eligible_entities=provenance.get("entities", ()))
     context_option = getattr(args, "context", None)

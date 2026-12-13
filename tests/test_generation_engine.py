@@ -828,7 +828,9 @@ class ClauseTests(unittest.TestCase):
         composition = selected_row(COMPOSITION, "composition", "clause-composition")
         selected = [identity, meaning, reuse, composition]
         def checked(rows=selected, entities=(entity,)):
-            return ClauseLibrary(data, selected_claims=rows, eligible_entities=entities)
+            production = {**data, "clauses": [{key: value for key, value in record.items()
+                                                if key != "synthetic_entity"}]}
+            return ClauseLibrary(production, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
         self.assertIsNone(checked().compose({"usage": "permit"})["text"])
         self.assertIsNone(checked().compose(
@@ -957,6 +959,22 @@ class ClauseTests(unittest.TestCase):
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": [record], "rules": []}
         with self.assertRaisesRegex(ClauseError, "exactly meaning, reuse, and composition"):
+            ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+
+    def test_direct_catalog_rejects_unenforced_clause_and_rule_fields(self):
+        grant = {**clause("bounded", "Recipients may run this synthetic work.",
+                           [("usage", "permit")]), "output_name": "LICENSE"}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [grant], "rules": []}
+        with self.assertRaisesRegex(ClauseError, "unsupported clause fields"):
+            ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        rule = {"id": "extra-rule", "version": "1.0.0", "kind": "risk",
+                "when": [{"attribute": "usage", "decision": "permit"}],
+                "message": "Review use.", "question_ids": [],
+                "qualification": INTERACTION, "clauses": ["bounded"]}
+        data["clauses"] = []
+        data["rules"] = [rule]
+        with self.assertRaisesRegex(ClauseError, "unsupported composition rule fields"):
             ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
 
     def test_global_rule_uses_profile_subject_and_distinct_scope(self):

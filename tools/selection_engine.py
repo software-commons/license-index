@@ -411,7 +411,7 @@ class SelectionSession:
             self.context_skips.discard((attribute_id, dimension))
         self.answers[attribute_id] = SelectionAnswer(
             attribute_id, prior.state, prior.strength, prior.conditions, context,
-            context_actions)
+            context_actions, prior.direction)
         progress = self.progress()
         self.history.append({
             "action": "answer_applicability", "attribute_id": attribute_id,

@@ -71,24 +71,15 @@ class ClauseRecordTests(unittest.TestCase):
             encode({**assemble_clause_catalog(header(), {}), "knowledge_revision": "reviewed-v2"}),
             records))
 
-    def test_optional_output_and_profile_composition_fields_survive_assembly(self):
+    def test_unenforced_output_and_profile_fields_are_rejected(self):
         coverage = {**clause("coverage"), "output_name": "COVERAGE.txt"}
-        profile = {**rule("profile"), "kind": "allow-composition",
-                   "clauses": ["coverage"], "template_sha256": "b" * 64,
-                   "omissions": [], "omitted_categories": [],
-                   "profile_disclosures": ["No patent or trademark rights are granted."],
-                   "questionnaire_answers": {"usage": "permit"},
-                   "package_templates": {"COVERAGE.txt": "c" * 64},
-                   "package_renderers": {"COVERAGE.txt": "literal"}}
-        assembled = assemble_clause_catalog(header(), {
-            "licensing/clauses/records/coverage.json": encode(coverage),
-            "licensing/clauses/rules/profile.json": encode(profile)})
-        self.assertEqual(assembled["clauses"], [coverage])
-        self.assertEqual(assembled["rules"], [profile])
+        profile = {**rule("profile"), "clauses": ["coverage"]}
         with self.assertRaisesRegex(DataError, "supported fields"):
             assemble_clause_catalog(header(), {
-                "licensing/clauses/rules/profile.json": encode({**profile,
-                    "approval": "OSI-approved"})})
+                "licensing/clauses/records/coverage.json": encode(coverage)})
+        with self.assertRaisesRegex(DataError, "supported fields"):
+            assemble_clause_catalog(header(), {
+                "licensing/clauses/rules/profile.json": encode(profile)})
 
     def test_rejects_nonempty_header_unknown_fields_and_unbound_paths(self):
         raw = header()

@@ -290,6 +290,26 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(generated["package"]["provenance.json"]["qualification"],
                          "archive-observation")
 
+    def test_offline_populated_catalog_allows_unqualified_specification_preview(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot(REVISION, definitions, (), "archive-observation", "a" * 40)
+        populated = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                     "clauses": [{"unusable_without_policy": True}],
+                     "rules": [], "equivalences": []}
+        provenance = {**TEST_GENERATION_PROVENANCE, "clauses_bytes": encode(populated)}
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, provenance)), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"question_id": "category:usage", "decision": "specify"},
+                    {"question_id": "use_software", "decision": "permit"}]):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertIsNone(result["package"]["LICENSE"])
+        self.assertEqual(result["package"]["license.json"]["decisions"][0]
+                         ["decision"], "permit")
+        self.assertEqual(result["package"]["provenance.json"]["qualification"],
+                         "archive-observation")
+
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
         catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
         entities = json.dumps([{"id": "accepted-clause", "kind": "clause"}]).encode()

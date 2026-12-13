@@ -397,6 +397,24 @@ class FrameworkTests(unittest.TestCase):
                            if row.name == "restriction")
         self.assertEqual(restriction.facts["use_software"][0]
                          .projection["source_predicate"], "restriction")
+        scoped_export = json.loads(json.dumps(export))
+        for item in scoped_export["claims"]:
+            item["claim"]["scope"]["activity"] = "covered-use"
+        scoped_snapshot = KnowledgeSnapshot._from_pinned_export(
+            scoped_export, (definition("use_software"),))
+        direct = SelectionSession(scoped_snapshot)
+        direct.answer("use_software", "conditional", strength="mandatory",
+                      conditions=["research only"],
+                      context={"activity": "covered-use"})
+        followup = SelectionSession(scoped_snapshot)
+        followup.answer("use_software", "conditional", strength="mandatory",
+                        conditions=["research only"])
+        followup.answer_applicability("use_software", "activity", "covered-use")
+        def outcomes(session):
+            return {row["name"]: row["evaluations"]["use_software"]["outcome"]
+                    for row in session.inspect_candidates()}
+        self.assertEqual(outcomes(direct), outcomes(followup))
+        self.assertEqual(direct.result()["status"], followup.result()["status"])
 
     def test_conditioned_obligation_direction_drives_question_and_evaluation(self):
         candidates = []

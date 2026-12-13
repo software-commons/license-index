@@ -13,6 +13,7 @@ import re
 from types import MappingProxyType
 from typing import Mapping
 
+from .clause_records import _CLAUSE_FIELDS, _RULE_FIELDS
 from .licensing_framework import selected_inventory_digest
 from .records import DataError, OPAQUE_ID
 
@@ -222,6 +223,8 @@ class ClauseLibrary:
 
     def _validate_clause(self, raw):
         _check(isinstance(raw, dict), "clause must be an object")
+        _check(raw.keys() <= (_CLAUSE_FIELDS | ({"synthetic_entity"} if self.synthetic else set())),
+               "unsupported clause fields require qualified construction rules")
         identifier, version = raw.get("id"), raw.get("version")
         _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
                and isinstance(version, str) and _VERSION.fullmatch(version),
@@ -334,6 +337,8 @@ class ClauseLibrary:
 
     def _validate_rule(self, raw):
         _check(isinstance(raw, dict), "composition rule must be an object")
+        _check(raw.keys() <= _RULE_FIELDS,
+               "unsupported composition rule fields require qualified construction rules")
         identifier = raw.get("id")
         _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
                and isinstance(raw.get("version"), str)
