@@ -1313,12 +1313,14 @@ def qualified_export(catalog, report, claims):
     for row in catalog.entities.values():
         identity = row["identity_claim"]
         if selected.get((identity["id"], identity["revision"])) == f"e-{row['id']}":
-            selected_crosswalks = [crosswalk for crosswalk in row.get("crosswalks", ())
-                                   if selected.get((crosswalk["claim"]["id"],
-                                                    crosswalk["claim"]["revision"]))
-                                   == f"e-{row['id']}"]
-            entities.append({**row, "crosswalks": selected_crosswalks}
-                            if "crosswalks" in row else row)
+            qualified_fields = {}
+            for field in ("crosswalks", "aliases", "relations"):
+                if field in row:
+                    qualified_fields[field] = [item for item in row[field]
+                                               if selected.get((item["claim"]["id"],
+                                                                item["claim"]["revision"]))
+                                               == f"e-{row['id']}"]
+            entities.append({**row, **qualified_fields})
     return {"release": report, "entities": entities, "claims": claims}
 
 

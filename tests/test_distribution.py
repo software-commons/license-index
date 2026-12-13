@@ -85,13 +85,31 @@ class DistributionTests(unittest.TestCase):
              "claim": {"kind": "claim", "id": "selected-crosswalk", "revision": 1}},
             {"origin": "spdx", "key": "Unselected-1",
              "claim": {"kind": "claim", "id": "unselected-crosswalk", "revision": 1}}]}
+        chosen["aliases"] = [
+            {"name": "Selected alias", "claim": {"kind": "claim",
+              "id": "selected-alias", "revision": 1}},
+            {"name": "Unselected alias", "claim": {"kind": "claim",
+              "id": "unselected-alias", "revision": 1}}]
+        chosen["relations"] = [
+            {"type": "related", "claim": {"kind": "claim",
+              "id": "selected-relation", "revision": 1}},
+            {"type": "related", "claim": {"kind": "claim",
+              "id": "unselected-relation", "revision": 1}}]
         chosen_catalog = SimpleNamespace(entities={"selected": chosen})
-        chosen_claims = [*claims, {"claim": {"id": "selected-crosswalk",
-                                             "revision": 1, "subject": "e-selected"}}]
+        chosen_claims = [*claims, *({"claim": {"id": identifier,
+                                               "revision": 1, "subject": "e-selected"}}
+                                     for identifier in ("selected-crosswalk", "selected-alias",
+                                                        "selected-relation"))]
         filtered = qualified_export(chosen_catalog, report, chosen_claims)["entities"][0]
         self.assertEqual([item["key"] for item in filtered["crosswalks"]], ["Selected-1"])
         self.assertEqual([item["key"] for item in chosen["crosswalks"]],
                          ["Selected-1", "Unselected-1"])
+        self.assertEqual([item["name"] for item in filtered["aliases"]],
+                         ["Selected alias"])
+        self.assertEqual(len(filtered["relations"]), 1)
+        self.assertEqual(filtered["relations"][0]["claim"]["id"], "selected-relation")
+        self.assertEqual(len(chosen["aliases"]), 2)
+        self.assertEqual(len(chosen["relations"]), 2)
         catalog_bytes = {name: b"{}" for name in (
             "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json")}
         catalog_bytes["licensing/clauses/v1.json"] = encode({

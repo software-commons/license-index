@@ -58,6 +58,9 @@ class LicensingCliTests(unittest.TestCase):
         except ImportError:
             self.skipTest("schema dependency is covered by the dedicated schema validation job")
         schema = json.loads((ROOT / "schemas/domain/licensing-snapshot-v1.schema.json").read_bytes())
+        complete_snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), [])
+        _validate_local(schema, complete_snapshot.to_dict())
         fact_schema = {"$schema": schema["$schema"], "$defs": schema["$defs"],
                        "$ref": "#/$defs/fact"}
         claim = {"kind": "claim", "id": "source-term", "revision": 1}
