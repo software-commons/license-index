@@ -302,6 +302,24 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("does not verify a particular work",
                       session.result()["recommended"]["evaluations"]["use_software"]["reason"])
 
+    def test_unreachable_question_prerequisites_are_rejected(self):
+        rows = [
+            {"id": "parent", "category": "example", "question": "Parent?",
+             "complexity": 1, "options": ["permit", "prohibit", "no_preference"]},
+            {"id": "child", "category": "example", "question": "Child?",
+             "complexity": 1, "options": ["require", "no_preference"],
+             "activate_when": {"parent": ["require"]}},
+        ]
+        for state in ("require", "explicit_absence"):
+            rows[1]["activate_when"] = {"parent": [state]}
+            with self.assertRaisesRegex(DataError, "unreachable licensing question activation"):
+                load_definitions(json.dumps({"version": "1.0.0",
+                                             "attributes": rows}).encode())
+        rows[0]["options"].append("conditional")
+        rows[1]["activate_when"] = {"parent": ["permit"]}
+        self.assertEqual(len(load_definitions(json.dumps({
+            "version": "1.0.0", "attributes": rows}).encode())), 2)
+
     def test_binding_manifest_is_release_pinned(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attribute-bindings/v1.json"
         self.assertIsInstance(load_attribute_bindings(path, json.loads(path.read_text(encoding="utf-8"))["knowledge_revision"]), tuple)

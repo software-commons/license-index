@@ -115,9 +115,9 @@ class DistributionTests(unittest.TestCase):
             {"name": "Unselected alias", "claim": {"kind": "claim",
               "id": "unselected-alias", "revision": 1}}]
         chosen["relations"] = [
-            {"type": "related", "claim": {"kind": "claim",
+            {"type": "related", "target": {"id": "selected"}, "claim": {"kind": "claim",
               "id": "selected-relation", "revision": 1}},
-            {"type": "related", "claim": {"kind": "claim",
+            {"type": "related", "target": {"id": "selected"}, "claim": {"kind": "claim",
               "id": "unselected-relation", "revision": 1}}]
         chosen_catalog = SimpleNamespace(entities={"selected": chosen})
         chosen_claims = [*claims, *({"claim": {"id": identifier,
@@ -132,6 +132,12 @@ class DistributionTests(unittest.TestCase):
                          ["Selected alias"])
         self.assertEqual(len(filtered["relations"]), 1)
         self.assertEqual(filtered["relations"][0]["claim"]["id"], "selected-relation")
+        dangling = {**chosen, "relations": [
+            {**chosen["relations"][0], "target": {"id": "staged"}}]}
+        with self.assertRaisesRegex(DataError, "unselected or unknown local target"):
+            qualified_export(SimpleNamespace(entities={"selected": dangling,
+                                                       "staged": staged}),
+                             report, chosen_claims)
         self.assertEqual(len(chosen["aliases"]), 2)
         self.assertEqual(len(chosen["relations"]), 2)
         catalog_bytes = {name: b"{}" for name in (

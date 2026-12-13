@@ -1329,6 +1329,13 @@ def qualified_export(catalog, report, claims):
                                                                 item["claim"]["revision"]))
                                                == f"e-{row['id']}"]
             entities.append({**row, **qualified_fields})
+    retained_ids = {row["id"] for row in entities}
+    for row in entities:
+        for relation in row.get("relations", ()):
+            target = relation.get("target", {})
+            if "index" not in target:
+                require(target.get("id") in retained_ids,
+                        "qualified export relation has an unselected or unknown local target")
     return {"release": report, "entities": entities, "claims": claims}
 
 
