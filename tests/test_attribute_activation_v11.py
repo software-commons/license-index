@@ -26,6 +26,18 @@ class AlternativeActivationTests(unittest.TestCase):
             self.assertTrue(duty.applies({"redistribute_source": "prohibit",
                                           "redistribute_binary": "conditional"}))
 
+    def test_unreachable_alternative_parent_is_rejected(self):
+        rows = [
+            {"id": "parent", "category": "example", "question": "Parent?",
+             "complexity": 1, "options": ["permit", "no_preference"]},
+            {"id": "child", "category": "example", "question": "Child?",
+             "complexity": 1, "options": ["require", "no_preference"],
+             "activate_any": {"parent": ["require"]}},
+        ]
+        with self.assertRaisesRegex(DataError, "unreachable licensing question activation"):
+            load_definitions(json.dumps({"version": "1.1.0",
+                                         "attributes": rows}).encode())
+
     def test_old_version_and_cycles_are_rejected(self):
         rows = [
             {"id": "a", "category": "example", "question": "A?", "complexity": 1,

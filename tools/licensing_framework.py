@@ -245,7 +245,8 @@ def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
                 for definition in definitions), "unknown or cyclic direct activation prerequisite")
     by_id = {definition.id: definition for definition in definitions}
     for definition in definitions:
-        for parent, states in definition.activate_when.items():
+        for parent, states in (*definition.activate_when.items(),
+                               *definition.activate_any.items()):
             options = set(by_id[parent].options)
             require(bool(options & set(states))
                     or ("conditional" in options
