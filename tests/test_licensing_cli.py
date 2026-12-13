@@ -452,9 +452,10 @@ class LicensingCliTests(unittest.TestCase):
         from tools.qualification import _binding_specs
         entities = [{"id": first, "name": "First", "kind": "license", "state": "active",
                      "candidate_ids": [first], "identity_scope": {"edition": "1"},
-                     "aliases": [{"name": "First Alias", "claim": {
-                         "kind": "claim", "id": "first-alias", "revision": 1}}],
+                     "aliases": [{"name": "First Alias", "scope": {"edition": "1"},
+                                 "claim": {"kind": "claim", "id": "first-alias", "revision": 1}}],
                      "relations": [{"type": "related-to", "target": {"id": second},
+                                    "scope": {"edition": "1"},
                                     "claim": {"kind": "claim", "id": "first-related",
                                               "revision": 1}}],
                      "identity_claim": {"kind": "claim", "id": "first-identity", "revision": 1},
@@ -472,6 +473,25 @@ class LicensingCliTests(unittest.TestCase):
                  for entity in entities for ref, predicate, value, scope in _binding_specs(entity)]
         selected = [*bound, {"claim": {"kind": "claim", "id": "term", "revision": 1,
                                        "subject": "e-" + first}}]
+
+        def complete_claim(row):
+            claim = row["claim"]
+            claim.setdefault("predicate", "permission")
+            claim.setdefault("statement", "Synthetic selected claim.")
+            claim.setdefault("value", "synthetic")
+            claim.setdefault("category", "normative")
+            claim.setdefault("modality", "permitted")
+            claim.setdefault("polarity", "affirmative")
+            claim.setdefault("scope", {"edition": "1"})
+            claim.setdefault("conditions", [])
+            claim.setdefault("limitations", [])
+            claim.setdefault("risks", [])
+            claim.setdefault("corroboration_required", False)
+            claim.setdefault("revalidation", {
+                "due": "2027-12-13T00:00:00Z", "triggers": ["Source change"]})
+
+        for row in selected:
+            complete_claim(row)
         self.assertEqual(_checked_archived_projection(raw, selected, entities).qualification,
                          "archive-observation")
         for ident in ("first-identity", "first-spdx"):
@@ -481,9 +501,25 @@ class LicensingCliTests(unittest.TestCase):
             with self.subTest(ident=ident), self.assertRaisesRegex(
                     DataError, "entity binding differs"):
                 _checked_archived_projection(raw, changed, entities)
+        missing_statement = json.loads(json.dumps(selected))
+        next(row for row in missing_statement if row["claim"]["id"] == "first-alias")[
+            "claim"].pop("statement")
+        with self.assertRaisesRegex(DataError, "pinned SCES claim contract"):
+            _checked_archived_projection(raw, missing_statement, entities)
+        cyclic = json.loads(json.dumps(selected))
+        next(row for row in cyclic if row["claim"]["id"] == "first-alias")[
+            "dependencies"] = [{"kind": "dependency", "id": "alias-cycle",
+                              "revision": 1,
+                              "claim": {"kind": "claim", "id": "first-alias",
+                                           "revision": 1},
+                              "basis": {"kind": "claim", "id": "first-alias",
+                                        "revision": 1}, "relation": "premise"}]
+        with self.assertRaisesRegex(DataError, "provenance-cycle"):
+            _checked_archived_projection(raw, cyclic, entities)
         missing_citation = json.loads(json.dumps(selected))
         term = next(row for row in missing_citation if row["claim"]["id"] == "term")
         term["dependencies"] = [{
+            "kind": "dependency", "id": "term-source", "revision": 1,
             "claim": {"kind": "claim", "id": "term", "revision": 1},
             "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
             "relation": "support"}]
@@ -500,6 +536,7 @@ class LicensingCliTests(unittest.TestCase):
                          .qualification, "archive-observation")
         missing_premise = json.loads(json.dumps(missing_citation))
         premise_edge = {
+            "kind": "dependency", "id": "term-premise", "revision": 1,
             "claim": {"kind": "claim", "id": "term", "revision": 1},
             "basis": {"kind": "claim", "id": "absent-premise", "revision": 1},
             "relation": "premise"}
@@ -529,9 +566,11 @@ class LicensingCliTests(unittest.TestCase):
             "modality": "permitted", "scope": {"edition": "another-edition"},
             "value": "legacy wording", "statement": "Synthetic unmatched term.",
             "conditions": [], "limitations": []}, "dependencies": [{
+                "kind": "dependency", "id": "wrong-owner-source", "revision": 1,
                 "claim": {"kind": "claim", "id": "first-identity", "revision": 1},
                 "relation": "support",
                 "basis": {"kind": "source", "id": "synthetic-source", "revision": 1}}]})
+        complete_claim(skipped[-1])
         with self.assertRaisesRegex(DataError, "archived selected dependency lacks its exact owner"):
             _checked_archived_projection(raw, skipped, entities)
         # The second license has no facts or outgoing relations. It must still
@@ -555,6 +594,7 @@ class LicensingCliTests(unittest.TestCase):
             _checked_archived_projection(invalid, selected, entities)
         misattributed = [*bound, {"claim": {"kind": "claim", "id": "term", "revision": 1,
                                            "subject": "e-" + second}}]
+        complete_claim(misattributed[-1])
         with self.assertRaisesRegex(DataError, "subject differs from candidate"):
             _checked_archived_projection(raw, misattributed, entities)
         forged_name = json.loads(json.dumps(raw))
@@ -628,7 +668,10 @@ class LicensingCliTests(unittest.TestCase):
                 "predicate": "restriction", "category": "normative",
                 "polarity": "affirmative", "modality": "prohibited",
                 "scope": {"licensing-attribute": "use_software"},
-                "conditions": [], "limitations": [],
+                "conditions": [], "limitations": [], "risks": [],
+                "corroboration_required": False,
+                "revalidation": {"due": "2027-12-13T00:00:00Z",
+                                 "triggers": ["Source change"]},
                 "statement": "Altered archive observation",
                 "value": '{"schema":"software-commons/license-attribute-v1","state":"prohibit"}'},
                 "dependencies": []}])
@@ -644,7 +687,12 @@ class LicensingCliTests(unittest.TestCase):
             claims = encode([*json.loads(claims), {"claim": {
                 **ref, "subject": "e-" + entity["id"],
                 "predicate": predicate, "value": value, "scope": scope,
-                "polarity": "affirmative"}}])
+                "polarity": "affirmative", "category": "documented",
+                "modality": "descriptive", "statement": "Synthetic identity.",
+                "conditions": [], "limitations": [], "risks": [],
+                "corroboration_required": False,
+                "revalidation": {"due": "2027-12-13T00:00:00Z",
+                                 "triggers": ["Source change"]}}}])
             entities = encode([entity])
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)

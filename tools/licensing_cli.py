@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import InvalidOperation
+from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -143,6 +144,116 @@ def _checked_archived_entities(snapshot, entities, selected):
                 "offline candidate identity or SPDX keys differ from qualified entity")
 
 
+
+# Exact claim shape from pinned SCES v1.0 contracts.schema.json, SHA-256
+# 574956395247de677332da8e2cec19453bd34cf0497b40c31280b202cfd8630c.
+# This bounded standard-library check runs in extracted offline distributions.
+_SCES_KEY = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
+_SCES_SCOPE_VALUE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+:-]*\Z")
+_SCES_PATH = re.compile(r"[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)+\Z")
+_SCES_MODALITIES = {"required", "prohibited", "permitted", "optional",
+                    "conditional", "implementation-defined", "unspecified",
+                    "descriptive"}
+
+
+def _checked_sces_claim(claim):
+    required = {"kind", "id", "revision", "subject", "predicate", "statement",
+                "value", "category", "modality", "polarity", "scope",
+                "conditions", "limitations", "risks", "corroboration_required",
+                "revalidation"}
+    optional = {"primary_unavailable", "derivation", "method"}
+    require(isinstance(claim, dict) and required <= claim.keys()
+            and claim.keys() <= required | optional,
+            "archived selected claim violates pinned SCES claim contract")
+    require(claim["kind"] == "claim"
+            and all(isinstance(claim[name], str) and _SCES_KEY.fullmatch(claim[name])
+                    for name in ("id", "subject", "predicate"))
+            and type(claim["revision"]) is int and 1 <= claim["revision"] <= 2147483647
+            and isinstance(claim["statement"], str) and claim["statement"].strip()
+            and type(claim["value"]) in (str, int, bool)
+            and isinstance(claim["category"], str)
+            and claim["category"] in {"normative", "documented", "implemented",
+                                      "historical", "descriptive", "reported",
+                                      "observed", "derived"}
+            and isinstance(claim["modality"], str)
+            and claim["modality"] in _SCES_MODALITIES
+            and isinstance(claim["polarity"], str)
+            and claim["polarity"] in {"affirmative", "documented-absence",
+                                      "observed-absence"}
+            and isinstance(claim["scope"], dict) and bool(claim["scope"])
+            and all(isinstance(key, str) and _SCES_KEY.fullmatch(key)
+                    and isinstance(value, str) and _SCES_SCOPE_VALUE.fullmatch(value)
+                    for key, value in claim["scope"].items())
+            and type(claim["corroboration_required"]) is bool,
+            "archived selected claim violates pinned SCES claim contract")
+    for name in ("conditions", "limitations"):
+        rows = claim[name]
+        require(isinstance(rows, list)
+                and all(isinstance(row, str) and row.strip() for row in rows)
+                and len(rows) == len(set(rows)),
+                "archived selected claim violates pinned SCES claim contract")
+    risks = claim["risks"]
+    require(isinstance(risks, list)
+            and all(isinstance(risk, str) for risk in risks)
+            and len(risks) == len(set(risks))
+            and set(risks) <= {"identity-merge", "normative-semantics",
+                               "compatibility", "security", "cross-index"},
+            "archived selected claim violates pinned SCES claim contract")
+    for name in ("primary_unavailable", "derivation"):
+        require(name not in claim or (isinstance(claim[name], str)
+                                      and claim[name].strip()),
+                "archived selected claim violates pinned SCES claim contract")
+    if "method" in claim:
+        method = claim["method"]
+        require(isinstance(method, dict) and method.keys() == {"path", "sha256"}
+                and isinstance(method["path"], str)
+                and _SCES_PATH.fullmatch(method["path"])
+                and isinstance(method["sha256"], str)
+                and re.fullmatch(r"[0-9a-f]{64}", method["sha256"]),
+                "archived selected claim violates pinned SCES claim contract")
+    revalidation = claim["revalidation"]
+    require(isinstance(revalidation, dict)
+            and revalidation.keys() == {"due", "triggers"}
+            and isinstance(revalidation["due"], str)
+            and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z",
+                             revalidation["due"])
+            and isinstance(revalidation["triggers"], list)
+            and bool(revalidation["triggers"])
+            and all(isinstance(row, str) and row.strip()
+                    for row in revalidation["triggers"])
+            and len(revalidation["triggers"]) == len(set(revalidation["triggers"])),
+            "archived selected claim violates pinned SCES claim contract")
+    try:
+        datetime.strptime(revalidation["due"], "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise DataError("archived selected claim violates pinned SCES claim contract") from exc
+
+
+def _checked_archived_claim_graph(dependencies_by_claim):
+    graph = {key: tuple((edge["basis"]["id"], edge["basis"]["revision"])
+                        for edge in edges if edge["basis"]["kind"] == "claim")
+             for key, edges in dependencies_by_claim.items()}
+    done = set()
+    active = set()
+    for root in graph:
+        if root in done:
+            continue
+        stack = [(root, iter(graph[root]))]
+        active.add(root)
+        while stack:
+            node, children = stack[-1]
+            child = next(children, None)
+            if child is None:
+                active.remove(node)
+                done.add(node)
+                stack.pop()
+            elif child in active:
+                raise DataError("archived selected claim provenance-cycle")
+            elif child not in done:
+                active.add(child)
+                stack.append((child, iter(graph[child])))
+
+
 def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     """Check the exact archive contract and claim graph before restoring it."""
     require(isinstance(raw_snapshot, dict) and raw_snapshot.keys() == {
@@ -160,10 +271,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     archived_dependencies = {}
     for row in raw_claims:
         claim = row.get("claim") if isinstance(row, dict) else None
-        require(isinstance(claim, dict) and claim.get("kind") == "claim"
-                and isinstance(claim.get("id"), str) and claim["id"]
-                and type(claim.get("revision")) is int and claim["revision"] > 0,
-                "invalid archived selected claim")
+        _checked_sces_claim(claim)
         key = claim["id"], claim["revision"]
         require(key not in selected, "duplicate archived selected claim")
         selected[key] = claim
@@ -174,11 +282,21 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
         owner = {"kind": "claim", "id": key[0], "revision": key[1]}
         for dependency in dependencies:
             require(isinstance(dependency, dict)
+                    and {"kind", "id", "revision", "claim", "basis", "relation"}
+                        <= dependency.keys()
+                    and dependency.keys() <= {"kind", "id", "revision", "claim",
+                                              "basis", "relation", "citation"}
+                    and dependency.get("kind") == "dependency"
+                    and isinstance(dependency.get("id"), str)
+                    and _SCES_KEY.fullmatch(dependency["id"])
+                    and type(dependency.get("revision")) is int
+                    and 1 <= dependency["revision"] <= 2147483647
                     and dependency.get("claim") == owner
                     and isinstance(dependency.get("relation"), str)
                     and dependency.get("relation") in {
                         "support", "counterevidence", "context", "premise", "corroboration"}
                     and isinstance(dependency.get("basis"), dict)
+                    and dependency["basis"].keys() == {"kind", "id", "revision"}
                     and isinstance(dependency["basis"].get("kind"), str)
                     and dependency["basis"].get("kind") in {"source", "claim"},
                     "archived selected dependency lacks its exact owner, role or basis")
@@ -214,6 +332,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
             if basis["kind"] == "claim":
                 require((basis["id"], basis["revision"]) in selected,
                         "archived selected dependency refers to a missing premise")
+    _checked_archived_claim_graph(archived_dependencies)
     _checked_archived_entities(raw_snapshot, raw_entities, selected)
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
                    "statement", "limitations", "sources", "qualification", "projection"}

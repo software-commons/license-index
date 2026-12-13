@@ -821,13 +821,26 @@ class FrameworkTests(unittest.TestCase):
                                 "name": "Fixture", "identity_scope": {"edition": "fixture"},
                                 "candidate_ids": [identifier], "crosswalks": []}],
                   "claims": [{"claim": claim, "dependencies": [{
-                      "claim": source_ref,
+                      "kind": "dependency", "id": "synthetic-source-dependency",
+                      "revision": 1, "claim": source_ref,
                       "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
                       "relation": "support", "citation": {"locator": "source text", "modality": "permitted"}}]},
                              {"claim": mapping_claim,
-                              "dependencies": [{"claim": mapping_ref,
+                              "dependencies": [{"kind": "dependency",
+                                                "id": "synthetic-mapping-dependency",
+                                                "revision": 1, "claim": mapping_ref,
                                                 "basis": source_ref,
                                                 "relation": "premise"}]}]}
+        for row in export["claims"]:
+            claim_record = row["claim"]
+            if not claim_record.get("scope"):
+                claim_record["scope"] = {"edition": "fixture"}
+            claim_record.setdefault("risks", [])
+            claim_record.setdefault("conditions", [])
+            claim_record.setdefault("limitations", [])
+            claim_record.setdefault("corroboration_required", False)
+            claim_record.setdefault("revalidation", {
+                "due": "2027-12-13T00:00:00Z", "triggers": ["Source change"]})
         from tools.qualification import _binding_specs
         entity = export["entities"][0]
         entity.update({"identity_claim": {"kind": "claim", "id": "fixture-identity",
@@ -836,7 +849,12 @@ class FrameworkTests(unittest.TestCase):
         identity_ref, predicate, value, scope = next(_binding_specs(entity))
         export["claims"].append({"claim": {
             **identity_ref, "predicate": predicate, "value": value, "scope": scope,
-            "subject": "e-" + identifier, "polarity": "affirmative"},
+            "subject": "e-" + identifier, "polarity": "affirmative",
+            "category": "documented", "modality": "descriptive",
+            "statement": "Synthetic fixture identity.", "conditions": [],
+            "limitations": [], "risks": [], "corroboration_required": False,
+            "revalidation": {"due": "2027-12-13T00:00:00Z",
+                             "triggers": ["Source change"]}},
             "dependencies": []})
         binding = {"claim": source_ref, "mapping_claim": mapping_ref,
                    "attribute_id": "commercial_use", "state": "permit",
