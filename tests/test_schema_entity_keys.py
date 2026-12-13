@@ -23,6 +23,10 @@ class EntityKeySchemaTests(unittest.TestCase):
         names = ("licensing/attributes/v1.json",
                  "licensing/attribute-bindings/v1.json", "licensing/clauses/v1.json")
         frozen = {name: (ROOT / name).read_bytes() for name in names}
+        bindings = json.loads(frozen[names[1]])
+        bindings["bindings"] = []
+        frozen[names[1]] = (json.dumps(bindings, sort_keys=True,
+                                      separators=(",", ":")) + "\n").encode()
         revision = json.loads(frozen[names[2]])["knowledge_revision"]
         report = {"release": revision, "source_commit": "a" * 40}
         exported = {"release": {

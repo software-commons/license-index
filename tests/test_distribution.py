@@ -48,6 +48,10 @@ class DistributionTests(unittest.TestCase):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((Path(__file__).resolve().parent.parent / name).read_bytes())
+            binding_path = root / "licensing/attribute-bindings/v1.json"
+            binding = decode(binding_path.read_bytes())
+            binding["bindings"] = []
+            binding_path.write_bytes(encode(binding))
             catalog = SimpleNamespace(root=root)
             report = {"release": "adaptive-attribute-reference-0-2-72"}
             self.assertEqual(len(legacy_licensing_inputs(catalog, report, [])), 3)

@@ -170,12 +170,18 @@ class BindingsTests(unittest.TestCase):
             return execute(catalog, args)[0]
 
         with patch("tools.distribution.validate", return_value=(
-                {"release": "fixture"}, [identity_claim(target), identity_claim(owner)])):
+                {"release": "fixture"}, [identity_claim(target), identity_claim(owner),
+                                         claim(reference("alias"), MIT, "alias", "Straße License"),
+                                         claim(reference("local"), OTHER, "relation", "local"),
+                                         claim(reference("id-as-alias"), OTHER, "alias", MIT),
+                                         claim(reference("ambiguous"), OTHER, "alias",
+                                               "STRASSE LICENSE")])):
             expected = {"entity": target, "incoming_relations": [{"source": OTHER, **relation}]}
             self.assertEqual(lookup(MIT), expected)
             self.assertEqual(lookup("STRASSE LICENSE"), expected)
             self.assertEqual(lookup("fixture base"), expected)
-            self.assertEqual(lookup(OTHER), {"entity": owner, "incoming_relations": []})
+            self.assertEqual(lookup(OTHER)["incoming_relations"], [])
+            self.assertEqual(lookup(OTHER)["entity"]["relations"], [relation])
             with self.assertRaisesRegex(DataError, "unknown qualified entity"):
                 lookup("unknown")
 
