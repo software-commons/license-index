@@ -790,10 +790,9 @@ class SelectionSession:
         }
 
     def to_dict(self):
+        progress = self.progress()
         return {"knowledge_revision": self.snapshot.revision,
-                "answers": [answer.to_dict() for answer in self.answers.values()],
-                "applicability_skips": [
-                    {"attribute_id": attribute, "dimension": dimension}
-                    for attribute, dimension in sorted(self.context_skips)
-                ],
-                "history": list(self.history), "progress": self.progress()}
+                "answers": progress["answers"],
+                "inactive_answers": progress["inactive_answers"],
+                "applicability_skips": progress["applicability_skips"],
+                "history": list(self.history), "progress": progress}

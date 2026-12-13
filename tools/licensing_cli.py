@@ -184,8 +184,32 @@ def _exact_number(raw):
     return approximate
 
 
+def _terminal_safe_text(value, *, preserve_newlines=False):
+    """Render archive text visibly without allowing terminal state changes."""
+    def visible(character):
+        code = ord(character)
+        if code == 10 and preserve_newlines:
+            return character
+        if (code < 32 or 127 <= code <= 159 or code in (0x2028, 0x2029)
+                or 0x202a <= code <= 0x202e or 0x2066 <= code <= 0x2069):
+            return f"\\u{code:04x}"
+        return character
+    return "".join(visible(character) for character in value)
+
+
+def _terminal_safe_data(value):
+    if isinstance(value, str):
+        return _terminal_safe_text(value)
+    if isinstance(value, dict):
+        return {_terminal_safe_text(key) if isinstance(key, str) else key:
+                _terminal_safe_data(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(_terminal_safe_data(item) for item in value)
+    return value
+
+
 def _print_line(value=""):
-    sys.stdout.buffer.write((value + "\n").encode("utf-8"))
+    sys.stdout.buffer.write((_terminal_safe_text(value) + "\n").encode("utf-8"))
     sys.stdout.buffer.flush()
 
 
@@ -226,6 +250,7 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
 
 
 def _present_question(question, count, qualification):
+    question = _terminal_safe_data(question)
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
         _print_line("For your earlier answer: " + question["context_for"])
@@ -260,6 +285,7 @@ def _append_evaluated_evidence(lines, evidence, label):
 
 
 def _format_selection(result):
+    result = _terminal_safe_data(result)
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
     qualification = result["knowledge_qualification"]

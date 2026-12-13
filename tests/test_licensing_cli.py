@@ -15,7 +15,7 @@ from tools.clause_library import ClauseLibrary
 from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
-                                  _format_selection, _offered_generation_scopes,
+                                  _format_selection, _present_question, _print_line, _offered_generation_scopes,
                                   _complete_generation_scope,
                                  _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
@@ -36,6 +36,36 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_untrusted_archive_text_cannot_control_terminal_display(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic",
+            question="May people use it?\x1b[2J", complexity=1,
+            options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Archive\x1b[H candidate", "facts": {
+                "use_software": {"state": "permit", "statement": "Grant\x1b[2J\rwarning gone"}}},
+            {"id": "b", "name": "Alternative", "facts": {
+                "use_software": {"state": "prohibit"}}},
+        ))
+        session = SelectionSession(snapshot)
+        output = BytesIO()
+        with patch("tools.licensing_cli.sys.stdout", SimpleNamespace(buffer=output)):
+            _present_question(session.next_question(), 2, "archive-observation")
+            _print_line("Control\x1b[2J\rtext")
+        displayed = output.getvalue().decode("utf-8")
+        self.assertNotIn("\x1b", displayed)
+        self.assertNotIn("\r", displayed)
+        self.assertIn("\\u001b", displayed)
+        self.assertIn("\\u000d", displayed)
+        session.answer("use_software", "permit", strength="mandatory")
+        result = session.result()
+        result["knowledge_qualification"] = "archive-observation"
+        formatted = _format_selection(result)
+        self.assertNotIn("\x1b", formatted)
+        self.assertNotIn("\r", formatted)
+        self.assertIn("\\u001b", formatted)
+        self.assertIn("Offline facts are unverified archive observations", formatted)
+
     def test_digest_matching_malformed_offline_clause_header_is_rejected(self):
         clause_bytes = b"{malformed"
         entity_bytes = b"[]"
@@ -710,6 +740,12 @@ class LicensingCliTests(unittest.TestCase):
         session.answer_applicability("source_disclosure", "activity", None)
         session.revise("redistribute_binary", "prohibit")
         saved = session.result()
+        serialized = session.to_dict()
+        self.assertEqual(serialized["answers"], saved["answers"])
+        self.assertEqual(serialized["inactive_answers"], saved["inactive_answers"])
+        restored_serialized = SelectionSession.from_saved(snapshot, serialized)
+        self.assertEqual(restored_serialized.result()["inactive_answers"],
+                         saved["inactive_answers"])
         self.assertEqual(saved["inactive_answers"][0]["attribute_id"],
                          "source_disclosure")
         with TemporaryDirectory() as directory:

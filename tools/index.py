@@ -309,6 +309,9 @@ def main(argv=None):
         elif isinstance(human, bytes):
             sys.stdout.buffer.write(human)
         elif human:
+            if args.command in {"choose", "generate"}:
+                from .licensing_cli import _terminal_safe_text
+                human = _terminal_safe_text(human, preserve_newlines=True)
             sys.stdout.buffer.write((human + "\n").encode("utf-8"))
         return 0
     except (DataError, InstallError, ClauseError, GenerationError, OSError, UnicodeError,
