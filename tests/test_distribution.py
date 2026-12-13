@@ -12,7 +12,7 @@ from zipfile import ZipFile
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
     bundle, licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, read_rights_document,
-    validate_discovery, validate_incoming_snapshots, validate_texts,
+    validate_discovery, validate_incoming_snapshots, validate_licensing_inputs, validate_texts,
 )
 from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, decode, encode
 
@@ -103,6 +103,59 @@ class DistributionTests(unittest.TestCase):
                 record.unlink()
                 with self.assertRaisesRegex(DataError, "differ from the frozen qualified source"):
                     licensing_catalog_bytes(SimpleNamespace(root=root), report)
+
+    def test_active_release_rejects_removed_frozen_catalogs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "tools").mkdir()
+            (root / "tools/licensing_framework.py").write_bytes(b"# engine\n")
+            (root / "catalog.json").write_bytes(b"{}\n")
+            report = {"source_commit": "a" * 40, "release": "fixture"}
+            with patch("tools.distribution._git_blobs", return_value={
+                    "licensing/attributes/v1.json": "b" * 40}):
+                with self.assertRaisesRegex(DataError, "frozen licensing catalogs are missing"):
+                    licensing_catalog_bytes(SimpleNamespace(root=root), report)
+                with self.assertRaisesRegex(DataError, "frozen licensing catalogs are missing"):
+                    validate_licensing_inputs(SimpleNamespace(root=root), report, [])
+
+    def test_nonempty_frozen_clause_record_reaches_normal_validation(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            names = ("licensing/attributes/v1.json",
+                     "licensing/attribute-bindings/v1.json", "licensing/clauses/v1.json")
+            frozen = {name: (Path(__file__).resolve().parent.parent / name).read_bytes()
+                      for name in names}
+            text = "Synthetic alpha clause."
+            row = {"id": "alpha", "version": "1.0.0", "order": 10,
+                   "text": text, "text_sha256": sha256(text.encode()).hexdigest(),
+                   "expresses": [], "requires": [], "excludes": [], "variables": [],
+                   "qualifications": {}, "reuse_scope": "compose",
+                   "source": {"kind": "test"},
+                   "entity_id": "123456789abc4def8abc123456789abc",
+                   "applicability": {}}
+            record_path = "licensing/clauses/records/alpha.json"
+            frozen[record_path] = encode(row)
+            for name, payload in frozen.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            blobs = {name: character * 40 for name, character in zip(frozen, "abcd")}
+            revision = decode(frozen["licensing/clauses/v1.json"])["knowledge_revision"]
+            report = {"source_commit": "e" * 40, "release": revision}
+            def checked_library(data, **_kwargs):
+                self.assertEqual(data["clauses"], [row])
+                return SimpleNamespace(knowledge_revision=revision,
+                                       clauses={"alpha": row}, rules={})
+            with patch("tools.distribution._git_blobs", return_value=blobs), \
+                    patch("tools.distribution._git",
+                          side_effect=lambda _root, *_args: frozen[next(
+                              name for name, oid in blobs.items() if oid == _args[-1])]), \
+                    patch("tools.clause_library.ClauseLibrary", side_effect=checked_library), \
+                    patch("tools.distribution.qualified_export",
+                          return_value={"entities": [], "claims": [], "release": report}), \
+                    patch("tools.licensing_framework.KnowledgeSnapshot._from_pinned_export"):
+                result = validate_licensing_inputs(SimpleNamespace(root=root), report, [])
+            self.assertEqual(result["clauses"], 1)
 
     def test_offline_rebundle_uses_exact_checked_archive_bytes(self):
         names = ("licensing/qualified-snapshot-v1.json",

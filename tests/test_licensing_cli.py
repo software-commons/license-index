@@ -299,7 +299,16 @@ class LicensingCliTests(unittest.TestCase):
 
     def test_offline_clause_digest_binds_record_inventory_and_bytes(self):
         from tools.clause_records import clause_records_digest
-        from tests.test_clause_records import clause
+
+        def clause(identifier):
+            text = f"{identifier} text."
+            return {"id": identifier, "version": "1.0.0", "order": 10,
+                    "text": text, "text_sha256": sha256(text.encode()).hexdigest(),
+                    "expresses": [], "requires": [], "excludes": [], "variables": [],
+                    "qualifications": {}, "reuse_scope": "compose",
+                    "source": {"kind": "test"},
+                    "entity_id": "123456789abc4def8abc123456789abc",
+                    "applicability": {}}
 
         header = (ROOT / "licensing/clauses/v1.json").read_bytes()
         path = "licensing/clauses/records/alpha.json"
@@ -690,7 +699,7 @@ class LegacyReleaseCatalogTests(unittest.TestCase):
             (root / "tools").mkdir()
             (root / "tools/licensing_framework.py").write_text("# bundled engine\n", encoding="utf-8")
             (root / "catalog.json").write_text("{}\n", encoding="utf-8")
-            report = {"release": "bulk-protected-integration-0-2-71"}
+            report = None  # Extracted offline bundles have no active SCES report.
             self.assertEqual(validate_licensing_inputs(SimpleNamespace(root=root), report, []),
                              {"attributes": 0, "clauses": 0, "composition_rules": 0})
             (root / "catalog.json").unlink()

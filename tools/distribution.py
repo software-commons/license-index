@@ -1163,6 +1163,11 @@ def licensing_catalog_bytes(catalog, report):
     records = read_clause_record_bytes(root)
     if not any((root / name).exists() for name in LICENSING_CATALOGS):
         require(not records, "clause records require a licensing catalog header")
+        if report is not None:
+            frozen = _git_blobs(root, report["source_commit"], *LICENSING_CATALOGS,
+                                "licensing/clauses/records", "licensing/clauses/rules",
+                                "licensing/clauses/equivalences")
+            require(not frozen, "frozen licensing catalogs are missing from the worktree")
         return None
     require(all((root / name).is_file() for name in LICENSING_CATALOGS),
             "licensing question and clause catalogs are required")
@@ -1228,6 +1233,10 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     definitions_path, bindings_path, library_path = (catalog.root / name
                                                      for name in LICENSING_CATALOGS)
     if not any(path.exists() for path in (definitions_path, bindings_path, library_path)):
+        if report is not None:
+            # A release with frozen adaptive inputs cannot be treated as legacy
+            # merely because the working copies were removed.
+            licensing_catalog_bytes(catalog, report)
         if not (catalog.root / "tools/licensing_framework.py").exists():
             # Older data-only fixtures and discovery inputs have no engine package.
             return {"attributes": 0, "clauses": 0, "composition_rules": 0}
@@ -1241,8 +1250,8 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     if report is not None and catalog_bytes is None:
         legacy_licensing_inputs(catalog, report, claims)
         return {"attributes": 0, "clauses": 0, "composition_rules": 0, "bindings": 0}
-    require(catalog_bytes is not None and set(catalog_bytes) == set(LICENSING_CATALOGS),
-            "licensing question and clause catalogs are required")
+    require(catalog_bytes is not None and set(LICENSING_CATALOGS) <= set(catalog_bytes),
+            "licensing question and clause catalog headers are required")
     definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
     load_category_prompts(catalog_bytes["licensing/attributes/v1.json"])
     library = ClauseLibrary(assemble_clause_catalog(
