@@ -287,7 +287,7 @@ class FrameworkTests(unittest.TestCase):
                 "conditions": [], "limitations": ["Only this synthetic fixture."],
             },
             "dependencies": [{"basis": {"kind": "source", "id": "synthetic", "revision": 1},
-                              "citation": {"locator": "fixture"}}],
+                              "relation": "support", "citation": {"locator": "fixture"}}],
         }
         legacy = {"claim": {**tagged["claim"], "id": "legacy", "scope": {}, "value": "permit"}}
         export = {"release": report, "entities": [{
@@ -305,6 +305,11 @@ class FrameworkTests(unittest.TestCase):
         snapshot = KnowledgeSnapshot._from_pinned_export(
             export, (definition("commercial_use"),))
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].claim["revision"], 2)
+        source = snapshot.candidates[0].facts["commercial_use"][0].sources[0]
+        self.assertEqual(source["owner_claim"],
+                         {"kind": "claim", "id": "qualified-commercial-use", "revision": 2})
+        self.assertEqual(source["relation"], "support")
+        self.assertEqual(source["basis"]["id"], "synthetic")
         self.assertEqual(snapshot.candidates[0].facts["commercial_use"][0].qualification,
                          "selected-sces")
         for modality in ("unspecified", "prohibited", "obligatory"):
@@ -344,6 +349,48 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("archived observation", reason)
         self.assertNotIn("selected claim", reason)
         self.assertIsNone(session.result()["recommended"])
+
+    def test_conditional_restriction_is_not_a_matching_permission(self):
+        candidates = []
+        claims = []
+        for predicate in ("permission", "restriction"):
+            identifier = uuid4().hex
+            candidates.append({"id": identifier, "name": predicate,
+                               "kind": "license", "state": "active",
+                               "identity_scope": {}, "crosswalks": []})
+            claims.append({"claim": {
+                "id": f"conditional-{predicate}", "revision": 1,
+                "predicate": predicate, "category": "normative",
+                "polarity": "affirmative", "modality": "conditional",
+                "subject": "e-" + identifier,
+                "scope": {"licensing-attribute": "use_software"},
+                "value": json.dumps({
+                    "schema": "software-commons/license-attribute-v1",
+                    "state": "conditional", "conditions": ["research only"],
+                    "applicability": {}}),
+                "statement": "Synthetic conditional source term.",
+                "conditions": ["research only"], "limitations": []},
+                "dependencies": []})
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": candidates, "claims": claims}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "conditional", strength="mandatory",
+                       conditions=["research only"])
+        outcomes = {row["name"]: row["evaluations"]["use_software"]["outcome"]
+                    for row in session.inspect_candidates()}
+        self.assertEqual(outcomes, {"permission": "supported",
+                                    "restriction": "conditional"})
+        self.assertEqual(session.result()["status"], "supported_with_uncertainty")
+        self.assertIsNone(session.result()["recommended"])
+        restriction = next(row for row in snapshot.candidates
+                           if row.name == "restriction")
+        self.assertEqual(restriction.facts["use_software"][0]
+                         .projection["source_predicate"], "restriction")
 
     def test_predicate_state_mismatch_is_rejected(self):
         identifier = uuid4().hex
@@ -388,7 +435,9 @@ class FrameworkTests(unittest.TestCase):
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
                                 "name": "Fixture", "identity_scope": {"edition": "fixture"},
                                 "crosswalks": []}],
-                  "claims": [{"claim": claim, "dependencies": []},
+                  "claims": [{"claim": claim, "dependencies": [{
+                      "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
+                      "relation": "support", "citation": {"locator": "source text"}}]},
                              {"claim": mapping_claim,
                               "dependencies": [{"basis": source_ref,
                                                 "relation": "premise"}]}]}
@@ -413,8 +462,12 @@ class FrameworkTests(unittest.TestCase):
             artifacts = licensing_projection_artifacts(
                 None, export["release"], export["claims"], catalog_bytes=catalogs)
         projected = decode(artifacts["licensing/qualified-snapshot-v1.json"])
-        self.assertEqual(projected["candidates"][0]["facts"]["commercial_use"][0]
-                         ["projection"]["mapping_claim"], mapping_ref)
+        projected_fact = projected["candidates"][0]["facts"]["commercial_use"][0]
+        self.assertEqual(projected_fact["projection"]["mapping_claim"], mapping_ref)
+        self.assertEqual(projected_fact["projection"]["source_predicate"], "permission")
+        self.assertEqual([(edge["owner_claim"], edge["relation"])
+                          for edge in projected_fact["sources"]],
+                         [(source_ref, "support"), (mapping_ref, "premise")])
         archive_manifest = decode(artifacts["licensing/qualified-snapshot-manifest-v1.json"])
         self.assertEqual(archive_manifest["bindings_sha256"], sha256(stable_header).hexdigest())
         self.assertEqual(archive_manifest["selected_claims_sha256"],

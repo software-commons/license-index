@@ -338,8 +338,16 @@ class AttributeFact:
                     and type(self.claim.get("revision")) is int
                     and self.claim["revision"] > 0,
                     "invalid selected claim reference")
-            require(self.projection.get("kind") in {"direct-tagged-claim", "reviewed-binding"},
-                    "selected fact requires an identified projection rule")
+            require(self.projection.get("kind") in {"direct-tagged-claim", "reviewed-binding"}
+                    and self.projection.get("source_predicate") in _PREDICATE_STATES,
+                    "selected fact requires an identified source term direction")
+            require(all(isinstance(edge, Mapping)
+                        and isinstance(edge.get("owner_claim"), Mapping)
+                        and edge["owner_claim"].get("kind") == "claim"
+                        and isinstance(edge.get("relation"), str) and edge["relation"]
+                        and isinstance(edge.get("basis"), Mapping)
+                        for edge in self.sources),
+                    "selected fact sources require owning claims and dependency roles")
             if self.projection["kind"] == "reviewed-binding":
                 mapping = self.projection.get("mapping_claim", {})
                 require(isinstance(mapping, dict)
@@ -494,6 +502,7 @@ class KnowledgeSnapshot:
                         applicability=value.get("applicability", {}),
                         scope=value.get("scope", {}),
                         statement=value.get("statement", "Synthetic fixture"),
+                        projection=value.get("projection", {}),
                     )
                     for value in values
                 )
@@ -570,6 +579,20 @@ class KnowledgeSnapshot:
                 require(expression == identity.get("expression")
                         if "expression" in identity else expression in identifiers,
                         f"normalized claim expression differs from canonical entity: {label}")
+        def source_edges(item, owner):
+            dependencies = item.get("dependencies", ())
+            require(isinstance(dependencies, (list, tuple)),
+                    "selected claim dependencies must be a collection")
+            result = []
+            for dependency in dependencies:
+                require(isinstance(dependency, dict)
+                        and isinstance(dependency.get("relation"), str)
+                        and dependency["relation"]
+                        and isinstance(dependency.get("basis"), dict),
+                        "selected dependency lacks its role or basis")
+                result.append({**dependency, "owner_claim": owner})
+            return tuple(result)
+
         facts: dict[str, dict[str, list[AttributeFact]]] = {entity["id"]: {} for entity in entities}
         selected_claims = {}
         for item in export["claims"]:
@@ -610,18 +633,18 @@ class KnowledgeSnapshot:
                     f"normalized applicability conflicts with selected claim scope: {claim.get('id')}")
             if value["state"] == "conditional":
                 require(conditions, f"conditional attribute lacks conditions: {claim.get('id')}")
-            dependencies = item.get("dependencies", ())
-            sources = tuple({"basis": dependency.get("basis"),
-                             "citation": dependency.get("citation")}
-                            for dependency in dependencies)
+            claim_ref = {"kind": "claim", "id": claim["id"],
+                         "revision": claim["revision"]}
+            sources = source_edges(item, claim_ref)
             fact = AttributeFact(
                 state=value["state"], conditions=conditions,
                 applicability=applicability, scope=scope,
-                claim={"kind": "claim", "id": claim["id"], "revision": claim["revision"]},
+                claim=claim_ref,
                 statement=claim["statement"],
                 limitations=tuple(claim.get("limitations", ())),
                 sources=sources, qualification=qualification,
-                projection={"kind": "direct-tagged-claim", "schema": ATTRIBUTE_SCHEMA},
+                projection={"kind": "direct-tagged-claim", "schema": ATTRIBUTE_SCHEMA,
+                            "source_predicate": claim["predicate"]},
             )
             facts[subject[2:]].setdefault(attribute_id, []).append(fact)
         bound_keys = set()
@@ -717,7 +740,6 @@ class KnowledgeSnapshot:
             binding_key = key, attribute_id
             require(binding_key not in bound_keys, f"duplicate reviewed attribute binding: {key}")
             bound_keys.add(binding_key)
-            dependencies = claim_item.get("dependencies", ())
             fact = AttributeFact(
                 state=state, conditions=conditions, applicability=applicability,
                 scope=scope, claim=ref,
@@ -725,13 +747,12 @@ class KnowledgeSnapshot:
                 limitations=tuple(dict.fromkeys([
                     *claim.get("limitations", ()), *mapping_claim.get("limitations", ())
                 ])),
-                sources=tuple({"basis": dependency.get("basis"),
-                               "citation": dependency.get("citation")}
-                              for dependency in (*dependencies,
-                                                 *mapping_item.get("dependencies", ()))),
+                sources=(source_edges(claim_item, ref)
+                         + source_edges(mapping_item, mapping_ref)),
                 qualification=qualification,
                 projection={"kind": "reviewed-binding", "mapping_claim": mapping_ref,
-                            "mapping_statement": mapping_claim.get("statement", "")},
+                            "mapping_statement": mapping_claim.get("statement", ""),
+                            "source_predicate": claim["predicate"]},
             )
             facts[subject[2:]].setdefault(attribute_id, []).append(fact)
         rows = []

@@ -101,7 +101,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
         if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions):
-            return "supported"
+            # A conditional prohibition cannot demonstrate that the same use
+            # is allowed. The source predicate retains that direction.
+            return ("conditional" if fact.projection.get("source_predicate") == "restriction"
+                    else "supported")
         return "conditional"
     if fact.conditions:
         if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions) \

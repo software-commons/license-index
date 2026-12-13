@@ -46,14 +46,24 @@ class LicensingCliTests(unittest.TestCase):
         fact = AttributeFact(
             state="require", claim=claim, statement="Keep notices in copies",
             qualification="selected-sces",
-            projection={"kind": "reviewed-binding", "mapping_claim": mapping}).to_dict()
+            sources=({"owner_claim": claim, "relation": "support",
+                      "basis": {"kind": "source", "id": "fixture", "revision": 1}},),
+            projection={"kind": "reviewed-binding", "mapping_claim": mapping,
+                        "source_predicate": "notice-obligation"}).to_dict()
         _validate_local(fact_schema, fact)
-        for changed in ("claim", "mapping_claim"):
+        for changed in ("claim", "mapping_claim", "source_predicate",
+                        "edge_relation", "edge_owner"):
             invalid = json.loads(json.dumps(fact))
             if changed == "claim":
                 invalid["claim"] = None
-            else:
+            elif changed == "mapping_claim":
                 del invalid["projection"]["mapping_claim"]
+            elif changed == "source_predicate":
+                del invalid["projection"]["source_predicate"]
+            elif changed == "edge_relation":
+                del invalid["sources"][0]["relation"]
+            else:
+                del invalid["sources"][0]["owner_claim"]
             with self.subTest(changed=changed), self.assertRaises(ValidationError):
                 _validate_local(fact_schema, invalid)
         synthetic = AttributeFact(state="permit", projection={"kind": "direct-tagged-claim"}).to_dict()
@@ -65,7 +75,8 @@ class LicensingCliTests(unittest.TestCase):
             state="permit", claim={"kind": "claim", "id": "source-term", "revision": 1},
             statement="Archived use observation", qualification="archive-observation",
             projection={"kind": "reviewed-binding", "mapping_claim": {
-                "kind": "claim", "id": "mapping-term", "revision": 1}})
+                "kind": "claim", "id": "mapping-term", "revision": 1},
+                "source_predicate": "permission"})
         snapshot = KnowledgeSnapshot(
             REVISION, definitions, (LicenseCandidate(
                 id="00000000000040008000000000000000", name="Archive candidate",
@@ -198,7 +209,8 @@ class LicensingCliTests(unittest.TestCase):
         fact = AttributeFact(
             state="prohibit", claim={"kind": "claim", "id": "archived-source", "revision": 1},
             statement="Altered archive observation", qualification="selected-sces",
-            projection={"kind": "direct-tagged-claim", "schema": "licensing-attribute/v1"})
+            projection={"kind": "direct-tagged-claim", "schema": "licensing-attribute/v1",
+                        "source_predicate": "restriction"})
         snapshot = KnowledgeSnapshot(
             REVISION, definitions, (LicenseCandidate(
                 id="00000000000040008000000000000000", name="Archive candidate",

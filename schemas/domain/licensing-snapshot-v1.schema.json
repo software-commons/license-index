@@ -40,6 +40,15 @@
           }, "additionalProperties": false}}
       }
     },
+    "sourceEdge": {
+      "type": "object", "required": ["owner_claim", "relation", "basis"],
+      "properties": {
+        "owner_claim": {"$ref": "#/$defs/claim"},
+        "relation": {"type": "string", "minLength": 1},
+        "basis": {"type": "object"},
+        "citation": {"type": "object"}
+      }, "additionalProperties": true
+    },
     "fact": {
       "type": "object",
       "required": ["state", "conditions", "applicability", "scope", "claim", "statement", "limitations", "sources", "qualification", "projection"],
@@ -52,16 +61,18 @@
         "claim": {"anyOf": [{"$ref": "#/$defs/claim"}, {"type": "null"}]},
         "statement": {"type": "string"},
         "limitations": {"type": "array", "items": {"type": "string"}},
-        "sources": {"type": "array", "items": {"type": "object"}},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/sourceEdge"}},
         "qualification": {"enum": ["selected-sces", "archive-observation", "synthetic"]},
         "projection": {"type": "object", "required": ["kind"],
-                       "properties": {"kind": {"enum": ["direct-tagged-claim", "reviewed-binding"]}},
+                       "properties": {"kind": {"enum": ["direct-tagged-claim", "reviewed-binding"]},
+                                      "source_predicate": {"enum": ["permission", "restriction", "condition", "notice-obligation", "source-disclosure", "reciprocity", "attribution", "patent-grant", "explicit-absence"]}},
                        "additionalProperties": true}
       },
       "allOf": [
         {"if": {"properties": {"qualification": {"enum": ["selected-sces", "archive-observation"]}}},
          "then": {"properties": {"claim": {"$ref": "#/$defs/claim"},
-                                "statement": {"type": "string", "minLength": 1}}}},
+                                "statement": {"type": "string", "minLength": 1},
+                                "projection": {"required": ["kind", "source_predicate"]}}}},
         {"if": {"properties": {"projection": {"properties": {"kind": {"const": "reviewed-binding"}}}}},
          "then": {"properties": {"projection": {
            "required": ["kind", "mapping_claim"],
