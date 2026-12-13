@@ -1269,14 +1269,17 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     definitions_path, bindings_path, library_path = (catalog.root / name
                                                      for name in LICENSING_CATALOGS)
     if not any(path.exists() for path in (definitions_path, bindings_path, library_path)):
+        # A selected engine claim requires frozen catalogs regardless of
+        # whether this tree contains the Python engine package.
+        require(not _selected_licensing_claims(claims),
+                "selected licensing facts require catalogs at the frozen qualified source")
         # Check orphan records even for a legacy offline directory. A release
         # with frozen adaptive inputs must also retain its working headers.
         licensing_catalog_bytes(catalog, report)
         if not (catalog.root / "tools/licensing_framework.py").exists():
             # Older data-only fixtures and discovery inputs have no engine package.
             return {"attributes": 0, "clauses": 0, "composition_rules": 0}
-        require((catalog.root / DISCOVERY_EXPORT).is_file()
-                and not _selected_licensing_claims(claims),
+        require((catalog.root / DISCOVERY_EXPORT).is_file(),
                 "licensing catalogs are required outside a legacy offline bundle")
         # A legacy archive has no adaptive projection or selected licensing facts.
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}

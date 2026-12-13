@@ -61,6 +61,19 @@ class DistributionTests(unittest.TestCase):
                     with self.assertRaisesRegex(DataError, "selected licensing facts"):
                         legacy_licensing_inputs(catalog, report, selected)
 
+    def test_data_only_tree_rejects_selected_engine_claims_without_catalogs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            catalog = SimpleNamespace(root=root)
+            report = {"release": "pre-engine-fixture", "source_commit": "a" * 40}
+            for predicate in ("attribute-mapping", "rule-composition",
+                              "composition-profile-identity", "license-equivalence"):
+                with self.subTest(predicate=predicate):
+                    claims = [{"claim": {"predicate": predicate, "scope": {
+                        "edition": "2.0", "material": "software"}}}]
+                    with self.assertRaisesRegex(DataError, "selected licensing facts"):
+                        validate_licensing_inputs(catalog, report, claims)
+
     def test_legacy_release_rejects_malformed_clause_header(self):
         from tools.distribution import legacy_licensing_inputs
         with TemporaryDirectory() as directory:
