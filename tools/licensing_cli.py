@@ -270,13 +270,15 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     selected = {}
     archived_dependencies = {}
     for row in raw_claims:
-        claim = row.get("claim") if isinstance(row, dict) else None
+        require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"},
+                "archived selected claim row lacks exact claim and dependencies")
+        claim = row["claim"]
         _checked_sces_claim(claim)
         key = claim["id"], claim["revision"]
         require(key not in selected, "duplicate archived selected claim")
         selected[key] = claim
-        dependencies = row.get("dependencies", ())
-        require(isinstance(dependencies, (list, tuple)),
+        dependencies = row["dependencies"]
+        require(isinstance(dependencies, list),
                 "invalid archived selected dependencies")
         archived_dependencies[key] = dependencies
         owner = {"kind": "claim", "id": key[0], "revision": key[1]}
@@ -326,8 +328,10 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     for dependencies in archived_dependencies.values():
         for dependency in dependencies:
             basis = dependency["basis"]
-            require(isinstance(basis.get("id"), str) and basis["id"]
-                    and type(basis.get("revision")) is int and basis["revision"] > 0,
+            require(isinstance(basis.get("id"), str)
+                    and _SCES_KEY.fullmatch(basis["id"])
+                    and type(basis.get("revision")) is int
+                    and 1 <= basis["revision"] <= 2147483647,
                     "archived selected dependency has an invalid basis reference")
             if basis["kind"] == "claim":
                 require((basis["id"], basis["revision"]) in selected,

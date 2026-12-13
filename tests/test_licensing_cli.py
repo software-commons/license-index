@@ -475,6 +475,7 @@ class LicensingCliTests(unittest.TestCase):
                                        "subject": "e-" + first}}]
 
         def complete_claim(row):
+            row.setdefault("dependencies", [])
             claim = row["claim"]
             claim.setdefault("predicate", "permission")
             claim.setdefault("statement", "Synthetic selected claim.")
@@ -501,6 +502,14 @@ class LicensingCliTests(unittest.TestCase):
             with self.subTest(ident=ident), self.assertRaisesRegex(
                     DataError, "entity binding differs"):
                 _checked_archived_projection(raw, changed, entities)
+        missing_dependencies = json.loads(json.dumps(selected))
+        next(row for row in missing_dependencies if row["claim"]["id"] == "first-alias")[
+            "dependencies"] = []
+        # An omitted field differs from an explicitly selected empty graph.
+        next(row for row in missing_dependencies if row["claim"]["id"] == "first-alias").pop(
+            "dependencies")
+        with self.assertRaisesRegex(DataError, "exact claim and dependencies"):
+            _checked_archived_projection(raw, missing_dependencies, entities)
         missing_statement = json.loads(json.dumps(selected))
         next(row for row in missing_statement if row["claim"]["id"] == "first-alias")[
             "claim"].pop("statement")
@@ -534,6 +543,16 @@ class LicensingCliTests(unittest.TestCase):
             {**term["dependencies"][0], "owner_claim": term["dependencies"][0]["claim"]}]
         self.assertEqual(_checked_archived_projection(source_copy, missing_citation, entities)
                          .qualification, "archive-observation")
+        for field, value in (("id", "invalid id"), ("revision", 2147483648)):
+            malformed_basis = json.loads(json.dumps(missing_citation))
+            next(row for row in malformed_basis if row["claim"]["id"] == "term")[
+                "dependencies"][0]["basis"][field] = value
+            matched_snapshot = json.loads(json.dumps(source_copy))
+            matched_snapshot["candidates"][0]["facts"]["use_software"][0][
+                "sources"][0]["basis"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(
+                    DataError, "invalid basis reference"):
+                _checked_archived_projection(matched_snapshot, malformed_basis, entities)
         missing_premise = json.loads(json.dumps(missing_citation))
         premise_edge = {
             "kind": "dependency", "id": "term-premise", "revision": 1,
@@ -692,7 +711,7 @@ class LicensingCliTests(unittest.TestCase):
                 "conditions": [], "limitations": [], "risks": [],
                 "corroboration_required": False,
                 "revalidation": {"due": "2027-12-13T00:00:00Z",
-                                 "triggers": ["Source change"]}}}])
+                                 "triggers": ["Source change"]}}, "dependencies": []}])
             entities = encode([entity])
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
