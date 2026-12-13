@@ -664,6 +664,46 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(outcomes, {"condition": "supported",
                                     "notice-obligation": "supported"})
 
+    def test_selected_normative_explicit_absence_keeps_its_conditions(self):
+        identifier = uuid4().hex
+        conditions = ["Only when this exact notice governs the work."]
+        claim = {"id": "bounded-absence", "revision": 1,
+                 "predicate": "explicit-absence", "category": "normative",
+                 "polarity": "affirmative", "modality": "conditional",
+                 "subject": "e-" + identifier,
+                 "scope": {"licensing-attribute": "warranty_disclaimer",
+                           "activity": "supplying-covered-software"},
+                 "value": json.dumps({
+                     "schema": "software-commons/license-attribute-v1",
+                     "state": "explicit_absence", "conditions": conditions,
+                     "applicability": {"activity": "supplying-covered-software"}}),
+                 "statement": "Synthetic scoped absence.",
+                 "conditions": conditions, "limitations": []}
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Scoped fixture",
+                          "kind": "license", "state": "active",
+                          "identity_scope": {}, "crosswalks": []}],
+            "claims": [{"claim": claim, "dependencies": []}]}
+        question = definition("warranty_disclaimer", options=(
+            "require", "explicit_absence", "no_preference"))
+        snapshot = KnowledgeSnapshot._from_pinned_export(export, (question,))
+        fact = snapshot.candidates[0].facts["warranty_disclaimer"][0]
+        self.assertEqual(fact.state, "explicit_absence")
+        self.assertEqual(list(fact.conditions), conditions)
+        self.assertEqual(fact.applicability["activity"],
+                         "supplying-covered-software")
+        session = SelectionSession(snapshot)
+        session.answer("warranty_disclaimer", "explicit_absence", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]
+                         ["warranty_disclaimer"]["outcome"], "conditional")
+        with self.assertRaisesRegex(DataError, "invalid normalized claim state or modality"):
+            KnowledgeSnapshot._from_pinned_export(
+                {**export, "claims": [{"claim": {**claim, "modality": "descriptive"},
+                                       "dependencies": []}]}, (question,))
+
     def test_predicate_state_mismatch_is_rejected(self):
         identifier = uuid4().hex
         export = {"release": {"repository": "software-commons/license-index",

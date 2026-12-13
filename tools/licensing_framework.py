@@ -44,8 +44,11 @@ _NORMATIVE_MODALITIES_BY_STATE = {
     "prohibit": {"prohibited"},
     "require": {"required"},
     "conditional": {"conditional"},
-    "explicit_absence": {"descriptive"},
-    "inapplicable": {"descriptive"},
+    # The pinned SCES contract requires normative modalities to differ from
+    # descriptive. Selected explicit-absence findings are conditional and
+    # retain their claim-local conditions when projected.
+    "explicit_absence": {"conditional"},
+    "inapplicable": {"conditional"},
 }
 
 
