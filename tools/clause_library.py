@@ -319,6 +319,19 @@ class ClauseLibrary:
                 role=role, target=binding_target, subject=subject)
         scope_guard = {}
         if not self.synthetic:
+            meaning = selected["meaning"]
+            decisions = {decision for _, decision in expresses}
+            # A selected meaning claim must substantiate the direction of each
+            # operative decision. A composed grant may also impose a condition,
+            # but a prohibition cannot establish its permission direction.
+            required_modality = ("permitted" if "permit" in decisions else
+                                 "prohibited" if "prohibit" in decisions else
+                                 "required" if "require" in decisions else None)
+            if required_modality is not None:
+                _check(meaning["category"] == "normative"
+                       and meaning.get("modality") == required_modality
+                       and not ({"permit", "prohibit"} <= decisions),
+                       f"{identifier}: selected meaning does not support expressed decision direction")
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
             for role in ("meaning", "reuse", "composition"):
