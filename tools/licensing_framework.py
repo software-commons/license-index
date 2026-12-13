@@ -583,8 +583,10 @@ class KnowledgeSnapshot:
             # provenance digest identifies the canonical representation.
             # Otherwise retain the license as unknown, without projecting
             # a conclusion from a potentially different document.
-            revision_bound = (scope.get("revision") == identity.get("revision")
-                              or scope.get("provenance") == identity.get("revision"))
+            canonical_revision = identity.get("revision")
+            revision_bound = (canonical_revision is not None
+                              and (scope.get("revision") == canonical_revision
+                                   or scope.get("provenance") == canonical_revision))
             if "expression" in scope:
                 expression = scope["expression"]
                 identifiers = {item.get("key") for item in entity.get("crosswalks", ())

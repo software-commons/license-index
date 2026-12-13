@@ -193,6 +193,11 @@ class FrameworkTests(unittest.TestCase):
         snapshot = KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),))
         self.assertFalse(snapshot.candidates[0].facts)
+        entity["identity_scope"].pop("revision")
+        missing_canonical = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertFalse(missing_canonical.candidates[0].facts)
+        entity["identity_scope"]["revision"] = "b" * 64
         claim["scope"]["provenance"] = "b" * 64
         bridged = KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),))
