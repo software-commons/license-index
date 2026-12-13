@@ -135,7 +135,9 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         if (answer.state == "conditional"
                 and frozenset(answer.conditions) == frozenset(fact.conditions)
                 and fact.state in {"permit", "require"}
-                and _conditional_supports(fact, answer.direction)):
+                and (_conditional_supports(fact, answer.direction)
+                     or (fact.state == "require" and answer.direction == "duty"
+                         and fact.projection.get("source_predicate") == "condition"))):
             return "supported"
         return "conditional"
     if fact.state == answer.state:

@@ -187,6 +187,14 @@ class FrameworkTests(unittest.TestCase):
         entity["identity_scope"] = {"edition": "edition-a"}
         with self.assertRaisesRegex(DataError, "authority differs from canonical entity"):
             KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        claim["scope"]["revision"] = "a" * 64
+        entity["identity_scope"] = {"edition": "edition-a", "authority": "publisher-a",
+                                    "revision": "b" * 64}
+        with self.assertRaisesRegex(DataError, "revision differs from canonical entity"):
+            KnowledgeSnapshot._from_pinned_export(export, (definition("use_software"),))
+        entity["identity_scope"]["revision"] = "a" * 64
+        self.assertEqual(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].id, identifier)
 
     def test_expression_scoped_claim_cannot_become_base_license_grant(self):
         identifier = uuid4().hex
@@ -580,7 +588,7 @@ class FrameworkTests(unittest.TestCase):
                        conditions=["on distribution"])
         outcomes = {row["name"]: row["evaluations"]["source_disclosure"]["outcome"]
                     for row in session.inspect_candidates()}
-        self.assertEqual(outcomes, {"condition": "conditional",
+        self.assertEqual(outcomes, {"condition": "supported",
                                     "notice-obligation": "supported"})
 
     def test_predicate_state_mismatch_is_rejected(self):

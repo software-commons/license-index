@@ -578,6 +578,13 @@ class KnowledgeSnapshot:
                 require(field not in scope or (field in identity
                         and scope[field] == identity[field]),
                         f"normalized claim {field} differs from canonical entity: {label}")
+            claim_revision = scope.get("revision")
+            entity_revision = identity.get("revision")
+            if (isinstance(claim_revision, str) and isinstance(entity_revision, str)
+                    and re.fullmatch(r"[0-9a-fA-F]{64}", claim_revision)
+                    and re.fullmatch(r"[0-9a-fA-F]{64}", entity_revision)):
+                require(claim_revision.lower() == entity_revision.lower(),
+                        f"normalized claim revision differs from canonical entity: {label}")
             if "expression" in scope:
                 expression = scope["expression"]
                 identifiers = {item.get("key") for item in entity.get("crosswalks", ())

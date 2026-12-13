@@ -140,6 +140,12 @@ class ClauseLibrary:
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
                "duplicate composition rule")
+        if not self.synthetic:
+            selected_rule_refs = {key for key, claim in self.selected_claims.items()
+                                  if claim.get("predicate") == "rule-composition"}
+            catalog_rule_refs = {_claim_key(rule["qualification"]) for rule in self.rules}
+            _check(catalog_rule_refs == selected_rule_refs,
+                   "clause library omits or duplicates a selected composition rule")
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
         self.selected_claims = _freeze(self.selected_claims)
