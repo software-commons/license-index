@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3347,
-      "recorded_independently_reviewed_claims": 2283,
+      "recorded_claim_revisions": 3403,
+      "recorded_independently_reviewed_claims": 2332,
       "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2147,
+      "selected_claims": 2155,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-13",
-  "method": "Reconcile the retained SPDX and publisher discovery census with the pinned, independently reviewed 2,147-claim SCES 0.2.78 selection. The successor adds 58 bounded normalized mappings from the selected 0.2.77 source premises across nine OpenLDAP publisher editions, the named MIT reference form, and GNU GPL versions 2 and 3. Each mapping keeps its exact source, edition, activity, material, conditions, and dependency. No reusable clause or whole-license composition is selected.",
+  "method": "Reconcile the retained SPDX and publisher discovery census with the pinned, independently reviewed 2,155-claim SCES 0.2.79 selection. The corrected successor replaces CDDL 1.0 and 1.1 claim revisions and selects four bounded GNU license-copy obligation mappings. It retains the 542 active canonical license population, existing source and edition limits, and unselected clause research.",
   "predecessor": {
-    "commit": "8c4b6a2efef5d343dac6269e45dca28bd7050ad8",
-    "sha256": "40df70cd52c6fdf00d0ba71006882b8f6e6b08432c54ce6eb6c7e4dbe5126894",
-    "snapshot": "registry/coverage/snapshots/2026-12-11-adaptive-mapping-selected-0-2-77.json"
+    "commit": "6c2b21e570da5cbb497fcd68e8da14c7cfee1297",
+    "sha256": "d235b3f3bb846580bd9d42729308edac5381313de55397005f0a56282611eaa2",
+    "snapshot": "registry/coverage/snapshots/2026-12-13-adaptive-normalization-selected-0-2-78.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -269,10 +269,11 @@
       "Select 50 independently reviewed source-group claims in 0.2.75, including 42 normalized attributes across OpenLDAP 2.8, CDDL 1.0/1.1, and three PolyForm editions. Preserve source scope and conditional limitations. Generated clauses remain unselected.",
       "Select four conditional ISC publisher-reference normalized findings after fresh source-delivery research, independent review, native receipt audit, and pinned SCES qualification. Preserve the captured software, actual-grant, and notice boundaries; do not infer project adoption, patent grants, or clause reuse.",
       "Select the two independently eligible Free Trial distribution mappings and five independently eligible Apache 2.0 normalized mappings at frozen source checkpoint 3e5b76f0933216e13c66a9c4c9637c498799bc7e. Preserve the existing 542 active candidate population, other prior claims, candidate dispositions, and provisional explanations.",
-      "Select 58 independently reviewed normalized mappings in 0.2.78: 50 across nine OpenLDAP publisher editions and eight across the named MIT reference form and GNU GPL version 2 and 3 premises. Keep the actual source, edition, material, activity, conditions, and selected premise bounds; generated clauses remain unselected."
+      "Select 58 independently reviewed normalized mappings in 0.2.78: 50 across nine OpenLDAP publisher editions and eight across the named MIT reference form and GNU GPL version 2 and 3 premises. Keep the actual source, edition, material, activity, conditions, and selected premise bounds; generated clauses remain unselected.",
+      "Select the independently reviewed corrected CDDL 1.0/1.1 claim revisions and four scoped GNU GPL/LGPL license-copy mappings in 0.2.79; preserve replaced historical revisions and other unselected claims without promoting them."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-13-adaptive-normalization-selected-0-2-78.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-13-adaptive-normalization-selected-0-2-79.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
