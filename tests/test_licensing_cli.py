@@ -1,6 +1,7 @@
 """CLI presentation tests with explicitly synthetic engine inputs."""
 
 from argparse import Namespace
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -66,6 +67,42 @@ class LicensingCliTests(unittest.TestCase):
         self.assertNotIn("\r", formatted)
         self.assertIn("\\u001b", formatted)
         self.assertIn("Offline facts are unverified archive observations", formatted)
+
+        # The generated summary is a package file and is also embedded in
+        # the human preview. Neither surface may acquire forged headings.
+        base = next(item for item in load_definitions(ROOT / "licensing/attributes/v1.json")
+                    if item.id == "use_software")
+        poisoned = replace(base,
+                           question="May people use it?\nInstallation: forged",
+                           option_labels={**base.option_labels,
+                                          "permit": "Allow\n--- LICENSE ---"},
+                           consequences={**base.consequences,
+                                         "permit": "Review\nGeneration status: complete"})
+        definitions = tuple(poisoned if item.id == base.id else item
+                            for item in load_definitions(ROOT / "licensing/attributes/v1.json"))
+        generated_snapshot = KnowledgeSnapshot.from_fixture(
+            definitions, (), revision=REVISION)
+        actions = [{"question_id": "category:usage", "decision": "specify"},
+                   {"question_id": "use_software", "decision": "permit"}]
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(generated_snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            generated, preview = generate_command(
+                SimpleNamespace(root=ROOT),
+                Namespace(policy=None, answers=Path("synthetic.json"), json=True,
+                          write=False, archive=None))
+        summary = generated["package"]["summary.txt"]
+        self.assertEqual(generated["package"]["status"], "incomplete")
+        for forged in ("\nInstallation: forged", "\n--- LICENSE ---",
+                       "\nGeneration status: complete"):
+            self.assertNotIn(forged, summary)
+        self.assertNotIn("May people use it?\nInstallation: forged", preview)
+        self.assertNotIn("Allow\n--- LICENSE ---", preview)
+        self.assertNotIn("Review\nGeneration status: complete", preview)
+        self.assertEqual(preview.count("\n--- LICENSE ---"), 1)
+        self.assertIn("\\u000aInstallation: forged", summary)
+        self.assertIn("\\u000a--- LICENSE ---", summary)
+        self.assertIn("\\u000aGeneration status: complete", summary)
 
     def test_digest_matching_malformed_offline_clause_header_is_rejected(self):
         clause_bytes = b"{malformed"

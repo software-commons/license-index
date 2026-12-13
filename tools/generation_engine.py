@@ -25,6 +25,17 @@ class GenerationError(DataError):
     """Invalid generation input or an incomplete package installation."""
 
 
+def _summary_inline(value):
+    """Keep archive wording within one summary line, including in files."""
+    def visible(character):
+        code = ord(character)
+        if (code < 32 or 127 <= code <= 159 or code in (0x2028, 0x2029)
+                or 0x202a <= code <= 0x202e or 0x2066 <= code <= 0x2069):
+            return f"\\u{code:04x}"
+        return character
+    return "".join(visible(character) for character in str(value))
+
+
 _ALIASES = {"restrict": "prohibit", "omit": "explicit_absence", "skip": "no_preference"}
 _CATEGORY_CHOICES = {"specify", "no_preference", "explicit_absence"}
 
@@ -752,11 +763,12 @@ class GenerationSession:
             definition = self.by_id[row["attribute"]]
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
             consequence = self._consequences(definition).get(row["decision"])
-            lines.append(f"{definition.question} {label}.")
+            lines.append(f"{_summary_inline(definition.question)} {_summary_inline(label)}.")
             if consequence:
-                lines.append(f"  Drafting note: {consequence}")
+                lines.append(f"  Drafting note: {_summary_inline(consequence)}")
             for key, value in row["parameters"].items():
-                lines.append(f"  {key.replace('_', ' ').title()}: {value}")
+                lines.append(f"  {_summary_inline(key.replace('_', ' ').title())}: "
+                             f"{_summary_inline(value)}")
         for category in self.categories:
             if self.category_answers.get(category) == "explicit_absence":
                 lines.append(f"No provision requested for {category.replace('_', ' ')}.")
