@@ -254,9 +254,27 @@ class ClauseLibrary:
                    f"{label}: selected claim does not establish positive equivalence")
         return claim
 
+    def validate_variable(self, name, value):
+        """Require every clause using a slot to accept the same exact value."""
+        contracts = [clause["variable_contracts"][name]
+                     for clause in self.clauses.values() if name in clause["variables"]]
+        _check(contracts, f"unrecognized license text variable: {name}")
+        _check(isinstance(value, str) and value.strip() == value
+               and value.isprintable() and bool(value),
+               "template variables must be explicit, single-line text")
+        for contract in contracts:
+            if contract["kind"] == "identifier-token":
+                _check(len(value) <= contract["max_length"]
+                       and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value) is not None,
+                       f"{name}: value must be a single identifier token")
+            else:
+                _check(value in contract["values"],
+                       f"{name}: value is outside the qualified exact choices")
+
     def _validate_clause(self, raw):
         _check(isinstance(raw, dict), "clause must be an object")
-        _check(raw.keys() <= (_CLAUSE_FIELDS | ({"synthetic_entity"} if self.synthetic else set())),
+        _check(raw.keys() <= (_CLAUSE_FIELDS | {"variable_contracts"}
+                              | ({"synthetic_entity"} if self.synthetic else set())),
                "unsupported clause fields require qualified construction rules")
         identifier, version = raw.get("id"), raw.get("version")
         _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
@@ -338,6 +356,32 @@ class ClauseLibrary:
         _check("{{" not in _VARIABLE.sub("", text)
                and "}}" not in _VARIABLE.sub("", text),
                f"{identifier}: malformed template placeholder")
+        contracts = raw.get("variable_contracts", {})
+        _check(isinstance(contracts, dict) and
+               (set(contracts) == set(variables) if not self.synthetic
+                else set(contracts) <= set(variables)),
+               f"{identifier}: each production placeholder needs an exact qualified contract")
+        if self.synthetic:
+            contracts = {**{name: {"kind": "identifier-token", "max_length": 80}
+                            for name in variables}, **contracts}
+        for name, contract in contracts.items():
+            _check(isinstance(contract, dict) and contract.get("kind") in
+                   {"identifier-token", "enum"},
+                   f"{identifier}: invalid variable contract for {name}")
+            if contract["kind"] == "identifier-token":
+                _check(contract.keys() == {"kind", "max_length"}
+                       and type(contract["max_length"]) is int
+                       and 1 <= contract["max_length"] <= 80,
+                       f"{identifier}: invalid identifier token contract for {name}")
+            else:
+                values = contract.get("values")
+                _check(contract.keys() == {"kind", "values"}
+                       and isinstance(values, list) and 1 <= len(values) <= 32
+                       and len(values) == len(set(values))
+                       and all(isinstance(value, str) and value
+                               and value == value.strip() and value.isprintable()
+                               for value in values),
+                       f"{identifier}: invalid exact-choice contract for {name}")
         applicability = raw.get("applicability", {})
         _check(isinstance(applicability, dict)
                and all(isinstance(key, str) and key and isinstance(value, str) and value
@@ -348,6 +392,7 @@ class ClauseLibrary:
             "text_sha256": digest, "expresses": list(expresses),
             "requires": list(requires), "excludes": list(excludes),
             "order": order, "variables": list(variables),
+            **({"variable_contracts": contracts} if raw.get("variable_contracts") else {}),
             "applicability": applicability, "source": source,
             "reuse_scope": raw["reuse_scope"],
             "entity_id": raw.get("entity_id", entity["id"]),
@@ -417,7 +462,7 @@ class ClauseLibrary:
             "order": order, "expresses": expresses,
             "conditional_directions": conditional_directions,
             "requires": requires, "excludes": excludes, "variables": variables,
-            "qualifications": qualifications,
+            "variable_contracts": contracts, "qualifications": qualifications,
             "source": source, "applicability": applicability,
             "selected_scope": scope_guard,
             "entity_id": entity["id"],
@@ -657,6 +702,9 @@ class ClauseLibrary:
                    and value.isprintable()
                    for key, value in variables.items()),
                "template variables must be explicit, single-line text")
+        for name, value in variables.items():
+            if any(name in clause["variables"] for clause in self.clauses.values()):
+                self.validate_variable(name, value)
         required_variables = frozenset(required_variables)
         unavailable_variables = frozenset(unavailable_variables)
         _check(not required_variables & unavailable_variables

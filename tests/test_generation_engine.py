@@ -1803,6 +1803,56 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(current.specification(), spec)
         self.assertEqual(current.package()["existing_alternatives"], [])
 
+    def test_variable_cannot_append_an_unqualified_operative_sentence(self):
+        record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
+                        [("usage", "permit")])
+        record["variables"] = ["PROJECT_NAME"]
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        library_under_test = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession(definitions(), library_under_test,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category == "usage" else "no_preference")
+        current.answer("usage", "permit")
+        with self.assertRaisesRegex(ClauseError, "single identifier token"):
+            current.answer("variable:PROJECT_NAME",
+                           "Project. Recipients must pay a royalty")
+        self.assertNotIn("PROJECT_NAME", current.variables)
+        current.answer("variable:PROJECT_NAME", "Project-One")
+        self.assertEqual(current.package()["LICENSE"], "Recipients may run Project-One.\n")
+        with self.assertRaisesRegex(ClauseError, "single identifier token"):
+            library_under_test._compose_unchecked(
+                {"usage": "permit"},
+                variables={"PROJECT_NAME": "Project. No warranty applies"})
+
+    def test_explicit_variable_contract_is_part_of_clause_fingerprint(self):
+        record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
+                        [("usage", "permit")])
+        record["variables"] = ["PROJECT_NAME"]
+        record["variable_contracts"] = {
+            "PROJECT_NAME": {"kind": "identifier-token", "max_length": 7}}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [record], "rules": []}
+        constrained = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession(definitions(), constrained,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        for category in current.categories:
+            current.answer(f"category:{category}",
+                           "specify" if category == "usage" else "no_preference")
+        current.answer("usage", "permit")
+        with self.assertRaisesRegex(ClauseError, "single identifier token"):
+            current.answer("variable:PROJECT_NAME", "Project-One")
+        current.answer("variable:PROJECT_NAME", "Project")
+        self.assertEqual(current.package()["LICENSE"], "Recipients may run Project.\n")
+        broader = {**record, "variable_contracts": {
+            "PROJECT_NAME": {"kind": "identifier-token", "max_length": 80}}}
+        other = ClauseLibrary({**data, "clauses": [broader]},
+                              selected_claims=SELECTED, synthetic=True)
+        self.assertNotEqual(constrained.clauses["named-use"]["record_sha256"],
+                            other.clauses["named-use"]["record_sha256"])
+
     def test_variable_cannot_introduce_unresolved_placeholder(self):
         record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
                         [("usage", "permit")])
@@ -1810,11 +1860,9 @@ class PackageTests(unittest.TestCase):
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": [record], "rules": []}
         checked = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
-        result = checked.compose({"usage": "permit"},
-                                 variables={"PROJECT_NAME": "{{RECIPIENT}}"})
-        self.assertIsNone(result["text"])
-        self.assertIn("unresolved template placeholder",
-                      result["unsupported"][0]["reason"])
+        with self.assertRaisesRegex(ClauseError, "single identifier token"):
+            checked.compose({"usage": "permit"},
+                            variables={"PROJECT_NAME": "{{RECIPIENT}}"})
 
     def test_live_definitions_with_empty_qualified_library_report_unsupported(self):
         root = Path(__file__).resolve().parents[1]
