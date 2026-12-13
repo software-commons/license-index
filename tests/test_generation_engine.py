@@ -1188,6 +1188,12 @@ class ClauseTests(unittest.TestCase):
                     "predicate": "clause-identity", "polarity": "affirmative"}
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": [record], "rules": []}
+        empty_expression = {key: value for key, value in record.items()
+                            if key != "synthetic_entity"}
+        empty_expression["expresses"] = []
+        with self.assertRaisesRegex(ClauseError, "operative clause must express"):
+            ClauseLibrary({**data, "clauses": [empty_expression]},
+                          selected_claims=[identity], eligible_entities=[entity])
         with self.assertRaises(ClauseError):
             ClauseLibrary(data, selected_claims=[MEANING, REUSE])
 

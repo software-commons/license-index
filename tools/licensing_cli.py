@@ -421,11 +421,15 @@ def _option_choice(question, response):
 
 def _read_condition_choice(session, attribute_id, *, prior=()):
     """Let a user select a complete documented tuple or state their own terms."""
-    options = session.condition_sets(attribute_id)
+    details = session.condition_set_details(attribute_id)
+    options = tuple(item["conditions"] for item in details)
     if options:
         _print_line("Documented condition sets for this question:")
-        for number, conditions in enumerate(options, 1):
-            _print_line(f"  {number}. " + json.dumps(list(conditions), ensure_ascii=False))
+        for number, item in enumerate(details, 1):
+            _print_line(f"  {number}. " + json.dumps(list(item["conditions"]), ensure_ascii=False))
+            if any(item["scopes"]):
+                _print_line("     Scope: " + json.dumps(item["scopes"],
+                                                       sort_keys=True, ensure_ascii=False))
         _print_line("Matching a term does not prove your project meets its conditions.")
     response = _read_line(
         "Set number or semicolon-separated conditions; leave blank if unsure"

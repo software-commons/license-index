@@ -467,13 +467,20 @@ class SelectionSession:
                     values.setdefault(dimension, set()).add(value)
         return values
 
-    def condition_sets(self, attribute_id: str):
-        """Return complete evidence condition tuples still relevant to this answer."""
+    def condition_set_details(self, attribute_id: str):
+        """Return documented conditions and their exact still-applicable scopes."""
         require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
-        other_mandatory = [answer for key, answer in self._active_answers().items()
+        active = self._active_answers()
+        other_mandatory = [answer for key, answer in active.items()
                            if key != attribute_id and answer.strength == "mandatory"
                            and answer.state != "no_preference"]
-        options = set()
+        prior = active.get(attribute_id)
+        context_probe = (SelectionAnswer(
+            attribute_id, "conditional", context=prior.context,
+            context_actions=prior.context_actions,
+            direction=_question_direction(self.definitions[attribute_id]))
+            if prior is not None and prior.state != "no_preference" else None)
+        options = {}
         for candidate in self.snapshot.candidates:
             if candidate.kind != "license" or candidate.state != "active":
                 continue
@@ -481,9 +488,20 @@ class SelectionSession:
                    for answer in other_mandatory):
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
-                if fact.conditions:
-                    options.add(tuple(fact.conditions))
-        return tuple(sorted(options))
+                if not fact.conditions:
+                    continue
+                if context_probe is not None and _fact_outcome(fact, context_probe) == "inapplicable":
+                    continue
+                conditions = tuple(fact.conditions)
+                scope = tuple(sorted(_required_context(fact).items()))
+                options.setdefault(conditions, set()).add(scope)
+        return tuple({"conditions": conditions,
+                      "scopes": [dict(scope) for scope in sorted(options[conditions])]}
+                     for conditions in sorted(options))
+
+    def condition_sets(self, attribute_id: str):
+        """Return complete evidence condition tuples still relevant to this answer."""
+        return tuple(item["conditions"] for item in self.condition_set_details(attribute_id))
 
     def answer_applicability(self, attribute_id: str, dimension: str, value: str):
         """Answer or revise a scope followup without asserting an unknown fact."""

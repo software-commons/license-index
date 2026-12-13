@@ -1495,6 +1495,29 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(question["unknown_candidates"], 1)
         self.assertEqual(session.answer("patent_grant", "prohibit")['candidate_count'], 2)
 
+    def test_condition_menu_respects_retained_applicability(self):
+        terms = definition("redistribute_source", options=(
+            "permit", "conditional", "no_preference"), direction="grant")
+        snapshot = KnowledgeSnapshot.from_fixture((terms,), [{
+            "id": "scoped", "name": "Scoped synthetic license", "facts": {
+                "redistribute_source": [
+                    {"state": "conditional", "conditions": ["source duty"],
+                     "applicability": {"activity": "sharing-source-copies"}},
+                    {"state": "conditional", "conditions": ["binary duty"],
+                     "applicability": {"activity": "sharing-binary-copies"}},
+                ]}}])
+        current = SelectionSession(snapshot)
+        current.answer("redistribute_source", "conditional", strength="mandatory",
+                       conditions=["source duty"],
+                       context={"activity": "sharing-source-copies"})
+        self.assertEqual(current.condition_sets("redistribute_source"),
+                         (("source duty",),))
+        self.assertEqual(current.condition_set_details("redistribute_source")[0]["scopes"],
+                         [{"activity": "sharing-source-copies"}])
+        current.revise("redistribute_source", "permit")
+        self.assertEqual(current.condition_sets("redistribute_source"),
+                         (("source duty",),))
+
     def test_absent_grant_does_not_prove_express_prohibition(self):
         patent = definition("patent_grant", options=(
             "permit", "prohibit", "explicit_absence", "no_preference"),

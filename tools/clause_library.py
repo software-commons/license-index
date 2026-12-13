@@ -357,6 +357,8 @@ class ClauseLibrary:
         _check(isinstance(source, dict) and bool(source),
                f"{identifier}: clause source provenance is required")
         expresses = tuple(_pair(pair) for pair in raw.get("expresses", ()))
+        _check(self.synthetic or bool(expresses),
+               f"{identifier}: operative clause must express a qualified decision")
         _check(len(expresses) == len({attribute for attribute, _ in expresses}),
                f"{identifier}: conflicting or duplicate decision binding")
         conditional_directions = {}
