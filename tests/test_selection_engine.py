@@ -1075,7 +1075,7 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
-    def test_explicit_omission_preserves_conditioned_requirement(self):
+    def test_explicit_omission_conflicts_when_conditioned_duty_scope_matches(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("notice", options=(
             "require", "explicit_absence", "no_preference")),), [{
                 "id": "notice-required", "name": "Synthetic Notice", "facts": {
@@ -1090,8 +1090,8 @@ class SelectionTests(unittest.TestCase):
                        context={"material": "covered source",
                                 "activity": "redistribute-source"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["notice"]["outcome"],
-                         "conditional")
-        self.assertEqual(session.result()["candidate_count"], 1)
+                         "conflict")
+        self.assertEqual(session.result()["candidate_count"], 0)
 
     def test_inapplicable_fact_requires_its_qualified_scope(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
@@ -1393,7 +1393,7 @@ class SelectionTests(unittest.TestCase):
         mixed = next(row for row in session.inspect_candidates() if row["id"] == "mixed")
         self.assertEqual(mixed["evaluations"]["use_software"]["outcome"], "unknown")
 
-    def test_explicit_absence_preserves_conditioned_duty_candidate(self):
+    def test_explicit_absence_conflicts_with_scoped_conditioned_duties(self):
         terms = definition("source_disclosure", options=(
             "require", "conditional", "explicit_absence", "no_preference"))
         snapshot = KnowledgeSnapshot.from_fixture((terms,), [
@@ -1405,16 +1405,24 @@ class SelectionTests(unittest.TestCase):
                 "source_disclosure": {
                     "state": "require",
                     "applicability": {"material": "software", "activity": "distribution"}}}},
+            {"id": "conditional-state-duty", "name": "Conditional state duty", "facts": {
+                "source_disclosure": {
+                    "state": "conditional", "conditions": ["on distribution"],
+                    "applicability": {"material": "software", "activity": "distribution"}}}},
         ])
         session = SelectionSession(snapshot)
-        progress = session.answer("source_disclosure", "explicit_absence",
+        session.answer("source_disclosure", "explicit_absence", strength="mandatory")
+        self.assertEqual({row["evaluations"]["source_disclosure"]["outcome"]
+                          for row in session.inspect_candidates()}, {"conditional"})
+        progress = session.revise("source_disclosure", "explicit_absence",
                                   strength="mandatory",
                                   context={"material": "software", "activity": "distribution"})
         evaluations = {row["id"]: row["evaluations"]["source_disclosure"]["outcome"]
                        for row in session.inspect_candidates()}
-        self.assertEqual(evaluations, {"conditional-duty": "conditional",
-                                       "unconditional-duty": "conflict"})
-        self.assertEqual(progress["candidate_count"], 1)
+        self.assertEqual(evaluations, {"conditional-duty": "conflict",
+                                       "unconditional-duty": "conflict",
+                                       "conditional-state-duty": "conflict"})
+        self.assertEqual(progress["candidate_count"], 0)
 
     def test_explicit_absence_conflicts_with_scoped_conditional_grants(self):
         patent = definition("patent_grant", options=(
@@ -1438,7 +1446,12 @@ class SelectionTests(unittest.TestCase):
                                  "projection": projection}}},
         ])
         session = SelectionSession(snapshot)
-        progress = session.answer("patent_grant", "explicit_absence",
+        session.answer("patent_grant", "explicit_absence", strength="mandatory")
+        unscoped = {row["id"]: row["evaluations"]["patent_grant"]["outcome"]
+                    for row in session.inspect_candidates()}
+        self.assertEqual(unscoped["conditional-grant"], "conditional")
+        self.assertEqual(unscoped["conditioned-permit"], "conditional")
+        progress = session.revise("patent_grant", "explicit_absence",
                                   strength="mandatory", context=scope)
         evaluations = {row["id"]: row["evaluations"]["patent_grant"]["outcome"]
                        for row in session.inspect_candidates()}
@@ -1448,6 +1461,21 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(evaluations["unresolved"], "unknown")
         self.assertEqual(evaluations["different-activity"], "inapplicable")
         self.assertEqual(progress["candidate_count"], 3)
+
+    def test_absent_grant_does_not_prove_express_prohibition(self):
+        patent = definition("patent_grant", options=(
+            "permit", "prohibit", "explicit_absence", "no_preference"),
+            direction="grant")
+        snapshot = KnowledgeSnapshot.from_fixture((patent,), [{
+            "id": "no-express-grant", "name": "No express grant", "facts": {
+                "patent_grant": {"state": "explicit_absence",
+                                 "applicability": {"activity": "use-contributor-version"}}}}])
+        session = SelectionSession(snapshot)
+        progress = session.answer("patent_grant", "prohibit", strength="mandatory",
+                                  context={"activity": "use-contributor-version"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"][
+            "patent_grant"]["outcome"], "unknown")
+        self.assertEqual(progress["candidate_count"], 1)
 
     def test_mandatory_conflict_conditional_and_unknown(self):
         session = SelectionSession(fixture())

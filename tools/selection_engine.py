@@ -128,12 +128,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                     and frozenset(answer.conditions) == frozenset(fact.conditions)
                     else "conditional")
         return "opposing_inapplicable"
-    if (answer.state == "explicit_absence" and answer.direction == "grant"
-            and fact.state in {"permit", "conditional"}
-            and _conditional_supports(fact, "grant")):
-        # A scoped grant is present in the instrument even when exercising it
-        # depends on conditions. An explicit decision to omit the provision
-        # therefore conflicts with this selected affirmative grant.
+    if answer.state == "explicit_absence" and fact.state in {
+            "permit", "prohibit", "require", "conditional"}:
+        # A scoped affirmative term is present in the instrument even when
+        # exercising a grant or performing a duty depends on conditions.
         return "conflict"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
@@ -152,8 +150,9 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                          and fact.projection.get("source_predicate") == "condition"))):
             return "supported"
         return "conditional"
-    if answer.state == "explicit_absence" and fact.state in {"permit", "prohibit", "require"}:
-        return "conflict"
+    if fact.state == "explicit_absence" and answer.state == "prohibit":
+        # No express grant does not establish an express prohibition.
+        return "unknown"
     if fact.state == answer.state:
         return "supported"
     return "conflict"

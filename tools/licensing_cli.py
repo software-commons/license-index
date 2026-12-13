@@ -172,6 +172,17 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
         key = claim["id"], claim["revision"]
         require(key not in selected, "duplicate archived selected claim")
         selected[key] = claim
+        dependencies = row.get("dependencies", ())
+        require(isinstance(dependencies, (list, tuple)),
+                "invalid archived selected dependencies")
+        owner = {"kind": "claim", "id": key[0], "revision": key[1]}
+        for dependency in dependencies:
+            require(isinstance(dependency, dict)
+                    and dependency.get("claim") == owner
+                    and isinstance(dependency.get("relation"), str)
+                    and bool(dependency["relation"])
+                    and isinstance(dependency.get("basis"), dict),
+                    "archived selected dependency lacks its exact owner, role or basis")
     _checked_archived_entities(raw_snapshot, raw_entities, selected)
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
                    "statement", "limitations", "sources", "qualification", "projection"}

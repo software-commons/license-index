@@ -481,6 +481,19 @@ class LicensingCliTests(unittest.TestCase):
             with self.subTest(ident=ident), self.assertRaisesRegex(
                     DataError, "entity binding differs"):
                 _checked_archived_projection(raw, changed, entities)
+        skipped = json.loads(json.dumps(selected))
+        skipped.append({"claim": {
+            "kind": "claim", "id": "wrong-owner-skipped-term", "revision": 1,
+            "subject": "e-" + first, "predicate": "permission",
+            "category": "normative", "polarity": "affirmative",
+            "modality": "permitted", "scope": {"edition": "another-edition"},
+            "value": "legacy wording", "statement": "Synthetic unmatched term.",
+            "conditions": [], "limitations": []}, "dependencies": [{
+                "claim": {"kind": "claim", "id": "first-identity", "revision": 1},
+                "relation": "support",
+                "basis": {"kind": "source", "id": "synthetic-source", "revision": 1}}]})
+        with self.assertRaisesRegex(DataError, "archived selected dependency lacks its exact owner"):
+            _checked_archived_projection(raw, skipped, entities)
         # The second license has no facts or outgoing relations. It must still
         # survive the offline archive because its identity claim is selected.
         truncated = json.loads(json.dumps(raw))
