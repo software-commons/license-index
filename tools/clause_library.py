@@ -519,6 +519,7 @@ class ClauseLibrary:
         choices = {
             pair: tuple(sorted((row["id"] for row in eligible if pair in row["expresses"]),
                                key=lambda identifier: (
+                                   -len(set(self.clauses[identifier]["variables"]) & required_variables),
                                    len(set(self.clauses[identifier]["variables"]) - variables.keys()),
                                    self.clauses[identifier]["order"], identifier)))
             for pair in requested
@@ -580,6 +581,22 @@ class ClauseLibrary:
                 unused = required_variables - {variable for identifier in selected
                                                for variable in self.clauses[identifier]["variables"]}
                 if unused:
+                    # A second qualified clause may express the same decision
+                    # while incorporating a different required parameter.
+                    additions = sorted(
+                        (row for row in eligible if row["id"] not in selected
+                         and set(row["variables"]) & unused),
+                        key=lambda row: (-len(set(row["variables"]) & unused),
+                                         row["order"], row["id"]))
+                    for row in additions:
+                        expanded = closure(selected | {row["id"]})
+                        if expanded is None:
+                            continue
+                        result = search(expanded)
+                        if result is not None:
+                            return result
+                        if exhausted:
+                            break
                     unused_parameters_seen.update(unused)
                     failed.add(selected)
                     return None

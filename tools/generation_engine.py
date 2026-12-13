@@ -717,8 +717,9 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
-        rendered_sha256 = (sha256(composition["text"].encode("utf-8")).hexdigest()
-                           if composition["text"] is not None else None)
+        license_text = composition["text"] if status in {"ready", "synthetic-test-only"} else None
+        rendered_sha256 = (sha256(license_text.encode("utf-8")).hexdigest()
+                           if license_text is not None else None)
         equivalents = sorted((_plain(row) for row in self.library.equivalences
                               if status in {"ready", "synthetic-test-only"}
                               and row["spec_sha256"] == semantic_fingerprint
@@ -742,7 +743,7 @@ class GenerationSession:
                  "qualification": rule["qualification"]}
                 for rule in self.library.matching_rules(
                     self._rule_decisions(), context=self.context)],
-            "license_sha256": rendered_sha256 if not incomplete else None,
+            "license_sha256": rendered_sha256,
         }
         report = {
             "schema_version": "1.0.0", "status": status,
@@ -755,7 +756,6 @@ class GenerationSession:
             "enforceability": "Not assessed; jurisdiction-specific professional review may be needed.",
             "external_recognition": "No SPDX identifier, OSI approval, or other recognition is asserted.",
         }
-        license_text = composition["text"] if status in {"ready", "synthetic-test-only"} else None
         return {"status": status, "LICENSE": license_text, "license.json": spec,
                 "summary.txt": summary, "provenance.json": provenance,
                 "review.json": report, "existing_alternatives": equivalents,

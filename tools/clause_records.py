@@ -10,6 +10,7 @@ from __future__ import annotations
 from hashlib import sha256
 from pathlib import Path
 import re
+import stat
 from typing import Mapping
 
 from .records import DataError, decode, encode, require
@@ -125,7 +126,15 @@ def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
     root = Path(root)
     base = root / "licensing" / "clauses"
     def linked(path):
-        return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+        # Python 3.11 on Windows has no Path.is_junction. Junctions and other
+        # reparse points still carry this lstat attribute without following it.
+        if path.is_symlink():
+            return True
+        try:
+            attributes = getattr(path.lstat(), "st_file_attributes", 0)
+        except FileNotFoundError:
+            return False
+        return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
     for directory in (root / "licensing", base):
         require(not linked(directory), f"linked clause catalog directory: {directory}")
     result = {}

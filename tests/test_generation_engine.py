@@ -644,6 +644,40 @@ class QuestionnaireTests(unittest.TestCase):
 
 
 class ClauseTests(unittest.TestCase):
+    def test_withheld_draft_has_no_license_digest(self):
+        current = session()
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        composition = current._compose({"usage": "permit"})
+        self.assertIsNotNone(composition["text"])
+        composition["unsupported"].append({
+            "kind": "unresolved-rule-context", "rule_id": "scoped-rule",
+            "missing_context": ["jurisdiction"],
+            "reason": "The selected composition rule needs jurisdiction context."})
+        with patch.object(current, "_compose", return_value=composition):
+            package = current.package()
+        self.assertEqual(package["status"], "unsupported")
+        self.assertIsNone(package["LICENSE"])
+        self.assertIsNone(package["provenance.json"]["license_sha256"])
+
+    def test_search_can_use_two_compatible_clauses_for_distinct_parameters(self):
+        first = clause("first-detail", "First {{FIRST}}.", [("usage", "permit")], order=1)
+        second = clause("second-detail", "Second {{SECOND}}.", [("usage", "permit")], order=2)
+        first["variables"] = ["FIRST"]
+        second["variables"] = ["SECOND"]
+        catalog = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [first, second], "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        result = catalog.compose({"usage": "permit"},
+                                 variables={"FIRST": "one", "SECOND": "two"},
+                                 required_variables={"FIRST", "SECOND"})
+        self.assertEqual(result["text"], "First one.\n\nSecond two.\n")
+        self.assertEqual([row["id"] for row in result["clauses"]],
+                         ["first-detail", "second-detail"])
+
     def test_search_prefers_clause_that_uses_stated_parameter(self):
         plain = clause("plain-law", "A governing law applies.",
                        [("governing_law", "require")], order=1)

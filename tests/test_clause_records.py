@@ -3,6 +3,8 @@
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 
 from tools.clause_records import (assemble_clause_catalog, clause_records_digest,
@@ -132,6 +134,25 @@ class ClauseRecordTests(unittest.TestCase):
             (records_dir / "nested").mkdir()
             with self.assertRaisesRegex(DataError, "unexpected clause record entry"):
                 read_clause_record_bytes(root)
+
+    def test_reader_rejects_windows_reparse_directory_without_is_junction(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "licensing/clauses/records"
+            folder.mkdir(parents=True)
+            (folder / "alpha.json").write_bytes(encode(clause("alpha")))
+            original = Path.lstat
+
+            def reparse_lstat(path):
+                result = original(path)
+                if path == folder:
+                    return SimpleNamespace(st_mode=result.st_mode,
+                                           st_file_attributes=0x400)
+                return result
+
+            with patch.object(Path, "lstat", reparse_lstat):
+                with self.assertRaisesRegex(DataError, "linked clause record directory"):
+                    read_clause_record_bytes(root)
 
     def test_reader_rejects_linked_record(self):
         with TemporaryDirectory() as directory:
