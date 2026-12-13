@@ -59,6 +59,33 @@ class DistributionTests(unittest.TestCase):
                     with self.assertRaisesRegex(DataError, "selected licensing facts"):
                         legacy_licensing_inputs(catalog, report, selected)
 
+    def test_legacy_release_rejects_malformed_clause_header(self):
+        from tools.distribution import legacy_licensing_inputs
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in ("licensing/attributes/v1.json",
+                         "licensing/attribute-bindings/v1.json",
+                         "licensing/clauses/v1.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((Path(__file__).resolve().parent.parent / name).read_bytes())
+            header = root / "licensing/clauses/v1.json"
+            malformed = decode(header.read_bytes())
+            del malformed["clauses"]
+            header.write_bytes(encode(malformed))
+            with self.assertRaisesRegex(DataError, "clause catalog header"):
+                legacy_licensing_inputs(SimpleNamespace(root=root), {"release": "fixture"}, [])
+
+    def test_legacy_offline_validation_rejects_orphan_clause_record(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "catalog.json").write_bytes(b"{}\n")
+            orphan = root / "licensing/clauses/records/orphan.json"
+            orphan.parent.mkdir(parents=True)
+            orphan.write_bytes(b"{}\n")
+            with self.assertRaisesRegex(DataError, "clause records require"):
+                validate_licensing_inputs(SimpleNamespace(root=root), None, [])
+
     def test_legacy_offline_rebundle_does_not_read_missing_catalogs(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()

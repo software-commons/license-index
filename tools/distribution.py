@@ -1216,7 +1216,7 @@ def _selected_licensing_claims(claims):
 def legacy_licensing_inputs(catalog, report, claims):
     """Use only an empty engine catalog with a pre-engine qualified release."""
     from .clause_library import ClauseLibrary
-    from .clause_records import read_clause_record_bytes
+    from .clause_records import assemble_clause_catalog, read_clause_record_bytes
     from .licensing_framework import load_attribute_bindings, load_category_prompts, load_definitions
 
     require(report is not None, "legacy licensing inputs require an active release")
@@ -1229,7 +1229,7 @@ def legacy_licensing_inputs(catalog, report, claims):
     clauses = _exact_file(catalog.root / LICENSING_CATALOGS[2])
     load_definitions(definitions)
     load_category_prompts(definitions)
-    raw_library = decode(clauses)
+    raw_library = assemble_clause_catalog(clauses, {})
     library = ClauseLibrary(raw_library, selected_claims=(), eligible_entities=())
     selected_bindings = load_attribute_bindings(bindings, library.knowledge_revision)
     require(not selected_bindings and not library.clauses and not library.rules
@@ -1252,10 +1252,9 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     definitions_path, bindings_path, library_path = (catalog.root / name
                                                      for name in LICENSING_CATALOGS)
     if not any(path.exists() for path in (definitions_path, bindings_path, library_path)):
-        if report is not None:
-            # A release with frozen adaptive inputs cannot be treated as legacy
-            # merely because the working copies were removed.
-            licensing_catalog_bytes(catalog, report)
+        # Check orphan records even for a legacy offline directory. A release
+        # with frozen adaptive inputs must also retain its working headers.
+        licensing_catalog_bytes(catalog, report)
         if not (catalog.root / "tools/licensing_framework.py").exists():
             # Older data-only fixtures and discovery inputs have no engine package.
             return {"attributes": 0, "clauses": 0, "composition_rules": 0}
