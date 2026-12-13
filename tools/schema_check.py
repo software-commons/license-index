@@ -51,8 +51,10 @@ def _generation_package_from_frozen_catalog(exported, report, claims, catalog_by
     binding_bytes = catalog_bytes["licensing/attribute-bindings/v1.json"]
     snapshot = KnowledgeSnapshot._from_pinned_export(
         exported, load_definitions(vocabulary),
-        bindings=load_attribute_bindings(binding_bytes, report["release"],
-                                         selected_claims=claims),
+        bindings=load_attribute_bindings(
+            binding_bytes,
+            decode(catalog_bytes["licensing/clauses/v1.json"])["knowledge_revision"],
+            selected_claims=claims),
         bindings_reviewed=True,
         question_vocabulary_qualification="frozen-source-unselected")
     library = ClauseLibrary(assemble_clause_catalog(

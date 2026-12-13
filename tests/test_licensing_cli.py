@@ -22,7 +22,8 @@ from tools.licensing_cli import (_option_choice, _answer_actions, _append_evalua
                                  _checked_offline_clause_provenance,
                                  _checked_archived_projection,
                                  choose_command, generate_command, load_knowledge)
-from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
+from tools.distribution import (bundle, legacy_licensing_inputs,
+                                licensing_projection_artifacts, validate_licensing_inputs)
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
 from tools.records import DataError, encode
@@ -907,7 +908,7 @@ class LicensingCliTests(unittest.TestCase):
                 (licensing / "clauses/v1.json").read_bytes()).hexdigest()}
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
                 encode(altered_manifest))
-            with self.assertRaisesRegex(DataError, "clause catalog release mismatch"):
+            with self.assertRaisesRegex(DataError, "offline frozen catalog revision mismatch"):
                 load_knowledge(SimpleNamespace(root=root), policy=None)
             (licensing / "clauses/v1.json").write_bytes(original_clauses)
 
@@ -969,6 +970,46 @@ class LicensingCliTests(unittest.TestCase):
                          ["question_vocabulary_qualification"],
                          "unqualified-working-tree")
         self.assertIsNone(result["package"]["LICENSE"])
+
+    def test_frozen_catalogs_validate_across_two_active_release_ids(self):
+        catalog_bytes = {
+            name: (ROOT / name).read_bytes()
+            for name in ("licensing/attributes/v1.json",
+                         "licensing/attribute-bindings/v1.json",
+                         "licensing/clauses/v1.json")}
+        catalog = SimpleNamespace(root=ROOT)
+        for release in ("0.2.73", "0.2.74"):
+            with self.subTest(release=release):
+                report = {
+                    "repository": "software-commons/license-index",
+                    "synthetic": False,
+                    "outcome": "structure-and-recorded-review-qualified",
+                    "release": release, "source_commit": "a" * 40}
+                export = {"release": report, "entities": [], "claims": []}
+                with patch("tools.distribution.qualified_export",
+                           return_value=export), \
+                     patch("tools.distribution.validate",
+                           return_value=(report, [])), \
+                     patch("tools.distribution.licensing_catalog_bytes",
+                           return_value=catalog_bytes):
+                    counts = validate_licensing_inputs(
+                        catalog, report, [], catalog_bytes=catalog_bytes)
+                    projected = licensing_projection_artifacts(
+                        catalog, report, [], catalog_bytes=catalog_bytes)
+                    snapshot, _ = load_knowledge(catalog, Path("pinned-policy"))
+                self.assertEqual(
+                    counts["attributes"],
+                    len(load_definitions(catalog_bytes["licensing/attributes/v1.json"])))
+                self.assertEqual(snapshot.revision, release)
+                self.assertEqual(
+                    json.loads(projected["licensing/qualified-snapshot-v1.json"])
+                    ["revision"], release)
+                self.assertEqual(
+                    json.loads(projected["licensing/qualified-snapshot-manifest-v1.json"])
+                    ["release"], release)
+                self.assertEqual(
+                    catalog_bytes["licensing/clauses/v1.json"],
+                    (ROOT / "licensing/clauses/v1.json").read_bytes())
 
     def test_pre_catalog_release_python_api_preserves_legacy_question_provenance(self):
         release = "0.2.71"

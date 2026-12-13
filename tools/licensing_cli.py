@@ -436,7 +436,8 @@ def load_knowledge(catalog, policy):
                         if records else clause_header)
         definitions = load_definitions(source_bytes[DEFINITIONS])
         export = qualified_export(catalog, report, claims)
-        bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"],
+        catalog_revision = decode(clause_header)["knowledge_revision"]
+        bindings = load_attribute_bindings(source_bytes[BINDINGS], catalog_revision,
                                            selected_claims=claims)
         return KnowledgeSnapshot._from_pinned_export(
             export, definitions, bindings=bindings,
@@ -499,7 +500,10 @@ def load_knowledge(catalog, policy):
                                     selected_claims=selected_claims,
                                     eligible_entities=entities)
     checked_library.validate_rule_references(definitions)
-    bindings = load_attribute_bindings(bindings_raw, snapshot.revision,
+    catalog_revision = decode(clause_header)["knowledge_revision"]
+    require(catalog_revision == decode(bindings_raw).get("knowledge_revision"),
+            "offline frozen catalog revision mismatch")
+    bindings = load_attribute_bindings(bindings_raw, catalog_revision,
                                        selected_claims=selected_claims)
     # A self-consistent digest is not enough: reproduce every fact from its
     # archived term, reviewed mapping, dependencies and canonical entity.
@@ -514,8 +518,6 @@ def load_knowledge(catalog, policy):
         bindings=bindings, bindings_reviewed=True)
     require(replayed.to_dict()["candidates"] == snapshot.to_dict()["candidates"],
             "offline projected facts differ from archived claim evidence")
-    require(decode(clause_header).get("knowledge_revision") == snapshot.revision,
-            "offline clause catalog release mismatch")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions,
