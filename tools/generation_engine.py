@@ -449,6 +449,16 @@ class GenerationSession:
         composition = self.library.compose(decisions, variables=self._all_variables(),
                                            context=self.context,
                                            required_variables=required_variables)
+        unresolved_rules = []
+        for rule in self.library.unresolved_rules(decisions, context=self.context):
+            unresolved_rules.append({
+                "kind": "unresolved-rule-context", "rule_id": rule["id"],
+                "missing_context": rule["missing_context"],
+                "question_ids": rule["question_ids"],
+                "reason": (f"Selected composition rule {rule['id']} needs context for "
+                           + ", ".join(rule["missing_context"]) + "."),
+            })
+        composition["unsupported"][:0] = unresolved_rules
         if composition["text"] is None:
             unused = {name for item in composition["unsupported"]
                       for name in item.get("unused_parameters", ())}
@@ -561,6 +571,14 @@ class GenerationSession:
                 risks.append(item)
             else:
                 issues.append(item)
+        for rule in self.library.unresolved_rules(decisions, context=self.context):
+            issues.append({"id": f"unresolved-rule-context:{rule['id']}",
+                           "kind": "unresolved-rule-context",
+                           "message": (f"Selected composition rule {rule['id']} needs context for "
+                                       + ", ".join(rule["missing_context"]) + "."),
+                           "missing_context": rule["missing_context"],
+                           "question_ids": rule["question_ids"],
+                           "claim": rule["qualification"]})
         for category, identifier, message in (
                 ("warranty", "omitted-warranty",
                  "This draft will contain no contractual warranty disclaimer. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law."),
@@ -661,7 +679,8 @@ class GenerationSession:
                       if self.category_answers.get(definition.category) == "specify"
                       and definition.applies(self._effective_decisions())
                       and definition.id not in self._active_records()]
-        incomplete = bool(analysis["unanswered_categories"] or unanswered or analysis["issues"])
+        incomplete = bool(analysis["unanswered_categories"] or unanswered or any(
+            issue["kind"] != "unresolved-rule-context" for issue in analysis["issues"]))
         unsupported = bool(composition["unsupported"] or composition["conflicts"])
         status = "incomplete" if incomplete else ("unsupported" if unsupported else "ready")
         if self.library.synthetic and status == "ready":

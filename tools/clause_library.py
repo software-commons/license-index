@@ -450,9 +450,10 @@ class ClauseLibrary:
         for identifier in self.clauses:
             visit(identifier)
 
-    def matching_rules(self, decisions, *, context=None):
+    def _partition_rules(self, decisions, context):
         context = {} if context is None else context
         matched = []
+        unresolved = []
         for rule in self.rules:
             if not _match(rule["when"], decisions):
                 continue
@@ -460,11 +461,21 @@ class ClauseLibrary:
                    for key, value in rule["applicability"].items()):
                 continue
             missing = sorted(key for key in rule["applicability"] if key not in context)
-            _check(not missing,
-                   f"rule {rule['id']}: missing context for selected composition rule: "
-                   + ", ".join(missing))
-            matched.append(_plain(rule))
-        return matched
+            if missing:
+                unresolved.append({"id": rule["id"], "kind": rule["kind"],
+                                   "missing_context": missing,
+                                   "question_ids": list(rule["question_ids"]),
+                                   "qualification": _plain(rule["qualification"])})
+            else:
+                matched.append(_plain(rule))
+        return matched, unresolved
+
+    def matching_rules(self, decisions, *, context=None):
+        return self._partition_rules(decisions, context)[0]
+
+    def unresolved_rules(self, decisions, *, context=None):
+        """Return decision-matching rules whose applicability cannot be decided."""
+        return self._partition_rules(decisions, context)[1]
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 required_variables=()):

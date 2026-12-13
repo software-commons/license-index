@@ -847,14 +847,33 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
         scoped = checked({**selected, "scope": {**selected["scope"],
                                                   "jurisdiction": "zone-a"}})
-        with self.assertRaisesRegex(ClauseError, "missing context.*jurisdiction"):
-            scoped.matching_rules({"usage": "permit"})
+        self.assertEqual(scoped.matching_rules({"usage": "permit"}), [])
+        self.assertEqual(scoped.unresolved_rules({"usage": "permit"})[0]["missing_context"],
+                         ["jurisdiction"])
         self.assertEqual(scoped.matching_rules({"usage": "prohibit"}), [])
+        self.assertEqual(scoped.unresolved_rules({"usage": "prohibit"}), [])
         self.assertEqual(scoped.matching_rules(
+            {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
+        self.assertEqual(scoped.unresolved_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
         self.assertEqual([row["id"] for row in scoped.matching_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-a"})],
             ["usage-rule"])
+        self.assertEqual(scoped.unresolved_rules(
+            {"usage": "permit"}, context={"jurisdiction": "zone-a"}), [])
+        current = GenerationSession((definitions()[0],), scoped,
+                                    knowledge_revision=REVISION)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        self.assertEqual(current.analyze()["issues"][0]["missing_context"],
+                         ["jurisdiction"])
+        self.assertEqual(current.next_question()["kind"], "unsupported")
+        self.assertIn("jurisdiction", current.next_question()["text"])
+        preview = current.package()
+        self.assertEqual(preview["status"], "unsupported")
+        self.assertIsNone(preview["LICENSE"])
+        self.assertEqual(preview["review.json"]["unsupported_provisions"][0]["missing_context"],
+                         ["jurisdiction"])
         with self.assertRaisesRegex(ClauseError, "wrong predicate"):
             checked({**selected, "predicate": "clause-composition"})
         with self.assertRaisesRegex(ClauseError, "wrong subject"):
@@ -871,8 +890,9 @@ class ClauseTests(unittest.TestCase):
                                  "scope": {**selected["scope"],
                                            "spec-revision": contradiction_digest,
                                            "jurisdiction": "zone-a"}})
-        with self.assertRaisesRegex(ClauseError, "missing context.*jurisdiction"):
-            contradiction.matching_rules({"usage": "permit"})
+        self.assertEqual(contradiction.matching_rules({"usage": "permit"}), [])
+        self.assertEqual(contradiction.unresolved_rules(
+            {"usage": "permit"})[0]["missing_context"], ["jurisdiction"])
         self.assertEqual(contradiction.matching_rules(
             {"usage": "permit"}, context={"jurisdiction": "zone-b"}), [])
 
