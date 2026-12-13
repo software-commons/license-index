@@ -56,7 +56,7 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
 
 def _checked_archived_entities(snapshot, entities, selected):
     """Reconcile archived candidate identity and crosswalks to exact claims."""
-    from .qualification import _binding_specs, _validate_target
+    from .qualification import _binding_specs, _validate_entities, _validate_target
 
     require(isinstance(entities, list), "invalid offline qualified entities")
     by_id = {}
@@ -66,6 +66,8 @@ def _checked_archived_entities(snapshot, entities, selected):
                 and entity["id"] not in by_id,
                 "invalid or duplicate offline qualified entity")
         by_id[entity["id"]] = entity
+    _validate_entities(by_id)
+    for entity in entities:
         try:
             specs = list(_binding_specs(entity))
         except (KeyError, TypeError, IndexError, ValueError) as error:

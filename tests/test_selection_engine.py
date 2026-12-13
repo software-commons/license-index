@@ -752,7 +752,7 @@ class FrameworkTests(unittest.TestCase):
                               "source_commit": "a" * 40},
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
                                 "name": "Fixture", "identity_scope": {"edition": "fixture"},
-                                "crosswalks": []}],
+                                "candidate_ids": [identifier], "crosswalks": []}],
                   "claims": [{"claim": claim, "dependencies": [{
                       "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
                       "relation": "support", "citation": {"locator": "source text"}}]},

@@ -451,7 +451,7 @@ class LicensingCliTests(unittest.TestCase):
         raw = snapshot.to_dict()
         from tools.qualification import _binding_specs
         entities = [{"id": first, "name": "First", "kind": "license", "state": "active",
-                     "identity_scope": {"edition": "1"},
+                     "candidate_ids": [first], "identity_scope": {"edition": "1"},
                      "aliases": [{"name": "First Alias", "claim": {
                          "kind": "claim", "id": "first-alias", "revision": 1}}],
                      "relations": [{"type": "related-to", "target": {"id": second},
@@ -462,7 +462,8 @@ class LicensingCliTests(unittest.TestCase):
                                      "origin": "spdx", "revision": "b" * 40,
                                      "key": "Synthetic-1.0"}]},
                     {"id": second, "name": "Second", "kind": "license", "state": "active",
-                     "identity_scope": {"edition": "1"}, "aliases": [], "crosswalks": [],
+                     "candidate_ids": [second], "identity_scope": {"edition": "1"},
+                     "aliases": [], "crosswalks": [],
                      "relations": [], "identity_claim": {
                          "kind": "claim", "id": "second-identity", "revision": 1}}]
         bound = [{"claim": {**ref, "subject": "e-" + entity["id"],
@@ -483,6 +484,10 @@ class LicensingCliTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "selected entity binding missing"):
             _checked_archived_projection(truncated, truncated_selected,
                                          truncated_entities)
+        missing_provenance = json.loads(json.dumps(entities))
+        missing_provenance[0]["candidate_ids"] = []
+        with self.assertRaisesRegex(DataError, "canonical provenance requires"):
+            _checked_archived_projection(raw, selected, missing_provenance)
         invalid = json.loads(json.dumps(raw))
         invalid["candidates"][0]["name"] = None
         with self.assertRaisesRegex(DataError, "name must be string"):
@@ -519,7 +524,7 @@ class LicensingCliTests(unittest.TestCase):
             _checked_archived_projection(raw, selected, forged_entities)
         forged_entities = json.loads(json.dumps(entities))
         forged_entities[0]["relations"][0]["target"] = {"id": "9" * 32}
-        with self.assertRaisesRegex(DataError, "entity binding differs"):
+        with self.assertRaisesRegex(DataError, "unresolved or self-referential"):
             _checked_archived_projection(raw, selected, forged_entities)
         # Even a matching forged relation claim cannot point outside the
         # archived qualified entity population.
@@ -570,6 +575,7 @@ class LicensingCliTests(unittest.TestCase):
             entity = {
                 "id": "00000000000040008000000000000000",
                 "name": "Archive candidate", "kind": "license", "state": "active",
+                "candidate_ids": ["00000000000040008000000000000000"],
                 "identity_scope": {"edition": "1"}, "aliases": [], "crosswalks": [],
                 "relations": [], "identity_claim": {
                     "kind": "claim", "id": "archive-identity", "revision": 1}}

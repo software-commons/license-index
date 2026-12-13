@@ -1,6 +1,7 @@
 """Exact-byte and path-bound tests for the per-record clause catalog assembler."""
 
 from hashlib import sha256
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -144,6 +145,34 @@ class ClauseRecordTests(unittest.TestCase):
             with patch.object(Path, "lstat", reparse_lstat):
                 with self.assertRaisesRegex(DataError, "linked clause record directory"):
                     read_clause_record_bytes(root)
+
+    def test_reader_rejects_record_replacement_between_check_and_open(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "licensing/clauses/records"
+            folder.mkdir(parents=True)
+            item = folder / "alpha.json"
+            item.write_bytes(encode(clause("alpha")))
+            outside = root / "outside.json"
+            outside.write_bytes(b"outside")
+            original_open = os.open
+            replaced = False
+
+            def racing_open(path, flags, *args, **kwargs):
+                nonlocal replaced
+                if not replaced and str(path).endswith("alpha.json"):
+                    replaced = True
+                    item.unlink()
+                    try:
+                        item.symlink_to(outside)
+                    except (OSError, NotImplementedError):
+                        self.skipTest("this host cannot create a symbolic link")
+                return original_open(path, flags, *args, **kwargs)
+
+            with patch("tools.clause_records.os.open", side_effect=racing_open):
+                with self.assertRaises(DataError):
+                    read_clause_record_bytes(root)
+            self.assertTrue(replaced)
 
     def test_reader_rejects_linked_record(self):
         with TemporaryDirectory() as directory:

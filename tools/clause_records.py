@@ -8,6 +8,7 @@ qualify their legal meaning.
 from __future__ import annotations
 
 from hashlib import sha256
+import os
 from pathlib import Path
 import re
 import stat
@@ -119,9 +120,10 @@ def clause_records_digest(header_bytes: bytes, records: Mapping[str, bytes]) -> 
 
 
 def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
-    """Read only immediate JSON files in the three fixed record directories."""
+    """Read only immediate JSON files from verified directory and file handles."""
     root = Path(root)
     base = root / "licensing" / "clauses"
+
     def linked(path):
         # Python 3.11 on Windows has no Path.is_junction. Junctions and other
         # reparse points still carry this lstat attribute without following it.
@@ -132,22 +134,72 @@ def read_clause_record_bytes(root: Path) -> dict[str, bytes]:
         except FileNotFoundError:
             return False
         return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
-    for directory in (root / "licensing", base):
-        require(not linked(directory), f"linked clause catalog directory: {directory}")
+
+    def same_object(left, right):
+        return (left.st_dev, left.st_ino) == (right.st_dev, right.st_ino)
+
+    dir_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    file_flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0)
+                  | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0))
+    has_dir_fd = os.open in os.supports_dir_fd
     result = {}
     for section in _SECTIONS:
         folder = base / section
-        require(not linked(folder), f"linked clause record directory: {folder}")
-        if not folder.exists():
-            continue
-        require(folder.is_dir(), f"clause record path is not a directory: {folder}")
-        for item in folder.iterdir():
-            require(not linked(item) and item.is_file() and item.suffix == ".json",
-                    f"unexpected clause record entry: {item}")
-            path = item.relative_to(root).as_posix()
-            _record_path(path)
-            try:
-                result[path] = item.read_bytes()
-            except OSError as error:
-                raise DataError(f"{path}: could not read clause record: {error}") from error
+        chain = (root, root / "licensing", base, folder)
+        opened = []
+        try:
+            absent = False
+            for depth, directory in enumerate(chain):
+                require(not linked(directory), f"linked clause record directory: {directory}")
+                try:
+                    before = directory.lstat()
+                except FileNotFoundError:
+                    absent = True
+                    break
+                require(stat.S_ISDIR(before.st_mode),
+                        f"clause record path is not a directory: {directory}")
+                if has_dir_fd:
+                    name = str(directory) if depth == 0 else directory.name
+                    kwargs = {} if depth == 0 else {"dir_fd": opened[-1]}
+                    descriptor = os.open(name, dir_flags, **kwargs)
+                    opened.append(descriptor)
+                    require(same_object(before, os.fstat(descriptor)),
+                            f"clause record directory changed: {directory}")
+            if absent:
+                continue
+            for item in folder.iterdir():
+                require(not linked(item) and item.suffix == ".json",
+                        f"unexpected clause record entry: {item}")
+                before = item.lstat()
+                require(stat.S_ISREG(before.st_mode),
+                        f"unexpected clause record entry: {item}")
+                record_path = item.relative_to(root).as_posix()
+                _record_path(record_path)
+                try:
+                    kwargs = {"dir_fd": opened[-1]} if has_dir_fd else {}
+                    name = item.name if has_dir_fd else str(item)
+                    descriptor = os.open(name, file_flags, **kwargs)
+                    try:
+                        actual = os.fstat(descriptor)
+                        require(stat.S_ISREG(actual.st_mode)
+                                and same_object(before, actual),
+                                f"{record_path}: clause record changed during read")
+                        if not has_dir_fd:
+                            for directory in chain:
+                                require(not linked(directory) and
+                                        same_object(directory.lstat(), directory.stat()),
+                                        f"clause record directory changed: {directory}")
+                        with os.fdopen(descriptor, "rb") as stream:
+                            descriptor = -1
+                            result[record_path] = stream.read()
+                    finally:
+                        if descriptor >= 0:
+                            os.close(descriptor)
+                except OSError as error:
+                    raise DataError(f"{record_path}: could not read clause record: {error}") from error
+        except OSError as error:
+            raise DataError(f"could not inspect clause record directory: {error}") from error
+        finally:
+            for descriptor in reversed(opened):
+                os.close(descriptor)
     return {path: result[path] for path in sorted(result)}
