@@ -397,10 +397,13 @@ class SelectionSession:
                              "candidate_count": progress["candidate_count"]})
         return progress
 
-    def _context_values(self, attribute_id: str, *, ignore_context=False) -> dict[str, set[str]]:
+    def _context_values(self, attribute_id: str, *, ignore_context=False,
+                        revising_dimension=None) -> dict[str, set[str]]:
         """Qualified scope values in candidates not excluded by other answers."""
         active = self._active_answers()
-        if ignore_context:
+        require(not (ignore_context and revising_dimension is not None),
+                "invalid applicability revision probe")
+        if ignore_context or revising_dimension is not None:
             # Revision choices must remain available when this very answer
             # excluded the only candidate carrying the scoped fact. Keep
             # all other mandatory exclusions in force.
@@ -415,6 +418,16 @@ class SelectionSession:
             remaining = {item["id"] for item in self.inspect_candidates()
                          if item["tier"] != "excluded"}
         answer = active[attribute_id]
+        if revising_dimension is not None:
+            # Withdraw only this dimension for the revision probe. Other
+            # selected material/activity scopes continue to bound the menu.
+            answer = SelectionAnswer(
+                answer.attribute_id, answer.state, answer.strength,
+                answer.conditions,
+                {key: value for key, value in answer.context.items()
+                 if key != revising_dimension},
+                {key: value for key, value in answer.context_actions.items()
+                 if key != revising_dimension}, answer.direction)
         current = answer.context
         values: dict[str, set[str]] = {}
         for candidate in self.snapshot.candidates:
@@ -437,7 +450,8 @@ class SelectionSession:
                         for key, value in required.items()):
                     continue
                 for dimension, value in required.items():
-                    if not ignore_context and (attribute_id, dimension) in self.context_skips:
+                    if (not ignore_context and dimension != revising_dimension
+                            and (attribute_id, dimension) in self.context_skips):
                         continue
                     values.setdefault(dimension, set()).add(value)
         return values
@@ -468,10 +482,12 @@ class SelectionSession:
         values = self._context_values(attribute_id, ignore_context=True).get(dimension, set())
         require(values, "unknown applicability dimension")
         offered = self._context_values(attribute_id).get(dimension, set())
-        # A direct revision of an already answered dimension had no current
-        # prompt. Preserve its full available option set when withdrawing it.
+        # A direct revision has no current prompt. Withdraw this dimension
+        # while retaining every other selected scope, then record only the
+        # values that would actually be offered in that situation.
         if dimension in active[attribute_id].context or not offered:
-            offered = values
+            offered = self._context_values(
+                attribute_id, revising_dimension=dimension).get(dimension, set())
         actions = _applicability_actions(values)
         # Saved result replay uses null as an explicit skip. Allocate the
         # live token here so even a source value named ':unsure' is safe.

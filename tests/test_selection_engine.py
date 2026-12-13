@@ -1705,6 +1705,33 @@ class SelectionTests(unittest.TestCase):
                            if row["id"] == "b")
         self.assertEqual(candidate_b["evaluations"]["share"]["outcome"], "supported")
 
+    def test_direct_scope_revision_rejects_only_current_material_choices(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
+            {"id": "source", "name": "Source", "facts": {"share": {
+                "state": "permit", "applicability": {"material": "source",
+                                                    "activity": "source-share"}}}},
+            {"id": "binary", "name": "Binary", "facts": {"share": {
+                "state": "prohibit", "applicability": {"material": "binary",
+                                                     "activity": "binary-share"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("share", "permit", strength="mandatory")
+        session.answer_applicability("share", "material", "source")
+        session.answer_applicability("share", "activity", "source-share")
+        session.answer_applicability("share", "activity", "other")
+        self.assertEqual(session.answers["share"].context_actions,
+                         {"activity": ("source-share",)})
+        session.answer_applicability("share", "material", "binary")
+        self.assertNotIn("binary-share",
+                         session.answers["share"].context_actions["activity"])
+        question = session.next_question()
+        self.assertEqual(question["dimension"], "activity")
+        self.assertIn("binary-share", question["options"])
+        binary = next(row for row in session.inspect_candidates()
+                      if row["id"] == "binary")
+        self.assertNotEqual(binary["evaluations"]["share"]["outcome"],
+                            "inapplicable")
+
     def test_definitively_other_scope_does_not_obscure_supported_fact(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
             {"id": "a", "name": "A", "facts": {"share": [
