@@ -26,7 +26,7 @@ _CONDITIONAL_SUPPORT_PREDICATES = {
 
 
 _SCOPE_METADATA_FIELDS = frozenset({
-    "authority", "edition", "revision", "provenance", "representation",
+    "authority", "edition", "revision", "provenance",
     "source-revision", "source-commit", "source-artifact", "wiki-revision",
     "licensing-attribute",
 })

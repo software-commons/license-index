@@ -350,6 +350,42 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn("selected claim", reason)
         self.assertIsNone(session.result()["recommended"])
 
+    def test_selected_representation_scope_requires_exact_context(self):
+        identifier = uuid4().hex
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Scoped fixture", "kind": "license",
+                          "state": "active", "identity_scope": {}, "crosswalks": []}],
+            "claims": [{"claim": {
+                "id": "representation-permission", "revision": 1,
+                "predicate": "permission", "category": "normative",
+                "polarity": "affirmative", "modality": "permitted",
+                "subject": "e-" + identifier,
+                "scope": {"licensing-attribute": "use_software",
+                          "representation": "source-form"},
+                "value": json.dumps({
+                    "schema": "software-commons/license-attribute-v1",
+                    "state": "permit", "conditions": [], "applicability": {}}),
+                "statement": "Synthetic representation-scoped grant.",
+                "conditions": [], "limitations": []}, "dependencies": []}]}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory")
+        def outcome():
+            return session.inspect_candidates()[0]["evaluations"]["use_software"]["outcome"]
+        self.assertEqual(outcome(), "conditional")
+        self.assertEqual(session.next_question()["dimension"], "representation")
+        session.answer_applicability("use_software", "representation", "source-form")
+        self.assertEqual(outcome(), "supported")
+        mismatch = SelectionSession(snapshot)
+        mismatch.answer("use_software", "permit", strength="mandatory",
+                        context={"representation": "binary-form"})
+        self.assertEqual(mismatch.inspect_candidates()[0]["evaluations"]
+                         ["use_software"]["outcome"], "inapplicable")
+
     def test_conditional_only_revenue_question_uses_explicit_grant_direction(self):
         catalog = load_definitions(Path(__file__).resolve().parent.parent /
                                    "licensing/attributes/v1.json")
