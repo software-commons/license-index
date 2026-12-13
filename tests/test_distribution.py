@@ -3,6 +3,7 @@
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -143,6 +144,44 @@ class DistributionTests(unittest.TestCase):
                 members = set(archive.namelist())
             self.assertTrue(producer_support <= members)
             self.assertFalse(ADAPTIVE_BUNDLE_SUPPORT & members)
+
+    def test_current_launcher_starts_with_pre_engine_qualified_release(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source_root = Path(__file__).resolve().parents[1]
+            for name in (*sorted(BUNDLE_SUPPORT - set((
+                    "licensing/attributes/v1.json",
+                    "licensing/attribute-bindings/v1.json",
+                    "licensing/clauses/v1.json"))),
+                         "research/sources/offline.json",
+                         "registry/coverage/snapshots/offline.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                original = source_root / name
+                target.write_bytes(original.read_bytes() if original.is_file()
+                                   else b"{}\n")
+            catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0",
+                        "source_manifest": "research/sources/offline.json",
+                        "snapshot": "registry/coverage/snapshots/offline.json"}
+            with patch("tools.distribution._has_active_selection", return_value=True), \
+                    patch("tools.distribution.qualified", return_value=(
+                        {"release": "pre-engine-fixture"}, ())), \
+                    patch("tools.distribution.licensing_catalog_bytes", return_value=None), \
+                    patch("tools.distribution.validate_licensing_inputs"), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}):
+                output = root / "legacy-current-launcher.zip"
+                bundle(catalog, output)
+            extracted = root / "extracted"
+            with ZipFile(output) as archive:
+                archive.extractall(extracted)
+                self.assertIn("tools/clause_library.py", archive.namelist())
+                self.assertNotIn("licensing/clauses/v1.json", archive.namelist())
+            result = subprocess.run((sys.executable, "-m", "tools.index", "--help"),
+                                    cwd=extracted, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("coverage", result.stdout)
 
     def test_projection_entities_are_selected_identities_only(self):
         def entity(identifier, claim_id):

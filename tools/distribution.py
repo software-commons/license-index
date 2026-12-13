@@ -1477,7 +1477,12 @@ def bundle(catalog, output, *, policy=None):
     elif catalog_bytes is None:
         # A validated pre-engine release and its extracted offline bundle have
         # no adaptive catalogs to read or rebundle.
-        files.difference_update(ADAPTIVE_BUNDLE_SUPPORT)
+        # Current checkouts may run a pre-engine qualified release while
+        # shipping the new launcher. Include its installed modules, but never
+        # invent absent members when rebundling an older extracted archive.
+        files.difference_update(
+            name for name in ADAPTIVE_BUNDLE_SUPPORT
+            if name in LICENSING_CATALOGS or not (root / name).is_file())
     data = BytesIO()
     projected = (licensing_projection_artifacts(
         catalog, report, checked_claims, catalog_bytes=catalog_bytes)
