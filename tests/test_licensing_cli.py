@@ -473,6 +473,31 @@ class LicensingCliTests(unittest.TestCase):
             }
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+            # A recomputed manifest cannot qualify a new catalog member whose
+            # exact claim is missing from the archived selected inventory.
+            from tools.clause_records import clause_records_digest
+            clause_path = licensing / "clauses/v1.json"
+            record_name = ("licensing/clauses/equivalences/"
+                           + "00000000000040008000000000000000--" + "a" * 64 + ".json")
+            record_path = root / record_name
+            record_path.parent.mkdir(parents=True)
+            record_bytes = encode({
+                "spec_sha256": "a" * 64,
+                "entity_id": "00000000000040008000000000000000",
+                "identifier": "Synthetic-1.0",
+                "text_route": {"identifier": "Synthetic-1.0", "sha256": "b" * 64},
+                "qualification": {"kind": "claim", "id": "missing-equivalence",
+                                  "revision": 1},
+            })
+            record_path.write_bytes(record_bytes)
+            forged_digest = clause_records_digest(
+                clause_path.read_bytes(), {record_name: record_bytes})
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode({**manifest, "clauses_sha256": forged_digest}))
+            with self.assertRaisesRegex(DataError, "not in the validated selection"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            record_path.unlink()
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             # Even a rehashed sibling manifest cannot turn an offline
             # observation into an explicitly synthetic test session.
             mixed = json.loads(payload)

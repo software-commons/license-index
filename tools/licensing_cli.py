@@ -201,6 +201,14 @@ def load_knowledge(catalog, policy):
     snapshot = _checked_archived_projection(decode(raw), selected_claims)
     definitions = load_definitions(definitions_raw)
     load_category_prompts(definitions_raw)
+    # Rehashed sibling manifests are only archive integrity checks. Re-run
+    # the selected-claim, entity, and question-reference gates on every
+    # assembled clause/rule before accepting or rebundling observations.
+    from .clause_library import ClauseLibrary
+    checked_library = ClauseLibrary(decode(clause_bytes),
+                                    selected_claims=selected_claims,
+                                    eligible_entities=entities)
+    checked_library.validate_rule_references(definitions)
     bindings = load_attribute_bindings(bindings_raw, snapshot.revision,
                                        selected_claims=selected_claims)
     # A self-consistent digest is not enough: reproduce every fact from its

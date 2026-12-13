@@ -988,6 +988,25 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]
                          ["use_software"]["outcome"], "inapplicable")
 
+    def test_conditional_inapplicability_does_not_hide_competing_grant(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
+            {"id": "conditional-absence", "name": "Conditional absence",
+             "facts": {"use_software": [
+                 {"state": "permit", "applicability": {"activity": "use"}},
+                 {"state": "inapplicable", "conditions": ["only if archived"],
+                  "applicability": {"activity": "use"}},
+             ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory",
+                       context={"activity": "use"})
+        row = session.inspect_candidates()[0]
+        evaluation = row["evaluations"]["use_software"]
+        self.assertEqual(evaluation["outcome"], "unknown")
+        self.assertEqual({item["evaluation_outcome"] for item in evaluation["evidence"]},
+                         {"supported", "conditional"})
+        self.assertEqual(session.result()["candidate_count"], 1)
+
     def test_direct_selected_snapshot_cannot_enter_selection_session(self):
         unchecked = KnowledgeSnapshot("fixture", (definition("use"),), (),
                                       "selected-sces", "a" * 40)

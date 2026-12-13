@@ -120,6 +120,12 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     if missing:
         return "unknown" if fact.state == "inapplicable" else "conditional"
     if fact.state == "inapplicable":
+        # A scoped absence can itself depend on a prerequisite. Scope alone
+        # cannot establish the prerequisite or remove a competing finding.
+        if fact.conditions:
+            return ("inapplicable" if answer.state == "conditional"
+                    and frozenset(answer.conditions) == frozenset(fact.conditions)
+                    else "conditional")
         return "inapplicable"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
