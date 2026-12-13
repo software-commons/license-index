@@ -6,6 +6,7 @@ from decimal import InvalidOperation
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 
 from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
@@ -72,7 +73,8 @@ def _checked_archived_entities(snapshot, entities, selected):
                     and claim.get("predicate") == predicate
                     and claim.get("value") == value
                     and claim.get("scope") == scope
-                    and (predicate not in {"instrument-identity", "spdx-membership"}
+                    and (predicate not in {"instrument-identity", "spdx-membership",
+                                           "clause-identity", "composition-profile-identity"}
                          or claim.get("polarity") == "affirmative"),
                     "offline entity binding differs from selected claim")
     # Checking only retained entity bindings permits matching omissions from
@@ -155,6 +157,7 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     from .records import ROOT
     validate_licensing_snapshot(raw_snapshot, ROOT)
     selected = {}
+    archived_dependencies = {}
     for row in raw_claims:
         claim = row.get("claim") if isinstance(row, dict) else None
         require(isinstance(claim, dict) and claim.get("kind") == "claim"
@@ -167,14 +170,50 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
         dependencies = row.get("dependencies", ())
         require(isinstance(dependencies, (list, tuple)),
                 "invalid archived selected dependencies")
+        archived_dependencies[key] = dependencies
         owner = {"kind": "claim", "id": key[0], "revision": key[1]}
         for dependency in dependencies:
             require(isinstance(dependency, dict)
                     and dependency.get("claim") == owner
                     and isinstance(dependency.get("relation"), str)
-                    and bool(dependency["relation"])
-                    and isinstance(dependency.get("basis"), dict),
+                    and dependency.get("relation") in {
+                        "support", "counterevidence", "context", "premise", "corroboration"}
+                    and isinstance(dependency.get("basis"), dict)
+                    and isinstance(dependency["basis"].get("kind"), str)
+                    and dependency["basis"].get("kind") in {"source", "claim"},
                     "archived selected dependency lacks its exact owner, role or basis")
+            if dependency["basis"]["kind"] == "claim":
+                require(dependency["relation"] in {"premise", "context", "counterevidence"}
+                        and "citation" not in dependency,
+                        "archived claim dependency has an invalid citation or role")
+                continue
+            citation = dependency.get("citation")
+            require(dependency["relation"] != "premise"
+                    and isinstance(citation, dict)
+                    and citation.keys() >= {"locator", "modality"}
+                    and citation.keys() <= {"locator", "modality", "start", "end", "sha256"}
+                    and isinstance(citation["locator"], str) and citation["locator"].strip()
+                    and isinstance(citation["modality"], str)
+                    and citation["modality"] in {
+                        "required", "prohibited", "permitted", "optional", "conditional",
+                        "implementation-defined", "unspecified", "descriptive"},
+                    "archived source dependency requires a structured citation")
+            span = {"start", "end", "sha256"} & citation.keys()
+            require(not span or (span == {"start", "end", "sha256"}
+                    and type(citation["start"]) is int and citation["start"] >= 0
+                    and type(citation["end"]) is int and citation["end"] > citation["start"]
+                    and isinstance(citation["sha256"], str)
+                    and re.fullmatch(r"[0-9a-f]{64}", citation["sha256"])),
+                    "archived source dependency has an invalid citation span")
+    for dependencies in archived_dependencies.values():
+        for dependency in dependencies:
+            basis = dependency["basis"]
+            require(isinstance(basis.get("id"), str) and basis["id"]
+                    and type(basis.get("revision")) is int and basis["revision"] > 0,
+                    "archived selected dependency has an invalid basis reference")
+            if basis["kind"] == "claim":
+                require((basis["id"], basis["revision"]) in selected,
+                        "archived selected dependency refers to a missing premise")
     _checked_archived_entities(raw_snapshot, raw_entities, selected)
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
                    "statement", "limitations", "sources", "qualification", "projection"}
@@ -198,6 +237,16 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
                     require(isinstance(reference, dict)
                             and (reference.get("id"), reference.get("revision")) in selected,
                             "offline projection refers to a missing selected claim")
+                term_refs = references[:2 if fact["projection"].get("kind") ==
+                                       "reviewed-binding" else 1]
+                expected_edges = [
+                    {**dependency, "owner_claim": reference}
+                    for reference in term_refs
+                    for dependency in archived_dependencies[(reference["id"],
+                                                             reference["revision"])]
+                ]
+                require(fact["sources"] == expected_edges,
+                        "offline projection sources differ from selected claim dependencies")
                 # The term and its reviewed mapping must describe this exact
                 # canonical entity, not merely exist somewhere in the archive.
                 for reference in references[:2 if fact["projection"].get("kind")

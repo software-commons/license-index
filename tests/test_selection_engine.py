@@ -453,7 +453,7 @@ class FrameworkTests(unittest.TestCase):
             },
             "dependencies": [{"claim": {"kind": "claim", "id": "tagged", "revision": 1},
                               "basis": {"kind": "source", "id": "synthetic", "revision": 1},
-                              "relation": "support", "citation": {"locator": "fixture"}}],
+                              "relation": "support", "citation": {"locator": "fixture", "modality": "permitted"}}],
         }
         tagged["dependencies"][0]["claim"]["id"] = tagged["claim"]["id"]
         tagged["dependencies"][0]["claim"]["revision"] = tagged["claim"]["revision"]
@@ -823,7 +823,7 @@ class FrameworkTests(unittest.TestCase):
                   "claims": [{"claim": claim, "dependencies": [{
                       "claim": source_ref,
                       "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
-                      "relation": "support", "citation": {"locator": "source text"}}]},
+                      "relation": "support", "citation": {"locator": "source text", "modality": "permitted"}}]},
                              {"claim": mapping_claim,
                               "dependencies": [{"claim": mapping_ref,
                                                 "basis": source_ref,

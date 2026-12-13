@@ -481,6 +481,46 @@ class LicensingCliTests(unittest.TestCase):
             with self.subTest(ident=ident), self.assertRaisesRegex(
                     DataError, "entity binding differs"):
                 _checked_archived_projection(raw, changed, entities)
+        missing_citation = json.loads(json.dumps(selected))
+        term = next(row for row in missing_citation if row["claim"]["id"] == "term")
+        term["dependencies"] = [{
+            "claim": {"kind": "claim", "id": "term", "revision": 1},
+            "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
+            "relation": "support"}]
+        with self.assertRaisesRegex(DataError, "requires a structured citation"):
+            _checked_archived_projection(raw, missing_citation, entities)
+        term["dependencies"][0]["citation"] = {
+            "locator": "source text", "modality": "permitted"}
+        with self.assertRaisesRegex(DataError, "sources differ"):
+            _checked_archived_projection(raw, missing_citation, entities)
+        source_copy = json.loads(json.dumps(raw))
+        source_copy["candidates"][0]["facts"]["use_software"][0]["sources"] = [
+            {**term["dependencies"][0], "owner_claim": term["dependencies"][0]["claim"]}]
+        self.assertEqual(_checked_archived_projection(source_copy, missing_citation, entities)
+                         .qualification, "archive-observation")
+        missing_premise = json.loads(json.dumps(missing_citation))
+        premise_edge = {
+            "claim": {"kind": "claim", "id": "term", "revision": 1},
+            "basis": {"kind": "claim", "id": "absent-premise", "revision": 1},
+            "relation": "premise"}
+        next(row for row in missing_premise if row["claim"]["id"] == "term")[
+            "dependencies"].append(premise_edge)
+        missing_premise_snapshot = json.loads(json.dumps(source_copy))
+        missing_premise_snapshot["candidates"][0]["facts"]["use_software"][0][
+            "sources"].append({**premise_edge, "owner_claim": premise_edge["claim"]})
+        with self.assertRaisesRegex(DataError, "missing premise"):
+            _checked_archived_projection(missing_premise_snapshot, missing_premise,
+                                         entities)
+        malformed = json.loads(json.dumps(missing_citation))
+        next(row for row in malformed if row["claim"]["id"] == "term")[
+            "dependencies"][0]["citation"].pop("modality")
+        with self.assertRaisesRegex(DataError, "requires a structured citation"):
+            _checked_archived_projection(source_copy, malformed, entities)
+        malformed = json.loads(json.dumps(missing_citation))
+        next(row for row in malformed if row["claim"]["id"] == "term")[
+            "dependencies"][0]["citation"] = {"locator": "source text", "modality": []}
+        with self.assertRaisesRegex(DataError, "requires a structured citation"):
+            _checked_archived_projection(source_copy, malformed, entities)
         skipped = json.loads(json.dumps(selected))
         skipped.append({"claim": {
             "kind": "claim", "id": "wrong-owner-skipped-term", "revision": 1,
@@ -999,6 +1039,28 @@ class LicensingCliTests(unittest.TestCase):
     def test_parser_exposes_both_engine_commands(self):
         self.assertEqual(parser().parse_args(["choose", "--json"]).command, "choose")
         self.assertEqual(parser().parse_args(["generate", "--json"]).command, "generate")
+
+    def test_offline_clause_and_profile_identity_need_affirmative_claims(self):
+        from tools.licensing_cli import _checked_archived_entities
+        from tools.qualification import _binding_specs
+
+        for kind, key_name in (("clause", "clause_key"),
+                               ("composition-profile", "profile_key")):
+            with self.subTest(kind=kind):
+                identifier = "00000000000040008000000000000124"
+                reference = {"kind": "claim", "id": f"{kind}-identity", "revision": 1}
+                entity = {"id": identifier, "name": "Synthetic entry", "kind": kind,
+                          "state": "active", key_name: "synthetic-entry", "candidate_ids": [],
+                          "aliases": [], "crosswalks": [], "relations": [],
+                          "identity_claim": reference}
+                bound, predicate, value, scope = next(_binding_specs(entity))
+                selected = {(bound["id"], bound["revision"]): {
+                    **bound, "subject": "e-" + identifier, "predicate": predicate,
+                    "value": value, "scope": scope, "polarity": "documented-absence"}}
+                with self.assertRaisesRegex(DataError, "entity binding differs"):
+                    _checked_archived_entities({"candidates": []}, [entity], selected)
+                selected[(bound["id"], bound["revision"])]["polarity"] = "affirmative"
+                _checked_archived_entities({"candidates": []}, [entity], selected)
 
     def test_archived_entity_without_optional_identity_scope_round_trips(self):
         from tools.licensing_cli import _checked_archived_entities
