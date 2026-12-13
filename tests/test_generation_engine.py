@@ -989,6 +989,25 @@ class ClauseTests(unittest.TestCase):
             checked([identity, meaning, reuse,
                      {**composition, "scope": {**composition["scope"],
                                                 "jurisdiction": "zone-a"}}])
+        holder_meaning = {**meaning, "scope": {**meaning["scope"],
+                                                "rights-holder": "owner-a"}}
+        with self.assertRaisesRegex(ClauseError, "omits selected meaning scope"):
+            checked([identity, holder_meaning, reuse, composition])
+        record["applicability"] = {**record["applicability"],
+                                   "rights-holder": "owner-a"}
+        holder_meaning = selected_row(MEANING, "meaning", "clause-meaning")
+        holder_meaning["scope"]["rights-holder"] = "owner-a"
+        holder_reuse = selected_row(REUSE, "reuse", "clause-reuse")
+        holder_composition = selected_row(COMPOSITION, "composition", "clause-composition")
+        holder_catalog = checked([identity, holder_meaning,
+                                  holder_reuse, holder_composition])
+        self.assertIsNone(holder_catalog.compose(
+            {"usage": "permit"}, context={"material": "software", "activity": "use",
+                                          "rights-holder": "owner-b"})["text"])
+        self.assertIsNotNone(holder_catalog.compose(
+            {"usage": "permit"}, context={"material": "software", "activity": "use",
+                                          "rights-holder": "owner-a"})["text"])
+        record["applicability"].pop("rights-holder")
         with self.assertRaisesRegex(ClauseError, "selected composition text revision"):
             checked([identity, meaning, reuse,
                      {**composition, "scope": {**composition["scope"],
@@ -1197,6 +1216,10 @@ class ClauseTests(unittest.TestCase):
             return ClauseLibrary(data, selected_claims=[identity, claim],
                                  eligible_entities=[profile])
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
+        with self.assertRaisesRegex(ClauseError, "activation direction is unsupported"):
+            ClauseLibrary({**data, "rules": [{**rule, "when": [
+                {"attribute": "usage", "decision": "permit", "direction": "duty"}]}]},
+                selected_claims=[identity, selected], eligible_entities=[profile])
         with self.assertRaisesRegex(ClauseError, "omits or duplicates a selected composition rule"):
             ClauseLibrary({**data, "rules": []}, selected_claims=[identity, selected],
                           eligible_entities=[profile])

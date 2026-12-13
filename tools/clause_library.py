@@ -397,7 +397,8 @@ class ClauseLibrary:
                 scope = claim["scope"]
                 _check(all(applicability.get(field) == value
                            for field, value in scope.items()
-                           if field not in _CLAUSE_SCOPE_METADATA),
+                           if (field not in _CLAUSE_SCOPE_METADATA
+                               or (role != "reuse" and field == "rights-holder"))),
                        f"{identifier}: catalog applicability omits selected {role} scope")
         return {
             "id": identifier, "version": version, "text": text,
@@ -422,7 +423,11 @@ class ClauseLibrary:
                and raw.get("kind") in _RULE_KINDS
                and isinstance(raw.get("message"), str) and raw["message"].strip(),
                "invalid composition rule")
-        when = tuple(_pair(row) for row in raw.get("when", ()))
+        when_rows = raw.get("when", ())
+        _check(all(isinstance(row, dict) and "direction" not in row
+                   for row in when_rows),
+               f"rule {identifier}: activation direction is unsupported")
+        when = tuple(_pair(row) for row in when_rows)
         _check(when, f"rule {identifier} needs an activation condition")
         _check(len(when) == len({attribute for attribute, _ in when}),
                f"rule {identifier} has conflicting activation conditions")
