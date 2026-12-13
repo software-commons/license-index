@@ -369,7 +369,9 @@ class LicensingCliTests(unittest.TestCase):
         fact = AttributeFact(
             state="prohibit", claim={"kind": "claim", "id": "archived-source", "revision": 1},
             statement="Altered archive observation", qualification="selected-sces",
-            projection={"kind": "direct-tagged-claim", "schema": "licensing-attribute/v1",
+            scope={"licensing-attribute": "use_software"},
+            projection={"kind": "direct-tagged-claim",
+                        "schema": "software-commons/license-attribute-v1",
                         "source_predicate": "restriction"})
         snapshot = KnowledgeSnapshot(
             REVISION, definitions, (LicenseCandidate(
@@ -385,10 +387,20 @@ class LicensingCliTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / "licensing" / name).read_bytes())
             payload = encode(snapshot.to_dict())
-            claims = encode([{"claim": {"kind": "claim", "id": "archived-source",
-                                        "revision": 1,
-                                        "subject": "e-00000000000040008000000000000000"}}])
-            entities = b"[]"
+            claims = encode([{"claim": {
+                "kind": "claim", "id": "archived-source", "revision": 1,
+                "subject": "e-00000000000040008000000000000000",
+                "predicate": "restriction", "category": "normative",
+                "polarity": "affirmative", "modality": "prohibited",
+                "scope": {"licensing-attribute": "use_software"},
+                "conditions": [], "limitations": [],
+                "statement": "Altered archive observation",
+                "value": '{"schema":"software-commons/license-attribute-v1","state":"prohibit"}'},
+                "dependencies": []}])
+            entities = encode([{
+                "id": "00000000000040008000000000000000",
+                "name": "Archive candidate", "kind": "license", "state": "active",
+                "identity_scope": {"edition": "1"}}])
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
             (licensing / "qualified-entities-v1.json").write_bytes(entities)
@@ -437,6 +449,18 @@ class LicensingCliTests(unittest.TestCase):
                          "licensing/clauses/v1.json"}):
                     with self.assertRaisesRegex(DataError, "lacks qualification"):
                         bundle(offline_catalog, root / "invalid-schema.zip")
+            # Rehashing an altered state cannot hide disagreement with the
+            # archived selected term claim, even in observation-only mode.
+            changed_state = json.loads(payload)
+            changed_state["candidates"][0]["facts"]["use_software"][0]["state"] = "permit"
+            changed_payload = encode(changed_state)
+            (licensing / "qualified-snapshot-v1.json").write_bytes(changed_payload)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode({**manifest, "sha256": sha256(changed_payload).hexdigest()}))
+            with self.assertRaisesRegex(DataError, "projected facts differ"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(original_manifest)
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(b"[]")
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(

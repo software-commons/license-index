@@ -1897,6 +1897,38 @@ class PackageTests(unittest.TestCase):
                 {"usage": "permit"},
                 variables={"PROJECT_NAME": "Project. No warranty applies"})
 
+    def test_disjoint_clause_scopes_do_not_intersect_variable_contracts(self):
+        us = clause("us-use", "US {{PROJECT_NAME}}.", [("usage", "permit")])
+        eu = clause("eu-use", "EU {{PROJECT_NAME}}.", [("usage", "permit")])
+        for record, jurisdiction, value in ((us, "US", "USPROJECT"),
+                                            (eu, "EU", "EUPROJECT")):
+            record["variables"] = ["PROJECT_NAME"]
+            record["variable_contracts"] = {
+                "PROJECT_NAME": {"kind": "enum", "values": [value]}}
+            record["applicability"] = {"jurisdiction": jurisdiction}
+        checked = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [us, eu], "rules": []},
+            selected_claims=SELECTED, synthetic=True)
+        for jurisdiction, value in (("US", "USPROJECT"), ("EU", "EUPROJECT")):
+            with self.subTest(jurisdiction=jurisdiction):
+                rendered = checked.compose({"usage": "permit"},
+                                           context={"jurisdiction": jurisdiction},
+                                           variables={"PROJECT_NAME": value})
+                self.assertEqual(rendered["text"],
+                                 f"{jurisdiction} {value}.\n")
+        with self.assertRaisesRegex(ClauseError, "qualified exact choices"):
+            checked.compose({"usage": "permit"}, context={"jurisdiction": "US"},
+                            variables={"PROJECT_NAME": "EUPROJECT"})
+        current = GenerationSession((definitions()[0],), checked,
+                                    knowledge_revision=REVISION,
+                                    allow_synthetic=True,
+                                    context={"jurisdiction": "US"})
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("variable:PROJECT_NAME", "USPROJECT")
+        self.assertEqual(current.package()["LICENSE"], "US USPROJECT.\n")
+
     def test_explicit_variable_contract_is_part_of_clause_fingerprint(self):
         record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",
                         [("usage", "permit")])

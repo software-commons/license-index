@@ -199,7 +199,21 @@ def load_knowledge(catalog, policy):
     snapshot = _checked_archived_projection(decode(raw), selected_claims)
     definitions = load_definitions(definitions_raw)
     load_category_prompts(definitions_raw)
-    load_attribute_bindings(bindings_raw, snapshot.revision)
+    bindings = load_attribute_bindings(bindings_raw, snapshot.revision,
+                                       selected_claims=selected_claims)
+    # A self-consistent digest is not enough: reproduce every fact from its
+    # archived term, reviewed mapping, dependencies and canonical entity.
+    replay_report = {"repository": "software-commons/license-index",
+                     "synthetic": False,
+                     "outcome": "structure-and-recorded-review-qualified",
+                     "release": snapshot.revision,
+                     "source_commit": snapshot.source_commit}
+    replayed = KnowledgeSnapshot.from_qualified_export(
+        {"release": replay_report, "entities": entities,
+         "claims": selected_claims}, definitions,
+        bindings=bindings, bindings_reviewed=True)
+    require(replayed.to_dict()["candidates"] == snapshot.to_dict()["candidates"],
+            "offline projected facts differ from archived claim evidence")
     require(decode(clause_header).get("knowledge_revision") == snapshot.revision,
             "offline clause catalog release mismatch")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")

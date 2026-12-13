@@ -257,22 +257,37 @@ class ClauseLibrary:
                    f"{label}: selected claim does not establish positive equivalence")
         return claim
 
-    def validate_variable(self, name, value):
-        """Require every clause using a slot to accept the same exact value."""
+    def validate_variable(self, name, value, *, context=None, clause_ids=None,
+                          any_match=False):
+        """Check exact contracts for applicable or selected clause units."""
+        context = {} if context is None else context
         contracts = [clause["variable_contracts"][name]
-                     for clause in self.clauses.values() if name in clause["variables"]]
-        _check(contracts, f"unrecognized license text variable: {name}")
+                     for clause in self.clauses.values()
+                     if name in clause["variables"]
+                     and (clause_ids is None or clause["id"] in clause_ids)
+                     and all(context.get(key) == expected
+                             for key, expected in clause["applicability"].items())
+                     and _selected_scope_applies(clause["selected_scope"], context)]
+        _check(contracts, f"unrecognized license text variable in this scope: {name}")
         _check(isinstance(value, str) and value.strip() == value
                and value.isprintable() and bool(value),
                "template variables must be explicit, single-line text")
-        for contract in contracts:
+
+        def accepts(contract):
             if contract["kind"] == "identifier-token":
-                _check(len(value) <= contract["max_length"]
-                       and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value) is not None,
-                       f"{name}: value must be a single identifier token")
-            else:
-                _check(value in contract["values"],
-                       f"{name}: value is outside the qualified exact choices")
+                return (len(value) <= contract["max_length"]
+                        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value) is not None)
+            return value in contract["values"]
+
+        if any_match and len(contracts) > 1:
+            _check(any(accepts(contract) for contract in contracts),
+                   f"{name}: value is outside the applicable qualified choices")
+        else:
+            for contract in contracts:
+                _check(accepts(contract),
+                       (f"{name}: value must be a single identifier token"
+                        if contract["kind"] == "identifier-token" else
+                        f"{name}: value is outside the qualified exact choices"))
 
     def _validate_clause(self, raw):
         _check(isinstance(raw, dict), "clause must be an object")
@@ -708,9 +723,6 @@ class ClauseLibrary:
                    and value.isprintable()
                    for key, value in variables.items()),
                "template variables must be explicit, single-line text")
-        for name, value in variables.items():
-            if any(name in clause["variables"] for clause in self.clauses.values()):
-                self.validate_variable(name, value)
         required_variables = frozenset(required_variables)
         unavailable_variables = frozenset(unavailable_variables)
         _check(not required_variables & unavailable_variables
@@ -732,6 +744,11 @@ class ClauseLibrary:
                      and all(context.get(key) == value
                              for key, value in row["applicability"].items())
                      and _selected_scope_applies(row["selected_scope"], context)]
+        for name, value in variables.items():
+            relevant = {row["id"] for row in potential if name in row["variables"]}
+            if relevant:
+                self.validate_variable(name, value, context=context,
+                                       clause_ids=relevant, any_match=True)
         eligible = [row for row in potential
                     if not set(row["variables"]) & unavailable_variables]
         choices = {
@@ -762,6 +779,7 @@ class ClauseLibrary:
                     "conflicts": []}
         missing_variables_seen = set()
         unused_parameters_seen = set()
+        invalid_variables_seen = set()
 
         def closure(initial):
             expanded = set(initial)
@@ -790,6 +808,14 @@ class ClauseLibrary:
             if missing:
                 missing_variables_seen.update(missing)
                 return None
+            for identifier in expanded:
+                for name in self.clauses[identifier]["variables"]:
+                    try:
+                        self.validate_variable(name, variables[name],
+                                               context=context, clause_ids={identifier})
+                    except ClauseError:
+                        invalid_variables_seen.add(name)
+                        return None
             return frozenset(expanded)
 
         failed = set()
@@ -854,6 +880,11 @@ class ClauseLibrary:
                 return {"text": None, "clauses": [],
                         "unsupported": [{"variables": sorted(missing_variables_seen),
                                          "reason": "Required license text fields have not been supplied."}],
+                        "conflicts": []}
+            if invalid_variables_seen:
+                return {"text": None, "clauses": [],
+                        "unsupported": [{"variables": sorted(invalid_variables_seen),
+                                         "reason": "No compatible qualified clause accepts the supplied value in this scope."}],
                         "conflicts": []}
             if unused_parameters_seen:
                 return {"text": None, "clauses": [],

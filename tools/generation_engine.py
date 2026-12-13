@@ -436,7 +436,8 @@ class GenerationSession:
             _check(isinstance(decision, str) and decision.strip() == decision
                    and bool(decision) and decision.isprintable(),
                    "license text value must be explicit single-line text")
-            self.library.validate_variable(name, decision)
+            self.library.validate_variable(name, decision, context=self.context,
+                                           any_match=True)
             self.variables[name] = decision
             stored = {"question": question_id, "value": decision}
         else:
