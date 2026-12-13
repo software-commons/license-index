@@ -80,6 +80,18 @@ class DistributionTests(unittest.TestCase):
                               "subject": "e-selected"}}]
         report = {"release": "fixture", "source_commit": "a" * 40}
         self.assertEqual(qualified_export(catalog, report, claims)["entities"], [selected])
+        chosen = {**selected, "kind": "license", "crosswalks": [
+            {"origin": "spdx", "key": "Selected-1",
+             "claim": {"kind": "claim", "id": "selected-crosswalk", "revision": 1}},
+            {"origin": "spdx", "key": "Unselected-1",
+             "claim": {"kind": "claim", "id": "unselected-crosswalk", "revision": 1}}]}
+        chosen_catalog = SimpleNamespace(entities={"selected": chosen})
+        chosen_claims = [*claims, {"claim": {"id": "selected-crosswalk",
+                                             "revision": 1, "subject": "e-selected"}}]
+        filtered = qualified_export(chosen_catalog, report, chosen_claims)["entities"][0]
+        self.assertEqual([item["key"] for item in filtered["crosswalks"]], ["Selected-1"])
+        self.assertEqual([item["key"] for item in chosen["crosswalks"]],
+                         ["Selected-1", "Unselected-1"])
         catalog_bytes = {name: b"{}" for name in (
             "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json")}
         catalog_bytes["licensing/clauses/v1.json"] = encode({

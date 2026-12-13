@@ -976,6 +976,10 @@ class ClauseTests(unittest.TestCase):
             checked([identity, meaning, reuse,
                      {**composition, "scope": {**composition["scope"],
                                                 "jurisdiction": "zone-a"}}])
+        with self.assertRaisesRegex(ClauseError, "selected composition text revision"):
+            checked([identity, meaning, reuse,
+                     {**composition, "scope": {**composition["scope"],
+                                                "text-revision": "0" * 64}}])
         with self.assertRaisesRegex(ClauseError, "expressed decision direction"):
             checked([identity, {**meaning, "modality": "prohibited"},
                      reuse, composition])

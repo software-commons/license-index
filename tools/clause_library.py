@@ -214,6 +214,9 @@ class ClauseLibrary:
                        and bool(scope["rights-holder"]),
                        f"{label}: selected reuse scope is incomplete")
         if role == "composition":
+            if target.get("target_kind") == "clause" and "text-revision" in scope:
+                _check(scope["text-revision"] == target["text_sha256"],
+                       f"{label}: selected composition text revision differs from clause")
             _check(scope.get("spec-revision") == target.get("record_sha256", target.get("rule_sha256")),
                    f"{label}: selected composition scope does not match the record")
             if target.get("target_kind") == "composition-rule":
