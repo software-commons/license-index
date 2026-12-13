@@ -145,7 +145,8 @@ class DistributionTests(unittest.TestCase):
             def checked_library(data, **_kwargs):
                 self.assertEqual(data["clauses"], [row])
                 return SimpleNamespace(knowledge_revision=revision,
-                                       clauses={"alpha": row}, rules={})
+                                       clauses={"alpha": row}, rules={},
+                                       validate_rule_references=lambda _definitions: None)
             with patch("tools.distribution._git_blobs", return_value=blobs), \
                     patch("tools.distribution._git",
                           side_effect=lambda _root, *_args: frozen[next(

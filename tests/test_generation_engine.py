@@ -318,6 +318,47 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertFalse(any(row["attribute"] == "commercial_use"
                              for row in current.specification()["decisions"]))
 
+    def test_category_omission_triggers_same_selected_contradiction(self):
+        rule = {"id": "omitted-warranty-conflict", "version": "1.0.0",
+                "kind": "contradiction", "message": "An express disclaimer is required.",
+                "when": [{"attribute": "usage", "decision": "permit"},
+                         {"attribute": "warranty", "decision": "explicit_absence"}],
+                "question_ids": ["usage", "warranty"],
+                "qualification": INTERACTION}
+        current = session(rules=[rule])
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("category:warranty", "no_preference")
+        self.assertNotIn("omitted-warranty-conflict",
+                         {item["id"] for item in current.analyze()["issues"]})
+        current.revise("category:warranty", "explicit_absence")
+        self.assertIn("omitted-warranty-conflict",
+                      {item["id"] for item in current.analyze()["issues"]})
+        self.assertEqual(current.next_question()["kind"], "resolution")
+        self.assertIsNone(current.package()["LICENSE"])
+        current.revise("category:warranty", "specify")
+        current.answer("warranty", "explicit_absence")
+        self.assertIn("omitted-warranty-conflict",
+                      {item["id"] for item in current.analyze()["issues"]})
+
+    def test_rule_references_must_exist_in_frozen_question_vocabulary(self):
+        base = {"id": "stale-rule", "version": "1.0.0", "kind": "contradiction",
+                "when": [{"attribute": "usage", "decision": "permit"}],
+                "question_ids": ["warranty"], "message": "Revise the choice.",
+                "qualification": INTERACTION}
+        invalid = (
+            ({**base, "when": [{"attribute": "removed_attribute",
+                                "decision": "permit"}]}, "activation decision"),
+            ({**base, "when": [{"attribute": "usage", "decision": "require"}]},
+             "activation decision"),
+            ({**base, "question_ids": ["removed_question"]}, "target question"),
+        )
+        for rule, message in invalid:
+            with self.subTest(rule=rule):
+                with self.assertRaisesRegex(ClauseError, message):
+                    session(rules=[rule])
+
     def test_revision_resolves_qualified_synthetic_conflict(self):
         rule = {"id": "commercial-conflict", "version": "1.0.0",
                 "kind": "contradiction", "message": "These commercial choices conflict.",

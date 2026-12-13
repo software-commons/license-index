@@ -470,6 +470,20 @@ class ClauseLibrary:
                 matched.append(_plain(rule))
         return matched, unresolved
 
+    def validate_rule_references(self, definitions):
+        """Reject selected rules the shared questionnaire cannot activate or target."""
+        definitions = tuple(definitions)
+        by_id = {definition.id: definition for definition in definitions}
+        _check(len(by_id) == len(definitions),
+               "composition rule vocabulary has duplicate attributes")
+        for rule in self.rules:
+            for attribute, decision in rule["when"]:
+                _check(attribute in by_id and decision in by_id[attribute].options,
+                       f"rule {rule['id']}: activation decision is absent from the vocabulary")
+            for identifier in rule["question_ids"]:
+                _check(identifier in by_id,
+                       f"rule {rule['id']}: target question is absent from the vocabulary")
+
     def matching_rules(self, decisions, *, context=None):
         return self._partition_rules(decisions, context)[0]
 

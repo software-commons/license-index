@@ -117,6 +117,7 @@ class GenerationSession:
                                         knowledge_qualification or "unverified")
         self._validated_inventory = validated_inventory
         self._require_selected_library()
+        self.library.validate_rule_references(self.definitions)
         self.context = {"material": "software"} if context is None else dict(context)
         _check(all(isinstance(key, str) and key and isinstance(value, str) and value
                    for key, value in self.context.items()), "invalid generation context")
@@ -173,6 +174,15 @@ class GenerationSession:
     def _effective_decisions(self):
         return {identifier: record["decision"]
                 for identifier, record in self._active_records().items()}
+
+    def _rule_decisions(self):
+        """Include intentional category omissions when matching qualified rules."""
+        decisions = self._effective_decisions()
+        for definition in self.definitions:
+            if (self.category_answers.get(definition.category) == "explicit_absence"
+                    and "explicit_absence" in definition.options):
+                decisions[definition.id] = "explicit_absence"
+        return decisions
 
     def _structural_issues(self):
         """Catch intent conflicts that follow from the choices themselves."""
@@ -233,7 +243,7 @@ class GenerationSession:
             return {"id": f"resolve:{issue['id']}", "kind": "resolution",
                     "text": issue["message"], "question_ids": issue["question_ids"],
                     "options": ["revise", "remove"]}
-        for rule in self.library.matching_rules(decisions, context=self.context):
+        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
             if rule["kind"] == "require_answer":
                 for identifier in rule["question_ids"]:
                     definition = self.by_id.get(identifier)
@@ -295,7 +305,7 @@ class GenerationSession:
             definition = min(eligible, key=lambda item: (item.complexity,
                                                         self.categories.index(item.category), item.id))
             return self._question(definition)
-        for rule in self.library.matching_rules(decisions, context=self.context):
+        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
             if rule["kind"] == "contradiction":
                 return {"id": f"resolve:{rule['id']}", "kind": "resolution",
                         "text": rule["message"], "question_ids": list(rule["question_ids"]),
@@ -468,7 +478,7 @@ class GenerationSession:
                                            context=self.context,
                                            required_variables=required_variables)
         unresolved_rules = []
-        for rule in self.library.unresolved_rules(decisions, context=self.context):
+        for rule in self.library.unresolved_rules(self._rule_decisions(), context=self.context):
             unresolved_rules.append({
                 "kind": "unresolved-rule-context", "rule_id": rule["id"],
                 "missing_context": rule["missing_context"],
@@ -574,7 +584,7 @@ class GenerationSession:
                 issues.append({"kind": "ambiguous-condition", "attribute": identifier,
                                "message": "Specify the condition or scope of this choice.",
                                "question_ids": [identifier]})
-        for rule in self.library.matching_rules(decisions, context=self.context):
+        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
             item = {"id": rule["id"], "kind": rule["kind"],
                     "message": rule["message"],
                     "question_ids": list(rule["question_ids"]),
@@ -589,7 +599,7 @@ class GenerationSession:
                 risks.append(item)
             else:
                 issues.append(item)
-        for rule in self.library.unresolved_rules(decisions, context=self.context):
+        for rule in self.library.unresolved_rules(self._rule_decisions(), context=self.context):
             issues.append({"id": f"unresolved-rule-context:{rule['id']}",
                            "kind": "unresolved-rule-context",
                            "message": (f"Selected composition rule {rule['id']} needs context for "
@@ -730,7 +740,8 @@ class GenerationSession:
                 {"id": rule["id"], "version": rule["version"],
                  "rule_sha256": rule["rule_sha256"],
                  "qualification": rule["qualification"]}
-                for rule in self.library.matching_rules(decisions, context=self.context)],
+                for rule in self.library.matching_rules(
+                    self._rule_decisions(), context=self.context)],
             "license_sha256": rendered_sha256 if not incomplete else None,
         }
         report = {

@@ -1261,6 +1261,7 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
         selected_claims=claims,
         eligible_entities=(qualified_export(catalog, report, claims)["entities"]
                            if report is not None else ()))
+    library.validate_rule_references(definitions)
     if report is not None:
         require(library.knowledge_revision == report["release"],
                 "clause library knowledge revision differs from qualified release")
