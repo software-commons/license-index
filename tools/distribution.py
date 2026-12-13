@@ -241,7 +241,7 @@ BUNDLE_SUPPORT = {
     "tools/sces_batched_git.py",
     "tools/run_isolated.py", "tools/schema_check.py", "tools/spdx_replay.py",
     "tools/licensing_framework.py", "tools/selection_engine.py", "tools/generation_engine.py",
-    "tools/clause_library.py", "tools/licensing_cli.py",
+    "tools/clause_library.py", "tools/clause_records.py", "tools/licensing_cli.py",
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
@@ -1156,37 +1156,47 @@ def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_a
 
 
 def licensing_catalog_bytes(catalog, report):
-    """Capture the three catalogs once from the qualified Git tree."""
+    """Capture exact catalogs and independently maintained clause records."""
+    from .clause_records import read_clause_record_bytes
+
     root = catalog.root
+    records = read_clause_record_bytes(root)
     if not any((root / name).exists() for name in LICENSING_CATALOGS):
+        require(not records, "clause records require a licensing catalog header")
         return None
     require(all((root / name).is_file() for name in LICENSING_CATALOGS),
             "licensing question and clause catalogs are required")
+    current = {**{name: _exact_file(root / name) for name in LICENSING_CATALOGS},
+               **records}
     if report is None:
-        return {name: _exact_file(root / name) for name in LICENSING_CATALOGS}
-    blobs = _git_blobs(root, report["source_commit"], *LICENSING_CATALOGS)
+        return current
+    blobs = _git_blobs(root, report["source_commit"], *LICENSING_CATALOGS,
+                       "licensing/clauses/records", "licensing/clauses/rules",
+                       "licensing/clauses/equivalences")
     if not blobs:
         # Releases predating the engines have no qualified licensing catalog.
         return None
-    require(set(LICENSING_CATALOGS) <= blobs.keys(),
-            "licensing catalogs are incomplete at the frozen qualified source")
-    frozen = {name: _git(root, "cat-file", "blob", blobs[name])
-              for name in LICENSING_CATALOGS}
-    for name, label in (
-            ("licensing/attributes/v1.json", "licensing question vocabulary"),
-            ("licensing/clauses/v1.json", "clause catalog"),
-            ("licensing/attribute-bindings/v1.json", "attribute binding manifest")):
-        require(frozen[name] == _exact_file(root / name),
-                f"{label} differs from the frozen qualified source")
+    require(set(blobs) == set(current),
+            "licensing catalogs or clause records differ from the frozen qualified source")
+    frozen = {name: _git(root, "cat-file", "blob", oid) for name, oid in blobs.items()}
+    labels = {"licensing/attributes/v1.json": "licensing question vocabulary",
+              "licensing/attribute-bindings/v1.json": "attribute binding manifest",
+              "licensing/clauses/v1.json": "clause catalog"}
+    for name, payload in frozen.items():
+        require(payload == current[name],
+                f"{labels.get(name, 'clause record')} differs from the frozen qualified source: {name}")
     return frozen
 
 
 def legacy_licensing_inputs(catalog, report, claims):
     """Use only an empty engine catalog with a pre-engine qualified release."""
     from .clause_library import ClauseLibrary
+    from .clause_records import read_clause_record_bytes
     from .licensing_framework import load_attribute_bindings, load_category_prompts, load_definitions
 
     require(report is not None, "legacy licensing inputs require an active release")
+    require(not read_clause_record_bytes(catalog.root),
+            "pre-engine release cannot use unqualified clause records")
     require(not any(any(key.startswith("licensing-") for key in row["claim"]["scope"])
                     for row in claims),
             "selected licensing facts require catalogs at the frozen qualified source")
@@ -1211,6 +1221,7 @@ def legacy_licensing_inputs(catalog, report, claims):
 def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     """Check versioned engine knowledge without promoting provisional research."""
     from .clause_library import ClauseLibrary
+    from .clause_records import assemble_clause_catalog
     from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                       load_category_prompts, load_definitions)
 
@@ -1234,9 +1245,13 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
             "licensing question and clause catalogs are required")
     definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
     load_category_prompts(catalog_bytes["licensing/attributes/v1.json"])
-    library = ClauseLibrary(decode(catalog_bytes["licensing/clauses/v1.json"]), selected_claims=claims,
-                            eligible_entities=(qualified_export(catalog, report, claims)["entities"]
-                                               if report is not None else ()))
+    library = ClauseLibrary(assemble_clause_catalog(
+        catalog_bytes["licensing/clauses/v1.json"],
+        {name: payload for name, payload in catalog_bytes.items()
+         if name.startswith("licensing/clauses/") and name != "licensing/clauses/v1.json"}),
+        selected_claims=claims,
+        eligible_entities=(qualified_export(catalog, report, claims)["entities"]
+                           if report is not None else ()))
     if report is not None:
         require(library.knowledge_revision == report["release"],
                 "clause library knowledge revision differs from qualified release")
@@ -1283,6 +1298,7 @@ def qualified_export(catalog, report, claims):
 
 def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_bytes=None):
     """Build the exact checked development projection and its byte manifest."""
+    from .clause_records import clause_records_digest
     from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                       load_definitions)
 
@@ -1306,7 +1322,10 @@ def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_b
         "bindings_sha256": sha256(catalog_bytes["licensing/attribute-bindings/v1.json"]).hexdigest(),
         "selected_claims_sha256": sha256(claims_payload).hexdigest(),
         "qualified_entities_sha256": sha256(entities_payload).hexdigest(),
-        "clauses_sha256": sha256(catalog_bytes["licensing/clauses/v1.json"]).hexdigest(),
+        "clauses_sha256": clause_records_digest(
+            catalog_bytes["licensing/clauses/v1.json"],
+            {name: blob for name, blob in catalog_bytes.items()
+             if name.startswith("licensing/clauses/") and name != "licensing/clauses/v1.json"}),
     }
     return {
         "licensing/qualified-snapshot-v1.json": payload,
@@ -1390,6 +1409,10 @@ def bundle(catalog, output, *, policy=None):
                      for row in catalog.packaged.values() if row["path"] != "LICENSE")
     if catalog.profiles:
         files.add(PROFILES)
+    if catalog_bytes is not None:
+        files.update(name for name in catalog_bytes
+                     if name.startswith("licensing/clauses/")
+                     and name != "licensing/clauses/v1.json")
     if archived:
         files.update(ARCHIVED_LICENSING_PROJECTION)
     elif catalog_bytes is None:

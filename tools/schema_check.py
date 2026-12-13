@@ -76,8 +76,10 @@ def main(argv=None, *, checked=None, catalog=None):
         lookup_id = next((relation["target"]["id"] for entity in entities for relation in entity["relations"]
                           if "index" not in relation["target"]), entities[0]["id"])
         groups["qualified_lookup"] = (qualified_lookup(entities, lookup_id),)
-        if licensing_catalog_bytes(catalog, report) is not None:
-            artifacts = licensing_projection_artifacts(catalog, report, claims)
+        catalog_bytes = licensing_catalog_bytes(catalog, report)
+        if catalog_bytes is not None:
+            artifacts = licensing_projection_artifacts(
+                catalog, report, claims, catalog_bytes=catalog_bytes)
             for name, schema_name in (
                     ("licensing/qualified-snapshot-v1.json", "licensing-snapshot-v1.schema.json"),
                     ("licensing/qualified-snapshot-manifest-v1.json",
@@ -85,6 +87,7 @@ def main(argv=None, *, checked=None, catalog=None):
                 output_schema = read(root / "schemas/domain" / schema_name)
                 _validate_local(output_schema, decode(artifacts[name]))
             from .clause_library import ClauseLibrary
+            from .clause_records import assemble_clause_catalog
             from .generation_engine import GenerationSession
             from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                               load_category_prompts, load_definitions)
@@ -94,8 +97,12 @@ def main(argv=None, *, checked=None, catalog=None):
                 bindings=load_attribute_bindings(root / "licensing/attribute-bindings/v1.json",
                                                  report["release"]),
                 bindings_reviewed=True)
-            library = ClauseLibrary(read(root / "licensing/clauses/v1.json"),
-                                    selected_claims=claims, eligible_entities=entities)
+            library = ClauseLibrary(assemble_clause_catalog(
+                catalog_bytes["licensing/clauses/v1.json"],
+                {name: payload for name, payload in catalog_bytes.items()
+                 if name.startswith("licensing/clauses/")
+                 and name != "licensing/clauses/v1.json"}),
+                selected_claims=claims, eligible_entities=entities)
             package = GenerationSession(
                 snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
             validate_generated_package(package, root)

@@ -27,8 +27,16 @@ _RULE_FIELDS = {"id", "version", "kind", "when", "message", "question_ids",
                 "qualification", "profile_entity_id", "profile_key", "profile_version"}
 _EQUIVALENCE_FIELDS = {"spec_sha256", "entity_id", "identifier", "text_route",
                        "qualification"}
-_FIELDS = {"records": _CLAUSE_FIELDS, "rules": _RULE_FIELDS,
-           "equivalences": _EQUIVALENCE_FIELDS}
+_REQUIRED_FIELDS = {"records": _CLAUSE_FIELDS, "rules": _RULE_FIELDS,
+                    "equivalences": _EQUIVALENCE_FIELDS}
+_ALLOWED_FIELDS = {
+    "records": _CLAUSE_FIELDS | {"output_name"},
+    "rules": _RULE_FIELDS | {"clauses", "template_sha256", "omissions",
+                             "omitted_categories", "profile_disclosures",
+                             "questionnaire_answers", "package_templates",
+                             "package_renderers"},
+    "equivalences": _EQUIVALENCE_FIELDS,
+}
 
 
 def _record_path(path: str) -> tuple[str, str]:
@@ -79,9 +87,10 @@ def assemble_clause_catalog(header_bytes: bytes, records: Mapping[str, bytes]) -
             row = decode(raw)
         except (ValueError, UnicodeError) as error:
             raise DataError(f"{path}: invalid clause record: {error}") from error
-        require(isinstance(row, dict) and row.keys() == _FIELDS[section]
+        require(isinstance(row, dict)
+                and _REQUIRED_FIELDS[section] <= row.keys() <= _ALLOWED_FIELDS[section]
                 and encode(row) == raw,
-                f"{path}: clause record must use exact fields and canonical JSON bytes")
+                f"{path}: clause record must use supported fields and canonical JSON bytes")
         if section == "equivalences":
             require(isinstance(row["entity_id"], str) and _ENTITY_ID.fullmatch(row["entity_id"])
                     and isinstance(row["spec_sha256"], str) and _HEX.fullmatch(row["spec_sha256"])

@@ -33,10 +33,14 @@ _DEFAULT_OPTION_LABELS = {
 }
 
 
-def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None):
+def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
+                                       records=None):
+    from .clause_records import clause_records_digest
+
     require(isinstance(manifest, dict)
             and isinstance(manifest.get("clauses_sha256"), str)
-            and sha256(clauses_raw).hexdigest() == manifest["clauses_sha256"],
+            and (clause_records_digest(clauses_raw, records) if records
+                 else sha256(clauses_raw).hexdigest()) == manifest["clauses_sha256"],
             "offline clause catalog integrity check failed")
     require(entities_raw is not None
             and isinstance(manifest.get("qualified_entities_sha256"), str)
@@ -50,20 +54,21 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None)
 def load_knowledge(catalog, policy):
     """Load checked SCES data or explicitly unverified archive observations."""
     if policy is not None:
-        from .distribution import legacy_licensing_inputs, qualified_export, validate
-        from .qualification import _git, _git_blobs
+        from .clause_records import assemble_clause_catalog
+        from .distribution import (legacy_licensing_inputs, licensing_catalog_bytes,
+                                   qualified_export, validate)
         report, claims = validate(catalog, policy=policy)
         require(report, "no active SCES-qualified release")
-        paths = (DEFINITIONS, BINDINGS, "licensing/clauses/v1.json")
-        frozen = _git_blobs(catalog.root, report["source_commit"], *paths)
-        if not frozen:
+        source_bytes = licensing_catalog_bytes(catalog, report)
+        legacy_catalogs = source_bytes is None
+        if legacy_catalogs:
             source_bytes = legacy_licensing_inputs(catalog, report, claims)
-            legacy_catalogs = True
-        else:
-            require(set(frozen) == set(paths), "frozen licensing inputs are incomplete")
-            source_bytes = {path: _git(catalog.root, "cat-file", "blob", frozen[path])
-                            for path in paths}
-            legacy_catalogs = False
+        records = {name: payload for name, payload in source_bytes.items()
+                   if name.startswith("licensing/clauses/")
+                   and name != "licensing/clauses/v1.json"}
+        clause_header = source_bytes["licensing/clauses/v1.json"]
+        clause_bytes = (encode(assemble_clause_catalog(clause_header, records))
+                        if records else clause_header)
         definitions = load_definitions(source_bytes[DEFINITIONS])
         export = qualified_export(catalog, report, claims)
         bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"])
@@ -72,9 +77,10 @@ def load_knowledge(catalog, policy):
             bindings_reviewed=True), {
             "release": report, "claims": claims, "entities": export["entities"],
             "definitions_bytes": source_bytes[DEFINITIONS],
-            "clauses_bytes": source_bytes["licensing/clauses/v1.json"],
+            "clauses_bytes": clause_bytes,
             "legacy_question_vocabulary": legacy_catalogs,
         }
+    from .clause_records import (assemble_clause_catalog, read_clause_record_bytes)
     from .qualification import _exact_file
     from .records import local_path
     snapshot_path = catalog.root / ARCHIVED_SNAPSHOT
@@ -87,14 +93,19 @@ def load_knowledge(catalog, policy):
                      "licensing/clauses/v1.json")
     archived_bytes = {name: _exact_file(local_path(catalog.root, name))
                       for name in archive_names}
+    records = read_clause_record_bytes(catalog.root)
+    archived_bytes.update(records)
     raw = archived_bytes[ARCHIVED_SNAPSHOT]
     claims_raw = archived_bytes[ARCHIVED_CLAIMS]
     definitions_raw = archived_bytes[DEFINITIONS]
     bindings_raw = archived_bytes[BINDINGS]
     manifest = json.loads(archived_bytes[ARCHIVED_MANIFEST])
-    clause_bytes = archived_bytes["licensing/clauses/v1.json"]
+    clause_header = archived_bytes["licensing/clauses/v1.json"]
     entities_raw = archived_bytes[ARCHIVED_ENTITIES]
-    entities = _checked_offline_clause_provenance(manifest, clause_bytes, entities_raw)
+    entities = _checked_offline_clause_provenance(manifest, clause_header, entities_raw,
+                                                 records)
+    clause_bytes = (encode(assemble_clause_catalog(clause_header, records))
+                    if records else clause_header)
     require(isinstance(manifest, dict) and manifest.keys() == {
                 "schema_version", "status", "release", "source_commit", "sha256",
                 "definitions_sha256", "bindings_sha256", "selected_claims_sha256",

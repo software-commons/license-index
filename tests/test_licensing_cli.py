@@ -120,32 +120,31 @@ class LicensingCliTests(unittest.TestCase):
         installer.assert_called_once_with(parsed.output, force=False)
         self.assertEqual(result["installation"]["output"], str(parsed.output))
 
-    def test_qualified_cli_uses_frozen_question_bytes_after_validation(self):
+    def test_qualified_cli_rejects_catalog_drift_after_validation(self):
         names = ("licensing/attributes/v1.json",
                  "licensing/attribute-bindings/v1.json", "licensing/clauses/v1.json")
         blobs = {name: character * 40 for name, character in zip(names, "abc")}
         frozen = {name: (ROOT / name).read_bytes() for name in names}
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
+            for name, payload in frozen.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
             vocabulary = root / names[0]
-            vocabulary.parent.mkdir(parents=True)
             changed = json.loads(frozen[names[0]])
             changed["attributes"][0]["question"] = "Question from an unvalidated checkout"
             vocabulary.write_bytes(encode(changed))
             report = {"repository": "software-commons/license-index",
                       "synthetic": False, "outcome": "structure-and-recorded-review-qualified",
                       "release": REVISION, "source_commit": "d" * 40}
-            export = {"release": report, "entities": [], "claims": []}
             with patch("tools.distribution.validate", return_value=(report, [])), \
-                    patch("tools.distribution.qualified_export", return_value=export), \
-                    patch("tools.qualification._git_blobs", return_value=blobs), \
-                    patch("tools.qualification._git",
+                    patch("tools.distribution._git_blobs", return_value=blobs), \
+                    patch("tools.distribution._git",
                           side_effect=lambda _root, *_args: frozen[next(
                               name for name, oid in blobs.items() if oid == _args[-1])]):
-                snapshot, provenance = load_knowledge(SimpleNamespace(root=root), policy=object())
-        self.assertEqual(snapshot.definitions[0].question,
-                         load_definitions(frozen[names[0]])[0].question)
-        self.assertEqual(provenance["definitions_bytes"], frozen[names[0]])
+                with self.assertRaisesRegex(DataError, "question vocabulary differs"):
+                    load_knowledge(SimpleNamespace(root=root), policy=object())
 
     def test_qualified_question_vocabulary_must_match_frozen_source(self):
         names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
@@ -297,6 +296,24 @@ class LicensingCliTests(unittest.TestCase):
                 {"clauses_sha256": sha256(catalog).hexdigest()}, catalog)
         with self.assertRaisesRegex(DataError, "catalog integrity"):
             _checked_offline_clause_provenance({}, b'{"clauses":[{}]}')
+
+    def test_offline_clause_digest_binds_record_inventory_and_bytes(self):
+        from tools.clause_records import clause_records_digest
+        from tests.test_clause_records import clause
+
+        header = (ROOT / "licensing/clauses/v1.json").read_bytes()
+        path = "licensing/clauses/records/alpha.json"
+        records = {path: encode(clause("alpha"))}
+        entities = b"[]\n"
+        manifest = {"clauses_sha256": clause_records_digest(header, records),
+                    "qualified_entities_sha256": sha256(entities).hexdigest()}
+        self.assertEqual(_checked_offline_clause_provenance(
+            manifest, header, entities, records), [])
+        changed = {path: encode({**clause("alpha"), "order": 11})}
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance(manifest, header, entities, changed)
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance(manifest, header, entities, {})
 
     def test_parser_exposes_both_engine_commands(self):
         self.assertEqual(parser().parse_args(["choose", "--json"]).command, "choose")
