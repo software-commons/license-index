@@ -124,10 +124,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         # A scoped absence can itself depend on a prerequisite. Scope alone
         # cannot establish the prerequisite or remove a competing finding.
         if fact.conditions:
-            return ("inapplicable" if answer.state == "conditional"
+            return ("opposing_inapplicable" if answer.state == "conditional"
                     and frozenset(answer.conditions) == frozenset(fact.conditions)
                     else "conditional")
-        return "inapplicable"
+        return "opposing_inapplicable"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
@@ -187,13 +187,17 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
         outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
     elif "conflict" in outcomes:
         outcome, reason = "conflict", f"{evidence_article} {evidence_label} conflicts with this choice."
+    elif "opposing_inapplicable" in outcomes:
+        outcome, reason = "inapplicable", (
+            f"The {evidence_label} affirmatively marks this attribute inapplicable in this context.")
     elif "inapplicable" in outcomes and "unknown" not in outcomes:
         outcome, reason = "inapplicable", f"The {evidence_label} does not apply in this context."
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     assert outcome in _OUTCOMES
     return {"outcome": outcome,
-            "evidence": [{**fact.to_dict(), "evaluation_outcome": fact_outcome}
+            "evidence": [{**fact.to_dict(), "evaluation_outcome": (
+                "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
                          for fact, fact_outcome in zip(facts, outcomes)],
             "reason": reason}
 

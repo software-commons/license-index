@@ -1041,6 +1041,30 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]
                          ["use_software"]["outcome"], "inapplicable")
 
+    def test_matching_inapplicability_blocks_grant_but_other_scope_does_not(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
+            {"id": "opposed", "name": "Opposed", "facts": {"use_software": [
+                {"state": "permit", "applicability": {"activity": "use"}},
+                {"state": "inapplicable", "applicability": {"activity": "use"}},
+            ]}},
+            {"id": "other-scope", "name": "Other scope", "facts": {"use_software": [
+                {"state": "permit", "applicability": {"activity": "use"}},
+                {"state": "inapplicable", "applicability": {"activity": "network-use"}},
+            ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory",
+                       context={"activity": "use"})
+        inspected = {row["id"]: row for row in session.inspect_candidates()}
+        self.assertEqual(inspected["opposed"]["evaluations"]["use_software"]["outcome"],
+                         "unknown")
+        self.assertEqual(inspected["opposed"]["tier"], "unresolved")
+        self.assertEqual(inspected["other-scope"]["evaluations"]["use_software"]["outcome"],
+                         "supported")
+        self.assertEqual(inspected["other-scope"]["tier"], "demonstrated")
+        self.assertIsNone(session.result()["recommended"])
+        self.assertEqual(session.result()["front_runners"][0]["id"], "other-scope")
+
     def test_conditional_inapplicability_does_not_hide_competing_grant(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
             {"id": "conditional-absence", "name": "Conditional absence",
