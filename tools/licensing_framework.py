@@ -919,10 +919,19 @@ class KnowledgeSnapshot:
                             for scope_part in (source_scope, mapping_scope)
                             for field, value in scope_part.items()),
                     f"invalid reviewed binding scope: {mapping_key}")
-            require(all(field not in source_scope or source_scope[field] == value
-                        for field, value in mapping_scope.items()),
+            # A normalized premise can name its own question. A reviewed
+            # mapping may project the same premise to a different question;
+            # compare only shared applicability dimensions across their scopes.
+            source_shared = {field: value for field, value in source_scope.items()
+                             if field != "licensing-attribute"}
+            mapping_shared = {field: value for field, value in mapping_scope.items()
+                              if field != "licensing-attribute"}
+            require(all(field not in source_shared or source_shared[field] == value
+                        for field, value in mapping_shared.items()),
                     f"mapping scope conflicts with source claim: {mapping_key}")
-            scope = {**source_scope, **mapping_scope}
+            scope = {**source_shared, **mapping_shared}
+            if "licensing-attribute" in source_scope or "licensing-attribute" in mapping_scope:
+                scope["licensing-attribute"] = attribute_id
             require(all(field not in scope or scope[field] == value
                         for field, value in applicability.items()),
                     f"binding applicability conflicts with reviewed scope: {mapping_key}")

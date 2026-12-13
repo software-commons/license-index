@@ -64,6 +64,12 @@ class FrameworkTests(unittest.TestCase):
             self.assertEqual(record["question_vocabulary_qualification"],
                              "unqualified-working-tree")
 
+    def test_archive_cannot_claim_selected_question_wording(self):
+        snapshot = KnowledgeSnapshot("archive", (definition("use_software"),), (),
+                                     "archive-observation", "a" * 40, "selected-sces")
+        with self.assertRaisesRegex(DataError, "question wording"):
+            SelectionSession(snapshot)
+
     def test_each_fact_retains_its_own_applicability_outcome(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),
                                                    definition("commercial_use")), (
@@ -935,6 +941,24 @@ class FrameworkTests(unittest.TestCase):
         tagged_fact = KnowledgeSnapshot._from_pinned_export(
             tagged, (definition("commercial_use"),)).candidates[0].facts["commercial_use"][0]
         self.assertEqual(tagged_fact.state, "permit")
+        cross_attribute = json.loads(json.dumps(export))
+        cross_attribute["claims"][0]["claim"]["scope"]["licensing-attribute"] = "use_software"
+        cross_attribute["claims"][0]["claim"]["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1", "state": "permit",
+            "conditions": [], "applicability": {}})
+        cross_attribute["claims"][1]["claim"]["scope"] = {
+            "licensing-attribute": "commercial_use"}
+        cross_snapshot = KnowledgeSnapshot._from_pinned_export(
+            cross_attribute, (definition("use_software"), definition("commercial_use")))
+        cross_facts = cross_snapshot.candidates[0].facts
+        self.assertEqual(cross_facts["use_software"][0].scope["licensing-attribute"],
+                         "use_software")
+        self.assertEqual(cross_facts["commercial_use"][0].scope["licensing-attribute"],
+                         "commercial_use")
+        cross_attribute["claims"][1]["claim"]["scope"]["material"] = "other"
+        with self.assertRaisesRegex(DataError, "mapping scope conflicts"):
+            KnowledgeSnapshot._from_pinned_export(
+                cross_attribute, (definition("use_software"), definition("commercial_use")))
         tagged["claims"][1]["claim"]["scope"]["licensing-attribute"] = "wrong_question"
         with self.assertRaisesRegex(DataError, "unknown selected licensing attribute"):
             KnowledgeSnapshot._from_pinned_export(tagged, (definition("commercial_use"),))
