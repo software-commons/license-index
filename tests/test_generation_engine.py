@@ -1253,6 +1253,17 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "expressed decision direction"):
             checked([identity, {**meaning, "modality": "prohibited"},
                      reuse, composition])
+        conflicting_ref = {"kind": "claim", "id": "conflicting-meaning", "revision": 1}
+        conflicting = selected_row(conflicting_ref, "meaning", "clause-meaning")
+        conflicting["modality"] = "prohibited"
+        bound_meaning = {**meaning, "value": json.dumps({
+            **json.loads(meaning["value"]), "expression": record["expresses"][0]})}
+        conflicting["value"] = json.dumps({
+            **json.loads(conflicting["value"]), "expression": record["expresses"][0]})
+        record["qualifications"]["meaning"] = [MEANING, conflicting_ref]
+        with self.assertRaisesRegex(ClauseError, "bound decision direction"):
+            checked([identity, bound_meaning, conflicting, reuse, composition])
+        record["qualifications"]["meaning"] = MEANING
         record["expresses"] = [{"attribute": "usage", "decision": "conditional"}]
         with self.assertRaisesRegex(ClauseError, "conditional decision needs"):
             checked([identity, meaning, reuse, composition])

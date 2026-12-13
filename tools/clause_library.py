@@ -469,25 +469,35 @@ class ClauseLibrary:
                              if claim.get("category") == "normative"}
                 _check(modalities <= available,
                        f"{identifier}: selected meaning does not support expressed decision direction")
-            if len(expresses) > 1:
-                # A whole-clause digest alone does not say which selected
-                # meaning supports each distinct normative expression.
-                seen_expressions = []
-                for meaning in meanings:
-                    binding = json.loads(meaning["value"], object_pairs_hook=unique_fields)
-                    expression = binding.get("expression")
+            # Every supplied meaning must agree with its own decision. More
+            # than one expression or meaning needs an individual exact binding;
+            # a whole-clause digest cannot disambiguate those relationships.
+            strict_expression = len(expresses) > 1 or len(meanings) > 1
+            seen_expressions = []
+            for meaning in meanings:
+                binding = json.loads(meaning["value"], object_pairs_hook=unique_fields)
+                expression = binding.get("expression")
+                if strict_expression or expression is not None:
                     _check(isinstance(expression, dict)
-                           and expression in raw["expresses"]
-                           and expression not in seen_expressions,
+                           and expression in raw["expresses"],
                            f"{identifier}: each meaning must bind one exact expressed decision")
-                    direction = expression.get("direction")
-                    modality = ({"permit": "permitted", "prohibit": "prohibited",
-                                 "require": "required"}.get(expression["decision"])
-                                or ("permitted" if direction == "grant" else "required"))
-                    _check(meaning.get("category") == "normative"
-                           and meaning.get("modality") == modality,
+                else:
+                    expression = raw["expresses"][0] if raw["expresses"] else None
+                if expression is None:
+                    continue
+                direction = expression.get("direction")
+                expected = ({"permit": "permitted", "prohibit": "prohibited",
+                             "require": "required", "explicit_absence": "conditional"}
+                            .get(expression["decision"])
+                            or ("permitted" if direction == "grant" else "required"))
+                if meaning.get("category") == "normative":
+                    _check(meaning.get("modality") == expected,
                            f"{identifier}: selected meaning differs from bound decision direction")
-                    seen_expressions.append(expression)
+                if len(expresses) > 1:
+                    _check(expression not in seen_expressions,
+                           f"{identifier}: duplicate exact meaning binding")
+                seen_expressions.append(expression)
+            if len(expresses) > 1:
                 _check(len(seen_expressions) == len(raw["expresses"]),
                        f"{identifier}: each expressed decision needs an exact meaning binding")
             # Documentary source scope need not become a questionnaire
