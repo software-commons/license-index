@@ -38,6 +38,10 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         selected = [row for row in rows if row["claim"]["id"] in CLAIM_IDS]
         if {row["claim"]["id"] for row in selected} != CLAIM_IDS:
             raise unittest.SkipTest("scoped GPL and OpenLDAP facts are not selected in the active release")
+        cls.gpl_id = next(row["claim"]["subject"][2:] for row in selected
+                          if row["claim"]["id"].startswith("gnu-gpl"))
+        cls.oldap_id = next(row["claim"]["subject"][2:] for row in selected
+                            if row["claim"]["id"].startswith("oldap"))
         report = json.loads((release / "qualification.json").read_bytes())
         selected_refs = {(row["claim"]["id"], row["claim"]["revision"])
                          for row in rows}
@@ -66,7 +70,7 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
 
     def test_unreconciled_openldap_revision_remains_unknown(self):
         notice = next(candidate for candidate in self.snapshot.candidates
-                      if "OpenLDAP" in candidate.name)
+                      if candidate.id == self.oldap_id)
         self.assertFalse(notice.facts)
         session = SelectionSession(self.snapshot)
         session.answer("preserve_copyright_notice", "conditional", strength="mandatory")
@@ -76,7 +80,7 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
 
     def test_gpl_expression_is_required_before_a_supported_patent_match(self):
         patent = next(candidate for candidate in self.snapshot.candidates
-                      if "gnu-gpl" in candidate.name)
+                      if candidate.id == self.gpl_id)
         fact = patent.facts["patent_grant"][0]
         session = SelectionSession(self.snapshot)
         session.answer("patent_grant", "conditional", strength="mandatory",
@@ -90,6 +94,11 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         self.assertEqual(question["dimension"], "expression")
         self.assertIn("GPL-3.0-only", question["options"])
         session.answer_applicability("patent_grant", "expression", "GPL-3.0-only")
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == patent.id)["evaluations"]["patent_grant"]
+        self.assertEqual(evaluation["outcome"], "conditional")
+        self.assertEqual(session.next_question()["dimension"], "representation")
+        session.answer_applicability("patent_grant", "representation", "publisher-plain-text")
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == patent.id)["evaluations"]["patent_grant"]
         self.assertEqual(evaluation["outcome"], "supported")
