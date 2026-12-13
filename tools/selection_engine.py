@@ -84,8 +84,6 @@ def _conditional_supports(fact: AttributeFact, direction: str | None) -> bool:
 
 
 def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
-    if fact.state == "unresolved":
-        return "unknown"
     # Documentary metadata alone is not required for a generic answer. When
     # supplied, it must match the selected scope or explicit applicability.
     unknown_metadata = False
@@ -110,6 +108,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             missing = True
         elif actual != expected:
             return "inapplicable"
+    # Definitive context mismatches above take precedence over unresolved
+    # evidence. A term about a different activity cannot obscure an exact one.
+    if fact.state == "unresolved":
+        return "unknown"
     # An additional requested dimension cannot be inferred from silence in
     # the selected claim, even if every known dimension matches exactly.
     unknown_context = answer.context.keys() - fact.scope.keys() - fact.applicability.keys()

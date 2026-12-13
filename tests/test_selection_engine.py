@@ -1287,6 +1287,22 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(result["recommended"])
         self.assertEqual(result["status"], "unresolved_or_tied")
 
+    def test_definitively_other_scope_does_not_obscure_supported_fact(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
+            {"id": "a", "name": "A", "facts": {"share": [
+                {"state": "permit", "scope": {"activity": "redistribute-source"}},
+                {"state": "unresolved", "scope": {"activity": "redistribute-binary"}},
+            ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("share", "permit", strength="mandatory",
+                       context={"activity": "redistribute-source"})
+        result = session.result()
+        self.assertEqual(result["recommended"]["id"], "a")
+        self.assertEqual([item["evaluation_outcome"] for item in
+                          result["recommended"]["evaluations"]["share"]["evidence"]],
+                         ["supported", "inapplicable"])
+
     def test_unresolved_fact_blocks_supported_aggregate(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "a", "name": "A", "facts": {"use": [

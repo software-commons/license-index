@@ -64,7 +64,8 @@ def _claim_row(item):
 
 
 def _pair(row):
-    _check(isinstance(row, dict) and isinstance(row.get("attribute"), str)
+    _check(isinstance(row, dict) and row.keys() <= {"attribute", "decision", "direction"}
+           and isinstance(row.get("attribute"), str)
            and _ATTRIBUTE_ID.fullmatch(row["attribute"])
            and row.get("decision") in _DECISIONS,
            f"invalid clause decision binding: {row!r}")
@@ -275,6 +276,19 @@ class ClauseLibrary:
         expresses = tuple(_pair(pair) for pair in raw.get("expresses", ()))
         _check(len(expresses) == len({attribute for attribute, _ in expresses}),
                f"{identifier}: conflicting or duplicate decision binding")
+        conditional_directions = {}
+        for pair in raw.get("expresses", ()):
+            if pair["decision"] == "conditional":
+                direction = pair.get("direction")
+                _check(self.synthetic or direction in {"grant", "duty"},
+                       f"{identifier}: conditional decision needs a qualified grant or duty direction")
+                if direction is not None:
+                    _check(direction in {"grant", "duty"},
+                           f"{identifier}: invalid conditional decision direction")
+                    conditional_directions[pair["attribute"]] = direction
+            else:
+                _check("direction" not in pair,
+                       f"{identifier}: direction belongs only to a conditional decision")
         requires = tuple(raw.get("requires", ()))
         excludes = tuple(raw.get("excludes", ()))
         for value in (*requires, *excludes):
@@ -308,6 +322,8 @@ class ClauseLibrary:
             "applicability": applicability, "source": source,
             "reuse_scope": raw["reuse_scope"],
             "entity_id": raw.get("entity_id", entity["id"]),
+            **({"conditional_directions": conditional_directions}
+               if conditional_directions else {}),
         })
         binding_target = {"target_kind": "clause", "target_id": identifier,
                           "target_version": version, "text_sha256": digest,
@@ -324,13 +340,18 @@ class ClauseLibrary:
             # A selected meaning claim must substantiate the direction of each
             # operative decision. A composed grant may also impose a condition,
             # but a prohibition cannot establish its permission direction.
-            required_modality = ("permitted" if "permit" in decisions else
-                                 "prohibited" if "prohibit" in decisions else
-                                 "required" if "require" in decisions else None)
-            if required_modality is not None:
+            modalities = set()
+            if "permit" in decisions:
+                modalities.add("permitted")
+            if "prohibit" in decisions:
+                modalities.add("prohibited")
+            if "require" in decisions and not {"permit", "prohibit"} & decisions:
+                modalities.add("required")
+            modalities.update("permitted" if direction == "grant" else "required"
+                              for direction in conditional_directions.values())
+            if modalities:
                 _check(meaning["category"] == "normative"
-                       and meaning.get("modality") == required_modality
-                       and not ({"permit", "prohibit"} <= decisions),
+                       and {meaning.get("modality")} == modalities,
                        f"{identifier}: selected meaning does not support expressed decision direction")
             # Documentary source scope need not become a questionnaire
             # answer, but an explicit conflicting context cannot receive text.
@@ -355,6 +376,7 @@ class ClauseLibrary:
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,
             "order": order, "expresses": expresses,
+            "conditional_directions": conditional_directions,
             "requires": requires, "excludes": excludes, "variables": variables,
             "qualifications": qualifications,
             "source": source, "applicability": applicability,
@@ -520,6 +542,19 @@ class ClauseLibrary:
         by_id = {definition.id: definition for definition in definitions}
         _check(len(by_id) == len(definitions),
                "composition rule vocabulary has duplicate attributes")
+        for clause in self.clauses.values():
+            for attribute, direction in clause["conditional_directions"].items():
+                definition = by_id.get(attribute)
+                _check(definition is not None and "conditional" in definition.options,
+                       f"clause {clause['id']}: conditional question is absent from the vocabulary")
+                expected = definition.direction
+                if expected is None:
+                    expected = ("grant" if "permit" in definition.options
+                                and "require" not in definition.options else
+                                "duty" if "require" in definition.options
+                                and "permit" not in definition.options else None)
+                _check(expected == direction,
+                       f"clause {clause['id']}: conditional direction differs from the vocabulary")
         for rule in self.rules:
             for attribute, decision in rule["when"]:
                 _check(attribute in by_id and decision in by_id[attribute].options,

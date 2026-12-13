@@ -953,6 +953,33 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "expressed decision direction"):
             checked([identity, {**meaning, "modality": "prohibited"},
                      reuse, composition])
+        record["expresses"] = [{"attribute": "usage", "decision": "conditional"}]
+        with self.assertRaisesRegex(ClauseError, "conditional decision needs"):
+            checked([identity, meaning, reuse, composition])
+        record["expresses"] = [{"attribute": "usage", "decision": "conditional",
+                                "direction": "grant"}]
+        conditional_meaning = selected_row(MEANING, "meaning", "clause-meaning")
+        conditional_reuse = selected_row(REUSE, "reuse", "clause-reuse")
+        conditional_composition = selected_row(COMPOSITION, "composition",
+                                               "clause-composition")
+        conditional_rows = [identity, conditional_meaning, conditional_reuse,
+                            conditional_composition]
+        conditional_library = checked(conditional_rows)
+        conditional_library.validate_rule_references((AttributeDefinition(
+            id="usage", category="usage", question="Conditional use?", complexity=1,
+            options=("permit", "conditional", "no_preference"), direction="grant"),))
+        with self.assertRaisesRegex(ClauseError, "conditional direction differs"):
+            conditional_library.validate_rule_references((AttributeDefinition(
+                id="usage", category="usage", question="Conditional duty?", complexity=1,
+                options=("require", "conditional", "no_preference"), direction="duty"),))
+        self.assertEqual(conditional_library.compose(
+            {"usage": "conditional"},
+            context={"material": "software", "activity": "use"})["text"],
+            "Synthetic text.\n")
+        with self.assertRaisesRegex(ClauseError, "expressed decision direction"):
+            checked([identity, {**conditional_meaning, "modality": "prohibited"},
+                     conditional_reuse, conditional_composition])
+        record["expresses"] = [{"attribute": "usage", "decision": "permit"}]
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
