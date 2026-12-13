@@ -893,6 +893,27 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(from_claim.candidates[0].facts["commercial_use"][0].to_dict(),
                          fact.to_dict())
         self.assertEqual(len(snapshot.candidates[0].facts["commercial_use"]), 1)
+        # Separate reviewed mapping claims can project one source term to
+        # different applicability scopes without collapsing either fact.
+        scoped = json.loads(json.dumps(export))
+        source_form = scoped["claims"][1]["claim"]
+        source_value = json.loads(source_form["value"])
+        source_value["applicability"] = {"representation": "source-form"}
+        source_form["value"] = json.dumps(source_value)
+        binary_form = json.loads(json.dumps(scoped["claims"][1]))
+        binary_form["claim"]["id"] = "synthetic-selected-mapping-binary"
+        binary_value = json.loads(binary_form["claim"]["value"])
+        binary_value["applicability"] = {"representation": "binary-form"}
+        binary_form["claim"]["value"] = json.dumps(binary_value)
+        scoped["claims"].append(binary_form)
+        scoped_snapshot = KnowledgeSnapshot._from_pinned_export(
+            scoped, (definition("commercial_use"),))
+        scoped_facts = scoped_snapshot.candidates[0].facts["commercial_use"]
+        self.assertEqual(len(scoped_facts), 2)
+        self.assertEqual({fact.applicability["representation"] for fact in scoped_facts},
+                         {"source-form", "binary-form"})
+        self.assertEqual({fact.projection["mapping_claim"]["id"] for fact in scoped_facts},
+                         {"synthetic-selected-mapping", "synthetic-selected-mapping-binary"})
         unbound_digest = json.loads(json.dumps(export))
         unbound_digest["claims"][0]["claim"]["scope"]["provenance"] = "sha256:" + "a" * 64
         self.assertFalse(KnowledgeSnapshot._from_pinned_export(

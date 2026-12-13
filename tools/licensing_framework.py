@@ -870,7 +870,7 @@ class KnowledgeSnapshot:
                 continue
             if state == "conditional":
                 require(conditions, f"conditional binding lacks conditions: {key}")
-            binding_key = key, attribute_id
+            binding_key = mapping_key
             require(binding_key not in bound_keys, f"duplicate reviewed attribute binding: {key}")
             bound_keys.add(binding_key)
             fact = AttributeFact(
