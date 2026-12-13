@@ -407,11 +407,15 @@ class ClauseLibrary:
         applicability = ({} if self.synthetic else {
             key: value for key, value in selected["scope"].items()
             if key not in _RULE_SCOPE_METADATA})
+        selected_scope = ({} if self.synthetic else {
+            key: value for key, value in selected["scope"].items()
+            if key in _RULE_SCOPE_METADATA})
         return {"id": identifier, "version": raw["version"], "kind": raw["kind"],
                 "when": when, "message": raw["message"],
                 "question_ids": question_ids, "qualification": raw["qualification"],
                 "rule_sha256": rule_digest,
                 "applicability": applicability,
+                "selected_scope": selected_scope,
                 "profile_key": profile_key, "profile_version": profile_version,
                 "profile_entity_id": raw.get("profile_entity_id")}
 
@@ -446,12 +450,17 @@ class ClauseLibrary:
             result["applicability"] = {
                 key: value for key, value in selected["scope"].items()
                 if key not in _EQUIVALENCE_SCOPE_METADATA}
+            result["selected_scope"] = {
+                key: value for key, value in selected["scope"].items()
+                if key in _EQUIVALENCE_SCOPE_METADATA}
         return result
 
     @staticmethod
     def equivalence_applies(row, context):
-        return all(context.get(key) == value
-                   for key, value in row.get("applicability", {}).items())
+        return (all(context.get(key) == value
+                    for key, value in row.get("applicability", {}).items())
+                and all(context.get(key) in (None, value)
+                        for key, value in row.get("selected_scope", {}).items()))
 
     def _check_cycles(self):
         pending = set()
@@ -477,8 +486,10 @@ class ClauseLibrary:
         for rule in self.rules:
             if not _match(rule["when"], decisions):
                 continue
-            if any(key in context and context[key] != value
-                   for key, value in rule["applicability"].items()):
+            if (any(key in context and context[key] != value
+                    for key, value in rule["applicability"].items())
+                    or any(key in context and context[key] != value
+                           for key, value in rule["selected_scope"].items())):
                 continue
             missing = sorted(key for key in rule["applicability"] if key not in context)
             if missing:

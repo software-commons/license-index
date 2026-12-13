@@ -778,6 +778,24 @@ class ClauseTests(unittest.TestCase):
                                                     {"material": "software", "jurisdiction": "CA"}))
         self.assertTrue(catalog.equivalence_applies(equivalent,
                                                    {"material": "software", "jurisdiction": "US"}))
+        scoped_claim = {**selected, "scope": {**selected["scope"],
+                                               "edition": "edition-a",
+                                               "revision": "source-a"}}
+        scoped_catalog = ClauseLibrary(
+            {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+             "clauses": [], "rules": [], "equivalences": [entry]},
+            selected_claims=[scoped_claim],
+            eligible_entities=[{"id": entity_id, "kind": "license", "state": "active"}])
+        scoped_equivalent = scoped_catalog.equivalences[0]
+        self.assertFalse(scoped_catalog.equivalence_applies(
+            scoped_equivalent, {"material": "software", "jurisdiction": "US",
+                                "edition": "edition-b"}))
+        self.assertFalse(scoped_catalog.equivalence_applies(
+            scoped_equivalent, {"material": "software", "jurisdiction": "US",
+                                "revision": "source-b"}))
+        self.assertTrue(scoped_catalog.equivalence_applies(
+            scoped_equivalent, {"material": "software", "jurisdiction": "US",
+                                "edition": "edition-a", "revision": "source-a"}))
         duplicate = {**selected, "value": selected["value"].replace(
             '"role": "equivalence"', '"role": "equivalence", "role": "equivalence"')}
         with self.assertRaisesRegex(ClauseError, "machine-readable clause binding"):
@@ -1084,6 +1102,16 @@ class ClauseTests(unittest.TestCase):
             return ClauseLibrary(data, selected_claims=[identity, claim],
                                  eligible_entities=[profile])
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
+        scoped_documentary = checked({**selected, "scope": {**selected["scope"],
+                                                              "edition": "edition-a",
+                                                              "revision": "source-a"}})
+        self.assertEqual([item["id"] for item in scoped_documentary.matching_rules(
+            {"usage": "permit"})], ["usage-rule"])
+        for context in ({"edition": "edition-b"}, {"revision": "source-b"}):
+            self.assertEqual(scoped_documentary.matching_rules(
+                {"usage": "permit"}, context=context), [])
+            self.assertEqual(scoped_documentary.unresolved_rules(
+                {"usage": "permit"}, context=context), [])
         with self.assertRaisesRegex(ClauseError, "does not permit this clause assembly"):
             checked({**selected, "modality": "prohibited"})
         scoped = checked({**selected, "scope": {**selected["scope"],
