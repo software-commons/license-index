@@ -1507,6 +1507,20 @@ class PackageTests(unittest.TestCase):
                        if row["id"] == "usage-risk")
         self.assertEqual(matched["qualification"], "unverified")
 
+    def test_archive_install_rejects_canonical_input_directories(self):
+        current = self.ready()
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            target = root / "licensing/clauses/records/draft.zip"
+            target.parent.mkdir(parents=True)
+            with patch("tools.generation_engine.write_license") as writer:
+                with self.assertRaisesRegex(DataError,
+                                            "outside the validated input directories"):
+                    current.install_archive(target, allow_synthetic=True,
+                                            source_root=root)
+                writer.assert_not_called()
+            self.assertFalse(target.exists())
+
     def test_directory_publication_is_refused(self):
         current = self.ready()
         with TemporaryDirectory() as temporary:

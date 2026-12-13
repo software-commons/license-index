@@ -843,11 +843,15 @@ class GenerationSession:
         return buffer.getvalue()
 
     def install_archive(self, output: Path, *, force=False, dry_run=False,
-                        allow_synthetic=False):
+                        allow_synthetic=False, source_root: Path | None = None):
         """Publish the whole package as one protected atomic file write."""
+        from .distribution import validate_build_destination
+        from .records import ROOT
         data = self.package_archive(allow_synthetic=allow_synthetic)
         output = Path(output)
         _check(output.suffix.lower() == ".zip", "package archive needs a .zip target")
+        validate_build_destination(Path(source_root) if source_root is not None else ROOT,
+                                   output)
         preserved = write_license(output, data, force=force, dry_run=dry_run)
         return {"output": str(output), "dry_run": dry_run,
                 "written": not dry_run, "sha256": sha256(data).hexdigest(),

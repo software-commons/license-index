@@ -16,6 +16,7 @@ from tools.generation_engine import GenerationSession
 from tools.index import parser
 from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
                                   _format_selection, _offered_generation_scopes,
+                                  _complete_generation_scope,
                                  _checked_offline_clause_provenance,
                                  choose_command, generate_command, load_knowledge)
 from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
@@ -51,6 +52,24 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(_offered_generation_scopes(catalog), [
             (("activity", "use"), ("material", "software"),
              ("representation", "source-form"))])
+
+    def test_interactive_scope_collects_compatible_clause_dimensions(self):
+        library = SimpleNamespace(clauses={
+            "source": {"applicability": {"material": "software", "activity": "use",
+                                          "audience": "individual"},
+                       "selected_scope": {}},
+            "binary": {"applicability": {"material": "software", "activity": "use",
+                                          "distribution": "binary"},
+                       "selected_scope": {}},
+        }, rules=())
+        base = {"material": "software", "activity": "use", "audience": "individual"}
+        with patch("tools.licensing_cli._read_line", return_value="1"), \
+             patch("tools.licensing_cli._print_line"):
+            self.assertEqual(_complete_generation_scope(library, dict(base)),
+                             {**base, "distribution": "binary"})
+        with patch("tools.licensing_cli._read_line", return_value="0"), \
+             patch("tools.licensing_cli._print_line"):
+            self.assertEqual(_complete_generation_scope(library, dict(base)), base)
 
     def test_spdx_text_route_does_not_claim_edition_equality(self):
         result = {
@@ -203,7 +222,8 @@ class LicensingCliTests(unittest.TestCase):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
                 write=True, archive=None, output=parsed.output, force=False))
-        installer.assert_called_once_with(parsed.output, force=False)
+        installer.assert_called_once_with(parsed.output, force=False,
+                                          source_root=ROOT)
         self.assertEqual(result["installation"]["output"], str(parsed.output))
 
     def test_qualified_cli_rejects_catalog_drift_after_validation(self):

@@ -462,6 +462,39 @@ def _offered_generation_scopes(library):
     }.items())) for row in library.clauses.values()})
 
 
+
+def _complete_generation_scope(library, context):
+    """Ask only for exact additional dimensions compatible with the chosen scope."""
+    skipped = set()
+    while True:
+        options = {}
+        for row in (*library.clauses.values(), *getattr(library, "rules", ())):
+            scope = {**row["applicability"],
+                     **{key: value for key, value in row["selected_scope"].items()
+                        if key == "representation"}}
+            if any(key in context and context[key] != value
+                   for key, value in scope.items()):
+                continue
+            for key, value in scope.items():
+                if key not in context and key not in skipped:
+                    options.setdefault(key, set()).add(value)
+        if not options:
+            return context
+        key = min(options)
+        values = sorted(options[key])
+        _print_line(f"Additional scope: {key.replace('_', ' ')}")
+        _print_line("  0. Skip this detail")
+        for number, value in enumerate(values, 1):
+            _print_line(f"  {number}. {value.replace('-', ' ')}")
+        response = _read_line("Scope detail number:")
+        require(response.isdigit() and 0 <= int(response) <= len(values),
+                "choose an available qualified scope detail or 0 to skip")
+        if response == "0":
+            skipped.add(key)
+        else:
+            context[key] = values[int(response) - 1]
+
+
 def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
     from .clause_library import ClauseLibrary
@@ -490,7 +523,7 @@ def generate_command(catalog, args):
         response = _read_line("Scope number:")
         require(response.isdigit() and 1 <= int(response) <= len(scopes),
                 "choose one available qualified scope")
-        context = dict(scopes[int(response) - 1])
+        context = _complete_generation_scope(library, dict(scopes[int(response) - 1]))
     else:
         context = None
     session = GenerationSession(
@@ -596,7 +629,8 @@ def generate_command(catalog, args):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
     if args.write:
         target = args.archive if args.archive is not None else args.output
-        result["installation"] = session.install_archive(target, force=args.force)
+        result["installation"] = session.install_archive(
+            target, force=args.force, source_root=catalog.root)
     elif args.archive is not None:
         raise DataError("--archive requires --write")
     sections = [f"Generation status: {package['status']}",
