@@ -198,6 +198,10 @@ class ClauseLibrary:
         _check(all(isinstance(key, str) and key and isinstance(value, str) and value
                    for key, value in scope.items()),
                f"{label}: selected claim has invalid scope values")
+        # A meaning or composition finding limited to quotation cannot qualify
+        # a generator that composes and redistributes this clause text.
+        _check(scope.get("reuse-action", "compose") == "compose",
+               f"{label}: selected {role} reuse-action does not qualify composition")
         if target.get("target_kind") == "clause":
             _check(scope.get("clause-id") == target["target_id"]
                    and scope.get("clause-version") == target["target_version"],

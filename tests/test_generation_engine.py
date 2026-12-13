@@ -959,6 +959,14 @@ class ClauseTests(unittest.TestCase):
         self.assertEqual(matched["text"], "Synthetic text.\n")
         self.assertEqual(matched["clauses"][0]["selected_scope"]["representation"],
                          "source-form")
+        for role, row in (("meaning", meaning), ("composition", composition)):
+            with self.subTest(reuse_action_role=role):
+                scoped_row = {**row, "scope": {**row["scope"],
+                                                  "reuse-action": "quote"}}
+                rows = [identity, scoped_row if role == "meaning" else meaning,
+                        reuse, scoped_row if role == "composition" else composition]
+                with self.assertRaisesRegex(ClauseError, "reuse-action"):
+                    checked(rows)
         for field in ("revision", "provenance"):
             with self.subTest(scope_field=field):
                 scoped_reuse = checked([identity, meaning,
