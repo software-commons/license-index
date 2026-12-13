@@ -56,7 +56,7 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
 
 def _checked_archived_entities(snapshot, entities, selected):
     """Reconcile archived candidate identity and crosswalks to exact claims."""
-    from .qualification import _binding_specs
+    from .qualification import _binding_specs, _validate_target
 
     require(isinstance(entities, list), "invalid offline qualified entities")
     by_id = {}
@@ -67,12 +67,9 @@ def _checked_archived_entities(snapshot, entities, selected):
         by_id[entity["id"]] = entity
         try:
             specs = list(_binding_specs(entity))
-            crosswalk_start = 1 + len(entity["aliases"])
-            identity_and_crosswalks = [specs[0], *specs[
-                crosswalk_start:crosswalk_start + len(entity["crosswalks"])]]
         except (KeyError, TypeError, IndexError, ValueError) as error:
             raise DataError("invalid offline qualified entity binding") from error
-        for reference, predicate, value, scope in identity_and_crosswalks:
+        for reference, predicate, value, scope in specs:
             key = reference["id"], reference["revision"]
             claim = selected.get(key)
             require(isinstance(claim, dict)
@@ -80,7 +77,10 @@ def _checked_archived_entities(snapshot, entities, selected):
                     and claim.get("predicate") == predicate
                     and claim.get("value") == value
                     and claim.get("scope") == scope,
-                    "offline entity identity or crosswalk differs from selected claim")
+                    "offline entity binding differs from selected claim")
+    for entity in entities:
+        for relation in entity["relations"]:
+            _validate_target(relation["target"], entity, relation["type"], by_id)
     active = {key: row for key, row in by_id.items()
               if row.get("kind") == "license" and row.get("state") == "active"}
     candidates = snapshot["candidates"]

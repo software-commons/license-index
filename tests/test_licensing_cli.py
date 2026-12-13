@@ -451,7 +451,12 @@ class LicensingCliTests(unittest.TestCase):
         raw = snapshot.to_dict()
         from tools.qualification import _binding_specs
         entities = [{"id": first, "name": "First", "kind": "license", "state": "active",
-                     "identity_scope": {"edition": "1"}, "aliases": [], "relations": [],
+                     "identity_scope": {"edition": "1"},
+                     "aliases": [{"name": "First Alias", "claim": {
+                         "kind": "claim", "id": "first-alias", "revision": 1}}],
+                     "relations": [{"type": "related-to", "target": {"id": second},
+                                    "claim": {"kind": "claim", "id": "first-related",
+                                              "revision": 1}}],
                      "identity_claim": {"kind": "claim", "id": "first-identity", "revision": 1},
                      "crosswalks": [{"claim": {"kind": "claim", "id": "first-spdx", "revision": 1},
                                      "origin": "spdx", "revision": "b" * 40,
@@ -479,14 +484,32 @@ class LicensingCliTests(unittest.TestCase):
         forged_entities = json.loads(json.dumps(entities))
         forged_name["candidates"][0]["name"] = "Forged"
         forged_entities[0]["name"] = "Forged"
-        with self.assertRaisesRegex(DataError, "identity or crosswalk differs"):
+        with self.assertRaisesRegex(DataError, "entity binding differs"):
             _checked_archived_projection(forged_name, selected, forged_entities)
         forged_spdx = json.loads(json.dumps(raw))
         forged_entities = json.loads(json.dumps(entities))
         forged_spdx["candidates"][0]["identifiers"] = ["Forged-1.0"]
         forged_entities[0]["crosswalks"][0]["key"] = "Forged-1.0"
-        with self.assertRaisesRegex(DataError, "identity or crosswalk differs"):
+        with self.assertRaisesRegex(DataError, "entity binding differs"):
             _checked_archived_projection(forged_spdx, selected, forged_entities)
+        forged_entities = json.loads(json.dumps(entities))
+        forged_entities[0]["aliases"][0]["name"] = "Forged Alias"
+        with self.assertRaisesRegex(DataError, "entity binding differs"):
+            _checked_archived_projection(raw, selected, forged_entities)
+        forged_entities = json.loads(json.dumps(entities))
+        forged_entities[0]["relations"][0]["target"] = {"id": "9" * 32}
+        with self.assertRaisesRegex(DataError, "entity binding differs"):
+            _checked_archived_projection(raw, selected, forged_entities)
+        # Even a matching forged relation claim cannot point outside the
+        # archived qualified entity population.
+        forged_claims = json.loads(json.dumps(selected))
+        relation = next(spec for spec in _binding_specs(forged_entities[0])
+                        if spec[0]["id"] == "first-related")
+        for item in forged_claims:
+            if item["claim"]["id"] == "first-related":
+                item["claim"]["value"] = relation[2]
+        with self.assertRaisesRegex(DataError, "unresolved or self-referential"):
+            _checked_archived_projection(raw, forged_claims, forged_entities)
 
     def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
         # A modified projected permission can have a self-consistent sibling manifest.
