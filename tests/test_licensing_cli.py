@@ -480,7 +480,7 @@ class LicensingCliTests(unittest.TestCase):
         truncated_entities[0]["relations"] = []
         truncated_selected = [row for row in selected
                               if row["claim"]["id"] != "first-related"]
-        with self.assertRaisesRegex(DataError, "active license population differs"):
+        with self.assertRaisesRegex(DataError, "selected entity binding missing"):
             _checked_archived_projection(truncated, truncated_selected,
                                          truncated_entities)
         invalid = json.loads(json.dumps(raw))
@@ -501,8 +501,12 @@ class LicensingCliTests(unittest.TestCase):
         omitted_entities = json.loads(json.dumps(entities))
         omitted_spdx["candidates"][0]["identifiers"] = []
         omitted_entities[0]["crosswalks"] = []
-        with self.assertRaisesRegex(DataError, "selected SPDX crosswalk missing"):
+        with self.assertRaisesRegex(DataError, "selected entity binding missing"):
             _checked_archived_projection(omitted_spdx, selected, omitted_entities)
+        omitted_relation = json.loads(json.dumps(entities))
+        omitted_relation[0]["relations"] = []
+        with self.assertRaisesRegex(DataError, "selected relationship missing"):
+            _checked_archived_projection(raw, selected, omitted_relation)
         forged_spdx = json.loads(json.dumps(raw))
         forged_entities = json.loads(json.dumps(entities))
         forged_spdx["candidates"][0]["identifiers"] = ["Forged-1.0"]

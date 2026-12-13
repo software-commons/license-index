@@ -80,23 +80,32 @@ def _checked_archived_entities(snapshot, entities, selected):
                     and claim.get("value") == value
                     and claim.get("scope") == scope,
                     "offline entity binding differs from selected claim")
-    # Every selected SPDX crosswalk must also survive in the archived entity.
-    # Checking only retained entity bindings would permit a matching omission
-    # from both the entity and its projected candidate identifier list.
+    # Checking only retained entity bindings permits matching omissions from
+    # the entity and projection while the exact selected claim remains. Two
+    # historical exception statements use plain license names and are not
+    # canonical relation records; structural relation values are.
+    entity_predicates = {"instrument-identity", "spdx-membership",
+                         "clause-identity", "composition-profile-identity"}
+    relation_predicates = {"exception-relationship", "historical-relationship",
+                           "cross-index-relationship"}
     for key, claim in selected.items():
-        if claim.get("predicate") == "spdx-membership":
+        predicate = claim.get("predicate")
+        if predicate in entity_predicates:
             require(key in bound_keys,
-                    "offline selected SPDX crosswalk missing from qualified entities")
-        elif (claim.get("predicate") == "instrument-identity"
-              and isinstance(claim.get("value"), str)):
-            try:
-                value = decode(claim["value"].encode("utf-8"))
-            except (ValueError, UnicodeError):
+                    "offline selected entity binding missing from qualified entities")
+        elif predicate in relation_predicates:
+            value = claim.get("value")
+            if not isinstance(value, str):
                 continue
-            if (isinstance(value, dict)
-                    and value.keys() == {"origin", "revision", "key"}):
-                require(key in bound_keys,
-                        "offline selected crosswalk missing from qualified entities")
+            _, separator, target = value.partition(":")
+            if separator and target.startswith("{"):
+                try:
+                    parsed = decode(target.encode("utf-8"))
+                except (ValueError, UnicodeError):
+                    continue
+                if isinstance(parsed, dict) and ("id" in parsed or "index" in parsed):
+                    require(key in bound_keys,
+                            "offline selected relationship missing from qualified entities")
     for entity in entities:
         for relation in entity["relations"]:
             _validate_target(relation["target"], entity, relation["type"], by_id)
