@@ -942,14 +942,18 @@ class ClauseTests(unittest.TestCase):
                                                 if key != "synthetic_entity"}]}
             return ClauseLibrary(production, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
-        self.assertIsNone(checked().compose({"usage": "permit"})["text"])
-        self.assertIsNone(checked().compose(
+        public = checked().compose(
+            {"usage": "permit"}, context={"material": "software", "activity": "use"})
+        self.assertIsNone(public["text"])
+        self.assertIn("validated knowledge snapshot", public["unsupported"][0]["reason"])
+        self.assertIsNone(checked()._compose_unchecked({"usage": "permit"})["text"])
+        self.assertIsNone(checked()._compose_unchecked(
             {"usage": "permit"}, context={"material": "software",
                                            "activity": "distribute"})["text"])
-        self.assertIsNone(checked().compose(
+        self.assertIsNone(checked()._compose_unchecked(
             {"usage": "permit"}, context={"material": "documentation",
                                            "activity": "use"})["text"])
-        self.assertEqual(checked().compose(
+        self.assertEqual(checked()._compose_unchecked(
             {"usage": "permit"}, context={"material": "software",
                                            "activity": "use"})["text"],
             "Synthetic text.\n")
@@ -957,14 +961,14 @@ class ClauseTests(unittest.TestCase):
                                      "scope": {**meaning["scope"],
                                                "representation": "source-form"}},
                           reuse, composition])
-        self.assertIsNone(scoped.compose(
+        self.assertIsNone(scoped._compose_unchecked(
             {"usage": "permit"}, context={"material": "software",
                                           "activity": "use"})["text"])
-        self.assertIsNone(scoped.compose(
+        self.assertIsNone(scoped._compose_unchecked(
             {"usage": "permit"}, context={"material": "software",
                                           "activity": "use",
                                           "representation": "binary-form"})["text"])
-        matched = scoped.compose(
+        matched = scoped._compose_unchecked(
             {"usage": "permit"}, context={"material": "software",
                                           "activity": "use",
                                           "representation": "source-form"})
@@ -985,11 +989,11 @@ class ClauseTests(unittest.TestCase):
                                        {**reuse, "scope": {**reuse["scope"],
                                                            field: "source-a"}},
                                        composition])
-                self.assertIsNone(scoped_reuse.compose(
+                self.assertIsNone(scoped_reuse._compose_unchecked(
                     {"usage": "permit"}, context={"material": "software",
                                                   "activity": "use",
                                                   field: "source-b"})["text"])
-                self.assertEqual(scoped_reuse.compose(
+                self.assertEqual(scoped_reuse._compose_unchecked(
                     {"usage": "permit"}, context={"material": "software",
                                                   "activity": "use",
                                                   field: "source-a"})["text"],
@@ -1021,10 +1025,10 @@ class ClauseTests(unittest.TestCase):
         holder_composition = selected_row(COMPOSITION, "composition", "clause-composition")
         holder_catalog = checked([identity, holder_meaning,
                                   holder_reuse, holder_composition])
-        self.assertIsNone(holder_catalog.compose(
+        self.assertIsNone(holder_catalog._compose_unchecked(
             {"usage": "permit"}, context={"material": "software", "activity": "use",
                                           "rights-holder": "owner-b"})["text"])
-        self.assertIsNotNone(holder_catalog.compose(
+        self.assertIsNotNone(holder_catalog._compose_unchecked(
             {"usage": "permit"}, context={"material": "software", "activity": "use",
                                           "rights-holder": "owner-a"})["text"])
         record["applicability"].pop("rights-holder")
@@ -1054,7 +1058,7 @@ class ClauseTests(unittest.TestCase):
             conditional_library.validate_rule_references((AttributeDefinition(
                 id="usage", category="usage", question="Conditional duty?", complexity=1,
                 options=("require", "conditional", "no_preference"), direction="duty"),))
-        self.assertEqual(conditional_library.compose(
+        self.assertEqual(conditional_library._compose_unchecked(
             {"usage": "conditional"},
             context={"material": "software", "activity": "use"})["text"],
             "Synthetic text.\n")
@@ -1074,7 +1078,7 @@ class ClauseTests(unittest.TestCase):
         record["qualifications"]["meaning"] = [MEANING, duty_ref]
         mixed_library = checked([identity, mixed_grant, mixed_duty,
                                  mixed_reuse, mixed_composition])
-        self.assertEqual(mixed_library.compose(
+        self.assertEqual(mixed_library._compose_unchecked(
             {"usage": "permit", "notice": "require"},
             context={"material": "software", "activity": "use"})["text"],
             "Synthetic text.\n")
