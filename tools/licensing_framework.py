@@ -7,6 +7,8 @@ explicitly tagged, selected claims; it never infers normative meaning from prose
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from collections import deque
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
 import math
@@ -26,6 +28,28 @@ ATTRIBUTE_STATES = frozenset({
 })
 DECISION_STATES = ATTRIBUTE_STATES - {"unresolved", "inapplicable"} | {"no_preference"}
 _ID = re.compile(r"[a-z][a-z0-9_]*")
+MAX_EXACT_NUMBER_DIGITS = 1024
+MAX_ACTIVATION_DEPTH = 64
+
+
+def exact_json_number(raw: str):
+    """Preserve a catalog or answer JSON number, or reject lossy conversion."""
+    exact = Decimal(raw)
+    if not exact.is_finite():
+        raise ValueError("non-finite numeric value")
+    if exact != 0 and exact.adjusted() >= MAX_EXACT_NUMBER_DIGITS:
+        raise ValueError("numeric value exceeds the supported decimal size")
+    if exact == exact.to_integral_value():
+        return int(exact)
+    try:
+        approximate = float(exact)
+    except OverflowError as error:
+        raise ValueError("numeric value cannot be represented exactly") from error
+    if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
+        raise ValueError("numeric value cannot be represented exactly")
+    return approximate
+
+
 _PREDICATE_STATES = {
     "permission": {"permit", "conditional"},
     "restriction": {"prohibit", "conditional"},
@@ -44,8 +68,11 @@ _NORMATIVE_MODALITIES_BY_STATE = {
     "prohibit": {"prohibited"},
     "require": {"required"},
     "conditional": {"conditional"},
-    "explicit_absence": {"descriptive"},
-    "inapplicable": {"descriptive"},
+    # The pinned SCES contract requires normative modalities to differ from
+    # descriptive. Selected explicit-absence findings are conditional and
+    # retain their claim-local conditions when projected.
+    "explicit_absence": {"conditional"},
+    "inapplicable": {"conditional"},
 }
 
 
@@ -97,6 +124,29 @@ def _plain(value):
     return value
 
 
+def _question_direction(definition):
+    if definition.direction is not None:
+        return definition.direction
+    options = set(definition.options)
+    if "permit" in options and "require" not in options:
+        return "grant"
+    if "require" in options and "permit" not in options:
+        return "duty"
+    return None
+
+
+# Application-controlled meanings used whenever question wording is unverified.
+DEFAULT_DECISION_LABELS = {
+    "permit": "Allow this",
+    "prohibit": "Do not allow this",
+    "restrict": "Restrict this",
+    "require": "Make this required",
+    "conditional": "Set conditions for this",
+    "explicit_absence": "Leave this provision out",
+    "no_preference": "No preference; skip",
+}
+
+
 @dataclass(frozen=True)
 class AttributeDefinition:
     id: str
@@ -110,6 +160,7 @@ class AttributeDefinition:
     consequences: Mapping[str, str] = field(default_factory=dict)
     parameters: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
     direction: str | None = None
+    _compile_patterns: bool = field(default=True, repr=False, compare=False)
 
     def __post_init__(self):
         require(bool(_ID.fullmatch(self.id)), f"invalid attribute ID: {self.id!r}")
@@ -154,10 +205,10 @@ class AttributeDefinition:
                 pattern = rule.get("pattern")
                 require(pattern is None or isinstance(pattern, str),
                         f"invalid string parameter pattern: {self.id}.{name}")
-                if pattern is not None:
+                if pattern is not None and self._compile_patterns:
                     try:
                         re.compile(pattern)
-                    except re.error as error:
+                    except (re.error, OverflowError, ValueError) as error:
                         raise DataError(f"invalid parameter regex for {self.id}.{name}: {error}") from error
             else:
                 require("pattern" not in rule,
@@ -174,7 +225,7 @@ class AttributeDefinition:
             object.__setattr__(self, name, _freeze(getattr(self, name)))
 
     @classmethod
-    def from_dict(cls, data: Mapping):
+    def from_dict(cls, data: Mapping, *, compile_patterns: bool = True):
         require(isinstance(data, dict), "attribute definition must be an object")
         required = {"id", "category", "question", "complexity", "options"}
         optional = {"activate_when", "activate_any", "option_labels", "consequences", "parameters", "direction"}
@@ -185,6 +236,8 @@ class AttributeDefinition:
         require(isinstance(activation, dict), "activate_when must be an object")
         require(isinstance(alternatives, dict), "activate_any must be an object")
         require(isinstance(data["options"], list), "attribute options must be a list")
+        require(isinstance(data.get("parameters", {}), dict),
+                "attribute parameters must be an object")
         require(all(isinstance(values, (list, str))
                     for values in (*activation.values(), *alternatives.values())),
                 "activation values must be states or state lists")
@@ -198,6 +251,7 @@ class AttributeDefinition:
             option_labels=data.get("option_labels", {}),
             consequences=data.get("consequences", {}),
             parameters=data.get("parameters", {}), direction=data.get("direction"),
+            _compile_patterns=compile_patterns,
         )
 
     def to_dict(self):
@@ -211,72 +265,111 @@ class AttributeDefinition:
             "parameters": _plain(self.parameters), "direction": self.direction,
         }
 
-    def applies(self, answers: Mapping[str, str]) -> bool:
-        # A conditional grant still permits the parent activity subject to a
-        # condition, so follow-up obligations for that activity remain relevant.
-        def matches(key, states):
-            return (answers.get(key) in states
-                    or (answers.get(key) == "conditional"
-                        and ({"permit", "require"} & set(states))))
-        return (all(matches(key, states) for key, states in self.activate_when.items())
+    def prerequisite_matches(self, key: str, state: str | None,
+                             parents: Mapping[str, "AttributeDefinition"] | None = None,
+                             *, states: tuple[str, ...] | None = None) -> bool:
+        if states is None:
+            states = self.activate_when.get(key, self.activate_any.get(key, ()))
+        if state in states:
+            return True
+        if state != "conditional":
+            return False
+        # A catalog-only caller has no parent definition to inspect. Preserve
+        # the v1.1 catalog's conditional activation for that public API, while
+        # engine callers supply the parent map for direction-aware matching.
+        if parents is None:
+            return bool({"permit", "require"} & set(states))
+        if key not in parents:
+            return False
+        direction = _question_direction(parents[key])
+        return ((direction == "grant" and "permit" in states)
+                or (direction == "duty" and "require" in states))
+
+    def applies(self, answers: Mapping[str, str],
+                parents: Mapping[str, "AttributeDefinition"] | None = None) -> bool:
+        return (all(self.prerequisite_matches(key, answers.get(key), parents,
+                                              states=states)
+                    for key, states in self.activate_when.items())
                 and (not self.activate_any or any(
-                    matches(key, states) for key, states in self.activate_any.items())))
+                    self.prerequisite_matches(key, answers.get(key), parents,
+                                              states=states)
+                    for key, states in self.activate_any.items())))
 
 
 def _licensing_json(source: Path | bytes):
-    return json.loads(source if isinstance(source, bytes)
-                      else Path(source).read_bytes(), object_pairs_hook=unique_fields)
+    try:
+        return json.loads(source if isinstance(source, bytes)
+                          else Path(source).read_bytes(),
+                          parse_float=exact_json_number,
+                          object_pairs_hook=unique_fields)
+    except (ValueError, UnicodeError, InvalidOperation, OverflowError) as error:
+        raise DataError(f"invalid licensing catalog JSON: {error}") from error
 
 
-def load_definitions(path: Path | bytes) -> tuple[AttributeDefinition, ...]:
+def _check_activation_graph(definitions):
+    """Check DAG and a supported path depth before recursive search code runs."""
+    by_id = {item.id: item for item in definitions}
+    require(len(by_id) == len(definitions), "duplicate licensing attribute ID")
+    parents = {item.id: set(item.activate_when) | set(item.activate_any)
+               for item in definitions}
+    require(all(needed <= by_id.keys() and key not in needed
+                for key, needed in parents.items()),
+            "unknown or cyclic direct activation prerequisite")
+    children = {key: [] for key in by_id}
+    remaining = {key: len(needed) for key, needed in parents.items()}
+    for child, needed in parents.items():
+        for parent in needed:
+            children[parent].append(child)
+    depths = {key: 1 for key in by_id}
+    ready = deque(sorted(key for key, count in remaining.items() if count == 0))
+    visited = 0
+    while ready:
+        identifier = ready.popleft()
+        visited += 1
+        require(depths[identifier] <= MAX_ACTIVATION_DEPTH,
+                f"licensing question activation exceeds supported depth {MAX_ACTIVATION_DEPTH}")
+        for child in children[identifier]:
+            depths[child] = max(depths[child], depths[identifier] + 1)
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                ready.append(child)
+    require(visited == len(by_id), "cyclic licensing question activation")
+
+
+def load_definitions(path: Path | bytes, *,
+                     compile_patterns: bool = True) -> tuple[AttributeDefinition, ...]:
     data = _licensing_json(path)
     require(isinstance(data, dict) and data.get("version") in {"1.0.0", "1.1.0"}
             and isinstance(data.get("attributes"), list),
             "unsupported licensing attribute definitions")
     require(data["version"] != "1.0.0"
-            or all("activate_any" not in row for row in data["attributes"]),
+            or all(not isinstance(row, dict) or not row.get("activate_any")
+                   for row in data["attributes"]),
             "activate_any requires question framework 1.1.0")
-    definitions = tuple(AttributeDefinition.from_dict(row) for row in data["attributes"])
-    ids = {definition.id for definition in definitions}
-    require(len(ids) == len(definitions), "duplicate licensing attribute ID")
-    require(all(set(definition.activate_when) | set(definition.activate_any) <= ids
-                and definition.id not in definition.activate_when
-                and definition.id not in definition.activate_any
-                for definition in definitions), "unknown or cyclic direct activation prerequisite")
+    definitions = tuple(AttributeDefinition.from_dict(
+        row, compile_patterns=compile_patterns) for row in data["attributes"])
+    _check_activation_graph(definitions)
     by_id = {definition.id: definition for definition in definitions}
     for definition in definitions:
         for parent, states in (*definition.activate_when.items(),
                                *definition.activate_any.items()):
             options = set(by_id[parent].options)
+            direction = _question_direction(by_id[parent])
             require(bool(options & set(states))
-                    or ("conditional" in options
-                        and bool({"permit", "require"} & set(states))),
+                    or ("conditional" in options and
+                        ((direction == "grant" and "permit" in states)
+                         or (direction == "duty" and "require" in states))),
                     f"unreachable licensing question activation: {definition.id} via {parent}")
-    # Check longer cycles as well; otherwise neither engine could reach a question.
-    def visit(identifier, visiting, visited):
-        require(identifier not in visiting, "cyclic licensing question activation")
-        if identifier in visited:
-            return
-        visiting.add(identifier)
-        definition = next(item for item in definitions if item.id == identifier)
-        for parent in set(definition.activate_when) | set(definition.activate_any):
-            visit(parent, visiting, visited)
-        visiting.remove(identifier)
-        visited.add(identifier)
-
-    visited: set[str] = set()
-    for identifier in sorted(ids):
-        visit(identifier, set(), visited)
     return definitions
 
 
-def load_category_prompts(path: Path | bytes) -> dict[str, str]:
+def load_category_prompts(path: Path | bytes, *, compile_patterns: bool = True) -> dict[str, str]:
     """Read versioned category gates from the same question framework."""
     data = _licensing_json(path)
     prompts = data.get("categories", {})
     require(isinstance(prompts, dict) and prompts,
             "missing licensing category questions")
-    definitions = load_definitions(path)
+    definitions = load_definitions(path, compile_patterns=compile_patterns)
     categories = {definition.category for definition in definitions}
     require(set(prompts) == categories
             and all(isinstance(value, str) and value.strip() for value in prompts.values()),
@@ -294,7 +387,31 @@ def load_attribute_bindings(path: Path | bytes, revision: str, *,
             and data["knowledge_revision"] == revision
             and isinstance(data["bindings"], list),
             "invalid or mismatched reviewed attribute binding manifest")
-    return _selected_mapping_bindings(selected_claims, data["bindings"])
+    # A frozen legacy header may contain mappings not chosen by this exact
+    # active release. Keep them inert; explicit projector bindings still fail
+    # closed when their mapping claim is unselected.
+    selected_keys = {
+        (claim.get("id"), claim.get("revision"))
+        for item in selected_claims for claim in (item.get("claim", item),)
+    }
+    declared = []
+    for binding in data["bindings"]:
+        require(isinstance(binding, dict)
+                and _exact_claim_ref(binding.get("claim"))
+                and _exact_claim_ref(binding.get("mapping_claim")),
+                "invalid legacy attribute binding references")
+        ref = binding["mapping_claim"]
+        if (ref["id"], ref["revision"]) in selected_keys:
+            declared.append(binding)
+    return _selected_mapping_bindings(selected_claims, declared)
+
+
+def _exact_claim_ref(value):
+    return (isinstance(value, dict)
+            and value.keys() == {"kind", "id", "revision"}
+            and value.get("kind") == "claim"
+            and isinstance(value.get("id"), str) and bool(value["id"])
+            and type(value.get("revision")) is int and value["revision"] >= 1)
 
 
 def _selected_mapping_bindings(claims, declared):
@@ -330,6 +447,8 @@ def _selected_mapping_bindings(claims, declared):
                     "conditions", "applicability"}
                 and value["schema"] == ATTRIBUTE_BINDING_SCHEMA,
                 f"unsupported selected attribute mapping value: {key}")
+        require(_exact_claim_ref(value["source_claim"]),
+                f"invalid selected attribute mapping source reference: {key}")
         if key not in declared_refs:
             bindings.append({
                 "claim": value["source_claim"],
@@ -453,8 +572,7 @@ class KnowledgeSnapshot:
             "selected-sces", "archive-observation", "synthetic", "unverified",
             "unqualified-working-tree", "frozen-source-unselected"
         }, "invalid question vocabulary qualification")
-        require(len({item.id for item in self.definitions}) == len(self.definitions),
-                "duplicate attribute definitions")
+        _check_activation_graph(self.definitions)
         require(len({item.id for item in self.candidates}) == len(self.candidates),
                 "duplicate candidate IDs")
         ids = {item.id for item in self.definitions}
@@ -494,7 +612,9 @@ class KnowledgeSnapshot:
         require(isinstance(data["definitions"], list)
                 and isinstance(data["candidates"], list),
                 "invalid serialized knowledge collections")
-        definitions = tuple(AttributeDefinition.from_dict(row) for row in data["definitions"])
+        definitions = tuple(AttributeDefinition.from_dict(
+            row, compile_patterns=(qualification == "synthetic"))
+                            for row in data["definitions"])
         candidates = []
         for row in data["candidates"]:
             require(isinstance(row, dict) and row.keys() == {
@@ -525,6 +645,12 @@ class KnowledgeSnapshot:
         vocabulary = data.get("question_vocabulary_qualification", "unverified")
         if vocabulary == "selected-sces":
             vocabulary = "archive-observation"
+        elif vocabulary == "frozen-source-unselected":
+            # A sibling manifest cannot verify the named source revision.
+            vocabulary = "unverified"
+        elif vocabulary == "synthetic" and not (qualification == "synthetic"
+                                               and allow_synthetic):
+            vocabulary = "unverified"
         return cls(data["revision"], definitions, tuple(candidates),
                    restored_qualification, data["source_commit"], vocabulary)
 
@@ -626,16 +752,27 @@ class KnowledgeSnapshot:
             # Otherwise retain the license as unknown, without projecting
             # a conclusion from a potentially different document.
             canonical_revision = identity.get("revision")
-            revision_bound = (canonical_revision is not None
-                              and (scope.get("revision") == canonical_revision
-                                   or scope.get("provenance") == canonical_revision))
-            # An exact digest for another document cannot be rescued by
-            # a second field that happens to name the canonical digest.
-            for field in ("revision", "provenance"):
-                value = scope.get(field)
-                if (isinstance(value, str) and value.startswith("sha256:")
-                        and value != canonical_revision):
-                    revision_bound = False
+
+            def digest_token(value):
+                if not isinstance(value, str):
+                    return None
+                matched = re.fullmatch(r"(?:sha256:)?([0-9a-f]{64})", value)
+                return matched.group(1) if matched else None
+
+            canonical_digest = digest_token(canonical_revision)
+            if canonical_digest is not None:
+                # A canonical content digest may be named in either field.
+                # Any second explicit digest must agree with it.
+                supplied_digests = [digest_token(scope.get(field))
+                                    for field in ("revision", "provenance")]
+                revision_bound = canonical_digest in supplied_digests and all(
+                    value in (None, canonical_digest) for value in supplied_digests)
+            else:
+                # A publisher edition token is a revision, not a content
+                # digest. An unrelated provenance digest is supplementary;
+                # a provenance string cannot rescue a wrong edition token.
+                revision_bound = (canonical_revision is not None
+                                  and scope.get("revision") == canonical_revision)
             if "expression" in scope:
                 expression = scope["expression"]
                 identifiers = {item.get("key") for item in entity.get("crosswalks", ())
@@ -643,8 +780,7 @@ class KnowledgeSnapshot:
                 require(expression == identity.get("expression")
                         if "expression" in identity else expression in identifiers,
                         f"normalized claim expression differs from canonical entity: {label}")
-            digest_provenance = (isinstance(scope.get("provenance"), str)
-                                 and scope["provenance"].startswith("sha256:"))
+            digest_provenance = digest_token(scope.get("provenance")) is not None
             return revision_bound if ("revision" in scope or "revision" in identity
                                       or digest_provenance) else True
         def source_edges(item, owner):
@@ -656,8 +792,9 @@ class KnowledgeSnapshot:
                 require(isinstance(dependency, dict)
                         and isinstance(dependency.get("relation"), str)
                         and dependency["relation"]
-                        and isinstance(dependency.get("basis"), dict),
-                        "selected dependency lacks its role or basis")
+                        and isinstance(dependency.get("basis"), dict)
+                        and dependency.get("claim") == owner,
+                        "selected dependency lacks its exact owner, role or basis")
                 result.append({**dependency, "owner_claim": owner})
             return tuple(result)
 
@@ -795,17 +932,46 @@ class KnowledgeSnapshot:
                                             object_pairs_hook=unique_fields)
             except (KeyError, TypeError, ValueError) as error:
                 raise DataError(f"mapping claim has no structured value: {mapping_key}") from error
-            require(recorded_value == expected_value
-                    and any(dependency.get("basis") == ref
-                            and dependency.get("relation") == "premise"
+            require(isinstance(recorded_value, dict)
+                    and _exact_claim_ref(recorded_value.get("source_claim"))
+                    and encode(recorded_value) == encode(expected_value)
+                    and any(dependency.get("relation") == "premise"
+                            and _exact_claim_ref(dependency.get("basis"))
+                            and dependency["basis"] == ref
+                            and dependency.get("claim") == mapping_ref
                             for dependency in mapping_item.get("dependencies", ())),
                     f"selected mapping claim does not bind its source and output: {mapping_key}")
+            # A selected source claim can already carry normalized qualifiers.
+            # Mapping it to another question must retain those qualifiers.
+            try:
+                premise_value = json.loads(claim["value"], object_pairs_hook=unique_fields)
+            except (ValueError, KeyError, TypeError):
+                premise_value = None
+            source_conditions = ()
+            source_applicability = {}
+            if isinstance(premise_value, dict) and premise_value.get("schema") == ATTRIBUTE_SCHEMA:
+                require(premise_value.keys() <= {"schema", "state", "conditions", "applicability"}
+                        and premise_value.get("state") == state
+                        and isinstance(premise_value.get("conditions", []), list)
+                        and all(isinstance(item, str) and item.strip()
+                                for item in premise_value.get("conditions", []))
+                        and isinstance(premise_value.get("applicability", {}), dict)
+                        and all(isinstance(field, str) and isinstance(value, str)
+                                for field, value in premise_value.get("applicability", {}).items()),
+                        f"invalid normalized premise qualifiers: {key}")
+                source_conditions = premise_value.get("conditions", ())
+                source_applicability = premise_value.get("applicability", {})
             conditions = tuple(dict.fromkeys([
-                *claim.get("conditions", ()), *mapping_claim.get("conditions", ()),
-                *binding.get("conditions", ())
+                *claim.get("conditions", ()), *source_conditions,
+                *mapping_claim.get("conditions", ()), *binding.get("conditions", ())
             ]))
-            applicability = binding.get("applicability", {})
-            require(isinstance(applicability, dict), f"invalid binding applicability: {key}")
+            mapped_applicability = binding.get("applicability", {})
+            require(isinstance(mapped_applicability, dict)
+                    and all(field not in mapped_applicability
+                            or mapped_applicability[field] == value
+                            for field, value in source_applicability.items()),
+                    f"binding applicability conflicts with normalized premise: {key}")
+            applicability = {**source_applicability, **mapped_applicability}
             source_scope = claim.get("scope", {})
             mapping_scope = mapping_claim.get("scope", {})
             require("licensing-attribute" not in mapping_scope
@@ -826,10 +992,19 @@ class KnowledgeSnapshot:
                             for scope_part in (source_scope, mapping_scope)
                             for field, value in scope_part.items()),
                     f"invalid reviewed binding scope: {mapping_key}")
-            require(all(field not in source_scope or source_scope[field] == value
-                        for field, value in mapping_scope.items()),
+            # A normalized premise can name its own question. A reviewed
+            # mapping may project the same premise to a different question;
+            # compare only shared applicability dimensions across their scopes.
+            source_shared = {field: value for field, value in source_scope.items()
+                             if field != "licensing-attribute"}
+            mapping_shared = {field: value for field, value in mapping_scope.items()
+                              if field != "licensing-attribute"}
+            require(all(field not in source_shared or source_shared[field] == value
+                        for field, value in mapping_shared.items()),
                     f"mapping scope conflicts with source claim: {mapping_key}")
-            scope = {**source_scope, **mapping_scope}
+            scope = {**source_shared, **mapping_shared}
+            if "licensing-attribute" in source_scope or "licensing-attribute" in mapping_scope:
+                scope["licensing-attribute"] = attribute_id
             require(all(field not in scope or scope[field] == value
                         for field, value in applicability.items()),
                     f"binding applicability conflicts with reviewed scope: {mapping_key}")
@@ -837,7 +1012,7 @@ class KnowledgeSnapshot:
                 continue
             if state == "conditional":
                 require(conditions, f"conditional binding lacks conditions: {key}")
-            binding_key = key, attribute_id
+            binding_key = mapping_key
             require(binding_key not in bound_keys, f"duplicate reviewed attribute binding: {key}")
             bound_keys.add(binding_key)
             fact = AttributeFact(

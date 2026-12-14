@@ -3,6 +3,7 @@
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -11,6 +12,7 @@ from zipfile import ZipFile
 
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
+    ADAPTIVE_BUNDLE_SUPPORT, BUNDLE_SUPPORT,
     bundle, licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, read_rights_document,
     validate, validate_discovery, validate_incoming_snapshots,
     validate_licensing_inputs, validate_texts,
@@ -63,6 +65,46 @@ class DistributionTests(unittest.TestCase):
                     with self.assertRaisesRegex(DataError, "selected licensing facts"):
                         legacy_licensing_inputs(catalog, report, selected)
 
+    def test_data_only_tree_rejects_selected_engine_claims_without_catalogs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            catalog = SimpleNamespace(root=root)
+            report = {"release": "pre-engine-fixture", "source_commit": "a" * 40}
+            for predicate in ("attribute-mapping", "rule-composition",
+                              "composition-profile-identity", "license-equivalence"):
+                with self.subTest(predicate=predicate):
+                    claims = [{"claim": {"predicate": predicate, "scope": {
+                        "edition": "2.0", "material": "software"}}}]
+                    with self.assertRaisesRegex(DataError, "selected licensing facts"):
+                        validate_licensing_inputs(catalog, report, claims)
+
+    def test_legacy_release_rejects_malformed_clause_header(self):
+        from tools.distribution import legacy_licensing_inputs
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in ("licensing/attributes/v1.json",
+                         "licensing/attribute-bindings/v1.json",
+                         "licensing/clauses/v1.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((Path(__file__).resolve().parent.parent / name).read_bytes())
+            header = root / "licensing/clauses/v1.json"
+            malformed = decode(header.read_bytes())
+            del malformed["clauses"]
+            header.write_bytes(encode(malformed))
+            with self.assertRaisesRegex(DataError, "clause catalog header"):
+                legacy_licensing_inputs(SimpleNamespace(root=root), {"release": "fixture"}, [])
+
+    def test_legacy_offline_validation_rejects_orphan_clause_record(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "catalog.json").write_bytes(b"{}\n")
+            orphan = root / "licensing/clauses/records/orphan.json"
+            orphan.parent.mkdir(parents=True)
+            orphan.write_bytes(b"{}\n")
+            with self.assertRaisesRegex(DataError, "clause records require"):
+                validate_licensing_inputs(SimpleNamespace(root=root), None, [])
+
     def test_legacy_offline_rebundle_does_not_read_missing_catalogs(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -92,6 +134,71 @@ class DistributionTests(unittest.TestCase):
             with ZipFile(output) as archive:
                 self.assertFalse(any(name.startswith("licensing/") for name in archive.namelist()))
                 self.assertIn("catalog.json", archive.namelist())
+
+    def test_legacy_offline_rebundle_keeps_previous_support_member_set(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            producer_support = BUNDLE_SUPPORT - ADAPTIVE_BUNDLE_SUPPORT
+            source_root = Path(__file__).resolve().parents[1]
+            for name in (*sorted(producer_support),
+                         "research/sources/offline.json",
+                         "registry/coverage/snapshots/offline.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                original = source_root / name
+                target.write_bytes(original.read_bytes() if original.is_file()
+                                   else b"{}\n")
+            catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0",
+                        "source_manifest": "research/sources/offline.json",
+                        "snapshot": "registry/coverage/snapshots/offline.json"}
+            with patch("tools.distribution._has_active_selection", return_value=False), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}):
+                output = root / "legacy-rebundle.zip"
+                bundle(catalog, output)
+            with ZipFile(output) as archive:
+                members = set(archive.namelist())
+            self.assertTrue(producer_support <= members)
+            self.assertFalse(ADAPTIVE_BUNDLE_SUPPORT & members)
+
+    def test_current_launcher_starts_with_pre_engine_qualified_release(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source_root = Path(__file__).resolve().parents[1]
+            for name in (*sorted(BUNDLE_SUPPORT - set((
+                    "licensing/attributes/v1.json",
+                    "licensing/attribute-bindings/v1.json",
+                    "licensing/clauses/v1.json"))),
+                         "research/sources/offline.json",
+                         "registry/coverage/snapshots/offline.json"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                original = source_root / name
+                target.write_bytes(original.read_bytes() if original.is_file()
+                                   else b"{}\n")
+            catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0",
+                        "source_manifest": "research/sources/offline.json",
+                        "snapshot": "registry/coverage/snapshots/offline.json"}
+            with patch("tools.distribution._has_active_selection", return_value=True), \
+                    patch("tools.distribution.qualified", return_value=(
+                        {"release": "pre-engine-fixture"}, ())), \
+                    patch("tools.distribution.licensing_catalog_bytes", return_value=None), \
+                    patch("tools.distribution.validate_licensing_inputs"), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}):
+                output = root / "legacy-current-launcher.zip"
+                bundle(catalog, output)
+            extracted = root / "extracted"
+            with ZipFile(output) as archive:
+                archive.extractall(extracted)
+                self.assertIn("tools/clause_library.py", archive.namelist())
+                self.assertNotIn("licensing/clauses/v1.json", archive.namelist())
+            result = subprocess.run((sys.executable, "-m", "tools.index", "--help"),
+                                    cwd=extracted, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("coverage", result.stdout)
 
     def test_projection_entities_are_selected_identities_only(self):
         def entity(identifier, claim_id):
@@ -301,6 +408,27 @@ class DistributionTests(unittest.TestCase):
             with ZipFile(output) as archive:
                 for name in names:
                     self.assertEqual(archive.read(name), frozen[name])
+            # The source and offline routes must serialize the complete ZIP
+            # identically, including member order and metadata.
+            source_bundle = root / "source-bundle.zip"
+            source_catalog = {**frozen}
+            projected = {name: frozen[name] for name in names
+                         if name.startswith("licensing/qualified-")
+                         or name == "licensing/selected-claims-v1.json"}
+            with patch("tools.distribution._has_active_selection", return_value=True), \
+                    patch("tools.distribution.qualified", return_value=({"release": "fixture"}, ())), \
+                    patch("tools.distribution.licensing_catalog_bytes", return_value=source_catalog), \
+                    patch("tools.distribution.validate_licensing_inputs"), \
+                    patch("tools.distribution.licensing_projection_artifacts",
+                          return_value=projected), \
+                    patch("tools.distribution._validate_discovery",
+                          return_value=({"schema_version": "3.0.0",
+                                         "source_manifest": "research/sources/offline.json",
+                                         "snapshot": "registry/coverage/snapshots/offline.json"}, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.BUNDLE_SUPPORT", set(names)):
+                bundle(catalog, source_bundle)
+            self.assertEqual(output.read_bytes(), source_bundle.read_bytes())
 
     def test_bundle_keeps_frozen_licensing_bytes_after_worktree_changes(self):
         names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",

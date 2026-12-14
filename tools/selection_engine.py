@@ -12,6 +12,7 @@ from typing import Mapping
 
 from .licensing_framework import (
     AttributeDefinition, AttributeFact, KnowledgeSnapshot, LicenseCandidate,
+    DEFAULT_DECISION_LABELS,
 )
 from .records import require
 
@@ -122,13 +123,26 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         return "unknown"
     # An additional requested dimension cannot be inferred from silence in
     # the selected claim, even if every known dimension matches exactly.
-    unknown_context = comparison_context.keys() - fact.scope.keys() - fact.applicability.keys()
+    unknown_context = ((comparison_context.keys() | answer.context.keys()
+                        | answer.context_actions.keys())
+                       - fact.scope.keys() - fact.applicability.keys())
     if unknown_metadata or unknown_context or required.keys() & answer.context_actions.keys():
         return "unknown"
     if missing:
         return "unknown" if fact.state == "inapplicable" else "conditional"
     if fact.state == "inapplicable":
-        return "inapplicable"
+        # A scoped absence can itself depend on a prerequisite. Scope alone
+        # cannot establish the prerequisite or remove a competing finding.
+        if fact.conditions:
+            return ("opposing_inapplicable" if answer.state == "conditional"
+                    and frozenset(answer.conditions) == frozenset(fact.conditions)
+                    else "conditional")
+        return "opposing_inapplicable"
+    if answer.state == "explicit_absence" and fact.state in {
+            "permit", "prohibit", "require", "conditional"}:
+        # A scoped affirmative term is present in the instrument even when
+        # exercising a grant or performing a duty depends on conditions.
+        return "conflict"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
@@ -148,8 +162,9 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                          and fact.projection.get("source_predicate") == "condition"))):
             return "supported"
         return "conditional"
-    if answer.state == "explicit_absence" and fact.state in {"permit", "prohibit", "require"}:
-        return "conflict"
+    if fact.state == "explicit_absence" and answer.state == "prohibit":
+        # No express grant does not establish an express prohibition.
+        return "unknown"
     if fact.state == answer.state:
         return "supported"
     return "conflict"
@@ -194,13 +209,17 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
                   if any(fact.state == "prohibit" and fact.conditions
                          for fact, result in zip(facts, outcomes) if result == "conflict")
                   else f"{evidence_article} {evidence_label} conflicts with this choice.")
+    elif "opposing_inapplicable" in outcomes:
+        outcome, reason = "inapplicable", (
+            f"The {evidence_label} affirmatively marks this attribute inapplicable in this context.")
     elif "inapplicable" in outcomes and "unknown" not in outcomes:
         outcome, reason = "inapplicable", f"The {evidence_label} does not apply in this context."
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     assert outcome in _OUTCOMES
     return {"outcome": outcome,
-            "evidence": [{**fact.to_dict(), "evaluation_outcome": fact_outcome}
+            "evidence": [{**fact.to_dict(), "evaluation_outcome": (
+                "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
                          for fact, fact_outcome in zip(facts, outcomes)],
             "reason": reason}
 
@@ -265,20 +284,80 @@ class SelectionSession:
 
     def __init__(self, snapshot: KnowledgeSnapshot):
         require(isinstance(snapshot, KnowledgeSnapshot)
-                and (snapshot.qualification != "selected-sces" or snapshot._validated_export),
-                "selected recommendations require a validated qualified export snapshot")
+                and (snapshot.qualification != "selected-sces" or snapshot._validated_export)
+                and (snapshot.question_vocabulary_qualification != "selected-sces"
+                     or (snapshot.qualification == "selected-sces"
+                         and snapshot._validated_export)),
+                "selected recommendations or question wording require a validated qualified export snapshot")
         self.snapshot = snapshot
         self.definitions = {item.id: item for item in snapshot.definitions}
         self.answers: dict[str, SelectionAnswer] = {}
         self.context_skips: set[tuple[str, str]] = set()
         self.history: list[dict] = []
 
+    @classmethod
+    def from_saved(cls, snapshot: KnowledgeSnapshot, saved: Mapping):
+        """Restore active and inactive decisions from a validated saved result."""
+        require(isinstance(saved, dict) and saved.get("knowledge_revision") == snapshot.revision,
+                "saved selection knowledge revision differs from the current snapshot")
+        active = saved.get("answers")
+        inactive = saved.get("inactive_answers", [])
+        skips = saved.get("applicability_skips", [])
+        require(isinstance(active, list) and isinstance(inactive, list)
+                and isinstance(skips, list), "invalid saved selection state")
+        session = cls(snapshot)
+        saved_fields = {"attribute_id", "state", "strength", "conditions",
+                        "context", "context_actions"}
+        for row in (*active, *inactive):
+            require(isinstance(row, dict)
+                    and set(row) in (saved_fields,
+                                     saved_fields | {"applicability_confirmation"}),
+                    "invalid saved selection answer")
+            identifier = row["attribute_id"]
+            require(isinstance(identifier, str) and identifier in session.definitions
+                    and identifier not in session.answers,
+                    "duplicate or unknown saved selection answer")
+            # Existing answers are revocable even while their prerequisite is
+            # inactive. The placeholder permits the ordinary answer validator
+            # to check every saved field without inventing a temporary choice.
+            session.answers[identifier] = SelectionAnswer(identifier, "no_preference")
+            session.answer(identifier, row["state"], strength=row["strength"],
+                           conditions=row["conditions"], context=row["context"],
+                           context_actions=row["context_actions"],
+                           applicability_confirmation=row.get("applicability_confirmation"))
+        for item in skips:
+            require(isinstance(item, dict)
+                    and set(item) == {"attribute_id", "dimension"},
+                    "invalid saved applicability skip")
+            identifier, dimension = item["attribute_id"], item["dimension"]
+            require(isinstance(identifier, str) and identifier in session.answers
+                    and session.answers[identifier].state != "no_preference"
+                    and isinstance(dimension, str) and dimension
+                    and dimension not in session.answers[identifier].context
+                    and dimension not in session.answers[identifier].context_actions
+                    and any(dimension in _required_context(fact)
+                            for candidate in snapshot.candidates
+                            for fact in candidate.facts.get(identifier, ())),
+                    "saved applicability skip does not match an answered scope")
+            session.context_skips.add((identifier, dimension))
+        current = session.progress()
+        normalized_active = [{**row, "applicability_confirmation":
+                              row.get("applicability_confirmation")} for row in active]
+        normalized_inactive = [{**row, "applicability_confirmation":
+                                row.get("applicability_confirmation")} for row in inactive]
+        require(current["answers"] == normalized_active
+                and current["inactive_answers"] == normalized_inactive
+                and current["applicability_skips"] == skips,
+                "saved selection activation or applicability differs from current knowledge")
+        session.history.clear()
+        return session
+
     def _active_answers(self) -> dict[str, SelectionAnswer]:
         active: dict[str, SelectionAnswer] = {}
         pending = dict(self.answers)
         while pending:
             states = {key: answer.state for key, answer in active.items()}
-            ready = [key for key in pending if self.definitions[key].applies(states)]
+            ready = [key for key in pending if self.definitions[key].applies(states, self.definitions)]
             if not ready:
                 break
             for key in ready:
@@ -293,7 +372,8 @@ class SelectionSession:
         require(state in definition.options, f"invalid answer for {attribute_id}: {state}")
         require(strength in STRENGTHS, f"invalid requirement strength: {strength}")
         require(attribute_id in self.answers
-                or definition.applies({key: answer.state for key, answer in self._active_answers().items()}),
+                or definition.applies({key: answer.state for key, answer in self._active_answers().items()},
+                                      self.definitions),
                 f"question is not active: {attribute_id}")
         require(isinstance(conditions, (list, tuple))
                 and all(isinstance(item, str) and item.strip() for item in conditions),
@@ -385,10 +465,13 @@ class SelectionSession:
                              "candidate_count": progress["candidate_count"]})
         return progress
 
-    def _context_values(self, attribute_id: str, *, ignore_context=False) -> dict[str, set[str]]:
+    def _context_values(self, attribute_id: str, *, ignore_context=False,
+                        revising_dimension=None) -> dict[str, set[str]]:
         """Qualified scope values in candidates not excluded by other answers."""
         active = self._active_answers()
-        if ignore_context:
+        require(not (ignore_context and revising_dimension is not None),
+                "invalid applicability revision probe")
+        if ignore_context or revising_dimension is not None:
             # Revision choices must remain available when this very answer
             # excluded the only candidate carrying the scoped fact. Keep
             # all other mandatory exclusions in force.
@@ -403,20 +486,29 @@ class SelectionSession:
             remaining = {item["id"] for item in self.inspect_candidates()
                          if item["tier"] != "excluded"}
         answer = active[attribute_id]
+        if revising_dimension is not None:
+            # Withdraw only this dimension for the revision probe. Other
+            # selected material/activity scopes continue to bound the menu.
+            answer = SelectionAnswer(
+                answer.attribute_id, answer.state, answer.strength,
+                answer.conditions,
+                {key: value for key, value in answer.context.items()
+                 if key != revising_dimension},
+                {key: value for key, value in answer.context_actions.items()
+                 if key != revising_dimension}, answer.direction)
         current = answer.context
         values: dict[str, set[str]] = {}
         for candidate in self.snapshot.candidates:
             if candidate.id not in remaining:
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
-                if fact.state in {"unresolved", "inapplicable"}:
+                if fact.state == "unresolved":
                     continue
+                # Scoped absence can be the only finding that names a
+                # dimension needed to resolve a competing grant.
                 if not ignore_context and _fact_outcome(fact, answer) == "inapplicable":
                     continue
                 required = _required_context(fact)
-                if not ignore_context and any(
-                        (attribute_id, key) in self.context_skips for key in required):
-                    continue
                 if not ignore_context and any(
                         key in current and current[key] != value
                         for key, value in required.items()):
@@ -426,16 +518,26 @@ class SelectionSession:
                         for key, value in required.items()):
                     continue
                 for dimension, value in required.items():
+                    if (not ignore_context and dimension != revising_dimension
+                            and (attribute_id, dimension) in self.context_skips):
+                        continue
                     values.setdefault(dimension, set()).add(value)
         return values
 
-    def condition_sets(self, attribute_id: str):
-        """Return complete evidence condition tuples still relevant to this answer."""
+    def condition_set_details(self, attribute_id: str):
+        """Return documented conditions and their exact still-applicable scopes."""
         require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
-        other_mandatory = [answer for key, answer in self._active_answers().items()
+        active = self._active_answers()
+        other_mandatory = [answer for key, answer in active.items()
                            if key != attribute_id and answer.strength == "mandatory"
                            and answer.state != "no_preference"]
-        options = set()
+        prior = active.get(attribute_id)
+        context_probe = (SelectionAnswer(
+            attribute_id, "conditional", context=prior.context,
+            context_actions=prior.context_actions,
+            direction=_question_direction(self.definitions[attribute_id]))
+            if prior is not None and prior.state != "no_preference" else None)
+        options = {}
         for candidate in self.snapshot.candidates:
             if candidate.kind != "license" or candidate.state != "active":
                 continue
@@ -443,9 +545,20 @@ class SelectionSession:
                    for answer in other_mandatory):
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
-                if fact.conditions:
-                    options.add(tuple(fact.conditions))
-        return tuple(sorted(options))
+                if not fact.conditions:
+                    continue
+                if context_probe is not None and _fact_outcome(fact, context_probe) == "inapplicable":
+                    continue
+                conditions = tuple(fact.conditions)
+                scope = tuple(sorted(_required_context(fact).items()))
+                options.setdefault(conditions, set()).add(scope)
+        return tuple({"conditions": conditions,
+                      "scopes": [dict(scope) for scope in sorted(options[conditions])]}
+                     for conditions in sorted(options))
+
+    def condition_sets(self, attribute_id: str):
+        """Return complete evidence condition tuples still relevant to this answer."""
+        return tuple(item["conditions"] for item in self.condition_set_details(attribute_id))
 
     def answer_applicability(self, attribute_id: str, dimension: str, value: str):
         """Answer or revise a scope followup without asserting an unknown fact."""
@@ -455,10 +568,12 @@ class SelectionSession:
         values = self._context_values(attribute_id, ignore_context=True).get(dimension, set())
         require(values, "unknown applicability dimension")
         offered = self._context_values(attribute_id).get(dimension, set())
-        # A direct revision of an already answered dimension had no current
-        # prompt. Preserve its full available option set when withdrawing it.
+        # A direct revision has no current prompt. Withdraw this dimension
+        # while retaining every other selected scope, then record only the
+        # values that would actually be offered in that situation.
         if dimension in active[attribute_id].context or not offered:
-            offered = values
+            offered = self._context_values(
+                attribute_id, revising_dimension=dimension).get(dimension, set())
         actions = _applicability_actions(values)
         # Saved result replay uses null as an explicit skip. Allocate the
         # live token here so even a source value named ':unsure' is safe.
@@ -481,7 +596,8 @@ class SelectionSession:
             context.pop(dimension, None)
             # Reject only the exact options displayed in this question.
             # Other source scopes may become relevant after an earlier revision.
-            context_actions[dimension] = tuple(sorted(offered))
+            context_actions[dimension] = tuple(sorted(
+                set(context_actions.get(dimension, ())) | set(offered)))
             self.context_skips.discard((attribute_id, dimension))
         else:
             context[dimension] = value
@@ -517,6 +633,10 @@ class SelectionSession:
             labels = {value: _plain_context(value) for value in choices}
             labels.update({actions["other"]: "A different situation",
                            actions["unsure"]: "I'm not sure"})
+            label_counts = Counter(labels.values())
+            labels = {value: (f"{label} [exact: {value}]"
+                              if label_counts[label] > 1 else label)
+                      for value, label in labels.items()}
             return {
                 "id": f"{attribute_id}.context.{dimension}",
                 "kind": "applicability", "attribute_id": attribute_id,
@@ -586,37 +706,46 @@ class SelectionSession:
         states = []
         scoped_candidates = 0
         by_id = {item.id: item for item in self.snapshot.candidates}
+        direction = _question_direction(definition)
+        probes = [SelectionAnswer(definition.id, option, direction=direction)
+                  for option in definition.options if option != "no_preference"]
+        if "conditional" in definition.options:
+            condition_sets = sorted({tuple(fact.conditions)
+                                     for record in candidates
+                                     for fact in by_id[record["id"]].facts.get(definition.id, ())
+                                     if fact.conditions})
+            probes.extend(SelectionAnswer(definition.id, "conditional",
+                                          conditions=conditions, direction=direction)
+                          for conditions in condition_sets)
         for record in candidates:
             candidate = by_id[record["id"]]
             facts = candidate.facts.get(definition.id, ())
-            # Count a candidate as known only if the same evaluator used
-            # for answers can reach a definite result. An unresolved
-            # parallel finding can defeat an otherwise generic grant.
-            probes = (option for option in definition.options
-                      if option != "no_preference")
-            if any(_evaluate_one(candidate, SelectionAnswer(
-                    definition.id, option, direction=_question_direction(definition))
-                    )["outcome"] == "unknown" for option in probes):
-                states.append(None)
-                continue
+            # The key is the actual evaluator's result for every reachable
+            # answer, including documented conditional choices. Raw claim
+            # predicates can differ while producing the same user outcome.
+            outcomes = tuple(_evaluate_one(candidate, answer)["outcome"]
+                             for answer in probes)
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
-            # The same nominal grant with and without conditions can answer
-            # a user's requirement differently; both are question signal.
-            values = {(fact.state, frozenset(fact.conditions),
-                       _conditional_supports(fact, _question_direction(definition))
-                       if fact.state == "conditional" or fact.conditions else False)
-                      for fact in usable}
-            if qualified and all(not _usable_for_default_question(fact)
-                                 for fact in qualified):
+            state = outcomes if usable and any(
+                outcome not in {"unknown", "inapplicable"} for outcome in outcomes) else None
+            if state is None and qualified and len(usable) < len(qualified):
                 scoped_candidates += 1
-            states.append(next(iter(values)) if len(values) == 1 else None)
+            states.append(state)
         total_pairs = max(1, len(states) * (len(states) - 1) / 2)
         counts = Counter(state for state in states if state is not None)
         known = sum(counts.values())
         unknown = len(states) - known - scoped_candidates
-        distinct = (known * known - sum(count * count for count in counts.values())) / 2
+        # An unknown option is never evidence of a different legal answer.
+        # Compare only options resolved on both sides; documented outcomes
+        # versus wholly unknown candidates contribute the smaller signal below.
+        distinct = sum(left_count * right_count
+                       for i, (left, left_count) in enumerate(counts.items())
+                       for right, right_count in list(counts.items())[i + 1:]
+                       if any(a != b and a not in {"unknown", "inapplicable"}
+                              and b not in {"unknown", "inapplicable"}
+                              for a, b in zip(left, right)))
         known_unknown = known * unknown
         # Scoped findings are question signal, not generic proof. They justify
         # asking the attribute and then a precise applicability followup, but
@@ -635,22 +764,81 @@ class SelectionSession:
             "scoped_candidates": scoped_candidates,
         }
 
-    def _unlock_signal(self, attribute_id, candidates, seen=frozenset()):
-        """Information available after answering an activating prerequisite."""
+    def _unlock_signal(self, attribute_id, score_for, memo, seen=frozenset(), possible=None):
+        """Best information reachable under every prerequisite on a question path."""
         if attribute_id in seen:
             return None
+        if possible is None:
+            possible = {key: (frozenset((self.answers[key].state,))
+                              if key in self.answers else frozenset(definition.options))
+                        for key, definition in self.definitions.items()}
+        memo_key = (attribute_id, tuple(sorted(
+            (key, tuple(sorted(states))) for key, states in possible.items())))
+        if memo_key in memo:
+            return memo[memo_key]
         seen = seen | {attribute_id}
         best = None
-        parent = self.definitions[attribute_id]
+
+        def constrain_ancestors(identifier, choices, via):
+            # A child can require every activate_when parent and one
+            # activate_any parent. Explore feasible OR paths while intersecting
+            # shared ancestor choices, so an impossible path earns no score.
+            budget = [256]
+
+            def search(pending, choices, visited):
+                budget[0] -= 1
+                if budget[0] < 0:
+                    return []
+                if not pending:
+                    return [choices]
+                current, forced = pending[-1]
+                pending = pending[:-1]
+                if current in visited:
+                    return search(pending, choices, visited)
+                visited = visited | {current}
+                definition = self.definitions[current]
+                narrowed = dict(choices)
+                for parent, states in definition.activate_when.items():
+                    eligible = frozenset(
+                        state for state in narrowed[parent]
+                        if definition.prerequisite_matches(
+                            parent, state, self.definitions, states=states))
+                    if not eligible:
+                        return []
+                    narrowed[parent] = eligible
+                    pending = pending + [(parent, None)]
+                alternatives = (definition.activate_any.items()
+                                if forced is None else ((forced, definition.activate_any[forced]),))
+                if not definition.activate_any:
+                    return search(pending, narrowed, visited)
+                paths = []
+                for parent, states in alternatives:
+                    eligible = frozenset(
+                        state for state in narrowed[parent]
+                        if definition.prerequisite_matches(
+                            parent, state, self.definitions, states=states))
+                    if not eligible:
+                        continue
+                    branch = dict(narrowed)
+                    branch[parent] = eligible
+                    paths.extend(search(pending + [(parent, None)], branch, visited))
+                    if len(paths) >= 32:
+                        break
+                return paths[:32]
+
+            return search([(identifier, via)], dict(choices), frozenset())
+
         for child in self.snapshot.definitions:
-            options = child.activate_when.get(attribute_id, ())
-            if not options or not set(options) & set(parent.options):
+            if attribute_id not in child.activate_when and attribute_id not in child.activate_any:
                 continue
-            direct = self._score_question(child, candidates)
-            nested = self._unlock_signal(child.id, candidates, seen)
-            for item in (direct, nested):
-                if item is not None and (best is None or item["score"] > best["score"]):
-                    best = item
+            via = attribute_id if attribute_id in child.activate_any else None
+            for narrowed in constrain_ancestors(child.id, possible, via):
+                direct = None if child.id in self.answers else score_for(child.id)
+                nested = self._unlock_signal(child.id, score_for, memo, seen, narrowed)
+                for item in (direct, nested):
+                    if item is not None and (best is None or item["score"] > best["score"]):
+                        best = item
+        memo[memo_key] = best
         return best
 
     def next_question(self):
@@ -660,12 +848,21 @@ class SelectionSession:
         active = self._active_answers()
         states = {key: answer.state for key, answer in active.items()}
         candidates = [item for item in self.inspect_candidates() if item["tier"] != "excluded"]
+        direct_scores = {}
+        unlock_scores = {}
+
+        def score_for(identifier):
+            if identifier not in direct_scores:
+                direct_scores[identifier] = self._score_question(
+                    self.definitions[identifier], candidates)
+            return direct_scores[identifier]
+
         scores = []
         for definition in self.snapshot.definitions:
-            if definition.id in self.answers or not definition.applies(states):
+            if definition.id in self.answers or not definition.applies(states, self.definitions):
                 continue
-            item = self._score_question(definition, candidates)
-            unlock = self._unlock_signal(definition.id, candidates)
+            item = score_for(definition.id)
+            unlock = self._unlock_signal(definition.id, score_for, unlock_scores)
             if unlock is not None:
                 unlock_score = 0.5 * unlock["score"] / (
                     1 + 0.3 * (definition.complexity - 1))
@@ -686,7 +883,15 @@ class SelectionSession:
         # Comparable information values favor shorter, simpler questions.
         near = [item for item in scores if item["score"] >= 0.95 * best]
         chosen = min(near, key=lambda item: (item["complexity"], -item["score"], item["attribute_id"]))
-        return {**self.definitions[chosen["attribute_id"]].to_dict(),
+        definition = self.definitions[chosen["attribute_id"]]
+        question = definition.to_dict()
+        # Selected term claims do not qualify arbitrary catalog consequences.
+        if self.snapshot.question_vocabulary_qualification not in {"selected-sces", "synthetic"}:
+            question["consequences"] = {}
+            question["option_labels"] = {
+                option: DEFAULT_DECISION_LABELS.get(option, option.replace("_", " "))
+                for option in definition.options}
+        return {**question,
                 "selection_score": round(chosen["score"], 8),
                 "known_candidates": chosen["known_candidates"],
                 "unknown_candidates": chosen["unknown_candidates"],
@@ -751,11 +956,23 @@ class SelectionSession:
                         for candidate in active_candidates}
             conflicts = [key for key in mandatory
                          if any(row[key] == "conflict" for row in outcomes.values())]
-            single_revision_suffices = any(
-                any(all(other_key == key or outcome != "conflict"
-                        for other_key, outcome in row.items())
-                    for row in outcomes.values())
-                for key in conflicts)
+            # A parent answer can activate several conflicting details even
+            # when the parent itself has no contrary evidence. Recompute the
+            # whole active set after revising each substantive answer.
+            for key, answer in active.items():
+                if answer.state == "no_preference":
+                    continue
+                revised = SelectionSession(self.snapshot)
+                revised.answers = dict(self.answers)
+                revised.context_skips = set(self.context_skips)
+                revised.answers[key] = SelectionAnswer(
+                    key, "no_preference", answer.strength)
+                revised.context_skips = {item for item in revised.context_skips
+                                         if item[0] != key}
+                if any(item["tier"] != "excluded"
+                       for item in revised.inspect_candidates()):
+                    single_revision_suffices = True
+                    break
         return {
             **self.progress(),
             "status": ("no_substantive_answers" if not substantive
@@ -772,6 +989,8 @@ class SelectionSession:
                                     if recommended is None or item["id"] != recommended["id"]),
                                    key=_evidence_rank_key)[:10],
             "conflicting_requirements": conflicts,
+            "excluded_candidates": [item for item in records if item["tier"] == "excluded"]
+            if not eligible else [],
             "single_revision_suffices": single_revision_suffices if not eligible else None,
             "reconsideration": (
                 "Revise one evidenced conflicting requirement or consider custom generation."
@@ -783,10 +1002,9 @@ class SelectionSession:
         }
 
     def to_dict(self):
+        progress = self.progress()
         return {"knowledge_revision": self.snapshot.revision,
-                "answers": [answer.to_dict() for answer in self.answers.values()],
-                "applicability_skips": [
-                    {"attribute_id": attribute, "dimension": dimension}
-                    for attribute, dimension in sorted(self.context_skips)
-                ],
-                "history": list(self.history), "progress": self.progress()}
+                "answers": progress["answers"],
+                "inactive_answers": progress["inactive_answers"],
+                "applicability_skips": progress["applicability_skips"],
+                "history": list(self.history), "progress": progress}

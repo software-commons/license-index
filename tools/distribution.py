@@ -246,6 +246,23 @@ BUNDLE_SUPPORT = {
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
+# Files introduced with the adaptive engines have no counterpart in a
+# pre-engine distribution. Preserve the previous producer's support member set
+# when rebundling that validated legacy archive.
+ADAPTIVE_BUNDLE_SUPPORT = set(LICENSING_CATALOGS) | {
+    "docs/ADAPTIVE_LICENSING.md",
+    "schemas/domain/generated-license-spec-v1.schema.json",
+    "schemas/domain/generated-license-provenance-v1.schema.json",
+    "schemas/domain/generated-license-review-v1.schema.json",
+    "schemas/domain/licensing-snapshot-v1.schema.json",
+    "schemas/domain/licensing-snapshot-manifest-v1.schema.json",
+    "tools/clause_library.py", "tools/clause_records.py",
+    "tools/generated_schema.py", "tools/generation_engine.py",
+    "tools/licensing_cli.py", "tools/licensing_framework.py",
+    "tools/selection_engine.py",
+}
+assert ADAPTIVE_BUNDLE_SUPPORT <= BUNDLE_SUPPORT
+
 ARCHIVED_LICENSING_PROJECTION = (
     "licensing/qualified-snapshot-v1.json",
     "licensing/selected-claims-v1.json",
@@ -1216,7 +1233,7 @@ def _selected_licensing_claims(claims):
 def legacy_licensing_inputs(catalog, report, claims):
     """Use only an empty engine catalog with a pre-engine qualified release."""
     from .clause_library import ClauseLibrary
-    from .clause_records import read_clause_record_bytes
+    from .clause_records import assemble_clause_catalog, read_clause_record_bytes
     from .licensing_framework import load_attribute_bindings, load_category_prompts, load_definitions
 
     require(report is not None, "legacy licensing inputs require an active release")
@@ -1229,7 +1246,7 @@ def legacy_licensing_inputs(catalog, report, claims):
     clauses = _exact_file(catalog.root / LICENSING_CATALOGS[2])
     load_definitions(definitions)
     load_category_prompts(definitions)
-    raw_library = decode(clauses)
+    raw_library = assemble_clause_catalog(clauses, {})
     library = ClauseLibrary(raw_library, selected_claims=(), eligible_entities=())
     selected_bindings = load_attribute_bindings(bindings, library.knowledge_revision)
     require(not selected_bindings and not library.clauses and not library.rules
@@ -1252,15 +1269,17 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
     definitions_path, bindings_path, library_path = (catalog.root / name
                                                      for name in LICENSING_CATALOGS)
     if not any(path.exists() for path in (definitions_path, bindings_path, library_path)):
-        if report is not None:
-            # A release with frozen adaptive inputs cannot be treated as legacy
-            # merely because the working copies were removed.
-            licensing_catalog_bytes(catalog, report)
+        # A selected engine claim requires frozen catalogs regardless of
+        # whether this tree contains the Python engine package.
+        require(not _selected_licensing_claims(claims),
+                "selected licensing facts require catalogs at the frozen qualified source")
+        # Check orphan records even for a legacy offline directory. A release
+        # with frozen adaptive inputs must also retain its working headers.
+        licensing_catalog_bytes(catalog, report)
         if not (catalog.root / "tools/licensing_framework.py").exists():
             # Older data-only fixtures and discovery inputs have no engine package.
             return {"attributes": 0, "clauses": 0, "composition_rules": 0}
-        require((catalog.root / DISCOVERY_EXPORT).is_file()
-                and not _selected_licensing_claims(claims),
+        require((catalog.root / DISCOVERY_EXPORT).is_file(),
                 "licensing catalogs are required outside a legacy offline bundle")
         # A legacy archive has no adaptive projection or selected licensing facts.
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}
@@ -1281,9 +1300,10 @@ def validate_licensing_inputs(catalog, report, claims, *, catalog_bytes=None):
                            if report is not None else ()))
     library.validate_rule_references(definitions)
     if report is not None:
-        require(library.knowledge_revision == report["release"],
-                "clause library knowledge revision differs from qualified release")
-        bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"], report["release"],
+        # The frozen catalog reference names its own revision. The selected
+        # claim inventory and projection are bound separately to this release.
+        bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"],
+                                           library.knowledge_revision,
                                            selected_claims=claims)
         KnowledgeSnapshot._from_pinned_export(
             qualified_export(catalog, report, claims), definitions,
@@ -1348,16 +1368,16 @@ def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_b
     catalog_bytes = catalog_bytes if catalog_bytes is not None else licensing_catalog_bytes(catalog, report)
     require(catalog_bytes is not None, "licensing catalogs are required for projection")
     definitions = load_definitions(catalog_bytes["licensing/attributes/v1.json"])
+    catalog_revision = decode(catalog_bytes["licensing/clauses/v1.json"])["knowledge_revision"]
     bindings = load_attribute_bindings(catalog_bytes["licensing/attribute-bindings/v1.json"],
-                                       report["release"], selected_claims=checked_claims)
+                                       catalog_revision, selected_claims=checked_claims)
     selected_export = qualified_export(catalog, report, checked_claims)
     projection = KnowledgeSnapshot._from_pinned_export(
         selected_export, definitions, bindings=bindings, bindings_reviewed=True,
         question_vocabulary_qualification="frozen-source-unselected")
     payload = encode(projection.to_dict())
     claims_payload = encode(checked_claims)
-    entities_payload = encode([row for row in selected_export["entities"]
-                               if row["kind"] in {"clause", "composition-profile"}])
+    entities_payload = encode(selected_export["entities"])
     manifest = {
         "schema_version": "1.0.0", "status": "checked-development-projection",
         "release": report["release"], "source_commit": report["source_commit"],
@@ -1462,16 +1482,23 @@ def bundle(catalog, output, *, policy=None):
     elif catalog_bytes is None:
         # A validated pre-engine release and its extracted offline bundle have
         # no adaptive catalogs to read or rebundle.
-        files.difference_update(LICENSING_CATALOGS)
+        # Current checkouts may run a pre-engine qualified release while
+        # shipping the new launcher. Include its installed modules, but never
+        # invent absent members when rebundling an older extracted archive.
+        files.difference_update(
+            name for name in ADAPTIVE_BUNDLE_SUPPORT
+            if name in LICENSING_CATALOGS or not (root / name).is_file())
     data = BytesIO()
+    projected = (licensing_projection_artifacts(
+        catalog, report, checked_claims, catalog_bytes=catalog_bytes)
+        if report is not None and catalog_bytes is not None else {})
+    files.update(projected)
     with ZipFile(data, "w") as archive:
         archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))
-        if report is not None and catalog_bytes is not None:
-            for name, payload in licensing_projection_artifacts(
-                    catalog, report, checked_claims, catalog_bytes=catalog_bytes).items():
-                archive_entry(archive, name, payload)
         for name in sorted(files):
-            archive_entry(archive, name, catalog_bytes[name] if catalog_bytes and name in catalog_bytes
-                          else _exact_file(local_path(root, name)))
+            payload = (projected[name] if name in projected else
+                       catalog_bytes[name] if catalog_bytes and name in catalog_bytes else
+                       _exact_file(local_path(root, name)))
+            archive_entry(archive, name, payload)
     write_license(Path(output), data.getvalue())
     return {"output": str(output), "software_version": VERSION, "status": QUALIFICATION_SCOPE}

@@ -5,25 +5,27 @@ No fixture in this module represents a claim about an actual license.
 
 import json
 import random
+import time
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
 from tools.licensing_framework import (
-    AttributeDefinition, KnowledgeSnapshot, load_attribute_bindings, load_definitions,
+    AttributeDefinition, KnowledgeSnapshot, load_attribute_bindings, load_category_prompts, load_definitions,
 )
 from tools.records import DataError, encode
 from tools.licensing_cli import _format_selection, _read_condition_choice
 from tools.selection_engine import SelectionSession
 
 
-def definition(identifier, *, complexity=1, options=None, activate_when=None):
+def definition(identifier, *, complexity=1, options=None, activate_when=None, direction=None):
     return AttributeDefinition(
         id=identifier, category="synthetic", question=f"What about {identifier}?",
         complexity=complexity,
         options=tuple(options or ("permit", "prohibit", "conditional", "no_preference")),
         activate_when=activate_when or {},
+        direction=direction,
     )
 
 
@@ -54,6 +56,49 @@ def fixture():
 
 
 class FrameworkTests(unittest.TestCase):
+    def test_activation_chain_has_reported_depth_limit_before_recursion(self):
+        definitions = tuple(definition(
+            f"q{index}", activate_when=(
+                {f"q{index - 1}": ("permit",)} if index else {}))
+            for index in range(65))
+        with self.assertRaisesRegex(DataError, "supported depth 64"):
+            load_definitions(encode({
+                "version": "1.0.0",
+                "attributes": [item.to_dict() for item in definitions]}))
+        with self.assertRaisesRegex(DataError, "supported depth 64"):
+            KnowledgeSnapshot.from_fixture(definitions, [])
+
+    def test_shared_ancestors_do_not_multiply_question_search(self):
+        definitions = []
+        for level in range(32):
+            parents = ({f"layer{level - 1}{side}": ("permit",)
+                        for side in ("a", "b")} if level else {})
+            for side in ("a", "b"):
+                definitions.append(definition(
+                    f"layer{level}{side}", activate_when=parents))
+        snapshot = KnowledgeSnapshot.from_fixture(tuple(definitions), [
+            {"id": "a", "name": "A", "facts": {"layer31a": "permit"}},
+            {"id": "b", "name": "B", "facts": {"layer31a": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        started = time.monotonic()
+        question = session.next_question()
+        self.assertIn(question["id"], {"layer0a", "layer0b"})
+        self.assertLess(time.monotonic() - started, 15)
+
+    def test_offline_condition_menu_labels_archive_observations_on_revision(self):
+        from types import SimpleNamespace
+        session = SimpleNamespace(
+            snapshot=SimpleNamespace(qualification="archive-observation"),
+            condition_set_details=lambda _attribute: (
+                {"conditions": ("retain notice",), "scopes": ()},))
+        with patch("tools.licensing_cli._print_line") as printed, patch(
+                "tools.licensing_cli._read_line", return_value=""):
+            self.assertEqual(_read_condition_choice(
+                session, "use", prior=("older choice",)), ("older choice",))
+        self.assertIn("Unverified archived condition sets for this question:",
+                      [call.args[0] for call in printed.call_args_list])
+
     def test_progress_and_result_disclose_question_vocabulary_status(self):
         snapshot = KnowledgeSnapshot("fixture", (definition("use"),), (),
                                      "synthetic", "a" * 40,
@@ -62,6 +107,12 @@ class FrameworkTests(unittest.TestCase):
         for record in (session.progress(), session.result()):
             self.assertEqual(record["question_vocabulary_qualification"],
                              "unqualified-working-tree")
+
+    def test_archive_cannot_claim_selected_question_wording(self):
+        snapshot = KnowledgeSnapshot("archive", (definition("use_software"),), (),
+                                     "archive-observation", "a" * 40, "selected-sces")
+        with self.assertRaisesRegex(DataError, "question wording"):
+            SelectionSession(snapshot)
 
     def test_each_fact_retains_its_own_applicability_outcome(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),
@@ -208,6 +259,12 @@ class FrameworkTests(unittest.TestCase):
         self.assertFalse(missing_canonical.candidates[0].facts)
         entity["identity_scope"]["revision"] = "b" * 64
         claim["scope"]["provenance"] = "b" * 64
+        # Two explicit digests on one selected claim must agree. The bare
+        # revision for A cannot be rescued by provenance for canonical B.
+        conflicting = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertFalse(conflicting.candidates[0].facts)
+        claim["scope"]["revision"] = "dated-publisher-edition"
         bridged = KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),))
         self.assertEqual(bridged.candidates[0].facts["use_software"][0].state, "permit")
@@ -215,6 +272,21 @@ class FrameworkTests(unittest.TestCase):
         entity["identity_scope"]["revision"] = "a" * 64
         self.assertEqual(KnowledgeSnapshot._from_pinned_export(
             export, (definition("use_software"),)).candidates[0].id, identifier)
+        entity["identity_scope"]["revision"] = "epl-20"
+        claim["scope"]["revision"] = "epl-20"
+        claim["scope"]["provenance"] = "sha256:" + "c" * 64
+        token_bound = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertEqual(token_bound.candidates[0].facts["use_software"][0].state,
+                         "permit")
+        claim["scope"]["revision"] = "epl-10"
+        claim["scope"]["provenance"] = "epl-20"
+        wrong_token = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        self.assertFalse(wrong_token.candidates[0].facts)
+        claim["scope"].pop("revision")
+        self.assertFalse(KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),)).candidates[0].facts)
 
     def test_historical_tagged_term_does_not_disable_active_selection(self):
         active_id, historical_id = uuid4().hex, uuid4().hex
@@ -316,9 +388,22 @@ class FrameworkTests(unittest.TestCase):
                 load_definitions(json.dumps({"version": "1.0.0",
                                              "attributes": rows}).encode())
         rows[0]["options"].append("conditional")
+        rows[1]["activate_when"] = {"parent": ["require"]}
+        with self.assertRaisesRegex(DataError, "unreachable licensing question activation"):
+            load_definitions(json.dumps({"version": "1.0.0",
+                                         "attributes": rows}).encode())
         rows[1]["activate_when"] = {"parent": ["permit"]}
-        self.assertEqual(len(load_definitions(json.dumps({
-            "version": "1.0.0", "attributes": rows}).encode())), 2)
+        loaded = load_definitions(json.dumps({
+            "version": "1.0.0", "attributes": rows}).encode())
+        self.assertEqual(len(loaded), 2)
+        by_id = {item.id: item for item in loaded}
+        self.assertTrue(by_id["child"].applies({"parent": "conditional"}, by_id))
+        rows[0]["options"] = ["require", "conditional", "no_preference"]
+        rows[1]["activate_when"] = {"parent": ["require"]}
+        loaded = load_definitions(json.dumps({
+            "version": "1.0.0", "attributes": rows}).encode())
+        by_id = {item.id: item for item in loaded}
+        self.assertTrue(by_id["child"].applies({"parent": "conditional"}, by_id))
 
     def test_binding_manifest_is_release_pinned(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attribute-bindings/v1.json"
@@ -355,6 +440,35 @@ class FrameworkTests(unittest.TestCase):
                     parameters={"value": rule},
                 )
 
+    def test_unverified_archive_defers_regex_compilation(self):
+        pattern = "a{9999999999999999999999999999999999999}"
+        source = {"version": "1.0.0", "attributes": [{
+            "id": "format_rule", "category": "synthetic", "question": "What format?",
+            "complexity": 1, "options": ["permit", "no_preference"],
+            "parameters": {"value": {"type": "string", "prompt": "Value?",
+                                     "pattern": pattern}},
+        }]}
+        source["categories"] = {"synthetic": "Set format terms?"}
+        raw = encode(source)
+        with self.assertRaisesRegex(DataError, "invalid parameter regex"):
+            load_definitions(raw)
+        deferred = load_definitions(raw, compile_patterns=False)
+        self.assertEqual(load_category_prompts(raw, compile_patterns=False),
+                         {"synthetic": "Set format terms?"})
+        with self.assertRaisesRegex(DataError, "invalid parameter regex"):
+            load_category_prompts(raw)
+        self.assertEqual(deferred[0].parameters["value"]["pattern"], pattern)
+        archived = fixture().to_dict()
+        archived["qualification"] = "selected-sces"
+        archived["question_vocabulary_qualification"] = "selected-sces"
+        archived["definitions"] = [deferred[0].to_dict()]
+        archived["candidates"] = []
+        archived["source_commit"] = "a" * 40
+        restored = KnowledgeSnapshot.from_dict(archived, verified_manifest=True)
+        self.assertEqual(restored.qualification, "archive-observation")
+        self.assertEqual(restored.question_vocabulary_qualification,
+                         "archive-observation")
+
     def test_roundtrip_requires_explicit_fixture_gate(self):
         snapshot = fixture()
         with self.assertRaises(DataError):
@@ -381,9 +495,12 @@ class FrameworkTests(unittest.TestCase):
                 "statement": "Synthetic grant for parser qualification.",
                 "conditions": [], "limitations": ["Only this synthetic fixture."],
             },
-            "dependencies": [{"basis": {"kind": "source", "id": "synthetic", "revision": 1},
-                              "relation": "support", "citation": {"locator": "fixture"}}],
+            "dependencies": [{"claim": {"kind": "claim", "id": "tagged", "revision": 1},
+                              "basis": {"kind": "source", "id": "synthetic", "revision": 1},
+                              "relation": "support", "citation": {"locator": "fixture", "modality": "permitted"}}],
         }
+        tagged["dependencies"][0]["claim"]["id"] = tagged["claim"]["id"]
+        tagged["dependencies"][0]["claim"]["revision"] = tagged["claim"]["revision"]
         legacy = {"claim": {**tagged["claim"], "id": "legacy", "scope": {}, "value": "permit"}}
         export = {"release": report, "entities": [{
             "id": identifier, "name": "Synthetic", "kind": "license", "state": "active",
@@ -654,13 +771,55 @@ class FrameworkTests(unittest.TestCase):
             "require", "conditional", "explicit_absence", "no_preference"))
         session = SelectionSession(KnowledgeSnapshot._from_pinned_export(
             export, (terms,)))
-        self.assertEqual(session.next_question()["distinct_known_states"], 2)
+        self.assertIsNone(session.next_question())
+        self.assertIsNone(session._score_question(
+            terms, session.inspect_candidates()))
         session.answer("source_disclosure", "conditional", strength="mandatory",
                        conditions=["on distribution"])
         outcomes = {row["name"]: row["evaluations"]["source_disclosure"]["outcome"]
                     for row in session.inspect_candidates()}
         self.assertEqual(outcomes, {"condition": "supported",
                                     "notice-obligation": "supported"})
+
+    def test_selected_normative_explicit_absence_keeps_its_conditions(self):
+        identifier = uuid4().hex
+        conditions = ["Only when this exact notice governs the work."]
+        claim = {"id": "bounded-absence", "revision": 1,
+                 "predicate": "explicit-absence", "category": "normative",
+                 "polarity": "affirmative", "modality": "conditional",
+                 "subject": "e-" + identifier,
+                 "scope": {"licensing-attribute": "warranty_disclaimer",
+                           "activity": "supplying-covered-software"},
+                 "value": json.dumps({
+                     "schema": "software-commons/license-attribute-v1",
+                     "state": "explicit_absence", "conditions": conditions,
+                     "applicability": {"activity": "supplying-covered-software"}}),
+                 "statement": "Synthetic scoped absence.",
+                 "conditions": conditions, "limitations": []}
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Scoped fixture",
+                          "kind": "license", "state": "active",
+                          "identity_scope": {}, "crosswalks": []}],
+            "claims": [{"claim": claim, "dependencies": []}]}
+        question = definition("warranty_disclaimer", options=(
+            "require", "explicit_absence", "no_preference"))
+        snapshot = KnowledgeSnapshot._from_pinned_export(export, (question,))
+        fact = snapshot.candidates[0].facts["warranty_disclaimer"][0]
+        self.assertEqual(fact.state, "explicit_absence")
+        self.assertEqual(list(fact.conditions), conditions)
+        self.assertEqual(fact.applicability["activity"],
+                         "supplying-covered-software")
+        session = SelectionSession(snapshot)
+        session.answer("warranty_disclaimer", "explicit_absence", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]
+                         ["warranty_disclaimer"]["outcome"], "conditional")
+        with self.assertRaisesRegex(DataError, "invalid normalized claim state or modality"):
+            KnowledgeSnapshot._from_pinned_export(
+                {**export, "claims": [{"claim": {**claim, "modality": "descriptive"},
+                                       "dependencies": []}]}, (question,))
 
     def test_predicate_state_mismatch_is_rejected(self):
         identifier = uuid4().hex
@@ -682,7 +841,7 @@ class FrameworkTests(unittest.TestCase):
 
     def test_reviewed_legacy_binding_gate_and_exact_claim(self):
         identifier = uuid4().hex
-        claim = {"id": "synthetic-legacy-claim", "revision": 1,
+        claim = {"kind": "claim", "id": "synthetic-legacy-claim", "revision": 1,
                  "predicate": "permission", "category": "normative",
                  "polarity": "affirmative", "modality": "permitted", "subject": "e-" + identifier,
                  "scope": {"edition": "fixture", "material": "fixture", "activity": "use"},
@@ -694,7 +853,7 @@ class FrameworkTests(unittest.TestCase):
                          "source_claim": source_ref,
                          "attribute_id": "commercial_use", "state": "permit",
                          "conditions": [], "applicability": {}}
-        mapping_claim = {"id": mapping_ref["id"], "revision": 1,
+        mapping_claim = {"kind": "claim", "id": mapping_ref["id"], "revision": 1,
                          "predicate": "attribute-mapping", "category": "derived",
                          "polarity": "affirmative", "modality": "descriptive", "subject": "e-" + identifier,
                          "scope": {}, "value": json.dumps(mapping_value),
@@ -704,13 +863,43 @@ class FrameworkTests(unittest.TestCase):
                               "source_commit": "a" * 40},
                   "entities": [{"id": identifier, "kind": "license", "state": "active",
                                 "name": "Fixture", "identity_scope": {"edition": "fixture"},
-                                "crosswalks": []}],
+                                "candidate_ids": [identifier], "crosswalks": []}],
                   "claims": [{"claim": claim, "dependencies": [{
+                      "kind": "dependency", "id": "synthetic-source-dependency",
+                      "revision": 1, "claim": source_ref,
                       "basis": {"kind": "source", "id": "synthetic-source", "revision": 1},
-                      "relation": "support", "citation": {"locator": "source text"}}]},
+                      "relation": "support", "citation": {"locator": "source text", "modality": "permitted"}}]},
                              {"claim": mapping_claim,
-                              "dependencies": [{"basis": source_ref,
+                              "dependencies": [{"kind": "dependency",
+                                                "id": "synthetic-mapping-dependency",
+                                                "revision": 1, "claim": mapping_ref,
+                                                "basis": source_ref,
                                                 "relation": "premise"}]}]}
+        for row in export["claims"]:
+            claim_record = row["claim"]
+            if not claim_record.get("scope"):
+                claim_record["scope"] = {"edition": "fixture"}
+            claim_record.setdefault("risks", [])
+            claim_record.setdefault("conditions", [])
+            claim_record.setdefault("limitations", [])
+            claim_record.setdefault("corroboration_required", False)
+            claim_record.setdefault("revalidation", {
+                "due": "2027-12-13T00:00:00Z", "triggers": ["Source change"]})
+        from tools.qualification import _binding_specs
+        entity = export["entities"][0]
+        entity.update({"identity_claim": {"kind": "claim", "id": "fixture-identity",
+                                          "revision": 1},
+                       "aliases": [], "relations": []})
+        identity_ref, predicate, value, scope = next(_binding_specs(entity))
+        export["claims"].append({"claim": {
+            **identity_ref, "predicate": predicate, "value": value, "scope": scope,
+            "subject": "e-" + identifier, "polarity": "affirmative",
+            "category": "documented", "modality": "descriptive",
+            "statement": "Synthetic fixture identity.", "conditions": [],
+            "limitations": [], "risks": [], "corroboration_required": False,
+            "revalidation": {"due": "2027-12-13T00:00:00Z",
+                             "triggers": ["Source change"]}},
+            "dependencies": []})
         binding = {"claim": source_ref, "mapping_claim": mapping_ref,
                    "attribute_id": "commercial_use", "state": "permit",
                    "conditions": [], "applicability": {}}
@@ -772,6 +961,8 @@ class FrameworkTests(unittest.TestCase):
                     self.assertEqual(archive.read(name), payload)
                 archive.extractall(extracted)
             restored, _ = load_knowledge(SimpleNamespace(root=Path(extracted).resolve()), None)
+            self.assertEqual(len(restored.candidates), 1)
+            self.assertEqual(restored.candidates[0].id, identifier)
             archived_fact = restored.candidates[0].facts["commercial_use"][0]
             self.assertEqual(archived_fact.qualification, "archive-observation")
             self.assertEqual(archived_fact.projection["mapping_claim"], mapping_ref)
@@ -786,15 +977,59 @@ class FrameworkTests(unittest.TestCase):
             export, (definition("commercial_use"),),
             bindings=[binding], bindings_reviewed=True)
         fact = snapshot.candidates[0].facts["commercial_use"][0]
+        excluded_session = SelectionSession(snapshot)
+        excluded_session.answer("commercial_use", "prohibit", strength="mandatory",
+                                context={"edition": "fixture", "material": "fixture",
+                                         "activity": "use"})
+        excluded = excluded_session.result()
+        self.assertEqual(excluded["status"], "no_candidate")
+        self.assertEqual(excluded["excluded_candidates"][0]["evaluations"]
+                         ["commercial_use"]["evidence"][0]["claim"], source_ref)
+        self.assertIn("synthetic-legacy-claim@1", _format_selection(excluded))
         self.assertEqual(fact.state, "permit")
         self.assertEqual(fact.projection["kind"], "reviewed-binding")
         self.assertEqual(fact.projection["mapping_claim"], mapping_ref)
+        qualified_source = json.loads(json.dumps(export))
+        qualified_source["claims"][0]["claim"]["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1",
+            "state": "permit", "conditions": ["covered source activity"],
+            "applicability": {"representation": "source-form"}})
+        projected = KnowledgeSnapshot._from_pinned_export(
+            qualified_source, (definition("commercial_use"),))
+        qualified_fact = projected.candidates[0].facts["commercial_use"][0]
+        self.assertEqual(qualified_fact.conditions, ("covered source activity",))
+        self.assertEqual(qualified_fact.applicability, {"representation": "source-form"})
+        conflicting = json.loads(json.dumps(qualified_source))
+        mapped = json.loads(conflicting["claims"][1]["claim"]["value"])
+        mapped["applicability"] = {"representation": "binary-form"}
+        conflicting["claims"][1]["claim"]["value"] = json.dumps(mapped)
+        with self.assertRaisesRegex(DataError, "conflicts with normalized premise"):
+            KnowledgeSnapshot._from_pinned_export(
+                conflicting, (definition("commercial_use"),))
         tagged = json.loads(json.dumps(export))
         tagged["claims"][1]["claim"]["scope"] = {
             "licensing-attribute": "commercial_use"}
         tagged_fact = KnowledgeSnapshot._from_pinned_export(
             tagged, (definition("commercial_use"),)).candidates[0].facts["commercial_use"][0]
         self.assertEqual(tagged_fact.state, "permit")
+        cross_attribute = json.loads(json.dumps(export))
+        cross_attribute["claims"][0]["claim"]["scope"]["licensing-attribute"] = "use_software"
+        cross_attribute["claims"][0]["claim"]["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1", "state": "permit",
+            "conditions": [], "applicability": {}})
+        cross_attribute["claims"][1]["claim"]["scope"] = {
+            "licensing-attribute": "commercial_use"}
+        cross_snapshot = KnowledgeSnapshot._from_pinned_export(
+            cross_attribute, (definition("use_software"), definition("commercial_use")))
+        cross_facts = cross_snapshot.candidates[0].facts
+        self.assertEqual(cross_facts["use_software"][0].scope["licensing-attribute"],
+                         "use_software")
+        self.assertEqual(cross_facts["commercial_use"][0].scope["licensing-attribute"],
+                         "commercial_use")
+        cross_attribute["claims"][1]["claim"]["scope"]["material"] = "other"
+        with self.assertRaisesRegex(DataError, "mapping scope conflicts"):
+            KnowledgeSnapshot._from_pinned_export(
+                cross_attribute, (definition("use_software"), definition("commercial_use")))
         tagged["claims"][1]["claim"]["scope"]["licensing-attribute"] = "wrong_question"
         with self.assertRaisesRegex(DataError, "unknown selected licensing attribute"):
             KnowledgeSnapshot._from_pinned_export(tagged, (definition("commercial_use"),))
@@ -805,6 +1040,38 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(from_claim.candidates[0].facts["commercial_use"][0].to_dict(),
                          fact.to_dict())
         self.assertEqual(len(snapshot.candidates[0].facts["commercial_use"]), 1)
+        wrong_premise_owner = json.loads(json.dumps(export))
+        wrong_premise_owner["claims"][1]["dependencies"][0]["claim"] = source_ref
+        with self.assertRaisesRegex(DataError, "does not bind its source"):
+            KnowledgeSnapshot._from_pinned_export(
+                wrong_premise_owner, (definition("commercial_use"),))
+        wrong_source_owner = json.loads(json.dumps(export))
+        wrong_source_owner["claims"][0]["dependencies"][0]["claim"] = mapping_ref
+        with self.assertRaisesRegex(DataError, "exact owner"):
+            KnowledgeSnapshot._from_pinned_export(
+                wrong_source_owner, (definition("commercial_use"),))
+        # Separate reviewed mapping claims can project one source term to
+        # different applicability scopes without collapsing either fact.
+        scoped = json.loads(json.dumps(export))
+        source_form = scoped["claims"][1]["claim"]
+        source_value = json.loads(source_form["value"])
+        source_value["applicability"] = {"representation": "source-form"}
+        source_form["value"] = json.dumps(source_value)
+        binary_form = json.loads(json.dumps(scoped["claims"][1]))
+        binary_form["claim"]["id"] = "synthetic-selected-mapping-binary"
+        binary_form["dependencies"][0]["claim"]["id"] = binary_form["claim"]["id"]
+        binary_value = json.loads(binary_form["claim"]["value"])
+        binary_value["applicability"] = {"representation": "binary-form"}
+        binary_form["claim"]["value"] = json.dumps(binary_value)
+        scoped["claims"].append(binary_form)
+        scoped_snapshot = KnowledgeSnapshot._from_pinned_export(
+            scoped, (definition("commercial_use"),))
+        scoped_facts = scoped_snapshot.candidates[0].facts["commercial_use"]
+        self.assertEqual(len(scoped_facts), 2)
+        self.assertEqual({fact.applicability["representation"] for fact in scoped_facts},
+                         {"source-form", "binary-form"})
+        self.assertEqual({fact.projection["mapping_claim"]["id"] for fact in scoped_facts},
+                         {"synthetic-selected-mapping", "synthetic-selected-mapping-binary"})
         unbound_digest = json.loads(json.dumps(export))
         unbound_digest["claims"][0]["claim"]["scope"]["provenance"] = "sha256:" + "a" * 64
         self.assertFalse(KnowledgeSnapshot._from_pinned_export(
@@ -829,6 +1096,15 @@ class FrameworkTests(unittest.TestCase):
         different_revision["claims"][1]["claim"]["scope"] = {"revision": "b" * 64}
         self.assertFalse(KnowledgeSnapshot._from_pinned_export(
             different_revision, (definition("commercial_use"),)).candidates[0].facts)
+        for revision in (True, 1.0, "1"):
+            forged_source = json.loads(json.dumps(export))
+            forged_source["claims"][1]["claim"]["value"] = json.dumps({
+                **mapping_value,
+                "source_claim": {**source_ref, "revision": revision}})
+            with self.subTest(revision=revision), self.assertRaisesRegex(
+                    DataError, "invalid selected attribute mapping source reference"):
+                KnowledgeSnapshot._from_pinned_export(
+                    forged_source, (definition("commercial_use"),))
         no_premise = json.loads(json.dumps(export))
         no_premise["claims"][1]["dependencies"] = []
         with self.assertRaisesRegex(DataError, "does not bind its source"):
@@ -911,7 +1187,7 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
-    def test_explicit_omission_preserves_conditioned_requirement(self):
+    def test_explicit_omission_conflicts_when_conditioned_duty_scope_matches(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("notice", options=(
             "require", "explicit_absence", "no_preference")),), [{
                 "id": "notice-required", "name": "Synthetic Notice", "facts": {
@@ -926,8 +1202,8 @@ class SelectionTests(unittest.TestCase):
                        context={"material": "covered source",
                                 "activity": "redistribute-source"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]["notice"]["outcome"],
-                         "conditional")
-        self.assertEqual(session.result()["candidate_count"], 1)
+                         "conflict")
+        self.assertEqual(session.result()["candidate_count"], 0)
 
     def test_inapplicable_fact_requires_its_qualified_scope(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
@@ -943,6 +1219,98 @@ class SelectionTests(unittest.TestCase):
         session.revise("use_software", "permit", context={"activity": "network-use"})
         self.assertEqual(session.inspect_candidates()[0]["evaluations"]
                          ["use_software"]["outcome"], "inapplicable")
+
+    def test_matching_inapplicability_blocks_grant_but_other_scope_does_not(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
+            {"id": "opposed", "name": "Opposed", "facts": {"use_software": [
+                {"state": "permit", "applicability": {"activity": "use"}},
+                {"state": "inapplicable", "applicability": {"activity": "use"}},
+            ]}},
+            {"id": "other-scope", "name": "Other scope", "facts": {"use_software": [
+                {"state": "permit", "applicability": {"activity": "use"}},
+                {"state": "inapplicable", "applicability": {"activity": "network-use"}},
+            ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory",
+                       context={"activity": "use"})
+        inspected = {row["id"]: row for row in session.inspect_candidates()}
+        self.assertEqual(inspected["opposed"]["evaluations"]["use_software"]["outcome"],
+                         "unknown")
+        self.assertEqual(inspected["opposed"]["tier"], "unresolved")
+        self.assertEqual(inspected["other-scope"]["evaluations"]["use_software"]["outcome"],
+                         "supported")
+        self.assertEqual(inspected["other-scope"]["tier"], "demonstrated")
+        self.assertIsNone(session.result()["recommended"])
+        self.assertEqual(session.result()["front_runners"][0]["id"], "other-scope")
+
+    def test_conditional_inapplicability_does_not_hide_competing_grant(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use_software"),), [
+            {"id": "conditional-absence", "name": "Conditional absence",
+             "facts": {"use_software": [
+                 {"state": "permit", "applicability": {"activity": "use"}},
+                 {"state": "inapplicable", "conditions": ["only if archived"],
+                  "applicability": {"activity": "use"}},
+             ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory",
+                       context={"activity": "use"})
+        row = session.inspect_candidates()[0]
+        evaluation = row["evaluations"]["use_software"]
+        self.assertEqual(evaluation["outcome"], "unknown")
+        self.assertEqual({item["evaluation_outcome"] for item in evaluation["evidence"]},
+                         {"supported", "conditional"})
+        self.assertEqual(session.result()["candidate_count"], 1)
+
+    def test_other_situation_and_literal_context_keep_unlisted_fact_unknown(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "mixed", "name": "Mixed", "facts": {"use": [
+                {"state": "permit"},
+                {"state": "permit", "applicability": {"activity": "covered-use"}},
+            ]}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.progress()["next_question"]["id"],
+                         "use.context.activity")
+        session.answer_applicability("use", "activity", "other")
+        action_outcome = session.inspect_candidates()[0]["evaluations"]["use"]["outcome"]
+        self.assertEqual(action_outcome, "unknown")
+        session.revise("use", "permit", strength="mandatory",
+                       context={"activity": "unlisted-use"})
+        literal_outcome = session.inspect_candidates()[0]["evaluations"]["use"]["outcome"]
+        self.assertEqual(literal_outcome, action_outcome)
+
+    def test_scoped_absence_alone_offers_applicability_resolution(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "absence", "name": "Absence", "facts": {"use": {
+                "state": "inapplicable",
+                "applicability": {"activity": "covered-use"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.progress()["next_question"]["id"],
+                         "use.context.activity")
+        session.answer_applicability("use", "activity", "covered-use")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+
+    def test_unsure_activity_still_asks_material_for_scoped_fact(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "two-scopes", "name": "Two scopes", "facts": {"use": {
+                "state": "permit",
+                "applicability": {"activity": "covered-use",
+                                  "material": "covered-source"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.next_question()["dimension"], "activity")
+        session.answer_applicability("use", "activity", "unsure")
+        self.assertEqual(session.next_question()["dimension"], "material")
+        session.answer_applicability("use", "material", "other")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
 
     def test_direct_selected_snapshot_cannot_enter_selection_session(self):
         unchecked = KnowledgeSnapshot("fixture", (definition("use"),), (),
@@ -1055,6 +1423,41 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["id"], "plain")
         self.assertEqual(session.inspect_candidates()[1]["tier"], "conditional")
 
+    def test_unselected_second_attribute_consequence_is_hidden(self):
+        explained = AttributeDefinition(
+            id="use", category="usage", question="May users run it?", complexity=1,
+            options=("permit", "prohibit", "no_preference"),
+            consequences={"permit": "Unqualified legal effect assertion."})
+        candidates = KnowledgeSnapshot.from_fixture((explained,), [
+            {"id": "a", "name": "A", "facts": {"use": "permit"}},
+            {"id": "b", "name": "B", "facts": {"use": "prohibit"}},
+        ]).candidates
+        snapshot = KnowledgeSnapshot("synthetic-unselected", (explained,),
+                                     candidates, "synthetic", None,
+                                     "unqualified-working-tree")
+        question = SelectionSession(snapshot).next_question()
+        self.assertEqual(question["id"], "use")
+        self.assertEqual(question["consequences"], {})
+
+    def test_unselected_cure_consequence_is_hidden_in_selection(self):
+        shared = load_definitions(Path(__file__).resolve().parents[1]
+                                  / "licensing/attributes/v1.json")
+        chosen = tuple(item for item in shared if item.id in {
+            "termination_for_breach", "reinstatement_after_cure"})
+        snapshot = KnowledgeSnapshot("synthetic-unselected", chosen, (
+            KnowledgeSnapshot.from_fixture(chosen, [
+                {"id": "one", "name": "One", "facts": {
+                    "reinstatement_after_cure": "permit"}},
+                {"id": "two", "name": "Two", "facts": {
+                    "reinstatement_after_cure": "prohibit"}},
+            ]).candidates
+        ), "synthetic", None, "unqualified-working-tree")
+        session = SelectionSession(snapshot)
+        session.answer("termination_for_breach", "require")
+        question = session.next_question()
+        self.assertEqual(question["id"], "reinstatement_after_cure")
+        self.assertNotIn("explicit_absence", question["consequences"])
+
     def test_conditional_termination_keeps_cure_choice_applicable(self):
         shared = load_definitions(Path(__file__).resolve().parents[1]
                                   / "licensing/attributes/v1.json")
@@ -1102,7 +1505,7 @@ class SelectionTests(unittest.TestCase):
         mixed = next(row for row in session.inspect_candidates() if row["id"] == "mixed")
         self.assertEqual(mixed["evaluations"]["use_software"]["outcome"], "unknown")
 
-    def test_explicit_absence_preserves_conditioned_duty_candidate(self):
+    def test_explicit_absence_conflicts_with_scoped_conditioned_duties(self):
         terms = definition("source_disclosure", options=(
             "require", "conditional", "explicit_absence", "no_preference"))
         snapshot = KnowledgeSnapshot.from_fixture((terms,), [
@@ -1114,15 +1517,115 @@ class SelectionTests(unittest.TestCase):
                 "source_disclosure": {
                     "state": "require",
                     "applicability": {"material": "software", "activity": "distribution"}}}},
+            {"id": "conditional-state-duty", "name": "Conditional state duty", "facts": {
+                "source_disclosure": {
+                    "state": "conditional", "conditions": ["on distribution"],
+                    "applicability": {"material": "software", "activity": "distribution"}}}},
         ])
         session = SelectionSession(snapshot)
-        progress = session.answer("source_disclosure", "explicit_absence",
+        session.answer("source_disclosure", "explicit_absence", strength="mandatory")
+        self.assertEqual({row["evaluations"]["source_disclosure"]["outcome"]
+                          for row in session.inspect_candidates()}, {"conditional"})
+        progress = session.revise("source_disclosure", "explicit_absence",
                                   strength="mandatory",
                                   context={"material": "software", "activity": "distribution"})
         evaluations = {row["id"]: row["evaluations"]["source_disclosure"]["outcome"]
                        for row in session.inspect_candidates()}
-        self.assertEqual(evaluations, {"conditional-duty": "conditional",
-                                       "unconditional-duty": "conflict"})
+        self.assertEqual(evaluations, {"conditional-duty": "conflict",
+                                       "unconditional-duty": "conflict",
+                                       "conditional-state-duty": "conflict"})
+        self.assertEqual(progress["candidate_count"], 0)
+
+    def test_explicit_absence_conflicts_with_scoped_conditional_grants(self):
+        patent = definition("patent_grant", options=(
+            "permit", "conditional", "explicit_absence", "no_preference"),
+            direction="grant")
+        scope = {"activity": "use-contributor-version"}
+        projection = {"source_predicate": "patent-grant"}
+        snapshot = KnowledgeSnapshot.from_fixture((patent,), [
+            {"id": "conditional-grant", "name": "Conditional grant", "facts": {
+                "patent_grant": {"state": "conditional", "conditions": ["contributor version"],
+                                 "applicability": scope, "projection": projection}}},
+            {"id": "conditioned-permit", "name": "Conditioned permit", "facts": {
+                "patent_grant": {"state": "permit", "conditions": ["contributor version"],
+                                 "applicability": scope, "projection": projection}}},
+            {"id": "demonstrated-absence", "name": "Demonstrated absence", "facts": {
+                "patent_grant": {"state": "explicit_absence", "applicability": scope}}},
+            {"id": "unresolved", "name": "Unresolved", "facts": {}},
+            {"id": "different-activity", "name": "Different activity", "facts": {
+                "patent_grant": {"state": "conditional", "conditions": ["other"],
+                                 "applicability": {"activity": "network-use"},
+                                 "projection": projection}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("patent_grant", "explicit_absence", strength="mandatory")
+        unscoped = {row["id"]: row["evaluations"]["patent_grant"]["outcome"]
+                    for row in session.inspect_candidates()}
+        self.assertEqual(unscoped["conditional-grant"], "conditional")
+        self.assertEqual(unscoped["conditioned-permit"], "conditional")
+        progress = session.revise("patent_grant", "explicit_absence",
+                                  strength="mandatory", context=scope)
+        evaluations = {row["id"]: row["evaluations"]["patent_grant"]["outcome"]
+                       for row in session.inspect_candidates()}
+        self.assertEqual(evaluations["conditional-grant"], "conflict")
+        self.assertEqual(evaluations["conditioned-permit"], "conflict")
+        self.assertEqual(evaluations["demonstrated-absence"], "supported")
+        self.assertEqual(evaluations["unresolved"], "unknown")
+        self.assertEqual(evaluations["different-activity"], "inapplicable")
+        self.assertEqual(progress["candidate_count"], 3)
+
+    def test_partial_patent_evidence_remains_a_useful_question(self):
+        patent = definition("patent_grant", options=(
+            "permit", "prohibit", "explicit_absence", "no_preference"),
+            direction="grant")
+        snapshot = KnowledgeSnapshot.from_fixture((patent,), [
+            {"id": "documented", "name": "Documented absence", "facts": {
+                "patent_grant": "explicit_absence"}},
+            {"id": "unknown", "name": "No selected patent term", "facts": {}},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "patent_grant")
+        self.assertEqual(question["known_candidates"], 1)
+        self.assertEqual(question["unknown_candidates"], 1)
+        self.assertEqual(session.answer("patent_grant", "prohibit")['candidate_count'], 2)
+
+    def test_condition_menu_respects_retained_applicability(self):
+        terms = definition("redistribute_source", options=(
+            "permit", "conditional", "no_preference"), direction="grant")
+        snapshot = KnowledgeSnapshot.from_fixture((terms,), [{
+            "id": "scoped", "name": "Scoped synthetic license", "facts": {
+                "redistribute_source": [
+                    {"state": "conditional", "conditions": ["source duty"],
+                     "applicability": {"activity": "sharing-source-copies"}},
+                    {"state": "conditional", "conditions": ["binary duty"],
+                     "applicability": {"activity": "sharing-binary-copies"}},
+                ]}}])
+        current = SelectionSession(snapshot)
+        current.answer("redistribute_source", "conditional", strength="mandatory",
+                       conditions=["source duty"],
+                       context={"activity": "sharing-source-copies"})
+        self.assertEqual(current.condition_sets("redistribute_source"),
+                         (("source duty",),))
+        self.assertEqual(current.condition_set_details("redistribute_source")[0]["scopes"],
+                         [{"activity": "sharing-source-copies"}])
+        current.revise("redistribute_source", "permit")
+        self.assertEqual(current.condition_sets("redistribute_source"),
+                         (("source duty",),))
+
+    def test_absent_grant_does_not_prove_express_prohibition(self):
+        patent = definition("patent_grant", options=(
+            "permit", "prohibit", "explicit_absence", "no_preference"),
+            direction="grant")
+        snapshot = KnowledgeSnapshot.from_fixture((patent,), [{
+            "id": "no-express-grant", "name": "No express grant", "facts": {
+                "patent_grant": {"state": "explicit_absence",
+                                 "applicability": {"activity": "use-contributor-version"}}}}])
+        session = SelectionSession(snapshot)
+        progress = session.answer("patent_grant", "prohibit", strength="mandatory",
+                                  context={"activity": "use-contributor-version"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"][
+            "patent_grant"]["outcome"], "unknown")
         self.assertEqual(progress["candidate_count"], 1)
 
     def test_mandatory_conflict_conditional_and_unknown(self):
@@ -1306,6 +1809,49 @@ class SelectionTests(unittest.TestCase):
                          "supported")
         self.assertEqual(session.answers["use"].context_actions, {})
 
+    def test_repeated_other_scope_rejection_accumulates_across_revisions(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("gate")), [
+                {"id": "a", "name": "A", "facts": {
+                    "use": {"state": "permit", "applicability": {"activity": "alpha"}},
+                    "gate": "permit"}},
+                {"id": "b", "name": "B", "facts": {
+                    "use": {"state": "permit", "applicability": {"activity": "beta"}},
+                    "gate": "prohibit"}},
+            ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        session.answer("gate", "permit", strength="mandatory")
+        session.answer_applicability("use", "activity", "other")
+        self.assertEqual(session.answers["use"].context_actions,
+                         {"activity": ("alpha",)})
+        session.remove("gate")
+        session.answer_applicability("use", "activity", "other")
+        self.assertEqual(session.answers["use"].context_actions,
+                         {"activity": ("alpha", "beta")})
+        restored = SelectionSession.from_saved(snapshot, session.to_dict())
+        self.assertEqual(restored.answers["use"].context_actions,
+                         {"activity": ("alpha", "beta")})
+        self.assertTrue(all(row["evaluations"]["use"]["outcome"] != "supported"
+                            for row in restored.inspect_candidates()))
+
+    def test_condition_menu_preserves_exact_tuple_boundaries(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "conditional", "conditions": ["A; B"]}}},
+            {"id": "b", "name": "B", "facts": {"use": {
+                "state": "conditional", "conditions": ["A", "B"]}}},
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.condition_sets("use"),
+                         (("A", "B"), ("A; B",)))
+        with patch("tools.licensing_cli._print_line") as printed, patch(
+                "tools.licensing_cli._read_line", return_value="2"):
+            self.assertEqual(_read_condition_choice(session, "use"), ("A; B",))
+        lines = [call.args[0] for call in printed.call_args_list]
+        self.assertIn('  1. ["A", "B"]', lines)
+        self.assertIn('  2. ["A; B"]', lines)
+
     def test_scope_action_tokens_never_shadow_exact_evidence_values(self):
         values = ("other", "unsure", ":other", ":unsure")
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
@@ -1335,6 +1881,27 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(unsure["evaluations"]["use"]["outcome"], "supported")
         session.answer_applicability("use", "activity", unsure_action)
         self.assertNotIn("activity", session.answers["use"].context)
+
+    def test_mixed_generic_and_scoped_unknown_still_asks_useful_question(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("commercial_use"),), [
+            {"id": "a", "name": "A", "facts": {"commercial_use": [
+                {"state": "permit"},
+                {"state": "prohibit", "applicability": {"activity": "special-use"}}]}},
+            {"id": "b", "name": "B", "facts": {"commercial_use": [
+                {"state": "prohibit"},
+                {"state": "permit", "applicability": {"activity": "special-use"}}]}},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "commercial_use")
+        self.assertEqual(question["scoped_candidates"], 2)
+        session.answer("commercial_use", "permit", strength="mandatory")
+        self.assertEqual(session.next_question()["dimension"], "activity")
+        session.answer_applicability("commercial_use", "activity", "other")
+        self.assertEqual(session.progress()["candidate_count"], 2)
+        self.assertTrue(all(row["evaluations"]["commercial_use"]["outcome"] == "unknown"
+                            for row in session.inspect_candidates()))
+        self.assertIsNone(session.result()["recommended"])
 
     def test_scoped_fact_prompts_for_applicability_without_generic_proof(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
@@ -1479,6 +2046,33 @@ class SelectionTests(unittest.TestCase):
                            if row["id"] == "b")
         self.assertEqual(candidate_b["evaluations"]["share"]["outcome"], "supported")
 
+    def test_direct_scope_revision_rejects_only_current_material_choices(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
+            {"id": "source", "name": "Source", "facts": {"share": {
+                "state": "permit", "applicability": {"material": "source",
+                                                    "activity": "source-share"}}}},
+            {"id": "binary", "name": "Binary", "facts": {"share": {
+                "state": "prohibit", "applicability": {"material": "binary",
+                                                     "activity": "binary-share"}}}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("share", "permit", strength="mandatory")
+        session.answer_applicability("share", "material", "source")
+        session.answer_applicability("share", "activity", "source-share")
+        session.answer_applicability("share", "activity", "other")
+        self.assertEqual(session.answers["share"].context_actions,
+                         {"activity": ("source-share",)})
+        session.answer_applicability("share", "material", "binary")
+        self.assertNotIn("binary-share",
+                         session.answers["share"].context_actions["activity"])
+        question = session.next_question()
+        self.assertEqual(question["dimension"], "activity")
+        self.assertIn("binary-share", question["options"])
+        binary = next(row for row in session.inspect_candidates()
+                      if row["id"] == "binary")
+        self.assertNotEqual(binary["evaluations"]["share"]["outcome"],
+                            "inapplicable")
+
     def test_definitively_other_scope_does_not_obscure_supported_fact(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("share"),), [
             {"id": "a", "name": "A", "facts": {"share": [
@@ -1528,6 +2122,123 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(result["single_revision_suffices"])
         self.assertIn("Multiple mandatory", result["reconsideration"])
         self.assertNotIn("c", _format_selection(result).split("Evidenced conflicts:", 1)[1].split("\n", 1)[0])
+
+    def test_parent_revision_deactivates_child_when_reconsidering_conflict(self):
+        definitions = (
+            definition("parent"),
+            definition("child", activate_when={"parent": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {
+                "parent": "prohibit", "child": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("parent", "permit", strength="mandatory")
+        session.answer("child", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["status"], "no_candidate")
+        self.assertTrue(result["single_revision_suffices"])
+        self.assertEqual(result["candidate_count"], 0)
+        session.revise("parent", "no_preference")
+        self.assertEqual(session.progress()["candidate_count"], 1)
+        self.assertEqual(len(session.progress()["inactive_answers"]), 1)
+
+    def test_one_parent_revision_deactivates_two_conflicting_details(self):
+        definitions = (
+            definition("parent"),
+            definition("first", activate_when={"parent": ("permit",)}),
+            definition("second", activate_when={"parent": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {
+                "parent": "permit", "first": "prohibit", "second": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("parent", "permit", strength="preference")
+        session.answer("first", "permit", strength="mandatory")
+        session.answer("second", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["conflicting_requirements"], ["first", "second"])
+        self.assertTrue(result["single_revision_suffices"])
+        session.revise("parent", "no_preference")
+        self.assertEqual(session.progress()["candidate_count"], 1)
+        self.assertEqual(len(session.progress()["inactive_answers"]), 2)
+
+    def test_shared_prerequisite_descendants_are_scored_once(self):
+        levels = [["root"]]
+        definitions = [definition("root")]
+        for depth in range(1, 10):
+            names = [f"level_{depth}_{arm}" for arm in range(2)]
+            definitions.extend(definition(
+                name, activate_when={parent: ("permit",) for parent in levels[-1]})
+                               for name in names)
+            levels.append(names)
+        snapshot = KnowledgeSnapshot.from_fixture(tuple(definitions), [
+            {"id": "one", "name": "One", "facts": {}},
+            {"id": "two", "name": "Two", "facts": {}},
+        ])
+        session = SelectionSession(snapshot)
+        with patch.object(session, "_score_question",
+                          wraps=session._score_question) as scorer:
+            self.assertIsNone(session.next_question())
+        self.assertLessEqual(scorer.call_count, len(definitions))
+
+    def test_prohibited_other_parent_cannot_unlock_a_child(self):
+        definitions = (
+            definition("first"), definition("second"),
+            definition("child", activate_when={"first": ("permit",),
+                                               "second": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {"child": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"child": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("first", "prohibit")
+        self.assertIsNone(session.next_question())
+        session.revise("first", "permit")
+        self.assertEqual(session.next_question()["id"], "second")
+
+    def test_incompatible_ancestor_paths_never_unlock_a_question(self):
+        impossible = (
+            definition("root"),
+            definition("middle", activate_when={"root": ("permit",)}),
+            definition("detail", activate_when={"root": ("prohibit",),
+                                                "middle": ("permit",)}),
+        )
+        rows = [
+            {"id": "one", "name": "One", "facts": {"detail": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"detail": "prohibit"}},
+        ]
+        self.assertIsNone(SelectionSession(
+            KnowledgeSnapshot.from_fixture(impossible, rows)).next_question())
+        feasible = (
+            impossible[0], impossible[1],
+            definition("detail", activate_when={"root": ("permit",),
+                                                "middle": ("permit",)}),
+        )
+        session = SelectionSession(KnowledgeSnapshot.from_fixture(feasible, rows))
+        self.assertEqual(session.next_question()["id"], "root")
+        session.answer("root", "permit")
+        self.assertEqual(session.next_question()["id"], "middle")
+        session.answer("middle", "permit")
+        self.assertEqual(session.next_question()["id"], "detail")
+
+    def test_conditional_parent_unlocks_distinguishing_child(self):
+        definitions = (
+            definition("parent", options=("conditional", "no_preference"),
+                       direction="grant"),
+            definition("child", activate_when={"parent": ("permit",)}),
+        )
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {"child": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"child": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.next_question()["id"], "parent")
+        self.assertFalse(session.progress()["complete"])
+        session.answer("parent", "conditional", conditions=("the specified use",))
+        self.assertEqual(session.next_question()["id"], "child")
 
     def test_impossible_combination_and_new_license_without_engine_edit(self):
         definitions = (definition("use"), definition("share"))

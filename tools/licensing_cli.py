@@ -2,35 +2,28 @@
 
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
+from datetime import datetime
 from hashlib import sha256
 import json
-import math
 from pathlib import Path
+import re
 import sys
 
-from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
+                                  exact_json_number, _licensing_json, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
-from .records import DataError, encode, require, unique_fields
+from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import SelectionSession, _required_context
 
 
 DEFINITIONS = "licensing/attributes/v1.json"
 BINDINGS = "licensing/attribute-bindings/v1.json"
 ARCHIVED_SNAPSHOT = "licensing/qualified-snapshot-v1.json"
-MAX_EXACT_NUMBER_DIGITS = 1024
 ARCHIVED_CLAIMS = "licensing/selected-claims-v1.json"
 ARCHIVED_ENTITIES = "licensing/qualified-entities-v1.json"
 ARCHIVED_MANIFEST = "licensing/qualified-snapshot-manifest-v1.json"
-_DEFAULT_OPTION_LABELS = {
-    "permit": "Allow this",
-    "prohibit": "Do not allow this",
-    "restrict": "Restrict this",
-    "require": "Make this required",
-    "conditional": "Set conditions for this",
-    "explicit_absence": "Leave this provision out",
-    "no_preference": "No preference; skip",
-}
+_DEFAULT_OPTION_LABELS = DEFAULT_DECISION_LABELS
 
 
 def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
@@ -49,9 +42,378 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
     # A matching digest proves byte consistency, not that the catalog header
     # is parseable or has the supported structure.
     assemble_clause_catalog(clauses_raw, records or {})
-    entities = json.loads(entities_raw)
+    entities = decode(entities_raw)
     require(isinstance(entities, list), "invalid offline qualified entities")
     return entities
+
+
+def _checked_archived_entities(snapshot, entities, selected):
+    """Reconcile archived candidate identity and crosswalks to exact claims."""
+    from .qualification import _binding_specs, _validate_entities, _validate_target
+
+    require(isinstance(entities, list), "invalid offline qualified entities")
+    by_id = {}
+    bound_keys = set()
+    for entity in entities:
+        require(isinstance(entity, dict) and isinstance(entity.get("id"), str)
+                and entity["id"] not in by_id,
+                "invalid or duplicate offline qualified entity")
+        by_id[entity["id"]] = entity
+    _validate_entities(by_id)
+    for entity in entities:
+        try:
+            specs = list(_binding_specs(entity))
+        except (KeyError, TypeError, IndexError, ValueError) as error:
+            raise DataError("invalid offline qualified entity binding") from error
+        for reference, predicate, value, scope in specs:
+            key = reference["id"], reference["revision"]
+            bound_keys.add(key)
+            claim = selected.get(key)
+            require(isinstance(claim, dict)
+                    and claim.get("subject") == "e-" + entity["id"]
+                    and claim.get("predicate") == predicate
+                    and claim.get("value") == value
+                    and claim.get("scope") == scope
+                    and (predicate not in {"instrument-identity", "spdx-membership",
+                                           "clause-identity", "composition-profile-identity"}
+                         or claim.get("polarity") == "affirmative"),
+                    "offline entity binding differs from selected claim")
+    # Checking only retained entity bindings permits matching omissions from
+    # the entity and projection while the exact selected claim remains. Two
+    # historical exception statements use plain license names and are not
+    # canonical relation records; structural relation values are.
+    entity_predicates = {"instrument-identity", "spdx-membership",
+                         "clause-identity", "composition-profile-identity"}
+    relation_predicates = {"exception-relationship", "historical-relationship",
+                           "cross-index-relationship"}
+    for key, claim in selected.items():
+        predicate = claim.get("predicate")
+        if predicate in entity_predicates:
+            require(key in bound_keys,
+                    "offline selected entity binding missing from qualified entities")
+        elif predicate in relation_predicates:
+            value = claim.get("value")
+            if not isinstance(value, str):
+                continue
+            _, separator, target = value.partition(":")
+            if separator and target.startswith("{"):
+                try:
+                    parsed = decode(target.encode("utf-8"))
+                except (ValueError, UnicodeError):
+                    continue
+                if isinstance(parsed, dict) and ("id" in parsed or "index" in parsed):
+                    require(key in bound_keys,
+                            "offline selected relationship missing from qualified entities")
+    for entity in entities:
+        for relation in entity["relations"]:
+            _validate_target(relation["target"], entity, relation["type"], by_id)
+    active = {key: row for key, row in by_id.items()
+              if row.get("kind") == "license" and row.get("state") == "active"}
+    # The entity file cannot define its own completeness. A selected active
+    # canonical identity still requires an offline candidate, even if it has
+    # no projected licensing facts or incoming relationship.
+    selected_active = set()
+    for claim in selected.values():
+        if (claim.get("predicate") != "instrument-identity"
+                or claim.get("polarity") != "affirmative"
+                or not isinstance(claim.get("value"), str)):
+            continue
+        try:
+            identity = decode(claim["value"].encode("utf-8"))
+        except (ValueError, UnicodeError):
+            continue
+        if (isinstance(identity, dict)
+                and identity.keys() == {"kind", "name", "state"}
+                and identity["kind"] == "license" and identity["state"] == "active"
+                and isinstance(claim.get("subject"), str)
+                and claim["subject"].startswith("e-")):
+            selected_active.add(claim["subject"][2:])
+    require(set(active) == selected_active,
+            "offline active license population differs from selected identity claims")
+    candidates = snapshot["candidates"]
+    require(len(candidates) == len(active)
+            and {row.get("id") for row in candidates} == set(active),
+            "offline candidates differ from qualified license entities")
+    for candidate in candidates:
+        entity = active[candidate["id"]]
+        expected_ids = sorted({item["key"] for item in entity["crosswalks"]
+                               if item.get("origin") == "spdx"})
+        require(candidate.get("name") == entity["name"]
+                and candidate.get("edition") == entity.get("identity_scope", {}).get("edition", "")
+                and candidate.get("identifiers") == expected_ids,
+                "offline candidate identity or SPDX keys differ from qualified entity")
+
+
+
+# Exact claim shape from pinned SCES v1.0 contracts.schema.json, SHA-256
+# 574956395247de677332da8e2cec19453bd34cf0497b40c31280b202cfd8630c.
+# This bounded standard-library check runs in extracted offline distributions.
+_SCES_KEY = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
+_SCES_SCOPE_VALUE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+:-]*\Z")
+_SCES_PATH = re.compile(r"[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)+\Z")
+_SCES_MODALITIES = {"required", "prohibited", "permitted", "optional",
+                    "conditional", "implementation-defined", "unspecified",
+                    "descriptive"}
+
+
+def _checked_sces_claim(claim):
+    required = {"kind", "id", "revision", "subject", "predicate", "statement",
+                "value", "category", "modality", "polarity", "scope",
+                "conditions", "limitations", "risks", "corroboration_required",
+                "revalidation"}
+    optional = {"primary_unavailable", "derivation", "method"}
+    require(isinstance(claim, dict) and required <= claim.keys()
+            and claim.keys() <= required | optional,
+            "archived selected claim violates pinned SCES claim contract")
+    require(claim["kind"] == "claim"
+            and all(isinstance(claim[name], str) and _SCES_KEY.fullmatch(claim[name])
+                    for name in ("id", "subject", "predicate"))
+            and type(claim["revision"]) is int and 1 <= claim["revision"] <= 2147483647
+            and isinstance(claim["statement"], str) and claim["statement"].strip()
+            and type(claim["value"]) in (str, int, bool)
+            and isinstance(claim["category"], str)
+            and claim["category"] in {"normative", "documented", "implemented",
+                                      "historical", "descriptive", "reported",
+                                      "observed", "derived"}
+            and isinstance(claim["modality"], str)
+            and claim["modality"] in _SCES_MODALITIES
+            and isinstance(claim["polarity"], str)
+            and claim["polarity"] in {"affirmative", "documented-absence",
+                                      "observed-absence"}
+            and isinstance(claim["scope"], dict) and bool(claim["scope"])
+            and all(isinstance(key, str) and _SCES_KEY.fullmatch(key)
+                    and isinstance(value, str) and _SCES_SCOPE_VALUE.fullmatch(value)
+                    for key, value in claim["scope"].items())
+            and type(claim["corroboration_required"]) is bool,
+            "archived selected claim violates pinned SCES claim contract")
+    for name in ("conditions", "limitations"):
+        rows = claim[name]
+        require(isinstance(rows, list)
+                and all(isinstance(row, str) and row.strip() for row in rows)
+                and len(rows) == len(set(rows)),
+                "archived selected claim violates pinned SCES claim contract")
+    risks = claim["risks"]
+    require(isinstance(risks, list)
+            and all(isinstance(risk, str) for risk in risks)
+            and len(risks) == len(set(risks))
+            and set(risks) <= {"identity-merge", "normative-semantics",
+                               "compatibility", "security", "cross-index"},
+            "archived selected claim violates pinned SCES claim contract")
+    for name in ("primary_unavailable", "derivation"):
+        require(name not in claim or (isinstance(claim[name], str)
+                                      and claim[name].strip()),
+                "archived selected claim violates pinned SCES claim contract")
+    if "method" in claim:
+        method = claim["method"]
+        require(isinstance(method, dict) and method.keys() == {"path", "sha256"}
+                and isinstance(method["path"], str)
+                and _SCES_PATH.fullmatch(method["path"])
+                and isinstance(method["sha256"], str)
+                and re.fullmatch(r"[0-9a-f]{64}", method["sha256"]),
+                "archived selected claim violates pinned SCES claim contract")
+    revalidation = claim["revalidation"]
+    require(isinstance(revalidation, dict)
+            and revalidation.keys() == {"due", "triggers"}
+            and isinstance(revalidation["due"], str)
+            and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z",
+                             revalidation["due"])
+            and isinstance(revalidation["triggers"], list)
+            and bool(revalidation["triggers"])
+            and all(isinstance(row, str) and row.strip()
+                    for row in revalidation["triggers"])
+            and len(revalidation["triggers"]) == len(set(revalidation["triggers"])),
+            "archived selected claim violates pinned SCES claim contract")
+    try:
+        datetime.strptime(revalidation["due"], "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise DataError("archived selected claim violates pinned SCES claim contract") from exc
+
+
+def _checked_archived_claim_graph(dependencies_by_claim):
+    graph = {key: tuple((edge["basis"]["id"], edge["basis"]["revision"])
+                        for edge in edges if edge["basis"]["kind"] == "claim")
+             for key, edges in dependencies_by_claim.items()}
+    done = set()
+    active = set()
+    for root in graph:
+        if root in done:
+            continue
+        stack = [(root, iter(graph[root]))]
+        active.add(root)
+        while stack:
+            node, children = stack[-1]
+            child = next(children, None)
+            if child is None:
+                active.remove(node)
+                done.add(node)
+                stack.pop()
+            elif child in active:
+                raise DataError("archived selected claim provenance-cycle")
+            elif child not in graph:
+                # A separately qualified premise may be absent from the
+                # publication selection, so its outgoing graph is unavailable.
+                continue
+            elif child not in done:
+                active.add(child)
+                stack.append((child, iter(graph[child])))
+
+
+def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
+    """Check the exact archive contract and claim graph before restoring it."""
+    require(isinstance(raw_snapshot, dict) and raw_snapshot.keys() == {
+                "revision", "qualification", "source_commit",
+                "question_vocabulary_qualification", "definitions", "candidates"}
+            and isinstance(raw_snapshot["candidates"], list)
+            and isinstance(raw_claims, list),
+            "invalid offline snapshot contract or selected claim inventory")
+    require(raw_snapshot["question_vocabulary_qualification"] != "synthetic",
+            "offline archive cannot claim synthetic question vocabulary")
+    from .generated_schema import validate_licensing_snapshot
+    from .records import ROOT
+    validate_licensing_snapshot(raw_snapshot, ROOT)
+    selected = {}
+    selected_ids = set()
+    archived_dependencies = {}
+    dependency_keys = set()
+    for row in raw_claims:
+        require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"},
+                "archived selected claim row lacks exact claim and dependencies")
+        claim = row["claim"]
+        _checked_sces_claim(claim)
+        key = claim["id"], claim["revision"]
+        require(claim["id"] not in selected_ids,
+                "archived release-duplicate-claim")
+        selected_ids.add(claim["id"])
+        selected[key] = claim
+        dependencies = row["dependencies"]
+        require(isinstance(dependencies, list),
+                "invalid archived selected dependencies")
+        archived_dependencies[key] = dependencies
+        owner = {"kind": "claim", "id": key[0], "revision": key[1]}
+        for dependency in dependencies:
+            require(isinstance(dependency, dict)
+                    and {"kind", "id", "revision", "claim", "basis", "relation"}
+                        <= dependency.keys()
+                    and dependency.keys() <= {"kind", "id", "revision", "claim",
+                                              "basis", "relation", "citation"}
+                    and dependency.get("kind") == "dependency"
+                    and isinstance(dependency.get("id"), str)
+                    and _SCES_KEY.fullmatch(dependency["id"])
+                    and type(dependency.get("revision")) is int
+                    and 1 <= dependency["revision"] <= 2147483647
+                    and isinstance(dependency.get("claim"), dict)
+                    and dependency["claim"].keys() == {"kind", "id", "revision"}
+                    and dependency["claim"].get("kind") == "claim"
+                    and isinstance(dependency["claim"].get("id"), str)
+                    and _SCES_KEY.fullmatch(dependency["claim"]["id"])
+                    and type(dependency["claim"].get("revision")) is int
+                    and 1 <= dependency["claim"]["revision"] <= 2147483647
+                    and dependency["claim"] == owner
+                    and isinstance(dependency.get("relation"), str)
+                    and dependency.get("relation") in {
+                        "support", "counterevidence", "context", "premise", "corroboration"}
+                    and isinstance(dependency.get("basis"), dict)
+                    and dependency["basis"].keys() == {"kind", "id", "revision"}
+                    and isinstance(dependency["basis"].get("kind"), str)
+                    and dependency["basis"].get("kind") in {"source", "claim"},
+                    "archived selected dependency lacks its exact owner, role or basis")
+            dependency_key = dependency["id"], dependency["revision"]
+            require(dependency_key not in dependency_keys,
+                    "archived selected dependency duplicate-id")
+            dependency_keys.add(dependency_key)
+            if dependency["basis"]["kind"] == "claim":
+                require(dependency["relation"] in {"premise", "context", "counterevidence"}
+                        and "citation" not in dependency,
+                        "archived claim dependency has an invalid citation or role")
+                continue
+            citation = dependency.get("citation")
+            require(dependency["relation"] != "premise"
+                    and isinstance(citation, dict)
+                    and citation.keys() >= {"locator", "modality"}
+                    and citation.keys() <= {"locator", "modality", "start", "end", "sha256"}
+                    and isinstance(citation["locator"], str) and citation["locator"].strip()
+                    and isinstance(citation["modality"], str)
+                    and citation["modality"] in {
+                        "required", "prohibited", "permitted", "optional", "conditional",
+                        "implementation-defined", "unspecified", "descriptive"},
+                    "archived source dependency requires a structured citation")
+            span = {"start", "end", "sha256"} & citation.keys()
+            require(not span or (span == {"start", "end", "sha256"}
+                    and type(citation["start"]) is int and citation["start"] >= 0
+                    and type(citation["end"]) is int and citation["end"] > citation["start"]
+                    and isinstance(citation["sha256"], str)
+                    and re.fullmatch(r"[0-9a-f]{64}", citation["sha256"])),
+                    "archived source dependency has an invalid citation span")
+    for dependencies in archived_dependencies.values():
+        for dependency in dependencies:
+            basis = dependency["basis"]
+            require(isinstance(basis.get("id"), str)
+                    and _SCES_KEY.fullmatch(basis["id"])
+                    and type(basis.get("revision")) is int
+                    and 1 <= basis["revision"] <= 2147483647,
+                    "archived selected dependency has an invalid basis reference")
+            # A qualified premise need not itself be selected for publication.
+            # The archived edge records its identity; only selected claims can
+            # be inspected for cycles or replayed as projected attributes.
+    _checked_archived_claim_graph(archived_dependencies)
+    _checked_archived_entities(raw_snapshot, raw_entities, selected)
+    fact_fields = {"state", "conditions", "applicability", "scope", "claim",
+                   "statement", "limitations", "sources", "qualification", "projection"}
+    for candidate in raw_snapshot["candidates"]:
+        require(isinstance(candidate, dict) and isinstance(candidate.get("facts"), dict),
+                "invalid offline snapshot candidate")
+        for facts in candidate["facts"].values():
+            require(isinstance(facts, list), "invalid offline snapshot fact list")
+            for fact in facts:
+                require(isinstance(fact, dict) and fact.keys() == fact_fields
+                        and fact["qualification"] == raw_snapshot["qualification"]
+                        and isinstance(fact["projection"], dict)
+                        and isinstance(fact["sources"], list),
+                        "invalid offline snapshot fact contract")
+                references = [fact["claim"]]
+                if fact["projection"].get("kind") == "reviewed-binding":
+                    references.append(fact["projection"].get("mapping_claim"))
+                references.extend(edge.get("owner_claim") if isinstance(edge, dict) else None
+                                  for edge in fact["sources"])
+                for reference in references:
+                    require(isinstance(reference, dict)
+                            and (reference.get("id"), reference.get("revision")) in selected,
+                            "offline projection refers to a missing selected claim")
+                term_refs = references[:2 if fact["projection"].get("kind") ==
+                                       "reviewed-binding" else 1]
+                expected_edges = [
+                    {**dependency, "owner_claim": reference}
+                    for reference in term_refs
+                    for dependency in archived_dependencies[(reference["id"],
+                                                             reference["revision"])]
+                ]
+                require(fact["sources"] == expected_edges,
+                        "offline projection sources differ from selected claim dependencies")
+                # The term and its reviewed mapping must describe this exact
+                # canonical entity, not merely exist somewhere in the archive.
+                for reference in references[:2 if fact["projection"].get("kind")
+                                           == "reviewed-binding" else 1]:
+                    key = reference["id"], reference["revision"]
+                    require(selected[key].get("subject") == "e-" + candidate["id"],
+                            "offline projection claim subject differs from candidate")
+    snapshot = KnowledgeSnapshot.from_dict(raw_snapshot, verified_manifest=True)
+    # The producer's serializer is the offline schema contract. Its only
+    # permitted normalization here is lowering selected evidence to archive
+    # observations; missing or extra serialized fields cannot be concealed.
+    from copy import deepcopy
+    lowered = deepcopy(raw_snapshot)
+    lowered["qualification"] = "archive-observation"
+    if lowered["question_vocabulary_qualification"] == "selected-sces":
+        lowered["question_vocabulary_qualification"] = "archive-observation"
+    elif lowered["question_vocabulary_qualification"] == "frozen-source-unselected":
+        lowered["question_vocabulary_qualification"] = "unverified"
+    for candidate in lowered["candidates"]:
+        for facts in candidate["facts"].values():
+            for fact in facts:
+                fact["qualification"] = "archive-observation"
+    require(lowered == snapshot.to_dict(),
+            "offline snapshot differs from the published serialization contract")
+    return snapshot
 
 
 def load_knowledge(catalog, policy):
@@ -74,7 +436,8 @@ def load_knowledge(catalog, policy):
                         if records else clause_header)
         definitions = load_definitions(source_bytes[DEFINITIONS])
         export = qualified_export(catalog, report, claims)
-        bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"],
+        catalog_revision = decode(clause_header)["knowledge_revision"]
+        bindings = load_attribute_bindings(source_bytes[BINDINGS], catalog_revision,
                                            selected_claims=claims)
         return KnowledgeSnapshot._from_pinned_export(
             export, definitions, bindings=bindings,
@@ -105,7 +468,7 @@ def load_knowledge(catalog, policy):
     claims_raw = archived_bytes[ARCHIVED_CLAIMS]
     definitions_raw = archived_bytes[DEFINITIONS]
     bindings_raw = archived_bytes[BINDINGS]
-    manifest = json.loads(archived_bytes[ARCHIVED_MANIFEST])
+    manifest = decode(archived_bytes[ARCHIVED_MANIFEST])
     clause_header = archived_bytes["licensing/clauses/v1.json"]
     entities_raw = archived_bytes[ARCHIVED_ENTITIES]
     entities = _checked_offline_clause_provenance(manifest, clause_header, entities_raw,
@@ -125,22 +488,45 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
-    definitions = load_definitions(definitions_raw)
-    load_category_prompts(definitions_raw)
-    load_attribute_bindings(bindings_raw, snapshot.revision)
-    require(json.loads(clause_header).get("knowledge_revision") == snapshot.revision,
-            "offline clause catalog release mismatch")
+    selected_claims = decode(claims_raw)
+    snapshot = _checked_archived_projection(_licensing_json(raw), selected_claims, entities)
+    definitions = load_definitions(definitions_raw, compile_patterns=False)
+    load_category_prompts(definitions_raw, compile_patterns=False)
+    # Rehashed sibling manifests are only archive integrity checks. Re-run
+    # the selected-claim, entity, and question-reference gates on every
+    # assembled clause/rule before accepting or rebundling observations.
+    from .clause_library import ClauseLibrary
+    checked_library = ClauseLibrary(decode(clause_bytes),
+                                    selected_claims=selected_claims,
+                                    eligible_entities=entities)
+    checked_library.validate_rule_references(definitions)
+    catalog_revision = decode(clause_header)["knowledge_revision"]
+    require(catalog_revision == decode(bindings_raw).get("knowledge_revision"),
+            "offline frozen catalog revision mismatch")
+    bindings = load_attribute_bindings(bindings_raw, catalog_revision,
+                                       selected_claims=selected_claims)
+    # A self-consistent digest is not enough: reproduce every fact from its
+    # archived term, reviewed mapping, dependencies and canonical entity.
+    replay_report = {"repository": "software-commons/license-index",
+                     "synthetic": False,
+                     "outcome": "structure-and-recorded-review-qualified",
+                     "release": snapshot.revision,
+                     "source_commit": snapshot.source_commit}
+    replayed = KnowledgeSnapshot.from_qualified_export(
+        {"release": replay_report, "entities": entities,
+         "claims": selected_claims}, definitions,
+        bindings=bindings, bindings_reviewed=True)
+    require(replayed.to_dict()["candidates"] == snapshot.to_dict()["candidates"],
+            "offline projected facts differ from archived claim evidence")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
-            and snapshot.definitions == definitions
-            and isinstance(json.loads(claims_raw), list),
+            and snapshot.definitions == definitions,
             "offline qualified snapshot release mismatch")
     return snapshot, {"release": {"release": snapshot.revision},
                       "claims": [], "entities": [],
                       "definitions_bytes": definitions_raw,
                       "clauses_bytes": clause_bytes,
-                      "archived_claims_count": len(json.loads(claims_raw)),
+                      "archived_claims_count": len(selected_claims),
                       "archived_bytes": archived_bytes}
 
 
@@ -157,19 +543,9 @@ def _answer_actions(path):
         return data
     require(isinstance(data, dict) and isinstance(data.get("answers"), list),
             "answers must be a list or an object with an answers list")
-    skips = data.get("applicability_skips", ())
-    require(isinstance(skips, list) or skips == (),
-            "applicability_skips must be a list")
-    actions = list(data["answers"])
-    for item in skips:
-        require(isinstance(item, dict) and set(item) == {"attribute_id", "dimension"}
-                and all(isinstance(item[key], str) and item[key]
-                        for key in ("attribute_id", "dimension")),
-                "invalid applicability skip")
-        actions.append({"action": "applicability",
-                        "attribute_id": item["attribute_id"],
-                        "dimension": item["dimension"], "value": None})
-    return actions
+    if "inactive_answers" in data or "applicability_skips" in data:
+        return [{"action": "restore_selection", "state": data}]
+    return data["answers"]
 
 
 def _exact_json_float(raw):
@@ -178,24 +554,35 @@ def _exact_json_float(raw):
 
 
 def _exact_number(raw):
-    exact = Decimal(raw)
-    if not exact.is_finite():
-        raise ValueError("non-finite answer number")
-    if exact != 0 and exact.adjusted() >= MAX_EXACT_NUMBER_DIGITS:
-        raise ValueError("answer number exceeds the supported decimal size")
-    if exact == exact.to_integral_value():
-        return int(exact)
-    try:
-        approximate = float(exact)
-    except OverflowError as error:
-        raise ValueError("answer number cannot be represented exactly") from error
-    if not math.isfinite(approximate) or Decimal(str(approximate)) != exact:
-        raise ValueError("answer number cannot be represented exactly")
-    return approximate
+    return exact_json_number(raw)
+
+
+def _terminal_safe_text(value, *, preserve_newlines=False):
+    """Render archive text visibly without allowing terminal state changes."""
+    def visible(character):
+        code = ord(character)
+        if code == 10 and preserve_newlines:
+            return character
+        if (code < 32 or 127 <= code <= 159 or code in (0x2028, 0x2029)
+                or 0x202a <= code <= 0x202e or 0x2066 <= code <= 0x2069):
+            return f"\\u{code:04x}"
+        return character
+    return "".join(visible(character) for character in value)
+
+
+def _terminal_safe_data(value):
+    if isinstance(value, str):
+        return _terminal_safe_text(value)
+    if isinstance(value, dict):
+        return {_terminal_safe_text(key) if isinstance(key, str) else key:
+                _terminal_safe_data(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(_terminal_safe_data(item) for item in value)
+    return value
 
 
 def _print_line(value=""):
-    sys.stdout.buffer.write((value + "\n").encode("utf-8"))
+    sys.stdout.buffer.write((_terminal_safe_text(value) + "\n").encode("utf-8"))
     sys.stdout.buffer.flush()
 
 
@@ -209,33 +596,45 @@ def _read_line(prompt):
 
 def _option_choice(question, response):
     options = question["options"]
-    if response.isdecimal() and 1 <= int(response) <= len(options):
-        return options[int(response) - 1]
+    if response.isascii() and response.isdecimal() and len(response) <= 32:
+        number = int(response)
+        if 1 <= number <= len(options):
+            return options[number - 1]
     require(response in options, f"choose one of: {', '.join(options)}")
     return response
 
 
 def _read_condition_choice(session, attribute_id, *, prior=()):
     """Let a user select a complete documented tuple or state their own terms."""
-    options = session.condition_sets(attribute_id)
+    details = session.condition_set_details(attribute_id)
+    options = tuple(item["conditions"] for item in details)
     if options:
-        _print_line("Documented condition sets for this question:")
-        for number, conditions in enumerate(options, 1):
-            _print_line(f"  {number}. " + "; ".join(conditions))
+        label = {"selected-sces": "Selected evidence condition sets",
+                 "archive-observation": "Unverified archived condition sets",
+                 "synthetic": "Synthetic fixture condition sets"}[session.snapshot.qualification]
+        _print_line(label + " for this question:")
+        for number, item in enumerate(details, 1):
+            _print_line(f"  {number}. " + json.dumps(list(item["conditions"]), ensure_ascii=False))
+            if any(item["scopes"]):
+                _print_line("     Scope: " + json.dumps(item["scopes"],
+                                                       sort_keys=True, ensure_ascii=False))
         _print_line("Matching a term does not prove your project meets its conditions.")
     response = _read_line(
         "Set number or semicolon-separated conditions; leave blank if unsure"
         + (" or to keep the earlier answer:" if prior else ":"))
     if not response:
         return tuple(prior)
-    if response.isdecimal() and 1 <= int(response) <= len(options):
-        return options[int(response) - 1]
+    if response.isascii() and response.isdecimal() and len(response) <= 32:
+        number = int(response)
+        if 1 <= number <= len(options):
+            return options[number - 1]
     conditions = tuple(item.strip() for item in response.split(";"))
     require(all(conditions), "conditions must be nonempty; separate them with semicolons")
     return conditions
 
 
 def _present_question(question, count, qualification):
+    question = _terminal_safe_data(question)
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
         _print_line("For your earlier answer: " + question["context_for"])
@@ -315,6 +714,7 @@ def _confirm_qualified_prohibition(snapshot, attribute_id):
 
 
 def _format_selection(result):
+    result = _terminal_safe_data(result)
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
     qualification = result["knowledge_qualification"]
@@ -339,6 +739,17 @@ def _format_selection(result):
         lines.append("No candidate satisfies every mandatory requirement on available evidence.")
         if result["conflicting_requirements"]:
             lines.append("Evidenced conflicts: " + ", ".join(result["conflicting_requirements"]))
+        excluded = result.get("excluded_candidates", ())
+        for item in excluded[:5]:
+            lines.append(f"Excluded: {item['name']} ({item['id']})")
+            for attribute_id, evaluation in item["evaluations"].items():
+                if evaluation["outcome"] != "conflict":
+                    continue
+                lines.append(f"  {attribute_id}: {evaluation['reason']}")
+                for evidence in evaluation["evidence"]:
+                    _append_evaluated_evidence(lines, evidence, evidence_label)
+        if len(excluded) > 5:
+            lines.append(f"{len(excluded) - 5} more exclusions; use --json for every evaluation.")
         if result["reconsideration"]:
             lines.append(result["reconsideration"])
         lines.append("You can revise answers or use license-index generate.")
@@ -428,7 +839,9 @@ def choose_command(catalog, args):
         require(isinstance(action, dict), "answer action must be an object")
         operation = action.get("action", "answer")
         attribute_id = action.get("attribute_id")
-        if operation == "remove":
+        if operation == "restore_selection":
+            session = SelectionSession.from_saved(snapshot, action.get("state"))
+        elif operation == "remove":
             session.remove(attribute_id)
         elif operation == "applicability":
             session.answer_applicability(attribute_id, action.get("dimension"),
@@ -533,6 +946,27 @@ def _offered_generation_scopes(library):
 
 
 
+def _scope_choice(response, count, *, allow_zero=False):
+    """Parse one displayed menu token without Unicode or integer ambiguity."""
+    message = ("choose an available qualified scope detail or 0 to skip"
+               if allow_zero else "choose one available qualified scope")
+    require(response.isascii() and response.isdecimal()
+            and len(response) <= max(32, len(str(count)) + 2), message)
+    number = int(response)
+    require((0 if allow_zero else 1) <= number <= count, message)
+    return number
+
+
+def _scope_menu_rows(scopes):
+    """Show exact scope values whenever friendly rows would be ambiguous."""
+    friendly = ["; ".join(
+        f"{key.replace('_', ' ')}: {value.replace('-', ' ')}"
+        for key, value in scope) for scope in scopes]
+    return [label if friendly.count(label) == 1 else
+            label + " [exact: " + "; ".join(f"{key}={value}" for key, value in scope) + "]"
+            for label, scope in zip(friendly, scopes)]
+
+
 def _complete_generation_scope(library, context):
     """Ask only for exact additional dimensions compatible with the chosen scope."""
     skipped = set()
@@ -554,14 +988,13 @@ def _complete_generation_scope(library, context):
         values = sorted(options[key])
         _print_line(f"Additional scope: {key.replace('_', ' ')}")
         _print_line("  0. Skip this detail")
-        for number, value in enumerate(values, 1):
-            _print_line(f"  {number}. {value.replace('-', ' ')}")
+        friendly = [value.replace("-", " ") for value in values]
+        for number, (value, label) in enumerate(zip(values, friendly), 1):
+            if friendly.count(label) > 1:
+                label += f" [exact: {value}]"
+            _print_line(f"  {number}. {label}")
         response = _read_line("Scope detail number:")
-        require(response.isdigit(),
-                "choose an available qualified scope detail or 0 to skip")
-        number = int(response)
-        require(0 <= number <= len(values),
-                "choose an available qualified scope detail or 0 to skip")
+        number = _scope_choice(response, len(values), allow_zero=True)
         if number == 0:
             skipped.add(key)
         else:
@@ -589,20 +1022,19 @@ def generate_command(catalog, args):
     elif args.answers is None and not args.json and library.clauses:
         scopes = _offered_generation_scopes(library)
         _print_line("Choose the scope these license terms should cover:")
-        for number, scope in enumerate(scopes, 1):
-            _print_line(f"  {number}. " + "; ".join(
-                f"{key.replace('_', ' ')}: {value.replace('-', ' ')}"
-                for key, value in scope))
+        for number, label in enumerate(_scope_menu_rows(scopes), 1):
+            _print_line(f"  {number}. {label}")
         response = _read_line("Scope number:")
-        require(response.isdigit() and 1 <= int(response) <= len(scopes),
-                "choose one available qualified scope")
-        context = _complete_generation_scope(library, dict(scopes[int(response) - 1]))
+        number = _scope_choice(response, len(scopes))
+        context = _complete_generation_scope(library, dict(scopes[number - 1]))
     else:
         context = None
     session = GenerationSession(
         snapshot, library,
         context=context,
-        category_prompts=load_category_prompts(provenance["definitions_bytes"]),
+        category_prompts=load_category_prompts(
+            provenance["definitions_bytes"],
+            compile_patterns=(snapshot.question_vocabulary_qualification == "selected-sces")),
     )
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")
@@ -622,12 +1054,18 @@ def generate_command(catalog, args):
                     "'remove QUESTION', or 'done' to preview.")
 
         def parse_value(question_id, raw):
-            if not question_id.startswith("parameter:"):
+            if question_id.startswith("parameter:"):
+                parts = question_id.split(":", 2)
+                require(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
+                        "parameter question ID must name an attribute and detail")
+                _, identifier, name = parts
+            elif question_id.startswith("condition:"):
+                parts = question_id.split(":")
+                require(len(parts) == 2 and bool(parts[1]),
+                        "condition question ID must name an attribute")
+                identifier, name = parts[1], "condition"
+            else:
                 return raw
-            parts = question_id.split(":", 2)
-            require(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
-                    "parameter question ID must name an attribute and detail")
-            _, identifier, name = parts
             definition = session.by_id.get(identifier)
             rule = definition.parameters.get(name) if definition is not None else None
             if rule is None or rule.get("type") not in {"integer", "number"}:
@@ -707,7 +1145,7 @@ def generate_command(catalog, args):
     elif args.archive is not None:
         raise DataError("--archive requires --write")
     sections = [f"Generation status: {package['status']}",
-                f"Knowledge release: {snapshot.revision}"]
+                f"Knowledge release: {_terminal_safe_text(snapshot.revision)}"]
     if snapshot.qualification == "archive-observation":
         sections.append("Offline archive observations are unverified; production text requires --policy and pinned SCES validation.")
     if provenance.get("legacy_question_vocabulary"):

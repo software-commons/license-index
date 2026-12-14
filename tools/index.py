@@ -309,6 +309,9 @@ def main(argv=None):
         elif isinstance(human, bytes):
             sys.stdout.buffer.write(human)
         elif human:
+            if args.command in {"choose", "generate"}:
+                from .licensing_cli import _terminal_safe_text
+                human = _terminal_safe_text(human, preserve_newlines=True)
             sys.stdout.buffer.write((human + "\n").encode("utf-8"))
         return 0
     except (DataError, InstallError, ClauseError, GenerationError, OSError, UnicodeError,
@@ -316,7 +319,11 @@ def main(argv=None):
         if args.json:
             sys.stderr.buffer.write(encode({"error": str(error)}))
         else:
-            sys.stderr.buffer.write((f"license-index: {error}\n").encode("utf-8"))
+            message = f"license-index: {error}"
+            if args.command in {"choose", "generate"}:
+                from .licensing_cli import _terminal_safe_text
+                message = _terminal_safe_text(message)
+            sys.stderr.buffer.write((message + "\n").encode("utf-8"))
         return 1
 
 
