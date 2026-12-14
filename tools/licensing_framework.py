@@ -339,7 +339,7 @@ def _check_activation_graph(definitions):
 def load_definitions(path: Path | bytes, *,
                      compile_patterns: bool = True) -> tuple[AttributeDefinition, ...]:
     data = _licensing_json(path)
-    require(isinstance(data, dict) and data.get("version") in {"1.0.0", "1.1.0"}
+    require(isinstance(data, dict) and data.get("version") in {"1.0.0", "1.1.0", "1.2.0"}
             and isinstance(data.get("attributes"), list),
             "unsupported licensing attribute definitions")
     require(data["version"] != "1.0.0"
