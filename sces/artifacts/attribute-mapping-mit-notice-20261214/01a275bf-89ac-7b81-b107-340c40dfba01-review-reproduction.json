@@ -1,0 +1,88 @@
+{
+  "candidate_mapping_results": {
+    "preserve_copyright_notice": {
+      "conditions": [
+        "The distributed material is a copy or substantial portion of the Software actually covered by this form of grant."
+      ],
+      "exact_condition": "supported",
+      "exact_no_echo": "conditional",
+      "generic": "conditional",
+      "scope": {
+        "activity": "redistributing-a-covered-copy-or-substantial-portion",
+        "edition": "osi-mit-reference-form",
+        "licensing-attribute": "preserve_copyright_notice",
+        "material": "software-and-associated-documentation-covered-by-the-grant",
+        "revision": "osi-record-395-2026-11-24T10:18:15Z"
+      },
+      "source_predicate": "notice-obligation",
+      "state": "require",
+      "wrong_activity": "inapplicable"
+    },
+    "use_software": {
+      "conditions": [
+        "The material is Software covered by this form of grant and the person obtains a copy.",
+        "The recipient complies with the applicable copyright and permission notice condition.",
+        "The person obtains a copy of Software covered by the OSI MIT reference-form grant.",
+        "Include the existing copyright and permission notices in all copies or substantial portions as the grant requires."
+      ],
+      "exact_condition": "supported",
+      "exact_no_echo": "conditional",
+      "generic": "conditional",
+      "scope": {
+        "activity": "exercising-the-reference-form-permissions",
+        "edition": "osi-mit-reference-form",
+        "licensing-attribute": "use_software",
+        "material": "software-and-associated-documentation-covered-by-the-grant",
+        "provenance": "osi-record-395-2026-11-24T10:18:15Z",
+        "revision": "osi-record-395-2026-11-24T10:18:15Z"
+      },
+      "source_predicate": "permission",
+      "state": "permit",
+      "wrong_activity": "inapplicable"
+    }
+  },
+  "execution": "01a275bf-89ac-7b81-b107-340c40dfba01",
+  "kind": "independent-review-reproduction",
+  "limits": [
+    "Full historical OSI API envelope differs from current envelope; no byte equality to prior source@2 asserted.",
+    "Work-specific applicability and notice compliance remain unestablished."
+  ],
+  "method": "Recompute unqualified archive-observation facts from exact local claim/dependency/entity files using KnowledgeSnapshot.from_qualified_export and challenge _fact_outcome with missing, exact, condition-echo and mismatched contexts. This fixture does not confer SCES selection qualification.",
+  "prior_selected_use_mapping": {
+    "projected_facts": 0,
+    "ref": {
+      "id": "mit-osi-reference-grant-scope-use-software-attribute-mapping",
+      "kind": "claim",
+      "revision": 2
+    }
+  },
+  "source": {
+    "bytes": 4456,
+    "observation_sha256": "25d60a8baa575c572050f2fb84310eb6c7494ff7390ef6c3d096de28dcec5b52",
+    "ranges": [
+      {
+        "end": 1065,
+        "sha256": "ff20a6f6f4b2b5623e4b459139648327641ae96681e0b74614393026728b2185",
+        "start": 620
+      },
+      {
+        "end": 1201,
+        "sha256": "70760316a66259dc346c891a2b9645566853bbdd1020a703d49b7e9ac47f98d5",
+        "start": 1075
+      }
+    ],
+    "ref": {
+      "id": "mit-osi-reference-record-395-terms",
+      "kind": "source",
+      "revision": 3
+    },
+    "retrieved_at": "2026-12-14T20:10:36Z",
+    "sha256": "b67e5882b04bbc343a9a2ec2fd9b8d04731086d9f63243ce130e238b1a1d03c2"
+  },
+  "successor_comparison": {
+    "added_canonical_revision": "osi-record-395-2026-11-24T10:18:15Z",
+    "conditions_unchanged": true,
+    "statement_unchanged": true,
+    "value_unchanged": true
+  }
+}

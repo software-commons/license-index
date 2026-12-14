@@ -1,0 +1,28 @@
+{
+  "bytes": 4456,
+  "capture": "exec-316a64f1-746d-48f4-8e98-99b5a3a21918",
+  "event": "direct-inspection",
+  "execution": "01a275bf-89ac-7b81-b107-340c40dfba01",
+  "locator": "https://opensource.org/wp-json/wp/v2/license/395",
+  "observation_sha256": "25d60a8baa575c572050f2fb84310eb6c7494ff7390ef6c3d096de28dcec5b52",
+  "ranges": [
+    {
+      "end": 1065,
+      "sha256": "ff20a6f6f4b2b5623e4b459139648327641ae96681e0b74614393026728b2185",
+      "start": 620
+    },
+    {
+      "end": 1201,
+      "sha256": "70760316a66259dc346c891a2b9645566853bbdd1020a703d49b7e9ac47f98d5",
+      "start": 1075
+    }
+  ],
+  "retrieved_at": "2026-12-14T20:10:36Z",
+  "sha256": "b67e5882b04bbc343a9a2ec2fd9b8d04731086d9f63243ce130e238b1a1d03c2",
+  "source": {
+    "id": "mit-osi-reference-record-395-terms",
+    "kind": "source",
+    "revision": 3
+  },
+  "tool": "python -B -m tools.capture_source capture"
+}

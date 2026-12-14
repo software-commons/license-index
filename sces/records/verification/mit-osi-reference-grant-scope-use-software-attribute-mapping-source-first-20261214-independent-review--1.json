@@ -1,0 +1,98 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-316a64f1-746d-48f4-8e98-99b5a3a21918",
+      "dependency": {
+        "id": "mit-osi-reference-grant-scope-use-software-attribute-mapping-publisher",
+        "kind": "dependency",
+        "revision": 3
+      },
+      "locator": "https://opensource.org/wp-json/wp/v2/license/395",
+      "retrieved_at": "2026-12-14T20:10:36Z",
+      "sha256": "b67e5882b04bbc343a9a2ec2fd9b8d04731086d9f63243ce130e238b1a1d03c2",
+      "source": {
+        "id": "mit-osi-reference-record-395-terms",
+        "kind": "source",
+        "revision": 3
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "mit-osi-reference-grant-scope-use-software-attribute-mapping-premise",
+        "kind": "dependency",
+        "revision": 3
+      },
+      "outcome": "supports",
+      "reasoning": "The selected grant-scope@2 is independently reviewed and expressly enumerates use for a person obtaining a copy of covered Software. Its notice qualification and exact activity/material persist; the candidate changes only the canonical revision binding relative to selected mapping@2."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "mit-osi-reference-grant-scope-use-software-attribute-mapping-publisher",
+        "kind": "dependency",
+        "revision": 3
+      },
+      "outcome": "supports",
+      "reasoning": "This independent native capture of official OSI record 395 matched all 4456 bytes and both grant/notice range digests. The grant authorizes use and the immediately following paragraph retains the notice condition. Current metadata and complete JSON bytes differ from the earlier source@2 envelope, so byte identity to that historical capture is not inferred."
+    }
+  ],
+  "challenge": {
+    "method": "Reacquired the official source independently; checked record identity, modified timestamp, complete and clause digests. Tested a different entity revision, a person without covered Software, missing notice conditions, generic context, exact condition echo, wrong activity, implied patent rights, and the older changed API envelope. Compared @2 and @3 values and conditions byte-for-byte.",
+    "results": "Only scope.revision was added; value, conditions, and statement are unchanged. The official grant includes use but remains subject to its notice clause. The current consumer suppresses @2, projects @3, returns conditional without full context/conditions, supports only exact condition echo, and marks wrong activity inapplicable. Neither historical envelope byte equality nor work-specific or patent rights is claimed.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "mit-osi-reference-grant-scope-use-software-attribute-mapping",
+    "kind": "claim",
+    "revision": 3
+  },
+  "claim_sha256": "d1f0e6da152fac3b489a39b1c6649c296b3f309776c395461c9463b896d9b7c6",
+  "conclusion": "supported",
+  "id": "mit-osi-reference-grant-scope-use-software-attribute-mapping-source-first-20261214-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The current OSI complete API envelope differs from the earlier selected premise source; operative grant and notice meaning was checked against the fresh official response and reviewed premise, not asserted byte-identical to source@2.",
+    "Actual work coverage, recipient status, notice compliance, third-party rights, patent rights and enforceability require separate evidence.",
+    "An in-memory archive-observation projector check is not SCES publication qualification."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The candidate binds the same selected MIT use authorization and four conditions as mapping@2 to the canonical entity revision token. The entity revision equals the CMS modified timestamp, not the current complete-response digest. The current consumer projects @3 where @2 was suppressed and remains conditional without exact activity/material and a full condition echo. No work-specific right follows.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/attribute-mapping-mit-notice-20261214/01a275bf-89ac-7b81-b107-340c40dfba01-review-reproduction.json",
+      "sha256": "2e77a81fe00d2bfbff150050c12ee5e4d0bd558f2824a6c890be7e2d4f1ee9d7"
+    },
+    "reason": "Independently reacquired and fingerprinted the official source, reconstructed the exact revised binding, projected it through the current archive-observation consumer, and challenged generic, exact, condition-echo and mismatched contexts. The result is not a qualified release.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-14T20:13:27Z",
+    "execution": "01a275bf-89ac-7b81-b107-340c40dfba01",
+    "harness": "codex-desktop 0.177.4",
+    "model": "GPT-6",
+    "started": "2026-12-14T20:07:20Z",
+    "trace": {
+      "path": "sces/artifacts/attribute-mapping-mit-notice-20261214/01a275bf-89ac-7b81-b107-340c40dfba01-review-source-receipts.jsonl",
+      "sha256": "325255f20679c39f3c78518f15c3038369b1b2c8047a2bfc32b67e9311a86604"
+    }
+  }
+}

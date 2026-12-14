@@ -1,0 +1,98 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-316a64f1-746d-48f4-8e98-99b5a3a21918",
+      "dependency": {
+        "id": "mit-osi-covered-work-redistribution-notice-preserve-copyright-notice-attribute-mapping-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://opensource.org/wp-json/wp/v2/license/395",
+      "retrieved_at": "2026-12-14T20:10:36Z",
+      "sha256": "b67e5882b04bbc343a9a2ec2fd9b8d04731086d9f63243ce130e238b1a1d03c2",
+      "source": {
+        "id": "mit-osi-reference-record-395-terms",
+        "kind": "source",
+        "revision": 3
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "mit-osi-covered-work-redistribution-notice-preserve-copyright-notice-attribute-mapping-premise",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The selected independently reviewed notice-obligation@2 requires both existing copyright and permission notices for a covered copy or substantial portion. The candidate maps only the copyright-retention question, preserves the exact redistribution condition, and discloses the companion permission notice."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "mit-osi-covered-work-redistribution-notice-preserve-copyright-notice-attribute-mapping-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The independent official OSI record 395 capture matched all 4456 bytes and notice range [1075,1201). Its operative clause requires both copyright and permission notices in copies or substantial portions. Restricting the mapped duty to redistribution is narrower than the clause and does not establish substantiality for a particular excerpt."
+    }
+  ],
+  "challenge": {
+    "method": "Reacquired official OSI record 395 independently; checked the exact notice paragraph and adjacent Software definition. Tested a non-substantial excerpt, unrelated work, non-redistribution copying, omission of the permission notice, generic answers, exact condition echo, mismatched activity, and whether a license-document redistribution right follows.",
+    "results": "The printed clause says all copies or substantial portions and names both notices. The mapping deliberately selects the narrower redistribution trigger. Generic or incomplete-context answers remain conditional; exact condition echo supports only the bounded duty; a different activity is inapplicable. The claim does not classify excerpts, decide adoption, or say copyright retention alone meets the license.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "mit-osi-covered-work-redistribution-notice-preserve-copyright-notice-attribute-mapping",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "db8789e12ac47d624765e495ddb92ad138c567b761e535825463b803aa01c394",
+  "conclusion": "supported",
+  "id": "mit-osi-covered-work-redistribution-notice-preserve-copyright-notice-attribute-mapping-source-first-20261214-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Whether a particular work is governed by the OSI MIT reference form and whether an excerpt is substantial remain unestablished.",
+    "The companion permission notice must also be included; this attribute alone cannot certify notice compliance or a packaging method.",
+    "The current official envelope differs from the premise source@2, and no standalone right to republish the complete license representation is established."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The notice-obligation premise has required modality. The mapping may answer preserve_copyright_notice=require only for redistribution of a covered copy or substantial portion, with its stated condition. The canonical revision token matches the entity, while the source response digest identifies different bytes. The current consumer retains the condition and scope and does not establish complete compliance by preserving copyright alone.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/attribute-mapping-mit-notice-20261214/01a275bf-89ac-7b81-b107-340c40dfba01-review-reproduction.json",
+      "sha256": "2e77a81fe00d2bfbff150050c12ee5e4d0bd558f2824a6c890be7e2d4f1ee9d7"
+    },
+    "reason": "Independently reacquired and fingerprinted the official source, reconstructed the exact revised binding, projected it through the current archive-observation consumer, and challenged generic, exact, condition-echo and mismatched contexts. The result is not a qualified release.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-14T20:13:27Z",
+    "execution": "01a275bf-89ac-7b81-b107-340c40dfba01",
+    "harness": "codex-desktop 0.177.4",
+    "model": "GPT-6",
+    "started": "2026-12-14T20:07:20Z",
+    "trace": {
+      "path": "sces/artifacts/attribute-mapping-mit-notice-20261214/01a275bf-89ac-7b81-b107-340c40dfba01-review-source-receipts.jsonl",
+      "sha256": "325255f20679c39f3c78518f15c3038369b1b2c8047a2bfc32b67e9311a86604"
+    }
+  }
+}
