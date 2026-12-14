@@ -99,7 +99,7 @@
       "recorded_claim_revisions": 3436,
       "recorded_independently_reviewed_claims": 2352,
       "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2155,
+      "selected_claims": 2163,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-14",
-  "method": "Reconcile the retained 0.2.79 selected 2,155-claim assessment with newly recorded, unselected source-first and independently reviewed BSD notice, Boost 1.0, and ECL 2.0 research. Preserve all canonical admissions, selected claims, and edition and applicability limits; this checkpoint makes no new publication selection.",
+  "method": "Select eight exact independently reviewed attribute mappings in SCES 0.2.80, pinned to merged source commit 9483cab36237627708d36a7c2ffd0b7ae9c6c538: six captured BSD notice duties, one conditional ECL 2.0 employee-contribution patent finding, and one conditional MPL 2.0 Executable Form redistribution finding. Retain the 542 active canonical license population, all earlier 2,155 selected claims, original source and activity limits, and unselected Boost, OpenLDAP, and clause research.",
   "predecessor": {
-    "commit": "bed83a16103bc0e5bb4a812af4e589e52d42f324",
-    "sha256": "298547f7b2e5a4e6af582e006bb5da2061f0cc724c54f8e791f657c352b2c24f",
-    "snapshot": "registry/coverage/snapshots/2026-12-13-adaptive-normalization-selected-0-2-79.json"
+    "commit": "773380efd67e0294c0b6d5d470c5d8a12d77a7e8",
+    "sha256": "d59b327db3abf8882b8efa8569b7c8f392083cd1529cf4ca7eccce9c2fda85d8",
+    "snapshot": "registry/coverage/snapshots/2026-12-14-reviewed-research-unselected-0-2-79.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -271,10 +271,11 @@
       "Select the two independently eligible Free Trial distribution mappings and five independently eligible Apache 2.0 normalized mappings at frozen source checkpoint 3e5b76f0933216e13c66a9c4c9637c498799bc7e. Preserve the existing 542 active candidate population, other prior claims, candidate dispositions, and provisional explanations.",
       "Select 58 independently reviewed normalized mappings in 0.2.78: 50 across nine OpenLDAP publisher editions and eight across the named MIT reference form and GNU GPL version 2 and 3 premises. Keep the actual source, edition, material, activity, conditions, and selected premise bounds; generated clauses remain unselected.",
       "Select the independently reviewed corrected CDDL 1.0/1.1 claim revisions and four scoped GNU GPL/LGPL license-copy mappings in 0.2.79; preserve replaced historical revisions and other unselected claims without promoting them.",
-      "Retain six reviewed BSD specimen notice mappings, thirteen reviewed Boost 1.0 reference claims, and one reviewed ECL 2.0 patent mapping as unselected research. Preserve superseded and source-verified records in the evidence ledger without treating them as selected facts."
+      "Retain six reviewed BSD specimen notice mappings, thirteen reviewed Boost 1.0 reference claims, and one reviewed ECL 2.0 patent mapping as unselected research. Preserve superseded and source-verified records in the evidence ledger without treating them as selected facts.",
+      "Select the eight reviewed BSD, ECL, and MPL mappings at their exact claim revisions in 0.2.80, leaving Boost 1.0 claims unselected because the recorded normative source role is inadmissible under the pinned policy and leaving overlapping OpenLDAP mappings unselected pending identity and consumer reconciliation. No generated clause is selected."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-14-reviewed-research-unselected-0-2-79.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-14-adaptive-qualification-selected-0-2-80.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
