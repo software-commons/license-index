@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "categories": {
     "usage": "Do you want to set terms for how people may use the software?",
     "commercial": "Do you want to set terms for commercial use or distribution?",
@@ -183,6 +183,23 @@
         "conditional",
         "no_preference"
       ]
+    },
+    {
+      "id": "provide_coverage_statement",
+      "category": "distribution",
+      "complexity": 2,
+      "question": "When offering software under this draft, should the offeror give recipients a readable statement naming the offeror and precisely identifying the covered portions?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "consequences": {
+        "require": "The statement must identify the offeror and the covered portions, including boundaries in mixed files or bundles. A recipient needs it to know which portions the draft covers.",
+        "conditional": "State when recipients need the coverage statement and which portions it identifies.",
+        "explicit_absence": "The draft would omit this express coverage-statement duty; identify the licensed material another way before relying on the draft."
+      }
     },
     {
       "id": "provide_license_text_with_copies",

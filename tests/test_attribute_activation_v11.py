@@ -15,7 +15,7 @@ class AlternativeActivationTests(unittest.TestCase):
     def test_either_distribution_route_activates_copy_duties(self):
         definitions = {row.id: row for row in load_definitions(
             ROOT / "licensing/attributes/v1.json")}
-        self.assertEqual(len(definitions), 32)
+        self.assertEqual(len(definitions), 33)
         for identifier in ("provide_license_text_with_copies",
                            "pass_on_original_offer_notice"):
             duty = definitions[identifier]
