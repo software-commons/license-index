@@ -1,0 +1,27 @@
+# OSI MIT four attribute-mapping identity binding research brief
+
+Status: research only; independent review, selection, and publication are separate.
+
+| Field | Scope |
+| --- | --- |
+| Task ID and decision | `mit-four-identity-binding-20261214`; assess whether four selected but suppressed MIT attribute mappings can bind the exact canonical OSI reference revision without changing their semantics |
+| Repository and dataset | `software-commons/license-index`, source commit `43c183f0de276e84d406497126dda780b2da090b`, active release `adaptive-qualification-0-2-81` |
+| Policy | SCES-1.0 at `ab26f278422772f2d9e5d4dd016407d14372a710`, bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`; SCIRS-1.0 at `f23ffb93c5ad8d6b96d8652186ba20befee3bca8` |
+| Candidate | Entity `e-06d8684d0aea42dc8c2e8cb2a5596a91`; successors to `mit-osi-reference-grant-scope-{modify-software,redistribute-source,share-modifications}-attribute-mapping@2` and `mit-osi-reference-liability-language-liability-limit-attribute-mapping@2` |
+| Predicate and scope | Derived `attribute-mapping`; OSI MIT reference form, covered software and associated documentation, activities and licensing attributes as in each selected revision; canonical revision `osi-record-395-2026-11-24T10:18:15Z` |
+| Authority and discovery cutoff | Open Source Initiative API record 395 at `https://opensource.org/wp-json/wp/v2/license/395`; 2026-12-14. The selected grant and liability premises and registered publisher source are starting points. Other MIT wordings and applied work grants are excluded. |
+| Acquisition and preservation | Reopen the official API with native `tools.capture_source`, retain the complete response and observation in private task custody, verify the whole-response digest against registered source `mit-osi-reference-record-395-terms@3`, and record exact grant, notice, and liability clause ranges and digests. A changed source requires separate assessment before constructing successors. |
+| Conditions and limits | Retain each selected mapping's value, statement, conditions, limitations, modality, predicate, and exact premise. No claim that a particular work adopted the reference form, that modified independent additions are covered, that source delivery is mandated, or that the disclaimer's enforceability is determined. |
+| Challenges and reproduction | Distinguish grant permissions from a contribution ownership finding; retain notice requirements for modifying and redistributing; test share modifications against combined modification and distribution wording; limit liability to named actors and nexus. Recompute record hashes and an in-memory consumer projection without changing the active release. |
+| Expected outputs | If supported, four successor claim revisions with exact premise and publisher dependencies, a method, native source receipt trace, research verifications, and source-verified dispositions. A separate fresh-context independent review remains required. |
+| Revalidation | OSI record, reference form, selected premise, canonical identity, or question vocabulary changes. |
+
+This brief precedes the claim-level native acquisition for this cohort. Earlier reads of repository records and pinned policy were preparatory.
+
+## Research outcome
+
+The native official OSI API inspection at 2026-12-14T22:03:48Z returned the registered 4,456-byte response, SHA-256 `b67e5882b04bbc343a9a2ec2fd9b8d04731086d9f63243ce130e238b1a1d03c2`. The capture event is `exec-9a2f9cc1-6786-4b66-a157-bbb5109232ea`; the task session log binds it to this research execution `01a27691-6c7c-7403-a0d1-47f648f53a7a` (begun 21:59:31Z). The observation digest is `6974f3283db710c87b9de102558028c6e277a842f202ca7267846a5b20d9dff6`. Complete source bytes and observation are retained in private task custody. The public one-row trace has only the policy receipt fields and SHA-256 `dbac6d803542d6cadc391fc255411d0f3d4d72ef78eee536b22364b7ea66fb9c`.
+
+The grant occupies exact response bytes `[620,1065)`, SHA-256 `ff20a6f6f4b2b5623e4b459139648327641ae96681e0b74614393026728b2185`. The following notice is `[1075,1201)`, SHA-256 `70760316a66259dc346c891a2b9645566853bbdd1020a703d49b7e9ac47f98d5`. The liability exclusion is `[1425,1683)`, SHA-256 `6d594654ae6bc4fdb91cbe87ed7ada08c166bc455878f5404b90eeb255c3c13f`. The response's `modified` value is `2026-11-24T10:18:15`, matching the canonical entity's `osi-record-395-2026-11-24T10:18:15Z` revision token. This token identifies the publisher CMS revision; the whole-response digest identifies captured bytes. The current API metadata differs from the older capture named by the selected premises, while these operative clauses match the registered current source.
+
+Each candidate @3 claim retains its selected @2 statement, structured value, conditions, limitations, predicate and modality. It adds `scope.revision` and a new derivation/method pointer, with the same selected premise and registered publisher source as separate dependencies. Four research verifications and source-verified dispositions were recorded; independent review and replacement selection remain pending. A synthetic, unqualified in-memory projection of the selected @2 mappings yielded no facts, while substituting the four @3 claims yielded `modify_software=permit`, `redistribute_source=permit`, `share_modifications=permit`, and `liability_limit=conditional`. The active 0.2.81 release was not changed.
