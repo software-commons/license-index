@@ -191,11 +191,13 @@
       "question": "When offering software under this draft, should the offeror give recipients a readable statement naming the offeror and precisely identifying the covered portions?",
       "options": [
         "require",
+        "conditional",
         "explicit_absence",
         "no_preference"
       ],
       "consequences": {
         "require": "The statement must identify the offeror and the covered portions, including boundaries in mixed files or bundles. A recipient needs it to know which portions the draft covers.",
+        "conditional": "State when recipients need the coverage statement and which portions it identifies.",
         "explicit_absence": "The draft would omit this express coverage-statement duty; identify the licensed material another way before relying on the draft."
       }
     },
