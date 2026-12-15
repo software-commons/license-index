@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3467,
-      "recorded_independently_reviewed_claims": 2375,
-      "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2176,
+      "recorded_claim_revisions": 3508,
+      "recorded_independently_reviewed_claims": 2413,
+      "recorded_invalidated_claim_revisions": 962,
+      "selected_claims": 2194,
       "status": "qualified-selection"
     },
     "research": {
@@ -119,12 +119,12 @@
     },
     "scope": "SPDX discovery and publisher leads"
   },
-  "cutoff": "2026-12-14",
-  "method": "Record the qualified 0.2.83 selected assessment against the last exact committed current/archive coverage ledger; prior selected archives remain retained but were not adopted as current checkpoints.",
+  "cutoff": "2026-12-15",
+  "method": "Select independently reviewed PolyForm Noncommercial, OpenLDAP 2.8 and GPLv3 scoped terms and attribute mappings from the exact 0.2.84 release; preserve unresolved work-specific applicability and all 0.2.83 ledger qualifications.",
   "predecessor": {
-    "commit": "4f6357239ddb8c9ab91ce508828c0ecd38047e28",
-    "sha256": "b3194ccc5ee13b534a3cf99900644824cda6a88321e3777ce07269e46a37fb2f",
-    "snapshot": "registry/coverage/snapshots/2026-12-14-mit-mappings-reviewed-unselected-0-2-80.json"
+    "commit": "4ce70e759beb87fd410b753f318fd8d31122561a",
+    "sha256": "022a5499a18811d3aa3710face398203d1af8d7d6687b123ef3ab819d8f2a5a0",
+    "snapshot": "registry/coverage/snapshots/2026-12-14-selected-ledger-reconciliation-0-2-83.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -277,6 +277,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-14-selected-ledger-reconciliation-0-2-83.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-15-nc-openldap-gpl-selected-0-2-84.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
