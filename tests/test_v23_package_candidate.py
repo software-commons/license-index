@@ -1,6 +1,7 @@
 """Synthetic construction check for the unselected v23 package candidate."""
 
 import json
+from hashlib import sha256
 from pathlib import Path
 import unittest
 from zipfile import ZipFile
@@ -53,6 +54,24 @@ def fixture():
 
 
 class V23PackageCandidateTests(unittest.TestCase):
+    def test_frozen_candidate_manifest_binds_exact_rules_and_implementation(self):
+        manifest = json.loads((ROOT / "research/adaptive-engines/v23-package-candidate"
+                               / "CANDIDATE-MANIFEST-v4.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["schema"],
+                         "software-commons/v23-package-candidate-manifest-v4")
+        rows = manifest["records"] + manifest["rules"] + manifest["implementation"]
+        for row in rows:
+            with self.subTest(path=row["path"]):
+                path = ROOT / row["path"]
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), row["sha256"])
+                if "text_sha256" in row:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self.assertEqual(sha256(record["text"].encode("utf-8")).hexdigest(),
+                                     row["text_sha256"])
+        predecessor = manifest["predecessor"]
+        self.assertEqual(sha256((ROOT / predecessor["path"]).read_bytes()).hexdigest(),
+                         predecessor["sha256"])
+
     def test_complete_five_file_preview(self):
         session = fixture()
         session.answer("variable:OFFEROR_NAME", "ExampleOwner")
@@ -115,6 +134,15 @@ class V23PackageCandidateTests(unittest.TestCase):
         self.assertEqual(session.package()["status"], "synthetic-test-only")
         session.revise("variable:COVERED_ROWS", "src/other.py")
         self.assertEqual(session.package()["status"], "incomplete")
+        self.assertNotIn("attestations", session.package()["license.json"])
+        session.revise("attestation:original-minimal-v23-authority-attestation",
+                       "confirm")
+        self.assertEqual(session.package()["status"], "synthetic-test-only")
+        # Public mutable state must not let a caller carry confirmation to a
+        # different release inventory outside the answer/revise API.
+        session.variables["COVERED_ROWS"] = "src/third.py"
+        self.assertEqual(session.package()["status"], "incomplete")
+        self.assertIsNone(session.package()["LICENSE"])
         self.assertNotIn("attestations", session.package()["license.json"])
 
     def test_every_partial_v23_unit_set_is_withheld(self):
