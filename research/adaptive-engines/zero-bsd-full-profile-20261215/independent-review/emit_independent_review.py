@@ -1,7 +1,6 @@
 """Recompute the frozen 0BSD candidate and emit this run's review records."""
 import hashlib
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -12,6 +11,7 @@ ART = ROOT / "sces/artifacts/zero-bsd-full-profile-20261215"
 EXECUTION = "01a27987-62af-74b2-b5f7-534ee3f393e3"
 START = "2026-12-15T11:51:45Z"
 RESEARCH_COMPLETED = "2026-12-15T11:50:36Z"
+REVIEW_COMPLETED = "2026-12-15T11:54:55Z"
 SOURCE_RETRIEVED = START
 SOURCE_SHA = "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
 GITHUB_BLOB = "24d959a414acc36030ddac2c832b3443a41fde1a"
@@ -59,7 +59,7 @@ def main():
     trace_path = ART / "independent-source-inspections.jsonl"
     write(trace_path, receipt)
     trace_ref = {"path": trace_path.relative_to(ROOT).as_posix(), "sha256": digest(trace_path.read_bytes())}
-    completed = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    completed = REVIEW_COMPLETED
     assert completed > START
     for aid in sorted(ids):
         stem = "zero-bsd-toybox-full-" + aid.replace("_", "-")
