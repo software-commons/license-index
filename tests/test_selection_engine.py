@@ -1187,6 +1187,58 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_reviewed_mapping_projects_textual_omission_without_grant(self):
+        identifier = uuid4().hex
+        source_ref = {"kind": "claim", "id": "bounded-topic-search", "revision": 1}
+        mapping_ref = {"kind": "claim", "id": "bounded-topic-mapping", "revision": 1}
+        source = {
+            **source_ref, "predicate": "explicit-absence", "category": "normative",
+            "polarity": "affirmative", "modality": "conditional",
+            "subject": "e-" + identifier,
+            "scope": {"edition": "fixture", "material": "software", "activity": "training"},
+            "value": "no-express-training-term", "statement": "No express training term in this exact fixture.",
+            "conditions": ["Only the exact fixture text was searched."], "limitations": [],
+        }
+        binding_value = {"schema": "software-commons/attribute-binding-v1",
+                         "source_claim": source_ref, "attribute_id": "ai_training",
+                         "state": "not_addressed", "conditions": [], "applicability": {}}
+        mapping = {
+            **mapping_ref, "predicate": "attribute-mapping", "category": "derived",
+            "polarity": "affirmative", "modality": "descriptive",
+            "subject": "e-" + identifier,
+            "scope": {"edition": "fixture", "material": "software",
+                      "activity": "training", "licensing-attribute": "ai_training"},
+            "value": json.dumps(binding_value), "statement": "Map only the exact textual omission.",
+            "conditions": [], "limitations": [],
+        }
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified", "release": "fixture",
+            "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Synthetic publication",
+                          "kind": "license", "state": "active",
+                          "identity_scope": {"edition": "fixture"}, "crosswalks": []}],
+            "claims": [{"claim": source, "dependencies": [{
+                "kind": "dependency", "id": "source-support", "revision": 1,
+                "claim": source_ref,
+                "basis": {"kind": "source", "id": "fixture-source", "revision": 1},
+                "relation": "support", "citation": {
+                    "locator": "complete fixture", "modality": "conditional"}}]},
+                       {"claim": mapping, "dependencies": [{
+                           "kind": "dependency", "id": "mapping-premise", "revision": 1,
+                           "claim": mapping_ref, "basis": source_ref, "relation": "premise"}]}]}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("ai_training"),))
+        fact = snapshot.candidates[0].facts["ai_training"][0]
+        self.assertEqual((fact.state, fact.projection["kind"]),
+                         ("not_addressed", "reviewed-binding"))
+        session = SelectionSession(snapshot)
+        session.answer("ai_training", "permit", strength="mandatory",
+                       context={"edition": "fixture", "material": "software",
+                                "activity": "training"})
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
+        self.assertEqual(session.result()["candidate_count"], 1)
+
     def test_selected_textual_omission_does_not_decide_practical_permission(self):
         identifier = uuid4().hex
         claim = {
