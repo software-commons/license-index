@@ -76,6 +76,17 @@ class V23PackageCandidateTests(unittest.TestCase):
         catalog = assemble_clause_catalog(
             (ROOT / "licensing/clauses/v1.json").read_bytes(), production)
         self.assertEqual((len(catalog["clauses"]), len(catalog["rules"])), (3, 4))
+        original = ROOT / "research/adaptive-engines/v23-full-package-qualification"
+        sessions = [fixture(records_dir=folder / "records",
+                            rule_paths=tuple(sorted((folder / "rules").glob("*.json"))))
+                    for folder in (original, projection)]
+        for session in sessions:
+            session.answer("variable:OFFEROR_NAME", "ExampleOwner")
+            session.answer("variable:RELEASE_ID", "release_1")
+            session.answer("variable:COVERED_ROWS", "src/main.py")
+            session.answer("attestation:original-minimal-v23-authority-attestation",
+                           "confirm")
+        self.assertEqual(sessions[0].package()["LICENSE"], sessions[1].package()["LICENSE"])
 
     def test_successor_supporting_coverage_unit_renders_without_claiming_a_duty(self):
         successor = ROOT / "research/adaptive-engines/v23-full-package-qualification"
