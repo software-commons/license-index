@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "original-minimal-v23-generation-engine-implementation",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "tools/generation_engine.py",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-grant-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-generation-engine-implementation",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}

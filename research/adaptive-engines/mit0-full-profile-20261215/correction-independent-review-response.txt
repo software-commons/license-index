@@ -1,0 +1,93 @@
+```json
+{
+  "assessment": "supported for formal record construction, subject to the stated limits",
+  "status": "Independent assessment of the corrected bytes; this is not a formal verification record or a release.",
+  "source_acquisition": {
+    "tool": "GitHub fetch_file",
+    "repository": "aws/mit-0",
+    "path": "MIT-0",
+    "commit": "feadea429356d82c9bc82cce0c76894892683c3b",
+    "url": "https://github.com/aws/mit-0/blob/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+    "acquired_at_utc": "2026-12-15T16:25:58Z",
+    "decoded_bytes": 916,
+    "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+    "git_blob_sha": "54aba83f4dc9cdea8e05912ce3ac76c44ed7c3f9",
+    "capture_identifier": null,
+    "capture_note": "The tool returned a Git blob SHA but no capture-event identifier."
+  },
+  "corrected_sheet_sha256": "566aaa96e6e6ab839d228324f279add42b6b084f9eddc7b8cff5fde6316a23aa",
+  "attribute_verdicts": {
+    "verdict_for_all_listed": "supported within the recorded scope; none withheld",
+    "conditional": [
+      "use_software",
+      "commercial_use",
+      "commercial_redistribution",
+      "competing_product_use",
+      "provide_competing_product",
+      "modify_software",
+      "share_modifications",
+      "redistribute_source",
+      "redistribute_binary",
+      "copyright_grant",
+      "hosted_service_use",
+      "ai_training",
+      "warranty_disclaimer",
+      "liability_limit"
+    ],
+    "not_addressed_as_bounded_textual_omission": [
+      "commercial_revenue_threshold",
+      "provide_coverage_statement",
+      "provide_license_text_with_copies",
+      "pass_on_original_offer_notice",
+      "source_disclosure",
+      "reciprocity_file",
+      "reciprocity_work",
+      "preserve_copyright_notice",
+      "give_attribution",
+      "carry_notice_attributions",
+      "mark_changes",
+      "patent_grant",
+      "trademark_use",
+      "promotional_name_use",
+      "network_source_offer",
+      "termination_for_breach",
+      "reinstatement_after_cure",
+      "governing_law",
+      "special_exception"
+    ]
+  },
+  "dependency_comparison": {
+    "original_commit": "abb475ec1fce3bd78e401bc64a43b841c4300fd8",
+    "source_edges": 33,
+    "change": "Each removes only citation.start, citation.end and citation.sha256. All other parsed fields, including source@3, claim, locator and modality, are unchanged.",
+    "locators": {
+      "grant_paragraph": 12,
+      "risk_paragraph": 2,
+      "complete_notice": 19
+    },
+    "premise_edges_unchanged": 33,
+    "claim_bytes_and_sheet_hashes_unchanged": 66,
+    "adverse_dependency_ids": [],
+    "specificity": "The public edges lose machine-readable byte offsets and span digests. The pinned source revision, exact whole-file digest and paragraph or whole-notice locators remain; the separately retained assessment spans and their digests matched the reacquired source. This preserves adequate specificity for these short passages, but public edge-level byte verification requires the retained assessment or reacquisition."
+  },
+  "six_policy_checks": {
+    "authenticity": "Supported: the file was fetched from the named AWS repository at the exact commit.",
+    "integrity": "Supported: all 916 decoded bytes matched the expected SHA-256; retained span digests also matched.",
+    "relevance": "Supported: the grant, risk paragraph and complete notice correspond to the respective edge locators.",
+    "interpretation": "Supported within the recorded conditions: the correction changes citation metadata, not claim language or modality.",
+    "applicability": "Conditional on Software actually offered under this exact notice; work-specific adoption remains unproved.",
+    "contradiction": "No contrary wording found in the complete pinned notice during targeted inspection. This is not a search of all possible external obligations."
+  },
+  "targeted_challenges": {
+    "scope_and_grants": "No grant expansion found in the corrected edges. Competition, hosting and AI findings cover use or distribution of the covered Software only; other components, data, outputs and rights remain outside scope.",
+    "omissions": "The 19 findings concern absence of named express provisions in this complete notice. They do not establish general permission or absence of outside duties.",
+    "notice_and_risk": "The copyright placeholder imposes no express retention duty in this text. The disclaimer of noninfringement is not an express patent grant; contract and tort references are not a governing-law selection. Enforceability is unresolved.",
+    "reproduction": "Ran python check_mit0_full_profile_packet.py once: 133 records, 33 mappings and zero contract or edge errors; prospective projection reported 14 substantive findings, 19 textual omissions and no missing cells."
+  },
+  "limitations": [
+    "This review does not establish ownership, adoption by a particular work, compliance, outside rights, jurisdictional effect or enforceability.",
+    "The preflight and prospective projection are not release qualification. Formal records still require the protocol's execution provenance, receipts, dispositions and applicable publication gates.",
+    "No file edits or release were made."
+  ]
+}
+```

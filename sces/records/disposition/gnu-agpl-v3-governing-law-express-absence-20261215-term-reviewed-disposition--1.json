@@ -1,0 +1,25 @@
+{
+  "kind": "disposition",
+  "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term-reviewed-disposition",
+  "revision": 1,
+  "target": {
+    "kind": "claim",
+    "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term",
+    "revision": 1
+  },
+  "evidence": "supported",
+  "verification": "independently-reviewed",
+  "finding": "none",
+  "research": {
+    "kind": "verification",
+    "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term-research",
+    "revision": 1
+  },
+  "review": {
+    "kind": "verification",
+    "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term-independent-review",
+    "revision": 1
+  },
+  "recorded": "2026-12-15T03:34:40Z",
+  "reason": "Complete 585-line FSF text: §17 directs courts to apply local law when disclaimer/limitation cannot take local effect. §§0, 7, 15 and 16 also refer to applicable law. None names a jurisdiction whose law governs disputes; §17 is not treated as absence of all applicable-law rules."
+}

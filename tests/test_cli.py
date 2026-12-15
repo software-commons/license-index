@@ -1,6 +1,8 @@
 """Exercise the installed entry point and development data from the command line."""
 
 import hashlib
+from io import BytesIO
+from types import SimpleNamespace
 import json
 import os
 from pathlib import Path
@@ -14,7 +16,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.distribution import discovery_export, validate_profiles, validate_texts
-from tools.index import comparison, install_target, parser, text_or_add
+from tools.index import comparison, install_target, main, parser, text_or_add
+from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import ROOT, Catalog, DataError, encode
 from tools.review_plan import admission_packet, build_plan
 
@@ -41,6 +44,27 @@ class ToolTests(unittest.TestCase):
             self.assertIn(b"requires --policy", rejected.stderr)
             return Catalog(ROOT).coverage()
         return self.json_output("coverage")
+
+    def test_choose_replay_error_escapes_terminal_controls(self):
+        with TemporaryDirectory() as temporary:
+            actions = Path(temporary) / "answers.json"
+            actions.write_text(json.dumps([{"action": "invalid\x1b[2J\rforged"}]),
+                               encoding="utf-8")
+            snapshot = KnowledgeSnapshot.from_fixture((
+                AttributeDefinition(id="use", category="usage", question="Use?",
+                                    complexity=1, options=("permit", "no_preference")),
+            ), ())
+            stderr = BytesIO()
+            with patch("tools.licensing_cli.load_knowledge",
+                       return_value=(snapshot, {})), \
+                 patch("tools.index.sys.stderr", SimpleNamespace(buffer=stderr)):
+                result = main(["choose", "--answers", str(actions)])
+        self.assertEqual(result, 1)
+        displayed = stderr.getvalue()
+        self.assertNotIn(b"\x1b", displayed)
+        self.assertNotIn(b"\r", displayed)
+        self.assertIn(b"\\u001b", displayed)
+        self.assertIn(b"\\u000d", displayed)
 
     def test_lgplv3_recipe_cannot_bypass_companion_gate(self):
         catalog = Catalog(ROOT)

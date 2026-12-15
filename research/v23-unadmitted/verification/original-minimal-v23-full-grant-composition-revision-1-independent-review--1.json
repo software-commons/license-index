@@ -1,0 +1,148 @@
+{
+  "kind": "verification",
+  "id": "original-minimal-v23-full-grant-composition-revision-1-independent-review",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "original-minimal-v23-full-grant-composition",
+    "revision": 1
+  },
+  "claim_sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c",
+  "phase": "independent-review",
+  "run": {
+    "agent": "codex",
+    "execution": "01a27949-79aa-7470-851f-d6b1641d9339",
+    "harness": "codex-cli 0.178.0-alpha.5 via Codex Desktop",
+    "model": "gpt-6",
+    "started": "2026-12-15T10:44:50Z",
+    "completed": "2026-12-15T10:44:51Z",
+    "trace": {
+      "path": "research/adaptive-engines/v23-full-package-qualification/review/source-inspections.jsonl",
+      "sha256": "0d904bf658f4a6c2c7747ffa02c9e312e8e4a9b30007be2cec35c92936c0a33e"
+    }
+  },
+  "acquisitions": [
+    {
+      "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da:git-show:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/01-grant.txt",
+      "dependency": {
+        "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-grant-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/01-grant.txt",
+      "retrieved_at": "2026-12-15T10:44:50Z",
+      "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4",
+      "source": {
+        "id": "original-minimal-v23-grant-git-text",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da:git-show:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/body.txt",
+      "dependency": {
+        "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-body-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/body.txt",
+      "retrieved_at": "2026-12-15T10:44:50Z",
+      "sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+      "source": {
+        "id": "original-minimal-v23-body-git-text",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da:git-show:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "retrieved_at": "2026-12-15T10:44:50Z",
+      "sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007",
+      "source": {
+        "id": "original-minimal-v23-full-package-git-manifest",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "dependency": {
+        "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-grant-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "fail",
+        "contradiction": "pass"
+      },
+      "outcome": "insufficient",
+      "reasoning": "Directly reopened urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/01-grant.txt at its registered digest. The source fixes a proposed package shape, while the sampled fixture cannot establish universal behavior. All seven frozen candidate JSON files fail the production canonical byte check; reserialization changes manifest-pinned bytes and has not been bound as an admitted production transform."
+    },
+    {
+      "dependency": {
+        "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-body-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "fail",
+        "contradiction": "pass"
+      },
+      "outcome": "insufficient",
+      "reasoning": "Directly reopened urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/body.txt at its registered digest. The source fixes a proposed package shape, while the sampled fixture cannot establish universal behavior. All seven frozen candidate JSON files fail the production canonical byte check; reserialization changes manifest-pinned bytes and has not been bound as an admitted production transform."
+    },
+    {
+      "dependency": {
+        "id": "original-minimal-v23-full-grant-composition-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "fail",
+        "contradiction": "pass"
+      },
+      "outcome": "insufficient",
+      "reasoning": "Directly reopened urn:software-commons:git:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json at its registered digest. The source fixes a proposed package shape, while the sampled fixture cannot establish universal behavior. All seven frozen candidate JSON files fail the production canonical byte check; reserialization changes manifest-pinned bytes and has not been bound as an admitted production transform."
+    }
+  ],
+  "conclusion": "inconclusive",
+  "reasoning": "The grant is the first exact unit of the package and requires the populated coverage unit; it cannot be rendered as an independently complete LICENSE. The source fixes a proposed package shape, while the sampled fixture cannot establish universal behavior. All seven frozen candidate JSON files fail the production canonical byte check; reserialization changes manifest-pinned bytes and has not been bound as an admitted production transform.",
+  "limitations": [
+    "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+    "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+    "This exact-text finding does not itself establish third-party wording rights or production selection.",
+    "The source fixes a proposed package shape, while the sampled fixture cannot establish universal behavior. All seven frozen candidate JSON files fail the production canonical byte check; reserialization changes manifest-pinned bytes and has not been bound as an admitted production transform."
+  ],
+  "challenge": {
+    "method": "Test unlisted and mixed-authority files, changed compiled output notices, missing or stale coverage, absent attestation, partial risk answers, patent/trademark scope, and canonical production admission against the exact text, manifest and pinned implementation.",
+    "results": "The text expressly confines the offer to named-release, listed entire files and the offeror's rights; changed compiled forms require notice. The synthetic partial and missing cases withheld a package. The seven noncanonical frozen JSON files require an unbound transform before production admission. No actual offeror title or external wording rights were proved.",
+    "targeted": true
+  },
+  "reproduction": {
+    "result": "reproduced",
+    "reason": "The five bounded synthetic scenario outputs and canonical byte mismatch were recomputed; no universal operational conclusion is inferred.",
+    "artifact": {
+      "path": "research/adaptive-engines/v23-full-package-qualification/review/controlled-observation.json",
+      "sha256": "4e5e5f8fbbda7f5bdcce6a91b26987104a392f727b3c7751296de076b6371a03"
+    }
+  }
+}

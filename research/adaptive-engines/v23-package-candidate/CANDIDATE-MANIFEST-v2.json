@@ -1,0 +1,60 @@
+{
+  "package_members": [
+    "LICENSE",
+    "license.json",
+    "summary.txt",
+    "provenance.json",
+    "review.json"
+  ],
+  "predecessor": {
+    "path": "research/adaptive-engines/v23-package-candidate/CANDIDATE-MANIFEST.json",
+    "sha256": "20604fd159c565cad6b97d12cd8ae573cb9d97e448c591429a17daf4a26bac3a"
+  },
+  "qualification_limits": [
+    "No current SCES meaning, reuse, composition, profile, or rule claim qualifies this changed package.",
+    "Independent external wording-rights clearance is unresolved.",
+    "A real offeror and exact release-root file inventory are required before use."
+  ],
+  "records": [
+    {
+      "entity_id": "b117bd821c45487e8984489b66393819",
+      "id": "original-minimal-v23-grant",
+      "path": "research/adaptive-engines/v23-package-candidate/records/original-minimal-v23-grant.json",
+      "sha256": "6ac4dfc1019f6dff108f635aa7d47e64cceafd9241af817fa95233546dd37469",
+      "text_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+    },
+    {
+      "entity_id": "8cf4a6643a784802ab0e001bef50e190",
+      "id": "original-minimal-v23-risk",
+      "path": "research/adaptive-engines/v23-package-candidate/records/original-minimal-v23-risk.json",
+      "sha256": "e0ebb10992f3b1771972f7c24e486cb310ac7e09de5bd58946fc0acc59217d7f",
+      "text_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+    },
+    {
+      "entity_id": "bce617695b98476498ff4397a4bdf95c",
+      "id": "original-minimal-v23-coverage",
+      "path": "research/adaptive-engines/v23-package-candidate/records/original-minimal-v23-coverage.json",
+      "sha256": "7c4c3e53731a640b1cb5aa5d6f83baef8ec94fd0d81ac8f2bd267a66bd100511",
+      "text_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+    }
+  ],
+  "renderer": {
+    "path": "tools/clause_library.py",
+    "sha256": "6e0c037f78ee7672f87f10afcb8e244c0a9a9d4f1f79060fb29b1a071f0fc577"
+  },
+  "rules": [
+    {
+      "id": "original-minimal-v23-authority-review",
+      "path": "research/adaptive-engines/v23-package-candidate/rules/original-minimal-v23-authority-review.json",
+      "sha256": "316f5205db65fbb9671c6d39e108c12bb8a7960da72d5be627221a4cba8436c3"
+    },
+    {
+      "id": "original-minimal-v23-coverage-required",
+      "path": "research/adaptive-engines/v23-package-candidate/rules/original-minimal-v23-coverage-required.json",
+      "sha256": "99ccb96acf643cb08b4563530210caba4849182c48ec800728aa09113ee08c58"
+    }
+  ],
+  "schema": "software-commons/v23-package-candidate-manifest-v2",
+  "source_commit": "40761e89ba967756eb143e09b9ce8afe9749bf2b",
+  "status": "unselected-research-candidate"
+}

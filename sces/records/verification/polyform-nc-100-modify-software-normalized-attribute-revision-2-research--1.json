@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c05b3fb6-b4c5-4b86-a33d-468da3d87325",
+      "dependency": {
+        "id": "polyform-nc-100-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:29:30Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-modify-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Revision 2 binds the exact claim to the official pinned Markdown and verified full artifact range. The claim matches all five governing scope values for authority, edition, provenance, representation, and revision and concerns changes to software actually offered under the form. The changes grant directly supports the conditional permission and the copyright and distribution provisions preserve its limits."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-modify-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "25f7f67bbd4b59b9b874df233620c861bc01a220324e6a95e23092e4be45d429",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-modify-software-normalized-attribute-revision-2-research",
+  "kind": "verification",
+  "limitations": [
+    "The claim addresses modification of covered software. Particular-work adoption and enforceability remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The frozen hash matches. The shared question asks whether recipients can change the software. The express grant to make changes and new works for any permitted purpose supports the conditional value with the recorded acceptance and material conditions.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:32:05Z",
+    "execution": "01a26582-3f81-7181-9e43-38cf44ea19cf",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:29:24Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26582-3f81-7181-9e43-38cf44ea19cf-publisher-receipt.jsonl",
+      "sha256": "8f79841b83fea27c44487377a2fddf791b197a38b098541a4dbfe6ffa4e81b2e"
+    }
+  }
+}

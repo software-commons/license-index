@@ -1,0 +1,126 @@
+```json
+{
+  "result": "bounded textual assessment supports the 33 candidate states; formal record provenance remains incomplete",
+  "execution": {
+    "execution_id": null,
+    "harness": "Codex",
+    "model": "GPT-6",
+    "source_observed_at_utc": "2026-12-15T16:00:49Z",
+    "review_completed_at_utc": "2026-12-15T16:01:56Z",
+    "identity_limitation": "The actual execution ID and source call ID were not exposed in the available tool response."
+  },
+  "source_capture": {
+    "connector": "GitHub fetch_file",
+    "repository": "aws/mit-0",
+    "path": "MIT-0",
+    "commit": "feadea429356d82c9bc82cce0c76894892683c3b",
+    "url": "https://github.com/aws/mit-0/blob/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+    "source_call_id": null,
+    "git_blob_sha1": "54aba83f4dc9cdea8e05912ce3ac76c44ed7c3f9",
+    "decoded_bytes": 916,
+    "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+    "expected_sha256_match": true
+  },
+  "policy": {
+    "standard": "SCES-1.0",
+    "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+    "manifest_bundle_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+    "evidence_standard_sha256": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
+    "research_protocol_sha256": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6"
+  },
+  "fresh_digests": {
+    "claims_sha256": "f60024f446df40f917cae15dddfdedaabbbdc7cd8df3a0927e62d47dd624168a",
+    "claims_digest_procedure": "SHA-256 of the raw bytes of all 66 claim files concatenated in sorted filename order",
+    "assessment_sha256": "68d92ec61904999c92ad9035b09990f2299a8712c9df7563acbea073df886b59",
+    "claim_sheet_sha256": "839ff385647a9f94051a2447cb2b2ec8b33d39651c7c53d4a9e523b9e2d3f449",
+    "method_sha256": "417434a944c388e86104f2b3814a4159c703d5806ea26e3525542052dfe3b809"
+  },
+  "identity_and_source_revision": {
+    "selected_entity": "a84d68a8be364a1792505aafcb63f1e8",
+    "name": "AWS MIT No Attribution notice",
+    "edition": "mit-0-documentary-notice",
+    "source_id": "mit-0-applied-notice-reference",
+    "revision_2_record_sha256": "c3fd4e48d8ca881c4c78d25badb731fd80dad375f70997db28b67b193c9ebd18",
+    "revision_3_record_sha256": "6794172666acd562afacf1d804983c6038a5d13bbda2ed16a62ebcf1b1410cbe",
+    "same_locator_and_captured_sha256": true,
+    "changed_fields": ["revision", "role", "preservation_limit", "upstream"],
+    "role_change": "official-documentation to governing",
+    "assessment": "Supportable for interpreting this exact publisher notice as the terms of software actually offered under it. It does not establish that any particular work adopted it or that the terms are enforceable. Revision 3 removes the revision 1 upstream link; that lineage change should be preserved and explained in formal provenance."
+  },
+  "method_and_checker": {
+    "condition": "The Software at issue is offered under the exact pinned AWS MIT-0 notice.",
+    "method_boundary": "The method limits findings to covered Software and treats not_addressed as textual omission, not general permission or absence of outside duties.",
+    "checker_runs": 1,
+    "checker_exit_code": 0,
+    "records": {"source": 1, "claims": 66, "dependencies": 66},
+    "mapped_attributes": 33,
+    "contract_and_edge_errors": 0,
+    "claim_sheet_record_digest_mismatches": 0,
+    "prospective_consumer_projection": {"fact_bearing": 33, "substantive": 14, "textual_omission": 19, "missing": 0},
+    "qualification": "The checker establishes structural, citation-byte and projection consistency; it does not establish legal effect."
+  },
+  "row_verdict_convention": {
+    "conditional": "Supported as the bounded candidate finding, subject to the stated coverage condition and outside-rights limitations.",
+    "not_addressed": "Supported only as an omission from this complete notice; practical permission is UNKNOWN."
+  },
+  "attributes": {
+    "use_software": ["conditional", "Express use grant."],
+    "commercial_use": ["conditional", "Use is unrestricted by commercial status; sale is expressly named."],
+    "commercial_revenue_threshold": ["not_addressed", "No recipient revenue threshold is stated."],
+    "commercial_redistribution": ["conditional", "Distribution and sale of covered copies are named."],
+    "competing_product_use": ["conditional", "Covered Software use falls within the grant; other components remain outside it."],
+    "provide_competing_product": ["conditional", "Distribution or sale of the covered component is within the grant; the whole product is outside this finding."],
+    "modify_software": ["conditional", "Modification is expressly named."],
+    "share_modifications": ["conditional", "Modification and distribution are granted; third-party additions remain outside scope."],
+    "redistribute_source": ["conditional", "The distribution grant has no source-form exclusion."],
+    "redistribute_binary": ["conditional", "The distribution grant has no binary-form exclusion."],
+    "provide_coverage_statement": ["not_addressed", "No coverage-statement duty appears."],
+    "provide_license_text_with_copies": ["not_addressed", "No license-text pass-through duty appears."],
+    "pass_on_original_offer_notice": ["not_addressed", "No original-offer notice pass-through duty appears."],
+    "source_disclosure": ["not_addressed", "No source-disclosure duty appears."],
+    "reciprocity_file": ["not_addressed", "No changed-file same-license duty appears."],
+    "reciprocity_work": ["not_addressed", "No whole-work same-license duty appears."],
+    "preserve_copyright_notice": ["not_addressed", "A copyright placeholder appears, but no retention duty is stated."],
+    "give_attribution": ["not_addressed", "No attribution duty is stated."],
+    "carry_notice_attributions": ["not_addressed", "No duty to carry attribution notices is stated."],
+    "mark_changes": ["not_addressed", "No change-marking duty appears."],
+    "copyright_grant": ["conditional", "Copy, modify and distribute rights are expressly named."],
+    "patent_grant": ["not_addressed", "No express patent-specific grant appears; noninfringement disclaimer is not such a grant."],
+    "trademark_use": ["not_addressed", "No express trademark grant appears."],
+    "promotional_name_use": ["not_addressed", "No express promotional name or endorsement provision appears."],
+    "hosted_service_use": ["conditional", "Running covered Software falls within use; service data and other rights remain outside scope."],
+    "network_source_offer": ["not_addressed", "No network source-offer duty appears."],
+    "ai_training": ["conditional", "Use and copying of covered Software as training input fit the grant; other data and outputs remain outside scope."],
+    "warranty_disclaimer": ["conditional", "The notice states an as-is disclaimer of express and implied warranties; enforceability is unresolved."],
+    "liability_limit": ["conditional", "The notice states an author and holder liability exclusion connected to the Software; enforceability is unresolved."],
+    "termination_for_breach": ["not_addressed", "No express breach-termination mechanism appears."],
+    "reinstatement_after_cure": ["not_addressed", "No express cure or reinstatement mechanism appears."],
+    "governing_law": ["not_addressed", "Contract and tort describe liability actions, not a choice of law."],
+    "special_exception": ["not_addressed", "No separate exception is named."]
+  },
+  "adverse_claim_or_dependency_ids": [],
+  "six_check_failures": [],
+  "six_check_limits": {
+    "authenticity": "The pinned file was obtained from the named GitHub repository; the connector did not expose a recoverable call ID.",
+    "integrity": "Complete decoded bytes match the requested digest and supplied blob identity.",
+    "relevance": "The file directly states the bounded notice terms.",
+    "interpretation": "The rows are supported only with the stated scope and omission boundaries.",
+    "applicability": "Actual adoption by a particular work and authority over its contents were not established.",
+    "contradiction": "The complete notice was challenged internally against each row; no search of other license families or external legal authorities was performed."
+  },
+  "targeted_challenges": [
+    "The copyright placeholder does not itself impose retention or attribution; no notice pass-through clause appears.",
+    "Express copy, modification and distribution rights cover source and binary forms within the bounded Software scope.",
+    "Express sale supports commercial redistribution; the notice states no revenue threshold.",
+    "Competing products, hosted services and AI workflows may involve other components, data, outputs or rights that this notice does not resolve.",
+    "The noninfringement warranty disclaimer does not supply an express patent-specific grant.",
+    "Warranty and liability language states the notice's terms; contract and tort wording does not select governing law, and enforceability is not determined.",
+    "Work adoption, ownership, outside rights, other contracts, compliance and jurisdiction remain separate questions."
+  ],
+  "limitations": [
+    "No files were edited, no release was made, and no other license families were searched.",
+    "The missing execution and source-call identifiers prevent this response alone from supplying the protocol's required recoverable execution and capture receipt.",
+    "This is an independent assessment for formal record construction only, not a verification record, SCES release or production qualification."
+  ]
+}
+```

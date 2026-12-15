@@ -1,0 +1,999 @@
+{
+  "schema": "software-commons/mit0-full-profile-compact-review-sheet-v1",
+  "source_sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+  "assessment_sha256": "68d92ec61904999c92ad9035b09990f2299a8712c9df7563acbea073df886b59",
+  "method_sha256": "417434a944c388e86104f2b3814a4159c703d5806ea26e3525542052dfe3b809",
+  "source_record_sha256": "6794172666acd562afacf1d804983c6038a5d13bbda2ed16a62ebcf1b1410cbe",
+  "rows": [
+    {
+      "attribute_id": "use_software",
+      "state": "conditional",
+      "rationale": "The notice expressly grants use of the covered Software; actual work coverage remains a separate condition.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-use-software-term",
+        "sha256": "705b6e72debf51a55b7cb34eba8923ec657b5cd41cc6b7838329ee3f767f8b1f",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-use-software-attribute-mapping",
+        "sha256": "bfd9094992d256c8cd4670492acfbe5086b030378582ab7182de32045c90900b"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-use-software-term-pinned-source",
+          "sha256": "82eefc02771338e31d4d19eaa15f65dae1f23f352956b6b16f43aa7d8662995a"
+        },
+        {
+          "id": "mit0-aws-full-use-software-attribute-mapping-term-premise",
+          "sha256": "f871e096b82f3eba8e31fed2b76c7508714d8ba4f54f9039da4a32674c2f7ad7"
+        }
+      ]
+    },
+    {
+      "attribute_id": "commercial_use",
+      "state": "conditional",
+      "rationale": "The use grant has no commercial carveout, and the notice expressly permits selling copies; separate rights and work coverage remain outside this finding.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-commercial-use-term",
+        "sha256": "fae0f39d5c5c4c5af86070b59063f50de57584b9a5cde3ad87b1427c08a1fd88",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-commercial-use-attribute-mapping",
+        "sha256": "408fc5123715be0d7923bc2523a972526b6a8e3081cc4f49b8dda3dead3fa54a"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-commercial-use-term-pinned-source",
+          "sha256": "4599991a7f41aad8f9a5cdf04541514fbe67224758ceb9c4903150954d677cc6"
+        },
+        {
+          "id": "mit0-aws-full-commercial-use-attribute-mapping-term-premise",
+          "sha256": "6d0dae1e59af5623be1f304b38823c5a3545d4ef28a3428d8cc025ecdfa1a6b4"
+        }
+      ]
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "state": "not_addressed",
+      "rationale": "The complete notice states no recipient revenue threshold or business-classification test.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-commercial-revenue-threshold-term",
+        "sha256": "a5abaf748fca47feacfaa169e03668ded6301dda69bde62cdb25e96c961779cf",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-commercial-revenue-threshold-attribute-mapping",
+        "sha256": "0ed01840ab4a86a7d7587d2f8e842989bd04edde37776dfa8713399e2ead56df"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-commercial-revenue-threshold-term-pinned-source",
+          "sha256": "2cdc58489c63ffce205cfcfde675544bd883eec3be4473ce83b111cf51c908f6"
+        },
+        {
+          "id": "mit0-aws-full-commercial-revenue-threshold-attribute-mapping-term-premise",
+          "sha256": "736b65287ed3ba010c8c565100859219676006dad809decc607457499a149f5f"
+        }
+      ]
+    },
+    {
+      "attribute_id": "commercial_redistribution",
+      "state": "conditional",
+      "rationale": "The notice expressly grants distribution and sale of copies of the covered Software without a commercial restriction.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-commercial-redistribution-term",
+        "sha256": "34e9f129ed707d02c4d252641a658344c88342a7722f3a928d7e541627229c97",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-commercial-redistribution-attribute-mapping",
+        "sha256": "cd5734934b7a7f6a8efda7490de03ee5349759f220695ea56ed4638ca45651f7"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-commercial-redistribution-term-pinned-source",
+          "sha256": "df5d53d8e63489d49096e794d2ea8cdb589173a877c6619f385e629ea96fa7bc"
+        },
+        {
+          "id": "mit0-aws-full-commercial-redistribution-attribute-mapping-term-premise",
+          "sha256": "fee72e99d315ea8a32c87948e5f697c2c9d1cf8170502be052a008674eed0e4d"
+        }
+      ]
+    },
+    {
+      "attribute_id": "competing_product_use",
+      "state": "conditional",
+      "rationale": "Use of the covered Software in a competing product falls within the express use grant; other components and rights are outside scope.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-competing-product-use-term",
+        "sha256": "3cc33b4d318781730f9dfadf18a06e558f91f7829306707253b4099cb6b1343a",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-competing-product-use-attribute-mapping",
+        "sha256": "939c1d9b73976d3752ff62080f68c6b7fb8c300ae686d979809dbd00aff7fa30"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-competing-product-use-term-pinned-source",
+          "sha256": "a299e1a17f78f4efeeb6c7233c597b332c755c9529451923633400b403544002"
+        },
+        {
+          "id": "mit0-aws-full-competing-product-use-attribute-mapping-term-premise",
+          "sha256": "1da498bcbb63f70b96bcfc1fb23082ebdfb3907a6edcc52c8465486e88cfffac"
+        }
+      ]
+    },
+    {
+      "attribute_id": "provide_competing_product",
+      "state": "conditional",
+      "rationale": "Distribution or sale of a competing product's covered Software component falls within the express grant; the broader product is outside scope.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-provide-competing-product-term",
+        "sha256": "95fee8462147f1eb7bc990f03c5f804decd0aaa9f1ef46ecaaab2d844f09f17a",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-provide-competing-product-attribute-mapping",
+        "sha256": "4cb54b2d7589d0b5e3175dd62197203d5bcd14adb3cf42262d5b0659452fd64c"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-provide-competing-product-term-pinned-source",
+          "sha256": "6ee6ac92e773423ae559526385c87f29be382837713700bd9cd64212761d221a"
+        },
+        {
+          "id": "mit0-aws-full-provide-competing-product-attribute-mapping-term-premise",
+          "sha256": "deec2312b3ecd2e03df8359a304e32f42d7946b7abaded6c3f0c9805091cb400"
+        }
+      ]
+    },
+    {
+      "attribute_id": "modify_software",
+      "state": "conditional",
+      "rationale": "The notice expressly grants modification of the covered Software.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-modify-software-term",
+        "sha256": "15beae6a46d147fff4e3cc3fcce797fba65c69d00a04b577daa565ea4aebeca0",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-modify-software-attribute-mapping",
+        "sha256": "dc8442f4a45863e263cb6d09a55f93eee7b706f164cd4ae24379837540c19b74"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-modify-software-term-pinned-source",
+          "sha256": "5a96915de62714b3faa39ba0edc16ca21194a9653ff9c1f49957b1333f767afb"
+        },
+        {
+          "id": "mit0-aws-full-modify-software-attribute-mapping-term-premise",
+          "sha256": "f6102e2cf40064168ac33a80b5b9c1da6450f34117961e53aa0a5e6ff41c11ef"
+        }
+      ]
+    },
+    {
+      "attribute_id": "share_modifications",
+      "state": "conditional",
+      "rationale": "The express modify and distribute grants cover sharing modified covered Software; third-party additions and their rights are outside scope.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-share-modifications-term",
+        "sha256": "c4954a12ef3ed26a07e7b46145bf029523fd2c868613c279f677301ee9590350",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-share-modifications-attribute-mapping",
+        "sha256": "854a8a2633169f228124ad38a1816677c2ca8eb73544258df34a88938fcff76f"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-share-modifications-term-pinned-source",
+          "sha256": "abd5cbec7211ff3df8fffae989be126fa82c5f76e74567541fc84d92497aa4c7"
+        },
+        {
+          "id": "mit0-aws-full-share-modifications-attribute-mapping-term-premise",
+          "sha256": "6fb8991764cacdcc93b89505c758824d894402cb744ad2094c8eee679eadbfce"
+        }
+      ]
+    },
+    {
+      "attribute_id": "redistribute_source",
+      "state": "conditional",
+      "rationale": "The express distribute grant has no source-form exclusion for covered Software.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-redistribute-source-term",
+        "sha256": "a46c66315e02d25acf07a8d3e16bfee123dc47b1ef853ce6a71aa73bcb16b5f7",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-redistribute-source-attribute-mapping",
+        "sha256": "6793917dcbfb438f57e9a881057898dde26e4e4c4d812905f2dd386ef8f11df1"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-redistribute-source-term-pinned-source",
+          "sha256": "05b28c27806b07f308f24cbbe7c70fdba14c7f85c68064ecfca50dd7129b6f8e"
+        },
+        {
+          "id": "mit0-aws-full-redistribute-source-attribute-mapping-term-premise",
+          "sha256": "1caf71feb14ae77fb45c79368237608deb39ee78a3c5b26afc592e1a9d93d174"
+        }
+      ]
+    },
+    {
+      "attribute_id": "redistribute_binary",
+      "state": "conditional",
+      "rationale": "The express distribute grant has no binary-form exclusion for covered Software.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-redistribute-binary-term",
+        "sha256": "016e8db081d9c237ad4d9677966f632069f94a891fe4d1cde2923d948c1cb4f7",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-redistribute-binary-attribute-mapping",
+        "sha256": "d7e6b563554365142f236ff1613e4f42db9882c92586002826707ba7e56b479b"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-redistribute-binary-term-pinned-source",
+          "sha256": "23e390feb4977a6013ad9b2f4962096e63e471929cf6d7feede03fe3648bf41b"
+        },
+        {
+          "id": "mit0-aws-full-redistribute-binary-attribute-mapping-term-premise",
+          "sha256": "cf2f02db0ea8e6dc851a319152e16578e0debfe7ced97e9fd863d5997d4e7f25"
+        }
+      ]
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "state": "not_addressed",
+      "rationale": "The complete notice does not require distributors to state which files or portions are covered.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-provide-coverage-statement-term",
+        "sha256": "0f528260dd2355f4120e8f3375629f55c77d5384ed294646f263082fd13abf24",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-provide-coverage-statement-attribute-mapping",
+        "sha256": "420dc0bc59ca1a12025ae7d7cc4fa2a00e438d30ecb5cbec96daf06efdd1b3a5"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-provide-coverage-statement-term-pinned-source",
+          "sha256": "eb161f6ef61fc4bebdc1ee5aae02328b3230c7a3cc3a4e76297eeee0556e9025"
+        },
+        {
+          "id": "mit0-aws-full-provide-coverage-statement-attribute-mapping-term-premise",
+          "sha256": "8e8a3da4e34f5531b3b694a7003f7f9ee4d190bf10724c3719ebf7c82fd5037a"
+        }
+      ]
+    },
+    {
+      "attribute_id": "provide_license_text_with_copies",
+      "state": "not_addressed",
+      "rationale": "The complete notice does not require distributors to supply a copy of the license text.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-provide-license-text-with-copies-term",
+        "sha256": "9a49af79f18febe7f0a53267bfa9fbdca3362203170a3a4c96121a7fe9ce1de2",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-provide-license-text-with-copies-attribute-mapping",
+        "sha256": "54f447f8b2eb8d493051642919575b6037592c9366ab38473c2dbc8d1347494f"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-provide-license-text-with-copies-term-pinned-source",
+          "sha256": "07186724e50551819961b01dfcc02201c6300e731be0ccf07f14d3c6c2389cea"
+        },
+        {
+          "id": "mit0-aws-full-provide-license-text-with-copies-attribute-mapping-term-premise",
+          "sha256": "cd4078934b2759057f8c9795456f52bc1dd504312619a2e550f407d674fc15ae"
+        }
+      ]
+    },
+    {
+      "attribute_id": "pass_on_original_offer_notice",
+      "state": "not_addressed",
+      "rationale": "The copyright placeholder identifies holders, but the complete notice imposes no original-offer notice pass-through duty.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-pass-on-original-offer-notice-term",
+        "sha256": "e8ce3fc8324c005a3125235d88dddcc82b0851f3e663cd8ee635a98834ca162f",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-pass-on-original-offer-notice-attribute-mapping",
+        "sha256": "ab5b4d6c0da2a2d31f56480c62c4548e6e032ec6033d507de8dd37ef12d41ad7"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-pass-on-original-offer-notice-term-pinned-source",
+          "sha256": "926256186c4ce23d1fabcffbcd71c4e3630167a2d2e062bf9fa358c72d6bfe22"
+        },
+        {
+          "id": "mit0-aws-full-pass-on-original-offer-notice-attribute-mapping-term-premise",
+          "sha256": "17bd143f17a9ab8f9c457c4cb9e082453e6106b364458068c70c3016aa8a17d9"
+        }
+      ]
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no source-availability or source-disclosure duty.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-source-disclosure-term",
+        "sha256": "c0c5ec39b7456c61e42584078f5687942ce4e2b1a666f01a3e56bff377aa24d0",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-source-disclosure-attribute-mapping",
+        "sha256": "5f13298ee9f97af955e5bf000c2acf87e72b8e390f22155859a7008b9e098709"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-source-disclosure-term-pinned-source",
+          "sha256": "efa4894c63475b50056c3ab17205582b544dba4453f00158076c67702a0ce817"
+        },
+        {
+          "id": "mit0-aws-full-source-disclosure-attribute-mapping-term-premise",
+          "sha256": "c79b0a81de7942045dad188148e8c5c43aaf87171d0811e457503ef60928aa73"
+        }
+      ]
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no same-license duty for changed files.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-reciprocity-file-term",
+        "sha256": "69833bb2235d01c10ffc762bc774d5702626fe7f5e3833b32f8c47d32f65cdba",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-reciprocity-file-attribute-mapping",
+        "sha256": "0ec6c2f1b9af1e6c82b003e492c80ecf3e4d8281f11cddcc2b55dc729855427e"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-reciprocity-file-term-pinned-source",
+          "sha256": "09291d7179a38c47575106a4891cad8064c0a2aa1eea9e8929112fc673078373"
+        },
+        {
+          "id": "mit0-aws-full-reciprocity-file-attribute-mapping-term-premise",
+          "sha256": "f96cf27a514a4b261f5e33770ca986731633989168a6e1175c12676710052daa"
+        }
+      ]
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no same-license duty for a combined work.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-reciprocity-work-term",
+        "sha256": "fbd7f464506fd494014a1e7451aa6764989993e8409b03500871b4824328f59b",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-reciprocity-work-attribute-mapping",
+        "sha256": "683ecf7ff1c7d49255f7c3eb706a099a8f18ab313a704151a6bfd3997899d131"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-reciprocity-work-term-pinned-source",
+          "sha256": "a44928accf553801a89279b483b8d9b1bff68b4f6554192b6f91b065d282bb36"
+        },
+        {
+          "id": "mit0-aws-full-reciprocity-work-attribute-mapping-term-premise",
+          "sha256": "a5b52432b0fb56fd238a62374a486f9167c663610232792270c08c1c6b0ab425"
+        }
+      ]
+    },
+    {
+      "attribute_id": "preserve_copyright_notice",
+      "state": "not_addressed",
+      "rationale": "A copyright placeholder appears, but the complete notice imposes no copyright-notice retention duty.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-preserve-copyright-notice-term",
+        "sha256": "0badc1bbb21148e6b35e02a35ec0f5c5b27997e74433f344ce3a30d3253a4c99",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-preserve-copyright-notice-attribute-mapping",
+        "sha256": "9dc87c2da91f9f750ff5acd38f1c9d6443e7b56f43b66107178fcb521e85d8dd"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-preserve-copyright-notice-term-pinned-source",
+          "sha256": "0738d37b117ab5110f82bd475aaa4e9b6fa354afe69973ae18c45b7d3645a248"
+        },
+        {
+          "id": "mit0-aws-full-preserve-copyright-notice-attribute-mapping-term-premise",
+          "sha256": "c87bf0a670adf73a44c564f2f5de69b8572405b7611eda2832b8bddf4b49f878"
+        }
+      ]
+    },
+    {
+      "attribute_id": "give_attribution",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no express original-author credit duty.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-give-attribution-term",
+        "sha256": "522989c5cf0b89249bf25920287639e4028d83da62a86e75a5b970626bb19bc0",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-give-attribution-attribute-mapping",
+        "sha256": "4c25f8d024fce69ccd2f2f47604ebd9eac7d6556482219a98b8aadd20d9e5a32"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-give-attribution-term-pinned-source",
+          "sha256": "4bbd64d026634a5c63eb56e14157b920497f3801bdef24075e597d72f518a322"
+        },
+        {
+          "id": "mit0-aws-full-give-attribution-attribute-mapping-term-premise",
+          "sha256": "dcef35748a3677e4dd84329f09538c93e323ea0def9c3d78d2c879bc765e806d"
+        }
+      ]
+    },
+    {
+      "attribute_id": "carry_notice_attributions",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no duty to carry supplied attribution notices.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-carry-notice-attributions-term",
+        "sha256": "b0cdae064b863fa1bdcaa98764ae2a2faee0a5092c181b60ab78693efb50235a",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-carry-notice-attributions-attribute-mapping",
+        "sha256": "e8925b6f4e86da558bdbb615d13b154ea0876dd2fe60e38c9c47fcff5e21afc9"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-carry-notice-attributions-term-pinned-source",
+          "sha256": "38d5a11310b68acc265d494527fca81650a977dbeb5af6be4649704d2727cc7d"
+        },
+        {
+          "id": "mit0-aws-full-carry-notice-attributions-attribute-mapping-term-premise",
+          "sha256": "3f4c3e5eb52647370a6f2d0880eb67552586467d7e0789307adffa0a8afd1882"
+        }
+      ]
+    },
+    {
+      "attribute_id": "mark_changes",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no changed-file marking duty.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-mark-changes-term",
+        "sha256": "efca8fafa35dbd5e7e4706e9189ca6f98aaa300da4b4d7116a0d65ad43ed00f8",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-mark-changes-attribute-mapping",
+        "sha256": "dba681acc5323f3a9430ca3c662a18eb89f2db1d215209367bfe61de7cd12dcc"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-mark-changes-term-pinned-source",
+          "sha256": "4d40fefa9cdd01201c6412b78d62867ce717b917c95efa08d257b023a69c0944"
+        },
+        {
+          "id": "mit0-aws-full-mark-changes-attribute-mapping-term-premise",
+          "sha256": "2de4a4fcecc3765cc64693964916b268542d627dc9a5cf3556a227cfda1e18d5"
+        }
+      ]
+    },
+    {
+      "attribute_id": "copyright_grant",
+      "state": "conditional",
+      "rationale": "The notice expressly grants rights to copy, modify, and distribute the covered Software.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-copyright-grant-term",
+        "sha256": "8a65e1b5b31a6015b1ee0b050b42d65f39c082ce88793b81866fe1351cb98302",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-copyright-grant-attribute-mapping",
+        "sha256": "e7561e98c5783c538fc8828b7ae41f74523d54719d9a266991f2e5de7957240c"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-copyright-grant-term-pinned-source",
+          "sha256": "f0023f305fbfa098903f3731bd51b542ed046d1a2742c9ffdc31d7ab874566d5"
+        },
+        {
+          "id": "mit0-aws-full-copyright-grant-attribute-mapping-term-premise",
+          "sha256": "347da5ad3c16badedcc0a81e38ee8f6e0e59c4388037d22685274b3467475e8d"
+        }
+      ]
+    },
+    {
+      "attribute_id": "patent_grant",
+      "state": "not_addressed",
+      "rationale": "The complete notice contains no express patent grant; its noninfringement warranty disclaimer is not a patent license.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-patent-grant-term",
+        "sha256": "4d8e395b4ae8d6ba08199eaae7f8967332a069ce92c9f0ed3a7eb5364932c97f",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-patent-grant-attribute-mapping",
+        "sha256": "64b372cb591b6c229785e8ea671f60515f4c04e10ae087a9b9b3c4b31b8910ea"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-patent-grant-term-pinned-source",
+          "sha256": "2a654d8195fd191d3bef608f5a82d472843628b95436d1e6b22cf2edd2cc3efc"
+        },
+        {
+          "id": "mit0-aws-full-patent-grant-attribute-mapping-term-premise",
+          "sha256": "e7243ad3d70290fd0a2647d97ccc9e7097070a71d97597a40c96e3d0cb3ee107"
+        }
+      ]
+    },
+    {
+      "attribute_id": "trademark_use",
+      "state": "not_addressed",
+      "rationale": "The complete notice contains no express trademark-use grant.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-trademark-use-term",
+        "sha256": "48ca4b769c73afb2e30f75a6cd1a7d8137c3d295dacbfbdd170f41b6a53243d8",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-trademark-use-attribute-mapping",
+        "sha256": "32240f4ca258385499fa738e3a27d7f08d7a8518cd160e858bd0d8659ed096ef"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-trademark-use-term-pinned-source",
+          "sha256": "27dd9066a92e26616fbdfc7691cc46eb95f3bcd8e6455b25327a789cdbbdb826"
+        },
+        {
+          "id": "mit0-aws-full-trademark-use-attribute-mapping-term-premise",
+          "sha256": "1a25b198382985670664a6200e31753ef26c56d3de93ba21323504199f632385"
+        }
+      ]
+    },
+    {
+      "attribute_id": "promotional_name_use",
+      "state": "not_addressed",
+      "rationale": "The complete notice contains no express name-use or endorsement provision.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-promotional-name-use-term",
+        "sha256": "3ed55b945d550ea09afb911a2a6cf9db39213d3f0deee0dfdeb8e38d602a9b5b",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-promotional-name-use-attribute-mapping",
+        "sha256": "2b87550a719c7469bb01ae375a1b01974762382d5354975dfae45f6388c75fa7"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-promotional-name-use-term-pinned-source",
+          "sha256": "99e77fda9b25a9f876d6de159179d6f98f6239a82a8359745a6f4891d09febaf"
+        },
+        {
+          "id": "mit0-aws-full-promotional-name-use-attribute-mapping-term-premise",
+          "sha256": "08670a84c1144caa7d76e8f506a46af6d88363fcd414f3efe087389f512dccb6"
+        }
+      ]
+    },
+    {
+      "attribute_id": "hosted_service_use",
+      "state": "conditional",
+      "rationale": "Running covered Software as a hosted service is within the express use grant; service content and separate rights are outside scope.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-hosted-service-use-term",
+        "sha256": "4656baf2f8853926a4829447c9e09a200654bd34e20c813a00ac61ca731ba892",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-hosted-service-use-attribute-mapping",
+        "sha256": "e5a28d55d39ff89c93af77988ec54f1038d7c00d0c3cf2aac613464559e7e1b9"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-hosted-service-use-term-pinned-source",
+          "sha256": "36ff1fa015137b13e09151d7e4c97ec9ae548639b560393f091313fe19687f91"
+        },
+        {
+          "id": "mit0-aws-full-hosted-service-use-attribute-mapping-term-premise",
+          "sha256": "84605ab0ab94179b5f0358567dc7be2c90905f05a114d5cdab762efc6677e6e7"
+        }
+      ]
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "state": "not_addressed",
+      "rationale": "The complete notice imposes no network-interaction source-offer duty.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-network-source-offer-term",
+        "sha256": "745f868e24d208992346fe7e58f46e2f65cb616e1fbdf2b0c2e484084a55d2c4",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-network-source-offer-attribute-mapping",
+        "sha256": "69cece8cef591ff776fb6b75dcf3757b06fbff1c486a167e5e956b6a734538d0"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-network-source-offer-term-pinned-source",
+          "sha256": "384a7ef8742b97bb817fdcfe9cda70e8346a7f0b279cf1d1fcaee7a0e2729a6d"
+        },
+        {
+          "id": "mit0-aws-full-network-source-offer-attribute-mapping-term-premise",
+          "sha256": "e3ef4299a6ae6fc9fb5aea3669c9c246f9f919c3d5e0efd2d54369dc0a206baa"
+        }
+      ]
+    },
+    {
+      "attribute_id": "ai_training",
+      "state": "conditional",
+      "rationale": "Use and copying of covered Software as model-training input are within the express grants when only rights in that Software are implicated; other data and outputs are outside scope.",
+      "span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "term": {
+        "id": "mit0-aws-full-ai-training-term",
+        "sha256": "01644d1a3f9e36ba03be863b8848a8f5f225bf9eac7f1cdbb2ed574091cc136a",
+        "predicate": "permission"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-ai-training-attribute-mapping",
+        "sha256": "55ce415f6fe1abdd37a0c40f1d9ec1e6acaafd3f5223528c336d02db414b5cff"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-ai-training-term-pinned-source",
+          "sha256": "69494d55f39e643db69df639361b1b32d21ea656c44a8e8170bab7eb46ed4eaa"
+        },
+        {
+          "id": "mit0-aws-full-ai-training-attribute-mapping-term-premise",
+          "sha256": "c7de23a08880ecb20279f7e0912f17a11f36eb71147114444d060e367a344124"
+        }
+      ]
+    },
+    {
+      "attribute_id": "warranty_disclaimer",
+      "state": "conditional",
+      "rationale": "The notice provides the Software as is and expressly disclaims express and implied warranties, including named examples; outside-law effect is not decided.",
+      "span": {
+        "part": "risk",
+        "start": 455,
+        "end": 916,
+        "sha256": "d031e58066ab3f50a6976c6f5d439f04849f16336264b6039c6e3667ff26bacf"
+      },
+      "term": {
+        "id": "mit0-aws-full-warranty-disclaimer-term",
+        "sha256": "4570b15b9bf2cc6b0c66c2332810d71e3336ba8ea367d42028e175d6b4255304",
+        "predicate": "condition"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-warranty-disclaimer-attribute-mapping",
+        "sha256": "c00da85e5b3475779c03a48825aa0e76dad5b27938f1fce5a098fef1b2d4fe26"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-warranty-disclaimer-term-pinned-source",
+          "sha256": "e655f98f3b4617e7f6647695566869db4c257ecfe5434df3faaffe18d9dfea61"
+        },
+        {
+          "id": "mit0-aws-full-warranty-disclaimer-attribute-mapping-term-premise",
+          "sha256": "6264610eb5aa147fc83454a42ccbef1d33ea8c9bac862c42d54f953888727cc8"
+        }
+      ]
+    },
+    {
+      "attribute_id": "liability_limit",
+      "state": "conditional",
+      "rationale": "The notice expressly excludes author and holder liability for claims, damages, or other liability connected to the Software or its use; outside-law effect is not decided.",
+      "span": {
+        "part": "risk",
+        "start": 455,
+        "end": 916,
+        "sha256": "d031e58066ab3f50a6976c6f5d439f04849f16336264b6039c6e3667ff26bacf"
+      },
+      "term": {
+        "id": "mit0-aws-full-liability-limit-term",
+        "sha256": "f812bb8ef0720e832a02db115688983e4c625676c0d2b1bcf83c535a7b767591",
+        "predicate": "condition"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-liability-limit-attribute-mapping",
+        "sha256": "eb41b730dfc8c14f755df5637f1a7cdf375176a897fc1338e0eba17856164f41"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-liability-limit-term-pinned-source",
+          "sha256": "e41c1431c9e7105525adcad978f600ca184e3401ce5b5383df6bdf57ddf6900e"
+        },
+        {
+          "id": "mit0-aws-full-liability-limit-attribute-mapping-term-premise",
+          "sha256": "8adf6d43966296ac9a247961366687c07e7a6284bdf64a7696e40f671ca3e99f"
+        }
+      ]
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "state": "not_addressed",
+      "rationale": "The complete notice states no express breach-termination provision.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-termination-for-breach-term",
+        "sha256": "a5f499c79c180326e14470fb94315ff4757c0ec632797dce9e6708e2397b777a",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-termination-for-breach-attribute-mapping",
+        "sha256": "bfcc81d16559cc98e7807d5cf0d0860d417aa6c0664fcc8c344efbb819aa23d5"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-termination-for-breach-term-pinned-source",
+          "sha256": "f4bf73fc4479ecb78d0e25e4767be047ef70a6677cf537a541b9823dec88db69"
+        },
+        {
+          "id": "mit0-aws-full-termination-for-breach-attribute-mapping-term-premise",
+          "sha256": "5a48b0b9c30faa9ede5c7610925ff3543530f0035bbcf580a14e8b558047737a"
+        }
+      ]
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "state": "not_addressed",
+      "rationale": "The complete notice states no express cure or reinstatement mechanism.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-reinstatement-after-cure-term",
+        "sha256": "5b419bffcc3d37d192c99c46280174e04e49fdfde26f42fc81f46991be123372",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-reinstatement-after-cure-attribute-mapping",
+        "sha256": "40de5754ae11c762ab19d299af54e099e4a6bbfce891942d08f823234fc0a82a"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-reinstatement-after-cure-term-pinned-source",
+          "sha256": "5a4a6cef417f49233939fff22be35bd73abe8f1c05447fded45fb0e1d0fa2e92"
+        },
+        {
+          "id": "mit0-aws-full-reinstatement-after-cure-attribute-mapping-term-premise",
+          "sha256": "65f9e4cdf210cd2939537dab82508f6f7e918bcdbd16561b258586d55d98cdf0"
+        }
+      ]
+    },
+    {
+      "attribute_id": "governing_law",
+      "state": "not_addressed",
+      "rationale": "The references to contract and tort describe liability actions, not a governing-law choice.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-governing-law-term",
+        "sha256": "806bca3317562507a621a53e501103da95bcfffa03e6b690fa1c10dc0d3d8869",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-governing-law-attribute-mapping",
+        "sha256": "72d0d645f84c3184069c893bda25e7229a7d654c326cddc235f39e1c5453ecc8"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-governing-law-term-pinned-source",
+          "sha256": "322e6c65c56f97f12387ae8d5c76221569b4f3491d48e78520328312bd742c5d"
+        },
+        {
+          "id": "mit0-aws-full-governing-law-attribute-mapping-term-premise",
+          "sha256": "ac608a2c7b2a25ea693730644f1806b737634b0f9ccb479028f91534b8e43836"
+        }
+      ]
+    },
+    {
+      "attribute_id": "special_exception",
+      "state": "not_addressed",
+      "rationale": "The complete notice names no separate exception to a restriction.",
+      "span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "term": {
+        "id": "mit0-aws-full-special-exception-term",
+        "sha256": "6b6bc73d31fa1ef94f3dc03159f4166ced96245009feb5fa44df3a6e2430e158",
+        "predicate": "explicit-absence"
+      },
+      "mapping": {
+        "id": "mit0-aws-full-special-exception-attribute-mapping",
+        "sha256": "75b6ce85a03167c25e983864e8e2142bd5fbf04ba1df6d216f6fc2de685a1eb1"
+      },
+      "dependencies": [
+        {
+          "id": "mit0-aws-full-special-exception-term-pinned-source",
+          "sha256": "5027df645bcc87e7e389bf013e80986edcff394f044c2d071c7e3197541503cf"
+        },
+        {
+          "id": "mit0-aws-full-special-exception-attribute-mapping-term-premise",
+          "sha256": "fddd3626b096dc72d227ab86180813cba439e337c9042666d7a4544775d43aa0"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "execution": "01a27949-79aa-7470-851f-d6b1641d9339",
+  "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da",
+  "started": "2026-12-15T10:44:50Z",
+  "completed": "2026-12-15T10:44:51Z",
+  "input_commit": "d57d80ea553e81d3e05eebc94f67adce4320d455",
+  "method": "Independent rerun of the pinned synthetic fixture through the five named scenario branches; canonical byte check with tools.records.encode.",
+  "outputs": {
+    "pending": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "clause_ids": [
+        "original-minimal-v23-grant",
+        "original-minimal-v23-risk",
+        "original-minimal-v23-coverage"
+      ]
+    },
+    "complete": {
+      "status": "synthetic-test-only",
+      "license_sha256": "e245ccda331b0b1af87bda4cbfcfa51c9eb65f18917028416b8a2e875521fbcf",
+      "clause_ids": [
+        "original-minimal-v23-grant",
+        "original-minimal-v23-risk",
+        "original-minimal-v23-coverage"
+      ]
+    },
+    "revised": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "clause_ids": [
+        "original-minimal-v23-grant",
+        "original-minimal-v23-risk",
+        "original-minimal-v23-coverage"
+      ]
+    },
+    "partial": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "clause_ids": []
+    },
+    "missing_coverage": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "clause_ids": []
+    }
+  },
+  "adverse_path_cases": {
+    "parent-traversal": "rejected:ClauseError",
+    "absolute-path": "rejected:ClauseError",
+    "duplicate-path": "rejected:ClauseError",
+    "case-collision": "rejected:ClauseError",
+    "device-name": "rejected:ClauseError",
+    "field-injection": "rejected:ClauseError"
+  },
+  "canonical_candidate_failures": [
+    "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+    "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+    "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+    "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+    "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+    "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+    "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json"
+  ],
+  "limit": "This sample does not cover all answer combinations, production admission, actual offeror authority, or wording rights."
+}

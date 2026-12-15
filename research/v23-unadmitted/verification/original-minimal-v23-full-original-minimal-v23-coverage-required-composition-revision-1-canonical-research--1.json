@@ -1,0 +1,214 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-97a29d3a-bffc-42e7-9286-289e04186a7f:git-show:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "retrieved_at": "2026-12-15T11:03:26Z",
+      "sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007",
+      "source": {
+        "id": "original-minimal-v23-full-package-git-manifest",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-97a29d3a-bffc-42e7-9286-289e04186a7f:registry-read:research/adaptive-engines/v23-production-admission/MANIFEST.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-canonical-projection-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/MANIFEST.json",
+      "retrieved_at": "2026-12-15T11:03:25Z",
+      "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+      "source": {
+        "id": "original-minimal-v23-canonical-projection-manifest",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-97a29d3a-bffc-42e7-9286-289e04186a7f:registry-read:tools/clause_library.py",
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-clause-library-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:tools/clause_library.py",
+      "retrieved_at": "2026-12-15T11:03:25Z",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+      "source": {
+        "id": "original-minimal-v23-clause-library-implementation",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-97a29d3a-bffc-42e7-9286-289e04186a7f:registry-read:tools/generation_engine.py",
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-generation-engine-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:tools/generation_engine.py",
+      "retrieved_at": "2026-12-15T11:03:25Z",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+      "source": {
+        "id": "original-minimal-v23-generation-engine-implementation",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-97a29d3a-bffc-42e7-9286-289e04186a7f:registry-read:research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-canonical-original-minimal-v23-coverage-required",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+      "retrieved_at": "2026-12-15T11:03:25Z",
+      "sha256": "8c77df3c0096e6fb10e5e26669adada1160664f24d2e95ee4be022045b610bf1",
+      "source": {
+        "id": "original-minimal-v23-canonical-original-minimal-v23-coverage-required",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "fail",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "insufficient",
+      "reasoning": "Original candidate text or manifest is authentic context but alone did not establish operational behavior."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-canonical-projection-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact canonical candidate/implementation bytes were directly inspected and bind this bounded proposed composition; the focused observation checks selected branches only."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-clause-library-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact canonical candidate/implementation bytes were directly inspected and bind this bounded proposed composition; the focused observation checks selected branches only."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-generation-engine-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact canonical candidate/implementation bytes were directly inspected and bind this bounded proposed composition; the focused observation checks selected branches only."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-original-minimal-v23-canonical-original-minimal-v23-coverage-required",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact canonical candidate/implementation bytes were directly inspected and bind this bounded proposed composition; the focused observation checks selected branches only."
+    }
+  ],
+  "challenge": {
+    "method": "Compare canonical and predecessor objects, recompute semantic bindings, run focused synthetic adverse cases.",
+    "results": "When copyright_grant is permit, require_answer targets provide_coverage_statement. It requires an explicit decision; the separate variable contract requires populated rows.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f",
+  "conclusion": "supported",
+  "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition-revision-1-canonical-research",
+  "kind": "verification",
+  "limitations": [
+    "Synthetic test outputs are not production LICENSE outputs or a proof for all answer combinations.",
+    "The three wording-rights clause-reuse claims remain unresolved and outside this correction.",
+    "Caller confirmation is not evidence of actual copyright title, contribution inventory, or downstream compliance.",
+    "No independent review, disposition, release selection, or publication is made here."
+  ],
+  "phase": "research",
+  "reasoning": "When copyright_grant is permit, require_answer targets provide_coverage_statement. It requires an explicit decision; the separate variable contract requires populated rows. Supported only as the exact proposed package and identified implementation; universal behavior is unproven.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/original-minimal-v23/canonical-composition-research-observation.json",
+      "sha256": "49fd3d24b15bac36d90b4c942af44822b73d313be2f4f55dd2bdcd02cb042bf9"
+    },
+    "reason": "Four focused synthetic tests passed; universal behavior remains untested.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-15T11:03:26Z",
+    "execution": "01a27955-8ad1-75d0-a065-98dc5f999f2f",
+    "harness": "Codex Desktop exec_command",
+    "model": "gpt-6",
+    "started": "2026-12-15T11:03:24Z",
+    "trace": {
+      "path": "research/adaptive-engines/v23-production-admission/registry-source-inspections.jsonl",
+      "sha256": "aa6bc29280051015202f458a4b21fa89e594b8788769a39ac6c6c3fcff56b420"
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "software-commons/v23-full-package-research-candidate-v1",
+  "status": "unselected-research-candidate",
+  "predecessor": {
+    "path": "research/adaptive-engines/v23-package-candidate/CANDIDATE-MANIFEST-v4.json",
+    "sha256": "fd5ec4226cf60c77b4c1d7588f925a8bb5f86d8281db0fc4ddf90b3318dad6e2"
+  },
+  "claim_refs": [
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-identity",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-use-software-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-commercial-use-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-commercial-redistribution-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-modify-software-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-share-modifications-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-redistribute-source-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-redistribute-binary-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-copyright-grant-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-provide-coverage-statement-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-provide-license-text-with-copies-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-reuse",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-grant-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-risk-identity",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-risk-warranty-disclaimer-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-risk-liability-limit-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-risk-reuse",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-risk-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-coverage-identity",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-coverage-statement-meaning",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-coverage-reuse",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-coverage-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-original-minimal-v23-authority-attestation-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-original-minimal-v23-authority-review-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+      "revision": 1
+    },
+    {
+      "kind": "claim",
+      "id": "original-minimal-v23-full-profile-identity",
+      "revision": 1
+    }
+  ],
+  "records_and_rules": [
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+      "sha256": "2829b9d5f17ca286dfe1933510c7ecd9fbedf13d6c409fe1e963ca60152da3dc"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+      "sha256": "b6c54df8b2bd970a58426ba8d03fd5336acf8043c11c145acbacb961bc58b583"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+      "sha256": "cfc95cc89c8c2b19d008fdbfc195d2f5d7d0a9131459c13f295023b5d2fc01d6"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+      "sha256": "21d3aa1ded7e0e2dfd05c4631bb5d1642d7270423284ce473de1237c9f1b074f"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+      "sha256": "ecf5837ba6b0eafd5bbc1cd735f465a4b1594a1780b005ae10577ef4d8b14f6b"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+      "sha256": "3f62eaa2c30a79e26e8babc9576d3bf48752ea371f98d19cec68e985c01078f0"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+      "sha256": "eec50f9ec8915175b11bd67e7400f4ec907938a246682a24e17d99b9dfee3129"
+    }
+  ],
+  "source_texts": [
+    {
+      "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+      "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+      "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+      "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+    }
+  ],
+  "limits": [
+    "This manifest freezes candidate bytes and claim targets only; it is not an SCES verification or selection.",
+    "Reuse remains conditional on the unresolved external wording-rights decision.",
+    "Actual offeror authority and release inventory are caller assertions, not verified by this package."
+  ],
+  "implementation_commit": "29355a69102108af9c609016d68b610724ec8202",
+  "implementation": [
+    {
+      "path": "tools/clause_library.py",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47"
+    },
+    {
+      "path": "tools/clause_records.py",
+      "sha256": "ac41e483adba19c700d29f03909b209c9605c48707b20706af18d4f91696bbf7"
+    },
+    {
+      "path": "tools/generation_engine.py",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203"
+    },
+    {
+      "path": "schemas/domain/generated-license-spec-v1.schema.json",
+      "sha256": "b65486862d77a30db9a9f1c92e4a98bfd5171eb1255ac974d35b4a3cea896899"
+    }
+  ]
+}

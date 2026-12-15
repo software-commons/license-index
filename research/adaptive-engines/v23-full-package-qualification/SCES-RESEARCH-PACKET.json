@@ -1,0 +1,2628 @@
+{
+  "schema": "software-commons/v23-full-package-sces-research-packet-v1",
+  "status": "provisional-research-only",
+  "run": {
+    "execution": "01a2793c-e1d1-7583-b6c3-ccffce680b21",
+    "agent": "Codex",
+    "harness": "codex-cli 0.178.0-alpha.5 via Codex Desktop",
+    "model": "gpt-6-sol",
+    "started": "2026-12-15T10:26:03.067Z",
+    "completed": "2026-12-15T10:37:53.620291Z",
+    "provenance": "CODEX_THREAD_ID and cli_version in local rollout session_meta ordinal 0; model in this thread's token_usage_record; source capture tool call ID from CODEX_TOOL_CALL_ID in the executing command environment."
+  },
+  "policy": {
+    "revision": "SCES-1.0",
+    "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+    "sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+  },
+  "input_commit": "1f497ebd19ba6b7026ec5096ed8d64051cb793de",
+  "discovery_cutoff": "2026-12-15T10:37:53.683791Z",
+  "method": "Direct inspection of six registered pinned Git source objects and all 27 frozen preimages, three records, four rules and source-text hashes. This is a bounded research execution, not an independent review or runtime observation.",
+  "frozen_checks": [
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-composition--1.json",
+      "sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-identity--1.json",
+      "sha256": "dbdc141c80e0662c9c0e046ce63169dca6d707c3a251e2942a754f375390a403"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-reuse--1.json",
+      "sha256": "dfeae95eeece20dfa5af29658b64933f3a5b6cfd81cd7ebba6f506b475518d18"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-statement-meaning--1.json",
+      "sha256": "c7c0663f158568011bc35aedb054f5d13d9ec89143c3ec7358626e94b760570d"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-commercial-redistribution-meaning--1.json",
+      "sha256": "614a57147d893d89eaf12744725267d45cfbb372a1deacbf774e09dbbcf1785e"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-commercial-use-meaning--1.json",
+      "sha256": "882be22e8c90299c959bc3b720b544b29bbdc9b668e67d0f02055bc59697fe84"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-composition--1.json",
+      "sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-copyright-grant-meaning--1.json",
+      "sha256": "cd80c0494e2f00600e923939dd74f9a9c86c0e1dcca05d4f027f9e4add754b73"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-identity--1.json",
+      "sha256": "39c424b8fd8022ec69f4d6a9e5a256a56994eb9674dc9f3dc1e9ea9e532a4b1d"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-modify-software-meaning--1.json",
+      "sha256": "c0423533deb8280170afc3d72e57bbe0b3d0e30409694fbbf900e2724bc2e298"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-provide-coverage-statement-meaning--1.json",
+      "sha256": "ae7f9e342736bd04eeb8cf389c73eee65106f16571acf0342e150c74564b7109"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-provide-license-text-with-copies-meaning--1.json",
+      "sha256": "baa22c5fccee301d5fcf9d63dc6ce66287cf027456193f95ae2a78419e9fc657"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-redistribute-binary-meaning--1.json",
+      "sha256": "b79bd3c78f76642df46d2547705f61dd35acd4a8c96caad9f70fbb31aa5e8df2"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-redistribute-source-meaning--1.json",
+      "sha256": "3b0c9a9612a12c3e612160f193d0a86b50f805805681a85a6e5c16c93d9296c7"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-reuse--1.json",
+      "sha256": "ca09395c151f6a3e51d7fd6b089671dfe77ea59bb1eef4c8289797bb99d2bfff"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-share-modifications-meaning--1.json",
+      "sha256": "f3d7e25e0494d0edae5ed56b4e4b1a4b4c60cd1ef028db41c44a6b3d1610b08e"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-use-software-meaning--1.json",
+      "sha256": "f882658fe9980fc4d05014bbb59e2833bf254d7d6b1ff39f8ee7212ccf081a0d"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-attestation-composition--1.json",
+      "sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-review-composition--1.json",
+      "sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-coverage-required-composition--1.json",
+      "sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-whole-package-composition--1.json",
+      "sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-profile-identity--1.json",
+      "sha256": "592b44188776f83620ef92580d041a0552fb3e0200d77d95c0688cc496351d42"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-composition--1.json",
+      "sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-identity--1.json",
+      "sha256": "1619e840117fff59e239b6a3ab783c4ccda2814b7650fdf2adf59834385c7ccf"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-liability-limit-meaning--1.json",
+      "sha256": "c15cd0291a54821c55fc51debfc92baa78c51d5c67ccb9bd2d2ebf21401e3daf"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-reuse--1.json",
+      "sha256": "f7adf98562817174cc1f7f83dda0d58aea6a2f86ad2af82307066a99d5bf3dc9"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-warranty-disclaimer-meaning--1.json",
+      "sha256": "85cf07297f07168da05c9ae10be32b391149091aa9523e37f07487553e4ea23e"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+      "sha256": "2829b9d5f17ca286dfe1933510c7ecd9fbedf13d6c409fe1e963ca60152da3dc"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+      "sha256": "b6c54df8b2bd970a58426ba8d03fd5336acf8043c11c145acbacb961bc58b583"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+      "sha256": "cfc95cc89c8c2b19d008fdbfc195d2f5d7d0a9131459c13f295023b5d2fc01d6"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+      "sha256": "21d3aa1ded7e0e2dfd05c4631bb5d1642d7270423284ce473de1237c9f1b074f"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+      "sha256": "ecf5837ba6b0eafd5bbc1cd735f465a4b1594a1780b005ae10577ef4d8b14f6b"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+      "sha256": "3f62eaa2c30a79e26e8babc9576d3bf48752ea371f98d19cec68e985c01078f0"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+      "sha256": "eec50f9ec8915175b11bd67e7400f4ec907938a246682a24e17d99b9dfee3129"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+      "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+      "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+    },
+    {
+      "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+      "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+    }
+  ],
+  "source_receipts_path": "research/adaptive-engines/v23-full-package-qualification/source-inspections.jsonl",
+  "controlled_observation": {
+    "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+    "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+    "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+    "started": "2026-12-15T10:33:35.598374Z",
+    "completed": "2026-12-15T10:33:36.244799Z",
+    "finding": "One exact pinned-code synthetic case rendered the ordered grant, risk and coverage, reported the authority risk, withheld output before attestation, and withheld output after coverage-row revision or sampled omitted decisions. The universal operational preimage assertions remain insufficient for untested answer combinations."
+  },
+  "claims": [
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-coverage-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-coverage",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+          "text-revision": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        "statement": "The exact coverage template follows the risk paragraph inside LICENSE and accepts only a named offeror, release token, and validated entire-file paths.",
+        "subject": "e-bce617695b98476498ff4397a4bdf95c",
+        "value": "{\"record_sha256\":\"a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55\",\"role\":\"composition\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"03-coverage-template\",\"path\":\"sces/artifacts/original-minimal-v23/03-coverage-template.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-coverage\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-composition--1.json",
+      "claim_sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+        "line": 1,
+        "text": "Coverage statement",
+        "utf8_sha256": "c08b96b115cf2c91c3699429d7f6a3b22ef22eb4c0a014d77b13855504e23c50"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-coverage-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "03-coverage-template.txt, all six lines; frozen coverage record for identity/composition",
+          "source_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/03-coverage-template.txt:1 is read only for the bounded proposition: The exact coverage template follows the risk paragraph inside LICENSE and accepts only a named offeror, release token, and validated entire-file paths.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "documented",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-coverage-identity",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-identity",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [],
+        "scope": {
+          "authority": "controlled-Git-source",
+          "clause-id": "original-minimal-v23-coverage",
+          "clause-version": "0.1.0",
+          "edition": "original-minimal-v23-0.1.0",
+          "provenance": "sha256:d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+          "representation": "controlled-git-source-candidate",
+          "revision": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        "statement": "The exact controlled v23 source and candidate record identify the coverage clause and proposed active entity; admission remains separate.",
+        "subject": "e-bce617695b98476498ff4397a4bdf95c",
+        "value": "{\"clause_key\":\"original-minimal-v23-coverage\",\"kind\":\"clause\",\"name\":\"original-minimal-v23-coverage\",\"state\":\"active\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-identity--1.json",
+      "claim_sha256": "dbdc141c80e0662c9c0e046ce63169dca6d707c3a251e2942a754f375390a403",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+        "line": 1,
+        "text": "Coverage statement",
+        "utf8_sha256": "c08b96b115cf2c91c3699429d7f6a3b22ef22eb4c0a014d77b13855504e23c50"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-coverage-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "03-coverage-template.txt, all six lines; frozen coverage record for identity/composition",
+          "source_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/03-coverage-template.txt:1 is read only for the bounded proposition: The exact controlled v23 source and candidate record identify the coverage clause and proposed active entity; admission remains separate.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [
+          "The project accepts an exact-byte external wording-rights clearance decision for the intended commercial composition."
+        ],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-coverage-reuse",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "conditional",
+        "polarity": "affirmative",
+        "predicate": "clause-reuse",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-coverage",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "reuse-action": "compose",
+          "rights-holder": "requesting-individual-owner-to-rights-held",
+          "spec-revision": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+          "text-revision": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        "statement": "The recorded owner grant permits composition and commercial redistribution of the exact coverage wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved.",
+        "subject": "e-bce617695b98476498ff4397a4bdf95c",
+        "value": "{\"record_sha256\":\"a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55\",\"reuse_prerequisites\":[{\"check\":\"independent-rights-clearance\",\"id\":\"wording-rights-clearance\",\"kind\":\"external\"}],\"reuse_scope\":\"compose\",\"role\":\"reuse\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"03-coverage-template\",\"path\":\"sces/artifacts/original-minimal-v23/03-coverage-template.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-coverage\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-reuse--1.json",
+      "claim_sha256": "dfeae95eeece20dfa5af29658b64933f3a5b6cfd81cd7ebba6f506b475518d18",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/owner-grant-source.md",
+        "line": 3,
+        "text": "The owner answered the exact-hash question affirmatively on 2026-12-13: “Yes, grant these exact rights to the extent I hold them.” The question expressly covered public publication, downstream reuse, reproduction, modification, combination, incorporation into generated licenses, and royalty-free redistribution, including commercial use, for:",
+        "utf8_sha256": "4acc2e786603657e15bc73238edb908f28c0e8f6e6dd4f7fe91e1fca38eeea29"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-coverage-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-owner-grant-git-record",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "conditional; external wording-rights decision unresolved",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; the owner-grant object is only a committed summary whose cited private native chat custody was not reacquired here.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/owner-grant-source.md:3 is read only for the bounded proposition: The recorded owner grant permits composition and commercial redistribution of the exact coverage wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "conditional; external wording-rights decision unresolved"
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-coverage-statement-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-coverage",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+          "text-revision": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        "statement": "The populated template identifies one offeror, one release, and listed entire-file paths. It does not itself require delivery or verify that the listed facts are true.",
+        "subject": "e-bce617695b98476498ff4397a4bdf95c",
+        "value": "{\"record_sha256\":\"a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"03-coverage-template\",\"path\":\"sces/artifacts/original-minimal-v23/03-coverage-template.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-coverage\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-statement-meaning--1.json",
+      "claim_sha256": "c7c0663f158568011bc35aedb054f5d13d9ec89143c3ec7358626e94b760570d",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+        "line": 2,
+        "text": "Offeror: {{OFFEROR_NAME}}",
+        "utf8_sha256": "739e7d14d9d929cc43a203ec86b681b3fe35ef59b72c1d03323e2a9c817b64bb"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-coverage-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "03-coverage-template.txt, all six lines; frozen coverage record for identity/composition",
+          "source_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/03-coverage-template.txt:2 is read only for the bounded proposition: The populated template identifies one offeror, one release, and listed entire-file paths. It does not itself require delivery or verify that the listed facts are true.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-commercial-redistribution-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits sharing listed source or compiled copies for commercial purposes and charging for distribution, subject to its accompanying-document and changed-file duties.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"commercial_redistribution\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-commercial-redistribution-meaning--1.json",
+      "claim_sha256": "614a57147d893d89eaf12744725267d45cfbb372a1deacbf774e09dbbcf1785e",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits sharing listed source or compiled copies for commercial purposes and charging for distribution, subject to its accompanying-document and changed-file duties.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-commercial-use-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits its enumerated copyright activities for commercial purposes within the listed entire-file offer and authority boundary.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"commercial_use\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-commercial-use-meaning--1.json",
+      "claim_sha256": "882be22e8c90299c959bc3b720b544b29bbdc9b668e67d0f02055bc59697fe84",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits its enumerated copyright activities for commercial purposes within the listed entire-file offer and authority boundary.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The grant is the first exact unit of the package and requires the populated coverage unit; it cannot be rendered as an independently complete LICENSE.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"composition\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-composition--1.json",
+      "claim_sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 1,
+        "text": "This offer applies to the offeror's copyright interests in each entire file listed in the accompanying coverage statement for the named release, only to the extent the offeror has authority to grant those interests. Unlisted files, third-party material, and later contributions by others are outside this offer.",
+        "utf8_sha256": "fd106d32cc2712559c0b5d4eeaf7d265ed520ea3adb2ba81dc7df5b457280ccf"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1 and 3; frozen grant record requires coverage",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1 and 3; frozen grant record requires coverage",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:1 is read only for the bounded proposition: The grant is the first exact unit of the package and requires the populated coverage unit; it cannot be rendered as an independently complete LICENSE.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-copyright-grant-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant expressly permits running, copying, adapting, and sharing the listed software within the offeror's copyright interests; it disclaims patent and trademark grants.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"copyright_grant\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-copyright-grant-meaning--1.json",
+      "claim_sha256": "cd80c0494e2f00600e923939dd74f9a9c86c0e1dcca05d4f027f9e4add754b73",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 4,
+        "text": "No patent or trademark rights are granted.",
+        "utf8_sha256": "6d68e778447ca3b7d3da9d20baed785260519656534d6f45b00ca4b99db1b4a2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:4 is read only for the bounded proposition: The exact grant expressly permits running, copying, adapting, and sharing the listed software within the offeror's copyright interests; it disclaims patent and trademark grants.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "documented",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-identity",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-identity",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [],
+        "scope": {
+          "authority": "controlled-Git-source",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "edition": "original-minimal-v23-0.1.0",
+          "provenance": "sha256:d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+          "representation": "controlled-git-source-candidate",
+          "revision": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        "statement": "The exact controlled v23 source and candidate record identify the grant clause and proposed active entity; admission remains separate.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"clause_key\":\"original-minimal-v23-grant\",\"kind\":\"clause\",\"name\":\"original-minimal-v23-grant\",\"state\":\"active\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-identity--1.json",
+      "claim_sha256": "39c424b8fd8022ec69f4d6a9e5a256a56994eb9674dc9f3dc1e9ea9e532a4b1d",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 1,
+        "text": "This offer applies to the offeror's copyright interests in each entire file listed in the accompanying coverage statement for the named release, only to the extent the offeror has authority to grant those interests. Unlisted files, third-party material, and later contributions by others are outside this offer.",
+        "utf8_sha256": "fd106d32cc2712559c0b5d4eeaf7d265ed520ea3adb2ba81dc7df5b457280ccf"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, full bytes; frozen grant record id, version and text_sha256",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, full bytes; frozen grant record id, version and text_sha256",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:1 is read only for the bounded proposition: The exact controlled v23 source and candidate record identify the grant clause and proposed active entity; admission remains separate.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-modify-software-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits adapting the listed software within the offeror's copyright interests and authority boundary.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"modify_software\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-modify-software-meaning--1.json",
+      "claim_sha256": "c0423533deb8280170afc3d72e57bbe0b3d0e30409694fbbf900e2724bc2e298",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits adapting the listed software within the offeror's copyright interests and authority boundary.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-provide-coverage-statement-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "required",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant requires every distribution of listed software or a changed version to include the coverage statement and preserve identification of the original-release coverage.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"provide_coverage_statement\",\"decision\":\"require\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-provide-coverage-statement-meaning--1.json",
+      "claim_sha256": "ae7f9e342736bd04eeb8cf389c73eee65106f16571acf0342e150c74564b7109",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 3,
+        "text": "With each distribution of the listed software or a changed version, provide this license and the coverage statement. If a listed file has been changed, include a notice identifying that file as changed, including when distributing its compiled form. Preserve the offeror's coverage information so it remains identifiable as information about the original release.",
+        "utf8_sha256": "afb7a98e457970ef7004362814ebb4cdc1fcb8cece12b683f0c07aefb6a389ae"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraph 3, distribution and coverage duties",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraph 3, distribution and coverage duties",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:3 is read only for the bounded proposition: The exact grant requires every distribution of listed software or a changed version to include the coverage statement and preserve identification of the original-release coverage.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-provide-license-text-with-copies-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "required",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant requires every distribution of listed software or a changed version to include this license text.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"provide_license_text_with_copies\",\"decision\":\"require\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-provide-license-text-with-copies-meaning--1.json",
+      "claim_sha256": "baa22c5fccee301d5fcf9d63dc6ce66287cf027456193f95ae2a78419e9fc657",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 3,
+        "text": "With each distribution of the listed software or a changed version, provide this license and the coverage statement. If a listed file has been changed, include a notice identifying that file as changed, including when distributing its compiled form. Preserve the offeror's coverage information so it remains identifiable as information about the original release.",
+        "utf8_sha256": "afb7a98e457970ef7004362814ebb4cdc1fcb8cece12b683f0c07aefb6a389ae"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraph 3, distribution and coverage duties",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraph 3, distribution and coverage duties",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:3 is read only for the bounded proposition: The exact grant requires every distribution of listed software or a changed version to include this license text.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-redistribute-binary-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits sharing compiled copies of the original or adapted listed software, subject to distribution and changed-file notice duties.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"redistribute_binary\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-redistribute-binary-meaning--1.json",
+      "claim_sha256": "b79bd3c78f76642df46d2547705f61dd35acd4a8c96caad9f70fbb31aa5e8df2",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits sharing compiled copies of the original or adapted listed software, subject to distribution and changed-file notice duties.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-redistribute-source-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits sharing code copies of the original or adapted listed software, subject to distribution duties.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"redistribute_source\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-redistribute-source-meaning--1.json",
+      "claim_sha256": "3b0c9a9612a12c3e612160f193d0a86b50f805805681a85a6e5c16c93d9296c7",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits sharing code copies of the original or adapted listed software, subject to distribution duties.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [
+          "The project accepts an exact-byte external wording-rights clearance decision for the intended commercial composition."
+        ],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-reuse",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "conditional",
+        "polarity": "affirmative",
+        "predicate": "clause-reuse",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "reuse-action": "compose",
+          "rights-holder": "requesting-individual-owner-to-rights-held",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The recorded owner grant permits composition and commercial redistribution of the exact grant wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"reuse_prerequisites\":[{\"check\":\"independent-rights-clearance\",\"id\":\"wording-rights-clearance\",\"kind\":\"external\"}],\"reuse_scope\":\"compose\",\"role\":\"reuse\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-reuse--1.json",
+      "claim_sha256": "ca09395c151f6a3e51d7fd6b089671dfe77ea59bb1eef4c8289797bb99d2bfff",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/owner-grant-source.md",
+        "line": 3,
+        "text": "The owner answered the exact-hash question affirmatively on 2026-12-13: “Yes, grant these exact rights to the extent I hold them.” The question expressly covered public publication, downstream reuse, reproduction, modification, combination, incorporation into generated licenses, and royalty-free redistribution, including commercial use, for:",
+        "utf8_sha256": "4acc2e786603657e15bc73238edb908f28c0e8f6e6dd4f7fe91e1fca38eeea29"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-owner-grant-git-record",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "conditional; external wording-rights decision unresolved",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; the owner-grant object is only a committed summary whose cited private native chat custody was not reacquired here.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/owner-grant-source.md:3 is read only for the bounded proposition: The recorded owner grant permits composition and commercial redistribution of the exact grant wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "conditional; external wording-rights decision unresolved"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-share-modifications-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits sharing copies of adapted listed software, including source or compiled output, subject to distribution duties.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"share_modifications\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-share-modifications-meaning--1.json",
+      "claim_sha256": "f3d7e25e0494d0edae5ed56b4e4b1a4b4c60cd1ef028db41c44a6b3d1610b08e",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits sharing copies of adapted listed software, including source or compiled output, subject to distribution duties.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-grant-use-software-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "permitted",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-grant",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+          "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        "statement": "The exact grant permits running the listed software within the offeror's stated copyright interests and authority.",
+        "subject": "e-b117bd821c45487e8984489b66393819",
+        "value": "{\"expression\":{\"attribute\":\"use_software\",\"decision\":\"permit\"},\"record_sha256\":\"831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"01-grant\",\"path\":\"sces/artifacts/original-minimal-v23/01-grant.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-grant\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-use-software-meaning--1.json",
+      "claim_sha256": "f882658fe9980fc4d05014bbb59e2833bf254d7d6b1ff39f8ee7212ccf081a0d",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+        "line": 2,
+        "text": "For the copyright interests identified above, the offeror gives you permission at no charge to run the software, make copies, adapt it, and share copies of the original or adapted software as code or compiled output. You may do any of these things for private, public, commercial, or other purposes. You may charge for distributing copies or providing services.",
+        "utf8_sha256": "2508c3cdfbe1836330938bc5eb44fd85ba3769e1ae63561a96b67ebe115ad8f2"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-grant-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/01-grant.txt:2 is read only for the bounded proposition: The exact grant permits running the listed software within the offeror's stated copyright interests and authority.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-attestation-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "rule-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "profile-key": "original-minimal-v23-profile",
+          "profile-version": "0.1.0",
+          "rule-id": "original-minimal-v23-authority-attestation",
+          "rule-version": "0.1.0",
+          "spec-revision": "9022246a35d0e74d4788f74030cc5627953edc736f7a9391861d5ca6debca940"
+        },
+        "statement": "The rule withholds LICENSE until the caller confirms authority for every listed entire file and completeness of the named release inventory; a changed answer or inventory invalidates confirmation.",
+        "subject": "e-4b1c0fc6b7b54783beff7b2e4de32707",
+        "value": "{\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"role\":\"composition\",\"rule_sha256\":\"9022246a35d0e74d4788f74030cc5627953edc736f7a9391861d5ca6debca940\",\"schema\":\"software-commons/clause-qualification-v1\",\"target_id\":\"original-minimal-v23-authority-attestation\",\"target_kind\":\"composition-rule\",\"target_version\":\"0.1.0\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-attestation-composition--1.json",
+      "claim_sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996",
+      "exact_inspection": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+        "line": 1,
+        "text": "{\"id\":\"original-minimal-v23-authority-attestation\",\"kind\":\"require_attestation\",\"message\":\"Can you confirm that the named offeror controls the copyright interests being offered in every entire file on the coverage list for this exact release, and that the list is complete? This is your assertion; the tool does not verify ownership or third-party contributions.\",\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"qualification\":{\"id\":\"original-minimal-v23-full-original-minimal-v23-authority-attestation-composition\",\"kind\":\"claim\",\"revision\":1},\"question_ids\":[\"copyright_grant\",\"provide_coverage_statement\"],\"version\":\"0.1.0\",\"when\":[{\"attribute\":\"copyright_grant\",\"decision\":\"permit\"}]}",
+        "utf8_sha256": "b5cf16ea58062ac5c61c22b7e7f464462dad9dcec026b96f4f40f26fe3c9d52d"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json:1 is read only for the bounded proposition: The rule withholds LICENSE until the caller confirms authority for every listed entire file and completeness of the named release inventory; a changed answer or inventory invalidates confirmation.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-review-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "rule-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "profile-key": "original-minimal-v23-profile",
+          "profile-version": "0.1.0",
+          "rule-id": "original-minimal-v23-authority-review",
+          "rule-version": "0.1.0",
+          "spec-revision": "acdd2853e3e4f92a34bc65f96204100096998779e36ae4be8cb9f9404de60bc2"
+        },
+        "statement": "The rule reports that actual offeror authority, third-party contributions, and inventory completeness have not been independently verified.",
+        "subject": "e-4b1c0fc6b7b54783beff7b2e4de32707",
+        "value": "{\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"role\":\"composition\",\"rule_sha256\":\"acdd2853e3e4f92a34bc65f96204100096998779e36ae4be8cb9f9404de60bc2\",\"schema\":\"software-commons/clause-qualification-v1\",\"target_id\":\"original-minimal-v23-authority-review\",\"target_kind\":\"composition-rule\",\"target_version\":\"0.1.0\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-review-composition--1.json",
+      "claim_sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7",
+      "exact_inspection": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+        "line": 1,
+        "text": "{\"id\":\"original-minimal-v23-authority-review\",\"kind\":\"risk\",\"message\":\"Confirm that the named offeror controls copyright in every entire listed file for this release and that the coverage list is complete. The tool has not verified title, third-party contributions, or the release inventory.\",\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"qualification\":{\"id\":\"original-minimal-v23-full-original-minimal-v23-authority-review-composition\",\"kind\":\"claim\",\"revision\":1},\"question_ids\":[\"copyright_grant\",\"provide_coverage_statement\"],\"version\":\"0.1.0\",\"when\":[{\"attribute\":\"copyright_grant\",\"decision\":\"permit\"}]}",
+        "utf8_sha256": "5c61ecf3d1b9114d9e1396c93508f3a0b982475dfa08f989eba41326b783ce10"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json:1 is read only for the bounded proposition: The rule reports that actual offeror authority, third-party contributions, and inventory completeness have not been independently verified.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "rule-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "profile-key": "original-minimal-v23-profile",
+          "profile-version": "0.1.0",
+          "rule-id": "original-minimal-v23-coverage-required",
+          "rule-version": "0.1.0",
+          "spec-revision": "0723a4c88fa1a614590321c72d015f2c1ed44529ee1dbcb97e5dddf0d944e2b1"
+        },
+        "statement": "The rule requires an explicit coverage-statement decision when the bounded copyright grant is selected.",
+        "subject": "e-4b1c0fc6b7b54783beff7b2e4de32707",
+        "value": "{\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"role\":\"composition\",\"rule_sha256\":\"0723a4c88fa1a614590321c72d015f2c1ed44529ee1dbcb97e5dddf0d944e2b1\",\"schema\":\"software-commons/clause-qualification-v1\",\"target_id\":\"original-minimal-v23-coverage-required\",\"target_kind\":\"composition-rule\",\"target_version\":\"0.1.0\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-coverage-required-composition--1.json",
+      "claim_sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f",
+      "exact_inspection": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+        "line": 1,
+        "text": "{\"id\":\"original-minimal-v23-coverage-required\",\"kind\":\"require_answer\",\"message\":\"The bounded whole-file grant needs an explicit coverage-statement decision and populated release-root file rows.\",\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"qualification\":{\"id\":\"original-minimal-v23-full-original-minimal-v23-coverage-required-composition\",\"kind\":\"claim\",\"revision\":1},\"question_ids\":[\"provide_coverage_statement\"],\"version\":\"0.1.0\",\"when\":[{\"attribute\":\"copyright_grant\",\"decision\":\"permit\"}]}",
+        "utf8_sha256": "eb1b68afe30d821f29f6f38dd3d28a2a7939be36b241bb4ad1de0bb73895de49"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json:1 is read only for the bounded proposition: The rule requires an explicit coverage-statement decision when the bounded copyright grant is selected.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "rule-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "profile-key": "original-minimal-v23-profile",
+          "profile-version": "0.1.0",
+          "rule-id": "original-minimal-v23-whole-package",
+          "rule-version": "0.1.0",
+          "spec-revision": "40b0ce3a68b2be1994829bd04915e9dee751ce2524fd100b2eeaf63b08640a73"
+        },
+        "statement": "The rule requires the exact ordered grant, risk, and populated coverage units together, and withholds a partial LICENSE.",
+        "subject": "e-4b1c0fc6b7b54783beff7b2e4de32707",
+        "value": "{\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"role\":\"composition\",\"rule_sha256\":\"40b0ce3a68b2be1994829bd04915e9dee751ce2524fd100b2eeaf63b08640a73\",\"schema\":\"software-commons/clause-qualification-v1\",\"target_id\":\"original-minimal-v23-whole-package\",\"target_kind\":\"composition-rule\",\"target_version\":\"0.1.0\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-whole-package-composition--1.json",
+      "claim_sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b",
+      "exact_inspection": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+        "line": 1,
+        "text": "{\"id\":\"original-minimal-v23-whole-package\",\"kind\":\"package_profile\",\"member_clause_ids\":[\"original-minimal-v23-grant\",\"original-minimal-v23-risk\",\"original-minimal-v23-coverage\"],\"message\":\"This package requires the grant, risk, and populated coverage units together in the reviewed order.\",\"profile_entity_id\":\"4b1c0fc6b7b54783beff7b2e4de32707\",\"profile_key\":\"original-minimal-v23-profile\",\"profile_version\":\"0.1.0\",\"qualification\":{\"id\":\"original-minimal-v23-full-original-minimal-v23-whole-package-composition\",\"kind\":\"claim\",\"revision\":1},\"question_ids\":[\"copyright_grant\",\"warranty_disclaimer\",\"liability_limit\",\"provide_coverage_statement\"],\"version\":\"0.1.0\",\"when\":[]}",
+        "utf8_sha256": "3f8e49b93217946a7deffae1da13fd7fa81603e07e3a2e4106f08a41e9db2429"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json:1 is read only for the bounded proposition: The rule requires the exact ordered grant, risk, and populated coverage units together, and withholds a partial LICENSE.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "documented",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-profile-identity",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "composition-profile-identity",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [],
+        "scope": {
+          "authority": "controlled-Git-source",
+          "edition": "original-minimal-v23-0.1.0",
+          "provenance": "sha256:d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+          "representation": "controlled-git-source-candidate",
+          "revision": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        "statement": "The exact candidate rules identify one proposed active v23 composition profile; selection and legal effect remain separate.",
+        "subject": "e-4b1c0fc6b7b54783beff7b2e4de32707",
+        "value": "{\"kind\":\"composition-profile\",\"name\":\"original-minimal-v23-profile\",\"profile_key\":\"original-minimal-v23-profile\",\"state\":\"active\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-profile-identity--1.json",
+      "claim_sha256": "592b44188776f83620ef92580d041a0552fb3e0200d77d95c0688cc496351d42",
+      "exact_inspection": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+        "line": 1,
+        "text": "{",
+        "utf8_sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at research/adaptive-engines/v23-full-package-qualification/MANIFEST.json:1 is read only for the bounded proposition: The exact candidate rules identify one proposed active v23 composition profile; selection and legal effect remain separate.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "derived",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-risk-composition",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-composition",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-risk",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+          "text-revision": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        "statement": "The exact risk paragraph follows the grant in the package; it does not independently identify covered files or confer permission.",
+        "subject": "e-8cf4a6643a784802ab0e001bef50e190",
+        "value": "{\"record_sha256\":\"b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9\",\"role\":\"composition\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"02-risk\",\"path\":\"sces/artifacts/original-minimal-v23/02-risk.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-risk\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-composition--1.json",
+      "claim_sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+        "line": 1,
+        "text": "The offeror supplies the listed software as it is and, as far as law allows, makes no promise about its quality, fitness for a purpose, or freedom from defects. As far as law allows, the offeror bears no liability for loss connected to the listed software or its use, copying, modification, or distribution.",
+        "utf8_sha256": "2190d8d8188f44699b62e70e8018684bfd7a63c307c30aa1b25ea5a3acb6880a"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-risk-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "insufficient for operational or production eligibility; static candidate only",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/02-risk.txt:1 is read only for the bounded proposition: The exact risk paragraph follows the grant in the package; it does not independently identify covered files or confer permission.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
+      }
+    },
+    {
+      "claim": {
+        "category": "documented",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-risk-identity",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "descriptive",
+        "polarity": "affirmative",
+        "predicate": "clause-identity",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [],
+        "scope": {
+          "authority": "controlled-Git-source",
+          "clause-id": "original-minimal-v23-risk",
+          "clause-version": "0.1.0",
+          "edition": "original-minimal-v23-0.1.0",
+          "provenance": "sha256:d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+          "representation": "controlled-git-source-candidate",
+          "revision": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        "statement": "The exact controlled v23 source and candidate record identify the risk clause and proposed active entity; admission remains separate.",
+        "subject": "e-8cf4a6643a784802ab0e001bef50e190",
+        "value": "{\"clause_key\":\"original-minimal-v23-risk\",\"kind\":\"clause\",\"name\":\"original-minimal-v23-risk\",\"state\":\"active\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-identity--1.json",
+      "claim_sha256": "1619e840117fff59e239b6a3ab783c4ccda2814b7650fdf2adf59834385c7ccf",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+        "line": 1,
+        "text": "The offeror supplies the listed software as it is and, as far as law allows, makes no promise about its quality, fitness for a purpose, or freedom from defects. As far as law allows, the offeror bears no liability for loss connected to the listed software or its use, copying, modification, or distribution.",
+        "utf8_sha256": "2190d8d8188f44699b62e70e8018684bfd7a63c307c30aa1b25ea5a3acb6880a"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-risk-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/02-risk.txt:1 is read only for the bounded proposition: The exact controlled v23 source and candidate record identify the risk clause and proposed active entity; admission remains separate.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-risk-liability-limit-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "required",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-risk",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+          "text-revision": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        "statement": "The exact risk paragraph expressly limits the offeror's liability for losses connected to the listed software and enumerated copyright activities to the extent law permits.",
+        "subject": "e-8cf4a6643a784802ab0e001bef50e190",
+        "value": "{\"expression\":{\"attribute\":\"liability_limit\",\"decision\":\"require\"},\"record_sha256\":\"b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"02-risk\",\"path\":\"sces/artifacts/original-minimal-v23/02-risk.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-risk\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-liability-limit-meaning--1.json",
+      "claim_sha256": "c15cd0291a54821c55fc51debfc92baa78c51d5c67ccb9bd2d2ebf21401e3daf",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+        "line": 1,
+        "text": "The offeror supplies the listed software as it is and, as far as law allows, makes no promise about its quality, fitness for a purpose, or freedom from defects. As far as law allows, the offeror bears no liability for loss connected to the listed software or its use, copying, modification, or distribution.",
+        "utf8_sha256": "2190d8d8188f44699b62e70e8018684bfd7a63c307c30aa1b25ea5a3acb6880a"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-risk-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/02-risk.txt:1 is read only for the bounded proposition: The exact risk paragraph expressly limits the offeror's liability for losses connected to the listed software and enumerated copyright activities to the extent law permits.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [
+          "The project accepts an exact-byte external wording-rights clearance decision for the intended commercial composition."
+        ],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-risk-reuse",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "conditional",
+        "polarity": "affirmative",
+        "predicate": "clause-reuse",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-risk",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "reuse-action": "compose",
+          "rights-holder": "requesting-individual-owner-to-rights-held",
+          "spec-revision": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+          "text-revision": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        "statement": "The recorded owner grant permits composition and commercial redistribution of the exact risk wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved.",
+        "subject": "e-8cf4a6643a784802ab0e001bef50e190",
+        "value": "{\"record_sha256\":\"b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9\",\"reuse_prerequisites\":[{\"check\":\"independent-rights-clearance\",\"id\":\"wording-rights-clearance\",\"kind\":\"external\"}],\"reuse_scope\":\"compose\",\"role\":\"reuse\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"02-risk\",\"path\":\"sces/artifacts/original-minimal-v23/02-risk.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-risk\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-reuse--1.json",
+      "claim_sha256": "f7adf98562817174cc1f7f83dda0d58aea6a2f86ad2af82307066a99d5bf3dc9",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/owner-grant-source.md",
+        "line": 3,
+        "text": "The owner answered the exact-hash question affirmatively on 2026-12-13: “Yes, grant these exact rights to the extent I hold them.” The question expressly covered public publication, downstream reuse, reproduction, modification, combination, incorporation into generated licenses, and royalty-free redistribution, including commercial use, for:",
+        "utf8_sha256": "4acc2e786603657e15bc73238edb908f28c0e8f6e6dd4f7fe91e1fca38eeea29"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-risk-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-owner-grant-git-record",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
+          "source_sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "conditional; external wording-rights decision unresolved",
+        "evidence_state_recommendation": "insufficient",
+        "verification_state_recommendation": "unverified",
+        "authenticity": "Exact pinned Git object reacquired; the owner-grant object is only a committed summary whose cited private native chat custody was not reacquired here.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/owner-grant-source.md:3 is read only for the bounded proposition: The recorded owner grant permits composition and commercial redistribution of the exact risk wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "conditional; external wording-rights decision unresolved"
+      }
+    },
+    {
+      "claim": {
+        "category": "normative",
+        "conditions": [],
+        "corroboration_required": false,
+        "id": "original-minimal-v23-full-risk-warranty-disclaimer-meaning",
+        "kind": "claim",
+        "limitations": [
+          "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+          "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+          "This exact-text finding does not itself establish third-party wording rights or production selection."
+        ],
+        "modality": "required",
+        "polarity": "affirmative",
+        "predicate": "clause-meaning",
+        "revalidation": {
+          "due": "2027-01-12T00:00:00Z",
+          "triggers": [
+            "The exact source text, candidate record, owner authorization, implementation, or contrary evidence changes.",
+            "The intended package scope, questionnaire semantics, or wording-rights decision changes."
+          ]
+        },
+        "revision": 1,
+        "risks": [
+          "normative-semantics"
+        ],
+        "scope": {
+          "activity": "copyright-use-and-distribution-with-coverage-statement",
+          "clause-id": "original-minimal-v23-risk",
+          "clause-version": "0.1.0",
+          "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+          "spec-revision": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+          "text-revision": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        "statement": "The exact risk paragraph expressly disclaims quality, fitness, and defect promises to the extent applicable law permits.",
+        "subject": "e-8cf4a6643a784802ab0e001bef50e190",
+        "value": "{\"expression\":{\"attribute\":\"warranty_disclaimer\",\"decision\":\"require\"},\"record_sha256\":\"b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9\",\"role\":\"meaning\",\"schema\":\"software-commons/clause-qualification-v1\",\"source\":{\"commit\":\"6ea02199d20667ecade35dbb5f55c9de17b47667\",\"frozen_id\":\"02-risk\",\"path\":\"sces/artifacts/original-minimal-v23/02-risk.txt\",\"text_encoding\":\"UTF-8 with LF\"},\"target_id\":\"original-minimal-v23-risk\",\"target_kind\":\"clause\",\"target_version\":\"0.1.0\",\"text_sha256\":\"185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521\"}"
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-warranty-disclaimer-meaning--1.json",
+      "claim_sha256": "85cf07297f07168da05c9ae10be32b391149091aa9523e37f07487553e4ea23e",
+      "exact_inspection": {
+        "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+        "line": 1,
+        "text": "The offeror supplies the listed software as it is and, as far as law allows, makes no promise about its quality, fitness for a purpose, or freedom from defects. As far as law allows, the offeror bears no liability for loss connected to the listed software or its use, copying, modification, or distribution.",
+        "utf8_sha256": "2190d8d8188f44699b62e70e8018684bfd7a63c307c30aa1b25ea5a3acb6880a"
+      },
+      "dependencies": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-risk-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-body-git-text",
+            "revision": 1
+          },
+          "relation": "support",
+          "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
+          "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
+        }
+      ],
+      "verification": {
+        "phase": "research",
+        "conclusion": "supported within exact proposed-text scope; no independent review",
+        "evidence_state_recommendation": "supported",
+        "verification_state_recommendation": "source-verified",
+        "authenticity": "Exact pinned Git object reacquired; project draft, not independent external authority.",
+        "integrity": "Pinned object, registered artifact and frozen candidate digests matched.",
+        "relevance": "Exact candidate text or manifest applies to the preimage's stated revision.",
+        "interpretation": "The inspected passage at sces/artifacts/original-minimal-v23/02-risk.txt:1 is read only for the bounded proposition: The exact risk paragraph expressly disclaims quality, fitness, and defect promises to the extent applicable law permits.",
+        "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
+        "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
+        "limitation": "supported within exact proposed-text scope; no independent review"
+      }
+    }
+  ],
+  "unresolved": [
+    "Three clause-reuse claims have unresolved external wording-rights clearance and are not production eligible.",
+    "The committed owner-grant summary points to private native-chat custody. That original event was not reacquired in this run and the summary does not prove authorship or legal title; the owner's later AI-assisted originality declaration is not independent clearance.",
+    "Static rule and composition artifacts do not prove runtime behavior for all answer combinations; their operational assertions remain insufficient pending focused implementation observation and independent review.",
+    "Actual offeror copyright authority, third-party contributions, complete release inventory, and downstream compliance are unverified.",
+    "No independent Codex review or release selection occurred in this execution."
+  ],
+  "source_receipts_sha256": "603c772c79a337633bd1271dd4d7bbbc5a9ee916f199f635559086634abd556d",
+  "prepublication_trace_correction": {
+    "original_path": "research/adaptive-engines/v23-full-package-qualification/source-inspections-original.jsonl",
+    "original_sha256": "c8a45d6537b9dff8b274ef19bfbc0fc43996ed26fae1556183abf6e2ee90b1b3",
+    "corrected_sha256": "603c772c79a337633bd1271dd4d7bbbc5a9ee916f199f635559086634abd556d",
+    "method": "Keep only SCES safe receipt fields and truncate the captured subsecond timestamp to the second already recorded in each immutable acquisition receipt. Capture IDs, source refs, locators, and digests are unchanged."
+  }
+}

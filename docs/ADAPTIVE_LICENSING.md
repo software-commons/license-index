@@ -1,0 +1,144 @@
+# Adaptive license selection and draft generation
+
+`license-index choose` and `license-index generate` share a versioned licensing vocabulary and the same pinned, qualified knowledge revision. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
+
+## Commands
+
+From a source checkout with an active SCES publication, supply the exact pinned policy checkout:
+
+```text
+license-index choose --policy PATH_TO_SCES_POLICY
+license-index generate --policy PATH_TO_SCES_POLICY
+```
+
+When a release freezes all three licensing catalogs, its offline ZIP contains a deterministic projection made after pinned policy validation. The local 0.2.85 frozen selection uses the version 1.2.0 question catalog and its own selected attribute claims; it has not reached protected integration. A sibling manifest checks archive bytes but cannot authenticate the archive: someone can edit the projection and recompute that manifest. Without `--policy`, `choose` treats its facts as **unverified archive observations** and cannot make a qualified recommendation. `generate` can preview an unqualified specification, but production clause text requires `--policy` with the pinned SCES checkout. The ZIP remains a development distribution unless separately published under the repository's release process.
+
+Both commands accept `--json` for machine output. Without `--answers`, JSON returns current state and the next question without prompting. `--answers FILE` replays a JSON action list; `--answers -` reads it from standard input. Interactive `choose` asks one question at a time and reports the candidate count after every answer. Its prompt accepts a numbered choice, `revise ATTRIBUTE STATE [mandatory|preference]`, `context ATTRIBUTE DIMENSION VALUE`, `remove ATTRIBUTE`, or `done`; revision remains available after the last useful question. For each substantive choice it asks whether the answer is mandatory. When selected evidence requires a particular activity, material, or exact license expression, `choose` follows up in plain language. Answering "I'm not sure" leaves that applicability unresolved. A machine action can supply the same decision as `{"action":"applicability","attribute_id":"patent_grant","dimension":"activity","value":"use-contributor-version"}`; repeating the action revises it. For a conditional answer, the interactive CLI lists complete condition sets found in the remaining facts and labels their qualification; choose a set number, enter semicolon-separated conditions, or leave them undecided. The versioned question graph supports at most 64 activation levels and rejects deeper catalogs with an explicit error before interactive traversal. Applicability choices keep literal evidence values distinct from the actions “a different situation” and “I'm not sure,” even when a literal is named `other` or `unsure`. Interactive `generate` chooses an available qualified clause scope when clauses exist, then establishes whether each category matters and asks relevant details. `--context '{"material":"...","activity":"..."}'` supplies an exact scope for generation replay; mismatched scope leaves a provision unsupported. A dependent answer whose prerequisite changed must be revised or removed; `revise QUESTION STATE` and `remove QUESTION` remain available after the last useful question. `done` previews the current package.
+
+`license-index choose --policy PATH --profile CANONICAL_ID --json` returns all current vocabulary cells for one exact active license, including selected fact references, required context dimensions, and cells with no selected fact. It counts substantive findings separately from bounded textual omissions and missing facts; a substantive finding can still require work-specific context. This is a knowledge coverage view: a scoped fact is not a general answer, and a missing fact is not permission or prohibition. The same view is available through `SelectionSession.inspect_profile` without duplicating the licensing dataset.
+
+Example machine input for selection:
+
+```json
+{
+  "answers": [
+    {"attribute_id": "commercial_use", "state": "permit", "strength": "mandatory"},
+    {"attribute_id": "patent_grant", "state": "permit", "strength": "preference"},
+    {"attribute_id": "ai_training", "state": "no_preference"},
+    {"action": "revise", "attribute_id": "patent_grant", "state": "no_preference"}
+  ]
+}
+```
+
+Example machine input for generation:
+
+```json
+{
+  "answers": [
+    {"question_id": "category:usage", "decision": "specify"},
+    {"question_id": "use_software", "decision": "permit"},
+    {"question_id": "category:commercial", "decision": "no_preference"},
+    {"question_id": "category:warranty", "decision": "explicit_absence"}
+  ]
+}
+```
+
+An excerpt from the current qualified `choose` session illustrates the knowledge boundary:
+
+```text
+$ license-index choose --policy PATH_TO_SCES_POLICY
+Knowledge release: adaptive-qualification-0-2-84
+Candidates remaining: 542 of 542
+Evidence: 0 demonstrated, 0 conditional, 0 unresolved, 542 unassessed, 0 excluded
+No licensing requirement or preference has been recorded.
+No unique recommendation is justified by the selected evidence.
+The question vocabulary is frozen in the source release but has no separately selected SCES qualification.
+```
+
+The generator starts with a broad category question and moves into its details only when selected:
+
+```text
+$ license-index generate --policy PATH_TO_SCES_POLICY
+Do you want to set terms for how people may use the software?
+  1. Yes, ask me about this
+  2. No preference; skip details
+  3. Deliberately omit provisions in this category
+Choice or value (or done):
+1
+Should recipients be allowed to run and use the software?
+  1. Allow this
+  2. Do not allow this
+  3. Set conditions for this
+  4. No preference; skip
+```
+
+With the current empty qualified clause catalog, choosing an operative provision leads to an `unsupported` preview identifying the missing qualified clause. No legal text is invented.
+
+Use `license-index generate --policy PATH --answers decisions.json --json` to preview every package member. A ready draft can be installed as one deterministic ZIP with `--write --output PACKAGE.zip` (default `license-index-package.zip`) or `--write --archive PACKAGE.zip`. The ZIP contains all five files and is published through the existing protected atomic file writer. An existing output requires explicit `--force` and follows the platform-specific replacement safeguards described in [CLI.md](CLI.md). Directory publication is refused because a portable directory rename cannot bind the verified source object against substitution. An incomplete or unsupported package cannot be written.
+
+## Shared vocabulary and evidence semantics
+
+`licensing/attributes/v1.json` defines 33 plain-language attributes in 14 categories, each with options, complexity cost, consequences, activation conditions, and optional parameter rules. It defines questions, not facts about licenses. A new attribute can be added in this file without changing the selection or generation algorithms. Category gates in generation use the same definitions and skip detail when the user has no preference.
+
+Qualified attribute facts retain `permit`, `prohibit`, `require`, `conditional`, `explicit_absence`, `not_addressed`, `unresolved`, and `inapplicable` as distinct states. User answers also support `no_preference`. Selection distinguishes mandatory requirements from ordinary preferences. Conditional claims keep their source scope, applicability, and conditions. An exact requested-condition match identifies the license term; it does not establish that any particular work meets the condition. An explicitly supplied edition or representation must match the selected fact. A selected claim only proves what its exact statement supports. Serialized offline observations receive archive-specific evaluation wording. Selection requires a validated qualified export snapshot before reporting selected recommendations. Generation labels bare definitions and manually constructed snapshots unverified. Selected fact and question mappings are detached from mutable input records when a session starts.
+
+The production loader consumes a pinned-policy-validated `qualified_export`. It projects an attribute only when a selected SCES claim explicitly tags `scope.licensing-attribute` with a defined ID and carries the versioned `software-commons/license-attribute-v1` value, or when an exact selected term claim is bound by a separately selected, affirmative SCES `attribute-mapping` claim. The mapping claim must carry the exact versioned `software-commons/attribute-binding-v1` output and cite the source claim as a dependency; a self-declared review string is insufficient. Each selected mapping supplies its own binding without editing the shared legacy `licensing/attribute-bindings/v1.json` header. Each projected fact retains the source term predicate and every selected dependency's owning claim, relation, basis, and citation. A conditional restriction cannot count as demonstrated support for a matching conditional permission merely because the condition words match. The catalog header names its frozen reference revision; selected claims and the projected snapshot are bound separately to the active knowledge release. Offline bundles bind the exact catalog bytes, selected claims, and projected snapshot together. Existing prose profiles, discovery candidates, and unreviewed mappings cannot supply production facts. Each candidate lacking a relevant fact remains in the unresolved tier; mandatory conflicts exclude only candidates with affirmative contrary evidence. Unknowns can prevent a unique recommendation, even when a best supported candidate exists.
+
+The active canonical population is every entity whose kind is `license` and state is `active`. Exceptions, retired or historical entities, and discovery-only records do not enter the standalone candidate set. The question scorer estimates distinctions among remaining known states, discounts known-versus-unknown comparisons, and applies a complexity cost. Questions with no distinction stop. Revisions recompute all tiers and scores from the original immutable snapshot. Ties and uncertainty are reported rather than resolved by alphabetical order.
+Facts requiring an unstated applicability context do not count as known states when scoring a generic question. Their selected scope can still justify an attribute question, followed by activity and material questions derived from the exact fact. A generic answer leaves those candidates conditional until exact applicability is established. The machine interface accepts explicit answer context and applicability actions; an added dimension absent from a selected claim remains unknown rather than gaining support by silence. Documentary expression and edition metadata are checked against canonical identity during knowledge projection. If a selected fact also names an expression in its explicit applicability, the user's answer must confirm that exact expression before the fact can count as a supported match; an unsure answer leaves it conditional. A claim whose edition or authority differs from the canonical entity is rejected before it enters selection. Source revision tokens that use different schemes still require claim-level provenance review.
+
+An existing-license result includes exact identity, edition, selected claim statements and limitations, evidence tiers, remaining alternatives, and commands for qualified lookup, comparison, text retrieval, and installation preview. `explain` and `compare` currently expose provisional research; their output is labeled as such and does not replace the selected evidence shown by `choose`.
+
+An additional fact state, `not_addressed`, records a bounded finding that an exact publication does not expressly address a topic. It never establishes practical permission or prohibition and supplies no decision support to adaptive question scoring. It is distinct from a user's `explicit_absence` choice to omit a provision and from an unassessed or unresolved source. Profile inspection counts these assessed omissions separately from missing facts.
+
+## Generation model
+
+`licensing/clauses/v1.json` is the versioned clause catalog. It starts empty until reusable text and its composition rules qualify. Each operative clause needs an accepted active `clause` entity with a stable `clause_key`, an exact text digest, stable version, source, applicability, expressed decisions, dependencies and exclusions. Selected `clause-meaning`, `clause-reuse`, and `clause-composition` claims must share that entity's exact subject and bind the full clause record digest. The catalog's material and activity applicability must match the selected meaning claim's exact scope, and composition requires matching caller context; missing or conflicting context leaves the clause unsupported. Conditional reuse claims remain unsupported until their prerequisites can be checked during composition. A text redistribution finding alone does not qualify editing and assembly. Whole-catalog rules require an accepted `composition-profile` entity and its selected identity and `rule-composition` claims, scoped to the exact profile and rule versions and rule digest. A `package_profile` rule can bind an ordered clause set: if any member would be rendered, the complete exact set and order must be rendered in the same qualified scope or the package is withheld. Existing-license equivalences likewise require exact selected claims. Validated clause, rule, and equivalence records are detached from input data and frozen before a session can render them. The renderer has no free-form language model path and refuses unsupported decisions, unresolved placeholders, contradictory dependencies, and missing prerequisites.
+
+A non-operative package form can use `supporting: true` with no expressed decision when an operative clause directly requires it. It needs one selected descriptive meaning claim for its actual text, plus exact selected reuse and composition claims. The supporting form cannot independently satisfy a questionnaire answer or appear without its operative parent. This lets a populated coverage statement accompany a grant without attributing the grant's delivery duty to the statement template.
+
+A selected `require_attestation` composition rule can ask for a caller assertion after the proposed text and scope are complete. The answer is recorded in `license.json`; missing or declined confirmation withholds `LICENSE`. Any later decision, detail, or coverage change clears the assertion. Confirmation is a statement by the caller, not evidence that the tool verified ownership, contributor assignments, or the file inventory. The unselected v23 package candidate uses this mechanism for its named offeror and exact release-root coverage list; its rule and clause claims still need SCES qualification before production use.
+
+A clause that contains `{{VARIABLE}}` must declare a `variable_contracts` entry for every placeholder before it can be used in production. Version 1 supports a single `identifier-token` of at most the recorded length or an exact reviewed `enum` list. The contract is part of the clause record fingerprint bound by its selected composition claim. User-supplied values outside the recorded contract are rejected before package generation. An unsupported name or freeform sentence requires new clause meaning and composition qualification; it cannot be inserted through a placeholder. Synthetic fixtures receive a conservative token contract only for engine tests.
+
+The generated `license.json`, `provenance.json`, and `review.json` members have versioned contracts in `schemas/domain/generated-license-{spec,provenance,review}-v1.schema.json`. Schema validation covers complete and incomplete package previews; it does not qualify the legal effect of a draft. Version 1 offline snapshot manifests require exact digests for the clause catalog and accepted entities even when both collections are empty.
+
+The local 0.2.85 adoption includes clause predicates, but no clause, composition rule, or equivalence has entered the selected production catalog. A future selected release must qualify and freeze the exact source records before production generation can use them.
+
+The versioned `licensing/clauses/v1.json` file is a stable header with empty operative arrays. Reusable clauses, composition rules, and exact equivalences live in individual canonical JSON files under `licensing/clauses/records/`, `licensing/clauses/rules/`, and `licensing/clauses/equivalences/`. `tools/clause_records.py` assembles them in path order; adding a record does not edit a shared array. Production validation checks the complete path set and each exact byte sequence against the qualified release's frozen `source_commit`. An offline bundle carries the same records and a digest binding the header plus ordered record paths and hashes, together with qualified clause and composition-profile entity rows as archive observations. The CLI does not promote them to production generation without pinned SCES validation. Version 1 offline manifests without exact clause and entity digests are rejected.
+
+The checked distribution includes `licensing/qualified-snapshot-v1.json` and `licensing/qualified-snapshot-manifest-v1.json`. Their public contracts are `schemas/domain/licensing-snapshot-v1.schema.json` and `schemas/domain/licensing-snapshot-manifest-v1.schema.json`; release staging validates the generated records against both. The manifest binds distribution bytes for consistency but is not an independent signature or SCES qualification.
+
+Question option notes describe the user's requested drafting choice or ask for a missing scope; they are not evidence of a legal effect. A legal-effect observation requires its own selected, scoped SCES evidence before the generator presents it as a fact. The plain-language summary labels these notes as drafting notes and identifies unsupported construction separately.
+
+`GenerationSession` records category decisions, attribute decisions, parameters, definitions, and clause variables separately. Explicit omission is distinct from skip and unanswered. The package preview contains `LICENSE`, `license.json`, `summary.txt`, `provenance.json`, and `review.json`. `LICENSE` is absent while the session is incomplete or an operative decision cannot be expressed by selected reusable clauses. The risk report explains missing parameters, contradictions, unqualified combinations, and jurisdiction-dependent uncertainty. An exact selected equivalence may identify an existing license, but the generator never gives materially changed text an existing SPDX identifier or asserts OSI approval or enforceability.
+
+An attribute activated by a permitted parent activity also remains relevant when that activity is conditionally permitted. For example, a user may require source disclosure when allowing compiled-software redistribution under conditions. The specified conditions must still be recorded and supported by qualified construction rules before text can be generated.
+
+The machine interfaces are `KnowledgeSnapshot`, `SelectionSession`, `ClauseLibrary`, and `GenerationSession` in `tools/licensing_framework.py`, `tools/selection_engine.py`, `tools/clause_library.py`, and `tools/generation_engine.py`. They are independent of terminal presentation, so another client can submit answers, revise them, inspect candidates or a specification, and retrieve a result without duplicating decision logic.
+
+## Adding qualified knowledge
+
+1. Admit a new canonical license through the repository's existing SCES and SCIRS process. It enters the selection population automatically if its entity kind is `license` and state is `active`.
+2. For an existing attribute, research exact edition/material/activity terms. Inspect controlling sources, preserve actual acquisition events, challenge negative knowledge and applicability, and obtain a later fresh-context independent Codex review. Select the exact SCES claim. Use a reviewed normalized claim or select a separate derived `attribute-mapping` SCES claim with the source claim as a dependency. The selected mapping claim supplies the exact binding; no shared manifest or engine code change is needed.
+3. For a new attribute, add a definition with plain-language options and complexity cost to `licensing/attributes/v1.json`, then qualify any factual mappings. Existing candidates remain unresolved for that attribute until mapped.
+4. For a new clause, secure permission to compose and redistribute that exact text, qualify its intended meaning and reuse separately, define prerequisites and interactions, and review the composition rule. Add one canonical JSON record named for its ID under `licensing/clauses/records/`; put each independently qualified rule under `licensing/clauses/rules/`. The loader checks record bytes, names, selected claims, and frozen-source provenance. New records need no shared catalog-array or renderer change.
+5. Freeze and validate the protected source revision, review the claim-to-output mapping as a consumer artifact, run repository and engine tests, and use the protected pull-request process. A public release needs a separate owner authorization.
+
+## Subsequent comprehensive generation qualification
+
+The long-term coverage target is a dynamic questionnaire and qualified construction library able to express a materially equivalent draft for every applicable indexed license, as well as coherent user-directed variations and combinations. Indexed licenses set the minimum coverage target; research must also identify important software licensing considerations absent or underrepresented in that inventory. New choices belong in the shared versioned attribute and question vocabulary, with separately qualified clauses, definitions, dependencies, exclusions, and composition rules. The generator derives a specification from the user's intentions and must not substitute a predetermined template for that process.
+
+Qualification of this target requires an independently reviewed per-license decision vector, exact scope and edition mapping, clause coverage, contradiction and interaction tests, generated-text comparison, and a recorded disposition for every unsupported or ambiguous provision. Measure both expressible decisions and safely constructible text; a questionnaire answer alone does not establish draft coverage. A supported semantic match is a claim about the mapped decisions and conditions within reviewed bounds. It is not, by itself, a claim of legal equivalence, enforceability, compatibility, SPDX recognition, or approval. Such external claims require their own evidence and qualification. The current versioned catalogs and data-driven sessions admit new attributes and clauses without changing the core questioning or composition algorithms, while incomplete evidence remains explicit.
+
+## Current qualification boundary
+
+The local 0.2.85 frozen selection contains 2,338 claims. The canonical Choose population is 542 active standalone licenses, and the shared vocabulary has 33 questions, giving 17,886 possible license–attribute cells. Selected mappings populate 208 license–attribute cells across 36 licenses; 506 active licenses have no normalized attribute fact. The consolidated BSD-2-Clause, BSD-3-Clause, AGPLv3, EPL 2.0, and GPLv3 assessments reviewed all 33 questions together, but the selected release still has only 20, 21, 19, 14, and 7 fact-bearing cells for those licenses respectively. None is a fully decision-grade profile. A missing or scoped-out fact remains unknown to Choose and cannot eliminate a candidate. The source text for an indexed license also does not establish adoption by any particular work.
+
+Choose progress and results report `candidates_without_decision_facts`. These active candidates have no selected fact capable of resolving any question, so they remain eligible under every answer in the pinned release and prevent a unique recommendation. The interactive command discloses that limit before asking questions and lets the user stop to inspect the available evidence.
+
+The profile gap is substantive as well as procedural. Several questions combine distinct rights or materials (for example, copying, modification, and distribution in `copyright_grant`, and software versus contents in `ai_training`). A narrow source passage cannot answer the whole question. A complete document can support a bounded finding that a provision is absent, but that does not grant a right or prohibit an activity. Research should acquire each controlling edition once, assess its entire applicable question set, and seek independent review of the consolidated packet before another selection release. The production clause catalog and qualified compatibility rules remain empty; generation cannot produce a qualified custom legal draft. The retained provisional research census and synthetic fixtures are not production knowledge.
+
+The GPLv3 successor packet at `8ee66d13b` has ten independently supported governing-text terms and eight independently supported attribute mappings, all unselected. Two other mappings failed exact-question review: unmodified running does not answer broad commercial use, and whole-work copyleft does not establish file-level reciprocity. This distinction is part of the profile qualification boundary; neither narrow term can be counted as practical coverage for its broader question.
+
+The [provisional research packet](../research/adaptive-engines/README.md) preserves the census, source challenges, and candidate clause work separately from production knowledge.
