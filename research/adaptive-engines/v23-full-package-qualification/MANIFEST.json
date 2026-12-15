@@ -190,5 +190,24 @@
     "This manifest freezes candidate bytes and claim targets only; it is not an SCES verification or selection.",
     "Reuse remains conditional on the unresolved external wording-rights decision.",
     "Actual offeror authority and release inventory are caller assertions, not verified by this package."
+  ],
+  "implementation_commit": "29355a69102108af9c609016d68b610724ec8202",
+  "implementation": [
+    {
+      "path": "tools/clause_library.py",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47"
+    },
+    {
+      "path": "tools/clause_records.py",
+      "sha256": "ac41e483adba19c700d29f03909b209c9605c48707b20706af18d4f91696bbf7"
+    },
+    {
+      "path": "tools/generation_engine.py",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203"
+    },
+    {
+      "path": "schemas/domain/generated-license-spec-v1.schema.json",
+      "sha256": "b65486862d77a30db9a9f1c92e4a98bfd5171eb1255ac974d35b4a3cea896899"
+    }
   ]
 }

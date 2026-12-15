@@ -62,6 +62,11 @@ class V23PackageCandidateTests(unittest.TestCase):
         for row in manifest["records_and_rules"] + manifest["source_texts"]:
             self.assertEqual(sha256((ROOT / row["path"]).read_bytes()).hexdigest(),
                              row["sha256"])
+        for row in manifest["implementation"]:
+            historical = subprocess.check_output(
+                ["git", "show", f"{manifest['implementation_commit']}:{row['path']}"],
+                cwd=ROOT)
+            self.assertEqual(sha256(historical).hexdigest(), row["sha256"])
         coverage = json.loads((successor / "records/original-minimal-v23-coverage.json")
                               .read_text(encoding="utf-8"))
         self.assertTrue(coverage["supporting"])
