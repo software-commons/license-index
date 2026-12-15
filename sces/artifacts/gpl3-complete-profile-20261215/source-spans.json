@@ -1,0 +1,140 @@
+{
+  "schema": "software-commons/retained-gpl3-section-map-v1",
+  "sections": [
+    {
+      "end": 5557,
+      "heading": "0. Definitions.",
+      "section": 0,
+      "sha256": "69632837255d37db7852c628bce407685a0e798b7ab6001e4fb5b4f83a749e99",
+      "start": 3672
+    },
+    {
+      "end": 7689,
+      "heading": "1. Source Code.",
+      "section": 1,
+      "sha256": "ab10a28897af32cfdcf3619da23b98f9ac4a3668901bc8eef5bec89962384a97",
+      "start": 5557
+    },
+    {
+      "end": 9040,
+      "heading": "2. Basic Permissions.",
+      "section": 2,
+      "sha256": "3a4f4b37054b9e60ac35e2d4f6b3df71eb183f23c4138e4359e81e64673826b6",
+      "start": 7689
+    },
+    {
+      "end": 9828,
+      "heading": "3. Protecting Users' Legal Rights From Anti-Circumvention Law.",
+      "section": 3,
+      "sha256": "15f210dca03e255437df733c7a7853c11dfc3c0ad5ab693b584038d8debad492",
+      "start": 9040
+    },
+    {
+      "end": 10449,
+      "heading": "4. Conveying Verbatim Copies.",
+      "section": 4,
+      "sha256": "8da7b3b7b7732acefa905469f05d9939499cc926b89021cfcc96b516afc8fb5c",
+      "start": 9828
+    },
+    {
+      "end": 12325,
+      "heading": "5. Conveying Modified Source Versions.",
+      "section": 5,
+      "sha256": "bde016e66aa44e1da903a06814e982ee0bc1e2fdd155885133f20cc30465fdd3",
+      "start": 10449
+    },
+    {
+      "end": 17792,
+      "heading": "6. Conveying Non-Source Forms.",
+      "section": 6,
+      "sha256": "c96d64e94de8d1d3ebfe1880cdc17168b2f9bc818229e74873bf44c3d2ff4dd2",
+      "start": 12325
+    },
+    {
+      "end": 21036,
+      "heading": "7. Additional Terms.",
+      "section": 7,
+      "sha256": "46dccc0a2b28b303e25a317b3949f07b3b20bf6cfe31117837a1ca1ba8cf22b6",
+      "start": 17792
+    },
+    {
+      "end": 22403,
+      "heading": "8. Termination.",
+      "section": 8,
+      "sha256": "f15bb888a743f0545d6a608ed186c846ce32e03780f6ac5e9ce4ccbae9458727",
+      "start": 21036
+    },
+    {
+      "end": 23000,
+      "heading": "9. Acceptance Not Required for Having Copies.",
+      "section": 9,
+      "sha256": "ea592e15c41a4bbeeeaf98080afb8b820d889753f36b3642c7d586456e2ff4c0",
+      "start": 22403
+    },
+    {
+      "end": 24395,
+      "heading": "10. Automatic Licensing of Downstream Recipients.",
+      "section": 10,
+      "sha256": "f6cccbccdd4094a459712df43cf65b7fd6ae6a915d221c5780c58369e549b2a6",
+      "start": 23000
+    },
+    {
+      "end": 28267,
+      "heading": "11. Patents.",
+      "section": 11,
+      "sha256": "23b4621b79c4fa047b730e2f7233f9fba89b99a8a20bb9a7dc53c9bcba470ab7",
+      "start": 24395
+    },
+    {
+      "end": 28956,
+      "heading": "12. No Surrender of Others' Freedom.",
+      "section": 12,
+      "sha256": "37ac9807db3a0d4b08a58337b0cd7a68f206d7471fdef97eacc1ac9f0d91c14a",
+      "start": 28267
+    },
+    {
+      "end": 29516,
+      "heading": "13. Use with the GNU Affero General Public License.",
+      "section": 13,
+      "sha256": "3fe43998ef398415d813977842ededd897401262d3c84e39f0e5a188f99bd556",
+      "start": 28956
+    },
+    {
+      "end": 30777,
+      "heading": "14. Revised Versions of this License.",
+      "section": 14,
+      "sha256": "53297aca291642707e45401c2f1c28c3fad157a0642c51ef1aabbf32af0d3394",
+      "start": 29516
+    },
+    {
+      "end": 31360,
+      "heading": "15. Disclaimer of Warranty.",
+      "section": 15,
+      "sha256": "946fa133951778fd31667c3a0fb7b237a799de7e4226ad3010b49cb575b407f0",
+      "start": 30777
+    },
+    {
+      "end": 31998,
+      "heading": "16. Limitation of Liability.",
+      "section": 16,
+      "sha256": "d67761aa50134eba900d96db12272662898d657cb240fa0e79f5e06a7de0154c",
+      "start": 31360
+    },
+    {
+      "end": 32445,
+      "heading": "17. Interpretation of Sections 15 and 16.",
+      "section": 17,
+      "sha256": "f600d80b5bae661a73d6865017336d033c7baf3d33e37e98bb768e69021123bd",
+      "start": 31998
+    }
+  ],
+  "source_bytes": 35149,
+  "source_path": "sces/artifacts/gnu-agpl-v3/gpl-3.0-counterpart.txt",
+  "source_record": {
+    "id": "gnu-gpl-3-0-fsf-publisher-reference",
+    "kind": "source",
+    "revision": 3
+  },
+  "source_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "status": "research-only; not a source acquisition or claim-level citation"
+}
