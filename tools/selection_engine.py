@@ -121,6 +121,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     # evidence. A term about a different activity cannot obscure an exact one.
     if fact.state == "unresolved":
         return "unknown"
+    if fact.state == "not_addressed":
+        # A bounded search of the exact text is evidence about its wording.
+        # It cannot decide whether the activity is otherwise permitted.
+        return "unknown"
     # An additional requested dimension cannot be inferred from silence in
     # the selected claim, even if every known dimension matches exactly.
     unknown_context = ((comparison_context.keys() | answer.context.keys()
@@ -214,6 +218,10 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
             f"The {evidence_label} affirmatively marks this attribute inapplicable in this context.")
     elif "inapplicable" in outcomes and "unknown" not in outcomes:
         outcome, reason = "inapplicable", f"The {evidence_label} does not apply in this context."
+    elif all(fact.state == "not_addressed" for fact in facts):
+        outcome, reason = "unknown", (
+            f"The {evidence_label} establishes a bounded omission in the exact text; "
+            "practical permission or prohibition remains unresolved.")
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     assert outcome in _OUTCOMES
@@ -502,7 +510,7 @@ class SelectionSession:
             if candidate.id not in remaining:
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
-                if fact.state == "unresolved":
+                if fact.state in {"unresolved", "not_addressed"}:
                     continue
                 # Scoped absence can be the only finding that names a
                 # dimension needed to resolve a competing grant.
@@ -688,6 +696,10 @@ class SelectionSession:
             "attribute_count": len(cells),
             "fact_bearing_attribute_count": sum(cell["fact_status"] != "no_fact"
                                                 for cell in cells),
+            "textual_omission_attribute_count": sum(
+                bool(cell["facts"]) and all(fact["state"] == "not_addressed"
+                                            for fact in cell["facts"])
+                for cell in cells),
             "scoped_fact_count": sum(cell["fact_status"] == "scoped_fact" for cell in cells),
             "missing_fact_count": sum(cell["fact_status"] == "no_fact" for cell in cells),
             "cells": cells,
@@ -766,7 +778,7 @@ class SelectionSession:
             outcomes = tuple(_evaluate_one(candidate, answer)["outcome"]
                              for answer in probes)
             qualified = [fact for fact in facts
-                         if fact.state not in {"unresolved", "inapplicable"}]
+                         if fact.state not in {"unresolved", "not_addressed", "inapplicable"}]
             usable = [fact for fact in qualified if _usable_for_default_question(fact)]
             state = outcomes if usable and any(
                 outcome not in {"unknown", "inapplicable"} for outcome in outcomes) else None

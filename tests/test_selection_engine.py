@@ -1187,6 +1187,43 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_selected_textual_omission_does_not_decide_practical_permission(self):
+        identifier = uuid4().hex
+        claim = {
+            "id": "bounded-ai-topic-omission", "revision": 1,
+            "predicate": "explicit-absence", "category": "derived",
+            "polarity": "affirmative", "modality": "descriptive",
+            "subject": "e-" + identifier,
+            "scope": {"licensing-attribute": "ai_training"},
+            "value": json.dumps({"schema": "software-commons/license-attribute-v1",
+                                 "state": "not_addressed", "conditions": [],
+                                 "applicability": {}}),
+            "statement": "The exact publication does not address AI training.",
+            "conditions": [], "limitations": ["This says nothing about practical permission."],
+        }
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Synthetic publication",
+                          "kind": "license", "state": "active",
+                          "identity_scope": {}, "crosswalks": []}],
+            "claims": [{"claim": claim, "dependencies": []}]}
+        question = definition("ai_training")
+        snapshot = KnowledgeSnapshot._from_pinned_export(export, (question,))
+        session = SelectionSession(snapshot)
+        session.answer("ai_training", "permit", strength="mandatory")
+        evaluation = session.inspect_candidates()[0]["evaluations"]["ai_training"]
+        self.assertEqual(evaluation["outcome"], "unknown")
+        self.assertIn("practical permission", evaluation["reason"])
+        self.assertEqual(session.result()["candidate_count"], 1)
+        self.assertIsNone(session.next_question())
+        self.assertEqual(session.inspect_profile(identifier)["textual_omission_attribute_count"], 1)
+        with self.assertRaisesRegex(DataError, "invalid normalized claim state or modality"):
+            KnowledgeSnapshot._from_pinned_export(
+                {**export, "claims": [{"claim": {**claim, "predicate": "permission"},
+                                         "dependencies": []}]}, (question,))
+
     def test_profile_exposes_every_cell_without_promoting_missing_or_scoped_facts(self):
         snapshot = KnowledgeSnapshot.from_fixture((
             definition("use"), definition("share"), definition("notice")), (

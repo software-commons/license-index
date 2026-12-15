@@ -24,9 +24,9 @@ ATTRIBUTE_SCHEMA = "software-commons/license-attribute-v1"
 ATTRIBUTE_BINDING_SCHEMA = "software-commons/attribute-binding-v1"
 ATTRIBUTE_STATES = frozenset({
     "permit", "prohibit", "require", "conditional", "explicit_absence",
-    "unresolved", "inapplicable",
+    "not_addressed", "unresolved", "inapplicable",
 })
-DECISION_STATES = ATTRIBUTE_STATES - {"unresolved", "inapplicable"} | {"no_preference"}
+DECISION_STATES = ATTRIBUTE_STATES - {"not_addressed", "unresolved", "inapplicable"} | {"no_preference"}
 _ID = re.compile(r"[a-z][a-z0-9_]*")
 MAX_EXACT_NUMBER_DIGITS = 1024
 MAX_ACTIVATION_DEPTH = 64
@@ -59,7 +59,7 @@ _PREDICATE_STATES = {
     "reciprocity": {"require", "conditional"},
     "attribution": {"require", "conditional"},
     "patent-grant": {"permit", "conditional"},
-    "explicit-absence": {"explicit_absence", "inapplicable"},
+    "explicit-absence": {"explicit_absence", "not_addressed", "inapplicable"},
 }
 
 
@@ -72,6 +72,7 @@ _NORMATIVE_MODALITIES_BY_STATE = {
     # descriptive. Selected explicit-absence findings are conditional and
     # retain their claim-local conditions when projected.
     "explicit_absence": {"conditional"},
+    "not_addressed": {"conditional"},
     "inapplicable": {"conditional"},
 }
 
