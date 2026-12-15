@@ -1219,6 +1219,15 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.result()["candidate_count"], 1)
         self.assertIsNone(session.next_question())
         self.assertEqual(session.inspect_profile(identifier)["textual_omission_attribute_count"], 1)
+        mixed = SelectionSession(KnowledgeSnapshot.from_fixture((question,), [{
+            "id": "mixed", "name": "Mixed synthetic facts", "facts": {
+                "ai_training": [
+                    {"state": "not_addressed", "conditions": ["after notice"]},
+                    {"state": "permit"},
+                ]},
+        }]))
+        self.assertEqual(mixed.condition_sets("ai_training"), ())
+        self.assertEqual(mixed.inspect_profile("mixed")["textual_omission_attribute_count"], 1)
         with self.assertRaisesRegex(DataError, "invalid normalized claim state or modality"):
             KnowledgeSnapshot._from_pinned_export(
                 {**export, "claims": [{"claim": {**claim, "predicate": "permission"},

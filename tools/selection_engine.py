@@ -553,7 +553,7 @@ class SelectionSession:
                    for answer in other_mandatory):
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
-                if not fact.conditions:
+                if not fact.conditions or fact.state in {"not_addressed", "unresolved"}:
                     continue
                 if context_probe is not None and _fact_outcome(fact, context_probe) == "inapplicable":
                     continue
@@ -697,8 +697,7 @@ class SelectionSession:
             "fact_bearing_attribute_count": sum(cell["fact_status"] != "no_fact"
                                                 for cell in cells),
             "textual_omission_attribute_count": sum(
-                bool(cell["facts"]) and all(fact["state"] == "not_addressed"
-                                            for fact in cell["facts"])
+                any(fact["state"] == "not_addressed" for fact in cell["facts"])
                 for cell in cells),
             "scoped_fact_count": sum(cell["fact_status"] == "scoped_fact" for cell in cells),
             "missing_fact_count": sum(cell["fact_status"] == "no_fact" for cell in cells),
