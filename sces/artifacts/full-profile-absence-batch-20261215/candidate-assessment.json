@@ -1,0 +1,235 @@
+{
+  "created": [
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "edition": "bsd-2-clause",
+      "mapping": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+      "term": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-term"
+    },
+    {
+      "attribute_id": "governing_law",
+      "edition": "bsd-2-clause",
+      "mapping": "bsd-2-clause-governing-law-express-absence-20261215-attribute-mapping",
+      "term": "bsd-2-clause-governing-law-express-absence-20261215-term"
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "edition": "bsd-3-clause",
+      "mapping": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+      "term": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-term"
+    },
+    {
+      "attribute_id": "governing_law",
+      "edition": "bsd-3-clause",
+      "mapping": "bsd-3-clause-governing-law-express-absence-20261215-attribute-mapping",
+      "term": "bsd-3-clause-governing-law-express-absence-20261215-term"
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "edition": "gnu-agpl-v3",
+      "mapping": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+      "term": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term"
+    },
+    {
+      "attribute_id": "governing_law",
+      "edition": "gnu-agpl-v3",
+      "mapping": "gnu-agpl-v3-governing-law-express-absence-20261215-attribute-mapping",
+      "term": "gnu-agpl-v3-governing-law-express-absence-20261215-term"
+    }
+  ],
+  "execution": "01a277b0-351a-7c40-bed2-924896fd8529",
+  "independent_review": "pending",
+  "local_publisher_rehashes": 1,
+  "negative_search_results": {
+    "BSD-2-Clause": "Prior full rendered-notice lexical probes in bsd-common-full-profile-research-20261215/negative-search.json; complete current publisher notice read at web:turn79view0, lines 11-18.",
+    "BSD-3-Clause": "Prior full rendered-notice lexical probes in bsd-common-full-profile-research-20261215/negative-search.json; complete current publisher notice read at web:turn79view1, lines 13-21.",
+    "GNU-AGPL-3.0": "Complete 585-line publisher text read via web:turn76view0+turn77view0+turn77view1; local exact 34523-byte artifact rehashed SHA-256 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0; rg -ni for revenue, turnover, income, threshold, governing law, jurisdiction, choice of law, forum and venue returned no lines. Sections 4, 7, 10 and 17 were inspected for semantic overlap."
+  },
+  "new_byte_identical_api_fetches": 0,
+  "publication": "unchanged",
+  "rows": [
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "edition": "BSD-2-Clause",
+      "reason": "Exact question names an express provision absent from the complete notice; no legal effect is inferred.",
+      "status": "admitted-unselected-research"
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "edition": "BSD-2-Clause",
+      "reason": "The template has copyright placeholders and redistribution notices, but no offeror/portion statement; a project's notice may supply them, so the shared question cannot safely receive an omission conclusion.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "edition": "BSD-2-Clause",
+      "reason": "The binary redistribution condition mentions notices but no source; inferring absence of all source-delivery duties from that form of grant would exceed this documentary template.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "edition": "BSD-2-Clause",
+      "reason": "The template permits modified redistributions but does not define changed-file licensing; the consumer asks a legal same-license duty that silence alone does not settle.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "edition": "BSD-2-Clause",
+      "reason": "The template does not define combined-program licensing; a silent merger rule cannot establish the absence of all same-license effects.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "mark_changes",
+      "edition": "BSD-2-Clause",
+      "reason": "The notice contains no change-marking sentence, but retaining copyright and condition text on modified source may overlap identifying modifications in a particular work.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "patent_grant",
+      "edition": "BSD-2-Clause",
+      "reason": "No patent terminology appears; the consumer asks an express patent grant, but a claim projected as explicit_absence may be read as absence of patent rights. Keep unresolved pending a narrowly worded consumer binding.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "edition": "BSD-2-Clause",
+      "reason": "No network offer sentence appears, but the exact consumer question concerns a hosted modified service; the broad use grant and work-specific deployment remain outside this template.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "edition": "BSD-2-Clause",
+      "reason": "No termination clause appears, but expiry or effect of breach is a legal conclusion outside the exact publisher text.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "edition": "BSD-2-Clause",
+      "reason": "No cure clause appears, but the consumer question asks whether rights return, which depends on legal effect and any work-specific terms.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "governing_law",
+      "edition": "BSD-2-Clause",
+      "reason": "Exact question names an express provision absent from the complete notice; no legal effect is inferred.",
+      "status": "admitted-unselected-research"
+    },
+    {
+      "attribute_id": "special_exception",
+      "edition": "BSD-2-Clause",
+      "reason": "No separately labeled exception appears; the broad grant and project-specific additions make a blanket exception omission unsafe for this consumer question.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "edition": "BSD-3-Clause",
+      "reason": "Exact question names an express provision absent from the complete notice; no legal effect is inferred.",
+      "status": "admitted-unselected-research"
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "edition": "BSD-3-Clause",
+      "reason": "The template has copyright placeholders and redistribution notices, but no offeror/portion statement; a project's notice may supply them, so the shared question cannot safely receive an omission conclusion.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "edition": "BSD-3-Clause",
+      "reason": "The binary redistribution condition mentions notices but no source; inferring absence of all source-delivery duties from that form of grant would exceed this documentary template.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "edition": "BSD-3-Clause",
+      "reason": "The template permits modified redistributions but does not define changed-file licensing; the consumer asks a legal same-license duty that silence alone does not settle.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "edition": "BSD-3-Clause",
+      "reason": "The template does not define combined-program licensing; a silent merger rule cannot establish the absence of all same-license effects.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "mark_changes",
+      "edition": "BSD-3-Clause",
+      "reason": "The notice contains no change-marking sentence, but retaining copyright and condition text on modified source may overlap identifying modifications in a particular work.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "patent_grant",
+      "edition": "BSD-3-Clause",
+      "reason": "No patent terminology appears; the consumer asks an express patent grant, but a claim projected as explicit_absence may be read as absence of patent rights. Keep unresolved pending a narrowly worded consumer binding.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "edition": "BSD-3-Clause",
+      "reason": "No network offer sentence appears, but the exact consumer question concerns a hosted modified service; the broad use grant and work-specific deployment remain outside this template.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "edition": "BSD-3-Clause",
+      "reason": "No termination clause appears, but expiry or effect of breach is a legal conclusion outside the exact publisher text.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "edition": "BSD-3-Clause",
+      "reason": "No cure clause appears, but the consumer question asks whether rights return, which depends on legal effect and any work-specific terms.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "governing_law",
+      "edition": "BSD-3-Clause",
+      "reason": "Exact question names an express provision absent from the complete notice; no legal effect is inferred.",
+      "status": "admitted-unselected-research"
+    },
+    {
+      "attribute_id": "special_exception",
+      "edition": "BSD-3-Clause",
+      "reason": "No separately labeled exception appears; the broad grant and project-specific additions make a blanket exception omission unsafe for this consumer question.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "edition": "GNU-AGPL-3.0",
+      "reason": "Exact edition names no recipient revenue threshold; section 4 price and section 10 license-fee language were checked.",
+      "status": "admitted-unselected-research"
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "edition": "GNU-AGPL-3.0",
+      "reason": "The application guidance gives program-name and author notices, and sections 4 and 7 regulate notices; absence of the precise offeror/covered-portions sentence is too narrow for the consumer question.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "pass_on_original_offer_notice",
+      "edition": "GNU-AGPL-3.0",
+      "reason": "Sections 4, 5 and 7 require retention or publication of copyright, license and additional-term notices; the proposed omission would obscure these duties.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "trademark_use",
+      "edition": "GNU-AGPL-3.0",
+      "reason": "Section 7(e) permits an added term declining trademark grants; the text does not establish that a particular covered work contains no such term.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "promotional_name_use",
+      "edition": "GNU-AGPL-3.0",
+      "reason": "Section 7(d) permits an added term limiting publicity use of licensors' or authors' names; an omission conclusion would ignore that option.",
+      "status": "unresolved"
+    },
+    {
+      "attribute_id": "governing_law",
+      "edition": "GNU-AGPL-3.0",
+      "reason": "Section 17 invokes local law but names no chosen jurisdiction.",
+      "status": "admitted-unselected-research"
+    }
+  ],
+  "schema": "software-commons/full-profile-absence-assessment-v1",
+  "source_web_opens": 3,
+  "status": "unselected-research"
+}
