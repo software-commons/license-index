@@ -1,0 +1,57 @@
+{
+  "id": "bsd-2-clause-osi-share-modifications-full-profile-20261215-attribute-mapping-successor-independent-review",
+  "kind": "verification",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "bsd-2-clause-osi-share-modifications-full-profile-20261215-attribute-mapping",
+    "revision": 1
+  },
+  "claim_sha256": "86afa4d653822dbc4f00ba6de947eba9e52bf4ff185071817323574af3f1e180",
+  "phase": "independent-review",
+  "run": {
+    "agent": "codex",
+    "execution": "01a27795-a59b-7b82-8fc9-1464d4bc4130",
+    "harness": "codex-desktop 0.178.0-alpha.5",
+    "model": "GPT-6",
+    "started": "2026-12-15T02:45:37Z",
+    "completed": "2026-12-15T02:50:26Z",
+    "trace": {
+      "path": "sces/artifacts/bsd-common-full-profile-successor-independent-review-20261215/01a27795-a59b-7b82-8fc9-1464d4bc4130-source-receipts.jsonl",
+      "sha256": "d5ad1ebf57cd264294f0f4915e35934ac0e6a58f9bb84fd7c441d2cab2b3f6de"
+    }
+  },
+  "acquisitions": [],
+  "assessments": [
+    {
+      "dependency": {
+        "kind": "dependency",
+        "id": "bsd-2-clause-osi-share-modifications-full-profile-20261215-attribute-mapping-premise",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "outcome": "supports",
+      "reasoning": "Same-edition premise, exact activity and material, modality, state and all applicability and conditions reproduce in the structured mapping."
+    }
+  ],
+  "challenge": {
+    "targeted": true,
+    "method": "Fresh official API full-response acquisition after successor research; rehash complete responses and operative spans; inspect both editions, all 66 rows, 49 unresolved checks, swapped editions, source/binary notice routes, BSD-3 endorsement, work adoption and overbroad activity inference.",
+    "results": "No conflicting source passage found for these exact 26 claims. The 2-Clause notice lacks the 3-Clause endorsement condition. The full API envelopes differ from historical registrations, while operative notice hashes match. No work adoption, commercial, hosted, AI, patent, trademark, or legal effect conclusion is established."
+  },
+  "conclusion": "supported",
+  "reasoning": "Exact OSI documentary terms support this narrowly scoped share modifications finding only when a work uses the corresponding edition; redistribution notice and disclaimer routes remain conditional.",
+  "limitations": [
+    "The OSI notice is a documentary template; application to any particular work remains unestablished.",
+    "Current full API envelope digests differ from historical registered digests; the identity bridge is confined to identical bounded operative notice text.",
+    "No commercial, hosted, AI-training, patent, trademark, compatibility, enforceability, or compliance conclusion is established.",
+    "These claims remain unselected."
+  ]
+}
