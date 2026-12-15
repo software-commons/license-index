@@ -1,0 +1,18 @@
+# Independent challenge of the GPLv3 complete-profile research packet
+
+Status: research challenge only; no SCES claim-level verification, disposition, release selection, or work-specific legal conclusion.
+
+The separate Codex execution `01a278d4-9a01-71e3-9848-67350b7dd662` reviewed the frozen packet at Git commit `13623975f13da963e192fada31ae9af92a8cb25e` (`research/adaptive-engines/gpl3-complete-profile-20261215.md`). It freshly opened the [FSF GPLv3 plaintext](https://ftp.gnu.org/pub/gnu/Licenses/gpl-3.0.txt) through the web reader on 2026-12-15, read §§0–17, and independently recomputed the retained local counterpart's 35,149-byte SHA-256 as `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`. The web inspection is a controlled rendered-text route, not a new raw-byte acquisition or proof that today's rendering equals the retained bytes. The reviewer made no file edits.
+
+| Challenge | Finding and disposition in the research successor |
+| --- | --- |
+| `special_exception=conditional` | Invalid questionnaire option. §13 supports only the specific GPLv3/AGPLv3 combination route. Changed to candidate `permit` with exact affected-restriction and scope prerequisites; no general compatibility claim. |
+| `preserve_copyright_notice=require` | §4's *verbatim copies as received* route retains existing notices on that copy; the separate `appropriate copyright notice` clause alone does not establish retention of every notice. Candidate retained only for verbatim-source conveyance. |
+| `mark_changes=require` | §5(a) requires a prominent modified-work notice and date, not an itemized change list. The shared question can be read more broadly; held unresolved pending wording/mapping reconciliation. |
+| `hosted_service_use=conditional` | §§0 and 2 distinguish running from copy transfer; a general hosted deployment and other components are not established. Held unresolved. |
+| `commercial_redistribution`, `copyright_grant` | §§2 and 4–6 contain narrower route-specific permissions. Commercial redistribution remains unresolved for the broad product question; copyright grant becomes a conditional research candidate preserving distinct routes. |
+| Termination and reinstatement activation | The reviewer challenged the shared prerequisite. Local direction-aware `prerequisite_matches` accepts `conditional` for a duty parent whose activation lists `require`; the focused existing unit test passed. No activation change. |
+
+The reviewer found no source contradiction in the seven already selected GPLv3 facts within their exact scopes. Candidate research still requires exact claim and dependency bytes, research verification, and later fresh claim-level independent review before selection. The corrected matrix is a successor to the frozen reviewed packet and is not itself independently qualified.
+
+The same execution also reopened [FSF AGPLv3 §§4–5](https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt) around 08:35 UTC to challenge two selected 0.2.85 mappings. Its finding was that AGPLv3 `preserve_copyright_notice=require` is supported on the exact selected `convey-verbatim-source` route because that copy is conveyed as received; it found no basis for an advisory on that mapping. AGPLv3 `mark_changes=require` is supported only as a modification notice and date, while the shared question may imply a change list. The production consumer displays the narrower selected claim statement and leaves an ordinary `require` answer conditional under the retained conditions; the question wording still needs targeted reconciliation before broader use. No prior release is requalified by this note.
