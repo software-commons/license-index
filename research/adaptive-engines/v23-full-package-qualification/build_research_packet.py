@@ -1,13 +1,15 @@
 """Capture an exact, provisional SCES research packet for the frozen v23 preimages."""
 import hashlib
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-EXECUTION = "/root/v23_full_sces_research"
+EXECUTION = "01a2793c-e1d1-7583-b6c3-ccffce680b21"
+STARTED = "2026-12-15T10:26:03.067Z"  # session_meta ordinal 0 in this thread's local rollout
 SOURCE_IDS = {
     "grant": "original-minimal-v23-grant-git-text",
     "risk": "original-minimal-v23-risk-git-text",
@@ -42,8 +44,7 @@ def source_for(claim):
         names = ["manifest"]
     if suffix.endswith("-reuse"):
         names += ["owner"]
-    if claim["predicate"] in ("clause-composition", "rule-composition", "composition-profile-identity"):
-        names += ["manifest"]
+    names += ["manifest"]  # exact frozen record/rule identity, separate from text authority
     return list(dict.fromkeys(names))
 
 
@@ -101,7 +102,10 @@ def exact_excerpt(claim):
 
 
 def main():
-    started = now()
+    started = STARTED
+    tool_call = os.environ.get("CODEX_TOOL_CALL_ID")
+    if not tool_call or not tool_call.startswith("exec-"):
+        raise RuntimeError("Real Codex tool call ID required for source captures")
     candidate = read_json(HERE / "CLAIM-PREIMAGES.json")
     manifest = read_json(HERE / "MANIFEST.json")
     receipts = []
@@ -119,7 +123,7 @@ def main():
         if sha(data) != source["captured_sha256"] or data != artifact:
             raise ValueError(f"source identity mismatch: {source_id}")
         receipts.append({
-            "capture": f"{EXECUTION}:git-show:{commit}:{path}",
+            "capture": f"{tool_call}:git-show:{commit}:{path}",
             "execution": EXECUTION,
             "event": "direct-inspection",
             "retrieved_at": event_at,
@@ -136,6 +140,10 @@ def main():
         if actual != entry["sha256"]:
             raise ValueError(f"frozen candidate mismatch: {path}")
         frozen_checks.append({"path": entry["path"], "sha256": actual})
+    observation_path = HERE / "controlled-observation.json"
+    observation = read_json(observation_path)
+    if observation["execution"] != EXECUTION:
+        raise ValueError("observation execution differs from research execution")
     claims = []
     for entry in candidate["claims"]:
         claim = read_json(ROOT / entry["path"])
@@ -170,17 +178,20 @@ def main():
                 "limitation": conclusion(claim),
             },
         }
+        if claim["predicate"] in ("clause-composition", "rule-composition", "composition-profile-identity"):
+            assessment["bounded_observation"] = {"path": str(observation_path.relative_to(ROOT)).replace("\\", "/"), "sha256": sha(observation_path.read_bytes()), "capture": observation["capture"], "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."}
         claims.append(assessment)
     packet = {
         "schema": "software-commons/v23-full-package-sces-research-packet-v1",
         "status": "provisional-research-only",
-        "run": {"execution": EXECUTION, "agent": "Codex", "harness": "Codex desktop sub-agent", "model": "GPT-6", "started": started, "completed": now()},
+        "run": {"execution": EXECUTION, "agent": "Codex", "harness": "codex-cli 0.178.0-alpha.5 via Codex Desktop", "model": "gpt-6-sol", "started": started, "completed": now(), "provenance": "CODEX_THREAD_ID and cli_version in local rollout session_meta ordinal 0; model in this thread's token_usage_record; source capture tool call ID from CODEX_TOOL_CALL_ID in the executing command environment."},
         "policy": {"revision": "SCES-1.0", "commit": "ab26f278422772f2d9e5d4dd016407d14372a710", "sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"},
         "input_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "discovery_cutoff": now(),
         "method": "Direct inspection of six registered pinned Git source objects and all 27 frozen preimages, three records, four rules and source-text hashes. This is a bounded research execution, not an independent review or runtime observation.",
         "frozen_checks": frozen_checks,
         "source_receipts_path": str((HERE / "source-inspections.jsonl").relative_to(ROOT)).replace("\\", "/"),
+        "controlled_observation": {"path": str(observation_path.relative_to(ROOT)).replace("\\", "/"), "sha256": sha(observation_path.read_bytes()), "capture": observation["capture"], "started": observation["started"], "completed": observation["completed"], "finding": "One exact pinned-code synthetic case rendered the ordered grant, risk and coverage, reported the authority risk, withheld output before attestation, and withheld output after coverage-row revision or sampled omitted decisions. The universal operational preimage assertions remain insufficient for untested answer combinations."},
         "claims": claims,
         "unresolved": [
             "Three clause-reuse claims have unresolved external wording-rights clearance and are not production eligible.",

@@ -1,0 +1,195 @@
+{
+  "schema": "software-commons/v23-bounded-controlled-observation-v1",
+  "execution": "01a2793c-e1d1-7583-b6c3-ccffce680b21",
+  "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+  "started": "2026-12-15T10:33:35.598374Z",
+  "completed": "2026-12-15T10:33:36.244799Z",
+  "fixture": "tests/test_v23_package_candidate.py::fixture",
+  "implementation_commit": "29355a69102108af9c609016d68b610724ec8202",
+  "implementation": [
+    {
+      "path": "tools/clause_library.py",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47"
+    },
+    {
+      "path": "tools/clause_records.py",
+      "sha256": "ac41e483adba19c700d29f03909b209c9605c48707b20706af18d4f91696bbf7"
+    },
+    {
+      "path": "tools/generation_engine.py",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203"
+    },
+    {
+      "path": "schemas/domain/generated-license-spec-v1.schema.json",
+      "sha256": "b65486862d77a30db9a9f1c92e4a98bfd5171eb1255ac974d35b4a3cea896899"
+    }
+  ],
+  "candidate_records_and_rules": [
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+      "sha256": "2829b9d5f17ca286dfe1933510c7ecd9fbedf13d6c409fe1e963ca60152da3dc"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+      "sha256": "b6c54df8b2bd970a58426ba8d03fd5336acf8043c11c145acbacb961bc58b583"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+      "sha256": "cfc95cc89c8c2b19d008fdbfc195d2f5d7d0a9131459c13f295023b5d2fc01d6"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+      "sha256": "21d3aa1ded7e0e2dfd05c4631bb5d1642d7270423284ce473de1237c9f1b074f"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+      "sha256": "ecf5837ba6b0eafd5bbc1cd735f465a4b1594a1780b005ae10577ef4d8b14f6b"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+      "sha256": "3f62eaa2c30a79e26e8babc9576d3bf48752ea371f98d19cec68e985c01078f0"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+      "sha256": "eec50f9ec8915175b11bd67e7400f4ec907938a246682a24e17d99b9dfee3129"
+    }
+  ],
+  "inputs": {
+    "synthetic": true,
+    "answers": "fixture's 12 grant/risk decisions plus ExampleOwner, release_1, and src/main.py\\nsrc/util.py",
+    "scenarios": [
+      "complete before attestation",
+      "complete after confirmation",
+      "coverage rows revised",
+      "warranty decision omitted",
+      "coverage decision omitted"
+    ]
+  },
+  "outputs": {
+    "pending": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "license_bytes": null,
+      "clause_ids": [
+        "original-minimal-v23-grant",
+        "original-minimal-v23-risk",
+        "original-minimal-v23-coverage"
+      ],
+      "risk_ids": [
+        "original-minimal-v23-authority-review"
+      ],
+      "unsupported": [],
+      "attestations": []
+    },
+    "complete": {
+      "status": "synthetic-test-only",
+      "license_sha256": "e245ccda331b0b1af87bda4cbfcfa51c9eb65f18917028416b8a2e875521fbcf",
+      "license_bytes": 1570,
+      "clause_ids": [
+        "original-minimal-v23-grant",
+        "original-minimal-v23-risk",
+        "original-minimal-v23-coverage"
+      ],
+      "risk_ids": [
+        "original-minimal-v23-authority-review"
+      ],
+      "unsupported": [],
+      "attestations": [
+        {
+          "rule_id": "original-minimal-v23-authority-attestation",
+          "answer": "confirm"
+        }
+      ]
+    },
+    "after_revision": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "license_bytes": null,
+      "clause_ids": [
+        "original-minimal-v23-grant",
+        "original-minimal-v23-risk",
+        "original-minimal-v23-coverage"
+      ],
+      "risk_ids": [
+        "original-minimal-v23-authority-review"
+      ],
+      "unsupported": [],
+      "attestations": []
+    },
+    "partial": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "license_bytes": null,
+      "clause_ids": [],
+      "risk_ids": [
+        "original-minimal-v23-authority-review"
+      ],
+      "unsupported": [
+        {
+          "attribute": "liability_limit",
+          "decision": "require",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        }
+      ],
+      "attestations": []
+    },
+    "missing_coverage": {
+      "status": "incomplete",
+      "license_sha256": null,
+      "license_bytes": null,
+      "clause_ids": [],
+      "risk_ids": [
+        "original-minimal-v23-authority-review"
+      ],
+      "unsupported": [
+        {
+          "attribute": "commercial_redistribution",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "commercial_use",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "copyright_grant",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "modify_software",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "provide_license_text_with_copies",
+          "decision": "require",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "redistribute_binary",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "redistribute_source",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "share_modifications",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        },
+        {
+          "attribute": "use_software",
+          "decision": "permit",
+          "reason": "No qualified reusable clause expresses this decision in this scope."
+        }
+      ],
+      "attestations": []
+    }
+  },
+  "scope_limit": "One synthetic exact-byte observation. It does not establish all answer combinations, caller authority, external wording rights, later recipient conduct, or production selection."
+}

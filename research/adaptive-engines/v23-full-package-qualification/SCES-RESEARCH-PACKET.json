@@ -2,20 +2,21 @@
   "schema": "software-commons/v23-full-package-sces-research-packet-v1",
   "status": "provisional-research-only",
   "run": {
-    "execution": "/root/v23_full_sces_research",
+    "execution": "01a2793c-e1d1-7583-b6c3-ccffce680b21",
     "agent": "Codex",
-    "harness": "Codex desktop sub-agent",
-    "model": "GPT-6",
-    "started": "2026-12-15T10:31:04.678507Z",
-    "completed": "2026-12-15T10:31:05.128955Z"
+    "harness": "codex-cli 0.178.0-alpha.5 via Codex Desktop",
+    "model": "gpt-6-sol",
+    "started": "2026-12-15T10:26:03.067Z",
+    "completed": "2026-12-15T10:37:53.620291Z",
+    "provenance": "CODEX_THREAD_ID and cli_version in local rollout session_meta ordinal 0; model in this thread's token_usage_record; source capture tool call ID from CODEX_TOOL_CALL_ID in the executing command environment."
   },
   "policy": {
     "revision": "SCES-1.0",
     "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
     "sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
   },
-  "input_commit": "98cf9f1514d99c7e3416ddb479c9a3cbd15bacbf",
-  "discovery_cutoff": "2026-12-15T10:31:05.193021Z",
+  "input_commit": "1f497ebd19ba6b7026ec5096ed8d64051cb793de",
+  "discovery_cutoff": "2026-12-15T10:37:53.683791Z",
   "method": "Direct inspection of six registered pinned Git source objects and all 27 frozen preimages, three records, four rules and source-text hashes. This is a bounded research execution, not an independent review or runtime observation.",
   "frozen_checks": [
     {
@@ -168,6 +169,14 @@
     }
   ],
   "source_receipts_path": "research/adaptive-engines/v23-full-package-qualification/source-inspections.jsonl",
+  "controlled_observation": {
+    "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+    "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+    "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+    "started": "2026-12-15T10:33:35.598374Z",
+    "completed": "2026-12-15T10:33:36.244799Z",
+    "finding": "One exact pinned-code synthetic case rendered the ordered grant, risk and coverage, reported the authority risk, withheld output before attestation, and withheld output after coverage-row revision or sampled omitted decisions. The universal operational preimage assertions remain insufficient for untested answer combinations."
+  },
   "claims": [
     {
       "claim": {
@@ -249,6 +258,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -306,6 +321,16 @@
           "relation": "support",
           "citation": "03-coverage-template.txt, all six lines; frozen coverage record for identity/composition",
           "source_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -392,6 +417,16 @@
           "relation": "support",
           "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
           "source_sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -464,6 +499,16 @@
           "relation": "support",
           "citation": "03-coverage-template.txt, all six lines; frozen coverage record for identity/composition",
           "source_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -546,6 +591,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -628,6 +683,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -734,6 +799,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -802,6 +873,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -883,6 +964,16 @@
           "relation": "support",
           "citation": "01-grant.txt, full bytes; frozen grant record id, version and text_sha256",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -965,6 +1056,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1047,6 +1148,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraph 3, distribution and coverage duties",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1129,6 +1240,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraph 3, distribution and coverage duties",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1211,6 +1332,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1293,6 +1424,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1389,6 +1530,16 @@
           "relation": "support",
           "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
           "source_sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1471,6 +1622,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1553,6 +1714,16 @@
           "relation": "support",
           "citation": "01-grant.txt, paragraphs 1-2 and 4, bounded copyright grant and exclusions",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -1640,6 +1811,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -1713,6 +1890,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -1786,6 +1969,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -1859,6 +2048,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -1928,6 +2123,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -2020,6 +2221,12 @@
         "applicability": "Only the claim's stated one-offeror, entire-file, rights-held, proposed package scope.",
         "contradiction": "No contrary material in the inspected controlled packet; external rights and actual offeror authority remain unverified.",
         "limitation": "insufficient for operational or production eligibility; static candidate only"
+      },
+      "bounded_observation": {
+        "path": "research/adaptive-engines/v23-full-package-qualification/controlled-observation.json",
+        "sha256": "f1f62fa163e05e270ded5a33634c7b40a730d9feedada3682e6fa8ac92b33dd9",
+        "capture": "exec-4ad278f7-fe02-4c58-9c4e-77c5458f0ddc",
+        "result": "Sampled synthetic package behavior only; the universal claim remains insufficient."
       }
     },
     {
@@ -2087,6 +2294,16 @@
           "relation": "support",
           "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -2169,6 +2386,16 @@
           "relation": "support",
           "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -2265,6 +2492,16 @@
           "relation": "support",
           "citation": "OWNER-GRANT.md, exact-hash answer and rights-held limitation; external clearance unresolved",
           "source_sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -2347,6 +2584,16 @@
           "relation": "support",
           "citation": "02-risk.txt, sole paragraph; frozen risk record for identity/composition",
           "source_sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+        },
+        {
+          "source": {
+            "kind": "source",
+            "id": "original-minimal-v23-full-package-git-manifest",
+            "revision": 1
+          },
+          "relation": "candidate-identity",
+          "citation": "MANIFEST.json, exact claim and component hashes",
+          "source_sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007"
         }
       ],
       "verification": {
@@ -2371,5 +2618,5 @@
     "Actual offeror copyright authority, third-party contributions, complete release inventory, and downstream compliance are unverified.",
     "No independent Codex review or release selection occurred in this execution."
   ],
-  "source_receipts_sha256": "eaae34e4d55fabd77b5e5f9b0de8422159b953c8f77db40b0d45679e575203e3"
+  "source_receipts_sha256": "c8a45d6537b9dff8b274ef19bfbc0fc43996ed26fae1556183abf6e2ee90b1b3"
 }
