@@ -1,0 +1,448 @@
+{
+  "schema": "software-commons/consolidated-profile-assessment-v1",
+  "status": "provisional-source-assessed-unreviewed",
+  "subject": "e-a84d68a8be364a1792505aafcb63f1e8",
+  "source": {
+    "record": {
+      "kind": "source",
+      "id": "mit-0-applied-notice-reference",
+      "revision": 2
+    },
+    "locator": "https://raw.githubusercontent.com/aws/mit-0/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+    "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+    "bytes": 916,
+    "local_copy": "mit0-profile-source.txt"
+  },
+  "assessment_rule": "Assess all 33 shared questions against one exact notice. not_addressed records bounded textual silence, not general legal permission or absence of outside obligations. Every row remains provisional pending separate SCES research and independent review.",
+  "rows": [
+    {
+      "attribute_id": "use_software",
+      "category": "usage",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The notice expressly grants use of the covered Software; actual work coverage remains a separate condition.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "commercial_use",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The use grant has no commercial carveout, and the notice expressly permits selling copies; separate rights and work coverage remain outside this finding.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "category": "commercial",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice states no recipient revenue threshold or business-classification test.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "commercial_redistribution",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The notice expressly grants distribution and sale of copies of the covered Software without a commercial restriction.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "competing_product_use",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "Use of the covered Software in a competing product falls within the express use grant; other components and rights are outside scope.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "provide_competing_product",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "Distribution or sale of a competing product's covered Software component falls within the express grant; the broader product is outside scope.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "modify_software",
+      "category": "modification",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The notice expressly grants modification of the covered Software.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "share_modifications",
+      "category": "modification",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The express modify and distribute grants cover sharing modified covered Software; third-party additions and their rights are outside scope.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "redistribute_source",
+      "category": "distribution",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The express distribute grant has no source-form exclusion for covered Software.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "redistribute_binary",
+      "category": "distribution",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The express distribute grant has no binary-form exclusion for covered Software.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice does not require distributors to state which files or portions are covered.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "provide_license_text_with_copies",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice does not require distributors to supply a copy of the license text.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "pass_on_original_offer_notice",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The copyright placeholder identifies holders, but the complete notice imposes no original-offer notice pass-through duty.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no source-availability or source-disclosure duty.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "category": "reciprocity",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no same-license duty for changed files.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "category": "reciprocity",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no same-license duty for a combined work.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "preserve_copyright_notice",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "A copyright placeholder appears, but the complete notice imposes no copyright-notice retention duty.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "give_attribution",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no express original-author credit duty.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "carry_notice_attributions",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no duty to carry supplied attribution notices.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "mark_changes",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no changed-file marking duty.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "copyright_grant",
+      "category": "intellectual_property",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "The notice expressly grants rights to copy, modify, and distribute the covered Software.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "patent_grant",
+      "category": "intellectual_property",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice contains no express patent grant; its noninfringement warranty disclaimer is not a patent license.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "trademark_use",
+      "category": "intellectual_property",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice contains no express trademark-use grant.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "promotional_name_use",
+      "category": "intellectual_property",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice contains no express name-use or endorsement provision.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "hosted_service_use",
+      "category": "hosted_service",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "Running covered Software as a hosted service is within the express use grant; service content and separate rights are outside scope.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "category": "hosted_service",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice imposes no network-interaction source-offer duty.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "ai_training",
+      "category": "emerging_use",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 58,
+        "end": 453,
+        "sha256": "9158fb60995f3761b8d125ef22ba9c0f14a2de1c383c617c917bd8b4f44fa2c5"
+      },
+      "rationale": "Use and copying of covered Software as model-training input are within the express grants when only rights in that Software are implicated; other data and outputs are outside scope.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "warranty_disclaimer",
+      "category": "warranty",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "risk",
+        "start": 455,
+        "end": 916,
+        "sha256": "d031e58066ab3f50a6976c6f5d439f04849f16336264b6039c6e3667ff26bacf"
+      },
+      "rationale": "The notice provides the Software as is and expressly disclaims express and implied warranties, including named examples; outside-law effect is not decided.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "liability_limit",
+      "category": "liability",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "risk",
+        "start": 455,
+        "end": 916,
+        "sha256": "d031e58066ab3f50a6976c6f5d439f04849f16336264b6039c6e3667ff26bacf"
+      },
+      "rationale": "The notice expressly excludes author and holder liability for claims, damages, or other liability connected to the Software or its use; outside-law effect is not decided.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "category": "termination",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice states no express breach-termination provision.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "category": "termination",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice states no express cure or reinstatement mechanism.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "governing_law",
+      "category": "legal_administration",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The references to contract and tort describe liability actions, not a governing-law choice.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    },
+    {
+      "attribute_id": "special_exception",
+      "category": "exceptions",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 916,
+        "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d"
+      },
+      "rationale": "The complete notice names no separate exception to a restriction.",
+      "scope_limit": "Exact pinned AWS MIT-0 documentary notice and Software actually covered by it; other works, rights, contracts, ownership, compliance, jurisdiction, and enforceability require separate assessment."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "software-commons/mit0-full-profile-mapping-method-v1",
+  "source_sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+  "assessment_sha256": "68d92ec61904999c92ad9035b09990f2299a8712c9df7563acbea073df886b59",
+  "edition": "mit-0-documentary-notice",
+  "question_framework": "licensing/attributes/v1.json version 1.2.0",
+  "procedure": [
+    "Inspect all 916 exact publisher bytes and assess every one of 33 shared questions together.",
+    "Constrain grants and disclaimers to Software actually covered by the exact notice; do not infer rights in other material, patents, trademarks, contracts, or outside-law effect.",
+    "For not_addressed, assert only a bounded textual omission in the complete notice; never infer a general permission or absence of outside duties.",
+    "For competing-product, service, and AI-training activities, state only a covered-Software route and preserve other components and rights as unresolved.",
+    "Map each scoped source term one-to-one to its named attribute without broadening its activity, material, or conditions."
+  ],
+  "status": "research-candidate-only"
+}

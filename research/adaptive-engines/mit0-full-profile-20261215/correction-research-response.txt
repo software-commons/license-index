@@ -1,0 +1,104 @@
+```json
+{
+  "status": "research_support_provisional",
+  "execution": {
+    "harness": "Codex",
+    "model": "GPT-6",
+    "execution_id": null,
+    "limitation": "The actual execution ID and a recoverable standalone tool-event identifier were not exposed."
+  },
+  "source_capture": {
+    "event": "GitHub fetch_file returned base64 content for aws/mit-0, path MIT-0, at commit feadea429356d82c9bc82cce0c76894892683c3b",
+    "observed_utc": "2026-12-15T16:23:44Z",
+    "locator": "https://github.com/aws/mit-0/blob/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+    "git_blob_sha": "54aba83f4dc9cdea8e05912ce3ac76c44ed7c3f9",
+    "decoded_bytes": 916,
+    "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+    "expected_digest_match": true
+  },
+  "corrected_claim_sheet_sha256": "566aaa96e6e6ab839d228324f279add42b6b084f9eddc7b8cff5fde6316a23aa",
+  "correction_equivalence": {
+    "result": "matched",
+    "committed_baseline": "abb475ec1fce3bd78e401bc64a43b841c4300fd8",
+    "source_dependencies_corrected": 33,
+    "change": "Only citation.start, citation.end and citation.sha256 were removed from each original record.",
+    "unchanged_premise_edges": 33,
+    "unchanged_claim_files": 66,
+    "source_record_matches_committed_bytes": true,
+    "source_record_method_assessment_and_source_match_claim_sheet_digests": true,
+    "source_revision_and_bindings": "All 33 retain source mit-0-applied-notice-reference@3, their original locator and conditional modality, and the corresponding term claim ID.",
+    "locator_groups": {
+      "grant_paragraph": 12,
+      "complete_notice": 19,
+      "risk_paragraph": 2
+    },
+    "comparison_errors": []
+  },
+  "attribute_pairs": {
+    "verdict": "supported for the bounded research finding",
+    "supported": [
+      "use_software",
+      "commercial_use",
+      "commercial_revenue_threshold",
+      "commercial_redistribution",
+      "competing_product_use",
+      "provide_competing_product",
+      "modify_software",
+      "share_modifications",
+      "redistribute_source",
+      "redistribute_binary",
+      "provide_coverage_statement",
+      "provide_license_text_with_copies",
+      "pass_on_original_offer_notice",
+      "source_disclosure",
+      "reciprocity_file",
+      "reciprocity_work",
+      "preserve_copyright_notice",
+      "give_attribution",
+      "carry_notice_attributions",
+      "mark_changes",
+      "copyright_grant",
+      "patent_grant",
+      "trademark_use",
+      "promotional_name_use",
+      "hosted_service_use",
+      "network_source_offer",
+      "ai_training",
+      "warranty_disclaimer",
+      "liability_limit",
+      "termination_for_breach",
+      "reinstatement_after_cure",
+      "governing_law",
+      "special_exception"
+    ],
+    "exceptions": [],
+    "interpretation": "The 14 substantive rows concern the stated grant or risk language within their conditions. The 19 not-addressed rows establish only omission from this complete notice; practical permission and outside duties remain unknown."
+  },
+  "sces_checks": {
+    "authenticity": "The pinned object was directly returned by the named GitHub repository; authority over a particular work was not established.",
+    "integrity": "All 916 decoded bytes match the expected SHA-256; retained assessment spans also match.",
+    "relevance": "The grant, risk and complete-notice locators correspond to the respective assessment rows.",
+    "interpretation": "The scoped grants, disclaimers and textual omissions support the stated rows.",
+    "applicability": "Limited to the pinned notice and Software actually covered by it.",
+    "contradiction": "The complete notice was considered against all 33 rows; no contradiction to the bounded findings was identified."
+  },
+  "adverse_dependency_ids": [],
+  "preflight": {
+    "checker_invocations": 1,
+    "exit_code": 0,
+    "schema_and_edge_errors": 0,
+    "prospective_consumer_projection": {
+      "fact_bearing": 33,
+      "substantive": 14,
+      "textual_omission": 19,
+      "missing": 0
+    }
+  },
+  "limitations": [
+    "The protocol requires actual execution identity and a recoverable, digest-bound capture receipt; these were not exposed or created in this execution.",
+    "The assessment refers to source revision 2 while the candidate binds revision 3. Revision 3 matches the captured bytes; revision-2 record equivalence was not established.",
+    "Actual work coverage, ownership, other rights or contracts, jurisdiction and enforceability were not established.",
+    "This is research support for the corrected bytes, not formal verification, independent review, qualification or release. No files were edited and no release was made."
+  ]
+}
+```
