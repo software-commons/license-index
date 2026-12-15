@@ -15,6 +15,14 @@
 | Independent review | Separate fresh Codex execution after candidate freeze; no review outcome asserted here. |
 | Unknowns and revalidation | External bounded rights decision; actual offeror authority and full file inventory for each real release; precise per-decision meaning bindings; exact profile scope; any changed text, contracts, or contrary rights evidence. |
 
+`independent-rights-clearance` names this candidate's project risk gate. It is
+not an SCES-1.0 predicate or a categorical-proof requirement in the pinned
+standard. SCES still requires exact-scope admissible evidence, a separate
+independent review, explicit uncertainty, and selected claims before production.
+The owner's provenance declaration and bounded searches support only their
+recorded scope; they do not automatically satisfy the project's residual-risk
+decision for commercial composition.
+
 ## Candidate disposition
 
 The files in `records/` and `rules/` are **unselected proposals**. Their archived qualification references do not bind the changed coverage record, and the candidate rule reference has no claim record. None is in the production catalog. The synthetic test proves only deterministic construction of one package shape and rejection of malformed path rows.
