@@ -113,18 +113,18 @@
     },
     "qualification": {
       "status": "qualified-selection",
-      "recorded_claim_revisions": 3692,
-      "recorded_independently_reviewed_claims": 2563,
+      "recorded_claim_revisions": 3778,
+      "recorded_independently_reviewed_claims": 2647,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 2338
+      "selected_claims": 2404
     }
   },
   "cutoff": "2026-12-15",
-  "method": "Select 73 independently reviewed attribute mappings and 71 premise claims across exact BSD-2-Clause, BSD-3-Clause, AGPLv3, and EPL 2.0 editions. The complete 33-question research assessments retain 13, 12, 14, and 19 unresolved cells respectively; documentary absences do not establish permission or prohibition. No profile is fully decision-grade.",
+  "method": "Select 66 independently reviewed exact Toybox 0BSD term and attribute-mapping claims from one 33-question complete source assessment. Fourteen scoped conditional practical findings and nineteen bounded textual nonaddressing findings are selected; textual silence does not decide practical rights or outside duties. The 0BSD applied-notice identity is exact and does not transfer to every 0BSD work.",
   "predecessor": {
-    "commit": "cafeed16a96f980de11532d64a1c0a865ffeca58",
-    "sha256": "3ee4b15f4186c1df7f0da444c56ce5ecc04c0bf844cfdee5c9199f719d9ec083",
-    "snapshot": "registry/coverage/snapshots/2026-12-15-four-full-profile-cohort-unselected.json"
+    "commit": "f052211a72631792738ea8cecb037be32a0d6549",
+    "sha256": "fdc98e199762ebe69635e31fdec16ae50e2e90ce955a05cdf41314a8f147ce85",
+    "snapshot": "registry/coverage/snapshots/2026-12-15-four-profile-consolidated-selected-0-2-85.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-15-four-profile-consolidated-selected-0-2-85.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-15-zero-bsd-full-profile-selected-0-2-86.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
