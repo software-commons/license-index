@@ -13,7 +13,7 @@ import re
 from types import MappingProxyType
 from typing import Mapping
 
-from .clause_records import _CLAUSE_FIELDS, _RULE_FIELDS
+from .clause_records import _CLAUSE_FIELDS, _RULE_FIELDS, _WINDOWS_DEVICE_STEMS
 from .licensing_framework import selected_inventory_digest
 from .records import DataError, OPAQUE_ID, unique_fields
 
@@ -118,6 +118,26 @@ def _plain(value):
     if isinstance(value, (list, tuple)):
         return [_plain(item) for item in value]
     return value
+
+
+def _portable_root_path_rows(rows):
+    """Keep coverage rows unambiguous on both case-sensitive and Windows filesystems."""
+    if rows != sorted(set(rows)):
+        return False
+    folded = {row.casefold() for row in rows}
+    if len(folded) != len(rows):
+        return False
+    for row in rows:
+        parts = row.split("/")
+        if (not all(re.fullmatch(r"[A-Za-z0-9._-]+", part)
+                    and part not in {".", ".."}
+                    and not part.endswith(".")
+                    and part.split(".", 1)[0].casefold() not in _WINDOWS_DEVICE_STEMS
+                    for part in parts)
+                or any("/".join(parts[:index]).casefold() in folded
+                       for index in range(1, len(parts)))):
+            return False
+    return True
 
 
 class ClauseLibrary:
@@ -298,17 +318,10 @@ class ClauseLibrary:
                         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value) is not None)
             if contract["kind"] == "root-path-list":
                 rows = value.split("\n")
-                row_set = set(rows)
                 return (len(rows) <= contract["max_rows"]
-                        and rows == sorted(row_set)
-                        and not any("/".join(parts[:index]) in row_set
-                                    for row in rows
-                                    for parts in [row.split("/")]
-                                    for index in range(1, len(parts)))
                         and all(len(row) <= contract["max_path_length"]
-                                and re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", row)
-                                and all(part not in {".", ".."} for part in row.split("/"))
-                                for row in rows))
+                                for row in rows)
+                        and _portable_root_path_rows(rows))
             return value in contract["values"]
 
         if any_match and len(contracts) > 1:
