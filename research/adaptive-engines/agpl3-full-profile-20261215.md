@@ -58,6 +58,12 @@ The targeted pinned SCES contract check passed 60 new claim/dependency records. 
 
 A prospective in-memory consumer projection of all 21 mapped cells passed: the exact FSF canonical candidate received 21 scoped facts, including the 15 new mappings, and the distinct direct-source candidate received zero. The result is retained as `sces/artifacts/agpl3-full-profile-20261215/projection.json`. This simulated a selected input set solely to test projection behavior; it is not a selected release or a production qualification.
 
+## Research verification successor
+
+All 30 new claims now have claim-specific SCES research verification records in execution `01a2778d-cd7e-7683-be96-eeba1ae6f7da` (Codex Desktop 0.178.0-alpha.5, `gpt-6-sol`), from 2026-12-15T02:35:11Z through 02:52:44Z. Each record binds the exact claim bytes, its own dependency assessment, and the shared SHA-256-bound receipt trace `sces/artifacts/agpl3-full-profile-20261215/01a2778d-cd7e-7683-be96-eeba1ae6f7da-source-receipts.jsonl`. The trace digest is `c99b5006e95de6261e5ae091e22b9ab7185ff524bc6d86ccf535e19db4a58f1a`. The receipt names the actual web inspection call and separate retained-artifact hash call from the recoverable session log; `acquisition-context.json` records both event times.
+
+The receipt SHA-256 identifies the retained source artifact measured in the original research execution. The web reader did not expose raw HTTP transport bytes, so byte equality of a fresh network response is unverified. The failed shell DNS fetch produced no capture. A targeted pinned SCES contract/digest check passed all 30 research verifications and their claim hashes, dependency ownership, receipt equality, trace digest, and chronology. Independent review must assess whether this combined inspection route is admissible before any selection.
+
 ## Open gates
 
-A fresh Codex execution must reacquire the official text, challenge the scoped interpretations, recompute citations and mappings, and record authentic acquisition receipts and review. Do not select the new records or treat the matrix as a product-qualified profile before those gates and consumer projection checks pass.
+A fresh Codex execution must reacquire the official text, challenge the scoped interpretations and combined acquisition route, recompute citations and mappings, and record authentic independent acquisition receipts and review. Do not select the new records or treat the matrix as a product-qualified profile before those gates and the governed release qualification pass.
