@@ -102,6 +102,37 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
                 self.assertEqual(session.revise(attribute, "no_preference")["candidate_count"],
                                  542)
 
+    def test_selected_zero_bsd_profile_keeps_textual_omissions_uncertain(self):
+        release = ROOT / "sces/releases/adaptive-qualification-0-2-86"
+        report = json.loads((release / "qualification.json").read_bytes())
+        claims = json.loads((release / "claims.json").read_bytes())
+        catalog = Catalog(ROOT)
+        source = licensing_catalog_bytes(catalog, report)
+        revision = json.loads(source["licensing/clauses/v1.json"])["knowledge_revision"]
+        snapshot = KnowledgeSnapshot.from_qualified_export(
+            qualified_export(catalog, report, claims),
+            load_definitions(source["licensing/attributes/v1.json"]),
+            bindings=load_attribute_bindings(
+                source["licensing/attribute-bindings/v1.json"], revision,
+                selected_claims=claims),
+            bindings_reviewed=True,
+        )
+        session = SelectionSession(snapshot)
+        candidate_id = "c71876510257424daab2cc77a832ed6d"
+        profile = session.inspect_profile(candidate_id)
+        self.assertEqual(profile["attribute_count"], 33)
+        self.assertEqual(profile["fact_bearing_attribute_count"], 33)
+        self.assertEqual(profile["substantive_fact_attribute_count"], 14)
+        self.assertEqual(profile["textual_omission_attribute_count"], 19)
+        self.assertEqual(profile["missing_fact_count"], 0)
+        self.assertEqual(profile["scoped_fact_count"], 33)
+        session.answer("give_attribution", "require", strength="mandatory")
+        candidate = next(item for item in session.inspect_candidates()
+                         if item["id"] == candidate_id)
+        self.assertEqual(candidate["evaluations"]["give_attribution"]["outcome"],
+                         "unknown")
+        self.assertNotEqual(candidate["tier"], "excluded")
+
 
 if __name__ == "__main__":
     unittest.main()
