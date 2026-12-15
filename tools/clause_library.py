@@ -298,8 +298,13 @@ class ClauseLibrary:
                         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value) is not None)
             if contract["kind"] == "root-path-list":
                 rows = value.split("\n")
+                row_set = set(rows)
                 return (len(rows) <= contract["max_rows"]
-                        and rows == sorted(set(rows))
+                        and rows == sorted(row_set)
+                        and not any("/".join(parts[:index]) in row_set
+                                    for row in rows
+                                    for parts in [row.split("/")]
+                                    for index in range(1, len(parts)))
                         and all(len(row) <= contract["max_path_length"]
                                 and re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", row)
                                 and all(part not in {".", ".."} for part in row.split("/"))

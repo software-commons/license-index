@@ -68,7 +68,8 @@ class V23PackageCandidateTests(unittest.TestCase):
         session = fixture()
         for value in ("../secret", "/absolute", "src\\file", "src/a\n\nInjected",
                       "src/a\nsrc/a", "src/z\nsrc/a", "src/a\r\nInjected",
-                      "src/a\nOfferor: Intruder", "src//a"):
+                      "src/a\nOfferor: Intruder", "src//a", "src\nsrc/main.py",
+                      "src\nsrc.a\nsrc/main.py"):
             with self.subTest(value=value), self.assertRaises((ClauseError, GenerationError)):
                 session.answer("variable:COVERED_ROWS", value)
         self.assertEqual(session.package()["status"], "unsupported")
