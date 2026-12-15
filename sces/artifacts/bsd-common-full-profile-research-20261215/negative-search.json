@@ -225,6 +225,42 @@
     },
     {
       "edition": "BSD-2-Clause",
+      "attribute_id": "copyright_grant",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "copy",
+        "reproduc",
+        "redistribut",
+        "modif"
+      ],
+      "hits_character_offsets": {
+        "copy": [
+          132,
+          150,
+          367,
+          498,
+          678,
+          908
+        ],
+        "reproduc": [
+          478
+        ],
+        "redistribut": [
+          168,
+          314,
+          442
+        ],
+        "modif": [
+          235
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
       "attribute_id": "patent_grant",
       "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
       "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
@@ -594,6 +630,44 @@
       ],
       "hits_character_offsets": {},
       "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "copyright_grant",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "copy",
+        "reproduc",
+        "redistribut",
+        "modif"
+      ],
+      "hits_character_offsets": {
+        "copy": [
+          125,
+          143,
+          360,
+          491,
+          665,
+          862,
+          1092
+        ],
+        "reproduc": [
+          471
+        ],
+        "redistribut": [
+          161,
+          307,
+          435
+        ],
+        "modif": [
+          66,
+          228
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
       "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
     },
     {

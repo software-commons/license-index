@@ -113,18 +113,18 @@
     },
     "qualification": {
       "status": "qualified-selection",
-      "recorded_claim_revisions": 3524,
+      "recorded_claim_revisions": 3550,
       "recorded_independently_reviewed_claims": 2413,
       "recorded_invalidated_claim_revisions": 962,
       "selected_claims": 2194
     }
   },
   "cutoff": "2026-12-15",
-  "method": "Retain exact OSI BSD-2-Clause and BSD-3-Clause full 33-attribute research matrices and source-identity bridge revisions as unselected, provisional research; no production profile or clause is qualified.",
+  "method": "Retain one consolidated exact-edition BSD-2-Clause and BSD-3-Clause research batch for all 17 defensible supported profile cells; 49 other cells remain unresolved. No new selection, production profile, or clause is qualified.",
   "predecessor": {
-    "commit": "d2d11935aae919a9ca13f566c396f6d0822b2e49",
-    "sha256": "fb7b9eaa4d4a942a6875f1a7ab245b81655d0564126dcf060a10d68d13effd1a",
-    "snapshot": "registry/coverage/snapshots/2026-12-15-nc-openldap-gpl-selected-0-2-84.json"
+    "commit": "d12c8ce542837d3dc251f6dac919d36d05f9d3bd",
+    "sha256": "60456b1696dd377c0fbd1af13efec3a7f21b7acef38157bb26e86c716c675313",
+    "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-research-unselected.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-research-unselected.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-supported-cells-unselected.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
