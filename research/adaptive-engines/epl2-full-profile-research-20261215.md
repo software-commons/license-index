@@ -1,0 +1,27 @@
+# EPL 2.0 complete questionnaire research packet
+
+Status: provisional research, no independent review, disposition, selection, release, or push. Research execution `01a277a1-7ba0-78b3-9bbd-b1f0212f3cf5`, Codex Desktop / GPT-6, started 2026-12-15 02:56:41 UTC. Integration base `ba392c15c90e16dab10b5703076ad210a62e46ef`.
+
+## Governing identity and source
+
+The exact subject is `e-ed95cce572984c37890bb865b3293f2c`, Eclipse Foundation EPL 2.0 edition/revision `epl-20`. EPL 1.0 and particular work elections are outside this packet. The registered official source is `epl-20-publisher-terms@1`, [Eclipse English plaintext](https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.txt). The complete document was directly reopened through the web reader and fetched by `Invoke-WebRequest` (`c3043f`). The successful fetch created the preserved 14,198-byte artifact at 02:59:11 UTC. Its SHA-256 `0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303` matches the existing registered source. One earlier sandboxed shell fetch failed DNS; it yielded no source bytes. The safe receipt is `sces/artifacts/epl2-full-profile-research-20261215/source-receipts.jsonl`.
+
+The pinned SCES policy is commit `ab26f278422772f2d9e5d4dd016407d14372a710`, bundle digest `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`. The Evidence Standard, Codex Research Protocol, task brief, and contracts at that exact checkout were inspected. The local adoption and CI caller match the pin.
+
+## All 33 cells
+
+The exact question wording and a reason for every cell are in `sces/artifacts/epl2-full-profile-research-20261215/assessment-33.json`. Fourteen cells have a scoped supported projection: `copyright_grant`, `patent_grant`, `source_disclosure`, `provide_license_text_with_copies`, `preserve_copyright_notice` (the five prior independently reviewed mappings), plus `modify_software`, `share_modifications`, `redistribute_source`, `redistribute_binary`, `commercial_redistribution`, `carry_notice_attributions`, `warranty_disclaimer`, `liability_limit`, and `termination_for_breach` (nine new research mappings). All permission and duty projections retain the exact actors, material, distribution triggers, and applicable exceptions.
+
+Eleven cells are bounded absence **candidates**, not affirmed absence claims: `commercial_revenue_threshold`, `competing_product_use`, `provide_competing_product`, `provide_coverage_statement`, `pass_on_original_offer_notice`, `give_attribution`, `mark_changes`, `trademark_use`, `promotional_name_use`, `network_source_offer`, `governing_law`. The text's silence alone has not been promoted into a normative absence.
+
+Eight cells remain unresolved: `use_software`, `commercial_use`, `reciprocity_file`, `reciprocity_work`, `hosted_service_use`, `ai_training`, `reinstatement_after_cure`, `special_exception`. In particular, section 4's commercial intent is not a general use grant; section 3.2's source route does not settle the questionnaire's file or whole-work rules; the source license alternative does not itself answer whether to add a special exception; section 7's pre-termination cure does not promise post-termination reinstatement. Hosted interaction is distinct from a distribution that transfers a copy.
+
+## New SCES research records and checks
+
+Five normative terms, nine derived attribute mappings, 15 dependencies (including both section 2(a) and section 4 support for commercial distribution), and 14 claim-specific research verifications were added. Each source dependency cites a byte range and SHA-256 over the fresh official text. Each derived mapping has an exact premise edge and method digest. The run trace uses the actual Codex execution ID and the direct fetch event. There are no new review or disposition records.
+
+Targeted checks against the exact pinned SCES contracts passed for 43 records; source-span hashes, claim-byte hashes, trace digest, references, scope equality, valid questionnaire states, and the 33-cell inventory passed. A prospective, explicitly synthetic in-memory consumer projection produced exactly 14 EPL 2.0 facts, including the five prior reviewed mappings and nine new mappings. The result is `sces/artifacts/epl2-full-profile-research-20261215/projection.json`. No historical replay or publication qualification was attempted.
+
+Discovery cutoff is this research execution. The official publisher text was the controlling candidate; the registered prior source, active entity, existing selected claims, and exact questionnaire were compared. Adverse cases considered were the EPL 1.0 distinction, Secondary License prerequisites and Exhibit A, Modified Works exclusions, source versus other-form distribution, section 4 indemnity, hosted copy transfer, patent bounds and litigation, applicable-law caveats, and pre-termination cure. A separate execution must directly reacquire the source, recompute every span and mapping, challenge these cases, and record independent review before any selection.
+
+Wall time from the execution UUID timestamp to this report was about 10 minutes. Aggregate CPU time was not captured by the harness and is unmeasured; individual generation and check commands each finished in roughly 1–2 seconds of wall time. There was one successful complete official-text fetch, one complete web-reader opening, and one failed sandboxed DNS attempt. No work adoption, compatibility, license-text rights, or legal enforceability conclusion is made.
