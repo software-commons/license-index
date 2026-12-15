@@ -1319,6 +1319,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.result()["candidate_count"], 1)
         self.assertIsNone(session.next_question())
         self.assertEqual(session.inspect_profile(identifier)["textual_omission_attribute_count"], 1)
+        self.assertEqual(session.inspect_profile(identifier)["substantive_fact_attribute_count"], 0)
         mixed = SelectionSession(KnowledgeSnapshot.from_fixture((question,), [{
             "id": "mixed", "name": "Mixed synthetic facts", "facts": {
                 "ai_training": [
@@ -1328,6 +1329,7 @@ class SelectionTests(unittest.TestCase):
         }]))
         self.assertEqual(mixed.condition_sets("ai_training"), ())
         self.assertEqual(mixed.inspect_profile("mixed")["textual_omission_attribute_count"], 1)
+        self.assertEqual(mixed.inspect_profile("mixed")["substantive_fact_attribute_count"], 1)
         with self.assertRaisesRegex(DataError, "invalid normalized claim state or modality"):
             KnowledgeSnapshot._from_pinned_export(
                 {**export, "claims": [{"claim": {**claim, "predicate": "permission"},
@@ -1348,6 +1350,8 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.progress()["candidates_without_decision_facts"], 0)
         self.assertEqual(profile["attribute_count"], 3)
         self.assertEqual(profile["fact_bearing_attribute_count"], 2)
+        self.assertEqual(profile["substantive_fact_attribute_count"], 2)
+        self.assertEqual(profile["no_substantive_fact_attribute_count"], 1)
         self.assertEqual(profile["scoped_fact_count"], 1)
         self.assertEqual(profile["missing_fact_count"], 1)
         cells = {cell["attribute_id"]: cell for cell in profile["cells"]}

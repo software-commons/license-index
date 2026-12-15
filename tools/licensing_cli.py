@@ -848,11 +848,15 @@ def choose_command(catalog, args):
         lines = [f"{profile['name']} ({profile['candidate_id']})",
                  f"Knowledge: {profile['knowledge_revision']} [{profile['knowledge_qualification']}]",
                  f"Fact-bearing cells: {profile['fact_bearing_attribute_count']}/{profile['attribute_count']}; "
+                 f"substantive: {profile['substantive_fact_attribute_count']}; "
+                 f"textual omission: {profile['textual_omission_attribute_count']}; "
                  f"scoped: {profile['scoped_fact_count']}; no fact: {profile['missing_fact_count']}"]
         for cell in profile["cells"]:
             scope = ("; context: " + ", ".join(cell["required_context_dimensions"])
                      if cell["required_context_dimensions"] else "")
-            lines.append(f"{cell['attribute_id']}: {cell['fact_status']}{scope}")
+            states = ", ".join(sorted({fact["state"] for fact in cell["facts"]}))
+            detail = f" [{states}]" if states else ""
+            lines.append(f"{cell['attribute_id']}: {cell['fact_status']}{detail}{scope}")
         lines.append(profile["coverage_note"])
         return profile, "\n".join(lines)
     for action in _answer_actions(args.answers):

@@ -703,6 +703,11 @@ class SelectionSession:
                 "required_context_dimensions": contexts,
                 "facts": [fact.to_dict() for fact in facts],
             })
+        substantive_states = {"permit", "prohibit", "require", "conditional",
+                              "explicit_absence"}
+        substantive_count = sum(
+            any(fact["state"] in substantive_states for fact in cell["facts"])
+            for cell in cells)
         return {
             "candidate_id": candidate.id,
             "name": candidate.name,
@@ -714,6 +719,8 @@ class SelectionSession:
             "attribute_count": len(cells),
             "fact_bearing_attribute_count": sum(cell["fact_status"] != "no_fact"
                                                 for cell in cells),
+            "substantive_fact_attribute_count": substantive_count,
+            "no_substantive_fact_attribute_count": len(cells) - substantive_count,
             "textual_omission_attribute_count": sum(
                 any(fact["state"] == "not_addressed" for fact in cell["facts"])
                 for cell in cells),
