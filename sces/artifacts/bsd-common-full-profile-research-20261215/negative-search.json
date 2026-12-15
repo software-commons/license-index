@@ -1,0 +1,740 @@
+{
+  "schema": "software-commons/bsd-full-profile-negative-search-v1",
+  "status": "provisional-research",
+  "boundary": "Complete content.rendered field of each exact official OSI API response, HTML-unescaped and whitespace-normalized for lexical probes",
+  "source_fetches_in_this_execution": 0,
+  "independent_reacquisition_required": true,
+  "checks": [
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "commercial_use",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "commercial",
+        "business",
+        "sale",
+        "fee"
+      ],
+      "hits_character_offsets": {
+        "business": [
+          1145
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "revenue",
+        "turnover",
+        "income",
+        "threshold"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "commercial_redistribution",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "commercial",
+        "business",
+        "sale",
+        "fee"
+      ],
+      "hits_character_offsets": {
+        "business": [
+          1145
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "competing_product_use",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "compet",
+        "rival"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "provide_competing_product",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "compet",
+        "rival"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "provide_coverage_statement",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "offeror",
+        "covered portion",
+        "coverage statement"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "provide_license_text_with_copies",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "license text",
+        "entire license",
+        "complete license"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "pass_on_original_offer_notice",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "original offer",
+        "licensor",
+        "covered portion"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "source_disclosure",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "provide source",
+        "make source",
+        "source code available"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "reciprocity_file",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "same license",
+        "changed file",
+        "modified file"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "reciprocity_work",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "combined work",
+        "whole work",
+        "same license"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "give_attribution",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "attribution",
+        "credit",
+        "acknowledg"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "carry_notice_attributions",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "attribution notice",
+        "credit notice"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "mark_changes",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "mark change",
+        "identify change",
+        "state change"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "patent_grant",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "patent"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "trademark_use",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "trademark",
+        "trade mark"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "promotional_name_use",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "endorse",
+        "promote",
+        "promotion"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "hosted_service_use",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "hosted",
+        "service",
+        "network"
+      ],
+      "hits_character_offsets": {
+        "service": [
+          1101
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "network_source_offer",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "network",
+        "remote",
+        "offer source"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "ai_training",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "artificial intelligence",
+        "machine learning",
+        "training"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "termination_for_breach",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "terminate",
+        "breach",
+        "violation"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "reinstatement_after_cure",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "reinstate",
+        "cure",
+        "remedy violation"
+      ],
+      "hits_character_offsets": {
+        "cure": [
+          1069
+        ]
+      },
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "governing_law",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "governing law",
+        "jurisdiction",
+        "choice of law"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-2-Clause",
+      "attribute_id": "special_exception",
+      "complete_api_sha256": "0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9",
+      "rendered_html_sha256": "fad818e564b61433907d7bc1cfca703cb8f5a90890ddb661a5a146938e4d6786",
+      "normalized_text_length": 1400,
+      "probe_terms": [
+        "exception",
+        "exemption",
+        "carve out"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "commercial_use",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "commercial",
+        "business",
+        "sale",
+        "fee"
+      ],
+      "hits_character_offsets": {
+        "business": [
+          1329
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "revenue",
+        "turnover",
+        "income",
+        "threshold"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "commercial_redistribution",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "commercial",
+        "business",
+        "sale",
+        "fee"
+      ],
+      "hits_character_offsets": {
+        "business": [
+          1329
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "competing_product_use",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "compet",
+        "rival"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "provide_competing_product",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "compet",
+        "rival"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "provide_coverage_statement",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "offeror",
+        "covered portion",
+        "coverage statement"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "provide_license_text_with_copies",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "license text",
+        "entire license",
+        "complete license"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "pass_on_original_offer_notice",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "original offer",
+        "licensor",
+        "covered portion"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "source_disclosure",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "provide source",
+        "make source",
+        "source code available"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "reciprocity_file",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "same license",
+        "changed file",
+        "modified file"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "reciprocity_work",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "combined work",
+        "whole work",
+        "same license"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "give_attribution",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "attribution",
+        "credit",
+        "acknowledg"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "carry_notice_attributions",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "attribution notice",
+        "credit notice"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "mark_changes",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "mark change",
+        "identify change",
+        "state change"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "patent_grant",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "patent"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "trademark_use",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "trademark",
+        "trade mark"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "hosted_service_use",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "hosted",
+        "service",
+        "network"
+      ],
+      "hits_character_offsets": {
+        "service": [
+          1285
+        ]
+      },
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "network_source_offer",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "network",
+        "remote",
+        "offer source"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "ai_training",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "artificial intelligence",
+        "machine learning",
+        "training"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "interpretive-overlap-remains",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "termination_for_breach",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "terminate",
+        "breach",
+        "violation"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "reinstatement_after_cure",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "reinstate",
+        "cure",
+        "remedy violation"
+      ],
+      "hits_character_offsets": {
+        "cure": [
+          1253
+        ]
+      },
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "governing_law",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "governing law",
+        "jurisdiction",
+        "choice of law"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    },
+    {
+      "edition": "BSD-3-Clause",
+      "attribute_id": "special_exception",
+      "complete_api_sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "rendered_html_sha256": "903064b3dc98e3f9b5638af538b0177f6ea3be3727321e86d6337229bb842c0e",
+      "normalized_text_length": 1584,
+      "probe_terms": [
+        "exception",
+        "exemption",
+        "carve out"
+      ],
+      "hits_character_offsets": {},
+      "assessment": "bounded-express-provision-absence-candidate",
+      "limit": "Keyword hits and misses are search aids. The complete rendered notice was also read; neither result decides legal permission, duty, or effect."
+    }
+  ]
+}

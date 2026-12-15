@@ -1,32 +1,33 @@
 {
   "assessment": {
-    "authentic_text": {
-      "bundled_publisher_text_files": 37,
-      "bundled_publisher_text_identities": 59,
-      "spdx_header_references": 93,
-      "spdx_matching_template_references": 826,
-      "spdx_text_references": 826
-    },
+    "scope": "SPDX discovery and publisher leads",
     "catalog": {
-      "accepted_entities": 792,
+      "spdx_licenses": 740,
+      "spdx_exceptions": 86,
+      "spdx_deprecated_licenses": 32,
+      "spdx_deprecated_exceptions": 1,
+      "spdx_historical_only": 0,
+      "spdx_deprecated_with_replacement_guidance": 30,
+      "beyond_spdx_leads": 14,
       "beyond_spdx_dispositions": {
         "accepted": 12,
         "excluded": 1,
         "non-license": 1
       },
-      "beyond_spdx_leads": 14,
+      "accepted_entities": 792,
       "candidate_dispositions": {
         "accepted": 830,
         "excluded": 2,
-        "historical": 6,
-        "non-license": 2
-      },
-      "spdx_deprecated_exceptions": 1,
-      "spdx_deprecated_licenses": 32,
-      "spdx_deprecated_with_replacement_guidance": 30,
-      "spdx_exceptions": 86,
-      "spdx_historical_only": 0,
-      "spdx_licenses": 740
+        "non-license": 2,
+        "historical": 6
+      }
+    },
+    "authentic_text": {
+      "spdx_text_references": 826,
+      "spdx_matching_template_references": 826,
+      "spdx_header_references": 93,
+      "bundled_publisher_text_identities": 59,
+      "bundled_publisher_text_files": 37
     },
     "installation": {
       "offline": [
@@ -95,36 +96,35 @@
         "MIT"
       ]
     },
+    "research": {
+      "provisional_explanations": 371,
+      "spdx_without_provisional_explanation": 456,
+      "dimensions": 1058,
+      "dimension_states": {
+        "permission": 96,
+        "documented": 532,
+        "unresolved": 110,
+        "condition": 280,
+        "restriction": 38,
+        "inapplicable": 2
+      },
+      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
+      "scenarios": 468
+    },
     "qualification": {
-      "recorded_claim_revisions": 3508,
+      "status": "qualified-selection",
+      "recorded_claim_revisions": 3524,
       "recorded_independently_reviewed_claims": 2413,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 2194,
-      "status": "qualified-selection"
-    },
-    "research": {
-      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
-      "dimension_states": {
-        "condition": 280,
-        "documented": 532,
-        "inapplicable": 2,
-        "permission": 96,
-        "restriction": 38,
-        "unresolved": 110
-      },
-      "dimensions": 1058,
-      "provisional_explanations": 371,
-      "scenarios": 468,
-      "spdx_without_provisional_explanation": 456
-    },
-    "scope": "SPDX discovery and publisher leads"
+      "selected_claims": 2194
+    }
   },
   "cutoff": "2026-12-15",
-  "method": "Select independently reviewed PolyForm Noncommercial, OpenLDAP 2.8 and GPLv3 scoped terms and attribute mappings from the exact 0.2.84 release; preserve unresolved work-specific applicability and all 0.2.83 ledger qualifications.",
+  "method": "Retain exact OSI BSD-2-Clause and BSD-3-Clause full 33-attribute research matrices and source-identity bridge revisions as unselected, provisional research; no production profile or clause is qualified.",
   "predecessor": {
-    "commit": "4ce70e759beb87fd410b753f318fd8d31122561a",
-    "sha256": "022a5499a18811d3aa3710face398203d1af8d7d6687b123ef3ab819d8f2a5a0",
-    "snapshot": "registry/coverage/snapshots/2026-12-14-selected-ledger-reconciliation-0-2-83.json"
+    "commit": "d2d11935aae919a9ca13f566c396f6d0822b2e49",
+    "sha256": "fb7b9eaa4d4a942a6875f1a7ab245b81655d0564126dcf060a10d68d13effd1a",
+    "snapshot": "registry/coverage/snapshots/2026-12-15-nc-openldap-gpl-selected-0-2-84.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -134,7 +134,8 @@
     ],
     "exclusions": [
       "The broader beyond-SPDX population outside the targeted publisher leads.",
-      "Project-specific compliance determinations, blanket compatibility conclusions and custom contract drafting."
+      "Project-specific compliance determinations, blanket compatibility conclusions and custom contract drafting.",
+      "Unresolved full-profile cells and unreviewed textual absence candidates are not production attribute facts."
     ],
     "inaccessible_areas": [
       "Private, unpublished or access-restricted terms outside the public-source discovery method."
@@ -277,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-15-nc-openldap-gpl-selected-0-2-84.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-research-unselected.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
