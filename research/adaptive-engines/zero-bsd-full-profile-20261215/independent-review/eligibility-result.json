@@ -1,0 +1,12 @@
+{
+  "kind": "isolated-pinned-sces-eligibility-preflight",
+  "checked_at": "2026-12-15T12:01:37Z",
+  "policy_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+  "source_commit": "147382823d1042d7b6cfd6d30e0d6bef035731d3",
+  "fixture": "Ephemeral isolated cohort with exact staged source, claim, dependency, research and independent-review records; retained artifacts; original source revision 1 for history; and 66 temporary supported dispositions generated only for this preflight.",
+  "loaded_records": 332,
+  "term_eligibility_passed": 33,
+  "mapping_eligibility_passed": 33,
+  "failed": [],
+  "publication_status": "No release or active-registry change was made by this preflight."
+}
