@@ -2618,5 +2618,11 @@
     "Actual offeror copyright authority, third-party contributions, complete release inventory, and downstream compliance are unverified.",
     "No independent Codex review or release selection occurred in this execution."
   ],
-  "source_receipts_sha256": "c8a45d6537b9dff8b274ef19bfbc0fc43996ed26fae1556183abf6e2ee90b1b3"
+  "source_receipts_sha256": "603c772c79a337633bd1271dd4d7bbbc5a9ee916f199f635559086634abd556d",
+  "prepublication_trace_correction": {
+    "original_path": "research/adaptive-engines/v23-full-package-qualification/source-inspections-original.jsonl",
+    "original_sha256": "c8a45d6537b9dff8b274ef19bfbc0fc43996ed26fae1556183abf6e2ee90b1b3",
+    "corrected_sha256": "603c772c79a337633bd1271dd4d7bbbc5a9ee916f199f635559086634abd556d",
+    "method": "Keep only SCES safe receipt fields and truncate the captured subsecond timestamp to the second already recorded in each immutable acquisition receipt. Capture IDs, source refs, locators, and digests are unchanged."
+  }
 }
