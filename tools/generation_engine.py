@@ -173,6 +173,8 @@ class GenerationSession:
         self.category_answers: dict[str, str] = {}
         self.answers: dict[str, dict] = {}
         self.variables: dict[str, str] = {}
+        self.attestations: dict[str, str] = {}
+        self.attestation_basis: dict[str, str] = {}
         self.history: list[dict] = []
         self.revision = 0
         self.focus_category: str | None = None
@@ -193,6 +195,21 @@ class GenerationSession:
                and self.library.eligible_entities is bound[5]
                and self.library.synthetic == bound[6],
                "clause library records changed after session validation")
+
+    def _current_attestation_basis(self, rule_id):
+        rule = next(row for row in self.library.rules if row["id"] == rule_id)
+        return sha256(encode({
+            "rule_id": rule_id, "rule_sha256": rule["rule_sha256"],
+            "category_answers": self.category_answers,
+            "answers": self.answers, "variables": self.variables,
+            "context": self.context,
+        })).hexdigest()
+
+    def _attestation_answer(self, rule_id):
+        answer = self.attestations.get(rule_id)
+        if answer is None or self.attestation_basis.get(rule_id) != self._current_attestation_basis(rule_id):
+            return None
+        return answer
 
     @classmethod
     def from_snapshot(cls, snapshot, library: ClauseLibrary, *, allow_synthetic=False,
@@ -427,16 +444,33 @@ class GenerationSession:
                     "question_ids": sorted({item["attribute"] for item in composition["unsupported"]
                                             if "attribute" in item}),
                     "options": ["revise", "stop"]}
+        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
+            if rule["kind"] != "require_attestation":
+                continue
+            if self._attestation_answer(rule["id"]) == "confirm":
+                continue
+            if self._attestation_answer(rule["id"]) == "cannot_confirm":
+                return {"id": f"unsupported:{rule['id']}", "kind": "unsupported",
+                        "text": rule["message"], "question_ids": list(rule["question_ids"]),
+                        "options": ["revise", "stop"]}
+            return {"id": f"attestation:{rule['id']}", "kind": "attestation",
+                    "text": rule["message"], "options": ["confirm", "cannot_confirm"],
+                    "option_labels": {
+                        "confirm": "I confirm this for the named release and listed files",
+                        "cannot_confirm": "I cannot confirm this"},
+                    "question_ids": list(rule["question_ids"])}
         return None
 
     def _atomic_transition(self, operation, *args, **kwargs):
         checkpoint = (dict(self.category_answers), deepcopy(self.answers),
-                      dict(self.variables), deepcopy(self.history),
+                      dict(self.variables), dict(self.attestations),
+                      dict(self.attestation_basis), deepcopy(self.history),
                       self.focus_category, self.revision)
         try:
             return operation(*args, **kwargs)
         except Exception:
-            (self.category_answers, self.answers, self.variables, self.history,
+            (self.category_answers, self.answers, self.variables, self.attestations,
+             self.attestation_basis, self.history,
              self.focus_category, self.revision) = checkpoint
             raise
 
@@ -503,6 +537,18 @@ class GenerationSession:
                                            any_match=True)
             self.variables[name] = decision
             stored = {"question": question_id, "value": decision}
+        elif question_id.startswith("attestation:"):
+            identifier = question_id.partition(":")[2]
+            _check(any(rule["id"] == identifier and rule["kind"] == "require_attestation"
+                       for rule in self.library.matching_rules(
+                           self._rule_decisions(), context=self.context)),
+                   f"attestation {identifier} is not currently applicable")
+            choice = _normalize(decision)
+            _check(choice in {"confirm", "cannot_confirm"},
+                   f"invalid attestation answer: {choice}")
+            self.attestations[identifier] = choice
+            self.attestation_basis[identifier] = self._current_attestation_basis(identifier)
+            stored = {"question": question_id, "decision": choice}
         else:
             definition = self.by_id.get(question_id)
             _check(definition is not None, f"unknown licensing attribute: {question_id}")
@@ -532,6 +578,11 @@ class GenerationSession:
             self.focus_category = definition.category
             stored = {"question": question_id, "decision": choice,
                       "parameters": dict(validated)}
+        if not question_id.startswith("attestation:"):
+            # Any subsequent change could alter the listed work or package.
+            # A previous confirmation cannot silently authorize that change.
+            self.attestations.clear()
+            self.attestation_basis.clear()
         self.revision += 1
         self.history.append({"revision": self.revision, **stored})
         after = self.analyze()["risks"]
@@ -573,12 +624,23 @@ class GenerationSession:
             _check(name in self.variables, f"no recorded answer for {question_id}")
             target = self.variables
             key = name
+        elif question_id.startswith("attestation:"):
+            identifier = question_id.partition(":")[2]
+            _check(identifier in self.attestations,
+                   f"no recorded answer for {question_id}")
+            target = self.attestations
+            key = identifier
         else:
             _check(question_id in self.answers, f"no recorded answer for {question_id}")
             target = self.answers
             key = question_id
         before = {risk["id"] for risk in self.analyze()["risks"]}
         del target[key]
+        if not question_id.startswith("attestation:"):
+            self.attestations.clear()
+            self.attestation_basis.clear()
+        else:
+            self.attestation_basis.pop(key, None)
         if question_id.startswith("category:") and self.focus_category == key:
             self.focus_category = None
         self.revision += 1
@@ -723,7 +785,7 @@ class GenerationSession:
                 relationships["exceptions"].append(definition.id)
             if definition.category == "termination" and record["decision"] != "explicit_absence":
                 relationships["remedies"].append(definition.id)
-        return {"schema_version": "1.0.0", "kind": "custom-license-draft",
+        specification = {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
                 "category_decisions": [
@@ -733,6 +795,16 @@ class GenerationSession:
                 "relationships": relationships,
                 "unanswered_categories": [category for category in self.categories
                                           if category not in self.category_answers]}
+        active_attestations = [
+            {"rule_id": rule["id"], "answer": self._attestation_answer(rule["id"])}
+            for rule in self.library.matching_rules(
+                self._rule_decisions(), context=self.context)
+            if rule["kind"] == "require_attestation"
+            and self._attestation_answer(rule["id"]) is not None]
+        if active_attestations:
+            specification["attestations"] = sorted(
+                active_attestations, key=lambda row: row["rule_id"])
+        return specification
 
     def analyze(self):
         self._require_selected_library()
@@ -766,6 +838,14 @@ class GenerationSession:
             if rule["kind"] == "require_answer" and all(
                     self._has_effective_answer(identifier)
                     for identifier in rule["question_ids"]):
+                continue
+            if rule["kind"] == "require_attestation":
+                answer = self._attestation_answer(rule["id"])
+                if answer == "confirm":
+                    continue
+                item["kind"] = ("declined-attestation" if answer == "cannot_confirm"
+                                else "missing-attestation")
+                issues.append(item)
                 continue
             if rule["kind"] == "risk":
                 risks.append(item)
@@ -835,6 +915,8 @@ class GenerationSession:
     def state(self):
         return {"revision": self.revision, "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
+                "attestations": {key: answer for key in sorted(self.attestations)
+                                 if (answer := self._attestation_answer(key)) is not None},
                 "category_answers": dict(sorted(self.category_answers.items())),
                 "answers": {key: {"decision": value["decision"],
                                   "parameters": dict(value["parameters"])}
@@ -885,15 +967,22 @@ class GenerationSession:
                       and definition.applies(self._effective_decisions(), self.by_id)
                       and definition.id not in self._active_records()]
         incomplete = bool(analysis["unanswered_categories"] or unanswered or any(
-            issue["kind"] != "unresolved-rule-context" for issue in analysis["issues"]))
+            issue["kind"] not in {"unresolved-rule-context", "declined-attestation"}
+            for issue in analysis["issues"]))
+        declined_attestation = any(issue["kind"] == "declined-attestation"
+                                   for issue in analysis["issues"])
         unsupported = bool(composition["unsupported"] or composition["conflicts"])
-        status = "incomplete" if incomplete else ("unsupported" if unsupported else "ready")
+        status = ("incomplete" if incomplete else
+                  "unsupported" if unsupported or declined_attestation else "ready")
         if self.library.synthetic and status == "ready":
             status = "synthetic-test-only"
         summary = self._summary(spec)
-        semantic_fingerprint = sha256(encode({
+        fingerprint_input = {
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
-            "context": spec["context"]})).hexdigest()
+            "context": spec["context"]}
+        if "attestations" in spec:
+            fingerprint_input["attestations"] = spec["attestations"]
+        semantic_fingerprint = sha256(encode(fingerprint_input)).hexdigest()
         license_text = composition["text"] if status in {"ready", "synthetic-test-only"} else None
         rendered_sha256 = (sha256(license_text.encode("utf-8")).hexdigest()
                            if license_text is not None else None)

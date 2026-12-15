@@ -25,6 +25,8 @@ Meaning claims must bind each grant decision individually: use, commercial use a
 
 The candidate also includes an unselected risk rule for the bounded grant. It reports that offeror copyright authority, third-party contributions, and release inventory completeness have not been verified. Its claim reference is a research target only; the synthetic preview does not qualify the rule for production.
 
+The successor adds an unselected `require_attestation` rule. The caller must confirm the named offeror's authority for every entire listed file and the completeness of the exact release inventory before the synthetic package includes a `LICENSE`; declining or omitting confirmation withholds it. Changing a decision, variable, or coverage row clears a prior confirmation. The assertion is preserved in `license.json` and the authority risk remains in `review.json`. This is a caller statement, not an independent ownership check or wording-rights clearance. The rule requires its own exact `rule-composition` claim, profile identity, independent review, and selected production gate.
+
 ## Direct local checks in this candidate execution
 
 On 2026-12-14, direct byte comparison against the archived worktree at `86bbdfe22fa2ed3c5a71bec7fdbd3d396e7b5c48` matched the candidate `text` fields byte for byte: grant `b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4`, risk `185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521`, and coverage template `23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91`. This command result is a local research check; it is not a pinned SCES source-verification record with an acquisition receipt.

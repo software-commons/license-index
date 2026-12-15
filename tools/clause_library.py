@@ -29,7 +29,8 @@ _VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
-_RULE_KINDS = {"contradiction", "risk", "require_answer", "package_profile"}
+_RULE_KINDS = {"contradiction", "risk", "require_answer",
+               "require_attestation", "package_profile"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
 _CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",

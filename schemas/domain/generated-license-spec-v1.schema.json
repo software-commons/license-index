@@ -11,6 +11,17 @@
     "kind": {"const": "custom-license-draft"},
     "knowledge_revision": {"type": "string", "minLength": 1},
     "context": {"$ref": "#/$defs/stringMap"},
+    "attestations": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["rule_id", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {"type": "string", "minLength": 1},
+          "answer": {"enum": ["confirm", "cannot_confirm"]}
+        }
+      }
+    },
     "category_decisions": {
       "type": "array",
       "items": {

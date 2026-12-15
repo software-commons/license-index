@@ -16,6 +16,7 @@ RECORDS = ROOT / "research/adaptive-engines/v23-package-candidate/records"
 RULES = tuple(ROOT / "research/adaptive-engines/v23-package-candidate/rules" / name
               for name in ("original-minimal-v23-coverage-required.json",
                            "original-minimal-v23-authority-review.json",
+                           "original-minimal-v23-authority-attestation.json",
                            "original-minimal-v23-whole-package.json"))
 
 
@@ -57,6 +58,12 @@ class V23PackageCandidateTests(unittest.TestCase):
         session.answer("variable:OFFEROR_NAME", "ExampleOwner")
         session.answer("variable:RELEASE_ID", "release_1")
         session.answer("variable:COVERED_ROWS", "src/main.py\nsrc/util.py")
+        pending = session.package()
+        self.assertEqual(pending["status"], "incomplete")
+        self.assertIsNone(pending["LICENSE"])
+        self.assertEqual(session.next_question()["kind"], "attestation")
+        session.answer("attestation:original-minimal-v23-authority-attestation",
+                       "confirm")
         package = session.package()
         self.assertEqual(package["status"], "synthetic-test-only")
         self.assertEqual([item["id"] for item in package["review.json"]["risks"]],
@@ -65,6 +72,9 @@ class V23PackageCandidateTests(unittest.TestCase):
                       package["review.json"]["risks"][0]["message"])
         self.assertIn("Coverage statement\nOfferor: ExampleOwner", package["LICENSE"])
         self.assertIn("src/main.py\nsrc/util.py\nUnlisted files", package["LICENSE"])
+        self.assertEqual(package["license.json"]["attestations"], [
+            {"rule_id": "original-minimal-v23-authority-attestation",
+             "answer": "confirm"}])
         with ZipFile(BytesIO(session.package_archive(allow_synthetic=True))) as archive:
             self.assertEqual(set(archive.namelist()),
                              {"LICENSE", "license.json", "summary.txt",
@@ -81,13 +91,31 @@ class V23PackageCandidateTests(unittest.TestCase):
                       "src/aux.txt", "src/main."):
             with self.subTest(value=value), self.assertRaises((ClauseError, GenerationError)):
                 session.answer("variable:COVERED_ROWS", value)
-        self.assertEqual(session.package()["status"], "unsupported")
+        self.assertEqual(session.package()["status"], "incomplete")
+        self.assertIsNone(session.package()["LICENSE"])
 
     def test_authority_review_rule_requires_the_bounded_grant_choice(self):
         session = fixture()
         session.revise("copyright_grant", "no_preference")
         self.assertNotIn("original-minimal-v23-authority-review",
                          [item.get("id") for item in session.analyze()["risks"]])
+
+    def test_authority_assertion_is_revocable_and_not_inferred_from_names(self):
+        session = fixture()
+        for name, value in (("OFFEROR_NAME", "ExampleOwner"),
+                            ("RELEASE_ID", "release_1"),
+                            ("COVERED_ROWS", "src/main.py")):
+            session.answer(f"variable:{name}", value)
+        session.answer("attestation:original-minimal-v23-authority-attestation",
+                       "cannot_confirm")
+        self.assertEqual(session.package()["status"], "unsupported")
+        self.assertIsNone(session.package()["LICENSE"])
+        session.revise("attestation:original-minimal-v23-authority-attestation",
+                       "confirm")
+        self.assertEqual(session.package()["status"], "synthetic-test-only")
+        session.revise("variable:COVERED_ROWS", "src/other.py")
+        self.assertEqual(session.package()["status"], "incomplete")
+        self.assertNotIn("attestations", session.package()["license.json"])
 
     def test_every_partial_v23_unit_set_is_withheld(self):
         grant_only = ("warranty_disclaimer", "liability_limit")
