@@ -1,0 +1,197 @@
+{
+  "version": "1.0.0",
+  "categories": {
+    "usage": "Do you want to set terms for how people may use the software?",
+    "commercial": "Do you want to set terms for commercial use or distribution?",
+    "modification": "Do you want to set terms for changing the software?",
+    "distribution": "Do you want to set terms for sharing source or compiled software?",
+    "reciprocity": "Do you want to set terms that must carry into changed or combined work?",
+    "attribution": "Do you want to set terms for credit, notices, or marking changes?",
+    "intellectual_property": "Do you want to set explicit copyright, patent, or trademark terms?",
+    "hosted_service": "Do you want to set terms for providing the software as a hosted service?",
+    "emerging_use": "Do you want to set terms for newer uses such as AI training?",
+    "warranty": "Do you want to address warranties in the draft?",
+    "liability": "Do you want to address responsibility for losses in the draft?",
+    "termination": "Do you want to set when rights end or return after a violation?",
+    "legal_administration": "Do you want to set governing law or other dispute procedures?",
+    "exceptions": "Do you want to make a specific exception to a restriction?"
+  },
+  "attributes": [
+    {
+      "id": "use_software", "category": "usage", "complexity": 1,
+      "question": "Should recipients be allowed to run and use the software?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "consequences": {"prohibit": "The license would not grant ordinary use rights.", "conditional": "Use would depend on stated conditions."}
+    },
+    {
+      "id": "commercial_use", "category": "commercial", "complexity": 1,
+      "question": "Should recipients be allowed to use the software for commercial purposes?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "consequences": {"prohibit": "Businesses may need separate permission to use the software.", "conditional": "Commercial use would depend on stated limits."}
+    },
+    {
+      "id": "commercial_revenue_threshold", "category": "commercial", "complexity": 3,
+      "question": "Should commercial permission depend on a recipient's revenue?",
+      "options": ["conditional", "explicit_absence", "no_preference"],
+      "activate_when": {"commercial_use": "conditional"},
+      "parameters": {
+        "annual_revenue_usd": {"type": "number", "prompt": "What annual revenue limit in US dollars should apply?", "required_when": ["conditional"], "min": 0},
+        "measurement_period": {"type": "string", "prompt": "How should the annual measurement period be defined?", "required_when": ["conditional"]}
+      },
+      "consequences": {"conditional": "The threshold and measurement period must be specified.", "explicit_absence": "No revenue threshold would be written."}
+    },
+    {
+      "id": "commercial_redistribution", "category": "commercial", "complexity": 2,
+      "question": "Should recipients be allowed to redistribute the software in a commercial product?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "consequences": {"prohibit": "Commercial redistribution would need separate permission."}
+    },
+    {
+      "id": "competing_product_use", "category": "commercial", "complexity": 3,
+      "question": "Should recipients be allowed to use the software in a product that competes with yours?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "consequences": {"prohibit": "A competing-product restriction needs a precise product and competition scope."}
+    },
+    {
+      "id": "provide_competing_product", "category": "commercial", "complexity": 3,
+      "question": "Should recipients be allowed to offer a product that competes with the covered software?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "consequences": {"conditional": "Competition and any exceptions must be defined for the covered product."}
+    },
+    {
+      "id": "modify_software", "category": "modification", "complexity": 1,
+      "question": "Should recipients be allowed to change the software?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "share_modifications", "category": "modification", "complexity": 2,
+      "question": "Should recipients be allowed to share their changed versions?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "activate_when": {"modify_software": ["permit", "conditional"]}
+    },
+    {
+      "id": "redistribute_source", "category": "distribution", "complexity": 1,
+      "question": "Should recipients be allowed to share source code?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "redistribute_binary", "category": "distribution", "complexity": 1,
+      "question": "Should recipients be allowed to share compiled software?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "source_disclosure", "category": "distribution", "complexity": 2,
+      "question": "When recipients share compiled software, should they have to make source code available?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"],
+      "activate_when": {"redistribute_binary": "permit"},
+      "consequences": {"require": "Distributors would need a defined way to provide source code."}
+    },
+    {
+      "id": "reciprocity_file", "category": "reciprocity", "complexity": 2,
+      "question": "When changed files are shared, should those files remain under the same license?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "reciprocity_work", "category": "reciprocity", "complexity": 3,
+      "question": "When a combined program is shared, should the whole combined program use the same license?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "preserve_copyright_notice", "category": "attribution", "complexity": 1,
+      "question": "Should people keep existing copyright notices when they share the software?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "give_attribution", "category": "attribution", "complexity": 2,
+      "question": "Should people credit the original authors when they share the software?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "carry_notice_attributions", "category": "attribution", "complexity": 2,
+      "question": "Should distributors pass on applicable attribution notices supplied with the software?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "mark_changes", "category": "attribution", "complexity": 2,
+      "question": "Should people identify the changes they made when sharing a modified version?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "copyright_grant", "category": "intellectual_property", "complexity": 1,
+      "question": "Should the license expressly grant rights to copy, modify, and distribute the software?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "patent_grant", "category": "intellectual_property", "complexity": 2,
+      "question": "Should contributors expressly grant patent rights needed to use their contributions?",
+      "options": ["permit", "prohibit", "conditional", "explicit_absence", "no_preference"],
+      "consequences": {"permit": "An express patent grant can affect contributor rights.", "explicit_absence": "Silence does not settle what patent rights might apply."}
+    },
+    {
+      "id": "trademark_use", "category": "intellectual_property", "complexity": 2,
+      "question": "Should the license expressly allow use of names or trademarks to promote a derived product?",
+      "options": ["permit", "prohibit", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "promotional_name_use", "category": "intellectual_property", "complexity": 3,
+      "question": "Should recipients be allowed to use authors' or copyright holders' names to promote the software?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "hosted_service_use", "category": "hosted_service", "complexity": 2,
+      "question": "Should recipients be allowed to run the software as a service for others?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "network_source_offer", "category": "hosted_service", "complexity": 3,
+      "question": "Should operators offer source code to people who use a hosted version over a network?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "ai_training", "category": "emerging_use", "complexity": 2,
+      "question": "Should recipients be allowed to use the software or its contents to train AI models?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "consequences": {"prohibit": "The scope of training and covered material needs precise definitions."}
+    },
+    {
+      "id": "warranty_disclaimer", "category": "warranty", "complexity": 1,
+      "question": "Should the draft expressly say the software comes without warranties?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"],
+      "consequences": {"explicit_absence": "Omitting a disclaimer can change the licensor's risk; the effect depends on law."}
+    },
+    {
+      "id": "liability_limit", "category": "liability", "complexity": 1,
+      "question": "Should the draft expressly limit the licensor's liability for losses?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"],
+      "consequences": {"explicit_absence": "Omitting a liability limit can change exposure; the effect depends on law."}
+    },
+    {
+      "id": "termination_for_breach", "category": "termination", "complexity": 2,
+      "question": "Should license rights end when a recipient breaks the terms?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"]
+    },
+    {
+      "id": "reinstatement_after_cure", "category": "termination", "complexity": 3,
+      "question": "Should rights return after the recipient fixes a violation?",
+      "options": ["permit", "prohibit", "conditional", "no_preference"],
+      "activate_when": {"termination_for_breach": "require"}
+    },
+    {
+      "id": "governing_law", "category": "legal_administration", "complexity": 3,
+      "question": "Should the draft name a jurisdiction whose law governs disputes?",
+      "options": ["require", "explicit_absence", "no_preference"],
+      "parameters": {"jurisdiction": {"type": "string", "prompt": "Which jurisdiction should the draft name?", "required_when": ["require"]}},
+      "consequences": {"require": "A jurisdiction must be named and reviewed for the intended users."}
+    },
+    {
+      "id": "special_exception", "category": "exceptions", "complexity": 3,
+      "question": "Should the draft add a specific exception to one of its restrictions?",
+      "options": ["permit", "explicit_absence", "no_preference"],
+      "parameters": {
+        "affected_restriction": {"type": "string", "prompt": "Which restriction would this exception change?", "required_when": ["permit"]},
+        "exception_scope": {"type": "string", "prompt": "Precisely when should the exception apply?", "required_when": ["permit"]}
+      },
+      "consequences": {"permit": "The affected restriction and exception scope must be stated."}
+    }
+  ]
+}
