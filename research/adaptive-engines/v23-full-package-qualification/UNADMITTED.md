@@ -1,6 +1,6 @@
 # Unadmitted v23 SCES records
 
-The `unadmitted-registry-records/` tree preserves 245 unpublished candidate records from the full v23 research and review sequence: 27 claims, 105 dependencies, 27 dispositions, 16 sources, and 70 verifications. The records remain available in the Git history of commits `98cf9f151` through `4ca6e79c4`. None is selected or production eligible.
+The `research/v23-unadmitted/` tree preserves 245 unpublished candidate records from the full v23 research and review sequence: 27 claims, 105 dependencies, 27 dispositions, 16 sources, and 70 verifications. The records remain available in the Git history of commits `98cf9f151` through `4ca6e79c4`. None is selected or production eligible. The shorter current path permits checkout on Windows CI runners without changing record bytes.
 
 A prepublication check against the pinned SCES validator found 148 record contract failures: 8 derived claims lack required method metadata, 78 source dependencies have citation ranges incompatible with their active source preservation descriptors, and 62 verifications point trace artifacts outside `sces/artifacts/`. The full registry scan also failed on the first derived claim. Moving the candidate cohort out of `sces/records/` restores a valid active registry without changing selected release `adaptive-qualification-0-2-85`.
 
