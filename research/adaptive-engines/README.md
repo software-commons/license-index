@@ -9,7 +9,8 @@ manifest, and the qualified clause catalog.
 - `attribute-coverage-30.json` enumerates 542 active canonical license entities
   across 30 question IDs. A zero cell means unresolved, never permission or
   prohibition. `attribute-coverage-30-summary.md` explains the census and
-  research priorities. This retained census predates the two distribution-duty questions in shared framework 1.1.0; current engine coverage uses 32 attributes.
+  research priorities. This retained census predates the later distribution and
+  coverage questions; the current 1.2.0 engine vocabulary has 33 attributes.
 - `attribute-coverage-independent-review.md` independently recomputes the
   census and challenges six new provisional pairings. `attribute-coverage-review-response.md`
   records the resulting framework fix and remaining research prerequisites.
@@ -26,5 +27,16 @@ binding requires a separately selected affirmative SCES `attribute-mapping`
 claim that cites its source claim and binds the exact normalized output.
 Production clauses require selected meaning, reuse, and composition claims,
 including exact text and interaction checks.
+
+For new profile work, acquire each controlling edition once per research
+execution and assess its entire applicable question set before independent
+review. Freeze that research packet before starting its separate reviewer.
+Check source spans, claim digests, cross-record references, review chronology,
+and a prospective consumer projection together before invoking the expensive
+SCES release writer. Select a release when the packet closes a complete
+decision-grade profile or a reusable production clause and its interactions;
+keep narrower findings in research rather than issuing another marginal
+qualification release. The pinned writer and protected checks remain mandatory
+for any selected publication candidate.
 
 The owner's scoped grant is preserved at `sces/artifacts/adaptive-six-original-clauses-v2/owner-grant--1.json` and two unselected SCES source records pin the exact grant and v2 packet bytes. `clause-rights-formal-handoff.md` summarizes fresh Codex research/review captures. Rights chain, clause meaning, and admission remain unresolved; none of these files enters the production clause catalog.
