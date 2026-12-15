@@ -79,7 +79,9 @@ def main():
         "path": "sces/artifacts/zero-bsd-full-profile-20261215/toybox-license.txt",
         "sha256": source_hash,
     }
-    source_record["upstream"] = [{"kind": "source", "id": SOURCE_ID, "revision": 1}]
+    # The prior documentary record remains independently retained at revision 1.
+    # A normative source cannot inherit its non-governing role through lineage.
+    source_record["upstream"] = []
     put("source", source_record)
     source_ref = {"kind": "source", "id": SOURCE_ID, "revision": 2}
 
