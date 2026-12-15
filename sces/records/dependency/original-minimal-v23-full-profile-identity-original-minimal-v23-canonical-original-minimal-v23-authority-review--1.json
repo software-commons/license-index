@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "original-minimal-v23-canonical-original-minimal-v23-authority-review",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-profile-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "original-minimal-v23-full-profile-identity-original-minimal-v23-canonical-original-minimal-v23-authority-review",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}

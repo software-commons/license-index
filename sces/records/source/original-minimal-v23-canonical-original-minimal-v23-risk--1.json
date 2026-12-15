@@ -1,0 +1,38 @@
+{
+  "access": "controlled",
+  "artifact": {
+    "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+    "sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5"
+  },
+  "captured_sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
+  "id": "original-minimal-v23-canonical-original-minimal-v23-risk",
+  "kind": "source",
+  "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+  "origin": "software-commons-license-index",
+  "published": "2026-12-15T04:48:55-06:00",
+  "publisher": "Software Commons project draft; external wording rights unverified",
+  "release": "714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c",
+  "reuse": "Research candidate only; no external rights or production selection follows.",
+  "revalidation": {
+    "due": "2027-01-12T00:00:00Z",
+    "triggers": [
+      "Exact artifact, implementation, or contrary evidence changes."
+    ]
+  },
+  "revision": 1,
+  "role": "implementation",
+  "scope": {
+    "authority": "controlled-Git-source",
+    "edition": "original-minimal-v23-0.1.0",
+    "representation": "controlled-git-source-candidate",
+    "revision": "714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c"
+  },
+  "title": "Pinned v23 candidate or implementation: research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+  "upstream": [
+    {
+      "id": "original-minimal-v23-full-package-git-manifest",
+      "kind": "source",
+      "revision": 1
+    }
+  ]
+}

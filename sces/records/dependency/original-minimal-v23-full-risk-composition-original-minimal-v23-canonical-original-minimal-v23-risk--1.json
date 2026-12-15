@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "original-minimal-v23-canonical-original-minimal-v23-risk",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-risk-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-canonical-original-minimal-v23-risk",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}

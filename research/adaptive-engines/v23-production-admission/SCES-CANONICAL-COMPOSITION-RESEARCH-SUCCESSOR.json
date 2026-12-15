@@ -1,0 +1,1473 @@
+{
+  "assessments": [
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-coverage-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-composition--1.json",
+          "sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7",
+          "source": {
+            "id": "v23-canonical-inspection-25",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-coverage.json",
+          "sha256": "f44aa46d3d39a57df30cfcfa2511393018fdc7aa8b8ca9c2789f7c0720582fc0",
+          "source": {
+            "id": "v23-canonical-inspection-8",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+          "sha256": "2829b9d5f17ca286dfe1933510c7ecd9fbedf13d6c409fe1e963ca60152da3dc",
+          "source": {
+            "id": "v23-canonical-inspection-15",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+          "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91",
+          "source": {
+            "id": "v23-canonical-inspection-24",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "clause-id": "original-minimal-v23-coverage",
+        "clause-version": "0.1.0",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "spec-revision": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+        "text-revision": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+      },
+      "statement": "The exact coverage template follows the risk paragraph inside LICENSE and accepts only a named offeror, release token, and validated entire-file paths.",
+      "targeted_challenge": "Template follows risk in the assembled order; the session validates offeror/release tokens and portable root-path rows. This does not validate actual ownership or inventory completeness.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "Template follows risk in the assembled order; the session validates offeror/release tokens and portable root-path rows. This does not validate actual ownership or inventory completeness.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-grant-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-composition--1.json",
+          "sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c",
+          "source": {
+            "id": "v23-canonical-inspection-26",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-grant.json",
+          "sha256": "2c4dd902dd63f5f322a1a24e49f8dfe0e50e6e43b6f959aa0e563d5f59504307",
+          "source": {
+            "id": "v23-canonical-inspection-9",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+          "sha256": "b6c54df8b2bd970a58426ba8d03fd5336acf8043c11c145acbacb961bc58b583",
+          "source": {
+            "id": "v23-canonical-inspection-16",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+          "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4",
+          "source": {
+            "id": "v23-canonical-inspection-22",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "clause-id": "original-minimal-v23-grant",
+        "clause-version": "0.1.0",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "spec-revision": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+        "text-revision": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+      },
+      "statement": "The grant is the first exact unit of the package and requires the populated coverage unit; it cannot be rendered as an independently complete LICENSE.",
+      "targeted_challenge": "Grant has order 1 and requires the coverage unit. In the tested profile, grant alone yields no LICENSE; independent completeness is a package-level inference, not a legal conclusion.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "Grant has order 1 and requires the coverage unit. In the tested profile, grant alone yields no LICENSE; independent completeness is a package-level inference, not a legal conclusion.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-risk-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-composition--1.json",
+          "sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72",
+          "source": {
+            "id": "v23-canonical-inspection-27",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+          "sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
+          "source": {
+            "id": "v23-canonical-inspection-10",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+          "sha256": "cfc95cc89c8c2b19d008fdbfc195d2f5d7d0a9131459c13f295023b5d2fc01d6",
+          "source": {
+            "id": "v23-canonical-inspection-17",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+          "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521",
+          "source": {
+            "id": "v23-canonical-inspection-23",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "clause-id": "original-minimal-v23-risk",
+        "clause-version": "0.1.0",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "spec-revision": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+        "text-revision": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+      },
+      "statement": "The exact risk paragraph follows the grant in the package; it does not independently identify covered files or confer permission.",
+      "targeted_challenge": "Risk has order 2 and its exact text contains no file inventory or affirmative permission. This is a textual observation only.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "Risk has order 2 and its exact text contains no file inventory or affirmative permission. This is a textual observation only.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-attestation-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-attestation-composition--1.json",
+          "sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996",
+          "source": {
+            "id": "v23-canonical-inspection-28",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-attestation.json",
+          "sha256": "50caa90772428c52dd46255b60544947c59c8487096e6021874ff5c5cb379e12",
+          "source": {
+            "id": "v23-canonical-inspection-11",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+          "sha256": "21d3aa1ded7e0e2dfd05c4631bb5d1642d7270423284ce473de1237c9f1b074f",
+          "source": {
+            "id": "v23-canonical-inspection-18",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "profile-key": "original-minimal-v23-profile",
+        "profile-version": "0.1.0",
+        "rule-id": "original-minimal-v23-authority-attestation",
+        "rule-version": "0.1.0",
+        "spec-revision": "9022246a35d0e74d4788f74030cc5627953edc736f7a9391861d5ca6debca940"
+      },
+      "statement": "The rule withholds LICENSE until the caller confirms authority for every listed entire file and completeness of the named release inventory; a changed answer or inventory invalidates confirmation.",
+      "targeted_challenge": "The conditional rule requires a caller confirmation before package output; answer or inventory revision clears it. Confirmation is self-report and cannot prove actual authority.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "The conditional rule requires a caller confirmation before package output; answer or inventory revision clears it. Confirmation is self-report and cannot prove actual authority.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-review-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-review-composition--1.json",
+          "sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7",
+          "source": {
+            "id": "v23-canonical-inspection-29",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
+          "sha256": "53ccfadc3ca2bb28c928878148b420fc1fa7edca19aedd6b049b6e1b4fdff1b7",
+          "source": {
+            "id": "v23-canonical-inspection-12",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+          "sha256": "ecf5837ba6b0eafd5bbc1cd735f465a4b1594a1780b005ae10577ef4d8b14f6b",
+          "source": {
+            "id": "v23-canonical-inspection-19",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "profile-key": "original-minimal-v23-profile",
+        "profile-version": "0.1.0",
+        "rule-id": "original-minimal-v23-authority-review",
+        "rule-version": "0.1.0",
+        "spec-revision": "acdd2853e3e4f92a34bc65f96204100096998779e36ae4be8cb9f9404de60bc2"
+      },
+      "statement": "The rule reports that actual offeror authority, third-party contributions, and inventory completeness have not been independently verified.",
+      "targeted_challenge": "The conditional risk message expressly says title, third-party contributions, and inventory were not verified. No independent rights check is performed.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "The conditional risk message expressly says title, third-party contributions, and inventory were not verified. No independent rights check is performed.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-coverage-required-composition--1.json",
+          "sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f",
+          "source": {
+            "id": "v23-canonical-inspection-30",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+          "sha256": "8c77df3c0096e6fb10e5e26669adada1160664f24d2e95ee4be022045b610bf1",
+          "source": {
+            "id": "v23-canonical-inspection-13",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+          "sha256": "3f62eaa2c30a79e26e8babc9576d3bf48752ea371f98d19cec68e985c01078f0",
+          "source": {
+            "id": "v23-canonical-inspection-20",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "profile-key": "original-minimal-v23-profile",
+        "profile-version": "0.1.0",
+        "rule-id": "original-minimal-v23-coverage-required",
+        "rule-version": "0.1.0",
+        "spec-revision": "0723a4c88fa1a614590321c72d015f2c1ed44529ee1dbcb97e5dddf0d944e2b1"
+      },
+      "statement": "The rule requires an explicit coverage-statement decision when the bounded copyright grant is selected.",
+      "targeted_challenge": "When copyright_grant is permit, require_answer targets provide_coverage_statement. It requires an explicit decision; the separate variable contract requires populated rows.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "When copyright_grant is permit, require_answer targets provide_coverage_statement. It requires an explicit decision; the separate variable contract requires populated rows.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-whole-package-composition--1.json",
+          "sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b",
+          "source": {
+            "id": "v23-canonical-inspection-31",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-whole-package.json",
+          "sha256": "8fed3fe8ca1fcbf462eeb2d85d71dbc5d7d17653b1329fa3806e4cc2e99750ab",
+          "source": {
+            "id": "v23-canonical-inspection-14",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+          "sha256": "eec50f9ec8915175b11bd67e7400f4ec907938a246682a24e17d99b9dfee3129",
+          "source": {
+            "id": "v23-canonical-inspection-21",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "activity": "copyright-use-and-distribution-with-coverage-statement",
+        "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+        "profile-key": "original-minimal-v23-profile",
+        "profile-version": "0.1.0",
+        "rule-id": "original-minimal-v23-whole-package",
+        "rule-version": "0.1.0",
+        "spec-revision": "40b0ce3a68b2be1994829bd04915e9dee751ce2524fd100b2eeaf63b08640a73"
+      },
+      "statement": "The rule requires the exact ordered grant, risk, and populated coverage units together, and withholds a partial LICENSE.",
+      "targeted_challenge": "package_profile lists three exact members; observed partial sets withhold LICENSE and complete synthetic set preserves order. The tests do not exhaust all possible answers or other catalogs.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "package_profile lists three exact members; observed partial sets withhold LICENSE and complete synthetic set preserves order. The tests do not exhaust all possible answers or other catalogs.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    },
+    {
+      "claim": {
+        "id": "original-minimal-v23-full-profile-identity",
+        "kind": "claim",
+        "revision": 1
+      },
+      "claim_sha256": "592b44188776f83620ef92580d041a0552fb3e0200d77d95c0688cc496351d42",
+      "dependencies": [
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-profile-identity--1.json",
+          "sha256": "592b44188776f83620ef92580d041a0552fb3e0200d77d95c0688cc496351d42",
+          "source": {
+            "id": "v23-canonical-inspection-32",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+          "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+          "source": {
+            "id": "v23-canonical-inspection-1",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/clause_library.py",
+          "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+          "source": {
+            "id": "v23-canonical-inspection-5",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tools/generation_engine.py",
+          "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+          "source": {
+            "id": "v23-canonical-inspection-6",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "tests/test_v23_package_candidate.py",
+          "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+          "source": {
+            "id": "v23-canonical-inspection-7",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-attestation.json",
+          "sha256": "50caa90772428c52dd46255b60544947c59c8487096e6021874ff5c5cb379e12",
+          "source": {
+            "id": "v23-canonical-inspection-11",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
+          "sha256": "53ccfadc3ca2bb28c928878148b420fc1fa7edca19aedd6b049b6e1b4fdff1b7",
+          "source": {
+            "id": "v23-canonical-inspection-12",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+          "sha256": "8c77df3c0096e6fb10e5e26669adada1160664f24d2e95ee4be022045b610bf1",
+          "source": {
+            "id": "v23-canonical-inspection-13",
+            "kind": "source",
+            "revision": 1
+          }
+        },
+        {
+          "assessment": "directly inspected and applicable to the exact proposed package; implementation and test evidence is bounded to identified code and cases",
+          "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-whole-package.json",
+          "sha256": "8fed3fe8ca1fcbf462eeb2d85d71dbc5d7d17653b1329fa3806e4cc2e99750ab",
+          "source": {
+            "id": "v23-canonical-inspection-14",
+            "kind": "source",
+            "revision": 1
+          }
+        }
+      ],
+      "scope": {
+        "authority": "controlled-Git-source",
+        "edition": "original-minimal-v23-0.1.0",
+        "provenance": "sha256:d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+        "representation": "controlled-git-source-candidate",
+        "revision": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+      },
+      "statement": "The exact candidate rules identify one proposed active v23 composition profile; selection and legal effect remain separate.",
+      "targeted_challenge": "All four exact rules share profile key/version and active profile entity ID; active is proposed registry state, not selected publication or legal effect.",
+      "verification": {
+        "applicability": "Bounded one-offeror, entire-file, complete-authority proposed v23 package and pinned implementation only.",
+        "authenticity": "Pinned local Git artifacts and predecessor object were directly inspected; candidate authority only.",
+        "conclusion": "supported as a bounded proposed-package composition or identity description; provisional pending independent review",
+        "contradiction": "No contrary result in inspected bounded cases; universal runtime behavior and actual rights are untested.",
+        "integrity": "Predecessor and canonical hashes, parsed-object equality, canonical encoding, semantic fingerprint, and focused tests passed.",
+        "interpretation": "All four exact rules share profile key/version and active profile entity ID; active is proposed registry state, not selected publication or legal effect.",
+        "relevance": "Exact claim revision and matching canonical component were checked."
+      }
+    }
+  ],
+  "authority_hypothesis": "Primary project candidate artifacts and implementation support bounded descriptive composition claims; they do not establish external rights.",
+  "canonical_cross_checks": [
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-coverage.json",
+      "canonical_sha256": "f44aa46d3d39a57df30cfcfa2511393018fdc7aa8b8ca9c2789f7c0720582fc0",
+      "claim": {
+        "id": "original-minimal-v23-full-coverage-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-composition--1.json",
+      "claim_sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+      "semantic_fingerprint": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55"
+    },
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-grant.json",
+      "canonical_sha256": "2c4dd902dd63f5f322a1a24e49f8dfe0e50e6e43b6f959aa0e563d5f59504307",
+      "claim": {
+        "id": "original-minimal-v23-full-grant-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-composition--1.json",
+      "claim_sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+      "semantic_fingerprint": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3"
+    },
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+      "canonical_sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
+      "claim": {
+        "id": "original-minimal-v23-full-risk-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-composition--1.json",
+      "claim_sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+      "semantic_fingerprint": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9"
+    },
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-attestation.json",
+      "canonical_sha256": "50caa90772428c52dd46255b60544947c59c8487096e6021874ff5c5cb379e12",
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-attestation-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-attestation-composition--1.json",
+      "claim_sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+      "semantic_fingerprint": "9022246a35d0e74d4788f74030cc5627953edc736f7a9391861d5ca6debca940"
+    },
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
+      "canonical_sha256": "53ccfadc3ca2bb28c928878148b420fc1fa7edca19aedd6b049b6e1b4fdff1b7",
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-authority-review-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-review-composition--1.json",
+      "claim_sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+      "semantic_fingerprint": "acdd2853e3e4f92a34bc65f96204100096998779e36ae4be8cb9f9404de60bc2"
+    },
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+      "canonical_sha256": "8c77df3c0096e6fb10e5e26669adada1160664f24d2e95ee4be022045b610bf1",
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-coverage-required-composition--1.json",
+      "claim_sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+      "semantic_fingerprint": "0723a4c88fa1a614590321c72d015f2c1ed44529ee1dbcb97e5dddf0d944e2b1"
+    },
+    {
+      "canonical_encoding": true,
+      "canonical_path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-whole-package.json",
+      "canonical_sha256": "8fed3fe8ca1fcbf462eeb2d85d71dbc5d7d17653b1329fa3806e4cc2e99750ab",
+      "claim": {
+        "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+        "revision": 1
+      },
+      "claim_path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-whole-package-composition--1.json",
+      "claim_sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b",
+      "parsed_object_equal": true,
+      "predecessor_path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+      "semantic_fingerprint": "40b0ce3a68b2be1994829bd04915e9dee751ce2524fd100b2eeaf63b08640a73"
+    }
+  ],
+  "capture": "exec-97a29d3a-bffc-42e7-9286-289e04186a7f",
+  "completed": "2026-12-15T11:03:25.418229Z",
+  "discovery_cutoff": "2026-12-15T11:03:25.418249Z",
+  "excluded": [
+    "Three unresolved clause-reuse claims",
+    "Production selection, release qualification, external wording rights and legal effect"
+  ],
+  "execution": "01a27955-8ad1-75d0-a065-98dc5f999f2f",
+  "harness": "Codex Desktop exec_command",
+  "input_commit": "714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c",
+  "limitations": [
+    "Synthetic test outputs are not production LICENSE outputs or a proof for all answer combinations.",
+    "The three wording-rights clause-reuse claims remain unresolved and outside this correction.",
+    "Caller confirmation is not evidence of actual copyright title, contribution inventory, or downstream compliance.",
+    "No independent review, disposition, release selection, or publication is made here."
+  ],
+  "model": "GPT-6 (session model)",
+  "observation": {
+    "assembler_clauses": 3,
+    "assembler_rules": 4,
+    "exit_code": 0,
+    "method": "Pinned assembler plus four focused synthetic unittest cases, including canonical equivalence, attestation revision, partial units, and invalid coverage rows.",
+    "test_command": "python -m unittest tests.test_v23_package_candidate.V23PackageCandidateTests.test_canonical_projection_admits_exact_unchanged_records tests.test_v23_package_candidate.V23PackageCandidateTests.test_authority_assertion_is_revocable_and_not_inferred_from_names tests.test_v23_package_candidate.V23PackageCandidateTests.test_every_partial_v23_unit_set_is_withheld tests.test_v23_package_candidate.V23PackageCandidateTests.test_root_path_list_rejects_injection_and_ambiguity -v",
+    "test_output": "test_canonical_projection_admits_exact_unchanged_records (tests.test_v23_package_candidate.V23PackageCandidateTests.test_canonical_projection_admits_exact_unchanged_records) ... ok\ntest_authority_assertion_is_revocable_and_not_inferred_from_names (tests.test_v23_package_candidate.V23PackageCandidateTests.test_authority_assertion_is_revocable_and_not_inferred_from_names) ... ok\ntest_every_partial_v23_unit_set_is_withheld (tests.test_v23_package_candidate.V23PackageCandidateTests.test_every_partial_v23_unit_set_is_withheld) ... ok\ntest_root_path_list_rejects_injection_and_ambiguity (tests.test_v23_package_candidate.V23PackageCandidateTests.test_root_path_list_rejects_injection_and_ambiguity) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.274s\n\nOK\n"
+  },
+  "policy": {
+    "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+    "revision": "SCES-1.0",
+    "sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+  },
+  "projection_predecessor_commit": "07af823a4a56d7431e6a3a2636d69923e0bc131d",
+  "revalidation_triggers": [
+    "Any change to canonical or source bytes, semantic fingerprints, implementation, profile selection, or contradictory test result.",
+    "New evidence about external wording rights or offeror authority."
+  ],
+  "schema": "software-commons/v23-canonical-composition-research-successor-v1",
+  "scope": "Eight unchanged v23 composition/rule/profile claim revisions only; exact canonical projection and pinned local implementation.",
+  "source_inspections": "research/adaptive-engines/v23-production-admission/research-source-inspections.jsonl",
+  "source_inspections_sha256": "557277fd5a2897da1907ec9b92b11cfb50842d8908e56cff3aceb7e1f5a1f080",
+  "sources": [
+    {
+      "accessed": "2026-12-15T11:03:24.793904Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 10296,
+      "path": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-1",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.794242Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 7026,
+      "path": "research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-2",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.794613Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 143,
+      "path": "licensing/clauses/v1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-3",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "c1c32cbc9752ada8ba1a49ee4b3bd748452ba05a3db0eb0121f7097160e62e9d",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.794831Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 12261,
+      "path": "tools/clause_records.py",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-4",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "ac41e483adba19c700d29f03909b209c9605c48707b20706af18d4f91696bbf7",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.795062Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 63879,
+      "path": "tools/clause_library.py",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-5",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.795395Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 64419,
+      "path": "tools/generation_engine.py",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-6",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.795682Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 15882,
+      "path": "tests/test_v23_package_candidate.py",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-7",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "8facd27bf8db87524c27382a6e951fa61cb6c1e2f8d6293cd0132cfc51726c0e",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.795918Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1769,
+      "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-coverage.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-8",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "f44aa46d3d39a57df30cfcfa2511393018fdc7aa8b8ca9c2789f7c0720582fc0",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.796135Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 4387,
+      "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-grant.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-9",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "2c4dd902dd63f5f322a1a24e49f8dfe0e50e6e43b6f959aa0e563d5f59504307",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.796313Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1761,
+      "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-10",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.796486Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 872,
+      "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-attestation.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-11",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "50caa90772428c52dd46255b60544947c59c8487096e6021874ff5c5cb379e12",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.796650Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 796,
+      "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-12",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "53ccfadc3ca2bb28c928878148b420fc1fa7edca19aedd6b049b6e1b4fdff1b7",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.796811Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 677,
+      "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-coverage-required.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-13",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "8c77df3c0096e6fb10e5e26669adada1160664f24d2e95ee4be022045b610bf1",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.796968Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 783,
+      "path": "research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-whole-package.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-14",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "8fed3fe8ca1fcbf462eeb2d85d71dbc5d7d17653b1329fa3806e4cc2e99750ab",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.797150Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1425,
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-coverage.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-15",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "2829b9d5f17ca286dfe1933510c7ecd9fbedf13d6c409fe1e963ca60152da3dc",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.797338Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 3494,
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-grant.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-16",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "b6c54df8b2bd970a58426ba8d03fd5336acf8043c11c145acbacb961bc58b583",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.797518Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1436,
+      "path": "research/adaptive-engines/v23-full-package-qualification/records/original-minimal-v23-risk.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-17",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "cfc95cc89c8c2b19d008fdbfc195d2f5d7d0a9131459c13f295023b5d2fc01d6",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.797681Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 769,
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-attestation.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-18",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "21d3aa1ded7e0e2dfd05c4631bb5d1642d7270423284ce473de1237c9f1b074f",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.797842Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 693,
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-authority-review.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-19",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "ecf5837ba6b0eafd5bbc1cd735f465a4b1594a1780b005ae10577ef4d8b14f6b",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798008Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 579,
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-coverage-required.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-20",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "3f62eaa2c30a79e26e8babc9576d3bf48752ea371f98d19cec68e985c01078f0",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798166Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 677,
+      "path": "research/adaptive-engines/v23-full-package-qualification/rules/original-minimal-v23-whole-package.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-21",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "eec50f9ec8915175b11bd67e7400f4ec907938a246682a24e17d99b9dfee3129",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798314Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1081,
+      "path": "sces/artifacts/original-minimal-v23/01-grant.txt",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-22",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798458Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 308,
+      "path": "sces/artifacts/original-minimal-v23/02-risk.txt",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-23",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798600Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 181,
+      "path": "sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-24",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798787Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 2065,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-25",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.798979Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 2031,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-26",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.799155Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 2005,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-27",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.799346Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1995,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-attestation-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-28",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.799536Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1923,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-review-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-29",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.799715Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1890,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-coverage-required-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-30",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.799894Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1895,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-whole-package-composition--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-31",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b",
+      "type": "local-pinned-Git-artifact"
+    },
+    {
+      "accessed": "2026-12-15T11:03:24.800317Z",
+      "authority": "Exact proposed candidate or implementation at input commit; no external legal authority",
+      "bytes": 1504,
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-profile-identity--1.json",
+      "preservation": "retained in Git checkout",
+      "ref": {
+        "id": "v23-canonical-inspection-32",
+        "kind": "source",
+        "revision": 1
+      },
+      "reuse_restriction": "research packet only; no conclusion about external wording rights",
+      "sha256": "592b44188776f83620ef92580d041a0552fb3e0200d77d95c0688cc496351d42",
+      "type": "local-pinned-Git-artifact"
+    }
+  ],
+  "started": "2026-12-15T11:03:24.727236Z",
+  "status": "provisional-research-only"
+}

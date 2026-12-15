@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "original-minimal-v23-clause-library-implementation",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "tools/clause_library.py",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition-original-minimal-v23-clause-library-implementation",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}
