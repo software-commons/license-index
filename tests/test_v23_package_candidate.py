@@ -10,8 +10,10 @@ from zipfile import ZipFile
 from io import BytesIO
 
 from tools.clause_library import ClauseLibrary, ClauseError
+from tools.clause_records import assemble_clause_catalog
 from tools.generation_engine import GenerationSession, GenerationError
 from tools.licensing_framework import AttributeDefinition
+from tools.records import encode
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +58,25 @@ def fixture(*, records_dir=RECORDS, rule_paths=RULES):
 
 
 class V23PackageCandidateTests(unittest.TestCase):
+    def test_canonical_projection_admits_exact_unchanged_records(self):
+        projection = ROOT / "research/adaptive-engines/v23-production-admission"
+        manifest = json.loads((projection / "MANIFEST.json").read_bytes())
+        predecessor = manifest["predecessor"]
+        self.assertEqual(sha256((ROOT / predecessor["path"]).read_bytes()).hexdigest(),
+                         predecessor["sha256"])
+        production = {}
+        for row in manifest["records_and_rules"]:
+            source = (ROOT / row["research_path"]).read_bytes()
+            canonical = (ROOT / row["canonical_path"]).read_bytes()
+            self.assertEqual(sha256(source).hexdigest(), row["research_sha256"])
+            self.assertEqual(sha256(canonical).hexdigest(), row["canonical_sha256"])
+            self.assertEqual(json.loads(source), json.loads(canonical))
+            self.assertEqual(encode(json.loads(canonical)), canonical)
+            production[row["production_path"]] = canonical
+        catalog = assemble_clause_catalog(
+            (ROOT / "licensing/clauses/v1.json").read_bytes(), production)
+        self.assertEqual((len(catalog["clauses"]), len(catalog["rules"])), (3, 4))
+
     def test_successor_supporting_coverage_unit_renders_without_claiming_a_duty(self):
         successor = ROOT / "research/adaptive-engines/v23-full-package-qualification"
         manifest = json.loads((successor / "MANIFEST.json").read_text(encoding="utf-8"))
