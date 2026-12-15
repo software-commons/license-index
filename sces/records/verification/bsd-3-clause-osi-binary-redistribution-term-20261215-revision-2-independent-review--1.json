@@ -1,0 +1,91 @@
+{
+  "acquisitions": [
+    {
+      "capture": "cua_repl:chrome-tab-774074068:osi-657",
+      "dependency": {
+        "id": "bsd-3-clause-osi-binary-redistribution-term-20261215-publisher-source",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://opensource.org/wp-json/wp/v2/license/657",
+      "retrieved_at": "2026-12-15T02:36:04Z",
+      "sha256": "fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a",
+      "source": {
+        "id": "bsd-3-clause-osi-live-publication-20261215",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "dependency": {
+        "id": "bsd-3-clause-osi-binary-redistribution-term-20261215-edition-identity",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The selected historical identity binds this exact OSI edition and canonical full-response digest. Fresh envelope bytes differ, while the independently rehashed operative span equals the historical cited digest; no whole-response equality is asserted."
+    },
+    {
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "dependency": {
+        "id": "bsd-3-clause-osi-binary-redistribution-term-20261215-publisher-source",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Fresh official OSI API response digest, operative span, and numbered form condition independently rehash; BSD-3 additionally carries its third no-endorsement condition. The term stays conditional and work adoption remains unproved."
+    }
+  ],
+  "challenge": {
+    "method": "Independently reopened official OSI posts 373 and 657 after the frozen research commit, rehashed complete responses and all seven operative/form/endorsement spans, checked historical edition identity, tested swapped editions and source/binary routes, and reviewed all 66 matrix rows and 47 negative probes.",
+    "results": "No contrary clause or edition mismatch appeared. BSD-2 lacks the endorsement condition; BSD-3 includes it. The numbered notice routes and conditional scope survive reconstruction. Whole-response historical/current equality and work-specific adoption remain unestablished.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "bsd-3-clause-osi-binary-redistribution-term-20261215",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "f066c112582dbd881d2e350f16fbe8b8733e160c10f9db52955fa22ce5826d83",
+  "conclusion": "supported",
+  "id": "bsd-3-clause-osi-binary-redistribution-term-20261215-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The OSI publication is a documentary template; no particular work's adoption or compliance is established.",
+    "The historical and current complete API responses differ; the identity bridge is bounded to the exactly rehashed operative passage.",
+    "Patent, trademark, compatibility, enforceability, and license-text redistribution rights remain outside this claim.",
+    "The complete 66-attribute research matrix is not a production-qualified profile."
+  ],
+  "phase": "independent-review",
+  "reasoning": "OSI BSD-3-Clause permits redistribution in the specified binary form under its own numbered notice route. The source and binary routes are distinct; only BSD-3 includes the endorsement restriction.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-15T02:45:54Z",
+    "execution": "01a27784-5ac4-7b63-94e8-921659437a8d",
+    "harness": "codex-desktop 0.178.0-alpha.5",
+    "model": "GPT-6",
+    "started": "2026-12-15T02:24:52Z",
+    "trace": {
+      "path": "sces/artifacts/bsd-common-full-profile-independent-review-20261215/01a27784-5ac4-7b63-94e8-921659437a8d-source-receipts.jsonl",
+      "sha256": "7299355da3a60c23deb38afec5453400dab5291c8af8d83b91136f7da6ff5a8c"
+    }
+  }
+}
