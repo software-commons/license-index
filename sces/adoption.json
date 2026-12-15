@@ -29,6 +29,7 @@
     "composition-profile-identity": {"scope_dimensions": ["authority", "revision"], "categories": ["documented"], "targeted_review": true},
     "clause-meaning": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "clause-reuse": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "rights-holder", "reuse-action"], "categories": ["normative", "derived"], "targeted_review": true},
+    "project-risk-acceptance": {"scope_dimensions": ["clause-id", "clause-version", "text-revision", "rights-holder", "reuse-action", "decision-revision"], "categories": ["documented"], "targeted_review": true},
     "clause-composition": {"scope_dimensions": ["clause-id", "clause-version", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true},
     "rule-composition": {"scope_dimensions": ["profile-key", "profile-version", "rule-id", "rule-version", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true},
     "license-equivalence": {"scope_dimensions": ["edition", "representation", "spec-revision"], "categories": ["normative", "derived"], "targeted_review": true}

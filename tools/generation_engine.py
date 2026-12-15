@@ -951,6 +951,10 @@ class GenerationSession:
 
     def package(self):
         """Preview all package content without writing files."""
+        with self.library.composition_guard():
+            return self._package_locked()
+
+    def _package_locked(self):
         self._require_selected_library()
         spec = self.specification()
         analysis = self.analyze()
@@ -1017,7 +1021,9 @@ class GenerationSession:
         }
         report = {
             "schema_version": "1.0.0", "status": status,
-            "issues": analysis["issues"], "risks": analysis["risks"],
+            "issues": analysis["issues"],
+            "risks": [*analysis["risks"], *self.library.wording_risk_disclosures(
+                clause["id"] for clause in composition["clauses"])],
             "unanswered_categories": analysis["unanswered_categories"],
             "unanswered_attributes": unanswered,
             "unsupported_provisions": composition["unsupported"],
@@ -1032,7 +1038,14 @@ class GenerationSession:
                    "existing_alternative": equivalents[0] if len(equivalents) == 1 else None}
         from .generated_schema import validate_generated_package
         from .records import ROOT
-        validate_generated_package(package, ROOT)
+        validate_generated_package(
+            package, ROOT, library=self.library, expected_composition=composition)
+        # The lock excludes concurrent withdrawal through the final output
+        # check. If a deadline passed while rendering, recompute without it.
+        if license_text is not None and not all(
+                self.library._reuse_current(self.library.clauses[row["id"]])
+                for row in composition["clauses"]):
+            return self._package_locked()
         return package
 
     to_dict = state
@@ -1044,18 +1057,25 @@ class GenerationSession:
         _check(package["status"] in permitted, "package is incomplete or unsupported")
         from .generated_schema import validate_generated_package
         from .records import ROOT
-        validate_generated_package(package, ROOT)
-        return {
+        validate_generated_package(package, ROOT, library=self.library)
+        files = {
             "LICENSE": package["LICENSE"].encode("utf-8"),
             "license.json": encode(package["license.json"]),
             "summary.txt": package["summary.txt"].encode("utf-8"),
             "provenance.json": encode(package["provenance.json"]),
             "review.json": encode(package["review.json"]),
         }
+        clause_ids = tuple(row["id"] for row in package["provenance.json"]["clauses"])
+        return files, clause_ids
 
     def package_archive(self, *, allow_synthetic=False):
         """Return reproducible ZIP bytes containing the complete package."""
-        files = self._package_files(allow_synthetic=allow_synthetic)
+        with self.library.composition_guard():
+            data, _ = self._package_archive_locked(allow_synthetic=allow_synthetic)
+            return data
+
+    def _package_archive_locked(self, *, allow_synthetic=False):
+        files, clause_ids = self._package_files(allow_synthetic=allow_synthetic)
         buffer = BytesIO()
         with ZipFile(buffer, "w") as archive:
             for name, content in files.items():
@@ -1063,18 +1083,31 @@ class GenerationSession:
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, content, compress_type=ZIP_STORED)
-        return buffer.getvalue()
+        _check(all(self.library._reuse_current(self.library.clauses[identifier])
+                   for identifier in clause_ids),
+               "bounded wording-risk decision expired during package construction")
+        return buffer.getvalue(), clause_ids
 
     def install_archive(self, output: Path, *, force=False, dry_run=False,
                         allow_synthetic=False, source_root: Path | None = None):
         """Publish the whole package as one protected atomic file write."""
+        with self.library.composition_guard():
+            return self._install_archive_locked(
+                output, force=force, dry_run=dry_run,
+                allow_synthetic=allow_synthetic, source_root=source_root)
+
+    def _install_archive_locked(self, output: Path, *, force=False, dry_run=False,
+                                allow_synthetic=False, source_root: Path | None = None):
         from .distribution import validate_build_destination
         from .records import ROOT
-        data = self.package_archive(allow_synthetic=allow_synthetic)
+        data, clause_ids = self._package_archive_locked(allow_synthetic=allow_synthetic)
         output = Path(output)
         _check(output.suffix.lower() == ".zip", "package archive needs a .zip target")
         validate_build_destination(Path(source_root) if source_root is not None else ROOT,
                                    output)
+        _check(all(self.library._reuse_current(self.library.clauses[identifier])
+                   for identifier in clause_ids),
+               "bounded wording-risk decision expired before package installation")
         preserved = write_license(output, data, force=force, dry_run=dry_run)
         return {"output": str(output), "dry_run": dry_run,
                 "written": not dry_run, "sha256": sha256(data).hexdigest(),

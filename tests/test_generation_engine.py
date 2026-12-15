@@ -5,6 +5,7 @@ from itertools import product
 from random import Random
 import json
 from pathlib import Path
+from threading import Event, Thread
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -109,6 +110,13 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertEqual(package["status"], "synthetic-test-only")
         self.assertEqual(package["LICENSE"],
                          "Recipients may run this listed work.\n\nCoverage: src/main.py\n")
+        # A supporting unit can become ineligible after the session begins.
+        # Dependency expansion must recheck it before emitting either unit.
+        with patch.object(active.library, "_reuse_current",
+                          side_effect=lambda row: row["id"] != "coverage-form"):
+            withdrawn = active.package()
+        self.assertIsNone(withdrawn["LICENSE"])
+        self.assertEqual(withdrawn["status"], "unsupported")
         with self.assertRaisesRegex(ClauseError, "supporting clause needs an operative parent"):
             ClauseLibrary({**data, "clauses": [support]},
                           selected_claims=SELECTED, synthetic=True)
@@ -1605,11 +1613,113 @@ class ClauseTests(unittest.TestCase):
         self.assertIn("test-clause", checked(
             [identity, meaning, {**reuse, "category": "derived", "modality": "descriptive"},
              composition]).clauses)
-        with self.assertRaisesRegex(ClauseError, "conditional reuse finding"):
+        with self.assertRaisesRegex(ClauseError, "selected bounded-risk prerequisite"):
             checked([identity, meaning,
                      {**reuse, "modality": "conditional",
                       "conditions": ["Only after third-party rights are cleared."]},
                      composition])
+        risk_ref = {"kind": "claim", "id": "test-bounded-risk", "revision": 1}
+        risk_value = {
+            "schema": "software-commons/bounded-wording-risk-v1",
+            "decision": "accept-bounded-risk", "decision_sha256": "a" * 64,
+            "target_id": record["id"], "target_version": record["version"],
+            "text_sha256": record["text_sha256"],
+            "uses": ["compose", "commercial-redistribute"],
+            "owner_rights": "rights-held-only", "external_rights": "uncertain",
+            "adverse_claims": [],
+        }
+        risk = {**risk_ref, "subject": reuse["subject"],
+                "predicate": "project-risk-acceptance", "category": "documented",
+                "modality": "descriptive", "polarity": "affirmative",
+                "scope": {"clause-id": record["id"],
+                          "clause-version": record["version"],
+                          "text-revision": record["text_sha256"],
+                          "rights-holder": "synthetic-owner",
+                          "reuse-action": "compose", "decision-revision": "a" * 64},
+                "revalidation": {"due": "2099-01-01T00:00:00Z"},
+                "value": json.dumps(risk_value)}
+        bounded_reuse = {**reuse, "modality": "conditional",
+                         "conditions": [
+                             "Selected bounded project risk acceptance test-bounded-risk "
+                             "revision 1 applies to this exact wording and commercial composition."],
+                         "value": json.dumps({**json.loads(reuse["value"]),
+                                              "reuse_prerequisites": [
+                                                  {"kind": "selected-bounded-risk",
+                                                   "claim": risk_ref}]})}
+        bounded_library = checked([identity, meaning, bounded_reuse, composition, risk])
+        self.assertIn("test-clause", bounded_library.clauses)
+        disclosure = bounded_library.wording_risk_disclosures(["test-clause"])
+        self.assertEqual(len(disclosure), 1)
+        self.assertEqual(disclosure[0]["claim"], risk_ref)
+        self.assertIn("Third-party wording rights remain uncertain",
+                      disclosure[0]["message"])
+        synthetic_record = {**record, "synthetic_entity": {
+            **record["synthetic_entity"], "id": entity_id}}
+        synthetic_library = ClauseLibrary(
+            {**data, "clauses": [synthetic_record]},
+            selected_claims=[meaning, bounded_reuse, composition, risk], synthetic=True)
+        live = GenerationSession(
+            (definitions()[0],), synthetic_library,
+            knowledge_revision=REVISION, allow_synthetic=True,
+            context={"material": "software", "activity": "use"})
+        live.answer("category:usage", "specify")
+        live.answer("usage", "permit")
+        preview = live.package()
+        self.assertEqual(preview["status"], "synthetic-test-only")
+        self.assertIsNotNone(preview["LICENSE"])
+        self.assertEqual(preview["review.json"]["risks"][0]["claim"], risk_ref)
+        synthetic_library.withdraw_bounded_risk(risk_ref)
+        after_withdrawal = live.package()
+        self.assertEqual(after_withdrawal["status"], "unsupported")
+        self.assertIsNone(after_withdrawal["LICENSE"])
+        with self.assertRaisesRegex(ClauseError, "bounded-risk decision is not selected"):
+            checked([identity, meaning, bounded_reuse, composition])
+        with self.assertRaisesRegex(ClauseError, "reuse conditions differ"):
+            checked([identity, meaning, {**bounded_reuse,
+                    "conditions": ["Only after third-party rights are cleared."]},
+                    composition, risk])
+        with self.assertRaisesRegex(ClauseError, "decision scope differs"):
+            checked([identity, meaning, bounded_reuse, composition,
+                     {**risk, "scope": {**risk["scope"],
+                                        "rights-holder": "another-owner"}}])
+        for change, message in (
+            ({"text_sha256": "b" * 64}, "does not cover exact text"),
+            ({"uses": ["compose"]}, "does not cover exact text"),
+            ({"adverse_claims": ["competing claim"]}, "does not cover exact text"),
+        ):
+            with self.subTest(change=change), self.assertRaisesRegex(ClauseError, message):
+                checked([identity, meaning, bounded_reuse, composition,
+                         {**risk, "value": json.dumps({**risk_value, **change})}])
+        with self.assertRaisesRegex(ClauseError, "review has expired"):
+            checked([identity, meaning, bounded_reuse, composition,
+                     {**risk, "revalidation": {"due": "2000-01-01T00:00:00Z"}}])
+        entered, release, withdrawn = Event(), Event(), Event()
+        rendered = {}
+        original_compose = bounded_library._compose_locked
+        def slow_compose(*args, **kwargs):
+            entered.set()
+            self.assertTrue(release.wait(2))
+            return original_compose(*args, **kwargs)
+        with patch.object(bounded_library, "_compose_locked", side_effect=slow_compose):
+            composing = Thread(target=lambda: rendered.update(
+                bounded_library._compose_unchecked(
+                    {"usage": "permit"},
+                    context={"material": "software", "activity": "use"})), daemon=True)
+            withdrawing = Thread(target=lambda: (
+                bounded_library.withdraw_bounded_risk(risk_ref), withdrawn.set()), daemon=True)
+            composing.start()
+            self.assertTrue(entered.wait(2))
+            withdrawing.start()
+            try:
+                self.assertFalse(withdrawn.wait(0.02))
+            finally:
+                release.set()
+            composing.join(2)
+            withdrawing.join(2)
+        self.assertTrue(withdrawn.is_set())
+        self.assertIsNotNone(rendered.get("text"))
+        self.assertIsNone(bounded_library._compose_unchecked(
+            {"usage": "permit"}, context={"material": "software", "activity": "use"})["text"])
         for role, rows in (
             ("meaning", [identity, {**meaning, "modality": "conditional",
                                    "conditions": ["Only for the exact catalog scope."]},
@@ -2079,6 +2189,27 @@ class PackageTests(unittest.TestCase):
             if key != "qualification"}}
         with self.assertRaises(ValidationError):
             validate_generated_package(altered, root)
+
+    def test_selected_wording_risk_disclosure_cannot_be_removed_from_package(self):
+        from tools.generated_schema import validate_generated_package
+        current = self.ready()
+        package = current.package()
+        trusted = current._compose(current._effective_decisions())
+        notice = {"id": "wording-risk:usage-grant", "kind": "risk",
+                  "message": "Bounded wording risk remains."}
+        with patch.object(current.library, "wording_risk_disclosures",
+                          return_value=[notice]):
+            package["review.json"]["risks"].append(notice)
+            validate_generated_package(package, Path.cwd(), library=current.library,
+                                       expected_composition=trusted)
+            package["review.json"]["risks"].remove(notice)
+            with self.assertRaisesRegex(DataError, "wording-risk disclosures differ"):
+                validate_generated_package(package, Path.cwd(), library=current.library,
+                                           expected_composition=trusted)
+            package["provenance.json"]["clauses"] = []
+            with self.assertRaisesRegex(DataError, "differs from trusted composition"):
+                validate_generated_package(package, Path.cwd(), library=current.library,
+                                           expected_composition=trusted)
 
     def ready(self, *, equivalences=()):
         current = session(equivalences=equivalences)

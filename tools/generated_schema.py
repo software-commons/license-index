@@ -127,7 +127,8 @@ def _check(schema, value, definitions, path):
         _fails(f"{path} exceeds its maximum")
 
 
-def validate_generated_package(package, root: Path):
+def validate_generated_package(package, root: Path, *, library=None,
+                               expected_composition=None):
     """Validate the exact populated JSON members before serializing a ZIP."""
     for member, filename in _FILES.items():
         path = Path(root) / "schemas" / "domain" / filename
@@ -136,6 +137,23 @@ def validate_generated_package(package, root: Path):
         except (OSError, ValueError, UnicodeError) as error:
             raise DataError(f"generated package schema unavailable: {filename}") from error
         _check(schema, package[member], schema.get("$defs", {}), member)
+    if expected_composition is not None:
+        expected_rows = [{key: value for key, value in row.items() if key != "text"}
+                         for row in expected_composition["clauses"]]
+        expected_text = (expected_composition["text"]
+                         if package["status"] in {"ready", "synthetic-test-only"} else None)
+        if (package["provenance.json"]["clauses"] != expected_rows
+                or package["LICENSE"] != expected_text):
+            _fails("package text or provenance differs from trusted composition")
+    if library is not None:
+        rows = (expected_composition["clauses"] if expected_composition is not None
+                else package["provenance.json"]["clauses"])
+        clause_ids = [row["id"] for row in rows]
+        expected = library.wording_risk_disclosures(clause_ids)
+        actual = [row for row in package["review.json"]["risks"]
+                  if row.get("id", "").startswith("wording-risk:")]
+        if actual != expected:
+            _fails("review.json bounded wording-risk disclosures differ from selected clauses")
 
 
 def validate_licensing_snapshot(snapshot, root: Path):

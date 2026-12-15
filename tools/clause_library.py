@@ -7,9 +7,12 @@ Synthetic fixtures exercise the mechanism but must be identified as synthetic.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import re
+from threading import RLock
 from types import MappingProxyType
 from typing import Mapping
 
@@ -32,6 +35,7 @@ _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"
 _RULE_KINDS = {"contradiction", "risk", "require_answer",
                "require_attestation", "package_profile"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
+_RISK_DECISION_SCHEMA = "software-commons/bounded-wording-risk-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
 _CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",
                           "reuse-action", "rights-holder", "edition", "provenance",
@@ -153,7 +157,8 @@ class ClauseLibrary:
     _SEALED_RECORDS = frozenset({
         "selected_claims_digest", "eligible_entities_digest", "selected_claims",
         "eligible_entities", "clauses", "rules", "equivalences",
-        "knowledge_revision", "version", "synthetic", "_sealed",
+        "knowledge_revision", "version", "synthetic", "_risk_lock",
+        "_withdrawn_risk_claims", "_sealed",
     })
 
     def __setattr__(self, name, value):
@@ -173,8 +178,12 @@ class ClauseLibrary:
         _check(isinstance(self.knowledge_revision, str) and self.knowledge_revision,
                "clause library requires a pinned knowledge revision")
         self.synthetic = bool(synthetic)
+        self._risk_lock = RLock()
         self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
                                 for item in selected_claims}
+        # An adverse rights claim or withdrawn decision can invalidate live
+        # sessions immediately; a durable release correction is still required.
+        self._withdrawn_risk_claims = set()
         self.eligible_entities = {row["id"]: row for row in eligible_entities}
         self.clauses = {}
         for raw in data.get("clauses", ()):
@@ -286,20 +295,150 @@ class ClauseLibrary:
         if role == "reuse":
             _check(binding.get("reuse_scope") == "compose",
                    f"{label}: selected claim does not qualify composition rights")
-        _check(claim.get("modality") != "conditional" and not claim.get("conditions"),
-               f"{label}: conditional {role} finding requires a checked prerequisite gate")
+        conditional = claim.get("modality") == "conditional" or bool(claim.get("conditions"))
+        if role == "reuse" and conditional:
+            self._bounded_reuse_prerequisite(claim, binding, target, label)
+        else:
+            _check(not conditional,
+                   f"{label}: conditional {role} finding requires a checked prerequisite gate")
         if role == "composition":
             _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
                    or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
                    f"{label}: selected composition finding does not permit this clause assembly")
         if role == "reuse":
-            _check((claim["category"] == "normative" and claim.get("modality") == "permitted")
-                   or (claim["category"] == "derived" and claim.get("modality") == "descriptive"),
+            _check((claim["category"] == "normative"
+                    and claim.get("modality") in {"permitted", "conditional"})
+                   or (claim["category"] == "derived" and claim.get("modality") == "descriptive"
+                       and not conditional),
                    f"{label}: selected reuse finding does not permit composition")
         if role == "equivalence":
             _check(claim["category"] == "derived" and claim.get("modality") == "descriptive",
                    f"{label}: selected claim does not establish positive equivalence")
         return claim
+
+    def _bounded_reuse_prerequisite(self, reuse, binding, target, label):
+        """Require a separately selected, exact-byte owner risk acceptance."""
+        prerequisites = binding.get("reuse_prerequisites")
+        _check(reuse.get("category") == "normative"
+               and reuse.get("modality") == "conditional"
+               and isinstance(reuse.get("conditions"), list) and reuse["conditions"]
+               and isinstance(prerequisites, list) and len(prerequisites) == 1,
+               f"{label}: conditional reuse needs one selected bounded-risk prerequisite")
+        prerequisite = prerequisites[0]
+        _check(isinstance(prerequisite, dict)
+               and prerequisite.keys() == {"kind", "claim"}
+               and prerequisite["kind"] == "selected-bounded-risk",
+               f"{label}: invalid bounded-risk prerequisite")
+        key = _claim_ref_key(prerequisite["claim"])
+        required_condition = (
+            f"Selected bounded project risk acceptance {key[0]} revision {key[1]} "
+            "applies to this exact wording and commercial composition.")
+        _check(reuse["conditions"] == [required_condition],
+               f"{label}: reuse conditions differ from the checked prerequisite")
+        decision = self.selected_claims.get(key)
+        _check(isinstance(decision, dict)
+               and decision.get("predicate") == "project-risk-acceptance"
+               and decision.get("category") == "documented"
+               and decision.get("modality") == "descriptive"
+               and decision.get("polarity") == "affirmative"
+               and decision.get("subject") == reuse["subject"],
+               f"{label}: bounded-risk decision is not selected for this clause")
+        try:
+            value = json.loads(decision["value"], object_pairs_hook=unique_fields)
+        except (KeyError, TypeError, ValueError, DataError) as error:
+            raise ClauseError(f"{label}: invalid bounded-risk decision binding") from error
+        _check(isinstance(value, dict)
+               and value.keys() == {"schema", "decision", "decision_sha256",
+                                    "target_id", "target_version", "text_sha256",
+                                    "uses", "owner_rights", "external_rights",
+                                    "adverse_claims"}
+               and value["schema"] == _RISK_DECISION_SCHEMA
+               and value["decision"] == "accept-bounded-risk"
+               and isinstance(value["decision_sha256"], str)
+               and _HEX.fullmatch(value["decision_sha256"])
+               and value["target_id"] == target["target_id"]
+               and value["target_version"] == target["target_version"]
+               and value["text_sha256"] == target["text_sha256"]
+               and value["uses"] == ["compose", "commercial-redistribute"]
+               and value["owner_rights"] == "rights-held-only"
+               and value["external_rights"] == "uncertain"
+               and value["adverse_claims"] == [],
+               f"{label}: bounded-risk decision does not cover exact text and use")
+        scope = decision.get("scope")
+        _check(isinstance(scope, dict)
+               and scope.get("clause-id") == target["target_id"]
+               and scope.get("clause-version") == target["target_version"]
+               and scope.get("text-revision") == target["text_sha256"]
+               and scope.get("reuse-action") == "compose"
+               and scope.get("rights-holder") == reuse["scope"]["rights-holder"]
+               and scope.get("decision-revision") == value["decision_sha256"],
+               f"{label}: bounded-risk decision scope differs from clause")
+        _check(self._decision_current(decision),
+               f"{label}: bounded-risk decision review has expired")
+
+    def withdraw_bounded_risk(self, ref):
+        """Stop use in this library and its live sessions after contrary evidence."""
+        key = _claim_ref_key(ref)
+        decision = self.selected_claims.get(key)
+        _check(decision is not None and decision.get("predicate") == "project-risk-acceptance",
+               "cannot withdraw an unselected bounded-risk decision")
+        with self._risk_lock:
+            self._withdrawn_risk_claims.add(key)
+
+    @contextmanager
+    def composition_guard(self):
+        """Linearize a package with process-local bounded-risk withdrawal."""
+        with self._risk_lock:
+            yield
+
+    @staticmethod
+    def _decision_current(decision):
+        due = decision.get("revalidation", {}).get("due")
+        if not isinstance(due, str):
+            return False
+        try:
+            deadline = datetime.fromisoformat(due.replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        return deadline.tzinfo is not None and datetime.now(timezone.utc) < deadline
+
+    def _reuse_current(self, clause):
+        """Recheck dated prerequisites for long-lived generation sessions."""
+        reuse = self.selected_claims.get(_claim_ref_key(
+            _plain(clause["qualifications"]["reuse"])))
+        if reuse is None or reuse.get("modality") != "conditional":
+            return True
+        binding = json.loads(reuse["value"], object_pairs_hook=unique_fields)
+        ref = binding["reuse_prerequisites"][0]["claim"]
+        key = _claim_ref_key(ref)
+        decision = self.selected_claims.get(key)
+        return (key not in self._withdrawn_risk_claims and decision is not None
+                and self._decision_current(decision))
+
+    def wording_risk_disclosures(self, clause_ids):
+        """Expose selected bounded-risk decisions used by rendered clauses."""
+        disclosures = []
+        for identifier in sorted(set(clause_ids)):
+            clause = self.clauses[identifier]
+            reuse = self.selected_claims.get(_claim_ref_key(
+                _plain(clause["qualifications"]["reuse"])))
+            if reuse is None or reuse.get("modality") != "conditional":
+                continue
+            binding = json.loads(reuse["value"], object_pairs_hook=unique_fields)
+            ref = binding["reuse_prerequisites"][0]["claim"]
+            decision = self.selected_claims[_claim_ref_key(ref)]
+            value = json.loads(decision["value"], object_pairs_hook=unique_fields)
+            disclosures.append({
+                "id": f"wording-risk:{identifier}", "kind": "risk",
+                "message": ("This wording is composed under an owner-held grant and a bounded "
+                            "project risk decision. Third-party wording rights remain uncertain. "
+                            "Stop affected use if a competing claim is identified."),
+                "qualification": "selected-sces" if not self.synthetic else "synthetic",
+                "claim": _plain(ref),
+                "decision_sha256": value["decision_sha256"],
+                "text_sha256": value["text_sha256"],
+            })
+        return disclosures
 
     def validate_variable(self, name, value, *, context=None, clause_ids=None,
                           any_match=False):
@@ -883,6 +1022,15 @@ class ClauseLibrary:
     def _compose_unchecked(self, decisions: Mapping[str, str], *, variables=None,
                            context=None, required_variables=(),
                            unavailable_variables=()):
+        with self.composition_guard():
+            return self._compose_locked(
+                decisions, variables=variables, context=context,
+                required_variables=required_variables,
+                unavailable_variables=unavailable_variables)
+
+    def _compose_locked(self, decisions: Mapping[str, str], *, variables=None,
+                        context=None, required_variables=(),
+                        unavailable_variables=()):
         """Internal renderer; GenerationSession applies the production gates."""
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
@@ -926,7 +1074,8 @@ class ClauseLibrary:
         # A revised answer can leave an old value in session state while a
         # different qualified alternative no longer needs that variable.
         eligible = [row for row in potential
-                    if not set(row["variables"]) & unavailable_variables]
+                    if not set(row["variables"]) & unavailable_variables
+                    and self._reuse_current(row)]
         choices = {
             pair: tuple(sorted((row["id"] for row in eligible if pair in row["expresses"]),
                                key=lambda identifier: (
@@ -975,7 +1124,8 @@ class ClauseLibrary:
             while pending:
                 identifier = pending.pop()
                 clause = self.clauses[identifier]
-                if set(clause["variables"]) & unavailable_variables:
+                if (set(clause["variables"]) & unavailable_variables
+                        or not self._reuse_current(clause)):
                     return None
                 if (any(decisions.get(attribute) != decision
                         for attribute, decision in clause["expresses"])
