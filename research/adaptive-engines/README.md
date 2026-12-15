@@ -31,6 +31,9 @@ including exact text and interaction checks.
 For new profile work, acquire each controlling edition once per research
 execution and assess its entire applicable question set before independent
 review. Freeze that research packet before starting its separate reviewer.
+Claim-level independent review starts only after exact claim, dependency,
+verification, and source-receipt bytes are frozen. An earlier source challenge
+can guide research but cannot qualify later records.
 Check source spans, claim digests, cross-record references, review chronology,
 and a prospective consumer projection together before invoking the expensive
 SCES release writer. Select a release when the packet closes a complete
