@@ -1,0 +1,39 @@
+{
+  "composition": "body.txt = 01-grant.txt + one LF + 02-risk.txt; 03-coverage-template.txt is separate",
+  "edition": "original-minimal-v23-0.1.0-draft",
+  "files": {
+    "01-grant.txt": {
+      "bytes": 1081,
+      "sha256": "b344df7f3def1c53d6da4660b5cde19fad249a9d26843b656887337ba549ffa4"
+    },
+    "02-risk.txt": {
+      "bytes": 308,
+      "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521"
+    },
+    "03-coverage-template.txt": {
+      "bytes": 181,
+      "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91"
+    },
+    "body.txt": {
+      "bytes": 1390,
+      "sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa"
+    },
+    "draft-final.json": {
+      "bytes": 388,
+      "sha256": "8de307144d075bfc076f5d7281e2622674b6c80c065dd5ab5d40a755333353b6"
+    },
+    "paragraph.txt": {
+      "bytes": 362,
+      "sha256": "1178dff75dddb78c47a0dbc2eac8d13d1151d3d74c12fa075df6af8c3decde13"
+    }
+  },
+  "limits": [
+    "No third-party rights, actual software title, legal effect or production release are established.",
+    "The exact grant and body differ from v22; unchanged risk and coverage retain their exact bytes."
+  ],
+  "owner_grant_custody_sha256": "a7e338f2e07bafa756eb11c01602ed543f27f0a9196953d1948e3aacfac17a44",
+  "private_custody_sha256": "c91c090f614548bd7932366a90b3abbb86a83dae82f2f3bb432f1d59ba598634",
+  "private_draft_prompt_sha256": "0a27aed5dc44e7efe528ea21de04bc0dd47b6af49620417a62ed9ba6f9c46e6d",
+  "status": "unselected original draft; no legal or SCES qualification asserted",
+  "version": 1
+}

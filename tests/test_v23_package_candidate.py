@@ -2,6 +2,7 @@
 
 import json
 from hashlib import sha256
+from itertools import combinations
 from pathlib import Path
 import unittest
 from zipfile import ZipFile
@@ -166,6 +167,28 @@ class V23PackageCandidateTests(unittest.TestCase):
                 self.assertTrue(any(
                     row.get("kind") == "incomplete-package-profile"
                     for row in package["review.json"]["unsupported_provisions"]))
+
+    def test_single_and_pair_decision_omissions_cannot_leave_a_partial_license(self):
+        decisions = (
+            "use_software", "commercial_use", "commercial_redistribution",
+            "modify_software", "share_modifications", "redistribute_source",
+            "redistribute_binary", "copyright_grant",
+            "provide_coverage_statement", "provide_license_text_with_copies",
+            "warranty_disclaimer", "liability_limit",
+        )
+        for count in (1, 2):
+            for omitted in combinations(decisions, count):
+                with self.subTest(omitted=omitted):
+                    session = fixture()
+                    for attribute in omitted:
+                        session.revise(attribute, "no_preference")
+                    session.answer("variable:OFFEROR_NAME", "ExampleOwner")
+                    session.answer("variable:RELEASE_ID", "release_1")
+                    session.answer("variable:COVERED_ROWS", "src/main.py")
+                    package = session.package()
+                    self.assertIsNone(package["LICENSE"])
+                    self.assertNotEqual(package["status"], "synthetic-test-only")
+                    self.assertTrue(package["review.json"]["unsupported_provisions"])
 
 
 if __name__ == "__main__":
