@@ -18,27 +18,27 @@
     {
       "attribute_id": "use_software",
       "category": "usage",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice expressly permits use of this software for any purpose.",
+      "rationale": "The notice expressly permits use of this software for any purpose. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
       "attribute_id": "commercial_use",
       "category": "commercial",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice permits use for any purpose with or without fee; the claim is confined to the stated copyright permission.",
+      "rationale": "The notice permits use for any purpose with or without fee; the claim is confined to the stated copyright permission. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -57,14 +57,14 @@
     {
       "attribute_id": "commercial_redistribution",
       "category": "commercial",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice permits distribution for any purpose with or without fee; product-specific noncopyright rights are outside scope.",
+      "rationale": "The notice permits distribution for any purpose with or without fee; product-specific noncopyright rights are outside scope. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -96,14 +96,14 @@
     {
       "attribute_id": "modify_software",
       "category": "modification",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice expressly permits modification of this software.",
+      "rationale": "The notice expressly permits modification of this software. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -122,27 +122,27 @@
     {
       "attribute_id": "redistribute_source",
       "category": "distribution",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice permits distribution of this software without a source-form exclusion; whether a particular source bundle is covered depends on its facts.",
+      "rationale": "The notice permits distribution of this software without a source-form exclusion; whether a particular source bundle is covered depends on its facts. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
       "attribute_id": "redistribute_binary",
       "category": "distribution",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice permits distribution of this software without a binary-form exclusion; whether a particular compiled bundle is covered depends on its facts.",
+      "rationale": "The notice permits distribution of this software without a binary-form exclusion; whether a particular compiled bundle is covered depends on its facts. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -278,14 +278,14 @@
     {
       "attribute_id": "copyright_grant",
       "category": "intellectual_property",
-      "provisional_state": "permit",
+      "provisional_state": "conditional",
       "evidence_span": {
         "part": "grant",
         "start": 59,
         "end": 178,
         "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The copyright notice is followed by an express permission to use, copy, modify, and distribute this software.",
+      "rationale": "The copyright notice is followed by an express permission to use, copy, modify, and distribute this software. This scoped answer presumes the actual work is covered by the exact pinned notice.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {

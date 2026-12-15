@@ -1,0 +1,15 @@
+{
+  "schema": "software-commons/zero-bsd-full-profile-mapping-method-v1",
+  "source_sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d",
+  "assessment_sha256": "e252a4bf1c91f281b1e2b1b88200fa38d7490e5d159f6bbb10e07400470b1d7e",
+  "edition": "zero-bsd-documentary-notice",
+  "question_framework": "licensing/attributes/v1.json version 1.2.0",
+  "procedure": [
+    "Inspect all 666 source bytes and assess every one of the 33 shared questions together.",
+    "Confine positive permissions and risk terms to software actually covered by this exact notice.",
+    "For not_addressed, assert only that the complete notice lacks the named express provision; do not infer a general legal permission or absence of outside duties.",
+    "Keep uncertain commercial product, modification-sharing, hosted-service and AI-training effects unresolved.",
+    "Map each scoped source term to its corresponding question without broadening activity, material, or conditions."
+  ],
+  "status": "research-candidate-only"
+}
