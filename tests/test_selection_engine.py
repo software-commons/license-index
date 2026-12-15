@@ -1187,6 +1187,32 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_profile_exposes_every_cell_without_promoting_missing_or_scoped_facts(self):
+        snapshot = KnowledgeSnapshot.from_fixture((
+            definition("use"), definition("share"), definition("notice")), (
+            {"id": "one", "name": "One", "facts": {
+                "use": "permit",
+                "share": {"state": "conditional", "scope": {
+                    "activity": "redistribute-source", "material": "covered-source"},
+                    "applicability": {"activity": "redistribute-source"}}}},
+            {"id": "exception", "name": "Exception", "kind": "exception"},
+        ))
+        session = SelectionSession(snapshot)
+        profile = session.inspect_profile("one")
+        self.assertEqual(profile["attribute_count"], 3)
+        self.assertEqual(profile["fact_bearing_attribute_count"], 2)
+        self.assertEqual(profile["scoped_fact_count"], 1)
+        self.assertEqual(profile["missing_fact_count"], 1)
+        cells = {cell["attribute_id"]: cell for cell in profile["cells"]}
+        self.assertEqual(cells["use"]["fact_status"], "unscoped_fact")
+        self.assertEqual(cells["share"]["fact_status"], "scoped_fact")
+        self.assertEqual(cells["share"]["required_context_dimensions"],
+                         ["activity", "material"])
+        self.assertEqual(cells["notice"]["fact_status"], "no_fact")
+        self.assertEqual(cells["notice"]["facts"], [])
+        with self.assertRaisesRegex(DataError, "unknown active license candidate"):
+            session.inspect_profile("exception")
+
     def test_explicit_omission_conflicts_when_conditioned_duty_scope_matches(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("notice", options=(
             "require", "explicit_absence", "no_preference")),), [{

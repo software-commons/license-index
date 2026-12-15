@@ -91,6 +91,9 @@ def parser():
         if command in {"choose", "generate"}:
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
+        if command == "choose":
+            sub.add_argument("--profile", metavar="CANONICAL_ID",
+                             help="inspect attribute evidence cells for one exact active license")
         if command == "generate":
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),

@@ -1245,6 +1245,23 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("1 excluded", human)
         self.assertNotIn("No further question can distinguish", human)
 
+    def test_choose_profile_mode_reports_exact_candidate_coverage(self):
+        parsed = parser().parse_args(["choose", "--profile", "one", "--json"])
+        self.assertEqual(parsed.profile, "one")
+        snapshot = KnowledgeSnapshot.from_fixture((
+            AttributeDefinition(id="use", category="synthetic", question="May people use it?",
+                                complexity=1, options=("permit", "no_preference")),
+            AttributeDefinition(id="notice", category="synthetic", question="Retain notice?",
+                                complexity=1, options=("require", "no_preference")),
+        ), ({"id": "one", "name": "One", "facts": {"use": "permit"}},))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=True, profile="one"))
+        self.assertIsNone(human)
+        self.assertEqual(result["attribute_count"], 2)
+        self.assertEqual(result["missing_fact_count"], 1)
+        self.assertEqual(result["cells"][1]["fact_status"], "no_fact")
+
     def test_choose_rejects_unevaluated_condition_on_unconditional_answer(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

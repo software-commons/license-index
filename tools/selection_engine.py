@@ -654,6 +654,46 @@ class SelectionSession:
             }
         return None
 
+    def inspect_profile(self, candidate_id: str):
+        """Expose every vocabulary cell for one exact canonical candidate.
+
+        This is an evidence inventory, not an answer to a user's licensing
+        question. In particular, a scoped or missing fact is not a general
+        permission, prohibition, or work-adoption finding.
+        """
+        candidate = next((item for item in self.snapshot.candidates
+                          if item.id == candidate_id and item.kind == "license"
+                          and item.state == "active"), None)
+        require(candidate is not None, f"unknown active license candidate: {candidate_id}")
+        cells = []
+        for definition in self.snapshot.definitions:
+            facts = candidate.facts.get(definition.id, ())
+            contexts = sorted({key for fact in facts for key in _required_context(fact)})
+            cells.append({
+                "attribute_id": definition.id,
+                "question": definition.question,
+                "fact_status": ("no_fact" if not facts else
+                                "scoped_fact" if contexts else "unscoped_fact"),
+                "required_context_dimensions": contexts,
+                "facts": [fact.to_dict() for fact in facts],
+            })
+        return {
+            "candidate_id": candidate.id,
+            "name": candidate.name,
+            "edition": candidate.edition,
+            "identifiers": list(candidate.identifiers),
+            "knowledge_revision": self.snapshot.revision,
+            "knowledge_qualification": self.snapshot.qualification,
+            "question_vocabulary_qualification": self.snapshot.question_vocabulary_qualification,
+            "attribute_count": len(cells),
+            "fact_bearing_attribute_count": sum(cell["fact_status"] != "no_fact"
+                                                for cell in cells),
+            "scoped_fact_count": sum(cell["fact_status"] == "scoped_fact" for cell in cells),
+            "missing_fact_count": sum(cell["fact_status"] == "no_fact" for cell in cells),
+            "cells": cells,
+            "coverage_note": "Fact presence does not establish a general right, actual work adoption, or a complete decision-grade profile.",
+        }
+
     def inspect_candidates(self):
         active = self._active_answers()
         population = [item for item in self.snapshot.candidates

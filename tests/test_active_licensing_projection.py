@@ -58,6 +58,16 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
             question_vocabulary_qualification="frozen-source-unselected",
         )
         self.assertEqual(len(snapshot.candidates), 542)
+        profile_session = SelectionSession(snapshot)
+        for candidate_id, selected_count in (
+            ("6d40c30920c5434180c57b6427650087", 20),
+            ("54669bcd564c48e2a4dbabb63ab115c5", 21),
+        ):
+            profile = profile_session.inspect_profile(candidate_id)
+            self.assertEqual(profile["attribute_count"], 33)
+            self.assertEqual(profile["fact_bearing_attribute_count"], selected_count)
+            self.assertEqual(profile["missing_fact_count"], 33 - selected_count)
+            self.assertEqual(profile["knowledge_qualification"], "selected-sces")
         scenarios = (
             ("promotional_name_use", None,
              {"activity": "endorse-or-promote-derived-products",

@@ -835,6 +835,21 @@ def _format_selection(result):
 def choose_command(catalog, args):
     snapshot, provenance = load_knowledge(catalog, args.policy)
     session = SelectionSession(snapshot)
+    if getattr(args, "profile", None) is not None:
+        require(args.answers is None, "--profile cannot be combined with --answers")
+        profile = session.inspect_profile(args.profile)
+        if args.json:
+            return profile, None
+        lines = [f"{profile['name']} ({profile['candidate_id']})",
+                 f"Knowledge: {profile['knowledge_revision']} [{profile['knowledge_qualification']}]",
+                 f"Fact-bearing cells: {profile['fact_bearing_attribute_count']}/{profile['attribute_count']}; "
+                 f"scoped: {profile['scoped_fact_count']}; no fact: {profile['missing_fact_count']}"]
+        for cell in profile["cells"]:
+            scope = ("; context: " + ", ".join(cell["required_context_dimensions"])
+                     if cell["required_context_dimensions"] else "")
+            lines.append(f"{cell['attribute_id']}: {cell['fact_status']}{scope}")
+        lines.append(profile["coverage_note"])
+        return profile, "\n".join(lines)
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")
         operation = action.get("action", "answer")
