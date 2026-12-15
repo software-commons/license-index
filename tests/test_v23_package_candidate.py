@@ -13,7 +13,9 @@ from tools.licensing_framework import AttributeDefinition
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "research/adaptive-engines/v23-package-candidate/records"
-RULE = ROOT / "research/adaptive-engines/v23-package-candidate/rules/original-minimal-v23-coverage-required.json"
+RULES = tuple(ROOT / "research/adaptive-engines/v23-package-candidate/rules" / name
+              for name in ("original-minimal-v23-coverage-required.json",
+                           "original-minimal-v23-authority-review.json"))
 
 
 def fixture():
@@ -27,8 +29,8 @@ def fixture():
     for row in records:
         for value in row["qualifications"].values():
             references.extend(value if isinstance(value, list) else [value])
-    rule = json.loads(RULE.read_text())
-    references.append(rule["qualification"])
+    rules = [json.loads(path.read_text()) for path in RULES]
+    references.extend(rule["qualification"] for rule in rules)
     decisions = {item["attribute"]: item["decision"]
                  for row in records for item in row["expresses"]}
     definitions = tuple(AttributeDefinition(
@@ -36,7 +38,7 @@ def fixture():
         options=(decision, "no_preference")) for key, decision in decisions.items())
     library = ClauseLibrary({"schema_version": "1.0.0",
                              "knowledge_revision": "v23-synthetic-preview",
-                             "clauses": records, "rules": [rule], "equivalences": []},
+                             "clauses": records, "rules": rules, "equivalences": []},
                             selected_claims=references, synthetic=True)
     session = GenerationSession(definitions, library,
                                 knowledge_revision="v23-synthetic-preview",
@@ -56,6 +58,10 @@ class V23PackageCandidateTests(unittest.TestCase):
         session.answer("variable:COVERED_ROWS", "src/main.py\nsrc/util.py")
         package = session.package()
         self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual([item["id"] for item in package["review.json"]["risks"]],
+                         ["original-minimal-v23-authority-review"])
+        self.assertIn("third-party contributions",
+                      package["review.json"]["risks"][0]["message"])
         self.assertIn("Coverage statement\nOfferor: ExampleOwner", package["LICENSE"])
         self.assertIn("src/main.py\nsrc/util.py\nUnlisted files", package["LICENSE"])
         with ZipFile(BytesIO(session.package_archive(allow_synthetic=True))) as archive:
@@ -75,6 +81,12 @@ class V23PackageCandidateTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises((ClauseError, GenerationError)):
                 session.answer("variable:COVERED_ROWS", value)
         self.assertEqual(session.package()["status"], "unsupported")
+
+    def test_authority_review_rule_requires_the_bounded_grant_choice(self):
+        session = fixture()
+        session.revise("copyright_grant", "no_preference")
+        self.assertNotIn("original-minimal-v23-authority-review",
+                         [item.get("id") for item in session.analyze()["risks"]])
 
 
 if __name__ == "__main__":
