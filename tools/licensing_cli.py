@@ -729,6 +729,11 @@ def _format_selection(result):
     evidence_label = labels[qualification]
     if result.get("question_vocabulary_qualification") == "frozen-source-unselected":
         lines.append("The question wording matches the release source, but has no selected SCES claim of its own.")
+    without_facts = result.get("candidates_without_decision_facts", 0)
+    if without_facts:
+        lines.append(
+            f"Evidence limit: {without_facts} active candidates have no selected decision-supporting facts. "
+            "They cannot be excluded by this release, so a unique recommendation is unavailable.")
     tiers = result["tiers"]
     lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
     if result["status"] == "no_substantive_answers":
@@ -878,6 +883,12 @@ def choose_command(catalog, args):
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
+        without_facts = session.progress()["candidates_without_decision_facts"]
+        if without_facts:
+            _print_line(
+                f"{without_facts} candidates have no selected decision-supporting facts. "
+                "This release cannot give a unique recommendation; type done at any time "
+                "to inspect the evidence gathered so far.")
         while True:
             question = session.next_question()
             if question is not None:

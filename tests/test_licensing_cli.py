@@ -231,6 +231,22 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("Keep the notice.", human)
         self.assertIn("In redistributed copies", human)
 
+    def test_selection_reports_irreducible_evidence_gap(self):
+        snapshot = KnowledgeSnapshot.from_fixture((
+            AttributeDefinition(id="use_software", category="usage",
+                                question="May recipients use it?", complexity=1,
+                                options=("permit", "prohibit", "no_preference")),
+        ), (
+            {"id": "known", "name": "Known", "facts": {"use_software": "permit"}},
+            {"id": "unknown", "name": "Unknown", "facts": {}},
+        ))
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["candidates_without_decision_facts"], 1)
+        self.assertIsNone(result["recommended"])
+        self.assertIn("unique recommendation is unavailable", _format_selection(result))
+
     def test_snapshot_contract_requires_selected_claim_and_reviewed_mapping(self):
         try:
             from jsonschema import ValidationError

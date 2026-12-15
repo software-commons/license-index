@@ -59,6 +59,7 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
         )
         self.assertEqual(len(snapshot.candidates), 542)
         profile_session = SelectionSession(snapshot)
+        self.assertEqual(profile_session.progress()["candidates_without_decision_facts"], 506)
         for candidate_id, selected_count in (
             ("6d40c30920c5434180c57b6427650087", 20),
             ("54669bcd564c48e2a4dbabb63ab115c5", 21),

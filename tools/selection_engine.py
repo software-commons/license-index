@@ -977,6 +977,11 @@ class SelectionSession:
             "knowledge_qualification": self.snapshot.qualification,
             "question_vocabulary_qualification": self.snapshot.question_vocabulary_qualification,
             "population_count": len(records), "candidate_count": len(eligible),
+            "candidates_without_decision_facts": sum(
+                candidate.kind == "license" and candidate.state == "active"
+                and not any(fact.state not in {"not_addressed", "unresolved", "inapplicable"}
+                            for facts in candidate.facts.values() for fact in facts)
+                for candidate in self.snapshot.candidates),
             "tiers": {tier: sum(item["tier"] == tier for item in records)
                       for tier in ("demonstrated", "conditional", "unresolved",
                                    "preference_conflict", "unassessed", "excluded")},
