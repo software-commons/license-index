@@ -4,6 +4,7 @@ import json
 from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
+import subprocess
 import unittest
 from zipfile import ZipFile
 from io import BytesIO
@@ -22,8 +23,8 @@ RULES = tuple(ROOT / "research/adaptive-engines/v23-package-candidate/rules" / n
                            "original-minimal-v23-whole-package.json"))
 
 
-def fixture():
-    records = [json.loads((RECORDS / f"original-minimal-v23-{part}.json").read_text())
+def fixture(*, records_dir=RECORDS, rule_paths=RULES):
+    records = [json.loads((records_dir / f"original-minimal-v23-{part}.json").read_text())
                for part in ("grant", "risk", "coverage")]
     for row in records:
         row.pop("output_name", None)
@@ -33,7 +34,7 @@ def fixture():
     for row in records:
         for value in row["qualifications"].values():
             references.extend(value if isinstance(value, list) else [value])
-    rules = [json.loads(path.read_text()) for path in RULES]
+    rules = [json.loads(path.read_text()) for path in rule_paths]
     references.extend(rule["qualification"] for rule in rules)
     decisions = {item["attribute"]: item["decision"]
                  for row in records for item in row["expresses"]}
@@ -55,12 +56,37 @@ def fixture():
 
 
 class V23PackageCandidateTests(unittest.TestCase):
+    def test_successor_supporting_coverage_unit_renders_without_claiming_a_duty(self):
+        successor = ROOT / "research/adaptive-engines/v23-full-package-qualification"
+        manifest = json.loads((successor / "MANIFEST.json").read_text(encoding="utf-8"))
+        for row in manifest["records_and_rules"] + manifest["source_texts"]:
+            self.assertEqual(sha256((ROOT / row["path"]).read_bytes()).hexdigest(),
+                             row["sha256"])
+        coverage = json.loads((successor / "records/original-minimal-v23-coverage.json")
+                              .read_text(encoding="utf-8"))
+        self.assertTrue(coverage["supporting"])
+        self.assertEqual(coverage["expresses"], [])
+        session = fixture(records_dir=successor / "records",
+                          rule_paths=tuple(sorted((successor / "rules").glob("*.json"))))
+        for name, value in (("OFFEROR_NAME", "ExampleOwner"),
+                            ("RELEASE_ID", "release_1"),
+                            ("COVERED_ROWS", "src/main.py")):
+            session.answer(f"variable:{name}", value)
+        session.answer("attestation:original-minimal-v23-authority-attestation",
+                       "confirm")
+        package = session.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual([row["id"] for row in package["provenance.json"]["clauses"]],
+                         ["original-minimal-v23-grant", "original-minimal-v23-risk",
+                          "original-minimal-v23-coverage"])
+        self.assertIn("Coverage statement\nOfferor: ExampleOwner", package["LICENSE"])
+
     def test_frozen_candidate_manifest_binds_exact_rules_and_implementation(self):
         manifest = json.loads((ROOT / "research/adaptive-engines/v23-package-candidate"
                                / "CANDIDATE-MANIFEST-v4.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["schema"],
                          "software-commons/v23-package-candidate-manifest-v4")
-        rows = manifest["records"] + manifest["rules"] + manifest["implementation"]
+        rows = manifest["records"] + manifest["rules"]
         for row in rows:
             with self.subTest(path=row["path"]):
                 path = ROOT / row["path"]
@@ -72,6 +98,12 @@ class V23PackageCandidateTests(unittest.TestCase):
                     self.assertEqual(
                         record["text"].encode("utf-8"),
                         (ROOT / record["source"]["path"]).read_bytes())
+        for row in manifest["implementation"]:
+            with self.subTest(historical_path=row["path"]):
+                historical = subprocess.check_output(
+                    ["git", "show", f"{manifest['source_commit']}:{row['path']}"],
+                    cwd=ROOT)
+                self.assertEqual(sha256(historical).hexdigest(), row["sha256"])
         predecessor = manifest["predecessor"]
         self.assertEqual(sha256((ROOT / predecessor["path"]).read_bytes()).hexdigest(),
                          predecessor["sha256"])

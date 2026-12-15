@@ -185,6 +185,10 @@ class ClauseLibrary:
             for dependency in (*clause["requires"], *clause["excludes"]):
                 _check(dependency in self.clauses,
                        f"{clause['id']}: missing clause dependency {dependency}")
+            if clause["supporting"]:
+                _check(any(clause["id"] in other["requires"] and not other["supporting"]
+                           for other in self.clauses.values()),
+                       f"{clause['id']}: supporting clause needs an operative parent")
         self._check_cycles()
         self.rules = tuple(self._validate_rule(row) for row in data.get("rules", ()))
         _check(len({row["id"] for row in self.rules}) == len(self.rules),
@@ -338,7 +342,7 @@ class ClauseLibrary:
 
     def _validate_clause(self, raw):
         _check(isinstance(raw, dict), "clause must be an object")
-        _check(raw.keys() <= (_CLAUSE_FIELDS | {"variable_contracts"}
+        _check(raw.keys() <= (_CLAUSE_FIELDS | {"variable_contracts", "supporting"}
                               | ({"synthetic_entity"} if self.synthetic else set())),
                "unsupported clause fields require qualified construction rules")
         identifier, version = raw.get("id"), raw.get("version")
@@ -386,8 +390,13 @@ class ClauseLibrary:
         _check(isinstance(source, dict) and bool(source),
                f"{identifier}: clause source provenance is required")
         expresses = tuple(_pair(pair) for pair in raw.get("expresses", ()))
-        _check(self.synthetic or bool(expresses),
-               f"{identifier}: operative clause must express a qualified decision")
+        supporting = raw.get("supporting", False)
+        _check(type(supporting) is bool, f"{identifier}: invalid supporting clause marker")
+        if supporting:
+            _check(not expresses, f"{identifier}: supporting clause cannot express one")
+        elif not self.synthetic:
+            _check(bool(expresses),
+                   f"{identifier}: operative clause must express a qualified decision")
         _check(len(expresses) == len({attribute for attribute, _ in expresses}),
                f"{identifier}: conflicting or duplicate decision binding")
         conditional_directions = {}
@@ -469,6 +478,7 @@ class ClauseLibrary:
         record_digest = _fingerprint({
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "expresses": list(expresses),
+            **({"supporting": True} if supporting else {}),
             "requires": list(requires), "excludes": list(excludes),
             "order": order, "variables": list(variables),
             **({"variable_contracts": contracts} if raw.get("variable_contracts") else {}),
@@ -489,6 +499,11 @@ class ClauseLibrary:
         meanings = tuple(self._selected(
             ref, f"{identifier} meaning", role="meaning",
             target=binding_target, subject=subject) for ref in meaning_refs)
+        if supporting and not self.synthetic:
+            _check(len(meanings) == 1 and meanings[0].get("category") == "derived"
+                   and meanings[0].get("modality") == "descriptive"
+                   and "expression" not in json.loads(meanings[0]["value"]),
+                   f"{identifier}: supporting text needs one documentary meaning without a decision")
         selected = {role: self._selected(
             qualifications.get(role), f"{identifier} {role}", role=role,
             target=binding_target, subject=subject)
@@ -578,6 +593,7 @@ class ClauseLibrary:
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,
             "order": order, "expresses": expresses,
+            "supporting": supporting,
             "conditional_directions": conditional_directions,
             "requires": requires, "excludes": excludes, "variables": variables,
             "variable_contracts": contracts, "qualifications": qualifications,

@@ -36,7 +36,7 @@ _EQUIVALENCE_FIELDS = {"spec_sha256", "entity_id", "identifier", "text_route",
 _REQUIRED_FIELDS = {"records": _CLAUSE_FIELDS, "rules": _RULE_FIELDS,
                     "equivalences": _EQUIVALENCE_FIELDS}
 _ALLOWED_FIELDS = {
-    "records": _CLAUSE_FIELDS | {"variable_contracts"},
+    "records": _CLAUSE_FIELDS | {"variable_contracts", "supporting"},
     "rules": _RULE_FIELDS | _OPTIONAL_RULE_FIELDS,
     "equivalences": _EQUIVALENCE_FIELDS,
 }

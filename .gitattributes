@@ -6,4 +6,5 @@ sces/artifacts/gcc-runtime-exception-31/copying-runtime.txt -whitespace
 sces/artifacts/gnu-lgpl-v3/lgpl-3.0.txt -whitespace
 sces/artifacts/polyform-nc-100/license.md -whitespace
 legal-texts/** -text -whitespace
+research/adaptive-engines/v23-full-package-qualification/** -text
 LICENSE -text -whitespace

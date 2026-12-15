@@ -93,6 +93,30 @@ def session(*, rules=(), extra_clauses=(), equivalences=()):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_supporting_text_requires_an_operative_parent(self):
+        support = clause("coverage-form", "Coverage: src/main.py", [])
+        support["supporting"] = True
+        grant = clause("bounded-grant", "Recipients may run this listed work.",
+                       [("usage", "permit")], requires=("coverage-form",), order=1)
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [grant, support], "rules": []}
+        active = GenerationSession((definitions()[0],), ClauseLibrary(
+            data, selected_claims=SELECTED, synthetic=True),
+            knowledge_revision=REVISION, allow_synthetic=True)
+        active.answer("category:usage", "specify")
+        active.answer("usage", "permit")
+        package = active.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual(package["LICENSE"],
+                         "Recipients may run this listed work.\n\nCoverage: src/main.py\n")
+        with self.assertRaisesRegex(ClauseError, "supporting clause needs an operative parent"):
+            ClauseLibrary({**data, "clauses": [support]},
+                          selected_claims=SELECTED, synthetic=True)
+        with self.assertRaisesRegex(ClauseError, "supporting clause cannot express one"):
+            ClauseLibrary({**data, "clauses": [grant, {**support,
+                "expresses": [{"attribute": "usage", "decision": "permit"}]}]},
+                selected_claims=SELECTED, synthetic=True)
+
     def test_unassessed_requested_context_withholds_license(self):
         record = clause("scoped-use", "Recipients may run this synthetic work.",
                         [("usage", "permit")])
