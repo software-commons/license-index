@@ -1026,6 +1026,14 @@ class PackageProfileTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in package["provenance.json"]["composition_rules"]],
                          ["whole-package"])
 
+        # A selected member cannot escape the package requirement when a
+        # caller requests a scope outside the rule's qualified scope.
+        object.__setattr__(library, "rules", ({**library.rules[0],
+                                               "selected_scope": {"representation": "source"}},))
+        matched, unresolved, uncovered = library.package_profile_rules(
+            ["grant"], context={"representation": "binary"})
+        self.assertEqual((matched, unresolved, uncovered), ([], [], ["grant"]))
+
         malformed = dict(data)
         malformed["rules"] = [{**rule, "member_clause_ids": ["risk", "grant", "coverage"]}]
         with self.assertRaisesRegex(ClauseError, "renderer order"):
