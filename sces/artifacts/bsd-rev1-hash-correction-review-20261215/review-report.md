@@ -1,0 +1,13 @@
+# BSD rev1 verification hash correction review
+
+Review target: `3c7213e2d941941e5b27e9378f6a67c5cde756fd` (`Correct unpublished BSD rev1 verification file hashes`). Independent review was performed from a separate checkout detached at that exact commit. The SCES policy checkout was `ab26f278422772f2d9e5d4dd016407d14372a710`, with bundle SHA-256 `14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce`; the adoption manifest and CI caller carry the same pin. The pinned Evidence Standard, Codex Research Protocol, task brief, contract schema, and validator were inspected.
+
+## Result: PASS for the narrow correction
+
+- The target commit changes exactly 52 files, all `sces/records/verification/*--1.json`: 26 research and 26 independent-review records for 26 claim revisions. It changes zero claim files and no other paths.
+- Each parent and corrected verification was parsed independently. With `claim_sha256` excluded, every old/new JSON object is equal. Thus run, trace, provenance, acquisitions, assessments, challenge, conclusion, reasoning, limitations, claim reference, and revision are unchanged. Review records were reformatted to compact JSON; that is the only other byte-level difference.
+- All 52 parent hashes equal SHA-256 of their referenced claim parsed and serialized as compact, sorted-key JSON without a trailing newline. All 52 corrected hashes equal SHA-256 of the exact referenced claim file bytes. The old and new hashes differ in all 52 records.
+- Every one of the 304 verification records changed since base `ebe997dd` has a `claim_sha256` equal to the exact bytes of its referenced claim file (304/304, zero mismatches). This includes later revisions. This scan was scoped to records changed between that base and the reviewed commit.
+- All 52 corrected records pass the pinned `verification` JSON contract schema. The pinned `Registry.check_verification` method passes for all 52, using only their referenced claims, dependencies, sources, and actual retained trace artifacts; 26 claims, 39 dependencies, 2 sources, and 2 trace files were loaded. The policy bundle digest was independently checked from the pinned checkout.
+
+This review does not select claims, qualify a release, assess the research conclusions anew, inspect private invocation history, or replay the full historical registry. The root worktree's uncommitted publication candidate was outside the reviewed commit. No residual failure was found in the correction or targeted verification checks.
