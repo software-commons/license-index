@@ -495,8 +495,10 @@ class GenerationSession:
             _check(name not in self._parameter_variables,
                    f"{name} is reserved for an attribute parameter")
             _check(isinstance(decision, str) and decision.strip() == decision
-                   and bool(decision) and decision.isprintable(),
-                   "license text value must be explicit single-line text")
+                   and bool(decision)
+                   and all(char == "\n" or char.isprintable()
+                           for char in decision),
+                   "license text value must be explicit single-line text or a qualified path list")
             self.library.validate_variable(name, decision, context=self.context,
                                            any_match=True)
             self.variables[name] = decision

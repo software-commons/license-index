@@ -288,13 +288,22 @@ class ClauseLibrary:
                      and _selected_scope_applies(clause["selected_scope"], context)]
         _check(contracts, f"unrecognized license text variable in this scope: {name}")
         _check(isinstance(value, str) and value.strip() == value
-               and value.isprintable() and bool(value),
-               "template variables must be explicit, single-line text")
+               and bool(value) and all(char == "\n" or char.isprintable()
+                                   for char in value),
+               "template variables must be explicit single-line text or a qualified path list")
 
         def accepts(contract):
             if contract["kind"] == "identifier-token":
                 return (len(value) <= contract["max_length"]
                         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value) is not None)
+            if contract["kind"] == "root-path-list":
+                rows = value.split("\n")
+                return (len(rows) <= contract["max_rows"]
+                        and rows == sorted(set(rows))
+                        and all(len(row) <= contract["max_path_length"]
+                                and re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", row)
+                                and all(part not in {".", ".."} for part in row.split("/"))
+                                for row in rows))
             return value in contract["values"]
 
         if any_match and len(contracts) > 1:
@@ -409,13 +418,20 @@ class ClauseLibrary:
                             for name in variables}, **contracts}
         for name, contract in contracts.items():
             _check(isinstance(contract, dict) and contract.get("kind") in
-                   {"identifier-token", "enum"},
+                   {"identifier-token", "enum", "root-path-list"},
                    f"{identifier}: invalid variable contract for {name}")
             if contract["kind"] == "identifier-token":
                 _check(contract.keys() == {"kind", "max_length"}
                        and type(contract["max_length"]) is int
                        and 1 <= contract["max_length"] <= 80,
                        f"{identifier}: invalid identifier token contract for {name}")
+            elif contract["kind"] == "root-path-list":
+                _check(contract.keys() == {"kind", "max_rows", "max_path_length"}
+                       and type(contract["max_rows"]) is int
+                       and 1 <= contract["max_rows"] <= 10000
+                       and type(contract["max_path_length"]) is int
+                       and 1 <= contract["max_path_length"] <= 1024,
+                       f"{identifier}: invalid root path list contract for {name}")
             else:
                 values = contract.get("values")
                 _check(contract.keys() == {"kind", "values"}
@@ -793,9 +809,9 @@ class ClauseLibrary:
         context = {} if context is None else dict(context)
         _check(all(isinstance(key, str) and isinstance(value, str)
                    and value.strip() and value == value.strip()
-                   and value.isprintable()
+                   and all(char == "\n" or char.isprintable() for char in value)
                    for key, value in variables.items()),
-               "template variables must be explicit, single-line text")
+               "template variables must be explicit single-line text or a qualified path list")
         required_variables = frozenset(required_variables)
         unavailable_variables = frozenset(unavailable_variables)
         _check(not required_variables & unavailable_variables

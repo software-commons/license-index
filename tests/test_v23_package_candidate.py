@@ -1,0 +1,78 @@
+"""Synthetic construction check for the unselected v23 package candidate."""
+
+import json
+from pathlib import Path
+import unittest
+from zipfile import ZipFile
+from io import BytesIO
+
+from tools.clause_library import ClauseLibrary, ClauseError
+from tools.generation_engine import GenerationSession, GenerationError
+from tools.licensing_framework import AttributeDefinition
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORDS = ROOT / "research/adaptive-engines/v23-package-candidate/records"
+RULE = ROOT / "research/adaptive-engines/v23-package-candidate/rules/original-minimal-v23-coverage-required.json"
+
+
+def fixture():
+    records = [json.loads((RECORDS / f"original-minimal-v23-{part}.json").read_text())
+               for part in ("grant", "risk", "coverage")]
+    for row in records:
+        row.pop("output_name", None)
+        row["synthetic_entity"] = {"id": row["entity_id"], "kind": "clause",
+                                   "clause_key": row["id"], "state": "active"}
+    references = []
+    for row in records:
+        for value in row["qualifications"].values():
+            references.extend(value if isinstance(value, list) else [value])
+    rule = json.loads(RULE.read_text())
+    references.append(rule["qualification"])
+    decisions = {item["attribute"]: item["decision"]
+                 for row in records for item in row["expresses"]}
+    definitions = tuple(AttributeDefinition(
+        id=key, category="v23", complexity=1, question=f"Set {key}?",
+        options=(decision, "no_preference")) for key, decision in decisions.items())
+    library = ClauseLibrary({"schema_version": "1.0.0",
+                             "knowledge_revision": "v23-synthetic-preview",
+                             "clauses": records, "rules": [rule], "equivalences": []},
+                            selected_claims=references, synthetic=True)
+    session = GenerationSession(definitions, library,
+                                knowledge_revision="v23-synthetic-preview",
+                                allow_synthetic=True,
+                                context=records[0]["applicability"])
+    session.answer("category:v23", "specify")
+    for key, decision in decisions.items():
+        session.answer(key, decision)
+    return session
+
+
+class V23PackageCandidateTests(unittest.TestCase):
+    def test_complete_five_file_preview(self):
+        session = fixture()
+        session.answer("variable:OFFEROR_NAME", "ExampleOwner")
+        session.answer("variable:RELEASE_ID", "release_1")
+        session.answer("variable:COVERED_ROWS", "src/main.py\nsrc/util.py")
+        package = session.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertIn("Coverage statement\nOfferor: ExampleOwner", package["LICENSE"])
+        self.assertIn("src/main.py\nsrc/util.py\nUnlisted files", package["LICENSE"])
+        with ZipFile(BytesIO(session.package_archive(allow_synthetic=True))) as archive:
+            self.assertEqual(set(archive.namelist()),
+                             {"LICENSE", "license.json", "summary.txt",
+                              "provenance.json", "review.json"})
+            self.assertEqual(archive.read("LICENSE").decode(), package["LICENSE"])
+
+    def test_root_path_list_rejects_injection_and_ambiguity(self):
+        session = fixture()
+        for value in ("../secret", "/absolute", "src\\file", "src/a\n\nInjected",
+                      "src/a\nsrc/a", "src/z\nsrc/a", "src/a\r\nInjected",
+                      "src/a\nOfferor: Intruder", "src//a"):
+            with self.subTest(value=value), self.assertRaises((ClauseError, GenerationError)):
+                session.answer("variable:COVERED_ROWS", value)
+        self.assertEqual(session.package()["status"], "unsupported")
+
+
+if __name__ == "__main__":
+    unittest.main()
