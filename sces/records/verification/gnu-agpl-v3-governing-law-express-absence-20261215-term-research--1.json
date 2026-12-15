@@ -1,0 +1,69 @@
+{
+  "acquisitions": [
+    {
+      "capture": "web:turn79view2+local:8f0c3c",
+      "dependency": {
+        "id": "gnu-agpl-v3-governing-law-express-absence-20261215-publisher-source",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+      "retrieved_at": "2026-12-15T03:21:19Z",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "source": {
+        "id": "gnu-agpl-v3-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "gnu-agpl-v3-governing-law-express-absence-20261215-publisher-source",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Current complete publisher rendering supports the bounded negative search; the current rendering was not falsely represented as a new byte-identical API acquisition."
+    }
+  ],
+  "claim": {
+    "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "9fd30136453de373f11a58ff68581238bda9e6ee3f0c1972388a145e543b41b9",
+  "conclusion": "supported",
+  "id": "gnu-agpl-v3-governing-law-express-absence-20261215-term-research",
+  "kind": "verification",
+  "limitations": [
+    "This finding describes only the absence of the named express provision in the exact publisher edition; it does not decide rights, duties, enforceability, or applicable law.",
+    "A particular work may carry an adoption notice or separately authorized additional terms.",
+    "Independent review and publication selection remain pending.",
+    "AGPLv3 section 7 permits some additional terms on added material; section 17 refers to local law without choosing a governing jurisdiction."
+  ],
+  "phase": "research",
+  "reasoning": "Complete exact publisher text and the consumer question were checked for the named express provision only.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-15T03:25:23Z",
+    "execution": "01a277b0-351a-7c40-bed2-924896fd8529",
+    "harness": "codex-desktop",
+    "model": "GPT-6",
+    "started": "2026-12-15T03:12:46Z",
+    "trace": {
+      "path": "sces/artifacts/full-profile-absence-batch-20261215/source-receipts.jsonl",
+      "sha256": "d38a0fd0553009ef1319696b1a9b5b12668d81dd1208efe74a5e800d1fd40869"
+    }
+  }
+}

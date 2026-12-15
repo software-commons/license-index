@@ -1,0 +1,25 @@
+{
+  "access": "public",
+  "id": "bsd-3-clause-osi-rendered-notice-20261215",
+  "kind": "source",
+  "locator": "https://opensource.org/license/bsd-3-clause",
+  "origin": "bsd-3-clause",
+  "preservation_limit": "Web rendering and line locators retained; no raw page bytes or digest are asserted. Earlier exact API acquisitions remain separate sources.",
+  "published": "Publication date unspecified",
+  "publisher": "Open Source Initiative",
+  "release": "publisher-rendered-notice-observed-2026-12-15",
+  "reuse": "Controlled inspection of complete displayed notice; raw HTML was not retained.",
+  "revalidation": {
+    "due": "2027-06-15T00:00:00Z",
+    "triggers": [
+      "Displayed OSI notice or edition identity changes."
+    ]
+  },
+  "revision": 1,
+  "role": "official-documentation",
+  "scope": {
+    "edition": "bsd-3-clause-documentary-notice"
+  },
+  "title": "Open Source Initiative BSD-3-Clause complete displayed notice",
+  "upstream": []
+}

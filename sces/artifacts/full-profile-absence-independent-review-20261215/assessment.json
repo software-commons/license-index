@@ -1,0 +1,67 @@
+{
+  "execution": "01a277be-3e77-7e93-8ff2-0331b446c06f",
+  "started": "2026-12-15T03:30:17Z",
+  "completed": "2026-12-15T03:34:40Z",
+  "source_fetches": {
+    "fresh_official_web_opens": 3,
+    "fresh_raw_osi_api": 0,
+    "retained_agpl_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  "findings": [
+    {
+      "edition": "bsd-2-clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "term": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-term",
+      "mapping": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+      "state": "explicit_absence",
+      "contrary_passages": "Complete OSI notice lines 11-18: broad redistribution/use grant and two notice conditions. No recipient income or revenue gate, amount, or measurement period; 'loss of business' in liability exclusion is not a grant threshold.",
+      "outcome": "supported-bounded-express-absence"
+    },
+    {
+      "edition": "bsd-2-clause",
+      "attribute_id": "governing_law",
+      "term": "bsd-2-clause-governing-law-express-absence-20261215-term",
+      "mapping": "bsd-2-clause-governing-law-express-absence-20261215-attribute-mapping",
+      "state": "explicit_absence",
+      "contrary_passages": "Complete OSI notice lines 11-18: liability wording mentions contract and tort theories but chooses no jurisdiction's law for disputes.",
+      "outcome": "supported-bounded-express-absence"
+    },
+    {
+      "edition": "bsd-3-clause",
+      "attribute_id": "commercial_revenue_threshold",
+      "term": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-term",
+      "mapping": "bsd-3-clause-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+      "state": "explicit_absence",
+      "contrary_passages": "Complete OSI notice lines 13-21: broad grant, two notice conditions, and endorsement restriction. No recipient income or revenue gate; 'loss of business' in liability exclusion is not a grant threshold.",
+      "outcome": "supported-bounded-express-absence"
+    },
+    {
+      "edition": "bsd-3-clause",
+      "attribute_id": "governing_law",
+      "term": "bsd-3-clause-governing-law-express-absence-20261215-term",
+      "mapping": "bsd-3-clause-governing-law-express-absence-20261215-attribute-mapping",
+      "state": "explicit_absence",
+      "contrary_passages": "Complete OSI notice lines 13-21: endorsement restriction and liability theories contain no choice of a jurisdiction's governing law.",
+      "outcome": "supported-bounded-express-absence"
+    },
+    {
+      "edition": "gnu-agpl-v3",
+      "attribute_id": "commercial_revenue_threshold",
+      "term": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term",
+      "mapping": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+      "state": "explicit_absence",
+      "contrary_passages": "Complete 585-line FSF text: preamble and §§4, 6, 10 address prices, fees and charges; §6c uses 'noncommercially' for an occasional source-offer path. None conditions commercial permission on the recipient's revenue. §7 and work-specific additions limit extrapolation beyond the publisher edition.",
+      "outcome": "supported-bounded-express-absence"
+    },
+    {
+      "edition": "gnu-agpl-v3",
+      "attribute_id": "governing_law",
+      "term": "gnu-agpl-v3-governing-law-express-absence-20261215-term",
+      "mapping": "gnu-agpl-v3-governing-law-express-absence-20261215-attribute-mapping",
+      "state": "explicit_absence",
+      "contrary_passages": "Complete 585-line FSF text: §17 directs courts to apply local law when disclaimer/limitation cannot take local effect. §§0, 7, 15 and 16 also refer to applicable law. None names a jurisdiction whose law governs disputes; §17 is not treated as absence of all applicable-law rules.",
+      "outcome": "supported-bounded-express-absence"
+    }
+  ],
+  "qualification": "independent review only; no selection or release"
+}

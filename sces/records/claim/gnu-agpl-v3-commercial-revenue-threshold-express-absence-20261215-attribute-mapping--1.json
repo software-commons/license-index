@@ -1,0 +1,48 @@
+{
+  "category": "derived",
+  "conditions": [
+    "The actual work is governed by the exact FSF GNU AGPL version 3 under an authorized AGPL-3.0-only expression."
+  ],
+  "corroboration_required": false,
+  "derivation": "Project only the named missing express provision to the exact shared question; do not infer substantive rights or effects.",
+  "id": "gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+  "kind": "claim",
+  "limitations": [
+    "This finding describes only the absence of the named express provision in the exact publisher edition; it does not decide rights, duties, enforceability, or applicable law.",
+    "A particular work may carry an adoption notice or separately authorized additional terms.",
+    "Independent review and publication selection remain pending.",
+    "AGPLv3 section 7 permits some additional terms on added material; section 17 refers to local law without choosing a governing jurisdiction."
+  ],
+  "method": {
+    "path": "sces/artifacts/full-profile-absence-batch-20261215/method.json",
+    "sha256": "e0ec37fa57a1414dbb535b433ecad085a06e064b8eb1c7160d5f8f87a003b430"
+  },
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "attribute-mapping",
+  "revalidation": {
+    "due": "2027-06-15T00:00:00Z",
+    "triggers": [
+      "Publisher edition or identity changes.",
+      "Contrary express provision or work-specific terms emerge."
+    ]
+  },
+  "revision": 1,
+  "risks": [
+    "normative-semantics"
+  ],
+  "scope": {
+    "activity": "license-commercial-permission",
+    "authority": "free-software-foundation",
+    "edition": "gnu-agpl-3.0",
+    "expression": "AGPL-3.0-only",
+    "licensing-attribute": "commercial_revenue_threshold",
+    "material": "covered-program",
+    "provenance": "sha256:0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "representation": "publisher-plain-text",
+    "revision": "gnu-agpl-3.0-2007-11-19"
+  },
+  "statement": "The exact gnu-agpl-v3 publisher edition maps the bounded missing express provision to commercial_revenue_threshold=explicit_absence.",
+  "subject": "e-1714ff59fbf8472db36867fe95786a84",
+  "value": "{\"schema\":\"software-commons/attribute-binding-v1\",\"source_claim\":{\"kind\":\"claim\",\"id\":\"gnu-agpl-v3-commercial-revenue-threshold-express-absence-20261215-term\",\"revision\":1},\"attribute_id\":\"commercial_revenue_threshold\",\"state\":\"explicit_absence\",\"conditions\":[\"The actual work is governed by the exact FSF GNU AGPL version 3 under an authorized AGPL-3.0-only expression.\"],\"applicability\":{\"edition\":\"gnu-agpl-3.0\",\"material\":\"covered-program\",\"activity\":\"license-commercial-permission\",\"expression\":\"AGPL-3.0-only\"}}"
+}
