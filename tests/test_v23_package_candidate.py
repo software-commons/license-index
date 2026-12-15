@@ -69,6 +69,9 @@ class V23PackageCandidateTests(unittest.TestCase):
                     record = json.loads(path.read_text(encoding="utf-8"))
                     self.assertEqual(sha256(record["text"].encode("utf-8")).hexdigest(),
                                      row["text_sha256"])
+                    self.assertEqual(
+                        record["text"].encode("utf-8"),
+                        (ROOT / record["source"]["path"]).read_bytes())
         predecessor = manifest["predecessor"]
         self.assertEqual(sha256((ROOT / predecessor["path"]).read_bytes()).hexdigest(),
                          predecessor["sha256"])
@@ -92,6 +95,16 @@ class V23PackageCandidateTests(unittest.TestCase):
                       package["review.json"]["risks"][0]["message"])
         self.assertIn("Coverage statement\nOfferor: ExampleOwner", package["LICENSE"])
         self.assertIn("src/main.py\nsrc/util.py\nUnlisted files", package["LICENSE"])
+        source = ROOT / "sces/artifacts/original-minimal-v23"
+        expected_coverage = ((source / "03-coverage-template.txt")
+                             .read_text(encoding="utf-8")
+                             .replace("{{OFFEROR_NAME}}", "ExampleOwner")
+                             .replace("{{RELEASE_ID}}", "release_1")
+                             .replace("{{COVERED_ROWS}}", "src/main.py\nsrc/util.py"))
+        self.assertEqual(package["LICENSE"],
+                         (source / "01-grant.txt").read_text(encoding="utf-8") + "\n"
+                         + (source / "02-risk.txt").read_text(encoding="utf-8") + "\n"
+                         + expected_coverage)
         self.assertEqual(package["license.json"]["attestations"], [
             {"rule_id": "original-minimal-v23-authority-attestation",
              "answer": "confirm"}])
