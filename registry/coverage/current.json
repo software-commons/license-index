@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3438,
-      "recorded_independently_reviewed_claims": 2354,
+      "recorded_claim_revisions": 3467,
+      "recorded_independently_reviewed_claims": 2375,
       "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2163,
+      "selected_claims": 2176,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-14",
-  "method": "Reconcile the exact 0.2.80 selected 2,163-claim assessment with two newly recorded, unselected, independently reviewed OSI MIT reference attribute mappings: a revision-bound use-software successor and a scoped covered-redistribution notice duty. Preserve all canonical entities, earlier selected claims, source and activity limits, and the existing empty production clause catalog.",
+  "method": "Record the qualified 0.2.83 selected assessment against the last exact committed current/archive coverage ledger; prior selected archives remain retained but were not adopted as current checkpoints.",
   "predecessor": {
-    "commit": "f1005adc6c593f7a977cc34a178b3490fc4a0e65",
-    "sha256": "96d979f2dd9c51e768e4d51b3b5fb526d14f9fcc8b60c927d83e1c5fc0169a69",
-    "snapshot": "registry/coverage/snapshots/2026-12-14-adaptive-qualification-selected-0-2-80.json"
+    "commit": "4f6357239ddb8c9ab91ce508828c0ecd38047e28",
+    "sha256": "b3194ccc5ee13b534a3cf99900644824cda6a88321e3777ce07269e46a37fb2f",
+    "snapshot": "registry/coverage/snapshots/2026-12-14-mit-mappings-reviewed-unselected-0-2-80.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -277,6 +277,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-14-mit-mappings-reviewed-unselected-0-2-80.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-14-selected-ledger-reconciliation-0-2-83.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
