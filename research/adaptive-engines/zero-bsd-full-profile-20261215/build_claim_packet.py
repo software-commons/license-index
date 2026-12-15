@@ -57,7 +57,7 @@ def main():
             "Inspect all 666 source bytes and assess every one of the 33 shared questions together.",
             "Confine positive permissions and risk terms to software actually covered by this exact notice.",
             "For not_addressed, assert only that the complete notice lacks the named express provision; do not infer a general legal permission or absence of outside duties.",
-            "Keep uncertain commercial product, modification-sharing, hosted-service and AI-training effects unresolved.",
+            "Project competing-product, modified-sharing, hosted-service and AI-training routes only for copyright-relevant acts involving this covered software; exclude separate materials, rights and legal effects.",
             "Map each scoped source term to its corresponding question without broadening activity, material, or conditions.",
         ],
         "status": "research-candidate-only",
@@ -172,7 +172,7 @@ def main():
             "relation": "premise", "basis": term_ref,
         })
         created["dependency"] += 1
-    assert created == {"source": 1, "claim": 56, "dependency": 56}
+    assert created == {"source": 1, "claim": 66, "dependency": 66}
     print(created, "method_sha256", method_ref["sha256"])
 
 

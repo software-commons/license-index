@@ -70,27 +70,27 @@
     {
       "attribute_id": "competing_product_use",
       "category": "commercial",
-      "provisional_state": "unresolved",
+      "provisional_state": "conditional",
       "evidence_span": {
-        "part": "whole",
-        "start": 0,
-        "end": 666,
-        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "Any-purpose use is broad, but a competing product may raise separate work, patent, trademark, or contract questions not answered by this notice.",
+      "rationale": "The any-purpose use grant covers copyright-relevant use of the covered software in a competing product, if this exact notice applies; it does not grant rights over unrelated product material, patents, trademarks or contracts.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
       "attribute_id": "provide_competing_product",
       "category": "commercial",
-      "provisional_state": "unresolved",
+      "provisional_state": "conditional",
       "evidence_span": {
-        "part": "whole",
-        "start": 0,
-        "end": 666,
-        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "Distribution is broadly permitted, but provision of a competing product may involve separate rights and covered material not established by this notice.",
+      "rationale": "The any-purpose modify and distribute grant, with or without fee, covers distribution of this covered software within a competing product, if this exact notice applies; other product components and rights are outside scope.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -109,14 +109,14 @@
     {
       "attribute_id": "share_modifications",
       "category": "modification",
-      "provisional_state": "unresolved",
+      "provisional_state": "conditional",
       "evidence_span": {
-        "part": "whole",
-        "start": 0,
-        "end": 666,
-        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "The notice permits modification and distribution, but does not expressly state whether the distributed item may contain modifications; avoid a product-specific conclusion.",
+      "rationale": "The combined modify and/or distribute grant permits sharing covered modified software under this exact notice; it does not require sharing private changes or decide third-party components.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -330,14 +330,14 @@
     {
       "attribute_id": "hosted_service_use",
       "category": "hosted_service",
-      "provisional_state": "unresolved",
+      "provisional_state": "conditional",
       "evidence_span": {
-        "part": "whole",
-        "start": 0,
-        "end": 666,
-        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "Use is broadly permitted, but the notice has no hosted-service language and service operation may involve conduct or material beyond this software.",
+      "rationale": "The any-purpose use grant covers operating this covered software as a hosted service if this exact notice applies; it does not create a network source-offer duty or settle rights in service data and other components.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {
@@ -356,14 +356,14 @@
     {
       "attribute_id": "ai_training",
       "category": "emerging_use",
-      "provisional_state": "unresolved",
+      "provisional_state": "conditional",
       "evidence_span": {
-        "part": "whole",
-        "start": 0,
-        "end": 666,
-        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
       },
-      "rationale": "Any-purpose use is broad, but the notice does not identify AI training, training copies, outputs, or other rights and materials involved.",
+      "rationale": "The any-purpose use and copy grant covers copyright-relevant use or copying of this covered software as training input if this exact notice applies; it does not settle rights in separate datasets, model outputs, patents, or contracts.",
       "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
     },
     {

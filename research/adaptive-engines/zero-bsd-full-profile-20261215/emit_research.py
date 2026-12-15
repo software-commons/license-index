@@ -11,7 +11,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STAGED = HERE / "registry-candidate"
 ARTIFACTS = ROOT / "sces/artifacts/zero-bsd-full-profile-20261215"
-EXECUTION = os.environ["CODEX_THREAD_ID"]
+# The guardian execution log for this root turn records this root_turn_id.
+# CODEX_THREAD_ID is the persistent parent goal and is not a unique run identity.
+EXECUTION = "01a27980-34b5-7f33-80ec-2925583a51fa"
 RETRIEVED = "2026-12-15T11:44:02Z"
 STARTED = RETRIEVED
 CAPTURE = "github-connector:landley/toybox:b31192fd73b382358b1deb33dc6c4cf4ce9c613f:24d959a414acc36030ddac2c832b3443a41fde1a:2026-12-15T11:44:02Z"
@@ -33,11 +35,11 @@ def now():
 
 
 def main():
-    assert EXECUTION == "01a27192-8184-7093-a2d0-b73a36022e5a"
+    assert os.environ["CODEX_THREAD_ID"] == "01a27192-8184-7093-a2d0-b73a36022e5a"
     assert sha((ARTIFACTS / "toybox-license.txt").read_bytes()) == SOURCE_SHA
     claims = {json.loads(path.read_bytes())["id"]: path for path in (STAGED / "claim").glob("*.json")}
     deps = {json.loads(path.read_bytes())["id"]: json.loads(path.read_bytes()) for path in (STAGED / "dependency").glob("*.json")}
-    assert len(claims) == len(deps) == 56
+    assert len(claims) == len(deps) == 66
     trace_event = {
         "capture": CAPTURE, "event": "direct-inspection", "execution": EXECUTION,
         "locator": LOCATOR, "retrieved_at": RETRIEVED, "sha256": SOURCE_SHA,
