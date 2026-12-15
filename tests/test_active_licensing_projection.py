@@ -4,8 +4,12 @@ from pathlib import Path
 import json
 import unittest
 
-from tools.distribution import licensing_projection_artifacts
+from tools.distribution import (licensing_catalog_bytes, licensing_projection_artifacts,
+                                qualified_export)
+from tools.licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                       load_definitions)
 from tools.records import Catalog
+from tools.selection_engine import SelectionSession
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +37,59 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
             for item in entities
         ))
         self.assertEqual(snapshot["revision"], publication["release"])
+
+    def test_frozen_profile_scopes_distinguish_editions_without_inventing_support(self):
+        # Consumer behavior on an immutable selected release. The pinned SCES
+        # validator separately qualifies its claims and original source traces.
+        release = ROOT / "sces/releases/adaptive-qualification-0-2-85"
+        report = json.loads((release / "qualification.json").read_bytes())
+        claims = json.loads((release / "claims.json").read_bytes())
+        self.assertEqual(report["outcome"], "structure-and-recorded-review-qualified")
+        catalog = Catalog(ROOT)
+        source = licensing_catalog_bytes(catalog, report)
+        revision = json.loads(source["licensing/clauses/v1.json"])["knowledge_revision"]
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            qualified_export(catalog, report, claims),
+            load_definitions(source["licensing/attributes/v1.json"]),
+            bindings=load_attribute_bindings(
+                source["licensing/attribute-bindings/v1.json"], revision,
+                selected_claims=claims),
+            bindings_reviewed=True,
+            question_vocabulary_qualification="frozen-source-unselected",
+        )
+        self.assertEqual(len(snapshot.candidates), 542)
+        scenarios = (
+            ("promotional_name_use", None,
+             {"activity": "endorse-or-promote-derived-products",
+              "edition": "bsd-3-clause-documentary-notice",
+              "material": "covered-holder-or-contributor-names",
+              "representation": "osi-api-rendered-notice"},
+             "3-Clause BSD License in the OSI publication record",
+             "2-Clause BSD License in the OSI publication record", "unknown"),
+            ("source_disclosure", "redistribute_binary",
+             {"activity": "distribute-program-any-form", "edition": "epl-20",
+              "material": "program-any-form",
+              "representation": "publisher-english-plaintext"},
+             "Eclipse Public License 2.0",
+             "2-Clause BSD License in the OSI publication record", "inapplicable"),
+        )
+        for attribute, parent, context, excluded, retained, retained_outcome in scenarios:
+            with self.subTest(attribute=attribute):
+                session = SelectionSession(snapshot)
+                if parent:
+                    self.assertEqual(session.answer(parent, "permit")["candidate_count"], 542)
+                self.assertEqual(session.answer(
+                    attribute, "explicit_absence", strength="mandatory",
+                    context=context)["candidate_count"], 541)
+                candidates = {item["name"]: item for item in session.inspect_candidates()}
+                self.assertEqual(candidates[excluded]["tier"], "excluded")
+                self.assertEqual(candidates[excluded]["evaluations"][attribute]["outcome"],
+                                 "conflict")
+                self.assertEqual(candidates[retained]["evaluations"][attribute]["outcome"],
+                                 retained_outcome)
+                self.assertFalse(session.result()["unique"])
+                self.assertEqual(session.revise(attribute, "no_preference")["candidate_count"],
+                                 542)
 
 
 if __name__ == "__main__":
