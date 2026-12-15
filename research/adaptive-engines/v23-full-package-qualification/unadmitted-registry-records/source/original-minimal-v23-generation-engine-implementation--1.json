@@ -1,9 +1,6 @@
 {
   "access": "controlled",
-  "artifact": {
-    "path": "tools/generation_engine.py",
-    "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203"
-  },
+  "preservation_limit": "Exact complete bytes are retained at the immutable Git revision and path in locator; no duplicate SCES artifact copy is retained. The captured SHA-256 identifies those pinned bytes.",
   "captured_sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
   "id": "original-minimal-v23-generation-engine-implementation",
   "kind": "source",

@@ -1,13 +1,10 @@
 {
   "access": "controlled",
-  "artifact": {
-    "path": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
-    "sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5"
-  },
-  "captured_sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
-  "id": "original-minimal-v23-canonical-original-minimal-v23-risk",
+  "preservation_limit": "Exact complete bytes are retained at the immutable Git revision and path in locator; no duplicate SCES artifact copy is retained. The captured SHA-256 identifies those pinned bytes.",
+  "captured_sha256": "53ccfadc3ca2bb28c928878148b420fc1fa7edca19aedd6b049b6e1b4fdff1b7",
+  "id": "original-minimal-v23-canonical-original-minimal-v23-authority-review",
   "kind": "source",
-  "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+  "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
   "origin": "software-commons-license-index",
   "published": "2026-12-15T04:48:55-06:00",
   "publisher": "Software Commons project draft; external wording rights unverified",
@@ -27,7 +24,7 @@
     "representation": "controlled-git-source-candidate",
     "revision": "714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c"
   },
-  "title": "Pinned v23 candidate or implementation: research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+  "title": "Pinned v23 candidate or implementation: research/adaptive-engines/v23-production-admission/rules/original-minimal-v23-authority-review.json",
   "upstream": [
     {
       "id": "original-minimal-v23-full-package-git-manifest",

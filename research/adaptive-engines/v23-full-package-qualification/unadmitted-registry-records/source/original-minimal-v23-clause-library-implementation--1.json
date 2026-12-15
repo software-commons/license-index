@@ -1,9 +1,6 @@
 {
   "access": "controlled",
-  "artifact": {
-    "path": "tools/clause_library.py",
-    "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47"
-  },
+  "preservation_limit": "Exact complete bytes are retained at the immutable Git revision and path in locator; no duplicate SCES artifact copy is retained. The captured SHA-256 identifies those pinned bytes.",
   "captured_sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
   "id": "original-minimal-v23-clause-library-implementation",
   "kind": "source",
