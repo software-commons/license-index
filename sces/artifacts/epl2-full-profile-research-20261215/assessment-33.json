@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "source_sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+  "subject": "e-ed95cce572984c37890bb865b3293f2c",
+  "cells": [
+    {
+      "attribute_id": "use_software",
+      "question": "Should recipients be allowed to run and use the software?",
+      "status": "unresolved",
+      "basis": "No general copyright run/use grant is stated; patent use grant has bounded subject matter."
+    },
+    {
+      "attribute_id": "commercial_use",
+      "question": "Should recipients be allowed to use the software for commercial purposes?",
+      "status": "unresolved",
+      "basis": "Section 4 expresses intent to facilitate commercial use but does not itself state a general use grant."
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "question": "Should commercial permission depend on a recipient's revenue?",
+      "status": "bounded-absence-candidate",
+      "basis": "No revenue threshold is specified in the complete EPL 2.0 text."
+    },
+    {
+      "attribute_id": "commercial_redistribution",
+      "question": "Should recipients be allowed to redistribute the software in a commercial product?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "competing_product_use",
+      "question": "Should recipients be allowed to use the software in a product that competes with yours?",
+      "status": "bounded-absence-candidate",
+      "basis": "No competitor-use condition appears; the text does not expressly enumerate this activity."
+    },
+    {
+      "attribute_id": "provide_competing_product",
+      "question": "Should recipients be allowed to offer a product that competes with the covered software?",
+      "status": "bounded-absence-candidate",
+      "basis": "No competition-based product condition appears; commercial distribution still has section 4 duties."
+    },
+    {
+      "attribute_id": "modify_software",
+      "question": "Should recipients be allowed to change the software?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "share_modifications",
+      "question": "Should recipients be allowed to share their changed versions?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "redistribute_source",
+      "question": "Should recipients be allowed to share source code?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "redistribute_binary",
+      "question": "Should recipients be allowed to share compiled software?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "question": "When offering software under this draft, should the offeror give recipients a readable statement naming the offeror and precisely identifying the covered portions?",
+      "status": "bounded-absence-candidate",
+      "basis": "Section 3.1 requires a source-availability statement, not the question's offeror-and-portions statement."
+    },
+    {
+      "attribute_id": "provide_license_text_with_copies",
+      "question": "When people share a copy, should they provide the complete license text with it?",
+      "status": "supported",
+      "basis": "Existing reviewed mapping"
+    },
+    {
+      "attribute_id": "pass_on_original_offer_notice",
+      "question": "When people share a copy, should they pass on the original notice identifying the licensor, the copyright holder if different, and which software or portions the license covers?",
+      "status": "bounded-absence-candidate",
+      "basis": "Section 3.3 preserves existing notices but does not create this particular offer notice."
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "question": "When recipients share compiled software, should they have to make source code available?",
+      "status": "supported",
+      "basis": "Existing reviewed mapping"
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "question": "When changed files are shared, should those files remain under the same license?",
+      "status": "unresolved",
+      "basis": "Section 3.2 applies to Program Source Code; Modified Works and Secondary License alternatives prevent a general changed-file answer."
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "question": "When a combined program is shared, should the whole combined program use the same license?",
+      "status": "unresolved",
+      "basis": "The Program and Modified Works definitions exclude some combinations; no whole-combined-program rule is established."
+    },
+    {
+      "attribute_id": "preserve_copyright_notice",
+      "question": "Should people keep existing copyright notices when they share the software?",
+      "status": "supported",
+      "basis": "Existing reviewed mapping"
+    },
+    {
+      "attribute_id": "give_attribution",
+      "question": "Should people credit the original authors when they share the software?",
+      "status": "bounded-absence-candidate",
+      "basis": "Existing attribution notices must be preserved; no independent new author-credit duty is stated."
+    },
+    {
+      "attribute_id": "carry_notice_attributions",
+      "question": "Should distributors pass on applicable attribution notices supplied with the software?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "mark_changes",
+      "question": "Should people identify the changes they made when sharing a modified version?",
+      "status": "bounded-absence-candidate",
+      "basis": "No express change-marking duty is stated."
+    },
+    {
+      "attribute_id": "copyright_grant",
+      "question": "Should the license expressly grant rights to copy, modify, and distribute the software?",
+      "status": "supported",
+      "basis": "Existing reviewed mapping"
+    },
+    {
+      "attribute_id": "patent_grant",
+      "question": "Should contributors expressly grant patent rights needed to use their contributions?",
+      "status": "supported",
+      "basis": "Existing reviewed mapping"
+    },
+    {
+      "attribute_id": "trademark_use",
+      "question": "Should the license expressly allow use of names or trademarks to promote a derived product?",
+      "status": "bounded-absence-candidate",
+      "basis": "Section 7 reserves rights outside sections 2(a) and 2(b); there is no affirmative trademark promotion grant."
+    },
+    {
+      "attribute_id": "promotional_name_use",
+      "question": "Should recipients be allowed to use authors' or copyright holders' names to promote the software?",
+      "status": "bounded-absence-candidate",
+      "basis": "No express name-promotion grant is stated."
+    },
+    {
+      "attribute_id": "hosted_service_use",
+      "question": "Should recipients be allowed to run the software as a service for others?",
+      "status": "unresolved",
+      "basis": "No express hosted-service grant; whether a given service enables transfer of a copy is fact-specific."
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "question": "Should operators offer source code to people who use a hosted version over a network?",
+      "status": "bounded-absence-candidate",
+      "basis": "Section 3.1 is triggered by Distribute, which requires transfer of a copy; mere hosted interaction is not named."
+    },
+    {
+      "attribute_id": "ai_training",
+      "question": "Should recipients be allowed to use the software or its contents to train AI models?",
+      "status": "unresolved",
+      "basis": "No AI training term; copyright and other rights needed for a particular training operation are fact-specific."
+    },
+    {
+      "attribute_id": "warranty_disclaimer",
+      "question": "Should the draft expressly say the software comes without warranties?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "liability_limit",
+      "question": "Should the draft expressly limit the licensor's liability for losses?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "question": "Should license rights end when a recipient breaks the terms?",
+      "status": "supported",
+      "basis": "New research mapping"
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "question": "Should rights return after the recipient fixes a violation?",
+      "status": "unresolved",
+      "basis": "Section 7 allows cure before termination, but does not state a post-termination reinstatement rule."
+    },
+    {
+      "attribute_id": "governing_law",
+      "question": "Should the draft name a jurisdiction whose law governs disputes?",
+      "status": "bounded-absence-candidate",
+      "basis": "No governing jurisdiction is named."
+    },
+    {
+      "attribute_id": "special_exception",
+      "question": "Should the draft add a specific exception to one of its restrictions?",
+      "status": "unresolved",
+      "basis": "The Secondary License source route is conditional, but the questionnaire asks whether to add a special restriction exception; that framing is not established."
+    }
+  ]
+}
