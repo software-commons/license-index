@@ -68,14 +68,28 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
                                   if item["id"] == candidate.id)["evaluations"][attribute_id]
                 self.assertEqual(evaluation["outcome"], "conditional", candidate.name)
 
-    def test_unreconciled_openldap_revision_remains_unknown(self):
+    def test_selected_openldap_notice_keeps_its_scope_and_other_facts_unknown(self):
         notice = next(candidate for candidate in self.snapshot.candidates
                       if candidate.id == self.oldap_id)
-        self.assertFalse(notice.facts)
+        fact = notice.facts["preserve_copyright_notice"][0]
+        self.assertEqual(fact.state, "conditional")
+        self.assertEqual(fact.applicability["activity"], "redistribute-source")
+        self.assertEqual(fact.applicability["material"],
+                         "covered-software-and-associated-documentation")
         session = SelectionSession(self.snapshot)
-        session.answer("preserve_copyright_notice", "conditional", strength="mandatory")
+        session.answer("preserve_copyright_notice", "conditional", strength="mandatory",
+                       conditions=fact.conditions)
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == notice.id)["evaluations"]["preserve_copyright_notice"]
+        self.assertEqual(evaluation["outcome"], "conditional")
+        session.revise("preserve_copyright_notice", "conditional", strength="mandatory",
+                       conditions=fact.conditions, context=dict(fact.applicability))
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == notice.id)["evaluations"]["preserve_copyright_notice"]
+        self.assertEqual(evaluation["outcome"], "supported")
+        session.answer("commercial_use", "permit", strength="mandatory")
+        evaluation = next(item for item in session.inspect_candidates()
+                          if item["id"] == notice.id)["evaluations"]["commercial_use"]
         self.assertEqual(evaluation["outcome"], "unknown")
 
     def test_gpl_expression_is_required_before_a_supported_patent_match(self):
