@@ -633,6 +633,54 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(mismatch.inspect_candidates()[0]["evaluations"]
                          ["use_software"]["outcome"], "inapplicable")
 
+    def test_documentary_edition_and_representation_are_not_user_followups(self):
+        identifier = uuid4().hex
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Documentary fixture",
+                          "kind": "license", "state": "active",
+                          "identity_scope": {"edition": "edition-1"},
+                          "crosswalks": []}],
+            "claims": [{"claim": {
+                "id": "documentary-permission", "revision": 1,
+                "predicate": "permission", "category": "normative",
+                "polarity": "affirmative", "modality": "permitted",
+                "subject": "e-" + identifier,
+                "scope": {"licensing-attribute": "use_software",
+                          "edition": "edition-1", "representation": "publisher-text",
+                          "provenance": "sha256:fixture", "source-revision": "fixture"},
+                "value": json.dumps({
+                    "schema": "software-commons/license-attribute-v1",
+                    "state": "permit", "conditions": [],
+                    "applicability": {"edition": "edition-1"}}),
+                "statement": "Synthetic documentary fixture.",
+                "conditions": [], "limitations": []}, "dependencies": []}]}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("use_software"),))
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "permit", strength="mandatory")
+        self.assertIsNone(session.next_question())
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]
+                         ["use_software"]["outcome"], "supported")
+        session.revise("use_software", "permit", context={"edition": "edition-2"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]
+                         ["use_software"]["outcome"], "inapplicable")
+        session.revise("use_software", "permit", context={"representation": "other"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]
+                         ["use_software"]["outcome"], "inapplicable")
+        scoped = json.loads(json.dumps(export))
+        scoped["claims"][0]["claim"]["value"] = json.dumps({
+            "schema": "software-commons/license-attribute-v1",
+            "state": "permit", "conditions": [],
+            "applicability": {"edition": "edition-1",
+                              "representation": "publisher-text"}})
+        scoped_session = SelectionSession(KnowledgeSnapshot._from_pinned_export(
+            scoped, (definition("use_software"),)))
+        scoped_session.answer("use_software", "permit", strength="mandatory")
+        self.assertEqual(scoped_session.next_question()["dimension"], "representation")
+
     def test_conditional_only_revenue_question_uses_explicit_grant_direction(self):
         catalog = load_definitions(Path(__file__).resolve().parent.parent /
                                    "licensing/attributes/v1.json")

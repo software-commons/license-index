@@ -33,17 +33,32 @@ _SCOPE_METADATA_FIELDS = frozenset({
 })
 
 
+def _documentary_representation(fact: AttributeFact) -> bool:
+    return ("representation" in fact.scope
+            and "representation" not in fact.applicability
+            and "provenance" in fact.scope
+            and "source-revision" in fact.scope)
+
+
 def _scope_fields(fact: AttributeFact):
     # Unknown future scope dimensions remain decision-relevant until an exact
     # reviewed applicability translation says otherwise.
-    return fact.scope.keys() - _SCOPE_METADATA_FIELDS
+    fields = fact.scope.keys() - _SCOPE_METADATA_FIELDS
+    # Source-record representation identifies the inspected document, not
+    # whether the user's software is distributed as source or binary. A
+    # representation named in applicability remains decision-relevant.
+    if _documentary_representation(fact):
+        fields = fields - {"representation"}
+    return fields
 
 
 def _required_context(fact: AttributeFact) -> dict[str, str]:
     """Return the qualified applicability dimensions a user must answer."""
-    # An explicit applicability value is decision-relevant even when the
-    # same key is otherwise documentary scope metadata.
-    required = dict(fact.applicability)
+    # Edition is already bound to the exact canonical candidate. Asking a
+    # chooser to name it before discovery cannot add decision information.
+    # An explicitly supplied edition still receives exact-match validation.
+    required = {key: value for key, value in fact.applicability.items()
+                if key != "edition"}
     for key in _scope_fields(fact) - fact.applicability.keys():
         required[key] = fact.scope[key]
     return required
@@ -96,7 +111,10 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     # Documentary metadata alone is not required for a generic answer. When
     # supplied, it must match the selected scope or explicit applicability.
     unknown_metadata = False
-    for key in _SCOPE_METADATA_FIELDS & comparison_context.keys():
+    metadata_fields = (_SCOPE_METADATA_FIELDS | {"representation"}
+                       if _documentary_representation(fact)
+                       else _SCOPE_METADATA_FIELDS)
+    for key in metadata_fields & comparison_context.keys():
         expected = fact.scope.get(key, fact.applicability.get(key))
         if expected is None:
             unknown_metadata = True
