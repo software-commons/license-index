@@ -1,0 +1,47 @@
+{
+  "routes": [
+    {
+      "attribute": "share_modifications",
+      "mapping": "epl-20-full-profile-share-modifications-attribute-mapping@2",
+      "source_parts": [
+        "grant",
+        "definitions",
+        "requirements"
+      ],
+      "term": "epl-20-composite-share-modifications-distribution-route"
+    },
+    {
+      "attribute": "redistribute_source",
+      "mapping": "epl-20-full-profile-redistribute-source-attribute-mapping@2",
+      "source_parts": [
+        "grant",
+        "definitions",
+        "requirements"
+      ],
+      "term": "epl-20-composite-redistribute-source-distribution-route"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "mapping": "epl-20-full-profile-redistribute-binary-attribute-mapping@2",
+      "source_parts": [
+        "grant",
+        "definitions",
+        "requirements"
+      ],
+      "term": "epl-20-composite-redistribute-binary-distribution-route"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "mapping": "epl-20-full-profile-commercial-redistribution-attribute-mapping@2",
+      "source_parts": [
+        "grant",
+        "definitions",
+        "requirements",
+        "commercial"
+      ],
+      "term": "epl-20-composite-commercial-redistribution-distribution-route"
+    }
+  ],
+  "source_sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+  "version": 1
+}
