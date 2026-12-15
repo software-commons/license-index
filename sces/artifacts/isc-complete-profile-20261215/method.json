@@ -1,0 +1,19 @@
+{
+  "schema": "software-commons/isc-complete-profile-method-v1",
+  "status": "unreviewed-research-candidate",
+  "source_sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+  "license_html_span": {
+    "start": 14096,
+    "end": 14992,
+    "sha256": "9fd35ccac3cd2a5db6132a432c2802f499f383bd2ce9d2fa748d089c5462da8c"
+  },
+  "question_framework": "licensing/attributes/v1.json version 1.2.0",
+  "procedure": [
+    "Inspect the entire displayed reference notice at the pinned HTML span and assess all 33 shared questions together.",
+    "Keep the reference-form edition separate from adoption by a particular work; current ISC products may use different terms.",
+    "Project grants only to software actually covered by these terms and retain the all-copies copyright and permission notice condition.",
+    "For not_addressed, find only bounded silence on an express provision in the entire displayed notice; do not infer a practical permission, outside-duty absence, or enforceability.",
+    "For unresolved, identify the exact part of a compound question addressed by the notice and the remaining part it cannot decide; preserve both in the selected finding.",
+    "Map each scoped source term to the matching shared question while preserving material, activity, condition and uncertainty."
+  ]
+}

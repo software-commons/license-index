@@ -60,6 +60,9 @@ _PREDICATE_STATES = {
     "attribution": {"require", "conditional"},
     "patent-grant": {"permit", "conditional"},
     "explicit-absence": {"explicit_absence", "not_addressed", "inapplicable"},
+    # A complete source may address part of a compound question while leaving
+    # the practical answer open. A selected review can preserve that gap.
+    "partial-coverage": {"unresolved"},
 }
 
 
@@ -74,6 +77,7 @@ _NORMATIVE_MODALITIES_BY_STATE = {
     "explicit_absence": {"conditional"},
     "not_addressed": {"conditional"},
     "inapplicable": {"conditional"},
+    "unresolved": {"conditional"},
 }
 
 

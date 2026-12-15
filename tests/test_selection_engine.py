@@ -1287,6 +1287,24 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
         self.assertEqual(session.result()["candidate_count"], 1)
 
+        # A reviewed partial answer to a compound question remains an
+        # evidence-bearing unknown and cannot eliminate this candidate.
+        source["predicate"] = "partial-coverage"
+        source["category"] = "normative"
+        source["modality"] = "conditional"
+        source["statement"] = "The source covers only part of the training question."
+        binding_value["state"] = "unresolved"
+        mapping["value"] = json.dumps(binding_value)
+        partial = KnowledgeSnapshot._from_pinned_export(
+            export, (definition("ai_training"),))
+        self.assertEqual(partial.candidates[0].facts["ai_training"][0].state,
+                         "unresolved")
+        session = SelectionSession(partial)
+        session.answer("ai_training", "permit", strength="mandatory",
+                       context={"edition": "fixture", "material": "software",
+                                "activity": "training"})
+        self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
+
     def test_selected_textual_omission_does_not_decide_practical_permission(self):
         identifier = uuid4().hex
         claim = {
