@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "research/adaptive-engines/v23-package-candidate/records"
 RULES = tuple(ROOT / "research/adaptive-engines/v23-package-candidate/rules" / name
               for name in ("original-minimal-v23-coverage-required.json",
-                           "original-minimal-v23-authority-review.json"))
+                           "original-minimal-v23-authority-review.json",
+                           "original-minimal-v23-whole-package.json"))
 
 
 def fixture():
@@ -87,6 +88,28 @@ class V23PackageCandidateTests(unittest.TestCase):
         session.revise("copyright_grant", "no_preference")
         self.assertNotIn("original-minimal-v23-authority-review",
                          [item.get("id") for item in session.analyze()["risks"]])
+
+    def test_every_partial_v23_unit_set_is_withheld(self):
+        grant_only = ("warranty_disclaimer", "liability_limit")
+        risk_and_coverage = (
+            "use_software", "commercial_use", "commercial_redistribution",
+            "modify_software", "share_modifications", "redistribute_source",
+            "redistribute_binary", "copyright_grant",
+            "provide_license_text_with_copies")
+        risk_only = risk_and_coverage + ("provide_coverage_statement",)
+        for omitted in (grant_only, risk_and_coverage, risk_only):
+            with self.subTest(omitted=omitted):
+                session = fixture()
+                session.answer("variable:OFFEROR_NAME", "ExampleOwner")
+                session.answer("variable:RELEASE_ID", "release_1")
+                session.answer("variable:COVERED_ROWS", "src/main.py")
+                for attribute in omitted:
+                    session.revise(attribute, "no_preference")
+                package = session.package()
+                self.assertIsNone(package["LICENSE"])
+                self.assertTrue(any(
+                    row.get("kind") == "incomplete-package-profile"
+                    for row in package["review.json"]["unsupported_provisions"]))
 
 
 if __name__ == "__main__":

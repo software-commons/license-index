@@ -973,6 +973,65 @@ class QuestionnaireTests(unittest.TestCase):
                              for row in current.analyze()["issues"]))
 
 
+class PackageProfileTests(unittest.TestCase):
+    def test_claim_bound_package_requires_exact_units_in_order(self):
+        definitions = tuple(AttributeDefinition(
+            id=identifier, category=category, question=identifier,
+            complexity=1, options=(decision, "no_preference"))
+            for identifier, category, decision in (
+                ("use", "usage", "permit"),
+                ("warranty", "warranty", "require"),
+                ("coverage", "distribution", "require")))
+        clauses = [
+            clause("grant", "Synthetic grant.", [("use", "permit")], order=1),
+            clause("risk", "Synthetic risk.", [("warranty", "require")], order=2),
+            clause("coverage", "Synthetic coverage.", [("coverage", "require")], order=3),
+        ]
+        rule = {"id": "whole-package", "version": "1.0.0",
+                "kind": "package_profile", "when": [],
+                "member_clause_ids": ["grant", "risk", "coverage"],
+                "message": "All three qualified units are required together.",
+                "question_ids": ["use", "warranty", "coverage"],
+                "qualification": COMPOSITION}
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": clauses, "rules": [rule], "equivalences": []}
+        library = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+
+        def new_session():
+            return GenerationSession(definitions, library,
+                                     knowledge_revision=REVISION, allow_synthetic=True)
+
+        partial = new_session()
+        partial.answer("category:usage", "specify")
+        partial.answer("use", "permit")
+        partial.answer("category:warranty", "no_preference")
+        partial.answer("category:distribution", "no_preference")
+        preview = partial.package()
+        self.assertEqual(preview["status"], "unsupported")
+        self.assertIsNone(preview["LICENSE"])
+        self.assertEqual(preview["review.json"]["unsupported_provisions"][0]["kind"],
+                         "incomplete-package-profile")
+
+        complete = new_session()
+        for category, attribute, decision in (
+                ("usage", "use", "permit"),
+                ("warranty", "warranty", "require"),
+                ("distribution", "coverage", "require")):
+            complete.answer(f"category:{category}", "specify")
+            complete.answer(attribute, decision)
+        package = complete.package()
+        self.assertEqual(package["status"], "synthetic-test-only")
+        self.assertEqual([row["id"] for row in package["provenance.json"]["clauses"]],
+                         ["grant", "risk", "coverage"])
+        self.assertEqual([row["id"] for row in package["provenance.json"]["composition_rules"]],
+                         ["whole-package"])
+
+        malformed = dict(data)
+        malformed["rules"] = [{**rule, "member_clause_ids": ["risk", "grant", "coverage"]}]
+        with self.assertRaisesRegex(ClauseError, "renderer order"):
+            ClauseLibrary(malformed, selected_claims=SELECTED, synthetic=True)
+
+
 class ClauseTests(unittest.TestCase):
     def test_clause_and_rule_fingerprint_inputs_require_arrays(self):
         record = clause("array-binding", "{{COMMERCIAL_USE_THRESHOLD}} synthetic units.",

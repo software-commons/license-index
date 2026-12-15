@@ -30,13 +30,14 @@ _CLAUSE_FIELDS = {"id", "version", "order", "text", "text_sha256", "expresses",
                   "reuse_scope", "source", "entity_id", "applicability"}
 _RULE_FIELDS = {"id", "version", "kind", "when", "message", "question_ids",
                 "qualification", "profile_entity_id", "profile_key", "profile_version"}
+_OPTIONAL_RULE_FIELDS = {"member_clause_ids"}
 _EQUIVALENCE_FIELDS = {"spec_sha256", "entity_id", "identifier", "text_route",
                        "qualification"}
 _REQUIRED_FIELDS = {"records": _CLAUSE_FIELDS, "rules": _RULE_FIELDS,
                     "equivalences": _EQUIVALENCE_FIELDS}
 _ALLOWED_FIELDS = {
     "records": _CLAUSE_FIELDS | {"variable_contracts"},
-    "rules": _RULE_FIELDS,
+    "rules": _RULE_FIELDS | _OPTIONAL_RULE_FIELDS,
     "equivalences": _EQUIVALENCE_FIELDS,
 }
 

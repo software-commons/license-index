@@ -631,6 +631,28 @@ class GenerationSession:
                                        f"{name.replace('_', ' ')} for {identifier.replace('_', ' ')}."),
                         })
             return composition
+        rendered_ids = [clause["id"] for clause in composition["clauses"]]
+        package_rules, unresolved_packages, uncovered_members = self.library.package_profile_rules(
+            rendered_ids, context=self.context)
+        if uncovered_members:
+            composition["unsupported"].append({
+                "kind": "unmatched-package-profile", "clause_ids": uncovered_members,
+                "reason": "No qualified package profile applies to these selected clauses in the requested scope.",
+            })
+        for rule in unresolved_packages:
+            composition["unsupported"].append({
+                "kind": "unresolved-package-profile", "rule_id": rule["id"],
+                "missing_context": rule["missing_context"],
+                "reason": (f"Package profile {rule['id']} needs context for "
+                           + ", ".join(rule["missing_context"]) + ".")})
+        for rule in package_rules:
+            if rendered_ids != list(rule["member_clause_ids"]):
+                composition["unsupported"].append({
+                    "kind": "incomplete-package-profile", "rule_id": rule["id"],
+                    "required_clause_ids": list(rule["member_clause_ids"]),
+                    "rendered_clause_ids": rendered_ids,
+                    "reason": rule["message"],
+                })
         # A caller-supplied dimension cannot silently disappear from the
         # composed text's selected evidence. The software material default is
         # intrinsic to this generator; every other supplied dimension needs
@@ -897,8 +919,11 @@ class GenerationSession:
                 {"id": rule["id"], "version": rule["version"],
                  "rule_sha256": rule["rule_sha256"],
                  "qualification": rule["qualification"]}
-                for rule in self.library.matching_rules(
-                    self._rule_decisions(), context=self.context)],
+                for rule in (self.library.matching_rules(
+                    self._rule_decisions(), context=self.context)
+                    + self.library.package_profile_rules(
+                        [clause["id"] for clause in composition["clauses"]],
+                        context=self.context)[0])],
             "license_sha256": rendered_sha256,
         }
         report = {

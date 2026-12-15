@@ -13,7 +13,8 @@ import re
 from types import MappingProxyType
 from typing import Mapping
 
-from .clause_records import _CLAUSE_FIELDS, _RULE_FIELDS, _WINDOWS_DEVICE_STEMS
+from .clause_records import (_CLAUSE_FIELDS, _RULE_FIELDS, _OPTIONAL_RULE_FIELDS,
+                             _WINDOWS_DEVICE_STEMS)
 from .licensing_framework import selected_inventory_digest
 from .records import DataError, OPAQUE_ID, unique_fields
 
@@ -28,7 +29,7 @@ _VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
-_RULE_KINDS = {"contradiction", "risk", "require_answer"}
+_RULE_KINDS = {"contradiction", "risk", "require_answer", "package_profile"}
 _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
 _CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",
@@ -586,7 +587,7 @@ class ClauseLibrary:
 
     def _validate_rule(self, raw):
         _check(isinstance(raw, dict), "composition rule must be an object")
-        _check(raw.keys() <= _RULE_FIELDS,
+        _check(raw.keys() <= _RULE_FIELDS | _OPTIONAL_RULE_FIELDS,
                "unsupported composition rule fields require qualified construction rules")
         identifier = raw.get("id")
         _check(isinstance(identifier, str) and _ID.fullmatch(identifier)
@@ -600,9 +601,24 @@ class ClauseLibrary:
                    for row in when_rows),
                f"rule {identifier}: activation direction is unsupported")
         when = tuple(_pair(row) for row in when_rows)
-        _check(when, f"rule {identifier} needs an activation condition")
+        package_profile = raw["kind"] == "package_profile"
+        _check(not when if package_profile else bool(when),
+               f"rule {identifier} has invalid activation for its kind")
         _check(len(when) == len({attribute for attribute, _ in when}),
                f"rule {identifier} has conflicting activation conditions")
+        members = raw.get("member_clause_ids")
+        if package_profile:
+            _check(isinstance(members, list) and len(members) >= 2
+                   and all(isinstance(value, str) and value in self.clauses
+                           for value in members)
+                   and len(set(members)) == len(members),
+                   f"rule {identifier}: package members must be distinct catalog clauses")
+            _check(members == sorted(members, key=lambda value: (
+                self.clauses[value]["order"], value)),
+                f"rule {identifier}: package members differ from renderer order")
+        else:
+            _check(members is None,
+                   f"rule {identifier}: only package profiles may list member clauses")
         _check(isinstance(raw.get("question_ids", []), list),
                f"rule {identifier}: question IDs must be a JSON array")
         question_ids = tuple(raw.get("question_ids", ()))
@@ -615,13 +631,16 @@ class ClauseLibrary:
             _check(isinstance(profile_key, str) and _ID.fullmatch(profile_key)
                    and isinstance(profile_version, str) and _VERSION.fullmatch(profile_version),
                    f"rule {identifier}: exact composition profile key and version are required")
-        rule_digest = _fingerprint({
+        fingerprint = {
             "id": identifier, "version": raw["version"], "kind": raw["kind"],
             "when": list(when), "message": raw["message"],
             "question_ids": list(question_ids),
             "profile_key": profile_key, "profile_version": profile_version,
             "profile_entity_id": raw.get("profile_entity_id"),
-        })
+        }
+        if package_profile:
+            fingerprint["member_clause_ids"] = members
+        rule_digest = _fingerprint(fingerprint)
         subject = None
         if not self.synthetic:
             profile_id = raw.get("profile_entity_id")
@@ -651,7 +670,7 @@ class ClauseLibrary:
         selected_scope = ({} if self.synthetic else {
             key: value for key, value in selected["scope"].items()
             if key in _CONTEXT_SCOPE_METADATA})
-        return {"id": identifier, "version": raw["version"], "kind": raw["kind"],
+        result = {"id": identifier, "version": raw["version"], "kind": raw["kind"],
                 "when": when, "message": raw["message"],
                 "question_ids": question_ids, "qualification": raw["qualification"],
                 "rule_sha256": rule_digest,
@@ -659,6 +678,9 @@ class ClauseLibrary:
                 "selected_scope": selected_scope,
                 "profile_key": profile_key, "profile_version": profile_version,
                 "profile_entity_id": raw.get("profile_entity_id")}
+        if package_profile:
+            result["member_clause_ids"] = tuple(members)
+        return result
 
     def _validate_equivalence(self, raw):
         _check(isinstance(raw, dict) and raw.keys() == {
@@ -735,12 +757,16 @@ class ClauseLibrary:
                         stack.append((dependency,
                                       iter(self.clauses[dependency]["requires"])))
 
-    def _partition_rules(self, decisions, context):
+    def _partition_rules(self, decisions, context, *, clause_ids=()):
         context = {} if context is None else context
+        clause_ids = frozenset(clause_ids)
         matched = []
         unresolved = []
         for rule in self.rules:
-            if not _match(rule["when"], decisions):
+            if rule["kind"] == "package_profile":
+                if not clause_ids.intersection(rule["member_clause_ids"]):
+                    continue
+            elif not _match(rule["when"], decisions):
                 continue
             if any(key in context and context[key] != value
                    for key, value in rule["applicability"].items()):
@@ -759,10 +785,13 @@ class ClauseLibrary:
                              | {key for key in _REQUIRED_CONTEXT_SCOPE
                                 if key in rule["selected_scope"] and key not in context})
             if missing:
-                unresolved.append({"id": rule["id"], "kind": rule["kind"],
-                                   "missing_context": missing,
-                                   "question_ids": list(rule["question_ids"]),
-                                   "qualification": _plain(rule["qualification"])})
+                item = {"id": rule["id"], "kind": rule["kind"],
+                        "missing_context": missing,
+                        "question_ids": list(rule["question_ids"]),
+                        "qualification": _plain(rule["qualification"])}
+                if rule["kind"] == "package_profile":
+                    item["member_clause_ids"] = list(rule["member_clause_ids"])
+                unresolved.append(item)
             else:
                 matched.append(_plain(rule))
         return matched, unresolved
@@ -805,6 +834,21 @@ class ClauseLibrary:
     def unresolved_rules(self, decisions, *, context=None):
         """Return decision-matching rules whose applicability cannot be decided."""
         return self._partition_rules(decisions, context)[1]
+
+    def package_profile_rules(self, clause_ids, *, context=None):
+        """Return exact package rules touched by a proposed clause set."""
+        clause_ids = frozenset(clause_ids)
+        touched = {identifier for rule in self.rules
+                   if rule["kind"] == "package_profile"
+                   for identifier in rule["member_clause_ids"] if identifier in clause_ids}
+        matched, unresolved = self._partition_rules({}, context, clause_ids=clause_ids)
+        matched = [row for row in matched if row["kind"] == "package_profile"]
+        unresolved = [row for row in unresolved if row["kind"] == "package_profile"]
+        covered = {identifier for rule in (*matched, *unresolved)
+                   for identifier in rule.get("member_clause_ids", ()) if identifier in clause_ids}
+        # An incompatible caller context must not disable every package rule
+        # for a selected member and silently permit a partial license.
+        return matched, unresolved, sorted(touched - covered)
 
     def compose(self, decisions: Mapping[str, str], *, variables=None, context=None,
                 required_variables=(), unavailable_variables=()):
