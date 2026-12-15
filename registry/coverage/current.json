@@ -113,18 +113,18 @@
     },
     "qualification": {
       "status": "qualified-selection",
-      "recorded_claim_revisions": 3550,
-      "recorded_independently_reviewed_claims": 2413,
+      "recorded_claim_revisions": 3638,
+      "recorded_independently_reviewed_claims": 2523,
       "recorded_invalidated_claim_revisions": 962,
       "selected_claims": 2194
     }
   },
   "cutoff": "2026-12-15",
-  "method": "Retain one consolidated exact-edition BSD-2-Clause and BSD-3-Clause research batch for all 17 defensible supported profile cells; 49 other cells remain unresolved. No new selection, production profile, or clause is qualified.",
+  "method": "Retain one independently reviewed but unselected 33-question profile cohort for OSI BSD-2-Clause, OSI BSD-3-Clause, FSF AGPLv3, and Eclipse EPL 2.0. Only scoped, supported term and mapping claims may enter the later selected release; unresolved cells and rejected revisions remain outside production answers.",
   "predecessor": {
-    "commit": "d12c8ce542837d3dc251f6dac919d36d05f9d3bd",
-    "sha256": "60456b1696dd377c0fbd1af13efec3a7f21b7acef38157bb26e86c716c675313",
-    "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-research-unselected.json"
+    "commit": "68ce6477bc9595d7d24265c6148c36456d543fcf",
+    "sha256": "7335fb94494d442b055882bd08d887765147095864c81385222f1952fb153705",
+    "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-supported-cells-unselected.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-15-bsd-full-profile-supported-cells-unselected.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-15-four-full-profile-cohort-unselected.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
