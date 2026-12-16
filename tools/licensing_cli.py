@@ -57,34 +57,24 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
 def load_knowledge(catalog, policy):
     """Load checked SCES data or explicitly unverified archive observations."""
     if policy is not None:
-        from .clause_records import assemble_clause_catalog
-        from .distribution import (legacy_licensing_inputs, licensing_catalog_bytes,
-                                   qualified_export, validate)
+        from .distribution import qualified_export, validate
+        from .qualification import _exact_file
+        paths = (DEFINITIONS, BINDINGS, "licensing/clauses/v1.json")
+        captured = {name: _exact_file(catalog.root / name) for name in paths}
         report, claims = validate(catalog, policy=policy)
         require(report, "no active SCES-qualified release")
-        source_bytes = licensing_catalog_bytes(catalog, report)
-        legacy_catalogs = source_bytes is None
-        if legacy_catalogs:
-            source_bytes = legacy_licensing_inputs(catalog, report, claims)
-        records = {name: payload for name, payload in source_bytes.items()
-                   if name.startswith("licensing/clauses/")
-                   and name != "licensing/clauses/v1.json"}
-        clause_header = source_bytes["licensing/clauses/v1.json"]
-        clause_bytes = (encode(assemble_clause_catalog(clause_header, records))
-                        if records else clause_header)
-        definitions = load_definitions(source_bytes[DEFINITIONS])
+        require(all(_exact_file(catalog.root / name) == captured[name] for name in paths),
+                "licensing catalog changed during validation")
         export = qualified_export(catalog, report, claims)
-        bindings = load_attribute_bindings(source_bytes[BINDINGS], report["release"],
-                                           selected_claims=claims)
+        bindings = load_attribute_bindings(captured[BINDINGS], report["release"])
         return KnowledgeSnapshot._from_pinned_export(
-            export, definitions, bindings=bindings,
+            export, load_definitions(captured[DEFINITIONS]), bindings=bindings,
             bindings_reviewed=True,
-            question_vocabulary_qualification=(
-                "unqualified-working-tree" if legacy_catalogs else "frozen-source-unselected")), {
+            question_vocabulary_qualification="unqualified-working-tree"), {
             "release": report, "claims": claims, "entities": export["entities"],
-            "definitions_bytes": source_bytes[DEFINITIONS],
-            "clauses_bytes": clause_bytes,
-            "legacy_question_vocabulary": legacy_catalogs,
+            "definitions_bytes": captured[DEFINITIONS],
+            "clauses_bytes": captured["licensing/clauses/v1.json"],
+            "legacy_question_vocabulary": True,
         }
     from .clause_records import (assemble_clause_catalog, read_clause_record_bytes)
     from .qualification import _exact_file
