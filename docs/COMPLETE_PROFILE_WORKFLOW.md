@@ -7,6 +7,10 @@ edition and contrary passages. Existing selected cells remain the baseline;
 each missing cell needs a bounded source claim and an exact derived mapping.
 Use `unresolved` when the source addresses only part of the whole question.
 A textual absence does not create a permission.
+Classify each source proposition by what it says before deriving an attribute
+state. A conditional state can come from a permission, duty, or termination
+consequence; the desired state alone cannot determine the source predicate.
+Carry the exact trigger into both the source claim and mapping conditions.
 
 Freeze a 33-row research matrix, then run an early independent challenge of
 the full question meanings and source limits. Correct the matrix before
@@ -29,7 +33,8 @@ baseline and requires one fact for every question; it also checks source
 citation modality against its claim. The cohort preflight checks frozen record
 hashes, source spans, premise edges, source roles, and scope applicability
 without dumping records into the reviewer's context. These scripts are
-mechanical screens, not SCES findings.
+mechanical screens, not SCES findings. They cannot establish that a permission
+predicate actually represents a grant rather than a duty or consequence.
 
 Separate Codex research and independent-review executions must each directly
 inspect the complete source and challenge all relevant questions, conditions,
