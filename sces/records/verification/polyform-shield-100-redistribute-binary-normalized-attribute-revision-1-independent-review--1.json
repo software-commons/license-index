@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-1af2bbc5-8312-4391-a983-8400d44e4cde",
+      "dependency": {
+        "id": "polyform-shield-100-redistribute-binary-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+      "retrieved_at": "2026-12-11T08:14:17Z",
+      "sha256": "67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+      "source": {
+        "id": "polyform-shield-live",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-shield-100-redistribute-binary-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The official versioned response matches the locator range and digest. Distribution License applies to copies of the defined software and supports the compiled-copy mapping within actual coverage. Notices and permitted purpose retain their force."
+    }
+  ],
+  "challenge": {
+    "method": "Compared an offered binary, a compiled reproduction within the offered terms, and a compiled bundle containing material outside the offer.",
+    "results": "A covered compiled copy can fall within the distribution grant. Compiling or bundling additional material does not establish coverage for that material. Recipient notice delivery applies to distributed covered copies in compiled form.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-shield-100-redistribute-binary-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "b0c81cf778c61d27656cf6237579827210693a2e5b35dc2fc11e6b52c9ddfeee",
+  "conclusion": "supported",
+  "id": "polyform-shield-100-redistribute-binary-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The form supplies no artifact-specific determination about a compiled component, bundle or offer. Enforceability remains open."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The independent reading confirms the research conclusion through the general distribution grant and the express compiled-coverage condition.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T08:16:36Z",
+    "execution": "01a2642a-c014-7aa3-99f6-25ae954851e3",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T08:14:13Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-shield-source-group/01a2642a-c014-7aa3-99f6-25ae954851e3-publisher-receipt.jsonl",
+      "sha256": "c9a7981f9aa5b6c46578518db5840b648c2f570df19e7c38872cc1ae59a33c94"
+    }
+  }
+}

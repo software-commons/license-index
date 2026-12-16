@@ -50,6 +50,7 @@ class AttributeDefinition:
     complexity: int
     options: tuple[str, ...]
     activate_when: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    activate_any: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     option_labels: Mapping[str, str] = field(default_factory=dict)
     consequences: Mapping[str, str] = field(default_factory=dict)
     parameters: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
@@ -63,9 +64,11 @@ class AttributeDefinition:
         require(bool(self.options) and len(set(self.options)) == len(self.options)
                 and set(self.options) <= DECISION_STATES and "no_preference" in self.options,
                 f"invalid options for {self.id}")
-        require(all(_ID.fullmatch(key) and values and set(values) <= DECISION_STATES
-                    for key, values in self.activate_when.items()),
-                f"invalid activation rule for {self.id}")
+        for label, activation in (("activate_when", self.activate_when),
+                                  ("activate_any", self.activate_any)):
+            require(all(_ID.fullmatch(key) and values and set(values) <= DECISION_STATES
+                        for key, values in activation.items()),
+                    f"invalid {label} rule for {self.id}")
         require(set(self.option_labels) <= set(self.options)
                 and all(isinstance(value, str) and value.strip()
                         for value in self.option_labels.values()),
@@ -110,19 +113,24 @@ class AttributeDefinition:
     def from_dict(cls, data: Mapping):
         require(isinstance(data, dict), "attribute definition must be an object")
         required = {"id", "category", "question", "complexity", "options"}
-        optional = {"activate_when", "option_labels", "consequences", "parameters"}
+        optional = {"activate_when", "activate_any", "option_labels", "consequences", "parameters"}
         require(required <= data.keys() and data.keys() <= required | optional,
                 "invalid attribute definition fields")
         activation = data.get("activate_when", {})
+        alternatives = data.get("activate_any", {})
         require(isinstance(activation, dict), "activate_when must be an object")
+        require(isinstance(alternatives, dict), "activate_any must be an object")
         require(isinstance(data["options"], list), "attribute options must be a list")
-        require(all(isinstance(values, (list, str)) for values in activation.values()),
+        require(all(isinstance(values, (list, str))
+                    for values in (*activation.values(), *alternatives.values())),
                 "activation values must be states or state lists")
         return cls(
             id=data["id"], category=data["category"], question=data["question"],
             complexity=data["complexity"], options=tuple(data["options"]),
             activate_when={key: (values,) if isinstance(values, str) else tuple(values)
                            for key, values in activation.items()},
+            activate_any={key: (values,) if isinstance(values, str) else tuple(values)
+                          for key, values in alternatives.items()},
             option_labels=data.get("option_labels", {}),
             consequences=data.get("consequences", {}),
             parameters=data.get("parameters", {}),
@@ -133,24 +141,34 @@ class AttributeDefinition:
             "id": self.id, "category": self.category, "question": self.question,
             "complexity": self.complexity, "options": list(self.options),
             "activate_when": {key: list(values) for key, values in self.activate_when.items()},
+            "activate_any": {key: list(values) for key, values in self.activate_any.items()},
             "option_labels": dict(self.option_labels),
             "consequences": dict(self.consequences),
             "parameters": {key: dict(value) for key, value in self.parameters.items()},
         }
 
     def applies(self, answers: Mapping[str, str]) -> bool:
-        return all(answers.get(key) in states for key, states in self.activate_when.items())
+        return (all(answers.get(key) in states
+                    for key, states in self.activate_when.items())
+                and (not self.activate_any or any(
+                    answers.get(key) in states
+                    for key, states in self.activate_any.items())))
 
 
 def load_definitions(path: Path) -> tuple[AttributeDefinition, ...]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    require(isinstance(data, dict) and data.get("version") == "1.0.0"
+    require(isinstance(data, dict) and data.get("version") in {"1.0.0", "1.1.0"}
             and isinstance(data.get("attributes"), list),
             "unsupported licensing attribute definitions")
+    require(data["version"] != "1.0.0"
+            or all("activate_any" not in row for row in data["attributes"]),
+            "activate_any requires question framework 1.1.0")
     definitions = tuple(AttributeDefinition.from_dict(row) for row in data["attributes"])
     ids = {definition.id for definition in definitions}
     require(len(ids) == len(definitions), "duplicate licensing attribute ID")
-    require(all(set(definition.activate_when) <= ids and definition.id not in definition.activate_when
+    require(all(set(definition.activate_when) | set(definition.activate_any) <= ids
+                and definition.id not in definition.activate_when
+                and definition.id not in definition.activate_any
                 for definition in definitions), "unknown or cyclic direct activation prerequisite")
     # Check longer cycles as well; otherwise neither engine could reach a question.
     def visit(identifier, visiting, visited):
@@ -159,7 +177,7 @@ def load_definitions(path: Path) -> tuple[AttributeDefinition, ...]:
             return
         visiting.add(identifier)
         definition = next(item for item in definitions if item.id == identifier)
-        for parent in definition.activate_when:
+        for parent in set(definition.activate_when) | set(definition.activate_any):
             visit(parent, visiting, visited)
         visiting.remove(identifier)
         visited.add(identifier)

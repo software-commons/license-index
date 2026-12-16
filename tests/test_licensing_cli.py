@@ -60,6 +60,25 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("1 excluded", human)
         self.assertNotIn("No further question can distinguish", human)
 
+    def test_choose_names_supported_leader_with_unresolved_alternative(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "Synthetic B", "facts": {}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "use_software", "state": "permit",
+                     "strength": "mandatory"}]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["status"], "supported_with_uncertainty")
+        self.assertIsNone(result["recommended"])
+        self.assertIn("Evidence-supported leader among assessed candidates: Synthetic A", human)
+        self.assertIn("Unresolved candidates may also satisfy", human)
+
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

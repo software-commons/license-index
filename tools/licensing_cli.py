@@ -209,6 +209,12 @@ def _format_selection(result):
                          + " --dry-run")
     else:
         lines.append("No unique recommendation is justified by the selected evidence.")
+        if result["status"] == "supported_with_uncertainty" and len(result["front_runners"]) == 1:
+            leader = result["front_runners"][0]
+            lines.append("Evidence-supported leader among assessed candidates: "
+                         + leader["name"]
+                         + (f" ({leader['edition']})" if leader["edition"] else "")
+                         + ". Unresolved candidates may also satisfy your requirements.")
         for item in result.get("best_supported", ())[:3]:
             assessed = [f"{key}: {value['outcome']}" for key, value in item["evaluations"].items()
                         if value["outcome"] != "skipped"]

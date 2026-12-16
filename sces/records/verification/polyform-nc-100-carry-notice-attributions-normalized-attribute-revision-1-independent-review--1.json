@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c1bc034d-230f-4ea7-9cff-ac81eeeb642f",
+      "dependency": {
+        "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:53:19Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Notices in the verified publisher text expressly requires both delivery of either the terms or their URL and delivery of any licensor-supplied plain-text lines beginning with the Required Notice marker."
+    }
+  ],
+  "challenge": {
+    "method": "Test a transfer with the URL alone when a marked line was supplied, and a transfer with the URL when no marked line was supplied.",
+    "results": "The URL satisfies the terms-or-URL choice in both cases. In the first case, the distributor must also deliver the supplied line. In the second case, the terms-or-URL obligation still applies. I agree with the research finding.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "a279e6733c094a1311526b5cd6b0b125ea25bb88d9fee8fbef246be851dfd14a",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-carry-notice-attributions-normalized-attribute-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The publisher's example illustrates the marker. Actual notice lines, adoption by a particular work, and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The pass-through duty applies to the specified lines supplied with the software when anyone gets a copy of any part from the distributor. The supplied-lines condition bounds this attribution mapping.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:55:21Z",
+    "execution": "01a26417-7b13-7350-9ac5-d87a26002d5e",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:53:10Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26417-7b13-7350-9ac5-d87a26002d5e-publisher-receipt.jsonl",
+      "sha256": "793be5e14a2877c2947245a4bfc6a5f9e3039b43c43acb2b87cdd3b082a13c32"
+    }
+  }
+}
