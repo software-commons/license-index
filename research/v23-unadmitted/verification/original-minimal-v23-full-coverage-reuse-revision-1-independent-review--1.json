@@ -1,0 +1,148 @@
+{
+  "kind": "verification",
+  "id": "original-minimal-v23-full-coverage-reuse-revision-1-independent-review",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "original-minimal-v23-full-coverage-reuse",
+    "revision": 1
+  },
+  "claim_sha256": "dfeae95eeece20dfa5af29658b64933f3a5b6cfd81cd7ebba6f506b475518d18",
+  "phase": "independent-review",
+  "run": {
+    "agent": "codex",
+    "execution": "01a27949-79aa-7470-851f-d6b1641d9339",
+    "harness": "codex-cli 0.178.0-alpha.5 via Codex Desktop",
+    "model": "gpt-6",
+    "started": "2026-12-15T10:44:50Z",
+    "completed": "2026-12-15T10:44:51Z",
+    "trace": {
+      "path": "research/adaptive-engines/v23-full-package-qualification/review/source-inspections.jsonl",
+      "sha256": "0d904bf658f4a6c2c7747ffa02c9e312e8e4a9b30007be2cec35c92936c0a33e"
+    }
+  },
+  "acquisitions": [
+    {
+      "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da:git-show:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+      "dependency": {
+        "id": "original-minimal-v23-full-coverage-reuse-original-minimal-v23-coverage-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/03-coverage-template.txt",
+      "retrieved_at": "2026-12-15T10:44:50Z",
+      "sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91",
+      "source": {
+        "id": "original-minimal-v23-coverage-git-text",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da:git-show:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/OWNER-GRANT.md",
+      "dependency": {
+        "id": "original-minimal-v23-full-coverage-reuse-original-minimal-v23-owner-grant-git-record",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/OWNER-GRANT.md",
+      "retrieved_at": "2026-12-15T10:44:51Z",
+      "sha256": "23400dfce1048435ff2c1e0ac412538b2de84a0515098315a5420bfc9e9b10af",
+      "source": {
+        "id": "original-minimal-v23-owner-grant-git-record",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-2d93132b-62f5-48a0-9738-9b7d9eb218da:git-show:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-coverage-reuse-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "retrieved_at": "2026-12-15T10:44:50Z",
+      "sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007",
+      "source": {
+        "id": "original-minimal-v23-full-package-git-manifest",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "dependency": {
+        "id": "original-minimal-v23-full-coverage-reuse-original-minimal-v23-coverage-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "fail",
+        "contradiction": "pass"
+      },
+      "outcome": "insufficient",
+      "reasoning": "Directly reopened urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/03-coverage-template.txt at its registered digest. The committed owner statement is expressly limited to rights held. The private native grant and independent external wording-rights decision were not established here; no production reuse follows."
+    },
+    {
+      "dependency": {
+        "id": "original-minimal-v23-full-coverage-reuse-original-minimal-v23-owner-grant-git-record",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "fail",
+        "contradiction": "pass"
+      },
+      "outcome": "insufficient",
+      "reasoning": "Directly reopened urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/OWNER-GRANT.md at its registered digest. The committed owner statement is expressly limited to rights held. The private native grant and independent external wording-rights decision were not established here; no production reuse follows."
+    },
+    {
+      "dependency": {
+        "id": "original-minimal-v23-full-coverage-reuse-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "fail",
+        "contradiction": "pass"
+      },
+      "outcome": "insufficient",
+      "reasoning": "Directly reopened urn:software-commons:git:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json at its registered digest. The committed owner statement is expressly limited to rights held. The private native grant and independent external wording-rights decision were not established here; no production reuse follows."
+    }
+  ],
+  "conclusion": "inconclusive",
+  "reasoning": "The recorded owner grant permits composition and commercial redistribution of the exact coverage wording only to the extent of rights actually held; independent external wording-rights clearance remains unresolved. The committed owner statement is expressly limited to rights held. The private native grant and independent external wording-rights decision were not established here; no production reuse follows.",
+  "limitations": [
+    "No enforceability, external recognition, license compatibility, or title to a caller's software is established.",
+    "Actual offeror copyright authority, complete release inventory, and future recipient conduct are unverified.",
+    "This exact-text finding does not itself establish third-party wording rights or production selection.",
+    "The committed owner statement is expressly limited to rights held. The private native grant and independent external wording-rights decision were not established here; no production reuse follows."
+  ],
+  "challenge": {
+    "method": "Test unlisted and mixed-authority files, changed compiled output notices, missing or stale coverage, absent attestation, partial risk answers, patent/trademark scope, and canonical production admission against the exact text, manifest and pinned implementation.",
+    "results": "The text expressly confines the offer to named-release, listed entire files and the offeror's rights; changed compiled forms require notice. The synthetic partial and missing cases withheld a package. The seven noncanonical frozen JSON files require an unbound transform before production admission. No actual offeror title or external wording rights were proved.",
+    "targeted": true
+  },
+  "reproduction": {
+    "result": "reproduced",
+    "reason": "The five bounded synthetic scenario outputs and canonical byte mismatch were recomputed; no universal operational conclusion is inferred.",
+    "artifact": {
+      "path": "research/adaptive-engines/v23-full-package-qualification/review/controlled-observation.json",
+      "sha256": "4e5e5f8fbbda7f5bdcce6a91b26987104a392f727b3c7751296de076b6371a03"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-57709d57-35ec-487a-ab2e-bba6aeb10817",
+      "dependency": {
+        "id": "isc-reference-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://www.isc.org/licenses/",
+      "retrieved_at": "2026-12-12T01:10:53Z",
+      "sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+      "source": {
+        "id": "isc-reference-covered-software-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-use-software-normalized-attribute-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 binding resolves to the selected isc-reference-software-grant@1. The premise expressly covers ordinary use under the exact grant and supplies the scope and conditions retained by the normalization."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The frozen revision 2 context binding resolves to the exact ISC software paragraph at [14288,14497). It expressly grants use for any purpose and attaches the all-copies notice proviso. The surrounding warranty and liability language leaves the textual permission intact."
+    }
+  ],
+  "challenge": {
+    "method": "Tested whether use is independent of distribution, whether the warranty disclaimer withdraws use permission, and whether the notice proviso specifies a separate runtime act. Replayed the rule and checked both frozen bindings.",
+    "results": "Use appears as a separately granted activity. The disclaimer addresses warranty and liability. The proviso concerns notices in copies and specifies no separate act during execution. The exact hash matched and all seven replay checks passed.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "isc-reference-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "cc9589097d31a0ad14fb8c03a764dd748ead290ec107b852083a8076f371e1be",
+  "conclusion": "supported",
+  "id": "isc-reference-use-software-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding is confined to the captured ISC and/or wording and covered software. Particular-work adoption and enforceability are outside scope.",
+    "The two dependencies share one original source. The source shows an all-copies condition and leaves operational compliance scenarios outside this review."
+  ],
+  "phase": "independent-review",
+  "reasoning": "Use is explicit and answers the vocabulary question about running and using software. The value preserves conditionality without deriving a separate notice-display act for mere execution.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/isc-reference-use-software-normalized-attribute-reproduction.json",
+      "sha256": "d7a7515df6e4a2150cdfdaf2898a973b0a03d2e7bbe64ef15ddf5737e59471a1"
+    },
+    "reason": "The independent follow-on reviewer executed the short exact mapping replay in native command item_13; it returned zero and all seven checks true for this exact hash. The reviewer separately inspected the publisher source and challenged interpretation.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-12T01:19:28Z",
+    "execution": "01a267cd-6cf0-7250-bf7e-03a59546e321",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-12T01:10:46Z",
+    "trace": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/01a267cd-6cf0-7250-bf7e-03a59546e321-publisher-receipt.jsonl",
+      "sha256": "1a39314358a9f59f935381b49217a5d5985a000af03b0e01744ea33819063566"
+    }
+  }
+}

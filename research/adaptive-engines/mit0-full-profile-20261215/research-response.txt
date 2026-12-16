@@ -1,0 +1,89 @@
+```json
+{
+  "status": "research_only_provisional",
+  "execution_id": null,
+  "thread_id": null,
+  "start_utc": null,
+  "first_observed_tool_time_utc": "2026-12-15T15:57:10Z",
+  "completion_observed_utc": "2026-12-15T15:58:13Z",
+  "execution_identity_limitation": "The harness did not expose an actual execution or thread ID or a recorded start time. No ID or start time is invented.",
+  "source_capture": {
+    "tool": "GitHub connector fetch_file, base64",
+    "capture_reference": "GitHub connector invocation in this conversation; no recoverable standalone event link was exposed",
+    "locator": "https://github.com/aws/mit-0/blob/feadea429356d82c9bc82cce0c76894892683c3b/MIT-0",
+    "source_revision": 3,
+    "git_blob_sha": "54aba83f4dc9cdea8e05912ce3ac76c44ed7c3f9",
+    "capture_observed_utc": "2026-12-15T15:57:25Z",
+    "decoded_bytes": 916,
+    "sha256": "bfbbd5d10b7decfb0d72e5d2bf345f2154cec13cfa3e4f131c628eb7c5e8e81d",
+    "expected_sha256_match": true,
+    "preservation": "The complete connector response was inspected in this conversation. No separate byte snapshot or digest-bound receipt was written; a standalone recoverable capture link was not exposed."
+  },
+  "checked_digests": {
+    "assessment_sha256": "68d92ec61904999c92ad9035b09990f2299a8712c9df7563acbea073df886b59",
+    "claim_sheet_sha256": "839ff385647a9f94051a2447cb2b2ec8b33d39651c7c53d4a9e523b9e2d3f449"
+  },
+  "checker": {
+    "invocations": 1,
+    "exit_code": 0,
+    "result": "66 claims, 66 dependencies, 33 mapped attributes, zero contract and edge errors; prospective projection: 14 substantive, 19 textual omissions, zero missing.",
+    "meaning": "Structural and consumer preflight only; not source verification."
+  },
+  "scope": "The exact documentary notice and Software actually covered by it. Associated documentation files are included in its definition of Software; unrelated material, other components, rights and actual work coverage are outside this assessment.",
+  "verdict_definition": "Supported means the bounded claim is supported for research. For not_addressed rows, only the textual omission is supported; practical permission or freedom from outside duties remains UNKNOWN.",
+  "attributes": {
+    "use_software": ["supported", "Express use grant for covered Software."],
+    "commercial_use": ["supported", "Use has no commercial carveout; sale of copies is express."],
+    "commercial_revenue_threshold": ["supported", "No revenue threshold appears in the notice."],
+    "commercial_redistribution": ["supported", "Distribution and sale of covered Software copies are express."],
+    "competing_product_use": ["supported", "Covered Software use falls within the grant; other components remain outside scope."],
+    "provide_competing_product": ["supported", "Distribution or sale of the covered component is within the grant; the broader product is outside scope."],
+    "modify_software": ["supported", "Modification of covered Software is express."],
+    "share_modifications": ["supported", "The modify and distribute grants support sharing covered modified Software; third-party additions are outside scope."],
+    "redistribute_source": ["supported", "The distribution grant has no source-form exclusion."],
+    "redistribute_binary": ["supported", "The distribution grant has no binary-form exclusion."],
+    "provide_coverage_statement": ["supported", "No coverage-statement duty appears."],
+    "provide_license_text_with_copies": ["supported", "No license-text pass-through duty appears."],
+    "pass_on_original_offer_notice": ["supported", "No original-offer pass-through duty appears."],
+    "source_disclosure": ["supported", "No source-disclosure duty appears."],
+    "reciprocity_file": ["supported", "No same-license duty for changed files appears."],
+    "reciprocity_work": ["supported", "No same-license duty for a combined work appears."],
+    "preserve_copyright_notice": ["supported", "The copyright placeholder is present, but no retention duty is stated."],
+    "give_attribution": ["supported", "No express author-credit duty appears."],
+    "carry_notice_attributions": ["supported", "No duty to carry attribution notices appears."],
+    "mark_changes": ["supported", "No changed-file marking duty appears."],
+    "copyright_grant": ["supported", "Copy, modify and distribute rights are expressly granted for covered Software."],
+    "patent_grant": ["supported", "No express patent grant appears; the noninfringement disclaimer is not such a grant."],
+    "trademark_use": ["supported", "No express trademark-use grant appears."],
+    "promotional_name_use": ["supported", "No express promotional-name or endorsement provision appears."],
+    "hosted_service_use": ["supported", "Running covered Software falls within use; service content and separate rights remain outside scope."],
+    "network_source_offer": ["supported", "No network source-offer duty appears."],
+    "ai_training": ["supported", "Use and copying of covered Software as training input fit the scoped grants; other data and outputs are outside scope."],
+    "warranty_disclaimer": ["supported", "The notice states an as-is, express and implied warranty disclaimer; legal effect is outside scope."],
+    "liability_limit": ["supported", "The notice states an author and holder liability exclusion; legal effect is outside scope."],
+    "termination_for_breach": ["supported", "No express breach-termination provision appears."],
+    "reinstatement_after_cure": ["supported", "No express cure or reinstatement mechanism appears."],
+    "governing_law": ["supported", "Contract and tort describe liability actions; no governing-law choice appears."],
+    "special_exception": ["supported", "No separate exception to a restriction is named."]
+  },
+  "dependency_assessment": {
+    "basis": "Each row's pinned-source dependency was checked against the complete notice; each mapping dependency was checked against its named term and matching condition. Findings are limited to the stated documentary scope.",
+    "adverse_dependency_ids": [],
+    "six_checks": {
+      "authenticity": "The connector returned the pinned aws/mit-0 repository object. This supports attribution to that repository; independent control or legal authority over a particular work was not established.",
+      "integrity": "The decoded bytes match the requested length and SHA-256.",
+      "relevance": "The source addresses the exact notice; grant, risk and whole-notice spans match the respective claim types.",
+      "interpretation": "The bounded grant, disclaimer and omission interpretations are supported, subject to the stated limits.",
+      "applicability": "The findings apply only to the pinned notice and covered Software, not to a specific work without separate evidence.",
+      "contradiction": "The specified boundary cases were checked against the complete notice; no contradiction to the bounded claims was identified."
+    },
+    "six_check_failures": []
+  },
+  "limitations": [
+    "The assessment names source record revision 2, while the candidate dependencies name revision 3. The inspected candidate revision 3 points to the matching pinned bytes; the revision-2 record was not inspected, so equivalence of those records is unverified.",
+    "The available invocation history does not supply the formal execution identity and standalone, digest-bound capture receipt required by the protocol.",
+    "No specific work, ownership, additional terms, separate rights, jurisdiction or enforceability was verified.",
+    "This is research only: no formal records, independent review, release or product qualification were created."
+  ]
+}
+```

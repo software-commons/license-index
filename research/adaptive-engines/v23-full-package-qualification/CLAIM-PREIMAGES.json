@@ -1,0 +1,115 @@
+{
+  "schema": "software-commons/v23-full-claim-preimages-v1",
+  "status": "unselected-research-preimages",
+  "claims": [
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-composition--1.json",
+      "sha256": "45ef563025d9a6541a71b0ff2d9e7c4077f1f6fa1d9c70a4529f1e5d10c8bab7"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-identity--1.json",
+      "sha256": "dbdc141c80e0662c9c0e046ce63169dca6d707c3a251e2942a754f375390a403"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-reuse--1.json",
+      "sha256": "dfeae95eeece20dfa5af29658b64933f3a5b6cfd81cd7ebba6f506b475518d18"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-coverage-statement-meaning--1.json",
+      "sha256": "c7c0663f158568011bc35aedb054f5d13d9ec89143c3ec7358626e94b760570d"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-commercial-redistribution-meaning--1.json",
+      "sha256": "614a57147d893d89eaf12744725267d45cfbb372a1deacbf774e09dbbcf1785e"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-commercial-use-meaning--1.json",
+      "sha256": "882be22e8c90299c959bc3b720b544b29bbdc9b668e67d0f02055bc59697fe84"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-composition--1.json",
+      "sha256": "31f6cd7e534fec70a713c5e70a14497c17574f08b03f36f69d88c068f48dd18c"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-copyright-grant-meaning--1.json",
+      "sha256": "cd80c0494e2f00600e923939dd74f9a9c86c0e1dcca05d4f027f9e4add754b73"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-identity--1.json",
+      "sha256": "39c424b8fd8022ec69f4d6a9e5a256a56994eb9674dc9f3dc1e9ea9e532a4b1d"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-modify-software-meaning--1.json",
+      "sha256": "c0423533deb8280170afc3d72e57bbe0b3d0e30409694fbbf900e2724bc2e298"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-provide-coverage-statement-meaning--1.json",
+      "sha256": "ae7f9e342736bd04eeb8cf389c73eee65106f16571acf0342e150c74564b7109"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-provide-license-text-with-copies-meaning--1.json",
+      "sha256": "baa22c5fccee301d5fcf9d63dc6ce66287cf027456193f95ae2a78419e9fc657"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-redistribute-binary-meaning--1.json",
+      "sha256": "b79bd3c78f76642df46d2547705f61dd35acd4a8c96caad9f70fbb31aa5e8df2"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-redistribute-source-meaning--1.json",
+      "sha256": "3b0c9a9612a12c3e612160f193d0a86b50f805805681a85a6e5c16c93d9296c7"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-reuse--1.json",
+      "sha256": "ca09395c151f6a3e51d7fd6b089671dfe77ea59bb1eef4c8289797bb99d2bfff"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-share-modifications-meaning--1.json",
+      "sha256": "f3d7e25e0494d0edae5ed56b4e4b1a4b4c60cd1ef028db41c44a6b3d1610b08e"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-grant-use-software-meaning--1.json",
+      "sha256": "f882658fe9980fc4d05014bbb59e2833bf254d7d6b1ff39f8ee7212ccf081a0d"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-attestation-composition--1.json",
+      "sha256": "1df3e3e65c809010a7b0b2e6fba2dc35529f235c19df6daa7af7db3a640c9996"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-authority-review-composition--1.json",
+      "sha256": "8ac4cc1333124ba5b4f55bf8aabab239f14c4c238f238c920239ddf35d90e3d7"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-coverage-required-composition--1.json",
+      "sha256": "f37724167860a835044bb512c706a1b039e7427fbd64443bebcbc1d574e26e1f"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-original-minimal-v23-whole-package-composition--1.json",
+      "sha256": "ecfbd4e1cedfb2fae7ab658f2a3c62ff4ebd584cf847e72eb75e519a444ba97b"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-profile-identity--1.json",
+      "sha256": "592b44188776f83620ef92580d041a0552fb3e0200d77d95c0688cc496351d42"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-composition--1.json",
+      "sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-identity--1.json",
+      "sha256": "1619e840117fff59e239b6a3ab783c4ccda2814b7650fdf2adf59834385c7ccf"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-liability-limit-meaning--1.json",
+      "sha256": "c15cd0291a54821c55fc51debfc92baa78c51d5c67ccb9bd2d2ebf21401e3daf"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-reuse--1.json",
+      "sha256": "f7adf98562817174cc1f7f83dda0d58aea6a2f86ad2af82307066a99d5bf3dc9"
+    },
+    {
+      "path": "research/adaptive-engines/v23-full-package-qualification/claim-preimages/original-minimal-v23-full-risk-warranty-disclaimer-meaning--1.json",
+      "sha256": "85cf07297f07168da05c9ae10be32b391149091aa9523e37f07487553e4ea23e"
+    }
+  ],
+  "rights_gate": "Three reuse claims are conditional and cannot enter the production catalog until the external wording-rights decision is made and separately reviewed."
+}

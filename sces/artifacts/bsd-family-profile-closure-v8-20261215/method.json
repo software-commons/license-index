@@ -1,0 +1,13 @@
+{
+  "schema": "software-commons/bsd-family-profile-closure-method-v1",
+  "assessment_sha256": "8a012f24297d12c47b6a9f02e336704ec2baf77687eb6da6c979de2a2fc45644",
+  "question_framework": "licensing/attributes/v1.json version 1.2.0",
+  "procedure": [
+    "Assess every shared question for both exact OSI BSD editions together.",
+    "Retain already selected facts; create successors only for gaps supported by bounded research, leaving ten composite-question cells explicitly unresolved.",
+    "Confine general use and redistribution conclusions to copyright acts in software actually covered by the exact notice.",
+    "Treat not_addressed only as bounded textual nonaddressing; preserve overlapping copyright-notice duties and the BSD-3 name-endorsement condition.",
+    "Map source terms to question states without broadening work adoption, activity, or legal effect."
+  ],
+  "status": "research-candidate-only"
+}

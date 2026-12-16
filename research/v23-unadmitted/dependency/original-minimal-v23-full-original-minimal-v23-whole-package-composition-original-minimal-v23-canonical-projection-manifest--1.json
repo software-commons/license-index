@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "original-minimal-v23-canonical-projection-manifest",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "research/adaptive-engines/v23-production-admission/MANIFEST.json",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "original-minimal-v23-full-original-minimal-v23-whole-package-composition-original-minimal-v23-canonical-projection-manifest",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}

@@ -1,32 +1,33 @@
 {
   "assessment": {
-    "authentic_text": {
-      "bundled_publisher_text_files": 37,
-      "bundled_publisher_text_identities": 59,
-      "spdx_header_references": 93,
-      "spdx_matching_template_references": 826,
-      "spdx_text_references": 826
-    },
+    "scope": "SPDX discovery and publisher leads",
     "catalog": {
-      "accepted_entities": 792,
+      "spdx_licenses": 740,
+      "spdx_exceptions": 86,
+      "spdx_deprecated_licenses": 32,
+      "spdx_deprecated_exceptions": 1,
+      "spdx_historical_only": 0,
+      "spdx_deprecated_with_replacement_guidance": 30,
+      "beyond_spdx_leads": 14,
       "beyond_spdx_dispositions": {
         "accepted": 12,
         "excluded": 1,
         "non-license": 1
       },
-      "beyond_spdx_leads": 14,
+      "accepted_entities": 792,
       "candidate_dispositions": {
         "accepted": 830,
         "excluded": 2,
-        "historical": 6,
-        "non-license": 2
-      },
-      "spdx_deprecated_exceptions": 1,
-      "spdx_deprecated_licenses": 32,
-      "spdx_deprecated_with_replacement_guidance": 30,
-      "spdx_exceptions": 86,
-      "spdx_historical_only": 0,
-      "spdx_licenses": 740
+        "non-license": 2,
+        "historical": 6
+      }
+    },
+    "authentic_text": {
+      "spdx_text_references": 826,
+      "spdx_matching_template_references": 826,
+      "spdx_header_references": 93,
+      "bundled_publisher_text_identities": 59,
+      "bundled_publisher_text_files": 37
     },
     "installation": {
       "offline": [
@@ -95,36 +96,35 @@
         "MIT"
       ]
     },
-    "qualification": {
-      "recorded_claim_revisions": 3195,
-      "recorded_independently_reviewed_claims": 2142,
-      "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2027,
-      "status": "qualified-selection"
-    },
     "research": {
-      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
-      "dimension_states": {
-        "condition": 280,
-        "documented": 532,
-        "inapplicable": 2,
-        "permission": 96,
-        "restriction": 38,
-        "unresolved": 110
-      },
-      "dimensions": 1058,
       "provisional_explanations": 371,
-      "scenarios": 468,
-      "spdx_without_provisional_explanation": 456
+      "spdx_without_provisional_explanation": 456,
+      "dimensions": 1058,
+      "dimension_states": {
+        "permission": 96,
+        "documented": 532,
+        "unresolved": 110,
+        "condition": 280,
+        "restriction": 38,
+        "inapplicable": 2
+      },
+      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
+      "scenarios": 468
     },
-    "scope": "SPDX discovery and publisher leads"
+    "qualification": {
+      "status": "qualified-selection",
+      "recorded_claim_revisions": 3844,
+      "recorded_independently_reviewed_claims": 2713,
+      "recorded_invalidated_claim_revisions": 962,
+      "selected_claims": 2470
+    }
   },
-  "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,027-claim SCES selection at research cutoff 2026-12-10T23:23:00Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts. Eight narrowly scoped normalized attribute cells are selected across eight active canonical license editions. A separately reviewed PolyForm published-text rights claim remains unselected and does not qualify modular clauses.",
+  "cutoff": "2026-12-15",
+  "method": "Select 66 independently reviewed exact AWS MIT-0 term and attribute-mapping claims from one 33-question complete pinned-notice assessment. Fourteen scoped conditional copyright or risk findings and nineteen bounded textual omissions are selected. The omissions do not decide practical rights or outside duties; work-specific adoption remains unproved.",
   "predecessor": {
-    "commit": "f4e38d1c3f135953acf826a9c93fdab31e33d326",
-    "sha256": "3f3e270f79f2a17b10299267808f083e09bf1afbd57c1c7791d6c0f27b5cb30d",
-    "snapshot": "registry/coverage/snapshots/2026-12-10-seven-reviewed-unselected-0-2-72.json"
+    "commit": "b04b8d4fc10e598463e352bc3ca1d30ed987ada2",
+    "snapshot": "registry/coverage/snapshots/2026-12-15-zero-bsd-full-profile-selected-0-2-86.json",
+    "sha256": "b02864e1ee118e7ec645eda115f8a4f92899804036f1682b4b5f19f48f3e096c"
   },
   "research_scope": {
     "discovery_paths": [
@@ -134,7 +134,8 @@
     ],
     "exclusions": [
       "The broader beyond-SPDX population outside the targeted publisher leads.",
-      "Project-specific compliance determinations, blanket compatibility conclusions and custom contract drafting."
+      "Project-specific compliance determinations, blanket compatibility conclusions and custom contract drafting.",
+      "Unresolved full-profile cells and unreviewed textual absence candidates are not production attribute facts."
     ],
     "inaccessible_areas": [
       "Private, unpublished or access-restricted terms outside the public-source discovery method."
@@ -263,10 +264,20 @@
       "Record independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims without selecting either. Preserve the 2,019-claim 0.2.71 release, all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations.",
       "Select the independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims in the distinct 0.2.72 successor, pinned to source checkpoint d7a8089ae3d8b9fcfe6e9019ef554eb45497d3f9. Preserve all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations; no other term fact or reusable clause is promoted.",
       "Retain six reviewed attribute claims and one PolyForm publisher-text reuse claim as unselected research after the 0.2.72 source freeze. Preserve their exact source and independent-review custody, edition and activity scopes, and the unresolved modular clause-composition question.",
-      "Select the six independently reviewed normalized attribute claims in 0.2.73, pinned to source checkpoint 8a88b5c03ad90e861b97ade94c24318582ddfe19. Preserve their edition, material, activity, and condition boundaries. No custom clause or whole-license composition is qualified by this release."
+      "Select the six independently reviewed normalized attribute claims in 0.2.73, pinned to source checkpoint 8a88b5c03ad90e861b97ade94c24318582ddfe19. Preserve their edition, material, activity, and condition boundaries. No custom clause or whole-license composition is qualified by this release.",
+      "Record the exact CDDL 1.0 executable-source finding as unselected research after separate source-first and independent reviews. Preserve the 0.2.73 publication and its eight scoped normalized facts.",
+      "Select the independently reviewed CDDL 1.0 source-disclosure attribute in 0.2.74, pinned to source checkpoint 69d3365c1c183998d3f551dd6d7d1361b9b065fe. No other term or generated clause is promoted.",
+      "Select 50 independently reviewed source-group claims in 0.2.75, including 42 normalized attributes across OpenLDAP 2.8, CDDL 1.0/1.1, and three PolyForm editions. Preserve source scope and conditional limitations. Generated clauses remain unselected.",
+      "Select four conditional ISC publisher-reference normalized findings after fresh source-delivery research, independent review, native receipt audit, and pinned SCES qualification. Preserve the captured software, actual-grant, and notice boundaries; do not infer project adoption, patent grants, or clause reuse.",
+      "Select the two independently eligible Free Trial distribution mappings and five independently eligible Apache 2.0 normalized mappings at frozen source checkpoint 3e5b76f0933216e13c66a9c4c9637c498799bc7e. Preserve the existing 542 active candidate population, other prior claims, candidate dispositions, and provisional explanations.",
+      "Select 58 independently reviewed normalized mappings in 0.2.78: 50 across nine OpenLDAP publisher editions and eight across the named MIT reference form and GNU GPL version 2 and 3 premises. Keep the actual source, edition, material, activity, conditions, and selected premise bounds; generated clauses remain unselected.",
+      "Select the independently reviewed corrected CDDL 1.0/1.1 claim revisions and four scoped GNU GPL/LGPL license-copy mappings in 0.2.79; preserve replaced historical revisions and other unselected claims without promoting them.",
+      "Retain six reviewed BSD specimen notice mappings, thirteen reviewed Boost 1.0 reference claims, and one reviewed ECL 2.0 patent mapping as unselected research. Preserve superseded and source-verified records in the evidence ledger without treating them as selected facts.",
+      "Select the eight reviewed BSD, ECL, and MPL mappings at their exact claim revisions in 0.2.80, leaving Boost 1.0 claims unselected because the recorded normative source role is inadmissible under the pinned policy and leaving overlapping OpenLDAP mappings unselected pending identity and consumer reconciliation. No generated clause is selected.",
+      "Retain the independently reviewed MIT reference use-software mapping revision 3 and covered-redistribution notice mapping revision 1 as unselected research after separate native source acquisitions, exact claim-level review, and pinned eligibility preflight. Keep the previously selected use mapping revision 2 unchanged until a qualified successor replaces it."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-11-adaptive-six-selected-0-2-73.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-15-mit0-full-profile-selected-0-2-87.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

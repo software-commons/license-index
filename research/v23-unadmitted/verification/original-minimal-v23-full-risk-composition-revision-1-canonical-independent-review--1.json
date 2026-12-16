@@ -1,0 +1,279 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:116:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/body.txt",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-body-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/body.txt",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "d550c4168ba70cfa9d5a261e2bb67089f675b49b734459237655138ce9635daa",
+      "source": {
+        "id": "original-minimal-v23-body-git-text",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:119:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:22271a463c404624c26d4a85f68bc3eebed783f6:research/adaptive-engines/v23-full-package-qualification/MANIFEST.json",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "4e6d3e2767faf0905586ce78d6d3c8755c2b52a8ddbd17c6a6c79d9baf956007",
+      "source": {
+        "id": "original-minimal-v23-full-package-git-manifest",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:123:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/02-risk.txt",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-risk-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:6ea02199d20667ecade35dbb5f55c9de17b47667:sces/artifacts/original-minimal-v23/02-risk.txt",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521",
+      "source": {
+        "id": "original-minimal-v23-risk-git-text",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:126:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/MANIFEST.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-canonical-projection-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/MANIFEST.json",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "06cd68e9236ea2e3d24f420f8ea69e6f2f28ec6bcd7a01d7ae0e7a991a46c858",
+      "source": {
+        "id": "original-minimal-v23-canonical-projection-manifest",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:129:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:tools/clause_library.py",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-clause-library-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:tools/clause_library.py",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "b6fb06263b0da37eddd91ac5f5249e79a27e6f5ceaf7d609eb2c9e2dd81cec47",
+      "source": {
+        "id": "original-minimal-v23-clause-library-implementation",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:132:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:tools/generation_engine.py",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-generation-engine-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:tools/generation_engine.py",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "1d2789b1f281c2c88582377c0fa2d4de1948dec3d3919c4bc28be91e52fad203",
+      "source": {
+        "id": "original-minimal-v23-generation-engine-implementation",
+        "kind": "source",
+        "revision": 1
+      }
+    },
+    {
+      "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd:git-show:136:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-canonical-original-minimal-v23-risk",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "urn:software-commons:git:714bcac3a7ceee9f57d8bfbc3306c50c4be1d99c:research/adaptive-engines/v23-production-admission/records/original-minimal-v23-risk.json",
+      "retrieved_at": "2026-12-15T11:11:31Z",
+      "sha256": "f044b6a19b10ac9d6824511d157e9c878499c68bcf3413e78331cf438784a4c5",
+      "source": {
+        "id": "original-minimal-v23-canonical-original-minimal-v23-risk",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-body-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-full-package-git-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-risk-git-text",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-canonical-projection-manifest",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-clause-library-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-generation-engine-implementation",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "original-minimal-v23-full-risk-composition-original-minimal-v23-canonical-original-minimal-v23-risk",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "Exact retained artifact reopened and digest matched; applicable only to the identified candidate and implementation. No external legal authority inferred."
+    }
+  ],
+  "challenge": {
+    "method": "Independently recompute canonical JSON and catalog assembly; examine missing or changed inventory, missing units and decisions, invalid paths, authority warning, and profile identity against pinned code and focused synthetic cases.",
+    "results": "The risk text follows the grant and contains no permission or file enumeration; exact ordered preview confirms placement.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-risk-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "ce9183147f9b73beca71a93c5f1cd2bb345336e56454b0b10b36c55f61168b72",
+  "conclusion": "supported",
+  "id": "original-minimal-v23-full-risk-composition-revision-1-canonical-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Synthetic behavior is bounded to the pinned implementation and inspected cases.",
+    "Actual copyright authority, inventory completeness, and external wording rights remain unverified.",
+    "The canonical projection is unselected; no production release or legal effect is asserted."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The risk text follows the grant and contains no permission or file enumeration; exact ordered preview confirms placement.",
+  "reproduction": {
+    "artifact": {
+      "path": "sces/artifacts/original-minimal-v23/01a27960-2446-7fd0-ae7f-f5453f627fc4-canonical-independent-review-method.json",
+      "sha256": "2a9c105ec6451eadac136e6e5b71169f8643d60510cb25f039f989f6db1106da"
+    },
+    "reason": "Seven canonical transforms and 3+4 catalog assembly recomputed. Eight focused synthetic cases passed in this execution; results are bounded.",
+    "result": "reproduced"
+  },
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-15T11:11:33Z",
+    "execution": "01a27960-2446-7fd0-ae7f-f5453f627fc4",
+    "harness": "Codex Desktop exec_command",
+    "model": "gpt-6",
+    "started": "2026-12-15T11:11:30Z",
+    "trace": {
+      "path": "sces/artifacts/original-minimal-v23/01a27960-2446-7fd0-ae7f-f5453f627fc4-independent-source-inspections.jsonl",
+      "sha256": "2291155920cdda4c12897163a3f459ba2f17c263a0ef3b8df3ea0287f4a2ccb1"
+    }
+  }
+}

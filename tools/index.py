@@ -91,11 +91,17 @@ def parser():
         if command in {"choose", "generate"}:
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
+        if command == "choose":
+            sub.add_argument("--profile", metavar="CANONICAL_ID",
+                             help="inspect attribute evidence cells for one exact active license")
         if command == "generate":
-            sub.add_argument("--output", type=Path, default=Path("."), help="directory for the license package")
-            sub.add_argument("--archive", type=Path, help="write one deterministic ZIP package instead")
+            sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
+            sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),
+                             help="complete deterministic ZIP package path")
+            sub.add_argument("--archive", type=Path, help="alternative ZIP package path")
             sub.add_argument("--write", action="store_true", help="install the previewed package")
-            sub.add_argument("--force", action="store_true", help="explicitly replace existing regular files")
+            sub.add_argument("--force", action="store_true",
+                             help="replace an existing ZIP package while preserving the previous file")
     return cli
 
 
@@ -306,6 +312,9 @@ def main(argv=None):
         elif isinstance(human, bytes):
             sys.stdout.buffer.write(human)
         elif human:
+            if args.command in {"choose", "generate"}:
+                from .licensing_cli import _terminal_safe_text
+                human = _terminal_safe_text(human, preserve_newlines=True)
             sys.stdout.buffer.write((human + "\n").encode("utf-8"))
         return 0
     except (DataError, InstallError, ClauseError, GenerationError, OSError, UnicodeError,
@@ -313,7 +322,11 @@ def main(argv=None):
         if args.json:
             sys.stderr.buffer.write(encode({"error": str(error)}))
         else:
-            sys.stderr.buffer.write((f"license-index: {error}\n").encode("utf-8"))
+            message = f"license-index: {error}"
+            if args.command in {"choose", "generate"}:
+                from .licensing_cli import _terminal_safe_text
+                message = _terminal_safe_text(message)
+            sys.stderr.buffer.write((message + "\n").encode("utf-8"))
         return 1
 
 

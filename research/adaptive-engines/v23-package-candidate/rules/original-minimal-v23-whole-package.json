@@ -1,0 +1,17 @@
+{
+  "id": "original-minimal-v23-whole-package",
+  "version": "0.1.0",
+  "kind": "package_profile",
+  "when": [],
+  "member_clause_ids": [
+    "original-minimal-v23-grant",
+    "original-minimal-v23-risk",
+    "original-minimal-v23-coverage"
+  ],
+  "message": "This package requires the grant, risk, and populated coverage units together in the reviewed order.",
+  "question_ids": ["copyright_grant", "warranty_disclaimer", "liability_limit", "provide_coverage_statement"],
+  "profile_key": "original-minimal-v23-profile",
+  "profile_version": "0.1.0",
+  "profile_entity_id": "4b1c0fc6b7b54783beff7b2e4de32707",
+  "qualification": {"kind": "claim", "id": "original-minimal-v23-whole-package-composition", "revision": 1}
+}

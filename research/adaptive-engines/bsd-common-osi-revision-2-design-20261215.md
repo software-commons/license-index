@@ -1,0 +1,26 @@
+# OSI BSD revision-2 identity-bridge design
+
+Status: **design only**. This execution authored no revision-2 SCES record, verification, review disposition, or release selection. The existing revision-1 research records and independent source finding remain intact. A new research execution must establish and record the revision-2 records; a separate new execution must independently review their exact bytes.
+
+## Exact successor set
+
+For each row below, create immutable `claim` revision 2 successors for both the term and attribute mapping, with the same IDs as revision 1. Keep each term's form-specific operative statement, conditions, modality, activity, material, edition, and subject; keep each mapping's attribute, conditional state, applicability, and conditions. The sole necessary change inside the mapping `value` is `source_claim.revision: 2`.
+
+| Canonical entity | Term claim ID | Mapping claim ID | Canonical `scope.revision` and `scope.provenance` | Fresh `scope.source-revision` |
+| --- | --- | --- | --- | --- |
+| `6d40c30920c5434180c57b6427650087` | `bsd-2-clause-osi-source-redistribution-term-20261215` | `bsd-2-clause-osi-source-redistribution-attribute-mapping-20261215` | `sha256:178d1dbf30e4bbebb8de28e9765b17d3d170f466e2c6b4e8e2d2407bdaa200c5` | `sha256:0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9` |
+| `6d40c30920c5434180c57b6427650087` | `bsd-2-clause-osi-binary-redistribution-term-20261215` | `bsd-2-clause-osi-binary-redistribution-attribute-mapping-20261215` | `sha256:178d1dbf30e4bbebb8de28e9765b17d3d170f466e2c6b4e8e2d2407bdaa200c5` | `sha256:0972932428185a111651396e33aef28bc20d2a4f97528766944220f8cd5b6ba9` |
+| `54669bcd564c48e2a4dbabb63ab115c5` | `bsd-3-clause-osi-source-redistribution-term-20261215` | `bsd-3-clause-osi-source-redistribution-attribute-mapping-20261215` | `sha256:74659c27aa22c16454d05824bb71c1ad6644e61aa12fcf5975137e083f1d125f` | `sha256:fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a` |
+| `54669bcd564c48e2a4dbabb63ab115c5` | `bsd-3-clause-osi-binary-redistribution-term-20261215` | `bsd-3-clause-osi-binary-redistribution-attribute-mapping-20261215` | `sha256:74659c27aa22c16454d05824bb71c1ad6644e61aa12fcf5975137e083f1d125f` | `sha256:fb86d668744c02136d24ada4078f883490c18791694fdfde15f999de8160f32a` |
+
+In every successor claim, preserve the revision-1 scope keys except set `scope.provenance` to the corresponding canonical historical digest and add `scope.source-revision` with the fresh official API whole-response digest shown above. `scope.revision` already contains the canonical historical digest. This records two distinct things truthfully: the canonical subject identity to which the claim applies, and the fresh source response that was actually acquired. It does **not** claim that the two complete API captures are identical. The exact bounded operative passages did match: BSD-2 `[816,2088)` SHA-256 `4f9511a56f6f3d11231cfe73d20a070eb4c801951d5c80c41fde333f7e58a117`; BSD-3 `[893,2505)` SHA-256 `bd8c7387499743e173b66191036716cc6aff8442612b9c648208e487e2c779c8`.
+
+## Dependency successors
+
+For each of the four term IDs, create `-publisher-source` and `-edition-identity` dependency revision 2 with `claim.revision: 2`. Preserve the publisher-source relation, exact bounded-passage/form-condition citation, and fresh `bsd-{2|3}-clause-osi-live-publication-20261215` source revision 1 basis. Preserve the edition-identity relation and existing selected historical identity claim revision 3 basis. For each of the four mapping IDs, create its `-premise` dependency revision 2 with `claim.revision: 2`, `basis.revision: 2`, and the same form-specific term ID as basis. Do not widen either form to the other or bridge to a BSD variant.
+
+## Prospective checks and remaining gates
+
+An in-memory construction of these eight claim and twelve dependency successors passed the pinned SCES 2020-12 `contracts.schema.json` (`ab26f278422772f2d9e5d4dd016407d14372a710`). The actual `KnowledgeSnapshot.from_fixture_export` consumer then projected exactly one `redistribute_source=conditional` and one `redistribute_binary=conditional` fact for each canonical entity. This was a prospective consumer test, **not** Registry verification, qualification, independent review, disposition, or release selection. The consumer's `check_subject_identity` compares every supplied digest in `scope.revision` and `scope.provenance` against the canonical historical digest; it does not interpret `scope.source-revision` as the canonical subject identity.
+
+The new research execution needs its own genuine source acquisition and execution receipts; it must author exact revision-2 records and research verifications against their actual bytes, then run pinned Registry checks. A separate independent reviewer must reacquire/check the controlling source, challenge the limited edition bridge and form-specific terms, and record only supported dispositions before any selection. Current evidence does not establish adoption by a particular work, historic complete-response equality, patent or trademark rights, license compatibility, or any BSD variant equivalence. BSD-3's no-endorsement condition must remain in its source and binary premises.

@@ -1,0 +1,448 @@
+{
+  "schema": "software-commons/consolidated-profile-assessment-v1",
+  "status": "provisional-unreviewed",
+  "subject": "e-c71876510257424daab2cc77a832ed6d",
+  "source": {
+    "record": {
+      "kind": "source",
+      "id": "zero-bsd-applied-notice-reference",
+      "revision": 1
+    },
+    "locator": "https://raw.githubusercontent.com/landley/toybox/b31192fd73b382358b1deb33dc6c4cf4ce9c613f/LICENSE",
+    "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d",
+    "bytes": 666,
+    "local_copy": "toybox-LICENSE.txt"
+  },
+  "assessment_rule": "Assess all 33 shared questions against one exact applied notice. Not addressed means bounded textual silence, not legal permission or absence of obligations. Each row requires SCES research and distinct independent review before selection.",
+  "rows": [
+    {
+      "attribute_id": "use_software",
+      "category": "usage",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The notice expressly permits use of this software for any purpose. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "commercial_use",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The notice permits use for any purpose with or without fee; the claim is confined to the stated copyright permission. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "commercial_revenue_threshold",
+      "category": "commercial",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "commercial_redistribution",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The notice permits distribution for any purpose with or without fee; product-specific noncopyright rights are outside scope. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "competing_product_use",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The any-purpose use grant covers copyright-relevant use of the covered software in a competing product, if this exact notice applies; it does not grant rights over unrelated product material, patents, trademarks or contracts.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "provide_competing_product",
+      "category": "commercial",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The any-purpose modify and distribute grant, with or without fee, covers distribution of this covered software within a competing product, if this exact notice applies; other product components and rights are outside scope.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "modify_software",
+      "category": "modification",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The notice expressly permits modification of this software. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "share_modifications",
+      "category": "modification",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The combined modify and/or distribute grant permits sharing covered modified software under this exact notice; it does not require sharing private changes or decide third-party components.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "redistribute_source",
+      "category": "distribution",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The notice permits distribution of this software without a source-form exclusion; whether a particular source bundle is covered depends on its facts. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "redistribute_binary",
+      "category": "distribution",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The notice permits distribution of this software without a binary-form exclusion; whether a particular compiled bundle is covered depends on its facts. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "provide_coverage_statement",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "provide_license_text_with_copies",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "pass_on_original_offer_notice",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "source_disclosure",
+      "category": "distribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "reciprocity_file",
+      "category": "reciprocity",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "reciprocity_work",
+      "category": "reciprocity",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "preserve_copyright_notice",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "give_attribution",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "carry_notice_attributions",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "mark_changes",
+      "category": "attribution",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "copyright_grant",
+      "category": "intellectual_property",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The copyright notice is followed by an express permission to use, copy, modify, and distribute this software. This scoped answer presumes the actual work is covered by the exact pinned notice.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "patent_grant",
+      "category": "intellectual_property",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "trademark_use",
+      "category": "intellectual_property",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "promotional_name_use",
+      "category": "intellectual_property",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "hosted_service_use",
+      "category": "hosted_service",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The any-purpose use grant covers operating this covered software as a hosted service if this exact notice applies; it does not create a network source-offer duty or settle rights in service data and other components.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "network_source_offer",
+      "category": "hosted_service",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "ai_training",
+      "category": "emerging_use",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "grant",
+        "start": 59,
+        "end": 178,
+        "sha256": "e39160089f17265a65a675311a7ce281cf336018306e50b4b81c94c254ff4d08"
+      },
+      "rationale": "The any-purpose use and copy grant covers copyright-relevant use or copying of this covered software as training input if this exact notice applies; it does not settle rights in separate datasets, model outputs, patents, or contracts.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "warranty_disclaimer",
+      "category": "warranty",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "risk",
+        "start": 180,
+        "end": 666,
+        "sha256": "9228ceb5705a296510b6689cf56f59b7e25c7f507d89f561efe4551a565697c4"
+      },
+      "rationale": "The notice provides the software as is and disclaims all warranties with regard to it. The finding applies only where this exact applied notice covers the software at issue.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "liability_limit",
+      "category": "liability",
+      "provisional_state": "conditional",
+      "evidence_span": {
+        "part": "risk",
+        "start": 180,
+        "end": 666,
+        "sha256": "9228ceb5705a296510b6689cf56f59b7e25c7f507d89f561efe4551a565697c4"
+      },
+      "rationale": "The notice states the author is not liable for listed losses connected to use or performance of the software. The finding applies only where this exact applied notice covers the software at issue.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "termination_for_breach",
+      "category": "termination",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "reinstatement_after_cure",
+      "category": "termination",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "governing_law",
+      "category": "legal_administration",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    },
+    {
+      "attribute_id": "special_exception",
+      "category": "exceptions",
+      "provisional_state": "not_addressed",
+      "evidence_span": {
+        "part": "whole",
+        "start": 0,
+        "end": 666,
+        "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+      },
+      "rationale": "The complete 666-byte applied notice contains no provision specifically addressing this question; this is a bounded textual observation, not a finding that outside law or facts impose no constraint.",
+      "scope_limit": "Pinned Toybox applied notice only; no determination for another 0BSD variant, work, jurisdiction, or separate noncopyright rights."
+    }
+  ]
+}

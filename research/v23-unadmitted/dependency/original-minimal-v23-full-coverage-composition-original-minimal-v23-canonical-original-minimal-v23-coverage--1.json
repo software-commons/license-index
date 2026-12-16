@@ -1,0 +1,20 @@
+{
+  "basis": {
+    "id": "original-minimal-v23-canonical-original-minimal-v23-coverage",
+    "kind": "source",
+    "revision": 1
+  },
+  "citation": {
+    "locator": "research/adaptive-engines/v23-production-admission/records/original-minimal-v23-coverage.json",
+    "modality": "descriptive"
+  },
+  "claim": {
+    "id": "original-minimal-v23-full-coverage-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "id": "original-minimal-v23-full-coverage-composition-original-minimal-v23-canonical-original-minimal-v23-coverage",
+  "kind": "dependency",
+  "relation": "support",
+  "revision": 1
+}
