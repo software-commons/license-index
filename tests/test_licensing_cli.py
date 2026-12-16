@@ -2,26 +2,551 @@
 
 from argparse import Namespace
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
+from tools.clause_library import ClauseLibrary
+from tools.generation_engine import GenerationSession
 from tools.index import parser
-from tools.licensing_cli import (_checked_offline_clause_provenance,
-                                 choose_command, generate_command)
-from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot, load_definitions
-from tools.records import DataError
+from tools.licensing_cli import (_answer_actions, _append_evaluated_evidence,
+                                  _format_selection, _offered_generation_scopes,
+                                  _complete_generation_scope,
+                                 _checked_offline_clause_provenance,
+                                 choose_command, generate_command, load_knowledge)
+from tools.distribution import bundle, legacy_licensing_inputs, validate_licensing_inputs
+from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
+                                       LicenseCandidate, load_definitions)
+from tools.records import DataError, encode
+from tools.selection_engine import SelectionSession
 
 
 ROOT = Path(__file__).resolve().parent.parent
 REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="utf-8"))["knowledge_revision"]
+TEST_GENERATION_PROVENANCE = {
+    "claims": [],
+    "clauses_bytes": (ROOT / "licensing/clauses/v1.json").read_bytes(),
+    "definitions_bytes": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+}
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_digest_matching_malformed_offline_clause_header_is_rejected(self):
+        clause_bytes = b"{malformed"
+        entity_bytes = b"[]"
+        manifest = {"clauses_sha256": sha256(clause_bytes).hexdigest(),
+                    "qualified_entities_sha256": sha256(entity_bytes).hexdigest()}
+        with self.assertRaisesRegex(DataError, "clause catalog"):
+            _checked_offline_clause_provenance(manifest, clause_bytes, entity_bytes)
+
+    def test_interactive_scope_offers_required_representation(self):
+        catalog = SimpleNamespace(clauses={"source": {
+            "applicability": {"material": "software", "activity": "use"},
+            "selected_scope": {"representation": "source-form",
+                               "source-commit": "documentary-pin"}}})
+        self.assertEqual(_offered_generation_scopes(catalog), [
+            (("activity", "use"), ("material", "software"),
+             ("representation", "source-form"))])
+
+    def test_interactive_scope_collects_compatible_clause_dimensions(self):
+        library = SimpleNamespace(clauses={
+            "source": {"applicability": {"material": "software", "activity": "use",
+                                          "audience": "individual"},
+                       "selected_scope": {}},
+            "binary": {"applicability": {"material": "software", "activity": "use",
+                                          "distribution": "binary"},
+                       "selected_scope": {}},
+            "source-package": {"applicability": {"material": "software", "activity": "use",
+                                                 "distribution": "source"},
+                               "selected_scope": {}},
+        }, rules=())
+        base = {"material": "software", "activity": "use", "audience": "individual"}
+        with patch("tools.licensing_cli._read_line", return_value="1"), \
+             patch("tools.licensing_cli._print_line"):
+            self.assertEqual(_complete_generation_scope(library, dict(base)),
+                             {**base, "distribution": "binary"})
+        for skip in ("0", "00"):
+            with self.subTest(skip=skip), \
+                 patch("tools.licensing_cli._read_line", return_value=skip), \
+                 patch("tools.licensing_cli._print_line"):
+                self.assertEqual(_complete_generation_scope(library, dict(base)), base)
+
+    def test_spdx_text_route_does_not_claim_edition_equality(self):
+        result = {
+            "knowledge_revision": "fixture", "candidate_count": 1,
+            "population_count": 1, "knowledge_qualification": "selected-sces",
+            "tiers": {}, "status": "recommended", "unique": True,
+            "next_question": None, "uncertain_alternatives_count": 0,
+            "front_runners": [], "alternatives": [],
+            "recommended": {"id": "a" * 32, "name": "Fixture", "edition": "1",
+                            "identifiers": ["Fixture-1"],
+                            "evaluations": {"notice": {"outcome": "skipped"}},
+                            "known_terms": {"notice": [{
+                                "state": "require", "statement": "Keep the notice.",
+                                "claim": {"id": "notice-duty", "revision": 1},
+                                "conditions": [], "limitations": ["In redistributed copies"],
+                                "scope": {"activity": "redistribution"},
+                                "applicability": {}}]}},
+        }
+        human = _format_selection(result)
+        self.assertIn("Retrieve SPDX-keyed text (verify the edition and notices): "
+                      "license-index text Fixture-1", human)
+        self.assertNotIn("Retrieve exact text", human)
+        self.assertIn("Other selected term, notice: require", human)
+        self.assertIn("Keep the notice.", human)
+        self.assertIn("In redistributed copies", human)
+
+    def test_snapshot_contract_requires_selected_claim_and_reviewed_mapping(self):
+        try:
+            from jsonschema import ValidationError
+            from tools.schema_check import _validate_local
+        except ImportError:
+            self.skipTest("schema dependency is covered by the dedicated schema validation job")
+        schema = json.loads((ROOT / "schemas/domain/licensing-snapshot-v1.schema.json").read_bytes())
+        complete_snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), [])
+        _validate_local(schema, complete_snapshot.to_dict())
+        fact_schema = {"$schema": schema["$schema"], "$defs": schema["$defs"],
+                       "$ref": "#/$defs/fact"}
+        claim = {"kind": "claim", "id": "source-term", "revision": 1}
+        mapping = {"kind": "claim", "id": "mapping-term", "revision": 1}
+        fact = AttributeFact(
+            state="require", claim=claim, statement="Keep notices in copies",
+            qualification="selected-sces",
+            sources=({"owner_claim": claim, "relation": "support",
+                      "basis": {"kind": "source", "id": "fixture", "revision": 1}},),
+            projection={"kind": "reviewed-binding", "mapping_claim": mapping,
+                        "source_predicate": "notice-obligation"}).to_dict()
+        _validate_local(fact_schema, fact)
+        for changed in ("claim", "mapping_claim", "source_predicate",
+                        "edge_relation", "edge_owner"):
+            invalid = json.loads(json.dumps(fact))
+            if changed == "claim":
+                invalid["claim"] = None
+            elif changed == "mapping_claim":
+                del invalid["projection"]["mapping_claim"]
+            elif changed == "source_predicate":
+                del invalid["projection"]["source_predicate"]
+            elif changed == "edge_relation":
+                del invalid["sources"][0]["relation"]
+            else:
+                del invalid["sources"][0]["owner_claim"]
+            with self.subTest(changed=changed), self.assertRaises(ValidationError):
+                _validate_local(fact_schema, invalid)
+        synthetic = AttributeFact(state="permit", projection={"kind": "direct-tagged-claim"}).to_dict()
+        _validate_local(fact_schema, synthetic)
+
+    def test_offline_reviewed_mapping_is_labeled_as_archive_observation(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        fact = AttributeFact(
+            state="permit", claim={"kind": "claim", "id": "source-term", "revision": 1},
+            statement="Archived use observation", qualification="archive-observation",
+            projection={"kind": "reviewed-binding", "mapping_claim": {
+                "kind": "claim", "id": "mapping-term", "revision": 1},
+                "source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(
+            REVISION, definitions, (LicenseCandidate(
+                id="00000000000040008000000000000000", name="Archive candidate",
+                edition="1", identifiers=(), facts={"use_software": (fact,)}),),
+            "archive-observation", "a" * 40)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[{
+                    "attribute_id": "use_software", "state": "permit", "strength": "mandatory"}]):
+            result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["status"], "unverified_archive")
+        self.assertIn("Archived observation attribute mapping mapping-term@1", human)
+        self.assertNotIn("Selected SCES attribute mapping", human)
+        self.assertIn(result["best_supported"][0]["evaluations"]["use_software"]["reason"], human)
+        self.assertIn("does not verify which license governs a particular work", human)
+        qualified_lines = []
+        _append_evaluated_evidence(qualified_lines, {
+            "claim": {"kind": "claim", "id": "source-term", "revision": 1},
+            "statement": "Qualified use term", "evaluation_outcome": "supported",
+            "projection": {"kind": "reviewed-binding", "mapping_claim": {
+                "kind": "claim", "id": "mapping-term", "revision": 1}}}, "Selected SCES")
+        self.assertIn("  Selected SCES attribute mapping mapping-term@1", qualified_lines)
+
+    def test_interactive_archive_scoped_question_is_labeled_before_answer(self):
+        definition = AttributeDefinition(
+            id="use_software", category="usage", question="May recipients use it?",
+            complexity=1, options=("permit", "prohibit", "conditional", "no_preference"))
+        scoped = AttributeFact(
+            state="permit", scope={"activity": "covered-use"},
+            claim={"kind": "claim", "id": "archived-scoped", "revision": 1},
+            statement="Archived scoped observation", qualification="archive-observation",
+            projection={"kind": "direct-tagged-claim", "source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(
+            REVISION, (definition,), (LicenseCandidate(
+                id="00000000000040008000000000000000", name="Scoped archive",
+                edition="1", identifiers=(), facts={"use_software": (scoped,)}),
+                LicenseCandidate(id="00000000000040008000000000000001",
+                                 name="Unresolved archive", edition="1",
+                                 identifiers=(), facts={})),
+            "archive-observation", "a" * 40)
+        captured = []
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", return_value="done"), \
+                patch("tools.licensing_cli._print_line", side_effect=captured.append):
+            choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        prompt = "\n".join(captured)
+        self.assertIn("Some archived observations apply only in specific contexts", prompt)
+        self.assertNotIn("Some selected evidence", prompt)
+
+    def test_offline_archive_input_must_be_contained_regular_file(self):
+        with TemporaryDirectory() as directory, TemporaryDirectory() as outside:
+            root = Path(directory).resolve()
+            licensing = root / "licensing"
+            licensing.mkdir()
+            external = Path(outside).resolve() / "snapshot.json"
+            external.write_bytes(b"{}\n")
+            try:
+                (licensing / "qualified-snapshot-v1.json").symlink_to(external)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"symbolic links unavailable: {error}")
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(b"{}\n")
+            with self.assertRaisesRegex(DataError, "escapes its storage root"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+
+    def test_generate_default_output_is_a_complete_package_archive(self):
+        parsed = parser().parse_args(["generate"])
+        self.assertEqual(parsed.output, Path("license-index-package.zip"))
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=[]), \
+                patch("tools.generation_engine.GenerationSession.install_archive",
+                      return_value={"output": str(parsed.output)}) as installer:
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=True, archive=None, output=parsed.output, force=False))
+        installer.assert_called_once_with(parsed.output, force=False,
+                                          source_root=ROOT)
+        self.assertEqual(result["installation"]["output"], str(parsed.output))
+
+    def test_qualified_cli_rejects_catalog_drift_after_validation(self):
+        names = ("licensing/attributes/v1.json",
+                 "licensing/attribute-bindings/v1.json", "licensing/clauses/v1.json")
+        blobs = {name: character * 40 for name, character in zip(names, "abc")}
+        frozen = {name: (ROOT / name).read_bytes() for name in names}
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name, payload in frozen.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            vocabulary = root / names[0]
+            changed = json.loads(frozen[names[0]])
+            changed["attributes"][0]["question"] = "Question from an unvalidated checkout"
+            vocabulary.write_bytes(encode(changed))
+            report = {"repository": "software-commons/license-index",
+                      "synthetic": False, "outcome": "structure-and-recorded-review-qualified",
+                      "release": REVISION, "source_commit": "d" * 40}
+            with patch("tools.distribution.validate", return_value=(report, [])), \
+                    patch("tools.distribution._git_blobs", return_value=blobs), \
+                    patch("tools.distribution._git",
+                          side_effect=lambda _root, *_args: frozen[next(
+                              name for name, oid in blobs.items() if oid == _args[-1])]):
+                with self.assertRaisesRegex(DataError, "question vocabulary differs"):
+                    load_knowledge(SimpleNamespace(root=root), policy=object())
+
+    def test_qualified_question_vocabulary_must_match_frozen_source(self):
+        names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                 "licensing/clauses/v1.json")
+        blobs = {name: character * 40 for name, character in zip(names, "abc")}
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
+                target = root / "licensing" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            vocabulary = root / "licensing/attributes/v1.json"
+            frozen = {name: (root / name).read_bytes() for name in names}
+            changed = json.loads(frozen[names[0]])
+            changed["attributes"][0]["question"] = "A different practical question?"
+            vocabulary.write_bytes(encode(changed))
+            with patch("tools.distribution._git_blobs", return_value=blobs), \
+                    patch("tools.distribution._git",
+                          side_effect=lambda _root, *_args: frozen[next(
+                              name for name, oid in blobs.items() if oid == _args[-1])]):
+                with self.assertRaisesRegex(DataError, "question vocabulary differs"):
+                    validate_licensing_inputs(SimpleNamespace(root=root),
+                                              {"source_commit": "b" * 40}, [])
+
+    def test_qualified_catalogs_cannot_drop_frozen_records(self):
+        names = ("licensing/attributes/v1.json", "licensing/clauses/v1.json",
+                 "licensing/attribute-bindings/v1.json")
+        blobs = {name: character * 40 for name, character in zip(names, "abc")}
+        for changed_name, label in ((names[1], "clause catalog"),
+                                    (names[2], "attribute binding manifest")):
+            with self.subTest(changed_name=changed_name), TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                frozen = {}
+                for name in names:
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes((ROOT / name).read_bytes())
+                    frozen[blobs[name]] = target.read_bytes()
+                frozen[blobs[changed_name]] = b'{"previously-qualified-record":"removed"}\n'
+                with patch("tools.distribution._git_blobs",
+                           return_value=blobs), \
+                        patch("tools.distribution._git",
+                              side_effect=lambda _root, *_args: frozen[_args[-1]]):
+                    with self.assertRaisesRegex(DataError, label + " differs"):
+                        validate_licensing_inputs(SimpleNamespace(root=root),
+                                                  {"source_commit": "d" * 40}, [])
+
+    def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
+        # A modified projected permission can have a self-consistent sibling manifest.
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        fact = AttributeFact(
+            state="prohibit", claim={"kind": "claim", "id": "archived-source", "revision": 1},
+            statement="Altered archive observation", qualification="selected-sces",
+            projection={"kind": "direct-tagged-claim", "schema": "licensing-attribute/v1",
+                        "source_predicate": "restriction"})
+        snapshot = KnowledgeSnapshot(
+            REVISION, definitions, (LicenseCandidate(
+                id="00000000000040008000000000000000", name="Archive candidate",
+                edition="1", identifiers=(), facts={"use_software": (fact,)}),),
+            "selected-sces", "a" * 40)
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            licensing = root / "licensing"
+            licensing.mkdir()
+            for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
+                target = licensing / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            payload = encode(snapshot.to_dict())
+            claims = b"[]"
+            entities = b"[]"
+            (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
+            (licensing / "selected-claims-v1.json").write_bytes(claims)
+            (licensing / "qualified-entities-v1.json").write_bytes(entities)
+            manifest = {
+                "schema_version": "1.0.0", "status": "checked-development-projection",
+                "release": REVISION, "source_commit": "a" * 40,
+                "sha256": sha256(payload).hexdigest(),
+                "selected_claims_sha256": sha256(claims).hexdigest(),
+                "definitions_sha256": sha256((licensing / "attributes/v1.json").read_bytes()).hexdigest(),
+                "bindings_sha256": sha256((licensing / "attribute-bindings/v1.json").read_bytes()).hexdigest(),
+                "qualified_entities_sha256": sha256(entities).hexdigest(),
+                "clauses_sha256": sha256((licensing / "clauses/v1.json").read_bytes()).hexdigest(),
+            }
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
+            loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+            source_name = "research/sources/offline.json"
+            coverage_name = "registry/coverage/snapshots/offline.json"
+            for name in (source_name, coverage_name):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"{}")
+            offline_catalog = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
+            coverage = {"schema_version": "3.0.0", "source_manifest": source_name,
+                        "snapshot": coverage_name}
+            with patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}), \
+                    patch("tools.distribution.BUNDLE_SUPPORT", {
+                        "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                        "licensing/clauses/v1.json"}):
+                rebuilt = root / "rebuilt.zip"
+                bundle(offline_catalog, rebuilt)
+            with TemporaryDirectory() as rebuilt_directory, ZipFile(rebuilt) as archive:
+                for name in ("licensing/qualified-snapshot-v1.json",
+                             "licensing/selected-claims-v1.json",
+                             "licensing/qualified-entities-v1.json",
+                             "licensing/qualified-snapshot-manifest-v1.json"):
+                    self.assertEqual(archive.read(name), (root / name).read_bytes())
+                archive.extractall(rebuilt_directory)
+                restored, _ = load_knowledge(
+                    SimpleNamespace(root=Path(rebuilt_directory).resolve()), policy=None)
+                self.assertEqual(restored.qualification, "archive-observation")
+            with patch("tools.licensing_cli._answer_actions", return_value=[]):
+                generated, _ = generate_command(SimpleNamespace(root=root), Namespace(
+                    policy=None, answers=Path("synthetic.json"), json=True,
+                    write=False, archive=None))
+            original_clauses = (licensing / "clauses/v1.json").read_bytes()
+            altered_clauses = json.loads(original_clauses)
+            altered_clauses["knowledge_revision"] = "different-release"
+            (licensing / "clauses/v1.json").write_bytes(encode(altered_clauses))
+            altered_manifest = {**manifest, "clauses_sha256": sha256(
+                (licensing / "clauses/v1.json").read_bytes()).hexdigest()}
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(altered_manifest))
+            with self.assertRaisesRegex(DataError, "clause catalog release mismatch"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "clauses/v1.json").write_bytes(original_clauses)
+
+            original_definitions = (licensing / "attributes/v1.json").read_bytes()
+            altered_definitions = json.loads(original_definitions)
+            altered_definitions["categories"].pop("commercial")
+            (licensing / "attributes/v1.json").write_bytes(encode(altered_definitions))
+            altered_manifest = {**manifest, "definitions_sha256": sha256(
+                (licensing / "attributes/v1.json").read_bytes()).hexdigest()}
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(altered_manifest))
+            with self.assertRaisesRegex(DataError, "category questions must cover"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "attributes/v1.json").write_bytes(original_definitions)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(manifest))
+            for omitted in ("qualified_entities_sha256", "clauses_sha256"):
+                incomplete = {key: value for key, value in manifest.items() if key != omitted}
+                (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                    encode(incomplete))
+                with self.assertRaisesRegex(DataError, "offline .* integrity"):
+                    load_knowledge(SimpleNamespace(root=root), policy=None)
+        self.assertEqual(loaded.qualification, "archive-observation")
+        self.assertEqual(loaded.candidates[0].facts["use_software"][0].qualification,
+                         "archive-observation")
+        self.assertEqual(provenance["claims"], [])
+        session = SelectionSession(loaded)
+        session.answer("use_software", "prohibit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["status"], "unverified_archive")
+        self.assertIsNone(result["recommended"])
+        self.assertEqual(generated["package"]["provenance.json"]["qualification"],
+                         "archive-observation")
+
+    def test_legacy_selected_release_marks_unfrozen_question_vocabulary_in_json(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": REVISION, "source_commit": "a" * 40},
+            "entities": [], "claims": []}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, definitions,
+            question_vocabulary_qualification="unqualified-working-tree")
+        provenance = {**TEST_GENERATION_PROVENANCE, "entities": [],
+                      "legacy_question_vocabulary": True}
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, provenance)), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"question_id": "category:usage", "decision": "specify"},
+                    {"question_id": "use_software", "decision": "permit"}]):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=Path("pinned-policy"), answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertEqual(result["knowledge_qualification"], "selected-sces")
+        self.assertIn("unqualified-question-vocabulary", result["catalog_status"])
+        self.assertEqual(result["package"]["provenance.json"]["qualification"],
+                         "selected-sces")
+        self.assertEqual(result["package"]["provenance.json"]
+                         ["question_vocabulary_qualification"],
+                         "unqualified-working-tree")
+        self.assertIsNone(result["package"]["LICENSE"])
+
+    def test_pre_catalog_release_python_api_preserves_legacy_question_provenance(self):
+        release = "0.2.71"
+        report = {"repository": "software-commons/license-index",
+                  "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified",
+                  "release": release, "source_commit": "a" * 40}
+        header = {"schema_version": "1.0.0", "knowledge_revision": release,
+                  "clauses": [], "rules": [], "equivalences": []}
+        source_bytes = {
+            "licensing/attributes/v1.json": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+            "licensing/attribute-bindings/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": release,
+                "bindings": []}),
+            "licensing/clauses/v1.json": encode(header),
+        }
+        export = {"release": report, "entities": [], "claims": []}
+        with patch("tools.distribution.validate", return_value=(report, [])), \
+             patch("tools.distribution.licensing_catalog_bytes", return_value=None), \
+             patch("tools.distribution.legacy_licensing_inputs", return_value=source_bytes), \
+             patch("tools.distribution.qualified_export", return_value=export):
+            snapshot, _ = load_knowledge(SimpleNamespace(root=ROOT),
+                                         policy=Path("pinned-policy"))
+        self.assertEqual(snapshot.qualification, "selected-sces")
+        self.assertEqual(snapshot.question_vocabulary_qualification,
+                         "unqualified-working-tree")
+        library = ClauseLibrary(header, selected_claims=[], eligible_entities=[])
+        api = GenerationSession.from_snapshot(snapshot, library)
+        with self.assertRaisesRegex(DataError, "qualification differs from snapshot"):
+            GenerationSession(snapshot, library,
+                              question_vocabulary_qualification="selected-sces")
+        self.assertEqual(api.package()["provenance.json"]
+                         ["question_vocabulary_qualification"],
+                         "unqualified-working-tree")
+
+    def test_frozen_catalog_is_not_selected_question_evidence(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": REVISION, "source_commit": "a" * 40},
+            "entities": [], "claims": []}
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, definitions,
+            question_vocabulary_qualification="frozen-source-unselected")
+        self.assertEqual(snapshot.question_vocabulary_qualification,
+                         "frozen-source-unselected")
+        self.assertEqual(KnowledgeSnapshot.from_dict(
+            snapshot.to_dict(), verified_manifest=True
+        ).question_vocabulary_qualification, "frozen-source-unselected")
+        self.assertEqual(KnowledgeSnapshot(REVISION, definitions, (),
+                                           "selected-sces", "a" * 40
+                                           ).question_vocabulary_qualification, "unverified")
+
+    def test_policy_cli_marks_frozen_but_unselected_question_vocabulary(self):
+        report = {"repository": "software-commons/license-index",
+                  "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified",
+                  "release": REVISION, "source_commit": "a" * 40}
+        source_bytes = {
+            "licensing/attributes/v1.json": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+            "licensing/attribute-bindings/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "bindings": []}),
+            "licensing/clauses/v1.json": encode({
+                "schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [], "rules": [], "equivalences": []}),
+        }
+        with patch("tools.distribution.validate", return_value=(report, [])), \
+             patch("tools.distribution.licensing_catalog_bytes", return_value=source_bytes), \
+             patch("tools.distribution.qualified_export", return_value={
+                 "release": report, "entities": [], "claims": []}):
+            snapshot, provenance = load_knowledge(
+                SimpleNamespace(root=ROOT), policy=Path("pinned-policy"))
+        self.assertFalse(provenance["legacy_question_vocabulary"])
+        self.assertEqual(snapshot.qualification, "selected-sces")
+        self.assertEqual(snapshot.question_vocabulary_qualification,
+                         "frozen-source-unselected")
+        self.assertEqual(SelectionSession(snapshot).result()
+                         ["question_vocabulary_qualification"],
+                         "frozen-source-unselected")
+
+    def test_offline_populated_catalog_allows_unqualified_specification_preview(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot(REVISION, definitions, (), "archive-observation", "a" * 40)
+        populated = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                     "clauses": [{"unusable_without_policy": True}],
+                     "rules": [], "equivalences": []}
+        provenance = {**TEST_GENERATION_PROVENANCE, "clauses_bytes": encode(populated)}
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, provenance)), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"question_id": "category:usage", "decision": "specify"},
+                    {"question_id": "use_software", "decision": "permit"}]):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertIsNone(result["package"]["LICENSE"])
+        self.assertEqual(result["package"]["license.json"]["decisions"][0]
+                         ["decision"], "permit")
+        self.assertEqual(result["package"]["provenance.json"]["qualification"],
+                         "archive-observation")
+
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
-        catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
+        catalog = json.dumps({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                              "clauses": [], "rules": [], "equivalences": []}).encode()
         entities = json.dumps([{"id": "accepted-clause", "kind": "clause"}]).encode()
         manifest = {"clauses_sha256": sha256(catalog).hexdigest(),
                     "qualified_entities_sha256": sha256(entities).hexdigest()}
@@ -31,9 +556,40 @@ class LicensingCliTests(unittest.TestCase):
             _checked_offline_clause_provenance(manifest, catalog + b" ", entities)
         with self.assertRaisesRegex(DataError, "entity integrity"):
             _checked_offline_clause_provenance(manifest, catalog, entities + b" ")
-        self.assertEqual(_checked_offline_clause_provenance({}, catalog), [])
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance({}, catalog)
+        with self.assertRaisesRegex(DataError, "entity integrity"):
+            _checked_offline_clause_provenance(
+                {"clauses_sha256": sha256(catalog).hexdigest()}, catalog)
         with self.assertRaisesRegex(DataError, "catalog integrity"):
             _checked_offline_clause_provenance({}, b'{"clauses":[{}]}')
+
+    def test_offline_clause_digest_binds_record_inventory_and_bytes(self):
+        from tools.clause_records import clause_records_digest
+
+        def clause(identifier):
+            text = f"{identifier} text."
+            return {"id": identifier, "version": "1.0.0", "order": 10,
+                    "text": text, "text_sha256": sha256(text.encode()).hexdigest(),
+                    "expresses": [], "requires": [], "excludes": [], "variables": [],
+                    "qualifications": {}, "reuse_scope": "compose",
+                    "source": {"kind": "test"},
+                    "entity_id": "123456789abc4def8abc123456789abc",
+                    "applicability": {}}
+
+        header = (ROOT / "licensing/clauses/v1.json").read_bytes()
+        path = "licensing/clauses/records/alpha.json"
+        records = {path: encode(clause("alpha"))}
+        entities = b"[]\n"
+        manifest = {"clauses_sha256": clause_records_digest(header, records),
+                    "qualified_entities_sha256": sha256(entities).hexdigest()}
+        self.assertEqual(_checked_offline_clause_provenance(
+            manifest, header, entities, records), [])
+        changed = {path: encode({**clause("alpha"), "order": 11})}
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance(manifest, header, entities, changed)
+        with self.assertRaisesRegex(DataError, "catalog integrity"):
+            _checked_offline_clause_provenance(manifest, header, entities, {})
 
     def test_parser_exposes_both_engine_commands(self):
         self.assertEqual(parser().parse_args(["choose", "--json"]).command, "choose")
@@ -60,24 +616,101 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("1 excluded", human)
         self.assertNotIn("No further question can distinguish", human)
 
-    def test_choose_names_supported_leader_with_unresolved_alternative(self):
+    def test_choose_rejects_unevaluated_condition_on_unconditional_answer(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "conditional", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},))
+        action = {"attribute_id": "use_software", "state": "permit",
+                  "strength": "mandatory", "conditions": ["Only for charities"]}
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[action]):
+            with self.assertRaisesRegex(DataError, "conditions require a conditional decision"):
+                choose_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=Path("synthetic.json"), json=True))
+
+    def test_choose_replays_plain_scope_followup_actions(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
             complexity=1, options=("permit", "prohibit", "no_preference"))
         snapshot = KnowledgeSnapshot.from_fixture((definition,), (
-            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
-            {"id": "b", "name": "Synthetic B", "facts": {}},
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": {
+                "state": "permit", "applicability": {"activity": "covered-use"}}}},
+            {"id": "b", "name": "Synthetic B"},
         ))
+        actions = [
+            {"attribute_id": "use_software", "state": "permit", "strength": "mandatory"},
+            {"action": "applicability", "attribute_id": "use_software",
+             "dimension": "activity", "value": "covered-use"},
+        ]
         with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
-                patch("tools.licensing_cli._answer_actions", return_value=[
-                    {"attribute_id": "use_software", "state": "permit",
-                     "strength": "mandatory"}]):
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, human = choose_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["answers"][0]["context"], {"activity": "covered-use"})
         self.assertEqual(result["status"], "supported_with_uncertainty")
-        self.assertIsNone(result["recommended"])
-        self.assertIn("Evidence-supported leader among assessed candidates: Synthetic A", human)
-        self.assertIn("Unresolved candidates may also satisfy", human)
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertIn("material uncertainty", human)
+
+    def test_choose_asks_parent_to_unlock_informative_source_duty(self):
+        binary = AttributeDefinition(
+            id="redistribute_binary", category="distribution", complexity=1,
+            question="May people share compiled software?",
+            options=("permit", "prohibit", "no_preference"))
+        disclosure = AttributeDefinition(
+            id="source_disclosure", category="distribution", complexity=2,
+            question="Must distributors provide source code?",
+            options=("require", "explicit_absence", "no_preference"),
+            activate_when={"redistribute_binary": ("permit",)})
+        snapshot = KnowledgeSnapshot.from_fixture((binary, disclosure), (
+            {"id": "a", "name": "A", "facts": {"source_disclosure": "require"}},
+            {"id": "b", "name": "B", "facts": {"source_disclosure": "explicit_absence"}},
+        ))
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[]):
+            initial, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(initial["next_question"]["id"], "redistribute_binary")
+        self.assertFalse(initial["complete"])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "redistribute_binary", "state": "permit"}]):
+            after, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(after["next_question"]["id"], "source_disclosure")
+
+    def test_choose_context_action_can_restore_a_mandatory_exclusion(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("require", "explicit_absence", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "scoped", "name": "Scoped", "facts": {"use_software": {
+                "state": "require", "applicability": {"activity": "covered-use"}}}},
+            {"id": "unknown", "name": "Unknown"},
+        ))
+        actions = [
+            {"attribute_id": "use_software", "state": "explicit_absence",
+             "strength": "mandatory", "context": {"activity": "covered-use"}},
+            {"action": "applicability", "attribute_id": "use_software",
+             "dimension": "activity", "value": "other"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["answers"][0]["context"], {})
+        self.assertEqual(result["answers"][0]["context_actions"],
+                         {"activity": ["covered-use"]})
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=result["answers"]):
+            replayed, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("saved.json"), json=True))
+        self.assertEqual(replayed["answers"], result["answers"])
+        self.assertEqual(replayed["candidate_count"], result["candidate_count"])
+        self.assertEqual(replayed["status"], result["status"])
+        self.assertEqual(replayed["alternatives"], result["alternatives"])
 
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
@@ -111,76 +744,6 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["answers"][0]["strength"], "preference")
         self.assertEqual(result["candidate_count"], 2)
 
-    def test_choose_accepts_exact_scoped_condition_package(self):
-        definition = AttributeDefinition(
-            id="commercial_use", category="synthetic",
-            question="May people use it for business?", complexity=1,
-            options=("conditional", "no_preference"))
-        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
-            {"id": "a", "name": "Synthetic A", "facts": {"commercial_use": {
-                "state": "conditional", "conditions": ["Accept notice", "Limit usage"],
-                "applicability": {"edition": "edition-one"},
-                "scope": {"activity": "business-use", "material": "covered-software"}}}},
-            {"id": "b", "name": "Synthetic B", "facts": {}},
-        ))
-        displayed = []
-        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
-                patch("tools.licensing_cli._read_line", side_effect=[
-                    "conditional", "1", "y", "done"]), \
-                patch("tools.licensing_cli._print_line", side_effect=displayed.append):
-            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
-                policy=None, answers=None, json=False))
-        self.assertEqual(result["answers"][0]["conditions"], ["Accept notice", "Limit usage"])
-        self.assertEqual(result["answers"][0]["context"], {
-            "edition": "edition-one", "activity": "business-use",
-            "material": "covered-software"})
-        self.assertEqual(result["best_supported"][0]["evaluations"]["commercial_use"]["outcome"],
-                         "supported")
-        self.assertTrue(any("every condition" in line for line in displayed))
-
-    def test_choose_revision_can_adopt_exact_condition_package(self):
-        definition = AttributeDefinition(
-            id="commercial_use", category="synthetic",
-            question="May people use it for business?", complexity=1,
-            options=("conditional", "no_preference"))
-        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
-            {"id": "a", "name": "Synthetic A", "facts": {"commercial_use": {
-                "state": "conditional", "conditions": ["Exact term"],
-                "scope": {"activity": "business-use"}}}},
-            {"id": "b", "name": "Synthetic B", "facts": {}},
-        ))
-        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
-                patch("tools.licensing_cli._read_line", side_effect=[
-                    "no_preference", "revise commercial_use conditional", "1", "done"]), \
-                patch("tools.licensing_cli._print_line"):
-            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
-                policy=None, answers=None, json=False))
-        self.assertEqual(result["answers"][0]["conditions"], ["Exact term"])
-        self.assertEqual(result["answers"][0]["context"]["activity"], "business-use")
-        self.assertEqual(result["best_supported"][0]["evaluations"]["commercial_use"]["outcome"],
-                         "supported")
-
-    def test_choose_custom_condition_does_not_claim_exact_support(self):
-        definition = AttributeDefinition(
-            id="commercial_use", category="synthetic",
-            question="May people use it for business?", complexity=1,
-            options=("conditional", "no_preference"))
-        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
-            {"id": "a", "name": "Synthetic A", "facts": {"commercial_use": {
-                "state": "conditional", "conditions": ["Existing condition"],
-                "scope": {"activity": "business-use"}}}},
-            {"id": "b", "name": "Synthetic B", "facts": {}},
-        ))
-        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
-                patch("tools.licensing_cli._read_line", side_effect=[
-                    "conditional", "0", "My separate condition", "y", "done"]), \
-                patch("tools.licensing_cli._print_line"):
-            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
-                policy=None, answers=None, json=False))
-        self.assertEqual(result["answers"][0]["conditions"], ["My separate condition"])
-        self.assertEqual(result["best_supported"][0]["evaluations"]["commercial_use"]["outcome"],
-                         "conditional")
-
     def test_generate_can_revise_after_skipping_last_category(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
@@ -189,7 +752,7 @@ class LicensingCliTests(unittest.TestCase):
             {"id": "a", "name": "Synthetic A"},
         ), revision=REVISION)
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"synthetic": "Set use terms?"}), \
                 patch("tools.licensing_cli._read_line", side_effect=[
@@ -207,15 +770,69 @@ class LicensingCliTests(unittest.TestCase):
             {"question_id": "use_software", "decision": "permit"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, human = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
-                write=False, archive=None))
+                write=False, archive=None,
+                context=json.dumps({"material": "software", "activity": "use"})))
         self.assertIsNone(result["package"]["LICENSE"])
+        self.assertEqual(result["package"]["license.json"]["context"],
+                         {"material": "software", "activity": "use"})
         self.assertTrue(any(row.get("attribute") == "use_software"
                             for row in result["package"]["review.json"]["unsupported_provisions"]))
         self.assertIn("Generation status: incomplete", human)
+
+    def test_generate_replay_rejects_detail_on_omitted_governing_law(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        prefix = [{"question_id": "category:legal_administration", "decision": "specify"}]
+        args = Namespace(policy=None, answers=Path("synthetic.json"), json=True,
+                         write=False, archive=None)
+        for actions in (
+            [*prefix, {"question_id": "governing_law", "decision": "explicit_absence"},
+             {"question_id": "parameter:governing_law:jurisdiction", "value": "Wisconsin"}],
+            [*prefix, {"question_id": "governing_law", "decision": "explicit_absence",
+                       "parameters": {"jurisdiction": "Wisconsin"}}],
+        ):
+            with self.subTest(actions=actions), \
+                    patch("tools.licensing_cli.load_knowledge",
+                          return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                    patch("tools.licensing_cli._answer_actions", return_value=actions):
+                with self.assertRaisesRegex(DataError, "not applicable"):
+                    generate_command(SimpleNamespace(root=ROOT), args)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    *prefix, {"question_id": "governing_law",
+                              "decision": "explicit_absence"}]):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), args)
+        specification = result["package"]["license.json"]
+        self.assertEqual(specification["decisions"][0]["parameters"], {})
+        self.assertEqual(specification["relationships"]["definitions"], [])
+        self.assertNotIn("Jurisdiction:", result["package"]["summary.txt"])
+
+    def test_generate_replay_preserves_source_duty_after_conditional_binary_sharing(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        actions = [
+            {"question_id": "category:distribution", "decision": "specify"},
+            {"question_id": "redistribute_binary", "decision": "conditional"},
+            {"question_id": "condition:redistribute_binary", "value": "Only with a notice"},
+            {"question_id": "source_disclosure", "decision": "require"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        specification = result["package"]["license.json"]
+        decisions = {row["attribute"]: row["decision"]
+                     for row in specification["decisions"]}
+        self.assertEqual(decisions["redistribute_binary"], "conditional")
+        self.assertEqual(decisions["source_disclosure"], "require")
+        self.assertIn("make source code available", result["package"]["summary.txt"])
 
     def test_generate_replay_can_remove_an_answer(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
@@ -226,13 +843,214 @@ class LicensingCliTests(unittest.TestCase):
             {"action": "remove", "question_id": "use_software"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
                 write=False, archive=None))
         self.assertFalse(result["package"]["license.json"]["decisions"])
         self.assertEqual(result["next_question"]["id"], "use_software")
+
+    def test_generate_replay_can_withdraw_category_decision(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        actions = [
+            {"question_id": "category:usage", "decision": "specify"},
+            {"question_id": "use_software", "decision": "permit"},
+            {"action": "remove", "question_id": "category:usage"},
+        ]
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True,
+                write=False, archive=None))
+        self.assertFalse(result["package"]["license.json"]["decisions"])
+        self.assertFalse(any(row["category"] == "usage"
+                             for row in result["package"]["license.json"]["category_decisions"]))
+        self.assertEqual(result["next_question"]["id"], "category:usage")
+
+    def test_generate_replay_rejects_malformed_action_ids_as_input_errors(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        args = Namespace(policy=None, answers=Path("synthetic.json"), json=True,
+                         write=False, archive=None)
+        for actions, message in (([{}], "nonempty question_id"),
+                                 ([{"question_id": "parameter:governing_law",
+                                    "value": 500}], "parameter question ID")):
+            with self.subTest(actions=actions), \
+                    patch("tools.licensing_cli.load_knowledge",
+                          return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                    patch("tools.licensing_cli._answer_actions", return_value=actions):
+                with self.assertRaisesRegex(DataError, message):
+                    generate_command(SimpleNamespace(root=ROOT), args)
+
+    def test_generate_interactive_numeric_revision_preserves_session_on_bad_input(self):
+        definition = AttributeDefinition(
+            id="commercial_use", category="commercial", complexity=1,
+            question="Permit commercial use below a threshold?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "integer", "prompt": "Annual threshold?",
+                                      "required_when": ["conditional"], "min": 1}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "specify", "conditional", "50000",
+                    "revise parameter:missing value",
+                    "revise parameter:commercial_use:threshold invalid",
+                    "revise parameter:commercial_use:threshold 60000", "done"]), \
+                patch("tools.licensing_cli._print_line") as printed:
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        record = next(row for row in result["package"]["license.json"]["decisions"]
+                      if row["attribute"] == "commercial_use")
+        self.assertEqual(record["parameters"]["threshold"], 60000)
+        self.assertTrue(any("Invalid change: enter a number" in str(call)
+                            for call in printed.call_args_list))
+        self.assertTrue(any("Invalid change: parameter question ID" in str(call)
+                            for call in printed.call_args_list))
+
+    def test_generate_interactive_number_preserves_large_exact_integer(self):
+        definition = AttributeDefinition(
+            id="commercial_limit", category="commercial", complexity=1,
+            question="Set a commercial revenue limit?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "number", "prompt": "Annual limit?",
+                                      "required_when": ["conditional"], "min": 0}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        exact = 9007199254740993
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line",
+                      side_effect=["specify", "conditional", str(exact), "done"]), \
+                patch("tools.licensing_cli._print_line"):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        decision = result["package"]["license.json"]["decisions"][0]
+        self.assertEqual(decision["parameters"]["threshold"], exact)
+
+    def test_generate_json_number_preserves_exact_decision_from_file_and_stdin(self):
+        definition = AttributeDefinition(
+            id="commercial_limit", category="commercial", complexity=1,
+            question="Set a commercial revenue limit?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "number", "prompt": "Annual limit?",
+                                      "required_when": ["conditional"], "min": 0}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        payload = (b'[{"question_id":"category:commercial","decision":"specify"},'
+                   b'{"question_id":"commercial_limit","decision":"conditional",'
+                   b'"parameters":{"threshold":9007199254740993.0}}]')
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "answers.json"
+            source.write_bytes(payload)
+            for answer_path in (source, Path("-")):
+                with self.subTest(answer_path=str(answer_path)), \
+                        patch("tools.licensing_cli.load_knowledge",
+                              return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                        patch("tools.licensing_cli.load_category_prompts",
+                              return_value={"commercial": "Set commercial terms?"}), \
+                        patch("tools.licensing_cli.sys.stdin",
+                              SimpleNamespace(buffer=BytesIO(payload))):
+                    result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                        policy=None, answers=answer_path, json=True,
+                        write=False, archive=None))
+                decision = result["package"]["license.json"]["decisions"][0]
+                self.assertEqual(decision["parameters"]["threshold"], 9007199254740993)
+
+    def test_generate_json_number_rejects_lossy_fraction(self):
+        payload = (b'[{"question_id":"commercial_limit","decision":"conditional",'
+                   b'"parameters":{"threshold":0.10000000000000001}}]')
+        with patch("tools.licensing_cli.sys.stdin",
+                   SimpleNamespace(buffer=BytesIO(payload))):
+            with self.assertRaisesRegex(DataError, "cannot be represented exactly"):
+                _answer_actions(Path("-"))
+
+    def test_answer_replay_rejects_duplicate_decisions_and_context_keys(self):
+        payload = b'[{"question_id":"use_software","decision":"permit","decision":"prohibit"}]'
+        with patch("tools.licensing_cli.sys.stdin",
+                   SimpleNamespace(buffer=BytesIO(payload))):
+            with self.assertRaisesRegex(DataError, "duplicate"):
+                _answer_actions(Path("-"))
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)):
+            with self.assertRaisesRegex(DataError, "--context"):
+                generate_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=Path("synthetic.json"), json=True,
+                    write=False, archive=None,
+                    context='{"material":"software","material":"documentation"}'))
+
+    def test_generate_short_huge_exponent_is_bounded_for_json_and_interactive(self):
+        payload = b'[{"question_id":"commercial_limit","value":1e1000000000}]'
+        with patch("tools.licensing_cli.sys.stdin",
+                   SimpleNamespace(buffer=BytesIO(payload))):
+            with self.assertRaisesRegex(DataError, "supported decimal size"):
+                _answer_actions(Path("-"))
+
+        definition = AttributeDefinition(
+            id="commercial_limit", category="commercial", complexity=1,
+            question="Set a commercial revenue limit?",
+            options=("conditional", "no_preference"),
+            parameters={"threshold": {"type": "number", "prompt": "Annual limit?",
+                                      "required_when": ["conditional"], "min": 0}})
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (), revision=REVISION)
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts",
+                      return_value={"commercial": "Set commercial terms?"}), \
+                patch("tools.licensing_cli._read_line",
+                      side_effect=["specify", "conditional", "1e1000000000"]), \
+                patch("tools.licensing_cli._print_line"):
+            with self.assertRaisesRegex(DataError, "enter a number for this detail"):
+                generate_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=None, json=False, write=False, archive=None))
+
+
+class LegacyReleaseCatalogTests(unittest.TestCase):
+    def test_legacy_offline_bundle_has_no_adaptive_catalog(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            (root / "tools/licensing_framework.py").write_text("# bundled engine\n", encoding="utf-8")
+            (root / "catalog.json").write_text("{}\n", encoding="utf-8")
+            report = None  # Extracted offline bundles have no active SCES report.
+            self.assertEqual(validate_licensing_inputs(SimpleNamespace(root=root), report, []),
+                             {"attributes": 0, "clauses": 0, "composition_rules": 0})
+            (root / "catalog.json").unlink()
+            with self.assertRaisesRegex(DataError, "outside a legacy offline bundle"):
+                validate_licensing_inputs(SimpleNamespace(root=root), report, [])
+
+    def test_pre_engine_release_uses_only_empty_unqualified_catalogs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in ("attributes/v1.json", "attribute-bindings/v1.json", "clauses/v1.json"):
+                target = root / "licensing" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            bindings_path = root / "licensing/attribute-bindings/v1.json"
+            bindings = json.loads(bindings_path.read_bytes())
+            bindings["bindings"] = []
+            bindings_path.write_bytes(encode(bindings))
+            report = {"release": "bulk-protected-integration-0-2-71"}
+            safe = legacy_licensing_inputs(SimpleNamespace(root=root), report, [])
+            self.assertEqual(json.loads(safe["licensing/attribute-bindings/v1.json"])["bindings"], [])
+            self.assertEqual(json.loads(safe["licensing/clauses/v1.json"])["clauses"], [])
+            self.assertEqual(json.loads(safe["licensing/clauses/v1.json"])["knowledge_revision"], report["release"])
+            selected = [{"claim": {"scope": {"licensing-attribute": {"id": "use_software"}}}}]
+            with self.assertRaisesRegex(DataError, "selected licensing facts require catalogs"):
+                legacy_licensing_inputs(SimpleNamespace(root=root), report, selected)
+            clauses = root / "licensing/clauses/v1.json"
+            changed = json.loads(clauses.read_bytes())
+            changed["equivalences"] = [{"unqualified": True}]
+            clauses.write_bytes(encode(changed))
+            with self.assertRaises(DataError):
+                legacy_licensing_inputs(SimpleNamespace(root=root), report, [])
 
 
 if __name__ == "__main__":
