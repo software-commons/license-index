@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.licensing_cli import choose_command
-from tools.records import Catalog, DataError
+from tools.records import DataError
 from tools.selection_engine import SelectionSession
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,14 +26,14 @@ def snapshot(attribute="redistribute_binary"):
     definition = AttributeDefinition(attribute, "synthetic", "Share copies?", 1,
                                      ("permit", "prohibit", "conditional", "no_preference"))
     export = {"release": {"repository": "software-commons/license-index", "synthetic": False,
-                          "outcome": "structure-and-recorded-review-qualified", "release": "synthetic-projection", "source_commit": "a" * 40},
+                          "outcome": "qualified", "release": "synthetic-projection", "source_commit": "a" * 40},
               "entities": [{"id": ENTITY, "name": "Free Trial fixture", "kind": "license",
-                            "state": "active", "identity_scope": Catalog(ROOT).entities[ENTITY]["identity_scope"], "crosswalks": []},
+                            "state": "active", "identity_scope": {}, "crosswalks": []},
                            {"id": OTHER, "name": "Unknown fixture", "kind": "license",
                             "state": "active", "identity_scope": {}, "crosswalks": []}],
               "claims": [{"claim": premise, "dependencies": []},
                          {"claim": mapping, "dependencies": [dependency]}]}
-    model = KnowledgeSnapshot.from_fixture_export(export, (definition,),
+    model = KnowledgeSnapshot.from_qualified_export(export, (definition,), validated=True,
                                                      bindings=[binding], bindings_reviewed=True)
     return model, binding
 

@@ -6,18 +6,18 @@ facts. The separate clause library is the sole authority for emitted legal text.
 
 from __future__ import annotations
 
-from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
+import json
 import math
 from pathlib import Path
 import re
 from typing import Mapping, Sequence
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
-from .clause_library import ClauseError, ClauseLibrary, _plain
-from .li_install import write_license
-from .licensing_framework import AttributeDefinition, KnowledgeSnapshot
+from .clause_library import ClauseError, ClauseLibrary
+from .li_install import InstallError, write_license
+from .licensing_framework import AttributeDefinition
 from .records import DataError, encode
 
 
@@ -27,8 +27,6 @@ class GenerationError(DataError):
 
 _ALIASES = {"restrict": "prohibit", "omit": "explicit_absence", "skip": "no_preference"}
 _CATEGORY_CHOICES = {"specify", "no_preference", "explicit_absence"}
-
-
 def _check(condition, message):
     if not condition:
         raise GenerationError(message)
@@ -38,17 +36,11 @@ def _normalize(value):
     return _ALIASES.get(value, value)
 
 
-def _parameter_applies(rule, choice):
-    allowed = rule.get("required_when", ())
-    return choice not in {"no_preference", "explicit_absence"} and (
-        not allowed or choice in allowed)
-
-
 def _validate_parameter(value, rule, label):
     kind = rule["type"]
     if kind == "string":
         _check(isinstance(value, str) and value.strip() == value and bool(value)
-               and value.isprintable(),
+               and not any(ord(char) < 32 or ord(char) == 127 for char in value),
                f"{label} needs nonempty, single-line text")
         _check("min" not in rule or len(value) >= rule["min"],
                f"{label} is shorter than the minimum length")
@@ -58,8 +50,7 @@ def _validate_parameter(value, rule, label):
             _check(re.fullmatch(rule["pattern"], value) is not None,
                    f"{label} does not match the required format")
         return value
-    _check(type(value) in {int, float}
-           and (type(value) is int or math.isfinite(value)),
+    _check(type(value) in {int, float} and math.isfinite(value),
            f"{label} requires a finite number")
     if kind == "integer":
         _check(type(value) is int, f"{label} requires an integer")
@@ -76,26 +67,10 @@ class GenerationSession:
     def __init__(self, definitions: Sequence[AttributeDefinition], library: ClauseLibrary,
                  *, knowledge_revision: str | None = None, allow_synthetic: bool = False,
                  context: Mapping[str, str] | None = None,
-                 category_prompts: Mapping[str, str] | None = None,
-                 question_vocabulary_qualification: str | None = None):
-        knowledge_qualification = None
-        validated_inventory = None
-        if isinstance(definitions, KnowledgeSnapshot):
+                 category_prompts: Mapping[str, str] | None = None):
+        if hasattr(definitions, "definitions") and hasattr(definitions, "revision"):
             snapshot = definitions
-            knowledge_qualification = snapshot.qualification
-            if knowledge_qualification == "selected-sces" and not snapshot._validated_export:
-                knowledge_qualification = "unverified"
-            elif knowledge_qualification == "selected-sces":
-                validated_inventory = (snapshot._validated_claims_digest,
-                                       snapshot._validated_entities_digest)
             definitions = snapshot.definitions
-            vocabulary_qualification = snapshot.question_vocabulary_qualification
-            if vocabulary_qualification == "selected-sces" and not snapshot._validated_export:
-                vocabulary_qualification = "unverified"
-            _check(question_vocabulary_qualification is None or
-                   question_vocabulary_qualification == vocabulary_qualification,
-                   "explicit question vocabulary qualification differs from snapshot")
-            question_vocabulary_qualification = vocabulary_qualification
             _check(knowledge_revision is None or knowledge_revision == snapshot.revision,
                    "explicit knowledge revision differs from snapshot")
             knowledge_revision = snapshot.revision
@@ -103,38 +78,12 @@ class GenerationSession:
         self.by_id = {definition.id: definition for definition in self.definitions}
         _check(len(self.by_id) == len(self.definitions) and bool(self.definitions),
                "generation requires unique shared attribute definitions")
-        variable_sources = {}
-        for definition in self.definitions:
-            names = set(definition.parameters)
-            if "conditional" in definition.options:
-                names.add("condition")
-            for name in names:
-                variable = f"{definition.id}_{name}".upper()
-                source = (definition.id, name)
-                _check(variable not in variable_sources or variable_sources[variable] == source,
-                       f"ambiguous license text variable {variable}: "
-                       f"{variable_sources.get(variable)} and {source}")
-                variable_sources[variable] = source
-        self._parameter_variables = frozenset(variable_sources)
         _check(library.knowledge_revision == knowledge_revision,
                "clause library and attribute knowledge revisions differ")
         _check(not library.synthetic or allow_synthetic,
                "synthetic clause library cannot be used as production knowledge")
         self.library = library
         self.knowledge_revision = knowledge_revision
-        self.knowledge_qualification = ("synthetic" if library.synthetic else
-                                        knowledge_qualification or "unverified")
-        self.question_vocabulary_qualification = (
-            question_vocabulary_qualification or self.knowledge_qualification)
-        if validated_inventory is None and self.question_vocabulary_qualification == "selected-sces":
-            self.question_vocabulary_qualification = "unverified"
-        _check(self.question_vocabulary_qualification in {
-            "selected-sces", "archive-observation", "synthetic", "unverified",
-            "unqualified-working-tree", "frozen-source-unselected"
-        }, "invalid question vocabulary qualification")
-        self._validated_inventory = validated_inventory
-        self._require_selected_library()
-        self.library.validate_rule_references(self.definitions)
         self.context = {"material": "software"} if context is None else dict(context)
         _check(all(isinstance(key, str) and key and isinstance(value, str) and value
                    for key, value in self.context.items()), "invalid generation context")
@@ -156,14 +105,6 @@ class GenerationSession:
         self.revision = 0
         self.focus_category: str | None = None
 
-    def _require_selected_library(self):
-        if self.knowledge_qualification == "selected-sces":
-            _check(self._validated_inventory is not None
-                   and self._validated_inventory == (
-                       self.library.selected_claims_digest,
-                       self.library.eligible_entities_digest),
-                   "clause library evidence is not from the same validated selection")
-
     @classmethod
     def from_snapshot(cls, snapshot, library: ClauseLibrary, *, allow_synthetic=False,
                       category_prompts=None):
@@ -180,8 +121,8 @@ class GenerationSession:
         active = {}
         while pending:
             states = {identifier: record["decision"] for identifier, record in active.items()}
-            ready = sorted(identifier for identifier in pending
-                           if self.by_id[identifier].applies(states))
+            ready = [identifier for identifier in pending
+                     if self.by_id[identifier].applies(states)]
             if not ready:
                 break
             for identifier in ready:
@@ -192,19 +133,6 @@ class GenerationSession:
         return {identifier: record["decision"]
                 for identifier, record in self._active_records().items()}
 
-    def _has_effective_answer(self, identifier):
-        record = self._active_records().get(identifier)
-        return record is not None and record["decision"] != "no_preference"
-
-    def _rule_decisions(self):
-        """Include intentional category omissions when matching qualified rules."""
-        decisions = self._effective_decisions()
-        for definition in self.definitions:
-            if (self.category_answers.get(definition.category) == "explicit_absence"
-                    and "explicit_absence" in definition.options):
-                decisions[definition.id] = "explicit_absence"
-        return decisions
-
     def _structural_issues(self):
         """Catch intent conflicts that follow from the choices themselves."""
         decisions = self._effective_decisions()
@@ -214,6 +142,9 @@ class GenerationSession:
             ("use-commercial", "use_software", {"prohibit"}, "commercial_use",
              {"permit", "conditional"},
              "Commercial use is a form of use, but general use is prohibited."),
+            ("commercial-sharing", "commercial_use", {"prohibit"},
+             "commercial_redistribution", {"permit", "conditional"},
+             "Commercial use is prohibited while commercial redistribution is allowed."),
             ("modify-share", "modify_software", {"prohibit"},
              "share_modifications", {"permit", "conditional"},
              "Sharing modified versions is allowed while modification is prohibited."),
@@ -240,6 +171,14 @@ class GenerationSession:
                 "question_ids": [*parents, identifier],
                 "qualification": "structural-logic",
             })
+        if decisions.get("copyright_grant") == "prohibit":
+            for activity in ("use_software", "modify_software", "redistribute_source",
+                             "redistribute_binary"):
+                if decisions.get(activity) in {"permit", "conditional"}:
+                    rows.append({"id": f"copyright-{activity}", "kind": "contradiction",
+                                 "message": "A copyright grant is prohibited while an operative use or sharing grant is requested.",
+                                 "question_ids": ["copyright_grant", activity],
+                                 "qualification": "structural-logic"})
         return rows
 
     def _pending_parameters(self):
@@ -265,28 +204,16 @@ class GenerationSession:
             return {"id": f"resolve:{issue['id']}", "kind": "resolution",
                     "text": issue["message"], "question_ids": issue["question_ids"],
                     "options": ["revise", "remove"]}
-        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
+        for rule in self.library.matching_rules(decisions):
             if rule["kind"] == "require_answer":
                 for identifier in rule["question_ids"]:
                     definition = self.by_id.get(identifier)
-                    if definition is None or self._has_effective_answer(identifier):
-                        continue
-                    if self.category_answers.get(definition.category) != "specify":
-                        return {"id": f"resolve:{rule['id']}:category", "kind": "resolution",
-                                "text": (rule["message"] + " Review the "
-                                         + definition.category.replace("_", " ")
-                                         + " category before answering this follow-up."),
-                                "question_ids": [f"category:{definition.category}"],
-                                "options": ["revise"]}
-                    if not definition.applies(decisions):
-                        return {"id": f"resolve:{rule['id']}:prerequisite",
-                                "kind": "resolution", "text": rule["message"],
-                                "question_ids": sorted(set(definition.activate_when)
-                                                       | set(definition.activate_any)),
-                                "options": ["revise"]}
-                    question = self._question(definition)
-                    question["reason"] = rule["message"]
-                    return question
+                    if definition and identifier not in self._active_records() \
+                            and self.category_answers.get(definition.category) == "specify" \
+                            and definition.applies(decisions):
+                        question = self._question(definition)
+                        question["reason"] = rule["message"]
+                        return question
         for identifier, name, parameter in self._pending_parameters():
             return {"id": f"parameter:{identifier}:{name}", "kind": "parameter",
                     "category": self.by_id[identifier].category,
@@ -296,12 +223,22 @@ class GenerationSession:
         for identifier, record in sorted(self._active_records().items()):
             if record["decision"] != "conditional" or record["parameters"]:
                 continue
-            # A dependent answer can describe a different permission or duty.
-            # It cannot silently supply the condition on this parent's grant.
-            return {"id": f"condition:{identifier}", "kind": "condition",
-                    "attribute": identifier,
-                    "text": "What exact condition or scope should apply to this choice?",
-                    "reason": "A conditional provision needs a stated condition."}
+            details = [definition for definition in self.definitions
+                       if identifier in definition.activate_when
+                       and "conditional" in definition.activate_when[identifier]
+                       and self.category_answers.get(definition.category) == "specify"
+                       and definition.applies(decisions)]
+            if details and any(definition.id not in self._active_records()
+                               for definition in details):
+                continue
+            if not any(definition.id in self._active_records()
+                       and self._active_records()[definition.id]["decision"]
+                           not in {"no_preference", "explicit_absence"}
+                       for definition in details):
+                return {"id": f"condition:{identifier}", "kind": "condition",
+                        "attribute": identifier,
+                        "text": "What exact condition or scope should apply to this choice?",
+                        "reason": "A conditional provision needs a stated condition."}
         eligible = [definition for definition in self.definitions
                     if self.category_answers.get(definition.category) == "specify"
                     and definition.id not in self._active_records()
@@ -328,7 +265,7 @@ class GenerationSession:
             definition = min(eligible, key=lambda item: (item.complexity,
                                                         self.categories.index(item.category), item.id))
             return self._question(definition)
-        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
+        for rule in self.library.matching_rules(decisions):
             if rule["kind"] == "contradiction":
                 return {"id": f"resolve:{rule['id']}", "kind": "resolution",
                         "text": rule["message"], "question_ids": list(rule["question_ids"]),
@@ -355,25 +292,8 @@ class GenerationSession:
                     "options": ["revise", "stop"]}
         return None
 
-    def _atomic_transition(self, operation, *args, **kwargs):
-        checkpoint = (dict(self.category_answers), deepcopy(self.answers),
-                      dict(self.variables), deepcopy(self.history),
-                      self.focus_category, self.revision)
-        try:
-            return operation(*args, **kwargs)
-        except Exception:
-            (self.category_answers, self.answers, self.variables, self.history,
-             self.focus_category, self.revision) = checkpoint
-            raise
-
     def answer(self, question_id: str, decision, *, parameters: Mapping | None = None):
         """Answer or revise a decision and return new contextual notifications."""
-        return self._atomic_transition(self._answer_impl, question_id, decision,
-                                       parameters=parameters)
-
-    def _answer_impl(self, question_id: str, decision, *, parameters: Mapping | None = None):
-        _check(isinstance(question_id, str) and bool(question_id),
-               "question ID must be a nonempty string")
         before = {risk["id"] for risk in self.analyze()["risks"]}
         if question_id.startswith("category:"):
             category = question_id.partition(":")[2]
@@ -384,16 +304,11 @@ class GenerationSession:
             self.focus_category = category if choice == "specify" else None
             stored = {"question": question_id, "decision": choice}
         elif question_id.startswith("parameter:"):
-            parts = question_id.split(":", 2)
-            _check(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
-                   "parameter question ID must name an attribute and detail")
-            _, identifier, name = parts
+            _, identifier, name = question_id.split(":", 2)
             _check(identifier in self._active_records(),
                    f"attribute {identifier} is not active")
             rule = self.by_id[identifier].parameters.get(name)
             _check(rule is not None, f"unknown parameter: {name}")
-            _check(_parameter_applies(rule, self.answers[identifier]["decision"]),
-                   f"parameter {name} is not applicable to the {identifier} decision")
             value = _validate_parameter(decision, rule, question_id)
             self.answers[identifier]["parameters"][name] = value
             stored = {"question": question_id, "value": value}
@@ -402,20 +317,16 @@ class GenerationSession:
             _check(identifier in self._active_records()
                    and self.answers[identifier]["decision"] == "conditional",
                    "condition question is not currently applicable")
-            rule = self.by_id[identifier].parameters.get("condition", {"type": "string"})
-            _check(_parameter_applies(rule, "conditional"),
-                   f"condition is not applicable to the {identifier} decision")
-            value = _validate_parameter(decision, rule, question_id)
+            value = _validate_parameter(decision, {"type": "string"}, question_id)
             self.answers[identifier]["parameters"]["condition"] = value
             stored = {"question": question_id, "value": value}
         elif question_id.startswith("variable:"):
             name = question_id.partition(":")[2]
             _check(re.fullmatch(r"[A-Z][A-Z0-9_]*", name) is not None,
                    "invalid license text variable")
-            _check(name not in self._parameter_variables,
-                   f"{name} is reserved for an attribute parameter")
             _check(isinstance(decision, str) and decision.strip() == decision
-                   and bool(decision) and decision.isprintable(),
+                   and bool(decision) and not any(ord(char) < 32 or ord(char) == 127
+                                              for char in decision),
                    "license text value must be explicit single-line text")
             self.variables[name] = decision
             stored = {"question": question_id, "value": decision}
@@ -427,18 +338,10 @@ class GenerationSession:
                    f"question {question_id} is not currently applicable")
             choice = _normalize(decision)
             _check(choice in definition.options, f"invalid decision for {question_id}: {choice}")
-            _check(parameters is None or isinstance(parameters, Mapping),
-                   f"parameters for {question_id} must be an object")
             supplied = {} if parameters is None else dict(parameters)
-            allowed_parameters = set(definition.parameters)
-            if choice == "conditional":
-                allowed_parameters.add("condition")
-            _check(set(supplied) <= allowed_parameters,
+            _check(set(supplied) <= set(definition.parameters),
                    f"unknown parameter for {question_id}")
-            _check(all(_parameter_applies(definition.parameters.get(name, {"type": "string"}), choice)
-                       for name in supplied),
-                   f"parameter is not applicable to the {question_id} decision")
-            validated = {name: _validate_parameter(value, definition.parameters.get(name, {"type": "string"}),
+            validated = {name: _validate_parameter(value, definition.parameters[name],
                                                    f"{question_id}.{name}")
                          for name, value in supplied.items()}
             self.answers[question_id] = {"decision": choice, "parameters": validated}
@@ -456,44 +359,10 @@ class GenerationSession:
         return self.answer(question_id, decision, parameters=parameters)
 
     def remove(self, question_id):
-        """Withdraw a recorded decision or detail, including inactive children."""
-        return self._atomic_transition(self._remove_impl, question_id)
-
-    def _remove_impl(self, question_id):
-        _check(isinstance(question_id, str) and bool(question_id),
-               "question ID must be a nonempty string")
-        if question_id.startswith("category:"):
-            category = question_id.partition(":")[2]
-            _check(category in self.category_answers,
-                   f"no recorded answer for {question_id}")
-            target = self.category_answers
-            key = category
-        elif question_id.startswith(("parameter:", "condition:")):
-            if question_id.startswith("parameter:"):
-                parts = question_id.split(":", 2)
-                _check(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
-                       "parameter question ID must name an attribute and detail")
-                _, identifier, name = parts
-            else:
-                identifier, name = question_id.partition(":")[2], "condition"
-            record = self.answers.get(identifier)
-            _check(record is not None and name in record["parameters"],
-                   f"no recorded answer for {question_id}")
-            target = record["parameters"]
-            key = name
-        elif question_id.startswith("variable:"):
-            name = question_id.partition(":")[2]
-            _check(name in self.variables, f"no recorded answer for {question_id}")
-            target = self.variables
-            key = name
-        else:
-            _check(question_id in self.answers, f"no recorded answer for {question_id}")
-            target = self.answers
-            key = question_id
+        """Withdraw a recorded attribute answer, including an inactive child."""
+        _check(question_id in self.answers, f"no recorded answer for {question_id}")
         before = {risk["id"] for risk in self.analyze()["risks"]}
-        del target[key]
-        if question_id.startswith("category:") and self.focus_category == key:
-            self.focus_category = None
+        del self.answers[question_id]
         self.revision += 1
         self.history.append({"revision": self.revision, "question": question_id,
                              "action": "remove"})
@@ -510,39 +379,12 @@ class GenerationSession:
         return variables
 
     def _compose(self, decisions):
-        required_variables = {
-            f"{identifier}_{name}".upper()
-            for identifier, record in self._active_records().items()
-            if record["decision"] not in {"no_preference", "explicit_absence"}
-            for name in record["parameters"]}
-        variables = self._all_variables()
         composition = self.library.compose(
-            decisions, variables=variables, context=self.context,
-            required_variables=required_variables,
-            unavailable_variables=self._parameter_variables - variables.keys())
-        unresolved_rules = []
-        for rule in self.library.unresolved_rules(self._rule_decisions(), context=self.context):
-            unresolved_rules.append({
-                "kind": "unresolved-rule-context", "rule_id": rule["id"],
-                "missing_context": rule["missing_context"],
-                "question_ids": rule["question_ids"],
-                "reason": (f"Selected composition rule {rule['id']} needs context for "
-                           + ", ".join(rule["missing_context"]) + "."),
-            })
-        composition["unsupported"][:0] = unresolved_rules
+            decisions, variables=self._all_variables(), context=self.context,
+            omitted_categories=tuple(category for category, choice in
+                                     self.category_answers.items()
+                                     if choice == "explicit_absence"))
         if composition["text"] is None:
-            unused = {name for item in composition["unsupported"]
-                      for name in item.get("unused_parameters", ())}
-            for identifier, record in self._active_records().items():
-                if record["decision"] in {"no_preference", "explicit_absence"}:
-                    continue
-                for name in record["parameters"]:
-                    if f"{identifier}_{name}".upper() in unused:
-                        composition["unsupported"].append({
-                            "attribute": identifier, "parameter": name,
-                            "reason": (f"No selected qualified clause incorporates the stated "
-                                       f"{name.replace('_', ' ')} for {identifier.replace('_', ' ')}."),
-                        })
             return composition
         declared = {name for row in composition["clauses"]
                     for name in self.library.clauses[row["id"]]["variables"]}
@@ -562,13 +404,14 @@ class GenerationSession:
             composition["clauses"] = []
         return composition
 
-    def specification(self):
+    def _specification_with_composition(self):
         records = self._active_records()
         decisions = []
         relationships = {"grants": [], "restrictions": [], "requirements": [],
                          "conditional_terms": [], "explicit_omissions": [],
-                         "definitions": [], "conditions": [], "exceptions": [],
-                         "remedies": []}
+                         "definitions": [], "conditions": [], "questionnaire_dependencies": [], "exceptions": [],
+                         "remedies": [], "application_prerequisites": [],
+                         "act_specific_effects": [], "recipient_reliance": []}
         bucket = {"permit": "grants", "prohibit": "restrictions",
                   "require": "requirements", "conditional": "conditional_terms",
                   "explicit_absence": "explicit_omissions"}
@@ -591,12 +434,60 @@ class GenerationSession:
                     "term": definition.id,
                     "parameters": dict(sorted(record["parameters"].items())),
                 })
-            # Question activation is a UI prerequisite, not a legal condition.
-            if definition.category == "exceptions" and record["decision"] != "explicit_absence":
+            if record["decision"] != "explicit_absence":
+                for parent, states in definition.activate_when.items():
+                    if parent in records and records[parent]["decision"] in states:
+                        relationships["questionnaire_dependencies"].append({
+                            "term": definition.id, "qualifies": parent,
+                        })
+                if definition.activate_any:
+                    matched = sorted(parent for parent, states in definition.activate_any.items()
+                                     if parent in records and records[parent]["decision"] in states)
+                    if matched:
+                        relationships["questionnaire_dependencies"].append({
+                            "term": definition.id, "qualifies_any": matched,
+                        })
+            if (definition.category == "exceptions"
+                    and record["decision"] != "explicit_absence"):
                 relationships["exceptions"].append(definition.id)
-            if definition.category == "termination" and record["decision"] != "explicit_absence":
+            if (definition.category == "termination"
+                    and record["decision"] != "explicit_absence"):
                 relationships["remedies"].append(definition.id)
-        return {"schema_version": "1.0.0", "kind": "custom-license-draft",
+        profile_disclosures = []
+        unanswered_categories = [category for category in self.categories
+                                 if category not in self.category_answers]
+        composition = self._compose({row["attribute"]: row["decision"]
+                                     for row in decisions})
+        if not unanswered_categories:
+            if composition["text"] is not None and composition.get("applied_rule"):
+                for disclosure in json.loads(
+                        composition["applied_rule"]["profile_disclosures"]):
+                    detail = dict(disclosure)
+                    profile_disclosures.append(detail)
+                    relationships["conditions"].append({
+                        "profile_disclosure": detail["id"],
+                        "applies_to": dict(detail["applies_to"]),
+                        "related_answers": list(detail["related_answers"]),
+                        "requires_all": list(detail["requires_all"]),
+                        "delivery_alternatives": list(detail["delivery_alternatives"]),
+                        "statement": detail["summary"],
+                    })
+                    relationships["act_specific_effects"].append({
+                        "profile_disclosure": detail["id"],
+                        "consequence": detail["consequence"],
+                    })
+                    relationships["recipient_reliance"].append({
+                        "profile_disclosure": detail["id"],
+                        **detail["recipient_reliance"],
+                    })
+                    relationships["application_prerequisites"].extend(
+                        {"profile_disclosure": detail["id"], "check": check}
+                        for check in detail["application_prerequisites"])
+                    for limit in detail["attribute_limits"]:
+                        for decision in decisions:
+                            if decision["attribute"] == limit["attribute"]:
+                                decision["profile_scope"] = limit["scope"]
+        spec = {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
                 "category_decisions": [
@@ -604,8 +495,13 @@ class GenerationSession:
                     for category in self.categories if category in self.category_answers],
                 "decisions": decisions,
                 "relationships": relationships,
-                "unanswered_categories": [category for category in self.categories
-                                          if category not in self.category_answers]}
+                "profile_disclosures": profile_disclosures,
+                "unanswered_categories": unanswered_categories}
+        return spec, composition
+
+    def specification(self):
+        spec, _ = self._specification_with_composition()
+        return spec
 
     def analyze(self):
         decisions = self._effective_decisions()
@@ -616,66 +512,47 @@ class GenerationSession:
                            "parameter": name, "message": rule["prompt"],
                            "question_ids": [f"parameter:{identifier}:{name}"]})
         active = self._active_records()
-        if decisions.get("copyright_grant") == "prohibit" and any(
-                decisions.get(activity) in {"permit", "conditional"}
-                for activity in ("modify_software", "redistribute_source", "redistribute_binary")):
-            risks.append({"id": "copyright-scope", "kind": "risk",
-                          "message": "You declined the combined express copyright grant while permitting some copying-related activity. Review which specific rights the draft must grant and their scope.",
-                          "qualification": "procedural-uncertainty"})
         for identifier, record in active.items():
-            if record["decision"] == "conditional" and not record["parameters"]:
+            relevant_detail = any(
+                identifier in definition.activate_when
+                and "conditional" in definition.activate_when[identifier]
+                and definition.id in active
+                and active[definition.id]["decision"]
+                    not in {"no_preference", "explicit_absence"}
+                for definition in self.definitions
+            )
+            if (record["decision"] == "conditional" and not record["parameters"]
+                    and not relevant_detail):
                 issues.append({"kind": "ambiguous-condition", "attribute": identifier,
                                "message": "Specify the condition or scope of this choice.",
                                "question_ids": [identifier]})
-        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
+        for rule in self.library.matching_rules(decisions):
+            if rule["kind"] == "allow-composition":
+                continue
             item = {"id": rule["id"], "kind": rule["kind"],
                     "message": rule["message"],
                     "question_ids": list(rule["question_ids"]),
-                    "qualification": ("synthetic" if self.library.synthetic else
-                                      "selected-sces" if self.knowledge_qualification == "selected-sces"
-                                      else self.knowledge_qualification),
+                    "qualification": "synthetic" if self.library.synthetic else "selected-sces",
                     "claim": rule["qualification"]}
             if rule["kind"] == "require_answer" and all(
-                    self._has_effective_answer(identifier)
-                    for identifier in rule["question_ids"]):
+                    identifier in self._active_records() for identifier in rule["question_ids"]):
                 continue
             if rule["kind"] == "risk":
                 risks.append(item)
             else:
                 issues.append(item)
-        for rule in self.library.unresolved_rules(self._rule_decisions(), context=self.context):
-            issues.append({"id": f"unresolved-rule-context:{rule['id']}",
-                           "kind": "unresolved-rule-context",
-                           "message": (f"Selected composition rule {rule['id']} needs context for "
-                                       + ", ".join(rule["missing_context"]) + "."),
-                           "missing_context": rule["missing_context"],
-                           "question_ids": rule["question_ids"],
-                           "claim": rule["qualification"]})
         for category, identifier, message in (
                 ("warranty", "omitted-warranty",
                  "This draft will contain no contractual warranty disclaimer. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law."),
                 ("liability", "omitted-liability",
-                 "This draft will contain no contractual liability limit. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law.")):
+                 "This draft will contain no contractual liability limit. Review the exposure you intend for contributors and recipients; legal effect depends on applicable law."),
+                ("termination", "omitted-termination",
+                 "This draft will contain no contractual termination or reinstatement procedure. Review how rights should end or be restored.")):
             if self.category_answers.get(category) == "explicit_absence" or any(
                     self.by_id[key].category == category and value == "explicit_absence"
                     for key, value in decisions.items()):
                 risks.append({"id": identifier, "kind": "risk", "message": message,
                               "qualification": "procedural-uncertainty"})
-        termination_message = None
-        if self.category_answers.get("termination") == "explicit_absence":
-            termination_message = ("This draft will contain no contractual termination or "
-                                   "reinstatement procedure. Review how rights should end or be restored.")
-        elif decisions.get("termination_for_breach") == "explicit_absence":
-            termination_message = ("This draft omits a termination-for-breach procedure. "
-                                   "Review how rights should end after a violation.")
-        elif decisions.get("reinstatement_after_cure") == "explicit_absence":
-            termination_message = ("You chose to omit reinstatement after a recipient cures "
-                                   "a violation. Review whether your requested termination "
-                                   "provision can be constructed and how rights should be restored.")
-        if termination_message:
-            risks.append({"id": "omitted-termination", "kind": "risk",
-                          "message": termination_message,
-                          "qualification": "procedural-uncertainty"})
         for identifier, record in self._active_records().items():
             if "patent" in identifier and record["decision"] == "permit":
                 risks.append({"id": f"patent-grant-{identifier}", "kind": "risk",
@@ -697,9 +574,6 @@ class GenerationSession:
                 risks.append({"id": f"emerging-use-{identifier}", "kind": "risk",
                               "message": "Review the boundaries and practical effect of this AI-use restriction.",
                               "qualification": "procedural-uncertainty"})
-        # Notifications depend on the final decisions, not the path through
-        # the interactive questionnaire. This also stabilizes review.json.
-        risks.sort(key=lambda item: item["id"])
         return {"issues": issues, "risks": risks,
                 "unanswered_categories": [category for category in self.categories
                                           if category not in self.category_answers]}
@@ -728,35 +602,36 @@ class GenerationSession:
             definition = self.by_id[row["attribute"]]
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
             consequence = definition.consequences.get(row["decision"])
-            lines.append(f"{definition.question} {label}.")
-            if consequence:
-                lines.append(f"  Drafting note: {consequence}")
+            if "profile_scope" in row:
+                lines.append(f"Qualified profile scope: {row['profile_scope']}")
+            else:
+                lines.append(f"{definition.question} {label}.")
+                if consequence:
+                    lines.append(f"  Intended effect: {consequence}")
             for key, value in row["parameters"].items():
                 lines.append(f"  {key.replace('_', ' ').title()}: {value}")
         for category in self.categories:
             if self.category_answers.get(category) == "explicit_absence":
                 lines.append(f"No provision requested for {category.replace('_', ' ')}.")
+        for disclosure in specification["profile_disclosures"]:
+            lines.append(f"Combined condition: {disclosure['summary']}")
+            lines.append(f"  Act-specific consequence: {disclosure['consequence']}")
+            reliance = disclosure["recipient_reliance"]
+            lines.append(f"  Deficient-copy reliance: {reliance['effect']}")
+            lines.append(f"  Onward distribution: {reliance['onward_distribution']}")
+            for check in disclosure["application_prerequisites"]:
+                lines.append(f"  Application check: {check}")
         return "\n".join(lines).rstrip() + "\n"
 
     def package(self):
         """Preview all package content without writing files."""
-        self._require_selected_library()
-        spec = self.specification()
+        spec, composition = self._specification_with_composition()
         analysis = self.analyze()
-        decisions = {row["attribute"]: row["decision"] for row in spec["decisions"]}
-        composition = self._compose(decisions)
-        if (self.knowledge_qualification != "selected-sces"
-                and not self.library.synthetic and composition["text"] is not None):
-            composition["unsupported"].append({
-                "reason": "Production license text requires pinned-policy-selected knowledge."})
-            composition["text"] = None
-            composition["clauses"] = []
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
                       and definition.applies(self._effective_decisions())
                       and definition.id not in self._active_records()]
-        incomplete = bool(analysis["unanswered_categories"] or unanswered or any(
-            issue["kind"] != "unresolved-rule-context" for issue in analysis["issues"]))
+        incomplete = bool(analysis["unanswered_categories"] or unanswered or analysis["issues"])
         unsupported = bool(composition["unsupported"] or composition["conflicts"])
         status = "incomplete" if incomplete else ("unsupported" if unsupported else "ready")
         if self.library.synthetic and status == "ready":
@@ -765,20 +640,14 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
-        license_text = composition["text"] if status in {"ready", "synthetic-test-only"} else None
-        rendered_sha256 = (sha256(license_text.encode("utf-8")).hexdigest()
-                           if license_text is not None else None)
-        equivalents = sorted((_plain(row) for row in self.library.equivalences
-                              if status in {"ready", "synthetic-test-only"}
-                              and row["spec_sha256"] == semantic_fingerprint
-                              and row["text_route"]["sha256"] == rendered_sha256
-                              and self.library.equivalence_applies(row, self.context)),
-                             key=lambda row: (row["identifier"], row["entity_id"]))
+        equivalents = json.loads(encode(sorted(
+            (row for row in self.library.equivalences
+             if row["spec_sha256"] == semantic_fingerprint),
+            key=lambda row: (row["identifier"], row["entity_id"]))))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
-            "qualification": self.knowledge_qualification,
-            "question_vocabulary_qualification": self.question_vocabulary_qualification,
+            "qualification": "synthetic" if self.library.synthetic else "selected-sces",
             "clauses": [{key: value for key, value in clause.items() if key != "text"}
                         for clause in composition["clauses"]],
             "applied_variables": {
@@ -790,9 +659,10 @@ class GenerationSession:
                 {"id": rule["id"], "version": rule["version"],
                  "rule_sha256": rule["rule_sha256"],
                  "qualification": rule["qualification"]}
-                for rule in self.library.matching_rules(
-                    self._rule_decisions(), context=self.context)],
-            "license_sha256": rendered_sha256,
+                for rule in (composition.get("applied_rule"),)
+                if rule is not None and status in {"ready", "synthetic-test-only"}],
+            "license_sha256": sha256(composition["text"].encode("utf-8")).hexdigest()
+                              if status in {"ready", "synthetic-test-only"} else None,
         }
         report = {
             "schema_version": "1.0.0", "status": status,
@@ -801,18 +671,18 @@ class GenerationSession:
             "unanswered_attributes": unanswered,
             "unsupported_provisions": composition["unsupported"],
             "clause_conflicts": composition["conflicts"],
+            "application_prerequisites": spec["relationships"]["application_prerequisites"],
+            "recipient_reliance": spec["relationships"]["recipient_reliance"],
+            "act_specific_effects": spec["relationships"]["act_specific_effects"],
             "compatibility": "Not assessed for this custom draft.",
             "enforceability": "Not assessed; jurisdiction-specific professional review may be needed.",
             "external_recognition": "No SPDX identifier, OSI approval, or other recognition is asserted.",
         }
-        package = {"status": status, "LICENSE": license_text, "license.json": spec,
-                   "summary.txt": summary, "provenance.json": provenance,
-                   "review.json": report, "existing_alternatives": equivalents,
-                   "existing_alternative": equivalents[0] if len(equivalents) == 1 else None}
-        from .generated_schema import validate_generated_package
-        from .records import ROOT
-        validate_generated_package(package, ROOT)
-        return package
+        license_text = composition["text"] if status in {"ready", "synthetic-test-only"} else None
+        return {"status": status, "LICENSE": license_text, "license.json": spec,
+                "summary.txt": summary, "provenance.json": provenance,
+                "review.json": report, "existing_alternatives": equivalents,
+                "existing_alternative": equivalents[0] if len(equivalents) == 1 else None}
 
     to_dict = state
     result = package
@@ -821,9 +691,6 @@ class GenerationSession:
         package = self.package()
         permitted = {"ready"} | ({"synthetic-test-only"} if allow_synthetic else set())
         _check(package["status"] in permitted, "package is incomplete or unsupported")
-        from .generated_schema import validate_generated_package
-        from .records import ROOT
-        validate_generated_package(package, ROOT)
         return {
             "LICENSE": package["LICENSE"].encode("utf-8"),
             "license.json": encode(package["license.json"]),
@@ -845,15 +712,11 @@ class GenerationSession:
         return buffer.getvalue()
 
     def install_archive(self, output: Path, *, force=False, dry_run=False,
-                        allow_synthetic=False, source_root: Path | None = None):
+                        allow_synthetic=False):
         """Publish the whole package as one protected atomic file write."""
-        from .distribution import validate_build_destination
-        from .records import ROOT
         data = self.package_archive(allow_synthetic=allow_synthetic)
         output = Path(output)
         _check(output.suffix.lower() == ".zip", "package archive needs a .zip target")
-        validate_build_destination(Path(source_root) if source_root is not None else ROOT,
-                                   output)
         preserved = write_license(output, data, force=force, dry_run=dry_run)
         return {"output": str(output), "dry_run": dry_run,
                 "written": not dry_run, "sha256": sha256(data).hexdigest(),
@@ -861,8 +724,30 @@ class GenerationSession:
 
     def install_package(self, directory: Path, *, force=False, dry_run=False,
                         allow_synthetic=False):
-        """Refuse directory publication; the complete ZIP is the atomic route."""
-        raise GenerationError(
-            "directory package publication cannot bind verified files to the renamed "
-            "source on every supported filesystem; use install_archive or --write "
-            "--output PACKAGE.zip")
+        """Install each previewed file with the existing protected file writer."""
+        files = self._package_files(allow_synthetic=allow_synthetic)
+        directory = Path(directory)
+        _check(directory.is_dir() and not directory.is_symlink(),
+               "package output must be an existing regular directory")
+        for name, content in files.items():
+            target = directory / name
+            write_license(target, content, force=force, dry_run=True)
+            if not force and (target.exists() or target.is_symlink()):
+                raise InstallError(f"Output already exists: {target}. Use --force to replace it.")
+        if dry_run:
+            return {"dry_run": True, "files": [str(directory / name) for name in files],
+                    "sha256": {name: sha256(content).hexdigest()
+                               for name, content in files.items()}}
+        written = []
+        preserved = {}
+        try:
+            for name, content in files.items():
+                old = write_license(directory / name, content, force=force)
+                written.append(str(directory / name))
+                if old is not None:
+                    preserved[name] = str(old)
+        except (InstallError, OSError) as error:
+            raise GenerationError(f"Package installation stopped after {written}: {error}") from error
+        return {"dry_run": False, "written": written, "preserved": preserved,
+                "sha256": {name: sha256(content).hexdigest()
+                           for name, content in files.items()}}
