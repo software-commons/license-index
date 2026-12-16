@@ -64,7 +64,9 @@ _PREDICATE_STATES = {
     "explicit-absence": {"explicit_absence", "not_addressed", "inapplicable"},
     # A complete source may address part of a compound question while leaving
     # the practical answer open. A selected review can preserve that gap.
-    "partial-coverage": {"unresolved"},
+    # Textual non-addressing remains unknown to selection; the predicate
+    # describes the bounded source assessment, not an express denial.
+    "partial-coverage": {"unresolved", "not_addressed"},
 }
 
 
