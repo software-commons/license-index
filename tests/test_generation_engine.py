@@ -328,6 +328,10 @@ class ClauseTests(unittest.TestCase):
         def checked(rows=selected, entities=(entity,)):
             return ClauseLibrary(data, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
+        unapproved = checked().compose({"usage": "permit"})
+        self.assertIsNone(unapproved["text"])
+        self.assertIn("whole-license composition profile",
+                      unapproved["unsupported"][0]["reason"])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
             checked([identity, {**meaning, "polarity": "negative"}, reuse, composition])
         with self.assertRaisesRegex(ClauseError, "affirmative"):
@@ -429,6 +433,35 @@ class ClauseTests(unittest.TestCase):
         with self.assertRaisesRegex(ClauseError, "rule scope"):
             checked({**selected, "scope": {**selected["scope"],
                                            "profile-version": "2.0.0"}})
+
+    def test_whole_profile_pins_ordered_clause_bytes_and_decisions(self):
+        unruled = library()
+        part = unruled.clauses["usage-grant"]
+        rule = {
+            "id": "only-usage-profile", "version": "1.0.0",
+            "kind": "allow-composition", "message": "Exact whole-license profile.",
+            "when": [{"attribute": "usage", "decision": "permit"}],
+            "question_ids": [], "qualification": INTERACTION,
+            "clauses": [{key: part[key] for key in
+                         ("id", "version", "text_sha256", "record_sha256")}],
+            "template_sha256": sha256((part["text"].rstrip() + "\n").encode()).hexdigest(),
+        }
+        checked = library(rules=(rule,))
+        self.assertIn("Recipients may run", checked.compose({"usage": "permit"})["text"])
+        extra = checked.compose({"usage": "permit", "commercial_use": "conditional"},
+                                variables={"COMMERCIAL_USE_THRESHOLD": "100"})
+        self.assertIsNone(extra["text"])
+        self.assertIn("whole-license composition profile", extra["unsupported"][0]["reason"])
+        current = GenerationSession(definitions(), checked,
+                                    knowledge_revision=REVISION, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        self.assertNotIn(rule["id"], {item["id"] for item in current.analyze()["issues"]})
+        changed = clause("usage-grant", "Changed synthetic grant.", [("usage", "permit")])
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [changed], "rules": [rule]}
+        with self.assertRaisesRegex(ClauseError, "profile clause bytes or record changed"):
+            ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
 
     def test_dependency_cycle_and_incompatible_clauses_fail(self):
         one = clause("one", "One.", [("usage", "permit")], requires=["two"])

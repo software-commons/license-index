@@ -96,8 +96,8 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3188,
-      "recorded_independently_reviewed_claims": 2135,
+      "recorded_claim_revisions": 3195,
+      "recorded_independently_reviewed_claims": 2142,
       "recorded_invalidated_claim_revisions": 959,
       "selected_claims": 2021,
       "status": "qualified-selection"
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,021-claim SCES selection at research cutoff 2026-12-10T21:05:00Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts. This checkpoint adds two conditional normalized attribute findings only within their selected edition, material, activity, and source scope.",
+  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,021-claim SCES selection at research cutoff 2026-12-10T21:05:00Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts. This checkpoint adds two conditional normalized attribute findings only within their selected edition, material, activity, and source scope. Seven further claim revisions now have recorded independent reviews: six narrowly scoped normalized license attributes and one exact PolyForm published-text reuse-rights finding. None is selected in 0.2.72; their research records do not change the production selector or clause catalog.",
   "predecessor": {
-    "commit": "aef61dfc12d0e4cbef14cf28a33d0d0f53bb8e73",
-    "sha256": "488183cc458ca2817847c2524c966c8f924e337e1ce9136cf8edf29a46da1c54",
-    "snapshot": "registry/coverage/snapshots/2026-12-10-reviewed-unselected-attribute-claims.json"
+    "commit": "3ed1ad863bdbd0d4e5f6e0135e64a99a91761b92",
+    "sha256": "791912b72b9068251fe8688995e81359b68c5853e20b55f2d2ec5426f71af3c2",
+    "snapshot": "registry/coverage/snapshots/2026-12-10-adaptive-attribute-reference-qualified-0-2-72.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -261,10 +261,11 @@
       "Admit twenty additional exact documentary references and frozen SPDX mappings with explicit source, edition, and authority limits.",
       "Select the existing 2,019 independently reviewed claims in the distinct 0.2.71 SCES release, pinned to source checkpoint 7ac62f4e75751d06e0f58e79c55f87c6349d154e. All 840 candidate dispositions and 371 provisional explanations remain in the source checkpoint. The invalid intermediate coverage checkpoint is retained in the exact rejected-PR history bundle; earlier SCES release histories remain in their evidence archives. The prior active selection is explicitly withdrawn at the advised source checkpoint before this successor qualifies the prepared entities.",
       "Record independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims without selecting either. Preserve the 2,019-claim 0.2.71 release, all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations.",
-      "Select the independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims in the distinct 0.2.72 successor, pinned to source checkpoint d7a8089ae3d8b9fcfe6e9019ef554eb45497d3f9. Preserve all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations; no other term fact or reusable clause is promoted."
+      "Select the independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims in the distinct 0.2.72 successor, pinned to source checkpoint d7a8089ae3d8b9fcfe6e9019ef554eb45497d3f9. Preserve all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations; no other term fact or reusable clause is promoted.",
+      "Retain six reviewed attribute claims and one PolyForm publisher-text reuse claim as unselected research after the 0.2.72 source freeze. Preserve their exact source and independent-review custody, edition and activity scopes, and the unresolved modular clause-composition question."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-10-adaptive-attribute-reference-qualified-0-2-72.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-10-seven-reviewed-unselected-0-2-72.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
