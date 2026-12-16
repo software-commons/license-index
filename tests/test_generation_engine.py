@@ -93,6 +93,13 @@ def session(*, rules=(), extra_clauses=(), equivalences=()):
                              knowledge_revision=REVISION, allow_synthetic=True)
 
 
+def unqualified_shipped_library(data):
+    """Exercise questions without asserting unselected production clause rights."""
+    return ClauseLibrary({"schema_version": data["schema_version"],
+                          "knowledge_revision": data["knowledge_revision"],
+                          "clauses": [], "rules": [], "equivalences": []})
+
+
 class QuestionnaireTests(unittest.TestCase):
     def test_supporting_text_requires_an_operative_parent(self):
         support = clause("coverage-form", "Coverage: src/main.py", [])
@@ -413,7 +420,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shipped = load_definitions(root / "licensing/attributes/v1.json")
         catalog = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        shipped_session = GenerationSession(shipped, ClauseLibrary(catalog),
+        shipped_session = GenerationSession(shipped, unqualified_shipped_library(catalog),
                                             knowledge_revision=catalog["knowledge_revision"])
         shipped_session.answer("category:termination", "specify")
         shipped_session.answer("termination_for_breach", "require")
@@ -462,7 +469,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shipped = load_definitions(root / "licensing/attributes/v1.json")
         catalog = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shipped, ClauseLibrary(catalog),
+        current = GenerationSession(shipped, unqualified_shipped_library(catalog),
                                     knowledge_revision=catalog["knowledge_revision"])
         current.answer("category:termination", "specify")
         current.answer("termination_for_breach", "require")
@@ -478,7 +485,7 @@ class QuestionnaireTests(unittest.TestCase):
         for permitted in (False, True):
             with self.subTest(allow_synthetic=permitted):
                 session = GenerationSession(
-                    spoofed, ClauseLibrary(catalog), allow_synthetic=permitted)
+                    spoofed, unqualified_shipped_library(catalog), allow_synthetic=permitted)
                 self.assertEqual(session.question_vocabulary_qualification,
                                  "unverified")
                 session.answer("category:termination", "specify")
@@ -692,7 +699,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:distribution", "specify")
         current.answer("redistribute_binary", "conditional")
@@ -720,7 +727,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:termination", "specify")
         current.answer("termination_for_breach", "conditional")
@@ -737,7 +744,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:commercial", "specify")
         current.answer("commercial_use", "prohibit")
@@ -781,7 +788,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:modification", "specify")
         current.answer("modify_software", "permit")
@@ -841,7 +848,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:usage", "specify")
         current.answer("use_software", "prohibit")
@@ -858,7 +865,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:usage", "specify")
         current.answer("use_software", "prohibit")
@@ -880,7 +887,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:commercial", "specify")
         current.answer("commercial_use", "conditional")
@@ -900,7 +907,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:modification", "specify")
         current.answer("modify_software", "conditional")
@@ -925,7 +932,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:commercial", "specify")
         current.answer("commercial_use", "conditional")
@@ -950,7 +957,7 @@ class QuestionnaireTests(unittest.TestCase):
                 ("termination", "termination_for_breach", "require", "reinstatement_after_cure",
                  "permit", "explicit_absence")):
             with self.subTest(child=child):
-                current = GenerationSession(shared, ClauseLibrary(data),
+                current = GenerationSession(shared, unqualified_shipped_library(data),
                                             knowledge_revision=data["knowledge_revision"])
                 current.answer(f"category:{category}", "specify")
                 current.answer(parent, initial)
@@ -974,7 +981,7 @@ class QuestionnaireTests(unittest.TestCase):
                 ("distribution", "redistribute_source", "copyright-source-sharing"),
                 ("distribution", "redistribute_binary", "copyright-binary-sharing")):
             with self.subTest(attribute=attribute):
-                current = GenerationSession(shared, ClauseLibrary(data),
+                current = GenerationSession(shared, unqualified_shipped_library(data),
                                             knowledge_revision=data["knowledge_revision"])
                 current.answer("category:intellectual_property", "specify")
                 current.answer("copyright_grant", "permit")
@@ -990,7 +997,7 @@ class QuestionnaireTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         current.answer("category:intellectual_property", "specify")
         current.answer("copyright_grant", "prohibit")
@@ -2622,7 +2629,7 @@ class PackageTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")
         data = json.loads((root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
-        current = GenerationSession(shared, ClauseLibrary(data),
+        current = GenerationSession(shared, unqualified_shipped_library(data),
                                     knowledge_revision=data["knowledge_revision"])
         for category in current.categories:
             current.answer(f"category:{category}", "no_preference")

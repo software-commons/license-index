@@ -11,6 +11,8 @@
     "text-redistribution": {"scope_dimensions": ["edition", "representation", "provenance"], "categories": ["normative", "derived"], "targeted_review": true},
     "permission": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "condition": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "warranty-disclaimer": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "liability-limitation": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "restriction": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "attribute-mapping": {"scope_dimensions": ["edition", "material", "activity", "licensing-attribute"], "categories": ["derived"], "targeted_review": true},
     "explicit-absence": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
