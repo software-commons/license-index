@@ -1,0 +1,85 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-f9764f16-68ee-4d92-8f45-5420a3a008b3",
+      "dependency": {
+        "id": "isc-reference-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://www.isc.org/licenses/",
+      "retrieved_at": "2026-12-12T01:08:13Z",
+      "sha256": "04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+      "source": {
+        "id": "isc-reference-covered-software-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-share-modifications-normalized-attribute-premise",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The revision 2 premise binding resolves to the selected software-grant revision 1 and its digest matches method v2. The premise combines modification and distribution under the same scope and conditions, supporting sharing changed copies of covered software."
+    },
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "isc-reference-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "The revision 2 context binding matches the verified ISC capture. The exact passage joins modify and distribute with and/or and requires both notices in all copies. It supplies the original wording underlying the premise."
+    }
+  ],
+  "claim": {
+    "id": "isc-reference-share-modifications-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "b5c15ab0ca4311449b3a2e04b4fa20c5d7b3e13feffe9cb6391d42ef3691872b",
+  "conclusion": "supported",
+  "id": "isc-reference-share-modifications-normalized-attribute-revision-2-research",
+  "kind": "verification",
+  "limitations": [
+    "The grant passage supplies no distinct source-form rule. The separate redistribute_source attribute is outside the mapping.",
+    "The finding concerns changed copies of covered software and retains both notices in all copies. Particular-work adoption, third-party component rights and enforceability are outside scope.",
+    "The derivation label says v1 and the verified method binding identifies v2."
+  ],
+  "phase": "research",
+  "reasoning": "The frozen revision 2 digest matches. The combination of modify and distribute supports sharing changed versions within the grant. Vocabulary 1.1.0 activates share_modifications for a conditional modification permission, and method v2 retains the grant conditions and scope.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-12T01:10:23Z",
+    "execution": "01a267ca-f41c-7541-bcf9-04bcc0edc194",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-12T01:08:04Z",
+    "trace": {
+      "path": "sces/artifacts/isc-four-attribute-full-delivery/01a267ca-f41c-7541-bcf9-04bcc0edc194-publisher-receipt.jsonl",
+      "sha256": "e8a928c6e39cc78500d4a942350d528514e69cc6cf25920377bf82c9727ccce5"
+    }
+  }
+}
