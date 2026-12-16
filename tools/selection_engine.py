@@ -192,7 +192,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     return "conflict"
 
 
-def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
+def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, include_evidence=True):
     if answer.state == "no_preference":
         return {"outcome": "skipped", "evidence": [], "reason": "No preference does not filter licenses."}
     facts = candidate.facts.get(answer.attribute_id, ())
@@ -243,11 +243,10 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     assert outcome in _OUTCOMES
-    return {"outcome": outcome,
-            "evidence": [{**fact.to_dict(), "evaluation_outcome": (
-                "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
-                         for fact, fact_outcome in zip(facts, outcomes)],
-            "reason": reason}
+    evidence = ([{**fact.to_dict(), "evaluation_outcome": (
+        "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
+                 for fact, fact_outcome in zip(facts, outcomes)] if include_evidence else [])
+    return {"outcome": outcome, "evidence": evidence, "reason": reason}
 
 
 def _rank_key(item):
@@ -799,7 +798,7 @@ class SelectionSession:
             # The key is the actual evaluator's result for every reachable
             # answer, including documented conditional choices. Raw claim
             # predicates can differ while producing the same user outcome.
-            outcomes = tuple(_evaluate_one(candidate, answer)["outcome"]
+            outcomes = tuple(_evaluate_one(candidate, answer, include_evidence=False)["outcome"]
                              for answer in probes)
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "not_addressed", "inapplicable"}]
