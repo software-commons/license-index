@@ -500,16 +500,17 @@ class SelectionSession:
             # Revision choices must remain available when this very answer
             # excluded the only candidate carrying the scoped fact. Keep
             # all other mandatory exclusions in force.
-            other_mandatory = [answer for key, answer in active.items()
-                               if key != attribute_id and answer.strength == "mandatory"
-                               and answer.state != "no_preference"]
-            remaining = {candidate.id for candidate in self.snapshot.candidates
-                         if candidate.kind == "license" and candidate.state == "active"
-                         and all(_evaluate_one(candidate, other)["outcome"] != "conflict"
-                                 for other in other_mandatory)}
+            mandatory = [answer for key, answer in active.items()
+                         if key != attribute_id and answer.strength == "mandatory"
+                         and answer.state != "no_preference"]
         else:
-            remaining = {item["id"] for item in self.inspect_candidates()
-                         if item["tier"] != "excluded"}
+            mandatory = [answer for answer in active.values()
+                         if answer.strength == "mandatory"
+                         and answer.state != "no_preference"]
+        remaining = {candidate.id for candidate in self.snapshot.candidates
+                     if candidate.kind == "license" and candidate.state == "active"
+                     and all(_evaluate_one(candidate, answer, include_evidence=False)["outcome"] != "conflict"
+                             for answer in mandatory)}
         answer = active[attribute_id]
         if revising_dimension is not None:
             # Withdraw only this dimension for the revision probe. Other
