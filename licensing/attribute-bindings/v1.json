@@ -1,54 +1,54 @@
 {
-  "schema_version": "1.0.0",
-  "knowledge_revision": "adaptive-normalization-0-2-79",
   "bindings": [
     {
-      "claim": {
-        "kind": "claim",
-        "id": "polyform-free-trial-1-0-0-redistribute-binary",
-        "revision": 1
-      },
-      "mapping_claim": {
-        "kind": "claim",
-        "id": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping",
-        "revision": 1
+      "applicability": {
+        "activity": "distributing-compiled-copies",
+        "edition": "polyform-free-trial-1.0.0",
+        "material": "software-actually-offered-under-the-publisher-form"
       },
       "attribute_id": "redistribute_binary",
-      "state": "prohibit",
+      "claim": {
+        "id": "polyform-free-trial-1-0-0-redistribute-binary",
+        "kind": "claim",
+        "revision": 1
+      },
       "conditions": [
         "The licensor must actually make the software available under this exact publisher form.",
         "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
         "The compiled artifact being distributed is a copy of software covered by this form."
       ],
-      "applicability": {
-        "edition": "polyform-free-trial-1.0.0",
-        "material": "software-actually-offered-under-the-publisher-form",
-        "activity": "distributing-compiled-copies"
-      }
+      "mapping_claim": {
+        "id": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "state": "prohibit"
     },
     {
-      "claim": {
-        "kind": "claim",
-        "id": "polyform-free-trial-1-0-0-redistribute-source",
-        "revision": 1
-      },
-      "mapping_claim": {
-        "kind": "claim",
-        "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping",
-        "revision": 1
+      "applicability": {
+        "activity": "distributing-source-copies",
+        "edition": "polyform-free-trial-1.0.0",
+        "material": "software-actually-offered-under-the-publisher-form"
       },
       "attribute_id": "redistribute_source",
-      "state": "prohibit",
+      "claim": {
+        "id": "polyform-free-trial-1-0-0-redistribute-source",
+        "kind": "claim",
+        "revision": 1
+      },
       "conditions": [
         "The licensor must actually make the software available under this exact publisher form.",
         "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
         "The source being distributed is a copy of software covered by this form."
       ],
-      "applicability": {
-        "edition": "polyform-free-trial-1.0.0",
-        "material": "software-actually-offered-under-the-publisher-form",
-        "activity": "distributing-source-copies"
-      }
+      "mapping_claim": {
+        "id": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "state": "prohibit"
     }
-  ]
+  ],
+  "knowledge_revision": "adaptive-qualification-0-2-94",
+  "schema_version": "1.0.0"
 }

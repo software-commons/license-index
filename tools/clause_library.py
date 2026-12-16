@@ -38,11 +38,11 @@ _BINDING_SCHEMA = "software-commons/clause-qualification-v1"
 _RISK_DECISION_SCHEMA = "software-commons/bounded-wording-risk-v1"
 _MEANING_PREDICATES = {"clause-meaning"}
 _CLAUSE_SCOPE_METADATA = {"clause-id", "clause-version", "text-revision",
-                          "reuse-action", "rights-holder", "edition", "provenance",
+                          "reuse-action", "rights-holder", "authority", "edition", "provenance",
                           "representation", "revision", "spec-revision"}
 _RULE_SCOPE_METADATA = {
     "profile-key", "profile-version", "rule-id", "rule-version",
-    "spec-revision", "edition", "representation", "revision", "provenance",
+    "spec-revision", "authority", "edition", "representation", "revision", "provenance",
     "source-revision", "source-commit", "source-artifact", "wiki-revision"}
 _EQUIVALENCE_SCOPE_METADATA = {
     "edition", "representation", "revision", "provenance",
@@ -647,6 +647,16 @@ class ClauseLibrary:
             qualifications.get(role), f"{identifier} {role}", role=role,
             target=binding_target, subject=subject)
             for role in ("reuse", "composition")}
+        # The frozen record digest covers catalog applicability. A selected
+        # composition claim can additionally require an owner-rights context;
+        # enforce that condition at runtime without changing the reviewed record.
+        runtime_applicability = dict(applicability)
+        if not self.synthetic:
+            holder = selected["composition"]["scope"].get("rights-holder")
+            if holder is not None:
+                _check(runtime_applicability.get("rights-holder", holder) == holder,
+                       f"{identifier}: catalog rights holder conflicts with selected composition scope")
+                runtime_applicability["rights-holder"] = holder
         scope_guard = {}
         if not self.synthetic:
             decisions = {decision for _, decision in expresses}
@@ -723,7 +733,7 @@ class ClauseLibrary:
                 ("reuse", selected["reuse"]), ("composition", selected["composition"]))
             for role, claim in scoped_claims:
                 scope = claim["scope"]
-                _check(all(applicability.get(field) == value
+                _check(all(runtime_applicability.get(field) == value
                            for field, value in scope.items()
                            if (field not in _CLAUSE_SCOPE_METADATA
                                or (role != "reuse" and field == "rights-holder"))),
@@ -736,7 +746,7 @@ class ClauseLibrary:
             "conditional_directions": conditional_directions,
             "requires": requires, "excludes": excludes, "variables": variables,
             "variable_contracts": contracts, "qualifications": qualifications,
-            "source": source, "applicability": applicability,
+            "source": source, "applicability": runtime_applicability,
             "selected_scope": scope_guard,
             "entity_id": entity["id"],
         }
