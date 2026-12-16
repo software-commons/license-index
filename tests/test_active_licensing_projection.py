@@ -2,9 +2,10 @@
 
 from pathlib import Path
 import json
+import subprocess
 import unittest
 
-from tools.distribution import (licensing_catalog_bytes, licensing_projection_artifacts,
+from tools.distribution import (licensing_projection_artifacts,
                                 qualified_export)
 from tools.licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                        load_definitions)
@@ -13,6 +14,15 @@ from tools.selection_engine import SelectionSession
 
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _historical_question_catalog(report):
+    """Read the three question catalogs from this release's frozen Git source."""
+    names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+             "licensing/clauses/v1.json")
+    return {name: subprocess.check_output(
+        ["git", "-C", str(ROOT), "show", f"{report['source_commit']}:{name}"])
+        for name in names}
 
 
 class ActiveLicensingProjectionTests(unittest.TestCase):
@@ -46,7 +56,7 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
         claims = json.loads((release / "claims.json").read_bytes())
         self.assertEqual(report["outcome"], "structure-and-recorded-review-qualified")
         catalog = Catalog(ROOT)
-        source = licensing_catalog_bytes(catalog, report)
+        source = _historical_question_catalog(report)
         revision = json.loads(source["licensing/clauses/v1.json"])["knowledge_revision"]
         snapshot = KnowledgeSnapshot._from_pinned_export(
             qualified_export(catalog, report, claims),
@@ -107,7 +117,7 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
         report = json.loads((release / "qualification.json").read_bytes())
         claims = json.loads((release / "claims.json").read_bytes())
         catalog = Catalog(ROOT)
-        source = licensing_catalog_bytes(catalog, report)
+        source = _historical_question_catalog(report)
         revision = json.loads(source["licensing/clauses/v1.json"])["knowledge_revision"]
         snapshot = KnowledgeSnapshot.from_qualified_export(
             qualified_export(catalog, report, claims),

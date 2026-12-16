@@ -1,0 +1,16 @@
+{
+  "schema": "software-commons/source-acquisition-receipt-v1",
+  "source": "https://github.com/github/choosealicense.com/blob/400bea62df033e3adf6ea05d1c6a96c8b507bb83/_licenses/bsd-4-clause.txt",
+  "repository": "github/choosealicense.com",
+  "ref": "400bea62df033e3adf6ea05d1c6a96c8b507bb83",
+  "path": "_licenses/bsd-4-clause.txt",
+  "connector": "GitHub fetch_file, base64 encoding",
+  "connector_call_id": "not exposed by tool result",
+  "utc_before": "2026-12-16 06:16:12 UTC",
+  "utc_after": "2026-12-16 06:16:12 UTC",
+  "git_blob_sha1": "de3e72b14340b57f51786d063c488a4bbd9de0ef",
+  "local_artifact": "bsd4-pinned-choosealicense-source.txt",
+  "bytes": 2685,
+  "sha256": "8b850f48b07560b0a0085864468ec9ab0c2de6e5402df83254cc90967e262e14",
+  "independent_observation": "Locally decoded response bytes match the selected repository source record's captured_sha256; this is an additional acquisition, not a complete research or independent-review conclusion."
+}
