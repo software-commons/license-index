@@ -1,0 +1,441 @@
+{
+  "basis_commit": "16822e72b39bb6e11dcc749ff292cd6330c5cc09",
+  "changes": [
+    {
+      "id": "polyform-free-trial-1-0-0-copyright-grant-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-copyright-grant-publisher--1.json",
+      "new_sha256": "eeaeda1b809e6a81d85f151a7c2b48d0cdbaa2fd32c12fc4e3a5fff764289a66",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-copyright-grant-publisher--2.json",
+      "old_sha256": "46a31e39436a6cdbe2efdaef733c63a98be9120973b3ed8ec1716211bb949aff"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-liability-limit-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-liability-limit-publisher--1.json",
+      "new_sha256": "72e420b807182588b90a168049bef9bb152475d418db404447f874195d56afc0",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-liability-limit-publisher--2.json",
+      "old_sha256": "e6ce0c5e2db9b7aeea19fe83f0bb66b833a3ed847e113f3d7604745cf4a999a6"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-modify-software-normalized-attribute-publisher--1.json",
+      "new_sha256": "7c6adbb3aa3a71bfdacce7fe880026a7a2129b9ebd2bdc56f138ec9c59410c7f",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-modify-software-normalized-attribute-publisher--2.json",
+      "old_sha256": "d897a3f3885f53ece9420dff815c33552f235f891eaf60992e49be59512e70e4"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-modify-software-publisher--1.json",
+      "new_sha256": "dca462a5de1c2a4e7711c83f2e7efbd4931f253c610911d9b826b871ff18fdb6",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-modify-software-publisher--2.json",
+      "old_sha256": "6c3347df70c3bed3a9f4f4fb705d006b224ed045ea278f6c162d4fad67d3e9aa"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-patent-grant-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-patent-grant-publisher--1.json",
+      "new_sha256": "6667ba30ba542af74e4691fa4c8846366845e79d84d47b931f7deafab868267c",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-patent-grant-publisher--2.json",
+      "old_sha256": "2e79e3f9ea8cf3864fbb39499dc50adceb6a1eb870007a871478ecd022a1bd38"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-binary-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-redistribute-binary-publisher--1.json",
+      "new_sha256": "851becd7dadfe05640650f7dfbfb50f5f05697115109520ba541bbb0fa5b1c55",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-redistribute-binary-publisher--2.json",
+      "old_sha256": "6e8dba772cef7d150e44573723aa7cf1b4560bddff6b22edaca28f1e653bb508"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-source-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-redistribute-source-publisher--1.json",
+      "new_sha256": "de9c7dcb7224a5a2d5d208c5d1ba20315066247dced6956fbe52631d93484ee0",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-redistribute-source-publisher--2.json",
+      "old_sha256": "6179196a3ab333953a21a1d0f18c70ad35eaa43f9e6db28f4675f44b52af520c"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-publisher--1.json",
+      "new_sha256": "6ccbb4cec35237a8bc7e8edf8c5e1f67673e1b48b6bc4daedbaf54652e2fb049",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-publisher--2.json",
+      "old_sha256": "8c8919a6b9529d0bd01b07fb773695ff2018c2604ca420b22011d3ea993dc8e8"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-termination-for-breach-publisher--1.json",
+      "new_sha256": "f68ad7f9b4599dd0f40bd880ec2acef7bee4e4037df0146ff5312ca73d8f9bb3",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-termination-for-breach-publisher--2.json",
+      "old_sha256": "434dd4cb195278354833e598e9e46fcb5f1f2306573032ec85d0343072209cd1"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher--1.json",
+      "new_sha256": "61fc2dc831cf6e69f01e1fb75a9686146a453feed0f2ed443d42554a372b3b03",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-use-software-normalized-attribute-publisher--2.json",
+      "old_sha256": "af4855d3c65012ec7bab84617db8b85852574f4ff5540d36aac2e640f9d43eef"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-use-software-publisher--1.json",
+      "new_sha256": "70acbc5a885f795fea581321984c4f01fa85442065dce86c2ff6570bcc9b1a24",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-use-software-publisher--2.json",
+      "old_sha256": "8a64d4d3e3e669a7da2985c01ad08a9bbf8ca85f9e6644bacd40d2c705fd8486"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher--1.json",
+      "new_sha256": "07e5dcab82e5c2970ea8668e51c50c55e89bb0ccc9da6b2571491be9591dbb43",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher--2.json",
+      "old_sha256": "357271d17f52a635cb0d4bc068f8cdc11a9c92d3d2aaceb02a383afce51e6353"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-publisher",
+      "kind": "dependency",
+      "new": "sces/records/dependency/polyform-free-trial-1-0-0-warranty-disclaimer-publisher--1.json",
+      "new_sha256": "76bacec52ec9ac07678aa92b8c07db0b15ca41adbde8e369931ce34ec05c4381",
+      "old": "sces/records/dependency/polyform-free-trial-1-0-0-warranty-disclaimer-publisher--2.json",
+      "old_sha256": "c00681726696e382e7b319e4df0e4648e45f25b4c49d758ccd6cb6975ebf67ff"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-copyright-grant-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-copyright-grant-revision-1-independent-review--1.json",
+      "new_sha256": "67ac10a19e1b40844f191df1eb211bf3cff2671d267f4ef7b9f1bf49e52e6404",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-copyright-grant-revision-1-independent-review--2.json",
+      "old_sha256": "637edfbec097296fa1a3ab2fbf90cbfbccd697b998bd896e0ba0724513d7b52a"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-copyright-grant-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-copyright-grant-revision-1-research--1.json",
+      "new_sha256": "af72dd81976bbf00057580e8ff6c415123744d77bb8d2bd182348e5f8a4e38cf",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-copyright-grant-revision-1-research--2.json",
+      "old_sha256": "7a5241593962de775aee5144d5b1c8eabaf16bab170063a328d6ac04c14b7cdb"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-liability-limit-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-liability-limit-revision-1-independent-review--1.json",
+      "new_sha256": "d12cf1c3af1b603bce9c6b98ca324bd9bd88056bc70a3d1a0b973782745c14c4",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-liability-limit-revision-1-independent-review--2.json",
+      "old_sha256": "7b1c55a20347b781fb25ab35d33bc0b95c0edd2a5b3b1bb92e8efd77d7dd32d0"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-liability-limit-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-liability-limit-revision-1-research--1.json",
+      "new_sha256": "413fd6943a0020cb1820aa3b0e8cb14b8d211cbb6bece128b97b6e7be197f6a5",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-liability-limit-revision-1-research--2.json",
+      "old_sha256": "9dc00b0a0e27d76ebaf82f65e9b950428247504cbd03ee6ab4a851b8946943d9"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-independent-review--1.json",
+      "new_sha256": "414a866b659db268e64d26edfc25289e8594edfdcbbdadd15207a091bc5e16b7",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-independent-review--2.json",
+      "old_sha256": "c1a07e82e991be3b1f00e0d8fbd414399a5e1d6279e7fc4fe548536a08ba64a1"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-research--1.json",
+      "new_sha256": "3b5a23efb8b065e7cbb1ec8dc2a75db2fcd37be5ff7c51253935adea2cff9d57",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-normalized-attribute-revision-1-research--2.json",
+      "old_sha256": "8a2aabb7cb9556dcbece979f3d9a6570977b3974db5a277299d06f50a801bcdb"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-revision-1-independent-review--1.json",
+      "new_sha256": "54cbe0caf74e425aa2a77fdf9f10a6dcd131f142aae20359181ee9778e8aaf1c",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-revision-1-independent-review--2.json",
+      "old_sha256": "afeaa2021df5b3a20a14d50249c0fd081109c9c059aabaf6f5499d0fce7b5577"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-revision-1-research--1.json",
+      "new_sha256": "9dadab7db042bd59af9b97a736cefc61936d5ecc527b497e03356bc6c9d0dcef",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-modify-software-revision-1-research--2.json",
+      "old_sha256": "e814d01ba8093c2ec221d50d0be27e2f3d6d635614aa99f8e3be7033ca7f7e60"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-patent-grant-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-patent-grant-revision-1-independent-review--1.json",
+      "new_sha256": "cd80c5a650793e00c1686d73c0fd676ca85e3937c9b664271d0becbd2a46461d",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-patent-grant-revision-1-independent-review--2.json",
+      "old_sha256": "e3fc88814d097aadda37547d75680e2df0a2c311b40277869f860b68f4ac18ac"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-patent-grant-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-patent-grant-revision-1-research--1.json",
+      "new_sha256": "02984e917e3a685bc4163815c3cffd7912c69cecd6805746fef3e0b7a8fd3e1f",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-patent-grant-revision-1-research--2.json",
+      "old_sha256": "29b9653e03ba875c877d0824d61276f8118dd85596fc1388d323fcc1afeffa8e"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-binary-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-binary-revision-1-independent-review--1.json",
+      "new_sha256": "1d549ff558554b69664ffa7b147b44cb7d1bfffd9ae7dd1f4f291c1c028e2aa1",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-binary-revision-1-independent-review--2.json",
+      "old_sha256": "f16ebf26ded5607d9bb950201c743d32a57bc7adabfc39c67c2168ae0b074f87"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-binary-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-binary-revision-1-research--1.json",
+      "new_sha256": "d5a3eaa138d6a6fae85662b49147d865654c17e6fc5eae4502e3d95307fd9dd4",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-binary-revision-1-research--2.json",
+      "old_sha256": "98602d99b1de2fe145bbcae8dfc1101dcb4b8382667c95715f02a8a301023c86"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-source-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-source-revision-1-independent-review--1.json",
+      "new_sha256": "c687842f6e3b3760101de5d18c0c6b724e524b054820bfef834d09ffa1b4ca6e",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-source-revision-1-independent-review--2.json",
+      "old_sha256": "fc4ed37854ffeb97458c3f1aaf61f414ca23f662365c0b4a648db57e408ba17b"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-source-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-source-revision-1-research--1.json",
+      "new_sha256": "635572bfa8db6c64e11a82c51e6fc4631a12279cfc7a61db0a386f2994017fd3",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-redistribute-source-revision-1-research--2.json",
+      "old_sha256": "d2c13180e7563f8fa3833c1df79a035a211fbad1e76b95f7c517b3af619e708c"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-independent-review--1.json",
+      "new_sha256": "66b54b70612dfc48864e9bd2642ef0bb57a69bc2d558df3db3f193f8efc8eaf4",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-independent-review--2.json",
+      "old_sha256": "ed3352b3385821e120e87dedef18da29b56c911e71971952e29644dc73d014cf"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-research--1.json",
+      "new_sha256": "2b47b9797df3e63a02d049747a59090ac13cd3c57f8843f1400a829acfa46732",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-revision-1-research--2.json",
+      "old_sha256": "fab331d195c09c246609821340f9610770dbb409a2acd3998d44dc4512907ac1"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-revision-1-independent-review--1.json",
+      "new_sha256": "e605f49efd97ee46125f39de7794740b498b324b8257695929d46dea36240693",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-revision-1-independent-review--2.json",
+      "old_sha256": "49896362b988eccb96cc18a6f1e0021636432023db7c5c65434e02d1d8b7c78b"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-revision-1-research--1.json",
+      "new_sha256": "1f2adf5aac1b5aa897f02193e42cb0164d5c37262f09b29799c9cc366b025ad0",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-termination-for-breach-revision-1-research--2.json",
+      "old_sha256": "ddd86cce47d50c38a7ba4cbc8c806ca3db5dfb33dce8749788694c925ace5614"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-independent-review--1.json",
+      "new_sha256": "5be2fc649e36fc8b54eaecfe7da018162ea5a442bb1b0d575584d2c29c96db74",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-independent-review--2.json",
+      "old_sha256": "84f29f466f5352d4e2693f4c8cd3eaba2c2e1c4a78d2b5d206b019560a6b3bb5"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-research--1.json",
+      "new_sha256": "1b8a32c18afbbd769ef589c29c7d796f2de4fa8a436b91a7b0c32b1d0a7b693e",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-use-software-normalized-attribute-revision-1-research--2.json",
+      "old_sha256": "d64c3a2b8f9d88da42edc4d408c4281debd815a7059e2d52ad3e729e64646e01"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-use-software-revision-1-independent-review--1.json",
+      "new_sha256": "9f713816ab072482f2783e611e18395310f224891e62d9fc581fce1654e3c693",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-use-software-revision-1-independent-review--2.json",
+      "old_sha256": "c94d27f36291f178f4c0eb3182160c5243ff2602e1ca8682e48f238c2fbceeb6"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-use-software-revision-1-research--1.json",
+      "new_sha256": "67ac21feafcd493403b935bd441b3363bca3ca0ed7f76f90b960fa0705aa1b77",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-use-software-revision-1-research--2.json",
+      "old_sha256": "1d151447014f173205136ce172ee4b073e6dc5f810b0b62380e25e58c8e5b3e1"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-independent-review--1.json",
+      "new_sha256": "8cd2009153f4ffb7347c7566cb562ac29462b8ccef66707c9f6d5517af4f5e97",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-independent-review--2.json",
+      "old_sha256": "9696abae5489430d0bb55ce738395b036093bce3c354943427f472e2a05ce1e3"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-research--1.json",
+      "new_sha256": "ba08db82a77a7a0b6a2274c5e4fffaa9f3bdbe6f32068a8d2562cbfdffb90323",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-research--2.json",
+      "old_sha256": "0726a8afd6de16e2393c965954e7eb69699cdfebeff659167fe1d2d5a95bd10a"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-independent-review--1.json",
+      "new_sha256": "8769d4e6145dbe7f94029490716de01ac6f33133631d85764e21c76419ca4c3b",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-independent-review--2.json",
+      "old_sha256": "24d242ad6de7de7592f82ef16353cc5892b66e880cf0db31fea68f4fc0c8d437"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-research--1.json",
+      "new_sha256": "245b91ce6d6484e9c8067adbe010cdb6bfc5a5d81373e848a8dbb164211d3861",
+      "old": "sces/records/verification/polyform-free-trial-1-0-0-warranty-disclaimer-revision-1-research--2.json",
+      "old_sha256": "884a4a817e55acb772f5a3f7e5ec24ff4b4a54234897d67d9d73c180d54464f4"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-copyright-grant-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-copyright-grant-reviewed-20261211--1.json",
+      "new_sha256": "6e60c9b8c1858bf5db89c07b4f0929c2ce24ce951405e66391b8cfc40745a58b",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-copyright-grant-reviewed-20261211--2.json",
+      "old_sha256": "9e508c883f98e375925906e0f16f63d63a16b9089af358b40cd0d3d80eb8d0fb"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-liability-limit-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-liability-limit-reviewed-20261211--1.json",
+      "new_sha256": "b1eff1de424acebf8f18658f57694fc9c1a467d91203eea7a12873c597b88aa1",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-liability-limit-reviewed-20261211--2.json",
+      "old_sha256": "ff138e0aeb20eeb12a6191c7f4307da9e6ff3899a9041df36815af73588f4dc7"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-normalized-attribute-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-modify-software-normalized-attribute-reviewed-20261211--1.json",
+      "new_sha256": "3b62e080cf942a8dcebf79ac2f33a1fa699dd3cb5538744a405a9e1708b7b6ff",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-modify-software-normalized-attribute-reviewed-20261211--2.json",
+      "old_sha256": "3be4e13fd6c986990415b8069fd8880a01faac0d747f8ef945ee71c3251d767a"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-modify-software-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-modify-software-reviewed-20261211--1.json",
+      "new_sha256": "f5f578285c03ed78077b1d3b1af71ddd1c9e3677d0879fe9b08b1cc5565debfa",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-modify-software-reviewed-20261211--2.json",
+      "old_sha256": "778d317bbadfa39caf7ba5161bce1f2dfe8757aee989a1424a4059e9711ad365"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-binary-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-redistribute-binary-reviewed-20261211--1.json",
+      "new_sha256": "056ba8a9941b2f2ced4a242c7cc853222bbae659345611afa38ca3c45d0b424f",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-redistribute-binary-reviewed-20261211--2.json",
+      "old_sha256": "c1115191d6d697d847d5afa2bb8fee443ebabc39c35f93b0bb954683825be467"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-redistribute-source-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-redistribute-source-reviewed-20261211--1.json",
+      "new_sha256": "4f5f977e0481e29657db98e28c2f9135b176f6691a09fb4e364f876f550a4a38",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-redistribute-source-reviewed-20261211--2.json",
+      "old_sha256": "c688046a67140d62a07f26ddf44cc1851ad702fb26f1084c9826e61273889b82"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-reviewed-20261211--1.json",
+      "new_sha256": "a13e8a9ba2d9df84ada11721852922b6fec3d2ae70a58a5c9471854e82201de6",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute-reviewed-20261211--2.json",
+      "old_sha256": "a50cce44620754b5bfa520ddfae8f5a22301b467c12c87c03889ab03c0a49ddb"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-termination-for-breach-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-termination-for-breach-reviewed-20261211--1.json",
+      "new_sha256": "4b43a7c91f44fe1c4a86c8e2ff3900deac77589325fb0c1031efcae4ab4978cd",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-termination-for-breach-reviewed-20261211--2.json",
+      "old_sha256": "e13e5d286b1457310035718114abf49d2eeeb24c764070211650f184265b6fd0"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-normalized-attribute-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-use-software-normalized-attribute-reviewed-20261211--1.json",
+      "new_sha256": "c5f2e2fcfdf36277ff965bd2710a8e7676574500d7fb9046f9c60175c2a25d0a",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-use-software-normalized-attribute-reviewed-20261211--2.json",
+      "old_sha256": "a353b64e0f267e7413f64cb75714de18337168c4dfc1f985ef1d78a8f07443eb"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-use-software-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-use-software-reviewed-20261211--1.json",
+      "new_sha256": "6ac2b89a11f4449b1bd1d6d84cef51a2c1311eeddd5a095cb4d3438104fe7fe1",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-use-software-reviewed-20261211--2.json",
+      "old_sha256": "0a762ca3ae53016bc73c2d4e29d13c60c8fc4832f69f427723988c2dc60171d0"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-reviewed-20261211--1.json",
+      "new_sha256": "bf1a2ab19e7c8bfe732c5eec924378709384c9252275e1fa1be89b04db00ac98",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-reviewed-20261211--2.json",
+      "old_sha256": "9721a6f6332c2254d65a9c815ec83796c88568f013eac726672db31bb600a95e"
+    },
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-free-trial-1-0-0-warranty-disclaimer-reviewed-20261211--1.json",
+      "new_sha256": "dfb7bc6c158180d5708881000093939eae58f9be7cd1ab15c0ca7cabf9ffc9c6",
+      "old": "sces/records/disposition/polyform-free-trial-1-0-0-warranty-disclaimer-reviewed-20261211--2.json",
+      "old_sha256": "90c6ff26d1e21d798ba8621b705a5f099982698f2d285e65983328ed8e4cc894"
+    },
+    {
+      "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-independent-review",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-independent-review--1.json",
+      "new_sha256": "2ce5d785a11bb5281c7f39b21f35b1ee56494de76598b78b87bca789e4288c56",
+      "old": "sces/records/verification/polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-independent-review--2.json",
+      "old_sha256": "48db4a0539f7eb1900958a8970b7bd2eaf2bfa03e6bd954ec28368b119661d8b"
+    },
+    {
+      "id": "polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-research",
+      "kind": "verification",
+      "new": "sces/records/verification/polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-research--1.json",
+      "new_sha256": "18526495e74c1502e2e40b9946a52818b2676f6d106d23752f212d204891078b",
+      "old": "sces/records/verification/polyform-nc-100-termination-for-breach-normalized-attribute-revision-2-research--2.json",
+      "old_sha256": "1173a3cbcacb4f89d592c4b2af834977801c103510b8bf1aafad9c41ddd50c90"
+    },
+    {
+      "id": "polyform-nc-100-termination-for-breach-normalized-attribute-reviewed-20261211",
+      "kind": "disposition",
+      "new": "sces/records/disposition/polyform-nc-100-termination-for-breach-normalized-attribute-reviewed-20261211--1.json",
+      "new_sha256": "4aee53cd77eebe60959ec570d1a643999ba35ff3d80871774d78e77e8615d107",
+      "old": "sces/records/disposition/polyform-nc-100-termination-for-breach-normalized-attribute-reviewed-20261211--2.json",
+      "old_sha256": "e737fa7350f6c52c8aa6023435ad4b626c0e010e78652358d00d3c2bcfe02318"
+    }
+  ],
+  "date": "2026-12-11",
+  "kind": "mechanical-public-revision-repair",
+  "policy_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+  "reason": "First valid public record for each unique dependency, verification or disposition ID was numbered 2 after invalid remote-citation attempts were archived outside sces/records. The corrected public records are numbered 1; exact source, claim and execution evidence is unchanged. NC corrected claim itself remains revision 2 because revision 1 exists and was independently refuted."
+}

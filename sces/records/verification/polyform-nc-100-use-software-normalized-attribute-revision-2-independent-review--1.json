@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-32a30571-8b2e-4e33-9f5a-a567b79f1fc6",
+      "dependency": {
+        "id": "polyform-nc-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:33:44Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Dependency @2 binds claim @2 to polyform-nc-100-publisher-terms@1. The PolyForm Project repository, edition heading, and versioned publisher URL establish authority for the Markdown form. Acquisition ccadabd546e44e7c87a1211768501a39 returned HTTP 200 at 2026-12-11T14:33:44Z. Rehashing the retrieved UTF-8 body and frozen artifact independently yielded 4,563 bytes and SHA-256 c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5, matching the binding's [0,4563) range. The cited sections expressly answer the shared use question."
+    }
+  ],
+  "challenge": {
+    "method": "Compare ordinary use, personal testing with an anticipated commercial application, and funded use by a listed organization against Copyright License, the three permitted-purpose provisions, and Definitions.",
+    "results": "Anticipated commercial application defeats the personal-use route. Funding and resulting obligations do not defeat the listed-organization route. Any noncommercial purpose independently qualifies. The conditional mapping agrees with the separate research conclusion.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-nc-100-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "7b387b15fbed95aaaef357aeb54896c60d183dc271c47cd3070ba131331e1618",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-use-software-normalized-attribute-revision-2-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The review covers the published terms for software actually offered under the form. Work-specific adoption and enforceability remain unassessed.",
+    "This output supplies independent claim findings. Release qualification is separate."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The frozen claim digest matched. All 11 exact claim scopes match the governing source on authority polyform-project, edition polyform-noncommercial-1.0.0, SHA-256 provenance, representation publisher-source-markdown, and revision a2316cfa35d3947fdc5af4bcc1f321662bfd79d8. The adoption manifest matches the specified SCES-1.0 bundle digest, and the CI caller and policy-ref match the commit used to reopen the Standard and Protocol. This claim's material, assent, and permitted-purpose conditions fit the conditional use state.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:36:09Z",
+    "execution": "01a26586-123d-7373-b4cf-1d1a3550dd87",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:33:35Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26586-123d-7373-b4cf-1d1a3550dd87-publisher-receipt.jsonl",
+      "sha256": "6a1ca519da54278dffb758a668649a94b9fb264f3412ca83add9c4288f589db2"
+    }
+  }
+}

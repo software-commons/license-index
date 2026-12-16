@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "categories": {
     "usage": "Do you want to set terms for how people may use the software?",
     "commercial": "Do you want to set terms for commercial use or distribution?",
@@ -78,6 +78,26 @@
       "id": "redistribute_binary", "category": "distribution", "complexity": 1,
       "question": "Should recipients be allowed to share compiled software?",
       "options": ["permit", "prohibit", "conditional", "no_preference"]
+    },
+    {
+      "id": "provide_license_text_with_copies", "category": "distribution", "complexity": 2,
+      "question": "When people share a copy, should they provide the complete license text with it?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"],
+      "activate_any": {"redistribute_source": ["permit", "conditional"], "redistribute_binary": ["permit", "conditional"]},
+      "consequences": {
+        "require": "When a covered copy is actually shared, include the complete license text with it or in accessible accompanying documentation. This choice does not authorize sharing.",
+        "explicit_absence": "The draft would omit an express license-text delivery duty; other terms may still apply."
+      }
+    },
+    {
+      "id": "pass_on_original_offer_notice", "category": "distribution", "complexity": 2,
+      "question": "When people share a copy, should they pass on the original notice identifying the licensor, the copyright holder if different, and which software or portions the license covers?",
+      "options": ["require", "conditional", "explicit_absence", "no_preference"],
+      "activate_any": {"redistribute_source": ["permit", "conditional"], "redistribute_binary": ["permit", "conditional"]},
+      "consequences": {
+        "require": "When a covered copy is actually shared, include the original notice naming the licensor, any different copyright holder, and the covered software or portions with it or in accessible accompanying documentation. This choice does not authorize sharing.",
+        "explicit_absence": "The draft would omit an express duty to pass on that original notice; other terms may still apply."
+      }
     },
     {
       "id": "source_disclosure", "category": "distribution", "complexity": 2,

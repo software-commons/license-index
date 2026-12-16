@@ -1,0 +1,16 @@
+{
+  "kind": "dependency",
+  "id": "cddl-1-1-termination-for-breach-normalized-attribute-premise",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "cddl-1-1-termination-for-breach-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "claim",
+    "id": "cddl-1-1-noncompliance-termination",
+    "revision": 2
+  },
+  "relation": "premise"
+}
