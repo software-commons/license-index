@@ -27,8 +27,9 @@ The matrix check compares the exact 33 questions/options and source digest.
 The consumer preflight projects the proposed mappings onto the selected
 baseline and requires one fact for every question; it also checks source
 citation modality against its claim. The cohort preflight checks frozen record
-hashes, source spans, and premise edges without dumping records into the
-reviewer's context. These scripts are mechanical screens, not SCES findings.
+hashes, source spans, premise edges, source roles, and scope applicability
+without dumping records into the reviewer's context. These scripts are
+mechanical screens, not SCES findings.
 
 Separate Codex research and independent-review executions must each directly
 inspect the complete source and challenge all relevant questions, conditions,

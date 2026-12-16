@@ -8,6 +8,20 @@ import json
 import re
 from pathlib import Path
 
+# The pinned SCES-1.0 admissibility screen, kept small so a packet fails before
+# expensive independent review if its roles or scope cannot be selected.
+ROLES = {
+    "normative": {"governing"},
+    "documented": {"official-documentation"},
+    "implemented": {"implementation"},
+    "historical": {"primary-history", "secondary"},
+    "descriptive": {"governing", "official-documentation", "implementation",
+                    "primary-history", "primary-study", "observation", "secondary"},
+    "reported": {"primary-study"},
+    "observed": {"observation"},
+    "derived": set(),
+}
+
 parser = argparse.ArgumentParser()
 parser.add_argument("packet", type=Path)
 parser.add_argument("--cohort", type=int, required=True)
@@ -27,6 +41,8 @@ cohort = next(row for row in cohorts["cohorts"] if row["number"] == args.cohort)
 selected = set(cohort["claim_ids"])
 claims = {row["id"]: row for name in manifest["records"] if "/claim/" in name
           if (row := json.loads((p / name).read_bytes())) and row["id"] in selected}
+sources = {row["id"]: row for path in (p / "sces/records/source").glob("*.json")
+           if (row := json.loads(path.read_bytes()))}
 edges = {row["claim"]["id"]: row for name in manifest["records"] if "/dependency/" in name
          if (row := json.loads((p / name).read_bytes())) and row["claim"]["id"] in selected}
 assert set(claims) == set(edges) == selected
@@ -37,6 +53,10 @@ for identity, claim in claims.items():
     assert edge["claim"] == {"kind": "claim", "id": identity, "revision": 1}
     if edge["basis"]["kind"] == "source":
         source_edges += 1
+        basis = sources[edge["basis"]["id"]]
+        assert basis["role"] in ROLES[claim["category"]], identity
+        assert all(claim["scope"].get(key) == value
+                   for key, value in basis["scope"].items()), identity
         assert edge["citation"]["modality"] == claim["modality"]
         if all(key in edge["citation"] for key in ("start", "end", "sha256")):
             begin, end = edge["citation"]["start"], edge["citation"]["end"]
@@ -49,6 +69,7 @@ for identity, claim in claims.items():
             spans_checked += 1
     else:
         mapping_edges += 1
+        assert claim["category"] == "derived", identity
         assert claim["predicate"] == "attribute-mapping"
         value = json.loads(claim["value"])
         assert edge["basis"] == value["source_claim"]
