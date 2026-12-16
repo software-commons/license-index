@@ -135,7 +135,8 @@
     {
       "id": "promotional_name_use", "category": "intellectual_property", "complexity": 3,
       "question": "Should recipients be allowed to use authors' or copyright holders' names to promote the software?",
-      "options": ["permit", "prohibit", "conditional", "no_preference"]
+      "options": ["permit", "prohibit", "conditional", "explicit_absence", "no_preference"],
+      "consequences": {"explicit_absence": "No clause about promotional name use would be written; other rights or restrictions may still apply."}
     },
     {
       "id": "hosted_service_use", "category": "hosted_service", "complexity": 2,
