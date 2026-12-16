@@ -175,6 +175,27 @@ class ReceiptAuditTests(unittest.TestCase):
         self.assertEqual(report["unverified_dependency_findings"], [])
         self.assertNotIn("Rationale", json.dumps(report))
 
+    def test_structured_claim_id_and_sha256_alias_is_bound_to_exact_claim(self):
+        messages = self.use_structured_assessments()
+        row = messages[0]["claims"][0]
+        row["id"] = CLAIM["id"]
+        row["sha256"] = row.pop("claim_sha256")
+        self.write_final_assessment(self.first, messages[0])
+        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
+        row["id"] = "other-claim"
+        self.write_final_assessment(self.first, messages[0])
+        with self.assertRaisesRegex(DataError, "recorded claim identity"):
+            audit_receipts(self.registry, [self.first, self.second])
+        row.pop("id")
+        self.write_final_assessment(self.first, messages[0])
+        with self.assertRaisesRegex(DataError, "alternate digest requires"):
+            audit_receipts(self.registry, [self.first, self.second])
+        row["id"] = CLAIM["id"]
+        row["claim_sha256"] = "b" * 64
+        self.write_final_assessment(self.first, messages[0])
+        with self.assertRaisesRegex(DataError, "conflicting digests"):
+            audit_receipts(self.registry, [self.first, self.second])
+
     def test_matches_native_nested_challenge_and_rejects_altered_result(self):
         messages = self.use_structured_assessments()
         review = self.registry["claims"][0]["recorded_reviews"][1]
