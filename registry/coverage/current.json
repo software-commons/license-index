@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3196,
-      "recorded_independently_reviewed_claims": 2143,
+      "recorded_claim_revisions": 3260,
+      "recorded_independently_reviewed_claims": 2204,
       "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2028,
+      "selected_claims": 2078,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,028-claim SCES selection at research cutoff 2026-12-11T02:23:47Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts. The ninth narrowly scoped normalized attribute cell is CDDL 1.0 Executable-form source availability, limited to the recorded material, activity, edition, and conditions.",
+  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,078-claim SCES 0.2.75 selection. Pinned SCES-1.0 verified 50 new source-group claims, including 42 normalized attribute facts. Applicability and conditions remain exact to selected claims; no generated clause or whole-license composition is qualified.",
   "predecessor": {
-    "commit": "7b7046f51cb8e187f801d44c95cbfef0a11366fc",
-    "sha256": "bcc9a4b0d2d857517f9fc241d020e0a7ccca0626ef4a7d81534e473a1e17e4ba",
-    "snapshot": "registry/coverage/snapshots/2026-12-11-cddl10-reviewed-unselected-0-2-73.json"
+    "commit": "d5194911dd636a19a28c9a454aef4c1bdfeb4c96",
+    "sha256": "3567d789e6735d5a11374e9ba619909616b6b2d4a1ed63d6303a75866c602ff5",
+    "snapshot": "registry/coverage/snapshots/2026-12-11-cddl10-selected-0-2-74.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -265,10 +265,11 @@
       "Retain six reviewed attribute claims and one PolyForm publisher-text reuse claim as unselected research after the 0.2.72 source freeze. Preserve their exact source and independent-review custody, edition and activity scopes, and the unresolved modular clause-composition question.",
       "Select the six independently reviewed normalized attribute claims in 0.2.73, pinned to source checkpoint 8a88b5c03ad90e861b97ade94c24318582ddfe19. Preserve their edition, material, activity, and condition boundaries. No custom clause or whole-license composition is qualified by this release.",
       "Record the exact CDDL 1.0 executable-source finding as unselected research after separate source-first and independent reviews. Preserve the 0.2.73 publication and its eight scoped normalized facts.",
-      "Select the independently reviewed CDDL 1.0 source-disclosure attribute in 0.2.74, pinned to source checkpoint 69d3365c1c183998d3f551dd6d7d1361b9b065fe. No other term or generated clause is promoted."
+      "Select the independently reviewed CDDL 1.0 source-disclosure attribute in 0.2.74, pinned to source checkpoint 69d3365c1c183998d3f551dd6d7d1361b9b065fe. No other term or generated clause is promoted.",
+      "Select 50 independently reviewed source-group claims in 0.2.75, including 42 normalized attributes across OpenLDAP 2.8, CDDL 1.0/1.1, and three PolyForm editions. Preserve source scope and conditional limitations. Generated clauses remain unselected."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-11-cddl10-selected-0-2-74.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-11-adaptive-source-group-0-2-75.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
