@@ -487,13 +487,19 @@ def check_assessment(run, review):
                 and all(row["checks"] == checks for row in recorded.values()),
                 "Codex claim-level checks differ from the recorded dependency checks")
 
-    # Research output without a recorded SCES challenge has no corresponding challenge to match.
+    # Match the reviewer's native challenge exactly. New structured runs may
+    # emit either the historical flat fields or the SCES-shaped nested object.
     if review["phase"] == "independent-review" or "challenge" in review:
         challenge = review.get("challenge")
+        native = assessment.get("challenge") if structured else None
+        if native is not None:
+            require(isinstance(native, dict) and native.keys() == {"method", "results", "targeted"}
+                    and native == challenge,
+                    "Codex challenge method or results differ from the recorded assessment")
         require(all(challenge is not None and recorded_field in challenge
                     and assessment.get(native_field) == challenge[recorded_field]
                     for native_field, recorded_field in (("challenge_method", "method"), ("challenge_result", "results"))
-                    if structured or native_field in assessment),
+                    if (structured and native is None) or native_field in assessment),
                 "Codex challenge method or results differ from the recorded assessment")
     return [] if has_dependency_findings else sorted(recorded)
 
