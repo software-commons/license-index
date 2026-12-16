@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-binary-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-binary-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The operative prohibition comes from the PolyForm Project's versioned 1.0.0 HTTPS text. The whole-body fingerprint, frozen claim hash, and citation digest for bytes [244,3130) matched on recomputation. Copyright License and Definitions make the restriction applicable when the compiled artifact is a copy of software actually offered under the form. Fair Use preserves rights available under law."
+    }
+  ],
+  "challenge": {
+    "method": "Apply the no-copy clause to a compiled artifact stipulated to be a covered copy. Test whether compilation or the evaluation purpose supplies an exception, and check the Fair Use clause.",
+    "results": "The distribution prohibition turns on whether the binary is a covered copy. Compilation leaves that prohibition in place when the condition holds. The trial purpose grants no distribution exception, and any fair-use rights available under law are preserved.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-redistribute-binary",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "eaef2ca10da832adf58e37fb0f481e1e3f7d7b41ec9be886c0f911d0faca5de2",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-redistribute-binary-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Whether a particular binary is a covered copy, whether the underlying work adopts the form, and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The form prohibits distribution of covered copies without distinguishing formats, and the claim expressly conditions its application on the binary being such a copy.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}
