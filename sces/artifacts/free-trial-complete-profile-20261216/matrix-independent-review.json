@@ -1,0 +1,86 @@
+{
+  "source_verified": {
+    "verified": true,
+    "method": "Independently fetched the immutable publisher URL with curl.exe. The response was 3,130 bytes and matched the supplied text byte for byte.",
+    "url": "https://raw.githubusercontent.com/polyformproject/polyformproject.org/b83a2abe911a36ab1c249d0d73cf6432d9d8e2fa/licenses/free-trial/1.0.0.txt",
+    "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+    "handoff_and_matrix_hashes_match": true
+  },
+  "rows_reviewed": 33,
+  "baseline_reviews": [
+    {
+      "attribute": "use_software",
+      "decision": "retain",
+      "reason": "The grant is bounded by acceptance and evaluation of suitability for a particular application for less than 32 consecutive calendar days on behalf of the recipient or company; fair use is preserved.",
+      "affected_claim": "polyform-free-trial-1-0-0-use-software-normalized-attribute"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "retain",
+      "reason": "The additional copyright grant covers changes and new works for a permitted purpose; it does not override the copy-distribution prohibition.",
+      "affected_claim": "polyform-free-trial-1-0-0-modify-software-normalized-attribute"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "retain",
+      "reason": "The inspected restriction premise and version-1 rule preserve the compiled-copy condition, acceptance and edition bounds. Fair use remains a counterpoint.",
+      "affected_claim": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "retain",
+      "reason": "The inspected restriction premise and version-1 rule preserve the source-copy condition, acceptance and edition bounds. They do not establish source availability.",
+      "affected_claim": "polyform-free-trial-1-0-0-redistribute-source-attribute-mapping"
+    },
+    {
+      "attribute": "termination_for_breach",
+      "decision": "retain",
+      "reason": "Violations ends all licenses immediately for either stated trigger; Patent Defense separately addresses termination of the patent license.",
+      "affected_claim": "polyform-free-trial-1-0-0-termination-for-breach-normalized-attribute"
+    },
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "correct",
+      "reason": "The statement and lawful-extent condition are supported, but the claim predicate identifies a condition rather than the warranty disclaimer.",
+      "affected_claim": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute"
+    }
+  ],
+  "pass": false,
+  "corrections": [
+    {
+      "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute",
+      "field": "predicate",
+      "current": "condition",
+      "corrected": "warranty-disclaimer",
+      "reason": "The operative source language disclaims warranties and conditions as far as law allows; the separate damages provision is a liability limitation."
+    },
+    {
+      "id": "competing_product_use",
+      "field": "proposed_value",
+      "current": "conditional",
+      "corrected": "unresolved",
+      "reason": "Evaluating whether the covered software suits an application is not the same question as using it in a competing product. The bounded grant does not settle every such product use."
+    },
+    {
+      "id": "competing_product_use",
+      "field": "predicate",
+      "current": "permission",
+      "corrected": "partial-coverage",
+      "reason": "The source supports qualifying evaluation but does not resolve the broader competing-product question."
+    },
+    {
+      "id": "competing_product_use",
+      "field": "activity",
+      "current": "Using covered software in evaluating a competing application",
+      "corrected": "Using covered software in a product that competes with the covered software",
+      "reason": "The activity must reflect the actual shared question; qualifying evaluation should remain a scoped counterpoint."
+    }
+  ],
+  "material_uncertainties": [
+    "The version-1 rule file matched its recorded SHA-256 and its two premise records were inspected. Its embedded premise hashes were not independently reproduced using the attempted JSON serializations; their canonical hashing method remains to be verified.",
+    "The rule file labels itself candidate-rule-pending-independent-review. The retained distribution judgments are limited to the inspected textual and scope correspondence.",
+    "The patent grant covers licensor-licensable claims infringed by using the software; it does not establish a grant from every contributor. Compound questions and textual silence remain unresolved or not addressed as appropriate.",
+    "Whether a particular artifact is a copy, whether a work adopts the form, and legal enforceability are outside this reference-edition review."
+  ],
+  "ready_for_frozen_claim_assembly": false
+}
