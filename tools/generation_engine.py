@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from hashlib import sha256
 from io import BytesIO
-import json
 import math
 from pathlib import Path
 import re
@@ -162,8 +161,7 @@ class GenerationSession:
                              "qualification": "structural-logic"})
         effective = set(self._active_records())
         for identifier in sorted(recorded.keys() - effective):
-            parents = sorted(set(self.by_id[identifier].activate_when)
-                             | set(self.by_id[identifier].activate_any))
+            parents = sorted(self.by_id[identifier].activate_when)
             rows.append({
                 "id": f"inactive-dependent-{identifier}", "kind": "contradiction",
                 "message": (f"The earlier answer for {identifier.replace('_', ' ')} no longer "
@@ -404,14 +402,13 @@ class GenerationSession:
             composition["clauses"] = []
         return composition
 
-    def _specification_with_composition(self):
+    def specification(self):
         records = self._active_records()
         decisions = []
         relationships = {"grants": [], "restrictions": [], "requirements": [],
                          "conditional_terms": [], "explicit_omissions": [],
-                         "definitions": [], "conditions": [], "questionnaire_dependencies": [], "exceptions": [],
-                         "remedies": [], "application_prerequisites": [],
-                         "act_specific_effects": [], "recipient_reliance": []}
+                         "definitions": [], "conditions": [], "exceptions": [],
+                         "remedies": []}
         bucket = {"permit": "grants", "prohibit": "restrictions",
                   "require": "requirements", "conditional": "conditional_terms",
                   "explicit_absence": "explicit_omissions"}
@@ -434,60 +431,16 @@ class GenerationSession:
                     "term": definition.id,
                     "parameters": dict(sorted(record["parameters"].items())),
                 })
-            if record["decision"] != "explicit_absence":
-                for parent, states in definition.activate_when.items():
-                    if parent in records and records[parent]["decision"] in states:
-                        relationships["questionnaire_dependencies"].append({
-                            "term": definition.id, "qualifies": parent,
-                        })
-                if definition.activate_any:
-                    matched = sorted(parent for parent, states in definition.activate_any.items()
-                                     if parent in records and records[parent]["decision"] in states)
-                    if matched:
-                        relationships["questionnaire_dependencies"].append({
-                            "term": definition.id, "qualifies_any": matched,
-                        })
-            if (definition.category == "exceptions"
-                    and record["decision"] != "explicit_absence"):
-                relationships["exceptions"].append(definition.id)
-            if (definition.category == "termination"
-                    and record["decision"] != "explicit_absence"):
-                relationships["remedies"].append(definition.id)
-        profile_disclosures = []
-        unanswered_categories = [category for category in self.categories
-                                 if category not in self.category_answers]
-        composition = self._compose({row["attribute"]: row["decision"]
-                                     for row in decisions})
-        if not unanswered_categories:
-            if composition["text"] is not None and composition.get("applied_rule"):
-                for disclosure in json.loads(
-                        composition["applied_rule"]["profile_disclosures"]):
-                    detail = dict(disclosure)
-                    profile_disclosures.append(detail)
+            for parent, states in definition.activate_when.items():
+                if parent in records and records[parent]["decision"] in states:
                     relationships["conditions"].append({
-                        "profile_disclosure": detail["id"],
-                        "applies_to": dict(detail["applies_to"]),
-                        "related_answers": list(detail["related_answers"]),
-                        "requires_all": list(detail["requires_all"]),
-                        "delivery_alternatives": list(detail["delivery_alternatives"]),
-                        "statement": detail["summary"],
+                        "term": definition.id, "qualifies": parent,
                     })
-                    relationships["act_specific_effects"].append({
-                        "profile_disclosure": detail["id"],
-                        "consequence": detail["consequence"],
-                    })
-                    relationships["recipient_reliance"].append({
-                        "profile_disclosure": detail["id"],
-                        **detail["recipient_reliance"],
-                    })
-                    relationships["application_prerequisites"].extend(
-                        {"profile_disclosure": detail["id"], "check": check}
-                        for check in detail["application_prerequisites"])
-                    for limit in detail["attribute_limits"]:
-                        for decision in decisions:
-                            if decision["attribute"] == limit["attribute"]:
-                                decision["profile_scope"] = limit["scope"]
-        spec = {"schema_version": "1.0.0", "kind": "custom-license-draft",
+            if definition.category == "exceptions":
+                relationships["exceptions"].append(definition.id)
+            if definition.category == "termination":
+                relationships["remedies"].append(definition.id)
+        return {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
                 "category_decisions": [
@@ -495,13 +448,8 @@ class GenerationSession:
                     for category in self.categories if category in self.category_answers],
                 "decisions": decisions,
                 "relationships": relationships,
-                "profile_disclosures": profile_disclosures,
-                "unanswered_categories": unanswered_categories}
-        return spec, composition
-
-    def specification(self):
-        spec, _ = self._specification_with_composition()
-        return spec
+                "unanswered_categories": [category for category in self.categories
+                                          if category not in self.category_answers]}
 
     def analyze(self):
         decisions = self._effective_decisions()
@@ -602,31 +550,22 @@ class GenerationSession:
             definition = self.by_id[row["attribute"]]
             label = definition.option_labels.get(row["decision"], row["decision"].replace("_", " "))
             consequence = definition.consequences.get(row["decision"])
-            if "profile_scope" in row:
-                lines.append(f"Qualified profile scope: {row['profile_scope']}")
-            else:
-                lines.append(f"{definition.question} {label}.")
-                if consequence:
-                    lines.append(f"  Intended effect: {consequence}")
+            lines.append(f"{definition.question} {label}.")
+            if consequence:
+                lines.append(f"  Intended effect: {consequence}")
             for key, value in row["parameters"].items():
                 lines.append(f"  {key.replace('_', ' ').title()}: {value}")
         for category in self.categories:
             if self.category_answers.get(category) == "explicit_absence":
                 lines.append(f"No provision requested for {category.replace('_', ' ')}.")
-        for disclosure in specification["profile_disclosures"]:
-            lines.append(f"Combined condition: {disclosure['summary']}")
-            lines.append(f"  Act-specific consequence: {disclosure['consequence']}")
-            reliance = disclosure["recipient_reliance"]
-            lines.append(f"  Deficient-copy reliance: {reliance['effect']}")
-            lines.append(f"  Onward distribution: {reliance['onward_distribution']}")
-            for check in disclosure["application_prerequisites"]:
-                lines.append(f"  Application check: {check}")
         return "\n".join(lines).rstrip() + "\n"
 
     def package(self):
         """Preview all package content without writing files."""
-        spec, composition = self._specification_with_composition()
+        spec = self.specification()
         analysis = self.analyze()
+        decisions = {row["attribute"]: row["decision"] for row in spec["decisions"]}
+        composition = self._compose(decisions)
         unanswered = [definition.id for definition in self.definitions
                       if self.category_answers.get(definition.category) == "specify"
                       and definition.applies(self._effective_decisions())
@@ -640,10 +579,9 @@ class GenerationSession:
         semantic_fingerprint = sha256(encode({
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]})).hexdigest()
-        equivalents = json.loads(encode(sorted(
-            (row for row in self.library.equivalences
-             if row["spec_sha256"] == semantic_fingerprint),
-            key=lambda row: (row["identifier"], row["entity_id"]))))
+        equivalents = sorted((row for row in self.library.equivalences
+                              if row["spec_sha256"] == semantic_fingerprint),
+                             key=lambda row: (row["identifier"], row["entity_id"]))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
@@ -671,9 +609,6 @@ class GenerationSession:
             "unanswered_attributes": unanswered,
             "unsupported_provisions": composition["unsupported"],
             "clause_conflicts": composition["conflicts"],
-            "application_prerequisites": spec["relationships"]["application_prerequisites"],
-            "recipient_reliance": spec["relationships"]["recipient_reliance"],
-            "act_specific_effects": spec["relationships"]["act_specific_effects"],
             "compatibility": "Not assessed for this custom draft.",
             "enforceability": "Not assessed; jurisdiction-specific professional review may be needed.",
             "external_recognition": "No SPDX identifier, OSI approval, or other recognition is asserted.",
