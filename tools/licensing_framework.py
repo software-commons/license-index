@@ -421,6 +421,10 @@ class KnowledgeSnapshot:
         for item in export["claims"]:
             claim = item.get("claim", item)
             selected_claims[(claim["id"], claim["revision"])] = item
+            # A derived attribute-mapping claim authorizes a reviewed binding;
+            # it is not itself a direct normative attribute fact.
+            if claim.get("predicate") == "attribute-mapping":
+                continue
             scope = claim.get("scope", {})
             attribute_id = scope.get("licensing-attribute")
             if attribute_id not in by_id:

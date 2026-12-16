@@ -6,7 +6,7 @@ Unknown evidence is retained as uncertainty, never treated as a contrary fact.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from collections import Counter
 from typing import Mapping
 
@@ -38,12 +38,14 @@ class SelectionAnswer:
     strength: str = "preference"
     conditions: tuple[str, ...] = ()
     context: Mapping[str, str] = field(default_factory=dict)
+    applicability_confirmation: Mapping[str, object] | None = None
 
     def to_dict(self):
         return {
             "attribute_id": self.attribute_id, "state": self.state,
             "strength": self.strength, "conditions": list(self.conditions),
             "context": dict(self.context),
+            "applicability_confirmation": self.applicability_confirmation,
         }
 
 
@@ -52,14 +54,25 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         return "unknown"
     if fact.state == "inapplicable":
         return "inapplicable"
+    confirmation = answer.applicability_confirmation
+    confirmed = (fact.state == "prohibit" and bool(fact.conditions)
+                 and answer.state == "permit" and answer.strength == "mandatory"
+                 and confirmation is not None and confirmation["claim"] == fact.claim
+                 and set(confirmation["conditions"]) == set(fact.conditions))
+    # A confirmation is scoped to its selected claim. It never changes the
+    # generic comparison context used for other candidates or facts.
+    context = confirmation["context"] if confirmed else answer.context
+    if (fact.state == "prohibit" and fact.conditions and not confirmed
+            and context == {"material": "software"}):
+        return "conditional"
     # Metadata is not required for a generic question, but a caller that
     # supplies it must not match a fact from a different exact edition or
     # representation.
-    for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
-        if key in fact.scope and answer.context[key] != fact.scope[key]:
+    for key in _SCOPE_METADATA_FIELDS & context.keys():
+        if key in fact.scope and context[key] != fact.scope[key]:
             return "inapplicable"
     for key, expected in fact.applicability.items():
-        actual = answer.context.get(key)
+        actual = context.get(key)
         if actual is None:
             return "conditional"
         if actual != expected:
@@ -68,7 +81,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     # mapping must explicitly review any translation of these dimensions into
     # applicability; otherwise require an exact context before matching.
     for key in _scope_fields(fact) - fact.applicability.keys():
-        actual = answer.context.get(key)
+        actual = context.get(key)
         if actual is None:
             return "conditional"
         if actual != fact.scope[key]:
@@ -80,6 +93,8 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             return "supported"
         return "conditional"
     if fact.conditions:
+        if confirmed:
+            return "conflict"
         if answer.state == "conditional" and answer.conditions == fact.conditions \
                 and fact.state in {"permit", "require"}:
             return "supported"
@@ -113,7 +128,11 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer):
     elif "conditional" in outcomes:
         outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
     elif "conflict" in outcomes:
-        outcome, reason = "conflict", "A selected claim conflicts with this choice."
+        outcome = "conflict"
+        reason = ("Under your confirmed applicability and conditions, a selected claim conflicts with this choice."
+                  if any(fact.state == "prohibit" and fact.conditions
+                         for fact, result in zip(facts, outcomes) if result == "conflict")
+                  else "A selected claim conflicts with this choice.")
     elif "inapplicable" in outcomes and "unknown" not in outcomes:
         outcome, reason = "inapplicable", "The selected fact does not apply in this context."
     else:
@@ -159,7 +178,7 @@ class SelectionSession:
         return active
 
     def answer(self, attribute_id: str, state: str, *, strength: str = "preference",
-               conditions=(), context=None):
+               conditions=(), context=None, applicability_confirmation=None):
         require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
         definition = self.definitions[attribute_id]
         require(state in definition.options, f"invalid answer for {attribute_id}: {state}")
@@ -174,10 +193,41 @@ class SelectionSession:
         require(isinstance(context, dict) and all(isinstance(key, str) and isinstance(value, str)
                                                   for key, value in context.items()),
                 "invalid answer context")
+        if applicability_confirmation is not None:
+            require(state == "permit" and strength == "mandatory"
+                    and isinstance(applicability_confirmation, dict)
+                    and applicability_confirmation.keys() == {"claim", "conditions", "context", "confirmed"}
+                    and applicability_confirmation["confirmed"] is True,
+                    "applicability confirmation requires an explicit mandatory permit assertion")
+            claim = applicability_confirmation["claim"]
+            checked_conditions = applicability_confirmation["conditions"]
+            checked_context = applicability_confirmation["context"]
+            require(isinstance(claim, dict) and claim.keys() == {"kind", "id", "revision"}
+                    and claim["kind"] == "claim" and isinstance(claim["id"], str)
+                    and type(claim["revision"]) is int and claim["revision"] > 0
+                    and isinstance(checked_conditions, list) and checked_conditions
+                    and all(isinstance(item, str) and item.strip() for item in checked_conditions)
+                    and len(set(checked_conditions)) == len(checked_conditions)
+                    and isinstance(checked_context, dict)
+                    and all(isinstance(key, str) and key and isinstance(value, str) and value
+                            for key, value in checked_context.items()),
+                    "invalid applicability confirmation")
+            require(any(fact.claim == claim and fact.state == "prohibit" and fact.conditions
+                        for candidate in self.snapshot.candidates
+                        for fact in candidate.facts.get(attribute_id, ())),
+                    "applicability confirmation does not identify a selected prohibition")
+            applicability_confirmation = {"claim": dict(claim), "conditions": list(checked_conditions),
+                                          "context": dict(checked_context), "confirmed": True}
         previous = self.answers.get(attribute_id)
         self.answers[attribute_id] = SelectionAnswer(
-            attribute_id, state, strength, tuple(conditions), dict(context)
+            attribute_id, state, strength, tuple(conditions), dict(context), applicability_confirmation
         )
+        # A dependent question that becomes inactive must be reconfirmed if it
+        # later becomes active. Keep its preference, but discard the assertion.
+        active_ids = set(self._active_answers())
+        for key, prior in tuple(self.answers.items()):
+            if key not in active_ids and prior.applicability_confirmation is not None:
+                self.answers[key] = replace(prior, applicability_confirmation=None)
         progress = self.progress()
         self.history.append({
             "action": "revise" if previous else "answer", "attribute_id": attribute_id,
@@ -191,6 +241,9 @@ class SelectionSession:
         kwargs.setdefault("strength", previous.strength)
         kwargs.setdefault("conditions", previous.conditions if state == "conditional" else ())
         kwargs.setdefault("context", dict(previous.context))
+        # Every revision is a replacement answer. Confirmation requires a new
+        # explicit assertion, even when the selected state is unchanged.
+        kwargs.setdefault("applicability_confirmation", None)
         return self.answer(attribute_id, state, **kwargs)
 
     def remove(self, attribute_id: str):

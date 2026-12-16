@@ -12,6 +12,7 @@
     "permission": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "condition": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "restriction": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
+    "attribute-mapping": {"scope_dimensions": ["edition", "material", "activity", "licensing-attribute"], "categories": ["derived"], "targeted_review": true},
     "explicit-absence": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "patent-grant": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},
     "attribution": {"scope_dimensions": ["edition", "material", "activity"], "categories": ["normative", "derived"], "targeted_review": true},

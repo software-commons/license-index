@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0.0",
-  "knowledge_revision": "adaptive-isc-reference-0-2-76",
   "clauses": [],
+  "equivalences": [],
+  "knowledge_revision": "adaptive-mapping-0-2-77",
   "rules": [],
-  "equivalences": []
+  "schema_version": "1.0.0"
 }

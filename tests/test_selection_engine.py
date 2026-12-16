@@ -98,7 +98,12 @@ class FrameworkTests(unittest.TestCase):
 
     def test_binding_manifest_is_release_pinned(self):
         path = Path(__file__).resolve().parent.parent / "licensing/attribute-bindings/v1.json"
-        self.assertEqual(load_attribute_bindings(path, json.loads(path.read_text(encoding="utf-8"))["knowledge_revision"]), ())
+        bindings = load_attribute_bindings(
+            path, json.loads(path.read_text(encoding="utf-8"))["knowledge_revision"])
+        self.assertEqual(
+            {binding["attribute_id"] for binding in bindings},
+            {"redistribute_binary", "redistribute_source"})
+        self.assertTrue(all(binding["state"] == "prohibit" for binding in bindings))
         with self.assertRaisesRegex(DataError, "mismatched"):
             load_attribute_bindings(path, "another-release")
         with patch.object(Path, "read_text", return_value=json.dumps({
