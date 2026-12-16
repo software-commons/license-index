@@ -96,8 +96,8 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3275,
-      "recorded_independently_reviewed_claims": 2215,
+      "recorded_claim_revisions": 3347,
+      "recorded_independently_reviewed_claims": 2283,
       "recorded_invalidated_claim_revisions": 959,
       "selected_claims": 2089,
       "status": "qualified-selection"
@@ -119,12 +119,12 @@
     },
     "scope": "SPDX discovery and publisher leads"
   },
-  "cutoff": "2026-12-11",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,089-claim SCES 0.2.77 selection. Seven added exact normalized mapping claims retain their recorded edition, material, activity, publisher revision and conditions. Two reviewed Free Trial bindings project conditioned prohibitions only after claim-local applicability confirmation. No generated clause or whole-license composition is qualified.",
+  "cutoff": "2026-12-16",
+  "method": "Record the reviewed OpenLDAP, MIT and GPL evidence in the live ledger. The active 0.2.77 selection retains 2,089 claims. The new records are unselected at this checkpoint.",
   "predecessor": {
-    "commit": "3e5b76f0933216e13c66a9c4c9637c498799bc7e",
-    "sha256": "a924c024b297283dcd1224d4d1e31cb83cc38a369177fad2f10b845c18caa896",
-    "snapshot": "registry/coverage/snapshots/2026-12-11-isc-reference-selected-0-2-76.json"
+    "commit": "d188cffa2878886efa867b6b51a19aa346ad4468",
+    "sha256": "40df70cd52c6fdf00d0ba71006882b8f6e6b08432c54ce6eb6c7e4dbe5126894",
+    "snapshot": "registry/coverage/snapshots/2026-12-11-adaptive-mapping-selected-0-2-77.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -272,6 +272,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-11-adaptive-mapping-selected-0-2-77.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-078-evidence.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
