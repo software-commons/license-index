@@ -1,0 +1,514 @@
+{
+  "status": "provisional research; not SCES records",
+  "candidate": "b931f9c4b12647b687f442bf11d72bc7",
+  "attribute_catalog": {
+    "path": "isc-independent-inputs-v5\\licensing\\attributes\\v1.json",
+    "version": "1.2.0",
+    "sha256": "c87a2fbcd2bd037816ce6e9bb0ffb18a8a88cbfb1f795d42bcf7b7ea744c4bf2"
+  },
+  "publisher": {
+    "path": "mpl-2.0-mozilla-publisher.txt",
+    "url": "https://www.mozilla.org/media/MPL/2.0/index.f75d2927d3c1.txt",
+    "bytes": 16726,
+    "sha256_observed": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+    "sha256_brief": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fcb779b9d04"
+  },
+  "cells": [
+    {
+      "id": "use_software",
+      "question": "Should recipients be allowed to run and use the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1(a), 2.2, 2.3, 2.7, 6",
+      "observation": "Contributor grants use of Contributions subject to stated conditions.",
+      "scope_and_counterpoints": "Grant limited to licensable rights; no blanket third-party permission."
+    },
+    {
+      "id": "commercial_use",
+      "question": "Should recipients be allowed to use the software for commercial purposes?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1, 2.3, 2.7, 3.5",
+      "observation": "Use grant does not distinguish commercial purposes.",
+      "scope_and_counterpoints": "Only contributor rights and stated license conditions; commercial activities differ."
+    },
+    {
+      "id": "commercial_revenue_threshold",
+      "question": "Should commercial permission depend on a recipient's revenue?",
+      "options": [
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "explicit_absence",
+      "complete_question_answered": true,
+      "sections": "2.1-2.7, 3, 5",
+      "observation": "No revenue threshold found in complete license.",
+      "scope_and_counterpoints": "Bounded textual absence; not a claim that commercial permission is unconditional."
+    },
+    {
+      "id": "commercial_redistribution",
+      "question": "Should recipients be allowed to redistribute the software in a commercial product?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1, 2.7, 3.1-3.3, 3.5",
+      "observation": "Distribution and Larger Work grants extend to commercial products; fees allowed.",
+      "scope_and_counterpoints": "Covered Software and source obligations remain."
+    },
+    {
+      "id": "competing_product_use",
+      "question": "Should recipients be allowed to use the software in a product that competes with yours?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "2.1, 2.3, 2.7, 3.3",
+      "observation": "No competition-specific restriction found.",
+      "scope_and_counterpoints": "Absence does not independently establish every competitive use is licensed."
+    },
+    {
+      "id": "provide_competing_product",
+      "question": "Should recipients be allowed to offer a product that competes with the covered software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "2.1, 2.3, 3.3",
+      "observation": "No competition-specific restriction found.",
+      "scope_and_counterpoints": "Offering a competing product may extend beyond granted Contributions; absence is not permission."
+    },
+    {
+      "id": "modify_software",
+      "question": "Should recipients be allowed to change the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1(a), 2.3, 2.7, 3.1",
+      "observation": "Express modification grant for Contributions.",
+      "scope_and_counterpoints": "Distribution of Covered Software triggers further duties; grant scope limited."
+    },
+    {
+      "id": "share_modifications",
+      "question": "Should recipients be allowed to share their changed versions?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "1.4, 1.10, 2.1, 3.1-3.3",
+      "observation": "Distribution of modifications permitted subject to source and executable rules.",
+      "scope_and_counterpoints": "Only Covered Software and licensable contributor rights."
+    },
+    {
+      "id": "redistribute_source",
+      "question": "Should recipients be allowed to share source code?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1, 2.7, 3.1, 3.4",
+      "observation": "Covered source distribution under MPL with recipient information and notice preservation.",
+      "scope_and_counterpoints": "Section 3.3 permits additional secondary terms in specified combination."
+    },
+    {
+      "id": "redistribute_binary",
+      "question": "Should recipients be allowed to share compiled software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1, 2.7, 3.2",
+      "observation": "Executable distribution requires source availability and recipient information; different executable terms permitted.",
+      "scope_and_counterpoints": "Must not limit source rights; §3.4 applies to source."
+    },
+    {
+      "id": "provide_coverage_statement",
+      "question": "When offering software under this draft, should the offeror give recipients a readable statement naming the offeror and precisely identifying the covered portions?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "1.4, 3.1, 3.4, 4, Exhibit A",
+      "observation": "Source recipients informed of MPL; preservation and statutory inability descriptions apply.",
+      "scope_and_counterpoints": "No general statement naming offeror and identifying precise boundaries established."
+    },
+    {
+      "id": "provide_license_text_with_copies",
+      "question": "When people share a copy, should they provide the complete license text with it?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "3.1, 3.2, Exhibit A",
+      "observation": "Source recipients must be told how to obtain license; Exhibit A contemplates no copy distributed.",
+      "scope_and_counterpoints": "No general duty to accompany every source or executable copy with complete text."
+    },
+    {
+      "id": "pass_on_original_offer_notice",
+      "question": "When people share a copy, should they pass on the original notice identifying the licensor, the copyright holder if different, and which software or portions the license covers?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "3.1, 3.4, Exhibit A",
+      "observation": "Existing source license and copyright notices must not be substantively removed or altered.",
+      "scope_and_counterpoints": "Not necessarily a notice naming licensor, different copyright holder and precise covered portions, for every copy."
+    },
+    {
+      "id": "source_disclosure",
+      "question": "When recipients share compiled software, should they have to make source code available?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "3.2(a), 3.1",
+      "observation": "Executable distribution requires Covered Software source available and instructions for timely reasonable access at at most distribution cost.",
+      "scope_and_counterpoints": "Duty is triggered by executable distribution, not all hosted use."
+    },
+    {
+      "id": "reciprocity_file",
+      "question": "When changed files are shared, should those files remain under the same license?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "1.4, 1.10, 3.1-3.3, 10.2",
+      "observation": "Shared Covered Software source modifications must be under MPL.",
+      "scope_and_counterpoints": "Executable may use different terms; eligible secondary license and subsequent-version options qualify same-license phrasing."
+    },
+    {
+      "id": "reciprocity_work",
+      "question": "When a combined program is shared, should the whole combined program use the same license?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "1.7, 3.3, 1.5, 1.12",
+      "observation": "Larger Work may be distributed on chosen terms while Covered Software obligations remain.",
+      "scope_and_counterpoints": "Secondary-license option applies only to qualifying combinations and is not a general whole-work mandate; other combinations need scope review."
+    },
+    {
+      "id": "preserve_copyright_notice",
+      "question": "Should people keep existing copyright notices when they share the software?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "3.4",
+      "observation": "Source-form copyright notices within Covered Software cannot be removed or substantively altered.",
+      "scope_and_counterpoints": "Known factual inaccuracies may be corrected; scope does not expressly cover every shared executable."
+    },
+    {
+      "id": "give_attribution",
+      "question": "Should people credit the original authors when they share the software?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "3.4, Exhibit A",
+      "observation": "Preserve existing copyright and other license notices in covered source.",
+      "scope_and_counterpoints": "This does not establish an independent credit duty for every original author and distribution."
+    },
+    {
+      "id": "carry_notice_attributions",
+      "question": "Should distributors pass on applicable attribution notices supplied with the software?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "3.4",
+      "observation": "Preserve substance of license notices including copyright notices in Covered Software source.",
+      "scope_and_counterpoints": "Not all attribution notices supplied with software or all distribution forms are expressly covered."
+    },
+    {
+      "id": "mark_changes",
+      "question": "Should people identify the changes they made when sharing a modified version?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "explicit_absence",
+      "complete_question_answered": true,
+      "sections": "1.10, 3.1, 3.4, 4",
+      "observation": "No general change-marking duty found.",
+      "scope_and_counterpoints": "Section 4 requires describing legal compliance limitations and affected code; it is not a general change log."
+    },
+    {
+      "id": "copyright_grant",
+      "question": "Should the license expressly grant rights to copy, modify, and distribute the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "2.1(a), 2.2, 2.3, 2.7",
+      "observation": "Express grant to use, reproduce, modify and distribute Contributions.",
+      "scope_and_counterpoints": "Contributor licensable IP only, not trademarks or patents under this clause."
+    },
+    {
+      "id": "patent_grant",
+      "question": "Should contributors expressly grant patent rights needed to use their contributions?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "1.11, 2.1(b), 2.2-2.3, 5.2",
+      "observation": "Express contributor Patent Claims grant for making, using and other specified acts.",
+      "scope_and_counterpoints": "Defined claims and contributor version; exclusions for removed code, modifications, combinations and litigation termination."
+    },
+    {
+      "id": "trademark_use",
+      "question": "Should the license expressly allow use of names or trademarks to promote a derived product?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "explicit_absence",
+      "complete_question_answered": true,
+      "sections": "2.3",
+      "observation": "No contributor trademark, service mark or logo rights granted except as needed for §3.4 notices.",
+      "scope_and_counterpoints": "No general express promotion grant; separate rights may exist."
+    },
+    {
+      "id": "promotional_name_use",
+      "question": "Should recipients be allowed to use authors' or copyright holders' names to promote the software?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "2.3, 3.4",
+      "observation": "Trademark grant is withheld apart from notice needs.",
+      "scope_and_counterpoints": "Authors or copyright holders names are broader than contributor trademarks; no general promotional name permission established."
+    },
+    {
+      "id": "hosted_service_use",
+      "question": "Should recipients be allowed to run the software as a service for others?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "2.1, 2.3, 2.7, 3.1-3.2",
+      "observation": "Use grant covers Contributions; source duties attach to distribution.",
+      "scope_and_counterpoints": "Hosted service may involve acts beyond the grant or separate distribution; complete service permission not established."
+    },
+    {
+      "id": "network_source_offer",
+      "question": "Should operators offer source code to people who use a hosted version over a network?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "explicit_absence",
+      "complete_question_answered": true,
+      "sections": "3.1-3.3, 1.6, 1.13",
+      "observation": "No standalone network-interaction source-offer duty found.",
+      "scope_and_counterpoints": "Executable distribution invokes §3.2 even over a network; hosted access alone is not automatically distribution."
+    },
+    {
+      "id": "ai_training",
+      "question": "Should recipients be allowed to use the software or its contents to train AI models?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "2.1, 2.3, 2.7",
+      "observation": "Grant covers specified acts concerning Contributions.",
+      "scope_and_counterpoints": "AI training and software contents extend beyond express text and grant boundaries; no categorical permission inferred."
+    },
+    {
+      "id": "warranty_disclaimer",
+      "question": "Should the draft expressly say the software comes without warranties?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "require",
+      "complete_question_answered": true,
+      "sections": "6, 3.5",
+      "observation": "Express as-is warranty disclaimer and no use authorized without it.",
+      "scope_and_counterpoints": "Additional warranty may be offered solely on offeror’s behalf with indemnity."
+    },
+    {
+      "id": "liability_limit",
+      "question": "Should the draft expressly limit the licensor's liability for losses?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "require",
+      "complete_question_answered": true,
+      "sections": "7, 3.5",
+      "observation": "Express limitation of damages for Contributors and permitted distributors.",
+      "scope_and_counterpoints": "Subject to personal injury/death and applicable-law qualifications; additional obligations possible."
+    },
+    {
+      "id": "termination_for_breach",
+      "question": "Should license rights end when a recipient breaks the terms?",
+      "options": [
+        "require",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "require",
+      "complete_question_answered": true,
+      "sections": "5.1, 5.3",
+      "observation": "Rights terminate automatically upon noncompliance.",
+      "scope_and_counterpoints": "Reinstatement on compliance; valid prior end-user agreements survive; §5.2 separately addresses patent litigation."
+    },
+    {
+      "id": "reinstatement_after_cure",
+      "question": "Should rights return after the recipient fixes a violation?",
+      "options": [
+        "permit",
+        "prohibit",
+        "conditional",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "conditional",
+      "complete_question_answered": true,
+      "sections": "5.1",
+      "observation": "Compliance triggers provisional reinstatement; ongoing reinstatement after 60 days without notice or first notice cured before 30 days.",
+      "scope_and_counterpoints": "Per contributor; explicit final termination can end provisional rights; patent litigation §5.2 is distinct."
+    },
+    {
+      "id": "governing_law",
+      "question": "Should the draft name a jurisdiction whose law governs disputes?",
+      "options": [
+        "require",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "8",
+      "observation": "Law and courts are those of jurisdiction of defendant’s principal place of business.",
+      "scope_and_counterpoints": "No fixed named jurisdiction; available options require a named jurisdiction or omission, neither exactly matches."
+    },
+    {
+      "id": "special_exception",
+      "question": "Should the draft add a specific exception to one of its restrictions?",
+      "options": [
+        "permit",
+        "explicit_absence",
+        "no_preference"
+      ],
+      "proposed_value": "unresolved",
+      "complete_question_answered": false,
+      "sections": "3.3, 4, 10.2, 10.4",
+      "observation": "Specific secondary-license route, legal inability accommodation, and later-version option exist.",
+      "scope_and_counterpoints": "Question leaves restriction and exception unspecified; no general conclusion for an arbitrary exception."
+    }
+  ]
+}
