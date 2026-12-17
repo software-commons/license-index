@@ -1,33 +1,32 @@
 {
   "assessment": {
-    "scope": "SPDX discovery and publisher leads",
+    "authentic_text": {
+      "bundled_publisher_text_files": 37,
+      "bundled_publisher_text_identities": 59,
+      "spdx_header_references": 93,
+      "spdx_matching_template_references": 826,
+      "spdx_text_references": 826
+    },
     "catalog": {
-      "spdx_licenses": 740,
-      "spdx_exceptions": 86,
-      "spdx_deprecated_licenses": 32,
-      "spdx_deprecated_exceptions": 1,
-      "spdx_historical_only": 0,
-      "spdx_deprecated_with_replacement_guidance": 30,
-      "beyond_spdx_leads": 14,
+      "accepted_entities": 797,
       "beyond_spdx_dispositions": {
-        "accepted": 12,
+        "accepted": 13,
         "excluded": 1,
         "non-license": 1
       },
-      "accepted_entities": 792,
+      "beyond_spdx_leads": 15,
       "candidate_dispositions": {
-        "accepted": 830,
+        "accepted": 831,
         "excluded": 2,
-        "non-license": 2,
-        "historical": 6
-      }
-    },
-    "authentic_text": {
-      "spdx_text_references": 826,
-      "spdx_matching_template_references": 826,
-      "spdx_header_references": 93,
-      "bundled_publisher_text_identities": 59,
-      "bundled_publisher_text_files": 37
+        "historical": 6,
+        "non-license": 2
+      },
+      "spdx_deprecated_exceptions": 1,
+      "spdx_deprecated_licenses": 32,
+      "spdx_deprecated_with_replacement_guidance": 30,
+      "spdx_exceptions": 86,
+      "spdx_historical_only": 0,
+      "spdx_licenses": 740
     },
     "installation": {
       "offline": [
@@ -96,35 +95,36 @@
         "MIT"
       ]
     },
-    "research": {
-      "provisional_explanations": 371,
-      "spdx_without_provisional_explanation": 456,
-      "dimensions": 1058,
-      "dimension_states": {
-        "permission": 96,
-        "documented": 532,
-        "unresolved": 110,
-        "condition": 280,
-        "restriction": 38,
-        "inapplicable": 2
-      },
-      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
-      "scenarios": 468
-    },
     "qualification": {
-      "status": "qualified-selection",
-      "recorded_claim_revisions": 3844,
-      "recorded_independently_reviewed_claims": 2713,
+      "recorded_claim_revisions": 4820,
+      "recorded_independently_reviewed_claims": 3689,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 2470
-    }
+      "selected_claims": 3366,
+      "status": "qualified-selection"
+    },
+    "research": {
+      "dimension_assessments_sha256": "bdafdac5f874a5e8da001ba7a8baa4193b39da344883d56c06537caabddbd63a",
+      "dimension_states": {
+        "condition": 280,
+        "documented": 532,
+        "inapplicable": 2,
+        "permission": 96,
+        "restriction": 38,
+        "unresolved": 110
+      },
+      "dimensions": 1058,
+      "provisional_explanations": 371,
+      "scenarios": 468,
+      "spdx_without_provisional_explanation": 456
+    },
+    "scope": "SPDX discovery and publisher leads"
   },
-  "cutoff": "2026-12-15",
-  "method": "Select 66 independently reviewed exact AWS MIT-0 term and attribute-mapping claims from one 33-question complete pinned-notice assessment. Fourteen scoped conditional copyright or risk findings and nineteen bounded textual omissions are selected. The omissions do not decide practical rights or outside duties; work-specific adoption remains unproved.",
+  "cutoff": "2026-12-16",
+  "method": "Reconcile the 3,366 selected claims with the recorded SCES inventory and current registry. Since the 0.2.87 checkpoint the catalog includes the zlib v1.4 publisher lead, its license identity, three clause identities and the composition profile. The 0.2.96 selection adds the reviewed PolyForm Internal Use and Free Trial profiles, retaining their scoped conditions and unresolved questions.",
   "predecessor": {
-    "commit": "b04b8d4fc10e598463e352bc3ca1d30ed987ada2",
-    "snapshot": "registry/coverage/snapshots/2026-12-15-zero-bsd-full-profile-selected-0-2-86.json",
-    "sha256": "b02864e1ee118e7ec645eda115f8a4f92899804036f1682b4b5f19f48f3e096c"
+    "commit": "cf710b45b5527dec8d84939e056c8e376e47ba5c",
+    "sha256": "676037bdf69f24fcd426a401b515f273e1390029697fc97be98f23cc0559d2f8",
+    "snapshot": "registry/coverage/snapshots/2026-12-15-mit0-full-profile-selected-0-2-87.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-15-mit0-full-profile-selected-0-2-87.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-96.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
