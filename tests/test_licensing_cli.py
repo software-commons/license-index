@@ -1702,6 +1702,56 @@ class LicensingCliTests(unittest.TestCase):
                 policy=None, answers=None, json=False, write=False, archive=None))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
+    def test_generate_compares_active_decisions_without_changing_package(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (
+            {"id": "example", "name": "Example", "facts": {"use_software": "permit"}},
+        ), revision=REVISION)
+        actions = [{"question_id": "category:usage", "decision": "specify"},
+                   {"question_id": "use_software", "decision": "permit"}]
+        args = parser().parse_args(["generate", "--json", "--answers", "choices.json",
+                                   "--compare-profile", "example"])
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            compared, human = generate_command(SimpleNamespace(root=ROOT), args)
+            args.compare_profile = None
+            plain, _ = generate_command(SimpleNamespace(root=ROOT), args)
+        report = compared.pop("profile_comparison")
+        self.assertEqual(compared, plain)
+        self.assertIn("Equal labels do not establish equivalence", human)
+        self.assertIn("Recorded: permit", human)
+        self.assertEqual(report["candidate_id"], "example")
+        row, = report["decisions"]
+        self.assertEqual(row["draft_decision"], "permit")
+        self.assertEqual(row["facts"][0]["state"], "permit")
+        self.assertIsNone(compared["package"]["LICENSE"])
+
+    def test_draft_profile_preserves_ambiguity_parameters_and_gaps(self):
+        from tools.licensing_cli import _compare_generation_profile, _format_generation_profile
+
+        facts = [{"state": "conditional", "conditions": ["retain credit"],
+                  "applicability": {"activity": "distribution"}},
+                 {"state": "unresolved", "limitations": ["other material"]}]
+        profile = {"knowledge_revision": REVISION, "candidate_id": "x", "name": "Example",
+                   "cells": [{"question": key, "attribute_id": key, "facts": observations}
+                             for key, observations in (("a", facts), ("b", []), ("c", []))]}
+        spec = {"knowledge_revision": REVISION, "context": {"material": "draft"},
+                "decisions": [{"attribute": "a", "decision": "conditional",
+                               "parameters": {"condition": "a different credit"}},
+                              {"attribute": "b", "decision": "prohibit", "parameters": {}}]}
+        report = _compare_generation_profile(spec, profile)
+        first, second = report["decisions"]
+        self.assertEqual(first["facts"], facts)
+        self.assertEqual(first["draft_parameters"], {"condition": "a different credit"})
+        self.assertEqual(second["facts"], [])
+        human = _format_generation_profile(report)
+        for expected in ("a different credit", "retain credit", "other material",
+                         "No recorded finding", "distribution"):
+            self.assertIn(expected, human)
+        with self.assertRaisesRegex(DataError, "different knowledge releases"):
+            _compare_generation_profile(dict(spec, knowledge_revision="older"), profile)
+
     def test_generate_replays_choices_and_reports_unqualified_text(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)

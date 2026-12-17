@@ -99,6 +99,8 @@ def parser():
             sub.add_argument("--attribute", metavar="ID",
                              help="show the detailed evidence for one question in a profile comparison")
         if command == "generate":
+            sub.add_argument("--compare-profile", metavar="CANONICAL_ID",
+                             help="compare explicit draft choices with an active license profile")
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),
                              help="complete deterministic ZIP package path")

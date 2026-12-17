@@ -1215,6 +1215,46 @@ def _show_generation_question(question, session):
             _print_line("     " + consequence)
 
 
+def _compare_generation_profile(spec, profile):
+    """Keep every scoped observation separate from the requested draft choices."""
+    require(spec["knowledge_revision"] == profile["knowledge_revision"],
+            "draft and comparison profile use different knowledge releases")
+    cells = {cell["attribute_id"]: cell for cell in profile["cells"]}
+    rows = []
+    for decision in spec["decisions"]:
+        key = decision["attribute"]
+        require(key in cells, f"unknown draft comparison attribute: {key}")
+        cell = cells[key]
+        rows.append({**cell, "draft_decision": decision["decision"],
+                     "draft_parameters": decision["parameters"]})
+    return {**{k: v for k, v in profile.items() if k not in {"cells", "coverage_note"}},
+            "draft_context": spec["context"], "decisions": rows,
+            "note": "Only explicit draft decisions are compared. Check each scope, condition "
+                    "and limitation. Equal labels do not establish equivalence, compatibility "
+                    "or permission to reuse wording."}
+
+
+def _format_generation_profile(comparison):
+    view = _terminal_safe_data(comparison)
+    lines = [f"Draft comparison with {view['name']} [{view['candidate_id']}]",
+             view["note"]]
+    if not view["decisions"]:
+        lines.append("No explicit draft decisions to compare yet.")
+    for row in view["decisions"]:
+        lines.append(f"{row['question']} [{row['attribute_id']}]")
+        parameters = row["draft_parameters"]
+        lines.append("  Draft: " + row["draft_decision"]
+                     + (" " + json.dumps(parameters, ensure_ascii=False) if parameters else ""))
+        if not row["facts"]:
+            lines.append("  No recorded finding for this question.")
+        for fact in row["facts"]:
+            lines.append("  Recorded: " + fact["state"] + " " + fact.get("statement", ""))
+            for field in ("scope", "applicability", "conditions", "limitations"):
+                if fact.get(field):
+                    lines.append("    " + field + ": " + json.dumps(fact[field], ensure_ascii=False))
+    return "\n".join(lines)
+
+
 def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
     expected = getattr(args, "expect_sha256", None)
@@ -1224,6 +1264,9 @@ def generate_command(catalog, args):
                 "--expect-sha256 requires 64 lowercase hexadecimal characters")
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
+    compare_id = getattr(args, "compare_profile", None)
+    profile = (SelectionSession(snapshot).inspect_profile(compare_id)
+               if compare_id is not None else None)
     library_data = json.loads(provenance["clauses_bytes"])
     if args.policy is None:
         # The checked archive supplies the questionnaire vocabulary but
@@ -1362,6 +1405,8 @@ def generate_command(catalog, args):
               "knowledge_qualification": snapshot.qualification}
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
+    if profile is not None:
+        result["profile_comparison"] = _compare_generation_profile(package["license.json"], profile)
     if args.write:
         target = args.archive if args.archive is not None else args.output
         result["installation"] = session.install_archive(
@@ -1381,6 +1426,8 @@ def generate_command(catalog, args):
         sections.append("This qualified release predates the question catalog; no reusable clause is selected.")
     elif snapshot.question_vocabulary_qualification == "frozen-source-unselected":
         sections.append("The question wording matches the release source, but has no selected SCES claim of its own.")
+    if profile is not None:
+        sections.append(_format_generation_profile(result["profile_comparison"]))
     sections.extend(_generation_sections(package))
     if "archive_sha256" in result:
         sections.append("ZIP SHA-256: " + result["archive_sha256"])
