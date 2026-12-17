@@ -507,10 +507,6 @@ class SelectionSession:
             mandatory = [answer for answer in active.values()
                          if answer.strength == "mandatory"
                          and answer.state != "no_preference"]
-        remaining = {candidate.id for candidate in self.snapshot.candidates
-                     if candidate.kind == "license" and candidate.state == "active"
-                     and all(_evaluate_one(candidate, answer, include_evidence=False)["outcome"] != "conflict"
-                             for answer in mandatory)}
         answer = active[attribute_id]
         if revising_dimension is not None:
             # Withdraw only this dimension for the revision probe. Other
@@ -525,9 +521,13 @@ class SelectionSession:
         current = answer.context
         values: dict[str, set[str]] = {}
         for candidate in self.snapshot.candidates:
-            if candidate.id not in remaining:
+            facts = candidate.facts.get(attribute_id)
+            if not facts or candidate.kind != "license" or candidate.state != "active":
                 continue
-            for fact in candidate.facts.get(attribute_id, ()):
+            if any(_evaluate_one(candidate, requirement, include_evidence=False)["outcome"] == "conflict"
+                   for requirement in mandatory):
+                continue
+            for fact in facts:
                 if fact.state in {"unresolved", "not_addressed"}:
                     continue
                 # Scoped absence can be the only finding that names a
@@ -731,6 +731,9 @@ class SelectionSession:
         }
 
     def inspect_candidates(self):
+        return self._candidate_records(include_evidence=True)
+
+    def _candidate_records(self, *, include_evidence):
         active = self._active_answers()
         population = [item for item in self.snapshot.candidates
                       if item.kind == "license" and item.state == "active"]
@@ -738,7 +741,13 @@ class SelectionSession:
         substantive = {key: answer for key, answer in active.items()
                        if answer.state != "no_preference"}
         for candidate in population:
-            evaluations = {key: _evaluate_one(candidate, answer)
+            # Progress needs only IDs and tiers. Absence of all facts can
+            # never eliminate a candidate, even for mandatory answers.
+            if not include_evidence and not candidate.facts:
+                records.append({"id": candidate.id,
+                                "tier": "unresolved" if substantive else "unassessed"})
+                continue
+            evaluations = {key: _evaluate_one(candidate, answer, include_evidence=include_evidence)
                            for key, answer in active.items()}
             mandatory = [(active[key], evaluation) for key, evaluation in evaluations.items()
                          if active[key].strength == "mandatory" and active[key].state != "no_preference"]
@@ -763,6 +772,9 @@ class SelectionSession:
                 tier = "preference_conflict"
             else:
                 tier = "demonstrated"
+            if not include_evidence:
+                records.append({"id": candidate.id, "tier": tier})
+                continue
             record = {
                 "id": candidate.id, "name": candidate.name, "edition": candidate.edition,
                 "identifiers": list(candidate.identifiers), "tier": tier,
@@ -774,7 +786,7 @@ class SelectionSession:
                 "evaluations": evaluations,
             }
             records.append(record)
-        return sorted(records, key=_evidence_rank_key)
+        return sorted(records, key=_evidence_rank_key) if include_evidence else records
 
     def _score_question(self, definition: AttributeDefinition, candidates: list[dict]):
         if not candidates:
@@ -796,17 +808,22 @@ class SelectionSession:
         for record in candidates:
             candidate = by_id[record["id"]]
             facts = candidate.facts.get(definition.id, ())
+            qualified = [fact for fact in facts
+                         if fact.state not in {"unresolved", "not_addressed", "inapplicable"}]
+            if not any(_usable_for_default_question(fact) for fact in qualified):
+                # Retain the full population in the denominator. Only a
+                # scoped finding contributes signal here, never a known vote.
+                scoped_candidates += bool(qualified)
+                states.append(None)
+                continue
             # The key is the actual evaluator's result for every reachable
             # answer, including documented conditional choices. Raw claim
             # predicates can differ while producing the same user outcome.
             outcomes = tuple(_evaluate_one(candidate, answer, include_evidence=False)["outcome"]
                              for answer in probes)
-            qualified = [fact for fact in facts
-                         if fact.state not in {"unresolved", "not_addressed", "inapplicable"}]
-            usable = [fact for fact in qualified if _usable_for_default_question(fact)]
-            state = outcomes if usable and any(
+            state = outcomes if any(
                 outcome not in {"unknown", "inapplicable"} for outcome in outcomes) else None
-            if state is None and qualified and len(usable) < len(qualified):
+            if state is None and any(not _usable_for_default_question(fact) for fact in qualified):
                 scoped_candidates += 1
             states.append(state)
         total_pairs = max(1, len(states) * (len(states) - 1) / 2)
@@ -918,12 +935,17 @@ class SelectionSession:
         return best
 
     def next_question(self):
+        return self._next_question(None)
+
+    def _next_question(self, records):
         applicability = self._next_applicability_question()
         if applicability is not None:
             return applicability
         active = self._active_answers()
         states = {key: answer.state for key, answer in active.items()}
-        candidates = [item for item in self.inspect_candidates() if item["tier"] != "excluded"]
+        if records is None:
+            records = self._candidate_records(include_evidence=False)
+        candidates = [item for item in records if item["tier"] != "excluded"]
         direct_scores = {}
         unlock_scores = {}
 
@@ -975,10 +997,12 @@ class SelectionSession:
                 "scoped_candidates": chosen["scoped_candidates"]}
 
     def progress(self):
-        records = self.inspect_candidates()
+        return self._progress(self._candidate_records(include_evidence=False))
+
+    def _progress(self, records):
         eligible = [item for item in records if item["tier"] != "excluded"]
         active = self._active_answers()
-        next_question = self.next_question()
+        next_question = self._next_question(records)
         return {
             "knowledge_revision": self.snapshot.revision,
             "knowledge_qualification": self.snapshot.qualification,
@@ -1055,7 +1079,7 @@ class SelectionSession:
                     single_revision_suffices = True
                     break
         return {
-            **self.progress(),
+            **self._progress(records),
             "status": ("no_substantive_answers" if not substantive
                        else "unverified_archive" if self.snapshot.qualification == "archive-observation"
                        else "no_candidate" if not eligible else "unique_supported" if unique
