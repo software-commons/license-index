@@ -771,7 +771,15 @@ class QuestionnaireTests(unittest.TestCase):
         current.revise("category:warranty", "specify")
         self.assertEqual(current.next_question()["id"], "warranty")
         current.answer("warranty", "no_preference")
-        self.assertEqual(current.next_question()["id"], "warranty")
+        resolution = current.next_question()
+        self.assertEqual(resolution["kind"], "resolution")
+        self.assertEqual(resolution["question_ids"], ["warranty", "usage"])
+        self.assertIn("no preference", resolution["text"])
+        current.revise("usage", "no_preference")
+        self.assertFalse(any(issue.get("id") == "require-warranty-answer"
+                             for issue in current.analyze()["issues"]))
+        current.revise("usage", "permit")
+        self.assertEqual(current.next_question(), resolution)
         self.assertTrue(any(issue.get("id") == "require-warranty-answer"
                             for issue in current.analyze()["issues"]))
         for category in current.categories:

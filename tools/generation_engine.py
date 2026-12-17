@@ -365,6 +365,17 @@ class GenerationSession:
                                 "question_ids": sorted(set(definition.activate_when)
                                                        | set(definition.activate_any)),
                                 "options": ["revise"]}
+                    if identifier in self._active_records():
+                        # No preference is a valid recorded answer but cannot
+                        # satisfy a rule that needs an explicit decision.
+                        triggers = [attribute for attribute, _ in rule["when"]]
+                        return {"id": f"resolve:{rule['id']}:{identifier}",
+                                "kind": "resolution",
+                                "text": (rule["message"] + " You chose no preference. "
+                                         "Set an explicit answer or revise the choice "
+                                         "that requires it."),
+                                "question_ids": list(dict.fromkeys([identifier, *triggers])),
+                                "options": ["revise", "remove"]}
                     question = self._question(definition)
                     question["reason"] = rule["message"]
                     return question
