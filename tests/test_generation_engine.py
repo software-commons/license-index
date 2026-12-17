@@ -100,6 +100,32 @@ def unqualified_shipped_library(data):
                           "clauses": [], "rules": [], "equivalences": []})
 
 
+class WordingGuidanceTests(unittest.TestCase):
+    def test_scope_hint_keeps_all_choices_and_does_not_claim_completeness(self):
+        from tools.licensing_cli import _generation_wording_hint
+        s = session()
+        q = s._question(s.by_id["usage"])
+        before = s.specification()
+        hint = _generation_wording_hint(q, s)
+        self.assertIn("Permit running the software", hint)
+        self.assertIn("must also fit", hint)
+        self.assertNotIn("prohibit", hint)
+        self.assertIn("prohibit", q["options"])
+        self.assertEqual(s.specification(), before)
+        self.assertIsNone(_generation_wording_hint({"kind": "category"}, s))
+
+    def test_scope_hint_excludes_unassessed_dimensions_and_expired_reuse(self):
+        from tools.licensing_cli import _generation_wording_hint
+        from unittest.mock import patch
+        s = session()
+        q = s._question(s.by_id["usage"])
+        with patch.object(ClauseLibrary, "_reuse_current", return_value=False):
+            self.assertIn("No clause", _generation_wording_hint(q, s))
+        scoped = GenerationSession(definitions(), library(), context={"jurisdiction": "AU"},
+                                   knowledge_revision=REVISION, allow_synthetic=True)
+        self.assertIn("No clause", _generation_wording_hint(q, scoped))
+
+
 class QuestionnaireTests(unittest.TestCase):
     def test_supporting_text_requires_an_operative_parent(self):
         support = clause("coverage-form", "Coverage: src/main.py", [])

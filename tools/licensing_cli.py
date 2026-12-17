@@ -1154,6 +1154,35 @@ def _preview_generation_files(session):
         _print_line("No installable ZIP is available for these choices.")
 
 
+def _generation_wording_hint(question, session):
+    """Report clause inventory without predicting a successful composition."""
+    if question["kind"] != "attribute":
+        return None
+    from .clause_library import _selected_scope_applies
+
+    context = session.context
+    dimensions = set(context)
+    if context.get("material") == "software":
+        dimensions.discard("material")
+    choices = set()
+    with session.library.composition_guard():
+        for row in session.library.clauses.values():
+            if (not all(context.get(k) == v for k, v in row["applicability"].items())
+                    or not _selected_scope_applies(row["selected_scope"], context)
+                    or dimensions - row["applicability"].keys() - row["selected_scope"].keys()
+                    or not session.library._reuse_current(row)):
+                continue
+            choices.update(state for key, state in row["expresses"] if key == question["id"])
+    labels = [question.get("option_labels", {}).get(
+        option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
+        for option in question["options"] if option in choices]
+    if not labels:
+        return ("No clause is available for this question in the current session and scope. "
+                "You can still record your preference.")
+    return ('This scope has wording for ' + ', '.join(f'"{label}"' for label in labels)
+            + ". Other choices and details must also fit before a draft is available.")
+
+
 def _show_generation_question(question, session):
     """Display the engine's question and the exact identifiers usable in revisions."""
     _print_line(question.get("text", question.get("question", "")))
@@ -1173,6 +1202,9 @@ def _show_generation_question(question, session):
             if rule in session.attestations:
                 _print_line(f"  To revisit your declaration, remove attestation:{rule}")
         return
+    hint = _generation_wording_hint(question, session)
+    if hint:
+        _print_line(hint)
     _print_line("Question ID: " + question["id"])
     for number, option in enumerate(question.get("options", ()), 1):
         label = question.get("option_labels", {}).get(

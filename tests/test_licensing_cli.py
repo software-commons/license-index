@@ -1984,6 +1984,8 @@ class LicensingCliTests(unittest.TestCase):
         definition = AttributeDefinition(id="share", category="synthetic", complexity=1,
                                          question="Allow sharing?", options=("permit", "no_preference"))
         session = SimpleNamespace(by_id={"share": definition}, answers={"share": {"decision": "permit"}},
+                                  context={"material": "software"},
+                                  library=ClauseLibrary(json.loads(TEST_GENERATION_PROVENANCE["clauses_bytes"])),
                                   attestations={"authority": "cannot_confirm"})
         prompt = {"kind": "attribute", "id": "share", "text": definition.question,
                   "reason": "Required by distribution.", "options": definition.options,
@@ -1993,6 +1995,7 @@ class LicensingCliTests(unittest.TestCase):
             _show_generation_question({"id": "unsupported:authority", "kind": "unsupported",
                                        "text": "Review authority.", "question_ids": ["share"]}, session)
         lines = [call.args[0].strip() for call in printed.call_args_list]
+        self.assertTrue(any(line.startswith("No clause is available") for line in lines))
         self.assertIn("Why: Required by distribution.", lines)
         self.assertIn("Recipients may pass copies on.", lines)
         self.assertIn("share [permit]  Allow sharing?", lines)
