@@ -835,6 +835,10 @@ def _format_selection(result):
                 for evaluation in item["evaluations"].values():
                     for evidence in evaluation["evidence"]:
                         _append_evaluated_evidence(lines, evidence, evidence_label)
+    peers = result.get("best_supported", ())
+    if len(peers) >= 2 and qualification != "synthetic":
+        lines.append("Compare recorded findings: license-index choose --policy PATH "
+                     f"--profile {peers[0]['id']} --against {peers[1]['id']}")
     if result["uncertain_alternatives_count"]:
         lines.append(f"{result['uncertain_alternatives_count']} candidates still have material uncertainty.")
     if result["front_runners"] and len(result["front_runners"]) > 1:
@@ -855,11 +859,48 @@ def _format_selection(result):
     return "\n".join(lines)
 
 
+def _format_profile_comparison(result, *, detailed):
+    data = _terminal_safe_data(result)
+    lines = [f"Knowledge: {data['knowledge_revision']} [{data['knowledge_qualification']}]"]
+    if data["knowledge_qualification"] == "archive-observation":
+        lines.append("Unverified archive observations. Use --policy to verify the selected evidence.")
+    if data["question_vocabulary_qualification"] == "frozen-source-unselected":
+        lines.append("The question wording has no selected SCES claim of its own.")
+    for label, side in (("A", "left"), ("B", "right")):
+        item = data[side]
+        lines.append(f"{label}  {item['name']}  {item['edition'] or ''} ({item['candidate_id']})")
+    for row in data["rows"]:
+        lines.append(f"{row['attribute_id']}  [{row['comparison'].replace('_', ' ')}]  {row['question']}")
+        for label, side in (("A", "left"), ("B", "right")):
+            cell = row[side]
+            states = ", ".join(fact["state"] for fact in cell["facts"]) or "no fact"
+            scope = ", ".join(cell["required_context_dimensions"])
+            lines.append(f"  {label}  {states}" + (f"  (context: {scope})" if scope else ""))
+            if detailed:
+                for fact in cell["facts"]:
+                    _append_evaluated_evidence(lines, {**fact, "evaluation_outcome": fact["state"]},
+                                               "Source claim")
+    if not detailed:
+        lines.append("Add --attribute ID to inspect both sets of claims, conditions and limits.")
+    lines.append(data["coverage_note"])
+    return "\n".join(lines)
+
+
 def choose_command(catalog, args):
+    against = getattr(args, "against", None)
+    attribute = getattr(args, "attribute", None)
+    require(against is None or getattr(args, "profile", None) is not None,
+            "--against requires --profile")
+    require(attribute is None or against is not None, "--attribute requires --profile and --against")
+    if getattr(args, "profile", None) is not None:
+        require(args.answers is None, "--profile cannot be combined with --answers")
     snapshot, provenance = load_knowledge(catalog, args.policy)
     session = SelectionSession(snapshot)
     if getattr(args, "profile", None) is not None:
-        require(args.answers is None, "--profile cannot be combined with --answers")
+        if against is not None:
+            comparison = session.compare_profiles(args.profile, against, attribute_id=attribute)
+            return comparison, None if args.json else _format_profile_comparison(
+                comparison, detailed=attribute is not None)
         profile = session.inspect_profile(args.profile)
         if args.json:
             return profile, None

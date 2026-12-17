@@ -94,6 +94,10 @@ def parser():
         if command == "choose":
             sub.add_argument("--profile", metavar="CANONICAL_ID",
                              help="inspect attribute evidence cells for one exact active license")
+            sub.add_argument("--against", metavar="CANONICAL_ID",
+                             help="compare the profile to another active license in the same release")
+            sub.add_argument("--attribute", metavar="ID",
+                             help="show the detailed evidence for one question in a profile comparison")
         if command == "generate":
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),

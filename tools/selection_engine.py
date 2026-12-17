@@ -730,6 +730,66 @@ class SelectionSession:
             "coverage_note": "Fact presence does not establish a general right, actual work adoption, or a complete decision-grade profile.",
         }
 
+    def compare_profiles(self, left_id: str, right_id: str, *, attribute_id=None):
+        """Compare recorded observations without inferring equivalence or compatibility."""
+        require(left_id != right_id, "choose two distinct canonical licenses")
+        left, right = self.inspect_profile(left_id), self.inspect_profile(right_id)
+        if attribute_id is not None:
+            require(attribute_id in self.definitions, "unknown comparison attribute")
+        candidates = {item.id: item for item in self.snapshot.candidates}
+        rows = []
+        for a, b in zip(left["cells"], right["cells"], strict=True):
+            key = a["attribute_id"]
+            if attribute_id is not None and key != attribute_id:
+                continue
+            # Keep each finding paired with its own conditions and scope. Two
+            # editions can swap source and binary duties with identical state sets.
+            def observations(candidate_id, *, split_name=False):
+                candidate = candidates[candidate_id]
+
+                def wording(value):
+                    # Splitting preserves the number and position of every name.
+                    # Never replace source text or use this display grouping in ranking.
+                    return tuple(value.split(candidate.name)) if split_name and candidate.name else value
+
+                return [(fact.state, tuple(sorted(_required_context(fact).items())),
+                         tuple(map(wording, fact.conditions)), wording(fact.statement),
+                         tuple(map(wording, fact.limitations))) for fact in candidate.facts.get(key, ())]
+
+            x, y = observations(left_id), observations(right_id)
+            if not x or not y:
+                status = "both_missing" if not x and not y else "evidence_gap"
+            elif {v[0] for v in x} != {v[0] for v in y}:
+                status = "different_states"
+            elif Counter(v[:2] for v in x) != Counter(v[:2] for v in y):
+                status = "different_scopes"
+            elif Counter(x) == Counter(y):
+                status = "same_recorded_pattern"
+            elif Counter(observations(left_id, split_name=True)) == Counter(
+                    observations(right_id, split_name=True)):
+                status = "candidate_name_only_in_wording"
+            elif Counter(v[:3] for v in x) != Counter(v[:3] for v in y):
+                status = "different_conditions"
+            else:
+                status = "different_statements_or_limits"
+            rows.append({"attribute_id": key, "question": a["question"], "comparison": status,
+                         "left": a, "right": b})
+        identity = ("candidate_id", "name", "edition", "identifiers")
+        return {
+            "knowledge_revision": left["knowledge_revision"],
+            "knowledge_qualification": left["knowledge_qualification"],
+            "question_vocabulary_qualification": left["question_vocabulary_qualification"],
+            "left": {k: left[k] for k in identity},
+            "right": {k: right[k] for k in identity},
+            "counts": dict(Counter(row["comparison"] for row in rows)),
+            "rows": rows,
+            "coverage_note": (
+                "Comparison uses recorded states, required contexts, conditions, statements and limits. "
+                "Read the statements and limits before applying them. Differences can reflect "
+                "wording or scope. Matching patterns do not establish legal equivalence or "
+                "compatibility. Missing or unresolved evidence leaves the answer open."),
+        }
+
     def inspect_candidates(self):
         return self._candidate_records(include_evidence=True)
 

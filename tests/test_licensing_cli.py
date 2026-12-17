@@ -1347,6 +1347,68 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("1 excluded", human)
         self.assertNotIn("No further question can distinguish", human)
 
+    def test_compare_exact_profiles_preserves_distinct_routes_and_missing_evidence(self):
+        def scoped(state, activity):
+            return {"state": state, "applicability": {"activity": activity},
+                    "statement": "Terms\x1b[H for " + activity}
+        definitions = tuple(AttributeDefinition(
+            id=k, category="synthetic", question=f"Allow {k}?", complexity=1,
+            options=("permit", "prohibit", "conditional", "no_preference"))
+            for k in ("routes", "ordinary", "conditions", "unknown", "empty", "same", "name", "terms"))
+        source = scoped("permit", "source")
+        binary = scoped("prohibit", "binary")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (
+            {"id": "a", "name": "First", "edition": "1", "facts": {
+                "routes": [source, binary], "ordinary": "unresolved",
+                "conditions": {"state": "conditional", "conditions": ["credit"]},
+                "unknown": "not_addressed", "same": [source, binary],
+                "name": {"state": "permit", "conditions": ["Only First applies"]},
+                "terms": {"state": "permit", "statement": "Limited use"}}},
+            {"id": "b", "name": "Second", "edition": "2", "facts": {
+                "routes": [scoped("permit", "binary"), scoped("prohibit", "source")],
+                "ordinary": "permit",
+                "conditions": {"state": "conditional", "conditions": ["notice"]},
+                "same": [binary, source],
+                "name": {"state": "permit", "conditions": ["Only Second applies"]},
+                "terms": {"state": "permit", "statement": "Use is allowed"}}},
+        ))
+        def run(*options):
+            args = parser().parse_args(["choose", *options])
+            with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})):
+                return choose_command(SimpleNamespace(root=ROOT), args)
+        pair = ("--profile", "a", "--against", "b")
+        data, overview = run(*pair)
+        self.assertEqual([row["comparison"] for row in data["rows"]], [
+            "different_scopes", "different_states", "different_conditions",
+            "evidence_gap", "both_missing", "same_recorded_pattern",
+            "candidate_name_only_in_wording", "different_statements_or_limits"])
+        self.assertIn("no fact", overview)
+        self.assertIn("--attribute", overview)
+        self.assertEqual(data["right"]["edition"], "2")
+        self.assertEqual(data["rows"][3]["left"]["facts"][0]["state"], "not_addressed")
+        self.assertEqual(data["rows"][3]["right"]["facts"], [])
+        selected, details = run(*pair, "--attribute", "routes")
+        self.assertEqual(selected["rows"], data["rows"][:1])
+        self.assertIn("Terms\\u001b[H for binary", details)
+        self.assertNotIn("\x1b", details)
+        self.assertIn("source", details)
+        self.assertIn("Condition: credit", run(*pair, "--attribute", "conditions")[1])
+        self.assertEqual(run(*pair, "--json"), (data, None))
+        for options in (("--against", "b"), ("--profile", "a", "--attribute", "routes"),
+                        (*pair, "--answers", "unused.json"), (*pair, "--attribute", "absent"),
+                        ("--profile", "a", "--against", "a"), ("--profile", "a", "--against", "z")):
+            with self.subTest(options=options), self.assertRaises(DataError):
+                run(*options)
+
+        archive_ids = ("00000000000040008000000000000000", "00000000000040008000000000000001")
+        snapshot = KnowledgeSnapshot(
+            REVISION, definitions, tuple(LicenseCandidate(key, name, "1", (), {})
+                                         for key, name in zip(archive_ids, ("First", "Second"))),
+            "archive-observation", "a" * 40)
+        archived, human = run("--profile", archive_ids[0], "--against", archive_ids[1])
+        self.assertIn("Unverified archive observations", human)
+        self.assertEqual(archived["knowledge_qualification"], "archive-observation")
+
     def test_choose_profile_mode_reports_exact_candidate_coverage(self):
         parsed = parser().parse_args(["choose", "--profile", "one", "--json"])
         self.assertEqual(parsed.profile, "one")
