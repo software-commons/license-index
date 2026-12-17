@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 4820,
-      "recorded_independently_reviewed_claims": 3689,
+      "recorded_claim_revisions": 5150,
+      "recorded_independently_reviewed_claims": 4019,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 3366,
+      "selected_claims": 3696,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-16",
-  "method": "Reconcile the 3,366 selected claims with the recorded SCES inventory and current registry. Since the 0.2.87 checkpoint the catalog includes the zlib v1.4 publisher lead, its license identity, three clause identities and the composition profile. The 0.2.96 selection adds the reviewed PolyForm Internal Use and Free Trial profiles, retaining their scoped conditions and unresolved questions.",
+  "method": "Reconcile 3,696 selected claims after five independently reviewed PolyForm and OpenLDAP profiles.",
   "predecessor": {
-    "commit": "cf710b45b5527dec8d84939e056c8e376e47ba5c",
-    "sha256": "676037bdf69f24fcd426a401b515f273e1390029697fc97be98f23cc0559d2f8",
-    "snapshot": "registry/coverage/snapshots/2026-12-15-mit0-full-profile-selected-0-2-87.json"
+    "commit": "3ae38182c9154ccfbfec982c0df7cefae9cdc78d",
+    "sha256": "3bcbe6f76dc4b0255b70bbdbfc619dbcfd78392dc51e022e4be359773bf77206",
+    "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-96.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-96.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-97.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
