@@ -1049,6 +1049,25 @@ def _complete_generation_scope(library, context):
             context[key] = values[number - 1]
 
 
+def _preview_generation(package):
+    """Show the actual draft and risk disclosures while answers are editable."""
+    _print_line("Draft status: " + package["status"])
+    if package["LICENSE"]:
+        _print_line("Read the complete terms. A clause can include details beyond your answers.")
+        for line in package["LICENSE"].split("\n"):
+            _print_line(line)
+    else:
+        _print_line("No license text is ready. Your current choices follow.")
+        for line in package["summary.txt"].split("\n"):
+            _print_line(line)
+    review = package["review.json"]
+    for item in (*review["issues"], *review["risks"]):
+        _print_line("Review: " + item["message"])
+    for item in (*review["unsupported_provisions"], *review["clause_conflicts"]):
+        _print_line("Review: " + (item.get("reason") or item.get("message")
+                                  or json.dumps(item, ensure_ascii=False)))
+
+
 def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
     from .clause_library import ClauseLibrary
@@ -1099,7 +1118,7 @@ def generate_command(catalog, args):
                parameters=action.get("parameters"))
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
-                    "'remove QUESTION', or 'done' to preview.")
+                    "'remove QUESTION', 'preview' to review without finishing, or 'done' to finish.")
 
         def parse_value(question_id, raw):
             if question_id.startswith("parameter:"):
@@ -1126,6 +1145,9 @@ def generate_command(catalog, args):
                 raise DataError("enter a number for this detail") from error
 
         def apply_revision_command(response):
+            if response == "preview":
+                _preview_generation(session.package())
+                return True
             try:
                 if response.startswith("remove "):
                     update = session.remove(response.split(maxsplit=1)[1])
@@ -1147,11 +1169,13 @@ def generate_command(catalog, args):
             if question is None:
                 if not (session.answers or session.category_answers):
                     break
-                response = _read_line("No further question. Revise, remove, or type done:")
+                if args.write:
+                    _preview_generation(session.package())
+                response = _read_line("No further question. Revise, remove, preview, or type done:")
                 if response == "done":
                     break
                 require(apply_revision_command(response),
-                        "type revise QUESTION STATE, remove QUESTION, or done")
+                        "type revise QUESTION STATE, remove QUESTION, preview, or done")
                 continue
             _print_line(question.get("text", question.get("question", "")))
             if question.get("kind") in {"resolution", "unsupported"}:
@@ -1162,7 +1186,7 @@ def generate_command(catalog, args):
                 if response == "done":
                     break
                 require(apply_revision_command(response),
-                        "type revise QUESTION STATE, remove QUESTION, or done")
+                        "type revise QUESTION STATE, remove QUESTION, preview, or done")
                 continue
             for number, option in enumerate(question.get("options", ()), 1):
                 label = question.get("option_labels", {}).get(

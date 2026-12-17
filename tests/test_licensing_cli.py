@@ -360,6 +360,31 @@ class LicensingCliTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "escapes its storage root"):
                 load_knowledge(SimpleNamespace(root=root), policy=None)
 
+    def test_interactive_preview_preserves_pending_question_and_never_installs(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._read_line", side_effect=["preview", "done"]),
+              patch("tools.licensing_cli._print_line") as display,
+              patch.object(GenerationSession, "install_archive") as install):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        install.assert_not_called()
+        lines = [call.args[0] for call in display.call_args_list if call.args]
+        self.assertIn("Draft status: " + result["package"]["status"], lines)
+        self.assertEqual(lines.count(result["next_question"]["text"]), 2)
+
+    def test_ready_preview_discloses_actual_terms_and_risks(self):
+        from tools.licensing_cli import _preview_generation
+        draft = {"status": "ready", "LICENSE": "Grant\nAdditional condition",
+                 "review.json": {"issues": [], "risks": [{"message": "Check scope"}],
+                                 "unsupported_provisions": [], "clause_conflicts": []}}
+        with patch("tools.licensing_cli._print_line") as display:
+            _preview_generation(draft)
+        self.assertEqual([c.args[0] for c in display.call_args_list][-3:],
+                         ["Grant", "Additional condition", "Review: Check scope"])
+
     def test_generate_default_output_is_a_complete_package_archive(self):
         parsed = parser().parse_args(["generate"])
         self.assertEqual(parsed.output, Path("license-index-package.zip"))
