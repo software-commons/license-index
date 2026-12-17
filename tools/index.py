@@ -103,6 +103,8 @@ def parser():
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),
                              help="complete deterministic ZIP package path")
             sub.add_argument("--archive", type=Path, help="alternative ZIP package path")
+            sub.add_argument("--expect-sha256", metavar="DIGEST",
+                             help="write only the exact ZIP from an earlier ready preview")
             sub.add_argument("--write", action="store_true", help="install the previewed package")
             sub.add_argument("--force", action="store_true",
                              help="replace an existing ZIP package while preserving the previous file")

@@ -1109,6 +1109,30 @@ def _preview_generation(package):
                                   or json.dumps(item, ensure_ascii=False)))
 
 
+def _generation_sections(package):
+    sections = []
+    for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
+        value = package[name]
+        sections.append(f"--- {name} ---\n"
+                        + (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)))
+    if package.get("existing_alternatives"):
+        sections.append("Existing qualified alternatives: "
+                        + json.dumps(package["existing_alternatives"], ensure_ascii=False))
+    return sections
+
+
+def _preview_generation_files(session):
+    package, digest = session.preview_archive()
+    _print_line("Package status: " + package["status"])
+    for section in _generation_sections(package):
+        for line in section.split("\n"):
+            _print_line(line)
+    if package["status"] == "ready":
+        _print_line("ZIP SHA-256: " + digest)
+    else:
+        _print_line("No installable ZIP is available for these choices.")
+
+
 def _show_generation_question(question, session):
     """Display the engine's question and the exact identifiers usable in revisions."""
     _print_line(question.get("text", question.get("question", "")))
@@ -1140,6 +1164,11 @@ def _show_generation_question(question, session):
 
 def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
+    expected = getattr(args, "expect_sha256", None)
+    if expected is not None:
+        require(args.write, "--expect-sha256 requires --write")
+        require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected),
+                "--expect-sha256 requires 64 lowercase hexadecimal characters")
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
     library_data = json.loads(provenance["clauses_bytes"])
@@ -1188,7 +1217,7 @@ def generate_command(catalog, args):
                parameters=action.get("parameters"))
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
-                    "'remove QUESTION', 'preview' to review without finishing, or 'done' to finish.")
+                    "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
 
         def parse_value(question_id, raw):
             if question_id.startswith("parameter:"):
@@ -1215,6 +1244,9 @@ def generate_command(catalog, args):
                 raise DataError("enter a number for this detail") from error
 
         def apply_revision_command(response):
+            if response == "package":
+                _preview_generation_files(session)
+                return True
             if response == "preview":
                 _preview_generation(session.package())
                 return True
@@ -1241,15 +1273,15 @@ def generate_command(catalog, args):
                     break
                 if args.write:
                     _preview_generation(session.package())
-                response = _read_line("No further question. Revise, remove, preview, or type done:")
+                response = _read_line("No further question. Revise, remove, preview, package, or type done:")
                 if response == "done":
                     break
                 if not apply_revision_command(response):
-                    _print_line("Type revise QUESTION STATE, remove QUESTION, preview, or done.")
+                    _print_line("Type revise QUESTION STATE, remove QUESTION, preview, package, or done.")
                 continue
             _show_generation_question(question, session)
             if question.get("kind") in {"resolution", "unsupported"}:
-                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', 'preview', or 'done':")
+                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', 'preview', 'package', or 'done':")
                 if response == "done":
                     break
                 if not apply_revision_command(response):
@@ -1264,14 +1296,14 @@ def generate_command(catalog, args):
                 if question.get("options"):
                     decision = _option_choice(question, response)
                 else:
-                    decision = parse_value(question["id"], response)
+                    decision = parse_value(question["id"], response.removeprefix("value "))
                 update = session.answer(question["id"], decision)
             except (DataError, GenerationError) as error:
                 _print_line("Invalid answer: " + str(error))
                 continue
             for notice in update["new_notifications"]:
                 _print_line("Review: " + notice["message"])
-    package = session.package()
+    package, digest = (session.package(), None) if args.write else session.preview_archive()
     result = {"package": package, "next_question": session.next_question(),
               "knowledge_revision": snapshot.revision,
               "knowledge_qualification": snapshot.qualification}
@@ -1280,9 +1312,14 @@ def generate_command(catalog, args):
     if args.write:
         target = args.archive if args.archive is not None else args.output
         result["installation"] = session.install_archive(
-            target, force=args.force, source_root=catalog.root)
+            target, force=args.force, source_root=catalog.root,
+            **({"expected_sha256": expected} if expected is not None else {}))
+        if "sha256" in result["installation"]:
+            result["archive_sha256"] = result["installation"]["sha256"]
     elif args.archive is not None:
         raise DataError("--archive requires --write")
+    elif package["status"] == "ready":
+        result["archive_sha256"] = digest
     sections = [f"Generation status: {package['status']}",
                 f"Knowledge release: {_terminal_safe_text(snapshot.revision)}"]
     if snapshot.qualification == "archive-observation":
@@ -1291,13 +1328,9 @@ def generate_command(catalog, args):
         sections.append("This qualified release predates the question catalog; no reusable clause is selected.")
     elif snapshot.question_vocabulary_qualification == "frozen-source-unselected":
         sections.append("The question wording matches the release source, but has no selected SCES claim of its own.")
-    for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
-        value = package[name]
-        sections.append(f"--- {name} ---\n"
-                        + (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)))
-    if package.get("existing_alternatives"):
-        sections.append("Existing qualified alternatives: "
-                        + json.dumps(package["existing_alternatives"], ensure_ascii=False))
+    sections.extend(_generation_sections(package))
+    if "archive_sha256" in result:
+        sections.append("ZIP SHA-256: " + result["archive_sha256"])
     if "installation" in result:
         sections.append("Installation: " + json.dumps(result["installation"], ensure_ascii=False))
     return result, "\n\n".join(sections)

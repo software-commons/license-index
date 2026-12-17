@@ -365,7 +365,7 @@ class LicensingCliTests(unittest.TestCase):
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
         with (patch("tools.licensing_cli.load_knowledge",
                     return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
-              patch("tools.licensing_cli._read_line", side_effect=["preview", "done"]),
+              patch("tools.licensing_cli._read_line", side_effect=["preview", "package", "done"]),
               patch("tools.licensing_cli._print_line") as display,
               patch.object(GenerationSession, "install_archive") as install):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
@@ -373,7 +373,52 @@ class LicensingCliTests(unittest.TestCase):
         install.assert_not_called()
         lines = [call.args[0] for call in display.call_args_list if call.args]
         self.assertIn("Draft status: " + result["package"]["status"], lines)
-        self.assertEqual(lines.count(result["next_question"]["text"]), 2)
+        self.assertEqual(lines.count(result["next_question"]["text"]), 3)
+        for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
+            self.assertIn(f"--- {name} ---", lines)
+        self.assertNotIn("archive_sha256", result)
+        self.assertIn("No installable ZIP is available for these choices.", lines)
+
+    def test_interactive_generate_can_enter_command_words_literally(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        question = {"id": "variable:NAME", "text": "Enter name", "kind": "variable"}
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._read_line",
+                    side_effect=["value package", "value value package", "value done", "done"]),
+              patch("tools.licensing_cli._print_line"),
+              patch.object(GenerationSession, "next_question", return_value=question),
+              patch.object(GenerationSession, "answer",
+                           return_value={"new_notifications": []}) as answer):
+            generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        self.assertEqual([call.args[1] for call in answer.call_args_list],
+                         ["package", "value package", "done"])
+
+    def test_generate_requires_valid_digest_and_write_before_loading(self):
+        for suffix, message in (([], "requires --write"), (["--write"], "64 lowercase")):
+            args = parser().parse_args(["generate", "--expect-sha256", "abcd", *suffix])
+            with patch("tools.licensing_cli.load_knowledge") as loader:
+                with self.assertRaisesRegex(DataError, message):
+                    generate_command(SimpleNamespace(root=ROOT), args)
+                loader.assert_not_called()
+
+    def test_generate_propagates_reviewed_digest(self):
+        digest = "a" * 64
+        args = parser().parse_args(["generate", "--expect-sha256", digest, "--write",
+                                    "--answers", "example.json"])
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), (), revision=REVISION)
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._answer_actions", return_value=[]),
+              patch.object(GenerationSession, "install_archive",
+                           return_value={"sha256": digest}) as installer):
+            result, _ = generate_command(SimpleNamespace(root=ROOT), args)
+        installer.assert_called_once_with(args.output, force=False, source_root=ROOT,
+                                          expected_sha256=digest)
+        self.assertEqual(result["archive_sha256"], digest)
 
     def test_ready_preview_discloses_actual_terms_and_risks(self):
         from tools.licensing_cli import _preview_generation

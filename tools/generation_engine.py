@@ -1081,8 +1081,16 @@ class GenerationSession:
     to_dict = state
     result = package
 
-    def _package_files(self, *, allow_synthetic=False):
-        package = self.package()
+    def preview_archive(self):
+        """Return a preview and optional ready ZIP digest from the same composition."""
+        with self.library.composition_guard():
+            package = self.package()
+            if package["status"] != "ready":
+                return package, None
+            data, _ = self._archive_from_package_locked(package)
+            return package, sha256(data).hexdigest()
+
+    def _package_files(self, package, *, allow_synthetic=False):
         permitted = {"ready"} | ({"synthetic-test-only"} if allow_synthetic else set())
         _check(package["status"] in permitted, "package is incomplete or unsupported")
         from .generated_schema import validate_generated_package
@@ -1105,7 +1113,10 @@ class GenerationSession:
             return data
 
     def _package_archive_locked(self, *, allow_synthetic=False):
-        files, clause_ids = self._package_files(allow_synthetic=allow_synthetic)
+        return self._archive_from_package_locked(self.package(), allow_synthetic=allow_synthetic)
+
+    def _archive_from_package_locked(self, package, *, allow_synthetic=False):
+        files, clause_ids = self._package_files(package, allow_synthetic=allow_synthetic)
         buffer = BytesIO()
         with ZipFile(buffer, "w") as archive:
             for name, content in files.items():
@@ -1119,18 +1130,25 @@ class GenerationSession:
         return buffer.getvalue(), clause_ids
 
     def install_archive(self, output: Path, *, force=False, dry_run=False,
-                        allow_synthetic=False, source_root: Path | None = None):
+                        allow_synthetic=False, source_root: Path | None = None,
+                        expected_sha256: str | None = None):
         """Publish the whole package as one protected atomic file write."""
         with self.library.composition_guard():
             return self._install_archive_locked(
                 output, force=force, dry_run=dry_run,
-                allow_synthetic=allow_synthetic, source_root=source_root)
+                allow_synthetic=allow_synthetic, source_root=source_root,
+                expected_sha256=expected_sha256)
 
     def _install_archive_locked(self, output: Path, *, force=False, dry_run=False,
-                                allow_synthetic=False, source_root: Path | None = None):
+                                allow_synthetic=False, source_root: Path | None = None,
+                                expected_sha256: str | None = None):
         from .distribution import validate_build_destination
         from .records import ROOT
         data, clause_ids = self._package_archive_locked(allow_synthetic=allow_synthetic)
+        digest = sha256(data).hexdigest()
+        if expected_sha256 is not None:
+            _check(isinstance(expected_sha256, str) and expected_sha256 == digest,
+                   "archive differs from the reviewed SHA-256 digest. Preview the current package again.")
         output = Path(output)
         _check(output.suffix.lower() == ".zip", "package archive needs a .zip target")
         validate_build_destination(Path(source_root) if source_root is not None else ROOT,
@@ -1140,7 +1158,7 @@ class GenerationSession:
                "bounded wording-risk decision expired before package installation")
         preserved = write_license(output, data, force=force, dry_run=dry_run)
         return {"output": str(output), "dry_run": dry_run,
-                "written": not dry_run, "sha256": sha256(data).hexdigest(),
+                "written": not dry_run, "sha256": digest,
                 "preserved_output": str(preserved) if preserved else None}
 
     def install_package(self, directory: Path, *, force=False, dry_run=False,

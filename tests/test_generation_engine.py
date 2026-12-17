@@ -2353,7 +2353,16 @@ class PackageTests(unittest.TestCase):
             preview = current.install_archive(output, dry_run=True, allow_synthetic=True)
             self.assertFalse(output.exists())
             self.assertEqual(preview["sha256"], sha256(archive).hexdigest())
-            installed = current.install_archive(output, allow_synthetic=True)
+            with self.assertRaisesRegex(GenerationError, "reviewed SHA-256"):
+                current.install_archive(output, allow_synthetic=True, expected_sha256="0" * 64)
+            self.assertFalse(output.exists())
+            installed = current.install_archive(output, allow_synthetic=True,
+                                                expected_sha256=preview["sha256"])
+            with self.assertRaisesRegex(GenerationError, "reviewed SHA-256"):
+                current.install_archive(output, force=True, allow_synthetic=True,
+                                        expected_sha256="0" * 64)
+            self.assertEqual(list(output.parent.iterdir()), [output])
+            self.assertEqual(output.read_bytes(), archive)
             self.assertEqual(installed["output"], str(output))
             with ZipFile(output) as written:
                 self.assertEqual(written.read("LICENSE"), first["LICENSE"].encode("utf-8"))
