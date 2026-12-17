@@ -1109,6 +1109,35 @@ def _preview_generation(package):
                                   or json.dumps(item, ensure_ascii=False)))
 
 
+def _show_generation_question(question, session):
+    """Display the engine's question and the exact identifiers usable in revisions."""
+    _print_line(question.get("text", question.get("question", "")))
+    if question.get("reason"):
+        _print_line("Why: " + question["reason"])
+    if question["kind"] in {"resolution", "unsupported"}:
+        for key in question.get("question_ids", ()):
+            if key in session.by_id:
+                definition = session.by_id[key]
+                choice = session.answers.get(key, {}).get("decision", "unanswered")
+                _print_line(f"  {key} [{choice}]  {definition.question}")
+                _print_line(f"    revise {key} <state>    " + ", ".join(definition.options))
+            else:
+                _print_line("  Review: " + key)
+        if question["id"].startswith("unsupported:"):
+            rule = question["id"].partition(":")[2]
+            if rule in session.attestations:
+                _print_line(f"  To revisit your declaration, remove attestation:{rule}")
+        return
+    _print_line("Question ID: " + question["id"])
+    for number, option in enumerate(question.get("options", ()), 1):
+        label = question.get("option_labels", {}).get(
+            option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
+        _print_line(f"  {number}. {label} [{option}]")
+        consequence = question.get("consequences", {}).get(option)
+        if consequence:
+            _print_line("     " + consequence)
+
+
 def generate_command(catalog, args):
     from .generation_engine import GenerationError, GenerationSession
     from .clause_library import ClauseLibrary
@@ -1215,34 +1244,31 @@ def generate_command(catalog, args):
                 response = _read_line("No further question. Revise, remove, preview, or type done:")
                 if response == "done":
                     break
-                require(apply_revision_command(response),
-                        "type revise QUESTION STATE, remove QUESTION, preview, or done")
+                if not apply_revision_command(response):
+                    _print_line("Type revise QUESTION STATE, remove QUESTION, preview, or done.")
                 continue
-            _print_line(question.get("text", question.get("question", "")))
+            _show_generation_question(question, session)
             if question.get("kind") in {"resolution", "unsupported"}:
-                targets = question.get("question_ids", ())
-                if targets:
-                    _print_line("Revise one of: " + ", ".join(targets))
-                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', or 'done':")
+                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', 'preview', or 'done':")
                 if response == "done":
                     break
-                require(apply_revision_command(response),
-                        "type revise QUESTION STATE, remove QUESTION, preview, or done")
+                if not apply_revision_command(response):
+                    _print_line("Use an exact question ID to revise or remove a choice.")
                 continue
-            for number, option in enumerate(question.get("options", ()), 1):
-                label = question.get("option_labels", {}).get(
-                    option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
-                _print_line(f"  {number}. {label}")
             response = _read_line("Choice or value (or done):")
             if response == "done":
                 break
             if apply_revision_command(response):
                 continue
-            if question.get("options"):
-                decision = _option_choice(question, response)
-            else:
-                decision = parse_value(question["id"], response)
-            update = session.answer(question["id"], decision)
+            try:
+                if question.get("options"):
+                    decision = _option_choice(question, response)
+                else:
+                    decision = parse_value(question["id"], response)
+                update = session.answer(question["id"], decision)
+            except (DataError, GenerationError) as error:
+                _print_line("Invalid answer: " + str(error))
+                continue
             for notice in update["new_notifications"]:
                 _print_line("Review: " + notice["message"])
     package = session.package()

@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 5150,
-      "recorded_independently_reviewed_claims": 4019,
+      "recorded_claim_revisions": 5414,
+      "recorded_independently_reviewed_claims": 4283,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 3696,
+      "selected_claims": 3960,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-16",
-  "method": "Reconcile 3,696 selected claims after five independently reviewed PolyForm and OpenLDAP profiles.",
+  "method": "Reconcile 3,960 selected claims after four independently reviewed OpenLDAP 1.x profiles.",
   "predecessor": {
-    "commit": "3ae38182c9154ccfbfec982c0df7cefae9cdc78d",
-    "sha256": "3bcbe6f76dc4b0255b70bbdbfc619dbcfd78392dc51e022e4be359773bf77206",
-    "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-96.json"
+    "commit": "5e9ea24b94b44691ee86e9bc0a0c843b5795fbe7",
+    "sha256": "004ca5cc5cd8b421dd2e7ea4ada0c2cfd4528e63d6c85f62e8743d9c3962bb78",
+    "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-97.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-97.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-98.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

@@ -1922,11 +1922,37 @@ class LicensingCliTests(unittest.TestCase):
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"commercial": "Set commercial terms?"}), \
                 patch("tools.licensing_cli._read_line",
-                      side_effect=["specify", "conditional", "1e1000000000"]), \
-                patch("tools.licensing_cli._print_line"):
-            with self.assertRaisesRegex(DataError, "enter a number for this detail"):
-                generate_command(SimpleNamespace(root=ROOT), Namespace(
-                    policy=None, answers=None, json=False, write=False, archive=None))
+                      side_effect=["specify", "typo", "conditional", "1e1000000000",
+                                   "-1", "25", "done"]), \
+                patch("tools.licensing_cli._print_line") as printed:
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        messages = [call.args[0] for call in printed.call_args_list]
+        self.assertIn("Invalid answer: enter a number for this detail", messages)
+        self.assertEqual(sum(line.startswith("Invalid answer:") for line in messages), 3)
+        self.assertIn("Question ID: parameter:commercial_limit:threshold", messages)
+        record, = result["package"]["license.json"]["decisions"]
+        self.assertEqual(record["parameters"]["threshold"], 25)
+
+    def test_generation_prompts_show_engine_reason_consequence_and_revision_targets(self):
+        from tools.licensing_cli import _show_generation_question
+        definition = AttributeDefinition(id="share", category="synthetic", complexity=1,
+                                         question="Allow sharing?", options=("permit", "no_preference"))
+        session = SimpleNamespace(by_id={"share": definition}, answers={"share": {"decision": "permit"}},
+                                  attestations={"authority": "cannot_confirm"})
+        prompt = {"kind": "attribute", "id": "share", "text": definition.question,
+                  "reason": "Required by distribution.", "options": definition.options,
+                  "consequences": {"permit": "Recipients may pass copies on."}}
+        with patch("tools.licensing_cli._print_line") as printed:
+            _show_generation_question(prompt, session)
+            _show_generation_question({"id": "unsupported:authority", "kind": "unsupported",
+                                       "text": "Review authority.", "question_ids": ["share"]}, session)
+        lines = [call.args[0].strip() for call in printed.call_args_list]
+        self.assertIn("Why: Required by distribution.", lines)
+        self.assertIn("Recipients may pass copies on.", lines)
+        self.assertIn("share [permit]  Allow sharing?", lines)
+        self.assertIn("To revisit your declaration, remove attestation:authority", lines)
+        self.assertFalse(any("revise attestation:authority confirm" in line for line in lines))
 
 
 class LegacyReleaseCatalogTests(unittest.TestCase):
