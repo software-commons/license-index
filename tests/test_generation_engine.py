@@ -395,6 +395,27 @@ class QuestionnaireTests(unittest.TestCase):
                             for row in outcome["new_notifications"]))
         self.assertIn("warranty", current.specification()["relationships"]["explicit_omissions"])
 
+    def test_conditional_scope_reviews_follow_active_choices_and_revisions(self):
+        terms = load_definitions(Path(__file__).resolve().parents[1] / "licensing/attributes/v1.json")
+        for key in ("commercial_use", "patent_grant", "trademark_use", "ai_training",
+                    "reciprocity_file", "reciprocity_work", "termination_for_breach"):
+            with self.subTest(key=key):
+                current = GenerationSession(terms, library(), knowledge_revision=REVISION,
+                                            allow_synthetic=True)
+                category = "category:" + current.by_id[key].category
+                current.answer(category, "specify")
+                outcome = current.answer(key, "conditional")
+                expected = "conditional-scope-" + key
+                notice, = [r for r in outcome["new_notifications"] if r["id"] == expected]
+                self.assertEqual(notice["qualification"], "procedural-uncertainty")
+                again = current.revise(key, "conditional")
+                self.assertNotIn(notice, again["new_notifications"])
+                current.revise(category, "no_preference")
+                self.assertNotIn(notice, current.analyze()["risks"])
+                current.revise(category, "specify")
+                current.revise(key, "no_preference")
+                self.assertNotIn(notice, current.analyze()["risks"])
+
     def test_termination_warning_names_only_the_omitted_provision(self):
         terms = (
             AttributeDefinition(id="termination_for_breach", category="termination",

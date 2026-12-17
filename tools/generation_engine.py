@@ -899,7 +899,20 @@ class GenerationSession:
             risks.append({"id": "omitted-termination", "kind": "risk",
                           "message": termination_message,
                           "qualification": "procedural-uncertainty"})
+        conditional_reviews = {
+            "commercial_use": "Specify who qualifies for commercial use, how recipients can check eligibility, and what happens if they stop qualifying.",
+            "patent_grant": "Identify whose patent claims are covered, which uses qualify, and when recipients could lose permission.",
+            "trademark_use": "Name the marks, who can authorize their use, and which uses need separate permission.",
+            "reciprocity_file": "Identify which changed files must keep these terms and check for conflicting obligations on those files.",
+            "reciprocity_work": "Define the boundary of the combined work and check whether other components can be distributed on the requested terms.",
+            "ai_training": "Clarify whether the condition covers code, data, or both and how recipients can tell which training activities qualify.",
+            "termination_for_breach": "Describe the breach, how recipients receive notice, when rights end, and whether a correction can preserve them.",
+        }
         for identifier, record in self._active_records().items():
+            if record["decision"] == "conditional" and identifier in conditional_reviews:
+                risks.append({"id": f"conditional-scope-{identifier}", "kind": "risk",
+                              "message": conditional_reviews[identifier],
+                              "qualification": "procedural-uncertainty"})
             if "patent" in identifier and record["decision"] == "permit":
                 risks.append({"id": f"patent-grant-{identifier}", "kind": "risk",
                               "message": "You selected a patent grant. Review its intended scope and recipients.",
