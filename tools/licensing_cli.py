@@ -605,7 +605,13 @@ def _option_choice(question, response):
 
 
 def _read_condition_choice(session, attribute_id, *, prior=()):
-    """Let a user select a complete documented tuple or state their own terms."""
+    """Keep the prior scope on revision unless the user changes it separately."""
+    return _read_condition_decision(session, attribute_id, prior=prior, offer_scope=False)[0]
+
+
+def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=True):
+    """Pair terms with a scope only when the user explicitly selects both."""
+    scoped = {}
     details = session.condition_set_details(attribute_id)
     options = tuple(item["conditions"] for item in details)
     if options:
@@ -615,22 +621,33 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
         _print_line(label + " for this question:")
         for number, item in enumerate(details, 1):
             _print_line(f"  {number}. " + json.dumps(list(item["conditions"]), ensure_ascii=False))
-            if any(item["scopes"]):
-                _print_line("     Scope: " + json.dumps(item["scopes"],
-                                                       sort_keys=True, ensure_ascii=False))
+            for index, scope in enumerate(item["scopes"], 1):
+                if not scope:
+                    continue
+                label = f"scope {number}.{index}"
+                if offer_scope:
+                    scoped[label] = (item["conditions"], scope)
+                _print_line("     " + (label if offer_scope else "Scope") + ": "
+                            + json.dumps(scope, sort_keys=True, ensure_ascii=False))
+        if scoped:
+            _print_line("Enter a set number for conditions alone. To also specify the exact "
+                        "situation shown, type its scope label, such as " + next(iter(scoped)) + ".")
         _print_line("Matching a term does not prove your project meets its conditions.")
     response = _read_line(
         "Set number or semicolon-separated conditions; leave blank if unsure"
         + (" or to keep the earlier answer:" if prior else ":"))
     if not response:
-        return tuple(prior)
+        return tuple(prior), {}
+    if scoped and response.startswith("scope ") and response[6:7].isdigit():
+        require(response in scoped, "choose a displayed scope label or enter the set number alone")
+        return scoped[response]
     if response.isascii() and response.isdecimal() and len(response) <= 32:
         number = int(response)
         if 1 <= number <= len(options):
-            return options[number - 1]
+            return options[number - 1], {}
     conditions = tuple(item.strip() for item in response.split(";"))
     require(all(conditions), "conditions must be nonempty; separate them with semicolons")
-    return conditions
+    return conditions, {}
 
 
 def _present_question(question, count, qualification):
@@ -946,8 +963,8 @@ def choose_command(catalog, args):
                     question["attribute_id"], question["dimension"], state)
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
-            conditions = (_read_condition_choice(session, question["id"])
-                          if state == "conditional" else ())
+            conditions, context = (_read_condition_decision(session, question["id"])
+                                   if state == "conditional" else ((), {}))
             strength = "preference"
             if state != "no_preference":
                 reply = _read_line("Is this mandatory? [y/N]").casefold()
@@ -956,7 +973,7 @@ def choose_command(catalog, args):
             confirmation = (_confirm_qualified_prohibition(snapshot, question["id"])
                             if state == "permit" and strength == "mandatory" else None)
             progress = session.answer(question["id"], state, strength=strength,
-                                      conditions=conditions,
+                                      conditions=conditions, context=context,
                                       applicability_confirmation=confirmation)
             _print_line(f"{progress['candidate_count']} candidates remain.")
     result = session.result()

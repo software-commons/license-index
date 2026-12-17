@@ -1240,6 +1240,37 @@ class LicensingCliTests(unittest.TestCase):
         }]}
         _checked_archived_entities(snapshot, [entity], selected)
 
+    def test_scoped_condition_shortcut_matches_separate_answers(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "conditional", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": key, "name": key, "facts": {"use_software": {
+                "state": "conditional", "conditions": ["retain notice"],
+                "applicability": {"activity": activity, "material": material}}}}
+            for key, activity, material in (("a", "copy", "source"), ("b", "run", "binary"))
+        ])
+
+        def choose(*responses):
+            with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+                  patch("tools.licensing_cli._read_line", side_effect=responses),
+                  patch("tools.licensing_cli._print_line")):
+                result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=None, json=False))
+                return result
+
+        combined = choose("conditional", "scope 1.2", "n", "done")
+        separate = choose("conditional", "1", "n", "run", "binary", "done")
+        self.assertEqual(combined["answers"], separate["answers"])
+        self.assertEqual(combined["answers"][0]["context"], {"activity": "run", "material": "binary"})
+        self.assertEqual(combined["recommended"], separate["recommended"])
+        self.assertIsNone(combined["next_question"])
+        pending = choose("conditional", "1", "n", "done")
+        self.assertEqual(pending["answers"][0]["context"], {})
+        self.assertEqual(pending["next_question"]["kind"], "applicability")
+        with self.assertRaisesRegex(DataError, "displayed scope"):
+            choose("conditional", "scope 1.3")
+
     def test_choose_replays_answers_and_reports_evidence_tiers(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
