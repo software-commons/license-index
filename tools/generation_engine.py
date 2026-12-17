@@ -456,8 +456,12 @@ class GenerationSession:
         if composition["unsupported"]:
             return {"id": "unsupported:composition", "kind": "unsupported",
                     "text": composition["unsupported"][0]["reason"],
-                    "question_ids": sorted({item["attribute"] for item in composition["unsupported"]
-                                            if "attribute" in item}),
+                    "question_ids": sorted({
+                        f"category:{self.by_id[item['attribute']].category}"
+                        if item["attribute"] in self.by_id and self.category_answers.get(
+                            self.by_id[item["attribute"]].category) == "explicit_absence"
+                        else item["attribute"]
+                        for item in composition["unsupported"] if "attribute" in item}),
                     "options": ["revise", "stop"]}
         for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
             if rule["kind"] != "require_attestation":
@@ -497,7 +501,7 @@ class GenerationSession:
     def _answer_impl(self, question_id: str, decision, *, parameters: Mapping | None = None):
         _check(isinstance(question_id, str) and bool(question_id),
                "question ID must be a nonempty string")
-        before = {risk["id"] for risk in self.analyze()["risks"]}
+        before = self.analyze()["risks"]
         if question_id.startswith("category:"):
             category = question_id.partition(":")[2]
             _check(category in self.categories, f"unknown category: {category}")
@@ -602,7 +606,7 @@ class GenerationSession:
         self.history.append({"revision": self.revision, **stored})
         after = self.analyze()["risks"]
         return {"revision": self.revision, "next_question": self.next_question(),
-                "new_notifications": [risk for risk in after if risk["id"] not in before],
+                "new_notifications": [risk for risk in after if risk not in before],
                 "state": self.state()}
 
     def revise(self, question_id, decision, *, parameters=None):
@@ -649,7 +653,7 @@ class GenerationSession:
             _check(question_id in self.answers, f"no recorded answer for {question_id}")
             target = self.answers
             key = question_id
-        before = {risk["id"] for risk in self.analyze()["risks"]}
+        before = self.analyze()["risks"]
         del target[key]
         if not question_id.startswith("attestation:"):
             self.attestations.clear()
@@ -663,7 +667,7 @@ class GenerationSession:
                              "action": "remove"})
         after = self.analyze()["risks"]
         return {"revision": self.revision, "next_question": self.next_question(),
-                "new_notifications": [risk for risk in after if risk["id"] not in before],
+                "new_notifications": [risk for risk in after if risk not in before],
                 "state": self.state()}
 
     def _all_variables(self):
@@ -680,8 +684,14 @@ class GenerationSession:
             if record["decision"] not in {"no_preference", "explicit_absence"}
             for name in record["parameters"]}
         variables = self._all_variables()
+        # A category omission also covers its skipped follow-up questions.
+        # Keep these constraints out of the user's individual answer history.
+        constraints = dict(decisions)
+        for definition in self.definitions:
+            if self.category_answers.get(definition.category) == "explicit_absence":
+                constraints[definition.id] = "explicit_absence"
         composition = self.library._compose_unchecked(
-            decisions, variables=variables, context=self.context,
+            constraints, variables=variables, context=self.context,
             required_variables=required_variables,
             unavailable_variables=self._parameter_variables - variables.keys())
         unresolved_rules = []
@@ -921,6 +931,13 @@ class GenerationSession:
                 risks.append({"id": f"trademark-grant-{identifier}", "kind": "risk",
                               "message": "You selected trademark permission. Review the exact uses you intend to allow.",
                               "qualification": "procedural-uncertainty"})
+            if identifier == "governing_law" and record["decision"] == "require":
+                risks.append({
+                    "id": "governing-law-scope", "kind": "risk",
+                    "qualification": "procedural-uncertainty",
+                    "message": ("Review the chosen jurisdiction with a legal professional. "
+                                "Check how its rules could affect the offeror and recipients "
+                                "in other locations, especially warranty and liability terms.")})
             if (identifier == "commercial_use" and record["decision"] == "prohibit"):
                 risks.append({"id": "commercial-adoption", "kind": "risk",
                               "message": "A commercial-use restriction may limit intended adoption and needs precise scope.",
@@ -933,6 +950,28 @@ class GenerationSession:
                 risks.append({"id": f"emerging-use-{identifier}", "kind": "risk",
                               "message": "Review the boundaries and practical effect of this AI-use restriction.",
                               "qualification": "procedural-uncertainty"})
+        # Missing metadata cannot establish absence. Report catalog gaps
+        # immediately, once per decision. Scope, expiry and compatibility
+        # remain the responsibility of the final composition check.
+        omitted = {definition.id: (
+            f"category:{definition.category}"
+            if self.category_answers.get(definition.category) == "explicit_absence"
+            else definition.id)
+            for definition in self.definitions
+            if decisions.get(definition.id) == "explicit_absence"
+            or self.category_answers.get(definition.category) == "explicit_absence"}
+        if omitted:
+            recorded = {attribute for row in self.library.clauses.values()
+                        for attribute, state in row["expresses"] if state == "explicit_absence"}
+            for target in sorted({omitted[key] for key in omitted.keys() - recorded}):
+                label = target.removeprefix("category:").replace("_", " ")
+                risks.append({
+                    "id": "unverified-omission-" + target.replace(":", "-"),
+                    "kind": "risk", "qualification": "procedural-uncertainty",
+                    "message": (f"The catalog lacks evidence for the requested omission of {label}. "
+                                "You can keep this specification, but a draft cannot be issued "
+                                "with that choice. No preference leaves the question open."),
+                })
         # Notifications depend on the final decisions, not the path through
         # the interactive questionnaire. This also stabilizes review.json.
         risks.sort(key=lambda item: item["id"])

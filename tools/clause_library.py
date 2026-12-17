@@ -1059,8 +1059,10 @@ class ClauseLibrary:
                    for name in required_variables),
                "required decision parameters must have explicit values")
         requested = {(key, value) for key, value in decisions.items()
-                     if value not in {"no_preference", "explicit_absence"}}
-        if not requested:
+                     if value != "no_preference"}
+        # A clause can impose duties beyond the decisions it advertises.
+        # Silence in its metadata cannot verify an intentional omission.
+        if not any(value != "explicit_absence" for _, value in requested):
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "No operative licensing provision was selected."}],
                     "conflicts": []}
@@ -1109,6 +1111,10 @@ class ClauseLibrary:
                           "Available qualified clauses require a detail for an inactive licensing choice."
                           if any(pair in row["expresses"] for row in potential)
                           else "No qualified reusable clause expresses this decision in this scope.")
+            if pair[1] == "explicit_absence" and not unassessed:
+                reason = (f"The available wording does not verify the requested omission "
+                          f"of {pair[0].replace('_', ' ')} in this scope. Revise the choice "
+                          "or keep the specification without generating text.")
             item = {"attribute": pair[0], "decision": pair[1], "reason": reason}
             if unassessed:
                 item["context_dimensions"] = unassessed

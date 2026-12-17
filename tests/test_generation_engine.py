@@ -100,6 +100,52 @@ def unqualified_shipped_library(data):
                           "clauses": [], "rules": [], "equivalences": []})
 
 
+class OmissionCoverageTests(unittest.TestCase):
+    def test_unverified_omission_does_not_silently_become_a_skip(self):
+        for question in ("warranty", "category:warranty"):
+            with self.subTest(question=question):
+                current = session()
+                current.answer("category:usage", "specify")
+                current.answer("usage", "permit")
+                current.answer("category:commercial", "no_preference")
+                if question == "warranty":
+                    current.answer("category:warranty", "specify")
+                update = current.answer(question, "explicit_absence")
+                warning = [row for row in update["new_notifications"]
+                           if row["id"].startswith("unverified-omission-")]
+                self.assertEqual(len(warning), 1)
+                self.assertIn("warranty", warning[0]["message"])
+                repeat = current.revise(question, "explicit_absence")
+                self.assertNotIn(warning[0], repeat["new_notifications"])
+                from tools.licensing_cli import _show_generation_question
+                with patch("tools.licensing_cli._print_line") as show:
+                    _show_generation_question(current.next_question(), current)
+                    self.assertTrue(any("revise " + question in call.args[0]
+                                        for call in show.call_args_list))
+                self.assertEqual(current.next_question()["question_ids"], [question])
+                package = current.package()
+                self.assertEqual(package["status"], "unsupported")
+                self.assertIsNone(package["LICENSE"])
+                reason = package["review.json"]["unsupported_provisions"][0]
+                self.assertEqual(reason["attribute"], "warranty")
+                self.assertEqual(reason["decision"], "explicit_absence")
+                current.revise(question, "no_preference")
+                self.assertNotIn(warning[0], current.analyze()["risks"])
+                self.assertEqual(current.package()["status"], "synthetic-test-only")
+
+    def test_verified_omission_selects_matching_wording_and_needs_a_grant(self):
+        reviewed = clause("limited", "Synthetic grant without warranty terms.",
+                          [("usage", "permit"), ("warranty", "explicit_absence")], order=80)
+        current = session(extra_clauses=[reviewed])
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:warranty", "explicit_absence")
+        current.answer("category:usage", "no_preference")
+        self.assertIsNone(current.package()["LICENSE"])
+        current.revise("category:usage", "specify")
+        current.answer("usage", "permit")
+        self.assertIn("Synthetic grant", current.package()["LICENSE"])
+
+
 class WordingGuidanceTests(unittest.TestCase):
     def test_scope_hint_keeps_all_choices_and_does_not_claim_completeness(self):
         from tools.licensing_cli import _generation_wording_hint
@@ -420,6 +466,38 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertTrue(any(row["id"] == "omitted-warranty"
                             for row in outcome["new_notifications"]))
         self.assertIn("warranty", current.specification()["relationships"]["explicit_omissions"])
+
+    def test_termination_revision_reports_changed_warning_once(self):
+        terms = load_definitions(Path(__file__).resolve().parents[1] / "licensing/attributes/v1.json")
+        session = GenerationSession(terms, library(), knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        session.answer("category:termination", "specify")
+        session.answer("termination_for_breach", "require")
+        session.answer("reinstatement_after_cure", "explicit_absence")
+        revised = session.revise("category:termination", "explicit_absence")
+        warning, = [item for item in revised["new_notifications"]
+                    if item["id"] == "omitted-termination"]
+        self.assertIn("termination or reinstatement", warning["message"])
+        again = session.revise("category:termination", "explicit_absence")
+        self.assertEqual([], again["new_notifications"])
+        resumed = session.revise("category:termination", "specify")
+        self.assertTrue(any("omit reinstatement" in item["message"]
+                            for item in resumed["new_notifications"]))
+
+    def test_governing_law_review_is_contextual_and_does_not_repeat(self):
+        terms = load_definitions(Path(__file__).resolve().parents[1] / "licensing/attributes/v1.json")
+        session = GenerationSession(terms, library(), knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        session.answer("category:legal_administration", "specify")
+        choice = session.answer("governing_law", "require")
+        notice, = [item for item in choice["new_notifications"]
+                   if item["id"] == "governing-law-scope"]
+        self.assertEqual("procedural-uncertainty", notice["qualification"])
+        self.assertIn("jurisdiction", notice["message"])
+        detail = session.answer("parameter:governing_law:jurisdiction", "Example")
+        self.assertNotIn(notice, detail["new_notifications"])
+        session.revise("governing_law", "no_preference")
+        self.assertNotIn(notice, session.analyze()["risks"])
 
     def test_conditional_scope_reviews_follow_active_choices_and_revisions(self):
         terms = load_definitions(Path(__file__).resolve().parents[1] / "licensing/attributes/v1.json")

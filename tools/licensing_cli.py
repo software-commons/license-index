@@ -1195,6 +1195,11 @@ def _show_generation_question(question, session):
                 choice = session.answers.get(key, {}).get("decision", "unanswered")
                 _print_line(f"  {key} [{choice}]  {definition.question}")
                 _print_line(f"    revise {key} <state>    " + ", ".join(definition.options))
+            elif key.startswith("category:"):
+                category = key.partition(":")[2]
+                choice = session.category_answers.get(category, "unanswered")
+                _print_line(f"  {key} [{choice}]")
+                _print_line(f"    revise {key} <state>    specify, no_preference, explicit_absence")
             else:
                 _print_line("  Review: " + key)
         if question["id"].startswith("unsupported:"):
