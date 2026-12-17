@@ -55,7 +55,7 @@ _PREDICATE_STATES = {
     "restriction": {"prohibit", "conditional"},
     "condition": {"require", "conditional"},
     "warranty-disclaimer": {"conditional", "require"},
-    "liability-limitation": {"conditional"},
+    "liability-limitation": {"conditional", "require"},
     "notice-obligation": {"require", "conditional"},
     "source-disclosure": {"require", "conditional"},
     "reciprocity": {"require", "conditional"},

@@ -1267,6 +1267,40 @@ class SelectionTests(unittest.TestCase):
         self.assertIsNone(result["recommended"])
 
 
+    def test_liability_limitation_distinguishes_required_from_conditional(self):
+        identifier = uuid4().hex
+        question = definition("liability_limit", options=(
+            "require", "conditional", "explicit_absence", "no_preference"))
+        claim = {
+            "id": "fixture-loss-limit", "revision": 1, "subject": "e-" + identifier,
+            "predicate": "liability-limitation", "category": "normative",
+            "polarity": "affirmative", "modality": "required",
+            "scope": {"licensing-attribute": question.id},
+            "statement": "The fixture limits liability for specified losses.",
+            "conditions": [], "limitations": ["Specified losses only."],
+        }
+        export = {"release": {
+            "repository": "software-commons/license-index", "synthetic": False,
+            "outcome": "structure-and-recorded-review-qualified",
+            "release": "fixture", "source_commit": "a" * 40},
+            "entities": [{"id": identifier, "name": "Synthetic publication",
+                          "kind": "license", "state": "active",
+                          "identity_scope": {}, "crosswalks": []}],
+            "claims": [{"claim": claim, "dependencies": []}]}
+        for state, modality in (("require", "required"), ("conditional", "conditional")):
+            claim["modality"] = modality
+            claim["value"] = json.dumps({
+                "schema": "software-commons/license-attribute-v1", "state": state,
+                "conditions": ["Only on distribution"] if state == "conditional" else [],
+                "applicability": {}})
+            snapshot = KnowledgeSnapshot._from_pinned_export(export, (question,))
+            fact, = snapshot.candidates[0].facts[question.id]
+            self.assertEqual(fact.state, state)
+            self.assertIn("Specified losses only.", fact.limitations)
+            claim["modality"] = "conditional" if state == "require" else "required"
+            with self.assertRaisesRegex(DataError, "invalid normalized claim state or modality"):
+                KnowledgeSnapshot._from_pinned_export(export, (question,))
+
     def test_reviewed_mapping_projects_textual_omission_without_grant(self):
         identifier = uuid4().hex
         source_ref = {"kind": "claim", "id": "bounded-topic-search", "revision": 1}
