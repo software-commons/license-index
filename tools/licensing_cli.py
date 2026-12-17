@@ -441,7 +441,7 @@ def load_knowledge(catalog, policy):
                                            selected_claims=claims)
         return KnowledgeSnapshot._from_pinned_export(
             export, definitions, bindings=bindings,
-            bindings_reviewed=True,
+            bindings_reviewed=True, catalog_revision=catalog_revision,
             question_vocabulary_qualification=(
                 "unqualified-working-tree" if legacy_catalogs else "frozen-source-unselected")), {
             "release": report, "claims": claims, "entities": export["entities"],
@@ -522,6 +522,7 @@ def load_knowledge(catalog, policy):
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions,
             "offline qualified snapshot release mismatch")
+    object.__setattr__(snapshot, "_catalog_revision", catalog_revision)
     return snapshot, {"release": {"release": snapshot.revision},
                       "claims": [], "entities": [],
                       "definitions_bytes": definitions_raw,

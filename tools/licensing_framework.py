@@ -564,6 +564,7 @@ class KnowledgeSnapshot:
     qualification: str
     source_commit: str | None = None
     question_vocabulary_qualification: str | None = None
+    _catalog_revision: str | None = field(default=None, init=False, repr=False, compare=False)
     _validated_export: bool = field(default=False, init=False, repr=False, compare=False)
     _validated_claims_digest: str | None = field(default=None, init=False, repr=False, compare=False)
     _validated_entities_digest: str | None = field(default=None, init=False, repr=False, compare=False)
@@ -718,12 +719,15 @@ class KnowledgeSnapshot:
     def _from_pinned_export(cls, export: Mapping, definitions: Sequence[AttributeDefinition],
                             *, bindings: Sequence[Mapping] = (),
                             bindings_reviewed: bool = False,
+                            catalog_revision: str | None = None,
                             question_vocabulary_qualification: str | None = None):
         """Internal projection after the caller has run pinned SCES validation."""
-        return cls._project_export(export, definitions, bindings=bindings,
-                                   bindings_reviewed=bindings_reviewed,
-                                   qualification="selected-sces",
-                                   question_vocabulary_qualification=question_vocabulary_qualification)
+        snapshot = cls._project_export(
+            export, definitions, bindings=bindings, bindings_reviewed=bindings_reviewed,
+            qualification="selected-sces",
+            question_vocabulary_qualification=question_vocabulary_qualification)
+        object.__setattr__(snapshot, "_catalog_revision", catalog_revision)
+        return snapshot
 
     @classmethod
     def _project_export(cls, export, definitions, *, bindings, bindings_reviewed,

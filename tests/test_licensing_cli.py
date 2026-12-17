@@ -987,6 +987,36 @@ class LicensingCliTests(unittest.TestCase):
                          "unqualified-working-tree")
         self.assertIsNone(result["package"]["LICENSE"])
 
+    def test_successor_generation_binds_catalog_and_selection_separately(self):
+        from tools.generation_engine import GenerationError
+        from tools.schema_check import _generation_package_from_frozen_catalog
+
+        header = {"schema_version": "1.0.0", "knowledge_revision": "prior",
+                  "clauses": [], "rules": [], "equivalences": []}
+        frozen = {"licensing/attributes/v1.json": TEST_GENERATION_PROVENANCE["definitions_bytes"],
+                  "licensing/clauses/v1.json": encode(header),
+                  "licensing/attribute-bindings/v1.json": encode({
+                      "schema_version": "1.0.0", "knowledge_revision": "prior", "bindings": []})}
+        report = {"repository": "software-commons/license-index", "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified",
+                  "release": "successor", "source_commit": "a" * 40}
+        export = {"release": report, "entities": [], "claims": []}
+        with (patch("tools.distribution.validate", return_value=(report, [])),
+              patch("tools.distribution.qualified_export", return_value=export),
+              patch("tools.distribution.licensing_catalog_bytes", return_value=frozen)):
+            snapshot, source = load_knowledge(SimpleNamespace(root=ROOT), Path("policy"))
+        library = ClauseLibrary(json.loads(source["clauses_bytes"]),
+                                selected_claims=[], eligible_entities=[])
+        for package in (GenerationSession(snapshot, library).package(),
+                        _generation_package_from_frozen_catalog(export, report, [], frozen)):
+            self.assertEqual(package["provenance.json"]["knowledge_revision"], "successor")
+            self.assertEqual(package["provenance.json"]["catalog_revision"], "prior")
+            self.assertIsNone(package["LICENSE"])
+        for wrong in ("successor", "unrelated"):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(GenerationError, "revisions differ"):
+                GenerationSession(snapshot, ClauseLibrary(
+                    dict(header, knowledge_revision=wrong), selected_claims=[], eligible_entities=[]))
+
     def test_frozen_catalogs_validate_across_two_active_release_ids(self):
         catalog_bytes = {
             name: (ROOT / name).read_bytes()

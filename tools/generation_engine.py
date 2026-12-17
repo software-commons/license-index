@@ -93,6 +93,7 @@ class GenerationSession:
                  question_vocabulary_qualification: str | None = None):
         knowledge_qualification = None
         validated_inventory = None
+        catalog_revision = None
         if isinstance(definitions, KnowledgeSnapshot):
             snapshot = definitions
             knowledge_qualification = snapshot.qualification
@@ -112,6 +113,7 @@ class GenerationSession:
             _check(knowledge_revision is None or knowledge_revision == snapshot.revision,
                    "explicit knowledge revision differs from snapshot")
             knowledge_revision = snapshot.revision
+            catalog_revision = snapshot._catalog_revision
         self.definitions = tuple(definitions)
         self.by_id = {definition.id: definition for definition in self.definitions}
         _check(len(self.by_id) == len(self.definitions) and bool(self.definitions),
@@ -130,7 +132,9 @@ class GenerationSession:
                 variable_sources[variable] = source
         self._parameter_variables = frozenset(variable_sources)
         self._parameter_variable_sources = tuple(sorted(variable_sources.items()))
-        _check(library.knowledge_revision == knowledge_revision,
+        # A successor selection can retain its predecessor’s frozen catalog.
+        # The validated claim and entity digests still bind the active release.
+        _check(library.knowledge_revision == (catalog_revision or knowledge_revision),
                "clause library and attribute knowledge revisions differ")
         _check(not library.synthetic or allow_synthetic,
                "synthetic clause library cannot be used as production knowledge")
@@ -999,6 +1003,8 @@ class GenerationSession:
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,
             "clause_library_version": self.library.version,
+            **({"catalog_revision": self.library.knowledge_revision}
+               if self.library.knowledge_revision != self.knowledge_revision else {}),
             "qualification": self.knowledge_qualification,
             "question_vocabulary_qualification": self.question_vocabulary_qualification,
             "clauses": [{key: value for key, value in clause.items() if key != "text"}

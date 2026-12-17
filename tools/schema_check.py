@@ -56,6 +56,7 @@ def _generation_package_from_frozen_catalog(exported, report, claims, catalog_by
             decode(catalog_bytes["licensing/clauses/v1.json"])["knowledge_revision"],
             selected_claims=claims),
         bindings_reviewed=True,
+        catalog_revision=decode(binding_bytes)["knowledge_revision"],
         question_vocabulary_qualification="frozen-source-unselected")
     library = ClauseLibrary(assemble_clause_catalog(
         catalog_bytes["licensing/clauses/v1.json"],
