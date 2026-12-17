@@ -292,6 +292,10 @@ def _plain_context(value: str) -> str:
     return _CONTEXT_LABELS.get(value, value.replace("-", " ").replace("_", " "))
 
 
+def _evidence_score(item):
+    return (_TIER_ORDER[item["tier"]], *_rank_key(item)[:4])
+
+
 def _evidence_rank_key(item):
     return (_TIER_ORDER[item["tier"]], *_rank_key(item))
 
@@ -1138,6 +1142,12 @@ class SelectionSession:
                        for item in revised.inspect_candidates()):
                     single_revision_suffices = True
                     break
+        # inspect_candidates already orders by evidence, then by identity.
+        # Count every equal rank before truncating the list for display.
+        top_count = 0
+        if substantive and eligible:
+            best = _evidence_score(eligible[0])
+            top_count = sum(_evidence_score(item) == best for item in eligible)
         return {
             **self._progress(records),
             "status": ("no_substantive_answers" if not substantive
@@ -1148,11 +1158,11 @@ class SelectionSession:
             "recommended": recommended,
             "unique": unique,
             "front_runners": front_runners,
-            "best_supported": sorted(eligible, key=_evidence_rank_key)[:10] if substantive else [],
+            "best_supported": eligible[:10] if substantive else [],
+            "top_evidence_tie_count": top_count,
             "uncertain_alternatives_count": len(uncertain),
-            "alternatives": sorted((item for item in eligible
-                                    if recommended is None or item["id"] != recommended["id"]),
-                                   key=_evidence_rank_key)[:10],
+            "alternatives": [item for item in eligible
+                             if recommended is None or item["id"] != recommended["id"]][:10],
             "conflicting_requirements": conflicts,
             "excluded_candidates": [item for item in records if item["tier"] == "excluded"]
             if not eligible else [],

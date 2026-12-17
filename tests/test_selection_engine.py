@@ -1235,6 +1235,38 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_top_evidence_ties_include_unshown_candidates_and_ignore_identity(self):
+        from tools.licensing_cli import _format_selection
+        candidates = [{"id": f"id-{i}", "name": f"Candidate {i}", "edition": str(i),
+                       "facts": {"commercial_use": "permit"}} for i in range(13)]
+        snap = KnowledgeSnapshot.from_fixture(
+            (definition("commercial_use"), definition("notice")), candidates)
+        session = SelectionSession(snap)
+        self.assertEqual(session.result()["top_evidence_tie_count"], 0)
+        session.answer("commercial_use", "permit")
+        session.answer("notice", "permit")
+        result = session.result()
+        self.assertEqual(result["top_evidence_tie_count"], 13)
+        self.assertEqual(len(result["best_supported"]), 10)
+        self.assertIsNone(result["recommended"])
+        human = _format_selection(result)
+        self.assertIn("13 candidates share the highest evidence rank", human)
+        self.assertIn("Comparing three of 13", human)
+        self.assertIn("Still to verify: notice", human)
+        self.assertIn("unknown or outside scope 1", human)
+        session.revise("commercial_use", "prohibit", strength="mandatory")
+        self.assertEqual(session.result()["top_evidence_tie_count"], 0)
+
+    def test_top_evidence_count_does_not_promote_an_uncertain_match(self):
+        session = SelectionSession(fixture())
+        session.answer("commercial_use", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["top_evidence_tie_count"], 1)
+        self.assertEqual(result["best_supported"][0]["id"], "a")
+        self.assertFalse(result["unique"])
+        self.assertIsNone(result["recommended"])
+
+
     def test_reviewed_mapping_projects_textual_omission_without_grant(self):
         identifier = uuid4().hex
         source_ref = {"kind": "claim", "id": "bounded-topic-search", "revision": 1}

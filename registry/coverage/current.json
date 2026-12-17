@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 6206,
-      "recorded_independently_reviewed_claims": 5075,
+      "recorded_claim_revisions": 7394,
+      "recorded_independently_reviewed_claims": 6263,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 4752,
+      "selected_claims": 5940,
       "status": "qualified-selection"
     },
     "research": {
@@ -119,12 +119,12 @@
     },
     "scope": "SPDX discovery and publisher leads"
   },
-  "cutoff": "2026-12-16",
-  "method": "Reconcile 4,752 selected claims after twelve independently reviewed Creative Commons profiles.",
+  "cutoff": "2026-12-17",
+  "method": "Reconcile 5,940 selected claims after eighteen independently reviewed Creative Commons Generic profiles.",
   "predecessor": {
-    "commit": "3b0cf9352a26667c2e1f0e1761a070ee315635ca",
-    "sha256": "28cd0a26ffa3785f85316d80437a1b1d5c0bb46cfc9f9b8d14b3e0031cad927d",
-    "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-98.json"
+    "commit": "c1454fa9eed3c223c7d8af9583dc1a8b441b3c3b",
+    "sha256": "4f9a72ef9b1f1bbb490f8f932e7582c26b6eddb92584b9be6ed93c69c9bd4a7d",
+    "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-99.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-16-adaptive-selected-0-2-99.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-100.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

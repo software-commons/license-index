@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import InvalidOperation
 from datetime import datetime
+from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -825,6 +826,26 @@ def _format_selection(result):
                          + " --dry-run")
     else:
         lines.append("No unique qualified recommendation is justified by the available evidence.")
+        leaders = result.get("top_evidence_tie_count", 0)
+        if leaders > 1:
+            lines.append(f"{leaders} candidates share the highest evidence rank. "
+                         "Display order within that group is not a preference.")
+        for item in result.get("best_supported", ())[:3]:
+            if leaders:
+                counts = Counter(row["outcome"] for row in item["evaluations"].values())
+                lines.append(
+                    f"{item['name']} (edition {item['edition']}, {item['id']}) — "
+                    f"mandatory matches {item['mandatory_matches']}, "
+                    f"preference matches {item['preference_matches']}, "
+                    f"preference conflicts {item['preference_conflicts']}, "
+                    f"conditional {counts['conditional']}, "
+                    f"unknown or outside scope {item['unknown_count']}.")
+                if counts["conditional"] or item["unknown_count"]:
+                    pending = [key for key, row in item["evaluations"].items()
+                               if row["outcome"] in {"conditional", "unknown", "inapplicable"}]
+                    lines.append("Still to verify: " + ", ".join(pending))
+        if leaders > 3:
+            lines.append(f"Comparing three of {leaders} equally ranked candidates.")
         for item in result.get("best_supported", ())[:3]:
             assessed = [f"{key}: {value['outcome']} — {value['reason']}"
                         for key, value in item["evaluations"].items()
