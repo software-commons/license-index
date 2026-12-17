@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 8094,
-      "recorded_independently_reviewed_claims": 6963,
+      "recorded_claim_revisions": 9348,
+      "recorded_independently_reviewed_claims": 8217,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 6640,
+      "selected_claims": 7894,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-17",
-  "method": "Reconcile 6,640 selected claims and retain distinct source and binary notice scopes.",
+  "method": "Reconcile 7,894 selected claims and nineteen additional OSI publisher profiles.",
   "predecessor": {
-    "commit": "307854c9cab26fc2ce7e992b5e39e4e8770c0e56",
-    "sha256": "af0795c615d8529221664b42eea049a757c020f77b257594f99e66a4ec7ca396",
-    "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-100.json"
+    "commit": "6b550f2bd116f0301702f46061b84f03cd293178",
+    "sha256": "48afc9a520d29a9e4ac12419a23c625a3a4721ab27dde66da1a8d47a68f0c69d",
+    "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-101.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-101.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-102.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
