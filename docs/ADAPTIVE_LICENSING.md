@@ -192,6 +192,42 @@ Choose **No preference** to leave a question open. Choose **Omit** only if the d
 
 A clause can carry additional duties in its text. A missing attribute in its catalog entry gives no assurance that a duty is absent. Generate therefore requires a matching qualified `explicit_absence` expression in the applicable composition for each intentional omission. The current v23 catalog has none. For example, the grant includes a changed-file notice, so asking to omit change notices must withhold the draft. Check `review.json` under `unsupported_provisions` and the next question's `question_ids` to locate choices for revision. Keep the specification if those choices are essential. A skip is appropriate only if the provision can be left open.
 
+## Reproduce the Choose comparison
+
+Run from the repository root with the adopted policy checkout. The command
+validates the selection before timing the questionnaire. The seven IDs below
+are test inputs. You can substitute any distinct active license IDs.
+
+    python -m tools.benchmark_choice --policy PATH 6d40c30920c5434180c57b6427650087 54669bcd564c48e2a4dbabb63ab115c5 1714ff59fbf8472db36867fe95786a84 ed95cce572984c37890bb865b3293f2c 776a6840a9d64289bc4b401c9f312d5f 06d8684d0aea42dc8c2e8cb2a5596a91 b5637aa8d18240e887bd6455580309b6
+
+The table records a local replay of the frozen 0.2.106 selection after its
+qualification. The tool scripts preferences from each target's own facts.
+It chooses the first usable claim by ID and leaves unknowns open. The fixed
+run asks applicable questions in catalog order. The adaptive run follows
+Choose. The last run accepts a complete scope only when it reproduces the
+separate answers exactly. The tool compares both adaptive results and every
+candidate's evaluation and fails if they differ.
+
+| Target | Fixed | Adaptive | Adaptive with complete scopes |
+| --- | ---: | ---: | ---: |
+| BSD 2-Clause | 93 | 93 | 93 |
+| BSD 3-Clause | 95 | 95 | 94 |
+| AGPL 3.0 | 129 | 129 | 78 |
+| EPL 2.0 | 89 | 89 | 59 |
+| PolyForm Noncommercial 1.0.0 | 89 | 89 | 86 |
+| MIT | 65 | 65 | 59 |
+| Apache 2.0 | 75 | 75 | 65 |
+| **Median** | **89** | **89** | **78** |
+| **Worst** | **129** | **129** | **94** |
+
+Question ordering alone saved no prompts. Explicit combined scopes saved
+101 of 635 prompts (15.9%). All seven targets finished with
+`unresolved_or_tied`. Preferences left all 543 licenses eligible throughout
+each run. They can change rankings without eliminating a candidate.
+The trace records counts before and after every question and rejects any
+repeated question ID without a revision. These cases measure effort.
+They cannot establish recommendation accuracy or legal suitability.
+
 ## Shared vocabulary and evidence semantics
 
 Use the `textual-omission` predicate for a bounded finding that an examined
