@@ -396,6 +396,15 @@ class FrameworkTests(unittest.TestCase):
                     self.assertEqual(result["evidence"][0]["evaluation_outcome"], "conditional")
                     preference = _evaluate_one(candidate, SelectionAnswer("term", request))
                     self.assertNotIn("could conflict", preference["reason"])
+                    for direction in ("grant", "duty", None):
+                        conditional = SelectionAnswer("term", "conditional", "mandatory",
+                                                      conditions=("another situation",),
+                                                      direction=direction)
+                        evaluated = _evaluate_one(candidate, conditional)
+                        self.assertEqual(evaluated["outcome"], result["outcome"])
+                        self.assertEqual("could conflict" in evaluated["reason"],
+                                         (direction, request) in {("grant", "permit"),
+                                                                  ("duty", "require")})
 
     def test_unreachable_question_prerequisites_are_rejected(self):
         rows = [

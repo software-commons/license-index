@@ -267,12 +267,16 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
             "practical permission or prohibition remains unresolved.")
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
+    # The question's direction can identify an opposing term for review.
+    # It cannot establish that the user's requested conditions are met.
+    requested = ({"grant": "permit", "duty": "require"}.get(answer.direction)
+                 if answer.state == "conditional" else answer.state)
     if (outcome in {"conditional", "unknown"} and answer.strength == "mandatory"
             and any(result == "conditional" and fact.qualification in {"selected-sces", "synthetic"}
-                    and _confirmable_conflict(fact, answer.state)
+                    and _confirmable_conflict(fact, requested)
                     for fact, result in zip(facts, outcomes))):
         term = {"permit": "a prohibition", "prohibit": "a permission",
-                "require": "an explicit absence of the required provision"}[answer.state]
+                "require": "an explicit absence of the required provision"}[requested]
         reason += (f" Check whether {term} applies to your situation. "
                    "It could conflict with your requirement. This answer has not excluded the license.")
     assert outcome in _OUTCOMES
