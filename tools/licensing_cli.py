@@ -15,7 +15,7 @@ from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   exact_json_number, _licensing_json, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
-from .selection_engine import SelectionSession, _required_context
+from .selection_engine import SelectionSession, _required_context, _confirmable_conflict
 
 
 DEFINITIONS = "licensing/attributes/v1.json"
@@ -687,16 +687,16 @@ def _append_evaluated_evidence(lines, evidence, label):
         lines.append("  Limit: " + limitation)
 
 
-def _confirm_qualified_prohibition(snapshot, attribute_id):
-    """Ask for an explicit assertion about one exact selected prohibition."""
+def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
+    """Ask whether one selected prohibition or explicit absence applies."""
     packages = []
     seen = set()
     for candidate in snapshot.candidates:
         if candidate.kind != "license" or candidate.state != "active":
             continue
         for fact in candidate.facts.get(attribute_id, ()):
-            if (fact.qualification not in {"selected-sces", "synthetic"} or fact.state != "prohibit"
-                    or not fact.conditions or fact.claim is None):
+            if (fact.qualification not in {"selected-sces", "synthetic"}
+                    or not _confirmable_conflict(fact, state)):
                 continue
             context = _required_context(fact)
             key = (fact.claim["id"], fact.claim["revision"])
@@ -708,8 +708,22 @@ def _confirm_qualified_prohibition(snapshot, attribute_id):
                              "provenance": fact.scope.get("provenance")})
     if not packages:
         return None
-    _print_line("A selected license term may prohibit this sharing. Confirm applicability only "
-                "if you know every listed fact holds for the software and planned activity.")
+    if state == "require":
+        _print_line("Some editions expressly lack the requested duty in a specific scope. "
+                    "Confirm only if the exact edition, scope and all conditions apply. "
+                    "A confirmed conflict can exclude that edition.")
+    else:
+        _print_line("A selected license term may prohibit this sharing. Confirm applicability only "
+                    "if you know every listed fact holds for the software and planned activity.")
+    if len(packages) > 5:
+        query = _read_line(f"{len(packages)} possible terms. Filter by license name "
+                           "or leave blank to skip confirmation:").strip().casefold()
+        if not query:
+            return None
+        packages = [p for p in packages if query in p["example"].casefold()]
+        if not packages:
+            _print_line("No matching term. No applicability confirmed.")
+            return None
     for number, package in enumerate(packages, 1):
         _print_line(f"  {number}. {package['example']} — {package['claim']['id']}@"
                     f"{package['claim']['revision']}")
@@ -1002,8 +1016,8 @@ def choose_command(catalog, args):
                 require(prior is not None, f"no earlier answer for {pieces[1]}")
                 conditions = (_read_condition_choice(session, pieces[1], prior=prior.conditions)
                               if pieces[2] == "conditional" else ())
-                confirmation = (_confirm_qualified_prohibition(snapshot, pieces[1])
-                                if pieces[2] == "permit" and
+                confirmation = (_confirm_scoped_conflict(snapshot, pieces[1], pieces[2])
+                                if pieces[2] in {"permit", "require"} and
                                 (len(pieces) == 4 and pieces[3] == "mandatory"
                                  or len(pieces) == 3 and prior.strength == "mandatory")
                                 else None)
@@ -1033,8 +1047,8 @@ def choose_command(catalog, args):
                 reply = _read_line("Is this mandatory? [y/N]").casefold()
                 require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
                 strength = "mandatory" if reply in {"y", "yes"} else "preference"
-            confirmation = (_confirm_qualified_prohibition(snapshot, question["id"])
-                            if state == "permit" and strength == "mandatory" else None)
+            confirmation = (_confirm_scoped_conflict(snapshot, question["id"], state)
+                            if state in {"permit", "require"} and strength == "mandatory" else None)
             progress = session.answer(question["id"], state, strength=strength,
                                       conditions=conditions, context=context,
                                       applicability_confirmation=confirmation)
@@ -1111,11 +1125,24 @@ def _complete_generation_scope(library, context):
             context[key] = values[number - 1]
 
 
+def _draft_review_questions():
+    """Prompt review of the actual wording, including terms beyond quiz labels."""
+    return (
+        "Which files and contributions are covered? Check the offeror's authority for each one.",
+        "What must travel with each copy? Check the license, coverage details and original notices.",
+        "For modified files, check whether to identify the files or describe each edit. "
+        "Does this also apply to compiled copies?",
+        "Which uses and charges are allowed? Check separate patent and trademark rights.",
+    )
+
+
 def _preview_generation(package):
     """Show the actual draft and risk disclosures while answers are editable."""
     _print_line("Draft status: " + package["status"])
     if package["LICENSE"]:
         _print_line("Read the complete terms. A clause can include details beyond your answers.")
+        for question in _draft_review_questions():
+            _print_line(question)
         for line in package["LICENSE"].split("\n"):
             _print_line(line)
     else:
@@ -1132,6 +1159,8 @@ def _preview_generation(package):
 
 def _generation_sections(package):
     sections = []
+    if package.get("LICENSE"):
+        sections.append("Review the draft before installation\n" + "\n".join(_draft_review_questions()))
     for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
         value = package[name]
         sections.append(f"--- {name} ---\n"
@@ -1183,8 +1212,39 @@ def _generation_wording_hint(question, session):
             + ". Other choices and details must also fit before a draft is available.")
 
 
+def _coverage_input(raw):
+    """Keep ordinary single paths literal and decode an explicit list in order."""
+    if not raw.startswith(":files "):
+        return raw
+    try:
+        rows = json.loads(raw[len(":files "):])
+    except (ValueError, RecursionError) as error:
+        raise DataError('Use :files followed by a JSON array of file paths.') from error
+    require(isinstance(rows, list) and rows
+            and all(isinstance(row, str) and row and row.isprintable() for row in rows),
+            "Provide one nonempty printable file path per array item.")
+    require(rows == sorted(set(rows)), "Use each file path once in sorted order.")
+    # GenerationSession validates the complete list against the selected
+    # coverage contract, including path safety, row count and duplicates.
+    return "\n".join(rows)
+
+
 def _show_generation_question(question, session):
     """Display the engine's question and the exact identifiers usable in revisions."""
+    if question["id"] == "variable:COVERED_ROWS":
+        _print_line("Use distinct paths from the release root in sorted order, one whole file per path.")
+        _print_line('Enter a single path or use :files ["src/helpers.py", "src/main.py"]')
+    if question["kind"] == "attestation" and "COVERED_ROWS" in session.variables:
+        variables = session.variables
+        files = variables["COVERED_ROWS"].split("\n")
+        for name, label in (("OFFEROR_NAME", "Offeror"), ("RELEASE_ID", "Release")):
+            if name in variables:
+                _print_line(f"{label}: {variables[name]}")
+        _print_line(f"Covered files: {len(files)}")
+        if not session.attestations or "copyright_grant" in question.get("question_ids", ()):
+            for i, path in enumerate(files, 1):
+                _print_line(f"  [{i}] {path}")
+            _print_line("To correct the list, use revise variable:COVERED_ROWS <value>.")
     _print_line(question.get("text", question.get("question", "")))
     if question.get("reason"):
         _print_line("Why: " + question["reason"])
@@ -1218,6 +1278,59 @@ def _show_generation_question(question, session):
         consequence = question.get("consequences", {}).get(option)
         if consequence:
             _print_line("     " + consequence)
+
+
+def _draft_comparison_candidates(snapshot, spec):
+    """Find editions worth inspecting, without creating an equivalence record."""
+    require(snapshot.revision == spec["knowledge_revision"],
+            "draft and search use different knowledge releases")
+    decisions = {r["attribute"]: r["decision"] for r in spec["decisions"]
+                 if r["decision"] != "no_preference"}
+    # Category omissions include follow-up questions outside active decisions.
+    # Do not silently drop those constraints or any structured parameters.
+    if (not decisions or any(r["parameters"] for r in spec["decisions"])
+            or any(r["decision"] == "explicit_absence"
+                   for r in spec["category_decisions"])):
+        return None
+    rows = []
+    for candidate in snapshot.candidates:
+        if candidate.kind != "license" or candidate.state != "active":
+            continue
+        # Missing, mixed-scope and incomplete evidence must not receive credit.
+        if not all(len(candidate.facts.get(key, ())) == 1
+                   and candidate.facts[key][0].state == choice
+                   and choice not in {"unresolved", "not_addressed"}
+                   for key, choice in decisions.items()):
+            continue
+        rows.append({"id": candidate.id, "name": candidate.name,
+                     "check_context": sorted({dim for key in decisions
+                                              for dim in _required_context(candidate.facts[key][0])}),
+                     "check_conditions": sorted(key for key in decisions
+                                                if candidate.facts[key][0].conditions)})
+    if not rows:
+        return None
+    return {"attributes": sorted(decisions),
+            "profiles": sorted(rows, key=lambda r: (r["name"].casefold(), r["id"])),
+            "note": "Only the recorded labels for your explicit choices agree. Check scope, "
+                    "conditions, other provisions and unanswered questions before choosing. "
+                    "This search does not establish equivalence, suitability or reuse rights."}
+
+
+def _format_draft_candidates(report):
+    view = _terminal_safe_data(report)
+    rows = view["profiles"]
+    lines = [f"Existing licenses to inspect ({len(rows)}, alphabetical)",
+             view["note"]]
+    for row in rows[:5]:
+        lines.append(f"  {row['name']} [{row['id']}]")
+        if row["check_context"]:
+            lines.append("    Check scope for " + ", ".join(row["check_context"]))
+        if row["check_conditions"]:
+            lines.append("    Check conditions for " + ", ".join(row["check_conditions"]))
+    if len(rows) > 5:
+        lines.append(f"Use --json for all {len(rows)} profiles.")
+    lines.append("Preview with --compare-profile ID and omit --write to inspect the evidence.")
+    return "\n".join(lines)
 
 
 def _compare_generation_profile(spec, profile):
@@ -1321,6 +1434,8 @@ def generate_command(catalog, args):
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
 
         def parse_value(question_id, raw):
+            if question_id == "variable:COVERED_ROWS":
+                return _coverage_input(raw)
             if question_id.startswith("parameter:"):
                 parts = question_id.split(":", 2)
                 require(len(parts) == 3 and bool(parts[1]) and bool(parts[2]),
@@ -1410,6 +1525,9 @@ def generate_command(catalog, args):
               "knowledge_qualification": snapshot.qualification}
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
+    candidates = _draft_comparison_candidates(snapshot, package["license.json"])
+    if candidates:
+        result["comparison_candidates"] = candidates
     if profile is not None:
         result["profile_comparison"] = _compare_generation_profile(package["license.json"], profile)
     if args.write:
@@ -1433,6 +1551,8 @@ def generate_command(catalog, args):
         sections.append("The question wording matches the release source, but has no selected SCES claim of its own.")
     if profile is not None:
         sections.append(_format_generation_profile(result["profile_comparison"]))
+    if candidates:
+        sections.append(_format_draft_candidates(candidates))
     sections.extend(_generation_sections(package))
     if "archive_sha256" in result:
         sections.append("ZIP SHA-256: " + result["archive_sha256"])

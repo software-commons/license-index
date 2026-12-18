@@ -101,12 +101,27 @@ def _conditional_supports(fact: AttributeFact, direction: str | None) -> bool:
     return predicate in _CONDITIONAL_SUPPORT_PREDICATES.get(direction, ())
 
 
+def _confirmable_conflict(fact, state):
+    """A mandatory duty can conflict with a scoped explicit absence, never mere silence."""
+    if not fact.conditions or fact.claim is None:
+        return False
+    if state == "permit":
+        return fact.state == "prohibit"
+    return (state == "require" and fact.state == "explicit_absence"
+            and fact.qualification in {"synthetic", "selected-sces"}
+            and fact.projection.get("source_predicate") == "explicit-absence")
+
+
 def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     confirmation = answer.applicability_confirmation
-    confirmed = (fact.state == "prohibit" and bool(fact.conditions)
-                 and answer.state == "permit" and answer.strength == "mandatory"
+    confirmed = (_confirmable_conflict(fact, answer.state)
+                 and answer.strength == "mandatory"
                  and confirmation is not None and confirmation["claim"] == fact.claim
                  and set(confirmation["conditions"]) == set(fact.conditions))
+    if confirmed and answer.state == "require":
+        confirmed = (dict(confirmation["context"]) == dict(_required_context(fact))
+                     and all(confirmation["context"].get(k) == v for k, v in answer.context.items())
+                     and not answer.context_actions)
     comparison_context = confirmation["context"] if confirmed else answer.context
     # Documentary metadata alone is not required for a generic answer. When
     # supplied, it must match the selected scope or explicit applicability.
@@ -228,7 +243,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     elif "conflict" in outcomes:
         outcome = "conflict"
         reason = ("Under your confirmed applicability and conditions, a selected term conflicts with this choice."
-                  if any(fact.state == "prohibit" and fact.conditions
+                  if any(_confirmable_conflict(fact, answer.state)
                          for fact, result in zip(facts, outcomes) if result == "conflict")
                   else f"{evidence_article} {evidence_label} conflicts with this choice.")
     elif "opposing_inapplicable" in outcomes:
@@ -427,11 +442,11 @@ class SelectionSession:
                     "invalid applicability actions")
             normalized_actions[key] = tuple(sorted(set(rejected)))
         if applicability_confirmation is not None:
-            require(state == "permit" and strength == "mandatory"
+            require(state in {"permit", "require"} and strength == "mandatory"
                     and isinstance(applicability_confirmation, dict)
                     and applicability_confirmation.keys() == {"claim", "conditions", "context", "confirmed"}
                     and applicability_confirmation["confirmed"] is True,
-                    "applicability confirmation requires an explicit mandatory permit assertion")
+                    "applicability confirmation requires a mandatory permission or duty")
             claim = applicability_confirmation["claim"]
             checked_conditions = applicability_confirmation["conditions"]
             checked_context = applicability_confirmation["context"]
@@ -445,10 +460,11 @@ class SelectionSession:
                     and all(isinstance(key, str) and key and isinstance(value, str) and value
                             for key, value in checked_context.items()),
                     "invalid applicability confirmation")
-            require(any(fact.claim == claim and fact.state == "prohibit" and fact.conditions
+            require(any(fact.claim == claim and _confirmable_conflict(fact, state)
                         for candidate in self.snapshot.candidates
+                        if candidate.kind == "license" and candidate.state == "active"
                         for fact in candidate.facts.get(attribute_id, ())),
-                    "applicability confirmation does not identify a selected prohibition")
+                    "applicability confirmation does not identify a confirmable conflict")
             applicability_confirmation = {"claim": dict(claim), "conditions": list(checked_conditions),
                                           "context": dict(checked_context), "confirmed": True}
         previous = self.answers.get(attribute_id)

@@ -87,6 +87,69 @@ Use `license-index generate --policy PATH --answers decisions.json --json` to pr
 
 When Choose cannot make a unique recommendation, the comparison shows mandatory and preference matches, preference conflicts, and which answers still depend on conditions or missing evidence. JSON field `top_evidence_tie_count` counts every candidate at the best evidence rank before truncating the display. Zero means there is no substantive answer or no eligible candidate. One means a single candidate leads on recorded evidence. Other candidates can still have unknown terms, so check `recommended` and `unique` before relying on the result.
 
+### Review the minimal grant before installation
+
+Read the complete LICENSE in the package preview. The original minimal v23
+grant requires the license and coverage statement with each distribution,
+including changed versions. Keep the original release coverage identifiable.
+Identify each changed listed file as changed, even when distributing compiled
+output. This duty identifies the file. It does not require an edit history.
+
+The offeror supplies coverage for entire listed files in one release. Confirm
+authority over those files and check the complete inventory before attesting.
+The grant excludes unlisted files, third-party material and later contributions
+by others. It grants no patent or trademark rights. Paying for a copy or service
+does not expand those rights. Review these terms even if you skipped a related
+question.
+
+For a single covered file, enter its path relative to the release root.
+For several files, type the following on one line at the coverage prompt.
+
+    :files ["src/helpers.py", "src/main.py"]
+
+Use forward slashes and unique paths in sorted order. Check the named
+offeror, release and numbered list before confirming. To replace the whole
+list during the session, enter a revision such as
+
+    revise variable:COVERED_ROWS :files ["src/main.py", "tests/test_main.py"]
+
+A revision invalidates previous confirmations. In a JSON answers file, use
+a single string with an escaped newline between paths for
+`variable:COVERED_ROWS`. The `:files` prefix belongs only to the interactive
+prompt.
+
+### Confirm an edition-specific conflict
+
+For a mandatory duty, Choose may show a finding that the duty is expressly absent.
+Confirm only when the particular edition, activity, material and every listed condition
+apply to the work. You can filter long lists by license name, skip confirmation or revise
+the answer. Confirmation binds one exact claim revision. Revising clears it unless you
+confirm again. Mere silence, archived observations and unresolved findings cannot be
+confirmed as an explicit absence. A confirmed conflict can exclude the edition unless
+another potentially applicable finding leaves the outcome unresolved.
+
+### Find existing terms while drafting
+
+Generate searches the active license profiles for the same recorded choices as your draft.
+For example, after allowing commercial use and modification, inspect an edition where both
+questions have a single finding with the same label. Results are alphabetical. A tied
+position conveys no preference. The terminal shows up to five entries. JSON includes all
+entries under `comparison_candidates.profiles` when the search finds any.
+
+Preview the evidence before installing anything.
+
+    license-index generate --policy PATH --answers draft-answers.json --compare-profile CANONICAL_ID --json
+
+Check the listed scope dimensions and conditions. Matching labels do not resolve
+differences in triggers, coverage, context, other obligations or unanswered questions.
+The search skips missing or multiple findings for any requested decision. It also skips
+the search entirely when no substantive choice has been made, a category is explicitly
+omitted or a decision has parameters. In these cases you can still compare an individual
+profile. An empty search leaves compatibility undetermined.
+Offline observations remain unverified. The search cannot authorize text reuse.
+Only a separately qualified equivalence record can produce an existing alternative
+in the package. Search results never change draft contents or the archive digest.
+
 ### Compare draft choices with an existing license
 
 Use an active canonical ID from Choose to inspect an existing edition before installing a draft.

@@ -40,6 +40,52 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_draft_files_interactive_entry_and_revision(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        key = "variable:COVERED_ROWS"
+        question = {"id": key, "text": "Which files?", "kind": "variable"}
+        inputs = [':files ["b", "a"]', ':files ["a", "b"]',
+                  'revise variable:COVERED_ROWS :files ["a", "c"]', "done"]
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._read_line", side_effect=inputs),
+              patch("tools.licensing_cli._print_line") as display,
+              patch.object(GenerationSession, "next_question", return_value=question),
+              patch.object(GenerationSession, "answer",
+                           return_value={"new_notifications": []}) as answer,
+              patch.object(GenerationSession, "revise",
+                           return_value={"new_notifications": []}) as revise):
+            generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        answer.assert_called_once_with(key, "a\nb")
+        revise.assert_called_once_with(key, "a\nc")
+        self.assertTrue(any("sorted order" in c.args[0] and "Invalid answer" in c.args[0]
+                            for c in display.call_args_list if c.args))
+
+    def test_draft_files_entry_and_confirmation(self):
+        from tools.licensing_cli import _coverage_input, _show_generation_question
+        from tools.records import DataError
+        self.assertEqual(_coverage_input("src/a.py"), "src/a.py")
+        paths = _coverage_input(':files ["src/a.py","src/b.py"]')
+        self.assertEqual(paths, "src/a.py\nsrc/b.py")
+        for invalid in ('["b","a"]', '["a","a"]', "[", "[]", "null", '[""]', '[1]', '{}',
+                        '["a\\nb"]', '["a\\rb"]', '["a\\u001bb"]'):
+            with self.assertRaises(DataError):
+                _coverage_input(":files " + invalid)
+        session = SimpleNamespace(variables={"OFFEROR_NAME": "Example",
+                                             "RELEASE_ID": "v2", "COVERED_ROWS": paths},
+                                  attestations={})
+        question = dict(id="attestation:title", kind="attestation", text="Confirm?",
+                        options=["confirm", "cannot_confirm"], question_ids=["copyright_grant"])
+        with patch("tools.licensing_cli._print_line") as output:
+            _show_generation_question(question, session)
+        lines = [call.args[0] for call in output.call_args_list]
+        for label in ("Offeror: Example", "Release: v2", "Covered files: 2",
+                      "  [1] src/a.py", "  [2] src/b.py"):
+            self.assertLess(lines.index(label), lines.index("Confirm?"))
+
+
     def test_untrusted_archive_text_cannot_control_terminal_display(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic",
@@ -419,6 +465,24 @@ class LicensingCliTests(unittest.TestCase):
         installer.assert_called_once_with(args.output, force=False, source_root=ROOT,
                                           expected_sha256=digest)
         self.assertEqual(result["archive_sha256"], digest)
+
+    def test_draft_profile_review_questions_only_with_actual_terms(self):
+        from tools.licensing_cli import _generation_sections, _preview_generation
+        package = {"status": "ready", "LICENSE": "Exact example", "license.json": {},
+                   "summary.txt": "Example summary", "provenance.json": {},
+                   "review.json": {"issues": [], "risks": [], "unsupported_provisions": [],
+                                   "clause_conflicts": []}}
+        for ready in (True, False):
+            if not ready:
+                package.update(status="incomplete", LICENSE=None)
+            with patch("tools.licensing_cli._print_line") as display:
+                _preview_generation(package)
+            for shown in ("\n".join(c.args[0] for c in display.call_args_list),
+                          "\n".join(_generation_sections(package))):
+                for fragment in ("compiled copies", "coverage details", "patent and trademark",
+                                 "offeror's authority", "Exact example"):
+                    self.assertEqual(fragment in shown, ready)
+        self.assertIsNone(package["LICENSE"])
 
     def test_ready_preview_discloses_actual_terms_and_risks(self):
         from tools.licensing_cli import _preview_generation
@@ -1702,6 +1766,80 @@ class LicensingCliTests(unittest.TestCase):
                 policy=None, answers=None, json=False, write=False, archive=None))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
+    def test_confirmed_absence_of_duty_requires_exact_applicability(self):
+        from dataclasses import replace
+        from tools.licensing_cli import _confirm_scoped_conflict
+        key = "source_disclosure"
+        definition = AttributeDefinition(key, "synthetic", "Supply source?", 1,
+                                         ("require", "conditional", "explicit_absence", "no_preference"))
+        claim = {"kind": "claim", "id": "absence", "revision": 1}
+        context = {"activity": "redistribute-binary", "material": "software"}
+        fact = AttributeFact("explicit_absence", conditions=("Exact notice adopted.",),
+                             applicability=context, claim=claim,
+                             projection={"source_predicate": "explicit-absence"})
+        def model(*facts):
+            return KnowledgeSnapshot(REVISION, (definition,), (
+                LicenseCandidate("a", "Example", "1", (), {key: facts}),
+                LicenseCandidate("b", "Other", "2", (), {})), "synthetic")
+        session = SelectionSession(model(fact))
+        with patch("tools.licensing_cli._read_line", side_effect=["1", "yes"]), \
+                patch("tools.licensing_cli._print_line") as display:
+            confirmation = _confirm_scoped_conflict(model(fact), key, "require")
+        self.assertIn("expressly lack", str(display.call_args_list))
+        self.assertEqual(confirmation["context"], context)
+        many = model(*(replace(fact, claim={**claim, "id": f"absence-{i}"}) for i in range(6)))
+        with patch("tools.licensing_cli._read_line", return_value=""), \
+                patch("tools.licensing_cli._print_line"):
+            self.assertIsNone(_confirm_scoped_conflict(many, key, "require"))
+        def apply(s, confirmed, **other):
+            return s.answer(key, "require", strength="mandatory",
+                            applicability_confirmation=confirmed, **other)["candidate_count"]
+        self.assertEqual(apply(session, None), 2)
+        for patch_data in ({"conditions": ["Other"]}, {"context": {}},
+                           {"context": {**context, "activity": "internal-use"}}):
+            self.assertEqual(apply(session, {**confirmation, **patch_data}), 2)
+        self.assertEqual(apply(session, confirmation, context={"activity": "internal-use"}), 2)
+        self.assertEqual(apply(session, confirmation), 1)
+        self.assertEqual(SelectionSession.from_saved(model(fact), session.to_dict()).progress()["candidate_count"], 1)
+        self.assertEqual(session.revise(key, "require")["candidate_count"], 2)
+        with self.assertRaises(DataError):
+            session.answer(key, "require", applicability_confirmation=confirmation)
+        for other in (replace(fact, state="not_addressed"), replace(fact, projection={}),
+                      replace(fact, qualification="archive-observation",
+                              claim=dict(claim), statement="Fixture absence.",
+                              projection={"kind": "direct-tagged-claim", "source_predicate": "explicit-absence"})):
+            with self.assertRaises(DataError):
+                apply(SelectionSession(model(other)), confirmation)
+        ambiguous = model(fact, replace(fact, state="unresolved", claim=None, projection={}))
+        self.assertEqual(apply(SelectionSession(ambiguous), confirmation), 2)
+
+    def test_draft_discovery_preserves_constraints_and_ties(self):
+        from tools.licensing_cli import _draft_comparison_candidates, _format_draft_candidates
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (
+            {"id": "z", "name": "Zulu", "facts": {"use_software": "permit"}},
+            {"id": "a", "name": "Alpha", "facts": {"use_software": "permit"}},
+            {"id": "missing", "name": "Unknown", "facts": {}},
+            {"id": "opposite", "name": "Other", "facts": {"use_software": "prohibit"}},
+        ), revision=REVISION)
+        spec = dict(knowledge_revision=REVISION, category_decisions=[], decisions=[])
+        search = lambda: _draft_comparison_candidates(snapshot, spec)
+        self.assertIsNone(search())
+        spec["decisions"].append(dict(attribute="use_software", decision="permit", parameters={}))
+        self.assertEqual([r["id"] for r in search()["profiles"]], ["a", "z"])
+        self.assertIn("--compare-profile", _format_draft_candidates(search()))
+        spec["decisions"].append(dict(attribute="commercial_use", decision="permit", parameters={}))
+        self.assertIsNone(search())
+        spec["decisions"].pop()
+        spec["category_decisions"].append(dict(category="warranty", decision="explicit_absence"))
+        self.assertIsNone(search())
+        spec["category_decisions"].clear()
+        spec["decisions"][0]["parameters"] = {"threshold": 7}
+        self.assertIsNone(search())
+        spec["knowledge_revision"] = "other"
+        with self.assertRaises(DataError):
+            search()
+
     def test_generate_compares_active_decisions_without_changing_package(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (
@@ -1717,6 +1855,8 @@ class LicensingCliTests(unittest.TestCase):
             compared, human = generate_command(SimpleNamespace(root=ROOT), args)
             args.compare_profile = None
             plain, _ = generate_command(SimpleNamespace(root=ROOT), args)
+        self.assertEqual(plain["comparison_candidates"]["profiles"][0]["id"], "example")
+        self.assertEqual(plain["package"]["existing_alternatives"], [])
         report = compared.pop("profile_comparison")
         self.assertEqual(compared, plain)
         self.assertIn("Equal labels do not establish equivalence", human)
