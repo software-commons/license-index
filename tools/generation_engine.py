@@ -1414,6 +1414,25 @@ class GenerationSession:
                         context=self.context)[0])],
             "license_sha256": rendered_sha256,
         }
+        # The intent fingerprint stays independent of template substitutions.
+        # Bind the delivered specification to the actual rendering without
+        # exporting unused values left behind by earlier answers.
+        if license_text is not None:
+            fields = {name: value for name, value in provenance["applied_variables"].items()
+                      if name in self.variables}
+            if fields:
+                spec["rendered_fields"] = fields
+                summary += "\nDetails used in this draft\n"
+                for name, value in fields.items():
+                    label = name.replace("_", " ").capitalize()
+                    if name == "COVERED_ROWS":
+                        summary += "Covered files relative to the release root\n"
+                        summary += "".join(f"  - {_summary_inline(path)}\n"
+                                           for path in value.split("\n"))
+                    else:
+                        summary += f"{label}: {_summary_inline(value)}\n"
+            for item in spec.get("attestations", ()):
+                item["basis_sha256"] = self.attestation_basis[item["rule_id"]]
         report = {
             "schema_version": "1.0.0", "status": status,
             "issues": analysis["issues"],

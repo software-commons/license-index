@@ -635,6 +635,15 @@ To change a previous declaration, use `remove attestation:RULE_ID` and
 review the question again. The CLI binds each response to the displayed
 draft and rejects attempts to answer a different declaration through `revise`.
 
+When Generate renders a draft, `license.json` includes the template fields it
+used under `rendered_fields`. For file-specific drafts, check the offeror,
+release and exact list of files in `summary.txt` against the coverage statement.
+Each recorded confirmation in a rendered draft includes its `basis_sha256`
+for comparison with the prompt you reviewed. This digest is not a signature.
+The intent returned by `specification()` stays independent of rendering.
+Parameters remain attached to individual decisions. Unused template values
+are excluded from the delivered fields.
+
 Category and attribute prompts expose `next_question.wording_options`. Each
 attribute ID maps to the choices with reusable wording in the current scope.
 An empty list means you can still record your preference for review. Category

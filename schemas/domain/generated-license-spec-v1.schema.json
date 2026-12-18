@@ -11,6 +11,7 @@
     "kind": {"const": "custom-license-draft"},
     "knowledge_revision": {"type": "string", "minLength": 1},
     "context": {"$ref": "#/$defs/stringMap"},
+    "rendered_fields": {"$ref": "#/$defs/stringMap"},
     "attestations": {
       "type": "array",
       "items": {
@@ -18,6 +19,7 @@
         "additionalProperties": false,
         "properties": {
           "rule_id": {"type": "string", "minLength": 1},
+          "basis_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
           "answer": {"enum": ["confirm", "cannot_confirm"]}
         }
       }

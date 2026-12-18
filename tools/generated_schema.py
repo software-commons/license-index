@@ -7,6 +7,7 @@ outgrow the portable validator.
 
 from __future__ import annotations
 
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -140,6 +141,19 @@ def validate_generated_package(package, root: Path, *, library=None,
         except (OSError, ValueError, UnicodeError) as error:
             raise DataError(f"generated package schema unavailable: {filename}") from error
         _check(schema, package[member], schema.get("$defs", {}), member)
+    spec = package["license.json"]
+    provenance = package["provenance.json"]
+    text = package["LICENSE"]
+    if provenance["license_sha256"] != (sha256(text.encode("utf-8")).hexdigest()
+                                        if text is not None else None):
+        _fails("license digest differs from package text")
+    if "rendered_fields" in spec or expected_composition is not None:
+        parameters = {f"{row['attribute']}_{key}".upper()
+                      for row in spec["decisions"] for key in row["parameters"]}
+        fields = {key: value for key, value in provenance["applied_variables"].items()
+                  if key not in parameters and text is not None}
+        if spec.get("rendered_fields") != (fields or None):
+            _fails("rendered fields differ from applied clause variables")
     if expected_composition is not None:
         expected_rows = [{key: value for key, value in row.items() if key != "text"}
                          for row in expected_composition["clauses"]]

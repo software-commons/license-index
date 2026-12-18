@@ -154,6 +154,8 @@ class V23PackageCandidateTests(unittest.TestCase):
         self.assertEqual(pending["status"], "incomplete")
         self.assertIsNone(pending["LICENSE"])
         self.assertEqual(session.next_question()["kind"], "attestation")
+        basis = session.next_question()["basis_sha256"]
+        self.assertNotIn("rendered_fields", pending["license.json"])
         session.answer("attestation:original-minimal-v23-authority-attestation",
                        "confirm")
         package = session.package()
@@ -176,7 +178,20 @@ class V23PackageCandidateTests(unittest.TestCase):
                          + expected_coverage)
         self.assertEqual(package["license.json"]["attestations"], [
             {"rule_id": "original-minimal-v23-authority-attestation",
+             "basis_sha256": basis,
              "answer": "confirm"}])
+        self.assertEqual(package["license.json"]["rendered_fields"], {
+            "OFFEROR_NAME": "ExampleOwner", "RELEASE_ID": "release_1",
+            "COVERED_ROWS": "src/main.py\nsrc/util.py"})
+        self.assertIn("  - src/main.py\n  - src/util.py\n", package["summary.txt"])
+        from tools.generated_schema import validate_generated_package
+        from tools.records import DataError
+        altered = json.loads(json.dumps(package))
+        altered["license.json"]["rendered_fields"]["COVERED_ROWS"] = "src/other.py"
+        with self.assertRaisesRegex(DataError, "rendered fields"):
+            validate_generated_package(altered, ROOT)
+        with self.assertRaisesRegex(DataError, "license digest"):
+            validate_generated_package({**package, "LICENSE": package["LICENSE"] + " "}, ROOT)
         with ZipFile(BytesIO(session.package_archive(allow_synthetic=True))) as archive:
             self.assertEqual(set(archive.namelist()),
                              {"LICENSE", "license.json", "summary.txt",
@@ -215,12 +230,17 @@ class V23PackageCandidateTests(unittest.TestCase):
         session.revise("attestation:original-minimal-v23-authority-attestation",
                        "confirm")
         self.assertEqual(session.package()["status"], "synthetic-test-only")
+        original = session.package()["license.json"]
         session.revise("variable:COVERED_ROWS", "src/other.py")
         self.assertEqual(session.package()["status"], "incomplete")
         self.assertNotIn("attestations", session.package()["license.json"])
         session.revise("attestation:original-minimal-v23-authority-attestation",
                        "confirm")
         self.assertEqual(session.package()["status"], "synthetic-test-only")
+        revised = session.package()["license.json"]
+        self.assertEqual(revised["rendered_fields"]["COVERED_ROWS"], "src/other.py")
+        self.assertNotEqual(original["attestations"][0]["basis_sha256"],
+                            revised["attestations"][0]["basis_sha256"])
         # Public mutable state must not let a caller carry confirmation to a
         # different release inventory outside the answer/revise API.
         session.variables["COVERED_ROWS"] = "src/third.py"
