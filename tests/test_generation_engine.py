@@ -332,6 +332,26 @@ class OmissionCoverageTests(unittest.TestCase):
 
 
 class WordingGuidanceTests(unittest.TestCase):
+    def test_category_inventory_guides_without_filtering_or_selecting_intent(self):
+        from tools.licensing_cli import _generation_wording_hint
+        current = session()
+        category = current.next_question()
+        self.assertEqual(category["wording_options"], {
+            "commercial_use": ["conditional"], "commercial_redistribution": []})
+        self.assertIn("Only some", _generation_wording_hint(category, current))
+        detail = current.answer("category:commercial", "specify")["next_question"]
+        self.assertEqual(detail["wording_options"], {"commercial_use": ["conditional"]})
+        self.assertIn("permit", detail["options"])
+        self.assertEqual(current.answers, {})
+        current.revise_context({"material": "software", "jurisdiction": "AU"})
+        self.assertEqual(current.next_question()["wording_options"], {"commercial_use": []})
+        current.remove("category:commercial")
+        revised = current.next_question()
+        self.assertEqual(revised["wording_options"], {
+            "commercial_use": [], "commercial_redistribution": []})
+        self.assertIn("No clause", _generation_wording_hint(revised, current))
+        self.assertEqual(revised["options"], category["options"])
+
     def test_scope_hint_keeps_all_choices_and_does_not_claim_completeness(self):
         from tools.licensing_cli import _generation_wording_hint
         s = session()

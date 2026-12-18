@@ -635,6 +635,13 @@ To change a previous declaration, use `remove attestation:RULE_ID` and
 review the question again. The CLI binds each response to the displayed
 draft and rejects attempts to answer a different declaration through `revise`.
 
+Category and attribute prompts expose `next_question.wording_options`. Each
+attribute ID maps to the choices with reusable wording in the current scope.
+An empty list means you can still record your preference for review. Category
+inventories include dependent questions that your answers may later skip.
+Refresh the prompt after changing scope. A listed choice can still require
+other answers, details and a successful joint composition check.
+
 For replayable confirmations, read `next_question.basis_sha256` when the
 question kind is `attestation`. Review the prompt and current choices.
 If you can confirm, save that digest in the same answer object as the

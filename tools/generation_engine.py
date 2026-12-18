@@ -84,6 +84,14 @@ def _validate_parameter(value, rule, label, *, trusted_pattern=True):
     return value
 
 
+def wording_options(library, context, definitions):
+    """Inventory individual choices, independent of traversal and joint composition."""
+    available = library.available_expressions(context)
+    return {definition.id: [state for state in definition.options
+                            if (definition.id, state) in available]
+            for definition in definitions}
+
+
 def _draft_comparison_choices(spec, definitions):
     """Expand intentional category omissions for comparison only."""
     choices = [row for row in spec["decisions"] if row["decision"] != "no_preference"]
@@ -451,6 +459,7 @@ class GenerationSession:
         return {"id": definition.id, "kind": kind, "category": definition.category,
                 "text": definition.question, "options": list(definition.options),
                 "option_labels": self._option_labels(definition),
+                "wording_options": wording_options(self.library, self.context, [definition]),
                 "consequences": self._consequences(definition),
                 "complexity": definition.complexity}
 
@@ -541,6 +550,9 @@ class GenerationSession:
             if category not in self.category_answers:
                 return {"id": f"category:{category}", "kind": "category",
                         "category": category,
+                        "wording_options": wording_options(
+                            self.library, self.context,
+                            (item for item in self.definitions if item.category == category)),
                         "text": self.category_prompts.get(
                             category,
                             f"Do you want to set terms about {category.replace('_', ' ')}?"),

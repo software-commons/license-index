@@ -1504,10 +1504,20 @@ def _preview_generation_files(session):
 
 def _generation_wording_hint(question, session):
     """Report clause inventory without predicting a successful composition."""
+    from .generation_engine import wording_options
+    if question["kind"] == "category" and "wording_options" in question:
+        inventory = question["wording_options"]
+        if not any(inventory.values()):
+            return ("No clause covers these detailed choices in the current scope. "
+                    "You can still record your preferences.")
+        if not all(inventory.values()):
+            return "Only some questions in this category have wording in the current scope."
+        return None
     if question["kind"] != "attribute":
         return None
-    choices = {state for key, state in session.library.available_expressions(session.context)
-               if key == question["id"]}
+    # Recheck reuse if a caller presents a saved question in a different session.
+    key = question["id"]
+    choices = wording_options(session.library, session.context, [session.by_id[key]])[key]
     labels = [question.get("option_labels", {}).get(
         option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         for option in question["options"] if option in choices]
