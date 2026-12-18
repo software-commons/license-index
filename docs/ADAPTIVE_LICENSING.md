@@ -194,6 +194,35 @@ to adopt the existing instrument. The ZIP digest identifies the entire
 package and differs from the license text digest. Recheck the preview
 after revisions because an alternative may no longer apply.
 
+### Move from Choose to Generate
+
+If the remaining licenses conflict with your requirements or the evidence
+leaves them unresolved, type `generate` at a Choose question or at the final
+revision prompt. This starts an interactive draft preview with the same
+catalog. It cannot install files. Generate reminds you of your earlier choices
+before the relevant categories and questions. Decide each draft term separately.
+
+To review the same intentions later, save the regular Choose JSON result and
+pass it separately from your draft answers.
+
+    license-index choose --policy PATH --answers requirements.json --json > choices.json
+    license-index generate --policy PATH --from-choose choices.json
+    license-index generate --policy PATH --from-choose choices.json --answers draft-answers.json --json
+
+The saved result must match the loaded knowledge revision. Generate validates
+the choices again and ignores saved rankings. The `selection_review` report
+lists mandatory requests first, followed by preferences. It shows the original
+conditions and context, draft decisions and parameters. An `open` row has no
+operative draft choice. `same_label` and `different_label` compare only the
+decision labels. Check scope, obligations and the actual text separately.
+Inactive answers are listed separately and no-preference responses are skipped.
+The review never supplies draft answers, scope, variables or declarations.
+It stays outside the generated ZIP.
+
+Applications using the same snapshot can call
+`generation_session.review_selection(selection_session)`. For saved JSON,
+first call `SelectionSession.from_saved(snapshot, saved_result)`.
+
 ### Correct the scope of a draft
 
 Type `scope` at any Generate prompt after initial scope selection to see the

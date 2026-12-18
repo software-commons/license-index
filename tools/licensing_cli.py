@@ -1122,6 +1122,7 @@ def choose_command(catalog, args):
         _print_line("For a substantive answer, you can include its strength in one line, "
                     "such as 'mandatory 1' or 'preference permit'.")
         _print_line("Type 'assess CANONICAL_ID' to inspect a license against your answers.")
+        _print_line("Type 'generate' to start a draft with these choices as reminders. No files will be written.")
         without_facts = session.progress()["candidates_without_decision_facts"]
         if without_facts:
             _print_line(
@@ -1139,11 +1140,15 @@ def choose_command(catalog, args):
             elif session.answers:
                 _print_line(f"{session.progress()['candidate_count']} candidates remain. "
                             "No further selected question separates them.")
-                response = _read_line("Revise an answer, remove it, or type done:")
+                response = _read_line("Revise an answer, remove it, type generate, or type done:")
             else:
                 break
             if response == "done":
                 break
+            if response == "generate" and response not in (question or {}).get("options", ()):
+                from argparse import Namespace
+                preview = Namespace(policy=args.policy, answers=None, json=False, write=False, archive=None)
+                return _generate_with_knowledge(catalog, preview, snapshot, provenance, session)
             if response.startswith("assess ") and response not in (question or {}).get("options", ()):
                 try:
                     assessment = session.assess_candidate(response.split(maxsplit=1)[1])
@@ -1602,15 +1607,46 @@ def _format_generation_profile(comparison):
     return "\n".join(lines)
 
 
+def _selection_reminder(row):
+    text = f"Choose {row['strength']} · {row['attribute_id']} = {row['requested']}"
+    for key in ("conditions", "context", "context_actions"):
+        if row[key]:
+            text += f"  {key} " + json.dumps(row[key], sort_keys=True)
+    return text
+
+
+def _format_selection_review(review):
+    lines = [review["note"]]
+    for row in review["decisions"]:
+        label = row["draft_decision"] or "open"
+        lines.append(f"{_selection_reminder(row)} → draft {label}")
+    if review["inactive_answers"]:
+        lines.append("Inactive in Choose: " + ", ".join(review["inactive_answers"]))
+    return "\n".join(lines)
+
+
 def generate_command(catalog, args):
-    from .generation_engine import GenerationError, GenerationSession
     expected = getattr(args, "expect_sha256", None)
     if expected is not None:
         require(args.write, "--expect-sha256 requires --write")
         require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected),
                 "--expect-sha256 requires 64 lowercase hexadecimal characters")
-    from .clause_library import ClauseLibrary
+    saved = getattr(args, "from_choose", None)
+    if saved is not None:
+        require(str(saved) != "-" or (args.json and str(args.answers) != "-"),
+                "use a Choose result file when standard input is needed for Generate answers")
     snapshot, provenance = load_knowledge(catalog, args.policy)
+    selection = None
+    if saved is not None:
+        source = sys.stdin.buffer.read() if str(saved) == "-" else saved
+        selection = SelectionSession.from_saved(snapshot, _licensing_json(source))
+    return _generate_with_knowledge(catalog, args, snapshot, provenance, selection)
+
+
+def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
+    from .clause_library import ClauseLibrary
+    from .generation_engine import GenerationError, GenerationSession
+    expected = getattr(args, "expect_sha256", None)
     compare_id = getattr(args, "compare_profile", None)
     if compare_id is not None and args.answers is None and not args.json:
         # Catch an invalid command-line ID before collecting interactive answers.
@@ -1667,6 +1703,11 @@ def generate_command(catalog, args):
         _print_line("Use 'profiles' to find editions to inspect or 'compare CANONICAL_ID' "
                     "to review one against your current decisions.")
         _print_line("Use 'scope' to review or replace the draft scope.")
+        reminders = {}
+        if selection is not None:
+            review = session.review_selection(selection)
+            _print_line(review["note"])
+            reminders = {row["attribute_id"]: row for row in review["decisions"]}
 
         def parse_value(question_id, raw):
             if question_id == "variable:COVERED_ROWS":
@@ -1776,6 +1817,12 @@ def generate_command(catalog, args):
                 if not apply_revision_command(response):
                     _print_line("Type revise QUESTION STATE, remove QUESTION, preview, package, or done.")
                 continue
+            if question["kind"] == "category":
+                for row in reminders.values():
+                    if row["category"] == question["category"]:
+                        _print_line(_selection_reminder(row))
+            elif question["id"] in reminders:
+                _print_line(_selection_reminder(reminders[question["id"]]))
             _show_generation_question(question, session)
             if question.get("kind") in {"resolution", "unsupported"}:
                 response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', 'scope', 'preview', 'package', or 'done':")
@@ -1807,6 +1854,8 @@ def generate_command(catalog, args):
               "knowledge_qualification": snapshot.qualification}
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
+    if selection is not None:
+        result["selection_review"] = session.review_selection(selection)
     candidates = session.comparison_candidates()
     if candidates:
         result["comparison_candidates"] = candidates
@@ -1833,6 +1882,8 @@ def generate_command(catalog, args):
         sections.append("The question wording matches the release source, but has no selected SCES claim of its own.")
     if compare_id is not None:
         sections.append(_format_generation_profile(result["profile_comparison"]))
+    if selection is not None:
+        sections.append(_format_selection_review(result["selection_review"]))
     if candidates:
         sections.append(_format_draft_candidates(candidates))
     sections.extend(_generation_sections(package))

@@ -433,6 +433,51 @@ class LicensingCliTests(unittest.TestCase):
         self.assertNotIn("archive_sha256", result)
         self.assertIn("No installable ZIP is available for these choices.", lines)
 
+    def test_choose_can_start_generate_without_copying_decisions_or_reloading(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), [
+                {"id": "a", "name": "A", "facts": {"use_software": "permit"}},
+                {"id": "b", "name": "B", "facts": {"use_software": "prohibit"}},
+            ], revision=REVISION)
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)) as loader,
+              patch("tools.licensing_cli._read_line",
+                    side_effect=["mandatory permit", "generate", "specify", "prohibit", "done"]),
+              patch("tools.licensing_cli._print_line") as output,
+              patch.object(GenerationSession, "install_archive") as install):
+            result, human = choose_command(SimpleNamespace(root=ROOT), parser().parse_args(["choose"]))
+        loader.assert_called_once()
+        install.assert_not_called()
+        row, = result["selection_review"]["decisions"]
+        self.assertEqual((row["attribute_id"], row["requested"], row["draft_decision"], row["status"]),
+                         ("use_software", "permit", "prohibit", "different_label"))
+        self.assertIn("Choose mandatory", human)
+        self.assertTrue(any("Choose mandatory" in str(call) for call in output.call_args_list))
+
+    def test_saved_choose_review_preserves_conditions_and_never_answers_for_the_user(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), (), revision=REVISION)
+        session = SelectionSession(snapshot)
+        session.answer("use_software", "conditional", conditions=["Only for testing"], strength="mandatory")
+        session.answer("commercial_use", "no_preference")
+        with (TemporaryDirectory() as directory,
+              patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE))):
+            path = Path(directory) / "choose.json"
+            saved = session.result()
+            path.write_bytes(encode(saved))
+            args = parser().parse_args(["generate", "--json", "--from-choose", str(path)])
+            result, _ = generate_command(SimpleNamespace(root=ROOT), args)
+            row, = result.pop("selection_review")["decisions"]
+            self.assertEqual(row["conditions"], ["Only for testing"])
+            self.assertEqual(row["status"], "open")
+            self.assertIsNone(row["draft_decision"])
+            self.assertEqual(result, generate_command(SimpleNamespace(root=ROOT),
+                                                       parser().parse_args(["generate", "--json"]))[0])
+            path.write_bytes(encode({**saved, "knowledge_revision": "different"}))
+            with self.assertRaisesRegex(DataError, "knowledge revision"):
+                generate_command(SimpleNamespace(root=ROOT), args)
+
     def test_generate_compares_editions_mid_session_without_mutating_draft(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, [

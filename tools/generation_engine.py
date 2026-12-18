@@ -974,6 +974,37 @@ class GenerationSession:
                "comparison knowledge differs from the draft")
         return self._snapshot
 
+    def review_selection(self, selection: SelectionSession):
+        """Compare active Choose intentions with this draft without importing answers."""
+        snapshot = self._comparison_snapshot()
+        _check(isinstance(selection, SelectionSession) and selection.snapshot is snapshot,
+               "restore Choose answers against the same knowledge snapshot as the draft")
+        saved = selection.to_dict()
+        draft = {row["attribute"]: row for row in
+                 _draft_comparison_choices(self.specification(), snapshot.definitions)}
+        rows = []
+        for answer in saved["answers"]:
+            if answer["state"] == "no_preference":
+                continue
+            key = answer["attribute_id"]
+            definition = self.by_id[key]
+            choice = draft.get(key, {})
+            decision = choice.get("decision")
+            status = ("open" if decision is None else
+                      "different_label" if decision != answer["state"] else
+                      "same_label")
+            rows.append({"attribute_id": key, "category": definition.category,
+                         "question": definition.question, "strength": answer["strength"],
+                         "requested": answer["state"], "conditions": answer["conditions"],
+                         "context": answer["context"], "context_actions": answer["context_actions"],
+                         "draft_decision": decision, "draft_parameters": choice.get("parameters", {}),
+                         "omitted_category": choice.get("omitted_category"), "status": status})
+        rows.sort(key=lambda row: (row["strength"] != "mandatory", row["attribute_id"]))
+        return {"knowledge_revision": snapshot.revision, "decisions": rows,
+                "inactive_answers": [a["attribute_id"] for a in saved["inactive_answers"]],
+                "note": "Choose answers are reminders only. Review the draft scope, conditions and "
+                        "wording separately. Matching labels do not establish that a requirement is met."}
+
     def comparison_candidates(self):
         """Find editions for inspection without changing answers or claiming equivalence."""
         return _draft_comparison_candidates(self._comparison_snapshot(), self.specification())
