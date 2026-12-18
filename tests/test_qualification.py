@@ -983,9 +983,16 @@ class GitHistoryTests(unittest.TestCase):
         code = "import subprocess, sys; sys.stdout.buffer.write(subprocess.check_output(sys.argv[1:]))"
         inherited = {"GIT_DIR": str(self.root / "wrong"), "GIT_CONFIG_COUNT": "1",
                      "GIT_CONFIG_KEY_0": "core.longpaths", "GIT_CONFIG_VALUE_0": "false"}
-        with patch.dict(os.environ, inherited):
+        # Restoring os.environ in place deletes native empty values on Windows,
+        # breaking later Git children when GIT_CONFIG_VALUE_n is empty.
+        with (patch("tools.qualification.os.environ", {**os.environ, **inherited}),
+              patch("tools.qualification.subprocess.run", wraps=subprocess.run) as run):
             output = _run([sys.executable, "-I", "-B", "-c", code, "git", "-C", str(self.root),
                            "show", f"{revision}:{path}"])
+        child = run.call_args.kwargs["env"]
+        self.assertNotIn("GIT_DIR", child)
+        self.assertEqual(child["GIT_CONFIG_KEY_0"], "core.longpaths")
+        self.assertEqual(child["GIT_CONFIG_VALUE_0"], "true")
         self.assertEqual(output, evidence.read_bytes())
 
     def test_no_active_qualification_rejects_registered_entities(self):

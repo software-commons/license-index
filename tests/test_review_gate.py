@@ -1288,7 +1288,8 @@ class ReviewGateTests(unittest.TestCase):
                 _args[2].write(b"fixture trace")
                 return 0
 
-            with (patch.dict(os.environ, original, clear=True),
+            # Replace the mapping without rewriting the host's native environment.
+            with (patch("tools.review_gate.os.environ", original),
                   patch("tools.review_gate.PROTECTED_MODEL_CATALOG", catalog),
                   patch("tools.review_gate.PROTECTED_CATALOG_SHA256", catalog_digest),
                   patch("tools.review_gate.trusted_executable"),
