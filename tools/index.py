@@ -92,6 +92,8 @@ def parser():
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
         if command == "choose":
+            sub.add_argument("--candidates", nargs="?", const="", metavar="TEXT",
+                             help="list remaining editions, optionally searching by name, edition or ID")
             sub.add_argument("--assess", metavar="CANONICAL_ID",
                              help="review one edition against your answers, including related open questions")
             sub.add_argument("--profile", metavar="CANONICAL_ID",

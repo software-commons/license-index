@@ -1896,7 +1896,7 @@ class LicensingCliTests(unittest.TestCase):
         with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
               patch("tools.licensing_cli._read_line", side_effect=[
                   "ask source", "preference permit", "assess one", "ask binary",
-                  "ask source", "mandatory require", "done"]),
+                  "ask source", "candidates", "", "mandatory require", "done"]),
               patch("tools.licensing_cli._confirm_scoped_conflict", return_value=None) as confirm,
               patch("tools.licensing_cli._print_line") as display):
             result, _ = choose_command(SimpleNamespace(root=ROOT), args)
@@ -2157,6 +2157,36 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 2)
         self.assertIsNone(result["next_question"])
         self.assertIn("No further question can distinguish", human)
+
+    def test_candidates_search_and_paging_do_not_apply_a_filter_to_the_quiz(self):
+        definition = AttributeDefinition("use", "sample", "Allow use?", 1,
+                                         ("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": f"id-{n}", "name": f"License {n}", "facts": {
+                "use": "permit" if n < 6 else "prohibit"}} for n in range(7)])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})):
+            def run(*args):
+                return choose_command(SimpleNamespace(root=ROOT), parser().parse_args(["choose", *args]))
+            report, human = run("--candidates")
+            self.assertEqual(report["match_count"], 7)
+            self.assertIn("unranked", human)
+            report, human = run("--candidates", "LICENSE 5", "--json")
+            self.assertIsNone(human)
+            self.assertEqual(report["candidates"][0]["id"], "id-5")
+            with self.assertRaises(DataError):
+                run("--candidates", "--assess", "id-5")
+            lines = []
+            with patch("tools.licensing_cli._print_line", side_effect=lines.append), \
+                    patch("tools.licensing_cli._read_line", side_effect=[
+                        "mandatory permit", "candidates", "6", "/next", "6", "/find License 6",
+                        "", "done"]):
+                result, _ = run()
+            output = "\n".join(lines)
+            self.assertIn("Choose a displayed number", output)
+            self.assertIn("Assessment: demonstrated", output)
+            self.assertIn("Showing 0 of 0", output)
+            self.assertEqual(result["candidate_count"], 6)
+            self.assertEqual(result["top_evidence_tie_count"], 6)
 
     def test_choose_shows_recovery_before_waiting_for_revision(self):
         definition = AttributeDefinition(

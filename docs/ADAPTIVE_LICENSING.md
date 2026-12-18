@@ -408,6 +408,32 @@ for the chosen scope and current reuse rights. A category warning lists
 the uncovered attribute IDs. A warning can disappear when you revise a
 choice. The final composition still has to satisfy all choices together.
 
+## Browse every remaining edition
+
+Type `candidates` at a Choose question to see five editions at a time.
+Type `candidates Apache` to start with a search. Use `/next`, `/back`,
+`/find TEXT` or `/all` in the list. Enter a displayed number to inspect
+that edition's evidence. Press Enter to return to the quiz. Searching
+and inspecting leave your answers and the full candidate count unchanged.
+
+    license-index choose --policy PATH --answers choices.json --candidates --json
+    license-index choose --policy PATH --answers choices.json --candidates Apache
+
+The optional search text matches names, editions, canonical IDs and
+recorded identifiers. Omit `--answers` to browse the initial population.
+The JSON result includes `candidate_count` before search, `match_count`
+after search and every matching edition in `candidates`. Each entry
+reports the evidence tier and per-question outcomes for active choices
+other than skips. Use `--assess CANONICAL_ID` with the same answers to
+inspect the underlying claims and scope.
+
+The application equivalent is `SelectionSession.browse_candidates(query)`.
+Ranks use the full remaining population. For example, if two editions
+tie for first, the next ranks third even if it is the only search result.
+Rank is null until you give a substantive answer. A high rank can still
+leave mandatory questions unresolved. Only the separate recommendation
+result evaluates whether a unique choice is justified.
+
 ## Check one edition against your answers
 
 Enter `assess CANONICAL_ID` at a Choose question to inspect any active

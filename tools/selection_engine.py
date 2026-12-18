@@ -980,6 +980,33 @@ class SelectionSession:
     def inspect_candidates(self):
         return self._candidate_records(include_evidence=True)
 
+    def browse_candidates(self, query=""):
+        """Search the remaining population without narrowing the session or reranking ties."""
+        require(isinstance(query, str), "candidate search needs text")
+        text = query.strip().casefold()
+        records = self._candidate_records(include_evidence=False, summary=True)
+        progress = self._progress(records)
+        ranked = any(row["state"] != "no_preference" for row in progress["answers"])
+        previous = rank = None
+        matches = []
+        for index, row in enumerate(records, 1):
+            if row["tier"] == "excluded":
+                continue
+            score = _evidence_score(row)
+            if ranked and score != previous:
+                rank, previous = index, score
+            if text and not any(text in field.casefold() for field in
+                                (row["name"], row["edition"] or "", row["id"], *row["identifiers"])):
+                continue
+            evaluations = row.pop("evaluations")
+            matches.append({**row, "rank": rank, "outcomes": {
+                key: value["outcome"] for key, value in evaluations.items()
+                if value["outcome"] != "skipped"}})
+        return {**progress, "query": query, "match_count": len(matches), "candidates": matches,
+                "note": "Ranks compare the available evidence across all remaining editions. "
+                        "Ties share a rank. A search changes only the display. "
+                        "A high rank alone does not establish suitability."}
+
     def assess_candidate(self, candidate_id: str):
         """Inspect one edition without changing the population or inferring missing answers."""
         profile = self.inspect_profile(candidate_id)
@@ -1004,7 +1031,7 @@ class SelectionSession:
                     "unanswered and do not affect the result. Check each finding's scope and conditions.",
         }
 
-    def _candidate_records(self, *, include_evidence, candidate_id=None):
+    def _candidate_records(self, *, include_evidence, candidate_id=None, summary=False):
         active = self._active_answers()
         population = [item for item in self.snapshot.candidates
                       if item.kind == "license" and item.state == "active"
@@ -1016,12 +1043,12 @@ class SelectionSession:
         for candidate in population:
             # Progress needs only IDs and tiers. Absence of all facts can
             # never eliminate a candidate, even for mandatory answers.
-            if not include_evidence and not candidate.facts:
+            if not include_evidence and not summary and not candidate.facts:
                 records.append({"id": candidate.id,
                                 "tier": "unresolved" if substantive else "unassessed"})
                 continue
-            evaluations = ({key: _evaluate_one(candidate, answer)
-                            for key, answer in active.items()} if include_evidence else
+            evaluations = ({key: _evaluate_one(candidate, answer, include_evidence=include_evidence)
+                            for key, answer in active.items()} if include_evidence or not candidate.facts else
                            {key: column[candidate.id] for key, column in columns.items()})
             mandatory = [(active[key], evaluation) for key, evaluation in evaluations.items()
                          if active[key].strength == "mandatory" and active[key].state != "no_preference"]
@@ -1046,7 +1073,7 @@ class SelectionSession:
                 tier = "preference_conflict"
             else:
                 tier = "demonstrated"
-            if not include_evidence:
+            if not include_evidence and not summary:
                 records.append({"id": candidate.id, "tier": tier})
                 continue
             record = {
@@ -1060,7 +1087,7 @@ class SelectionSession:
                 "evaluations": evaluations,
             }
             records.append(record)
-        return sorted(records, key=_evidence_rank_key) if include_evidence else records
+        return sorted(records, key=_evidence_rank_key) if include_evidence or summary else records
 
     @staticmethod
     def _scoped_split(groups, probes):

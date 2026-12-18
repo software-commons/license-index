@@ -1376,6 +1376,15 @@ class SelectionTests(unittest.TestCase):
         result = session.result()
         self.assertEqual(result["top_evidence_tie_count"], 13)
         self.assertEqual(len(result["best_supported"]), 10)
+        saved = session.to_dict()
+        view = session.browse_candidates()
+        self.assertEqual(len(view["candidates"]), 13)
+        self.assertEqual({item["rank"] for item in view["candidates"]}, {1})
+        last = view["candidates"][-1]
+        self.assertNotIn(last["id"], {item["id"] for item in result["best_supported"]})
+        self.assertEqual(session.browse_candidates(last["id"].upper())["candidates"], [last])
+        self.assertEqual(last["outcomes"], {"commercial_use": "supported", "notice": "unknown"})
+        self.assertEqual(session.to_dict(), saved)
         self.assertIsNone(result["recommended"])
         human = _format_selection(result)
         self.assertIn("13 candidates share the highest evidence rank", human)
@@ -1384,6 +1393,24 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("unknown or outside scope 1", human)
         session.revise("commercial_use", "prohibit", strength="mandatory")
         self.assertEqual(session.result()["top_evidence_tie_count"], 0)
+        self.assertEqual(session.browse_candidates()["candidates"], [])
+
+    def test_browsing_uses_full_population_rank_and_preserves_missing_evidence(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("run"),), [
+            {"id": "a", "name": "One", "facts": {"run": "permit"}},
+            {"id": "b", "name": "Two", "facts": {"run": "permit"}},
+            {"id": "c", "name": "Three", "facts": {}},
+            {"id": "d", "name": "Four", "facts": {"run": "prohibit"}}])
+        session = SelectionSession(snapshot)
+        self.assertTrue(all(row["rank"] is None for row in session.browse_candidates()["candidates"]))
+        session.answer("run", "permit", strength="mandatory")
+        view = session.browse_candidates("three")
+        self.assertEqual((view["candidate_count"], view["match_count"]), (3, 1))
+        self.assertEqual(view["candidates"][0]["rank"], 3)
+        self.assertEqual(view["candidates"][0]["outcomes"], {"run": "unknown"})
+        self.assertEqual(session.browse_candidates("Four")["match_count"], 0)
+        session.revise("run", "prohibit")
+        self.assertEqual(session.browse_candidates("Four")["candidates"][0]["rank"], 1)
 
     def test_top_evidence_count_does_not_promote_an_uncertain_match(self):
         session = SelectionSession(fixture())

@@ -1138,6 +1138,7 @@ def _format_selection(result):
                     lines.append("Still to verify: " + ", ".join(pending))
         if leaders > 3:
             lines.append(f"Comparing three of {leaders} equally ranked candidates.")
+            lines.append("Use --candidates with the same answers to inspect every tied edition.")
         for item in result.get("best_supported", ())[:3]:
             assessed = [f"{key}: {value['outcome']} — {value['reason']}"
                         for key, value in item["evaluations"].items()
@@ -1229,8 +1230,62 @@ def _format_assessment(report):
     return "\n".join(lines)
 
 
+def _candidate_lines(report, start=0, size=None):
+    rows = report["candidates"][start:start + size if size is not None else None]
+    lines = [f"Knowledge: {report['knowledge_revision']} [{report['knowledge_qualification']}]",
+             f"Showing {len(rows)} of {report['match_count']} search results. "
+             f"{report['candidate_count']} candidates remain.", report["note"]]
+    if report["knowledge_qualification"] == "archive-observation":
+        lines.append("Archive observations are unverified.")
+    for number, row in enumerate(rows, start + 1):
+        rank = f"rank {row['rank']}" if row["rank"] is not None else "unranked"
+        lines.append(f"{number}. {row['name']} ({row['edition'] or 'edition unspecified'}) "
+                     f"[{row['id']}] — {rank}, {row['tier']}")
+        if row["identifiers"]:
+            lines.append("   Identifiers: " + ", ".join(row["identifiers"]))
+        for outcome, label in (("supported", "Supported"), ("conflict", "Preference conflicts"),
+                               ("conditional", "Check conditions or scope"), ("unknown", "Unresolved"),
+                               ("inapplicable", "Outside scope")):
+            keys = [key for key, value in row["outcomes"].items() if value == outcome]
+            if keys:
+                lines.append(f"   {label}: " + ", ".join(keys))
+    return lines
+
+
+def _browse_candidates(session, query, catalog, provenance):
+    start, size = 0, 5
+    report = session.browse_candidates(query)
+    while True:
+        for line in _candidate_lines(report, start, size):
+            _print_line(line)
+        response = _read_line("Number to assess, /next, /back, /find TEXT, /all, or Enter to return:")
+        if not response or response == "done":
+            return
+        if response in {"/next", "/back"}:
+            target = start + (size if response == "/next" else -size)
+            if 0 <= target < report["match_count"]:
+                start = target
+            else:
+                _print_line("No more entries in that direction.")
+        elif response == "/all" or response.startswith("/find "):
+            report = session.browse_candidates(response.partition(" ")[2])
+            start = 0
+        elif (response.isdecimal() and len(response) <= 12
+              and start < int(response) <= min(start + size, report["match_count"])):
+            row = report["candidates"][int(response) - 1]
+            assessment = session.assess_candidate(row["id"])
+            _attach_text_options(catalog, assessment["candidate"], provenance)
+            for line in _format_assessment(assessment).splitlines():
+                _print_line(line)
+        else:
+            _print_line("Choose a displayed number or a browsing command.")
+
+
 def choose_command(catalog, args):
     assess = getattr(args, "assess", None)
+    search = getattr(args, "candidates", None)
+    require(search is None or (assess is None and getattr(args, "profile", None) is None),
+            "--candidates cannot be combined with --assess or --profile")
     require(assess is None or getattr(args, "profile", None) is None,
             "--assess cannot be combined with --profile")
     against = getattr(args, "against", None)
@@ -1291,13 +1346,17 @@ def choose_command(catalog, args):
                                context=action.get("context"),
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
+    if search is not None:
+        report = session.browse_candidates(search)
+        return report, None if args.json else "\n".join(_candidate_lines(_terminal_safe_data(report)))
     if args.answers is None and not args.json:
         condition_browser = {}
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
         _print_line("For a substantive answer, you can include its strength in one line, "
                     "such as 'mandatory 1' or 'preference permit'.")
-        _print_line("Type 'assess CANONICAL_ID' to inspect a license against your answers.")
+        _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
+                    "Use 'assess CANONICAL_ID' to inspect one license.")
         _print_line("Type 'generate' to start a draft with these choices as reminders. No files will be written.")
         without_facts = session.progress()["candidates_without_decision_facts"]
         if without_facts:
@@ -1324,6 +1383,11 @@ def choose_command(catalog, args):
                 break
             if response == "done":
                 break
+            if ((response == "candidates" or response.startswith("candidates "))
+                    and response not in (question or {}).get("options", ())):
+                _browse_candidates(session, response.partition(" ")[2], catalog, provenance)
+                requested = question
+                continue
             if response == "generate" and response not in (question or {}).get("options", ()):
                 from argparse import Namespace
                 preview = Namespace(policy=args.policy, answers=None, json=False, write=False, archive=None)
