@@ -11,7 +11,7 @@ import re
 from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, build_opener
 
-from .li_install import LGPL_V3_SUPPLEMENT
+from .li_install import LGPL_V3_IDS, LGPL_V3_SUPPLEMENT
 
 ROOT = Path(__file__).resolve().parent.parent
 OPAQUE_ID = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")
@@ -260,6 +260,62 @@ class Catalog:
             "legal_interpretation_qualification": "unqualified",
         }
 
+    def text_options(self, identifiers):
+        """Describe exact catalog routes without fetching text or writing files."""
+        options = []
+        for identifier in sorted(set(identifiers)):
+            row = self.spdx_exact(identifier)
+            if row is None or not SPDX_ID.fullmatch(identifier) or row["origin"]["list_kind"] != "license":
+                continue
+            try:
+                if self.exact(identifier) is not row:
+                    continue
+                bundled = bool(self.packaged.get(identifier))
+                if bundled:
+                    _, source = self.text(row)
+                    recipe = source.get("install")
+                else:
+                    if not row["origin"].get("artifacts", {}).get("text"):
+                        continue
+                    source = self._spdx_text_source(row)
+                    recipe = "mit-notice" if identifier == "MIT" else None
+                if not is_installation_target(row):
+                    recipe = None
+                if identifier in LGPL_V3_IDS:
+                    if (recipe != LGPL_V3_SUPPLEMENT
+                            or self.packaged.get("GPL-3.0-only", {}).get("install") != "unchanged"):
+                        recipe = None
+                    else:
+                        try:
+                            self.text(self.resolve("GPL-3.0-only"))
+                        except (DataError, OSError):
+                            recipe = None
+                elif bundled and recipe != "unchanged":
+                    recipe = None
+                options.append({"identifier": identifier, "bundled": bundled,
+                                "representation": source["representation"],
+                                "sha256": source["sha256"], "source": source["source"],
+                                "install_recipe": recipe,
+                                "provisional_explanation": bool(self.profile(row))})
+            except (DataError, OSError):
+                # Missing or invalid publisher bytes cannot be replaced by
+                # a different representation under the same identifier.
+                continue
+        return options
+
+    @staticmethod
+    def _spdx_text_source(row):
+        origin = row["origin"]
+        descriptor = origin["artifacts"].get("text")
+        require(descriptor, f"no SPDX text artifact is recorded for {origin['identifier']}")
+        text_path = descriptor["path"]
+        require(re.fullmatch(r"text/(?:deprecated_)?[A-Za-z0-9][A-Za-z0-9.+-]*\.txt", text_path),
+                f"invalid source text path: {text_path}")
+        require(HEX_256.fullmatch(descriptor["sha256"]) and type(descriptor["bytes"]) is int
+                and descriptor["bytes"] > 0, "invalid SPDX text descriptor")
+        upstream = f"{SPDX_DATA_RAW}/{origin['source']}/{text_path}"
+        return {**descriptor, "source": upstream, "representation": "SPDX generated plain text"}
+
     def text(self, row, *, artifact_root=None, fetch=False, for_installation=False):
         origin = row["origin"]
         identifier = origin["identifier"]
@@ -270,13 +326,10 @@ class Catalog:
 
             validate_publisher_package(identifier, package)
             return checked_bytes(local_path(self.root, package["path"]).read_bytes(), package), package
-        descriptor = origin["artifacts"].get("text")
-        require(descriptor, f"no SPDX text artifact is recorded for {identifier}")
-        text_path = descriptor["path"]
-        require(re.fullmatch(r"text/(?:deprecated_)?[A-Za-z0-9][A-Za-z0-9.+-]*\.txt", text_path),
-                f"invalid source text path: {text_path}")
-        upstream = f"{SPDX_DATA_RAW}/{origin['source']}/{text_path}"
-        material = {**descriptor, "source": upstream, "representation": "SPDX generated plain text"}
+        material = self._spdx_text_source(row)
+        descriptor = origin["artifacts"]["text"]
+        text_path = material["path"]
+        upstream = material["source"]
         if for_installation:
             require(identifier == "MIT", f"installation is unsupported for {identifier}")
             material["install"] = "mit-notice"

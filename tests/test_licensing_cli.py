@@ -26,7 +26,7 @@ from tools.distribution import (bundle, legacy_licensing_inputs,
                                 licensing_projection_artifacts, validate_licensing_inputs)
 from tools.licensing_framework import (AttributeDefinition, AttributeFact, KnowledgeSnapshot,
                                        LicenseCandidate, load_definitions)
-from tools.records import DataError, encode
+from tools.records import Catalog, DataError, encode
 from tools.selection_engine import SelectionSession
 
 
@@ -261,6 +261,10 @@ class LicensingCliTests(unittest.TestCase):
             "front_runners": [], "alternatives": [],
             "recommended": {"id": "a" * 32, "name": "Fixture", "edition": "1",
                             "identifiers": ["Fixture-1"],
+                            "text_options": [{"identifier": "Fixture-1", "bundled": True,
+                                              "representation": "publisher plain text",
+                                              "sha256": "a" * 64, "install_recipe": None,
+                                              "provisional_explanation": False}],
                             "evaluations": {"notice": {"outcome": "skipped"}},
                             "known_terms": {"notice": [{
                                 "state": "require", "statement": "Keep the notice.",
@@ -273,9 +277,48 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("Retrieve SPDX-keyed text (verify the edition and notices): "
                       "license-index text Fixture-1", human)
         self.assertNotIn("Retrieve exact text", human)
+        self.assertNotIn("license-index add", human)
         self.assertIn("Other selected term, notice: require", human)
         self.assertIn("Keep the notice.", human)
         self.assertIn("In redistributed copies", human)
+
+    def test_catalog_options_use_only_exact_identifiers_and_never_fetch(self):
+        with TemporaryDirectory() as directory:
+            catalog = Catalog(Path(directory))
+            for identifier in ("MIT", "Example", "Historic", "Exception"):
+                catalog.spdx[identifier.casefold()] = {
+                    "origin": {"kind": "spdx", "identifier": identifier,
+                               "list_kind": "exception" if identifier == "Exception" else "license",
+                               "deprecated": identifier == "Historic", "source": "a" * 40,
+                               "artifacts": {"text": {"path": f"text/{identifier}.txt",
+                                                      "bytes": 1, "sha256": "b" * 64}}}}
+            with patch("tools.records.build_opener") as opener:
+                routes = catalog.text_options(["mit", "MIT", "Example", "Historic", "Exception", "missing"])
+                opener.assert_not_called()
+            self.assertEqual([(row["identifier"], row["install_recipe"]) for row in routes],
+                             [("Example", None), ("Historic", None), ("MIT", "mit-notice")])
+            self.assertTrue(all(not row["bundled"] for row in routes))
+            catalog.packaged["MIT"] = {"path": "missing.txt"}
+            self.assertEqual(catalog.text_options(["MIT"]), [])
+
+    def test_generation_comparison_and_choose_inspection_share_text_options(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"),
+            [{"id": "edition", "name": "Example", "identifiers": ["MIT"], "facts": {}}],
+            revision=REVISION)
+        with TemporaryDirectory() as directory, patch(
+                "tools.licensing_cli.load_knowledge", return_value=(snapshot, TEST_GENERATION_PROVENANCE)):
+            catalog = Catalog(Path(directory))
+            catalog.spdx["mit"] = {"origin": {
+                "kind": "spdx", "identifier": "MIT", "list_kind": "license",
+                "deprecated": False, "source": "a" * 40,
+                "artifacts": {"text": {"path": "text/MIT.txt", "bytes": 1, "sha256": "a" * 64}}}}
+            profile, _ = choose_command(catalog, parser().parse_args(["choose", "--profile", "edition"]))
+            result, human = generate_command(catalog, parser().parse_args(
+                ["generate", "--compare-profile", "edition", "--json"]))
+            self.assertEqual(result["profile_comparison"]["text_options"], profile["text_options"])
+            self.assertIn("license-index add MIT --artifact-root PATH --dry-run", human)
+            self.assertIsNone(result["package"]["existing_alternative"])
 
     def test_selection_reports_irreducible_evidence_gap(self):
         snapshot = KnowledgeSnapshot.from_fixture((

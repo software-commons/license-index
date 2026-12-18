@@ -50,6 +50,31 @@ Add --json to retrieve the complete observations, including both sets of claim r
 
 `license-index choose --policy PATH --profile CANONICAL_ID --json` returns all current vocabulary cells for one exact active license, including selected fact references, required context dimensions, and cells with no selected fact. It counts substantive findings separately from bounded textual omissions and missing facts; a substantive finding can still require work-specific context. This is a knowledge coverage view: a scoped fact is not a general answer, and a missing fact is not permission or prohibition. The same view is available through `SelectionSession.inspect_profile` without duplicating the licensing dataset.
 
+### Retrieve a candidate's text
+
+Choose includes `text_options` in a single profile, the candidate examined
+with `--assess`, and a unique recommendation. Generate includes the same
+information in `profile_comparison` when you use `--compare-profile`.
+Applications can call `catalog.text_options(profile["identifiers"])`.
+These options come from the local catalog. Inspect the edition, notices
+and source before adopting any text. An SPDX identifier alone cannot
+establish that a file matches the evaluated edition or a custom draft.
+
+Each option gives the representation, source, expected SHA-256 and
+whether the bytes are bundled. Bundled text passes the publisher and
+file checks before it is offered. For other entries, point the command
+at an extracted SPDX data archive or explicitly use `--fetch` to retrieve
+the pinned text over HTTPS. Listing options never downloads files.
+
+    license-index text MIT --artifact-root PATH
+    license-index add MIT --artifact-root PATH --holder "Example Author" --year 2026 --dry-run
+
+A null `install_recipe` means this catalog does not offer installation.
+An LGPLv3 supplement requires `--gplv3-text PATH` to check an existing
+GPLv3 companion. Inspect the preview before removing `--dry-run`.
+An empty options list can mean no exact SPDX crosswalk, unavailable
+publisher bytes, or a failed check. No alternative text is substituted.
+
 Example machine input for selection:
 
 ```json
