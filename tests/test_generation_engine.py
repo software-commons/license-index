@@ -168,9 +168,8 @@ class InherentPermissionTests(unittest.TestCase):
                 question = current.next_question()
                 self.assertEqual(question["kind"], "unsupported")
                 self.assertIn("The broad grant includes commercial use.", question["text"])
-                self.assertIn("usage", question["question_ids"])
-                self.assertIn("category:commercial" if omitted else "commercial_use",
-                              question["question_ids"])
+                self.assertEqual(question["question_ids"], sorted([
+                    "usage", "category:commercial" if omitted else "commercial_use"]))
                 self.assertIsNone(current.package()["LICENSE"])
                 self.assertEqual(before, current.state())
 

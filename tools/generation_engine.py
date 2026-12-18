@@ -495,8 +495,9 @@ class GenerationSession:
                     effects = self.library.linked_decisions(
                         (parent, "permit"), constraints, self.context, conflicting_effects=True)
                     if effects:
-                        targets.extend(self._revision_targets(key for key, _ in effects))
-                        reason = " ".join(dict.fromkeys(message for _, message in effects))
+                        targets = self._revision_targets(
+                            key for narrow, parents, _ in effects for key in (narrow, *parents))
+                        reason = " ".join(dict.fromkeys(message for _, _, message in effects))
                         reason += " Review the broader permission or the narrower choice. No answers have changed."
                         break
             details = []

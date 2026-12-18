@@ -1137,7 +1137,7 @@ class ClauseLibrary:
                         or not self._reuse_current(row)):
                     continue
                 if conflicting_effects:
-                    missing = {(key, effect["message"])
+                    missing = {(key, tuple(sorted(effect["requires"])), effect["message"])
                                for key, effect in row["inherent_permissions"].items()
                                if pair[0] in effect["requires"]
                                and all(decisions.get(p) == "permit" for p in effect["requires"])
