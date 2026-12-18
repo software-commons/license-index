@@ -149,6 +149,13 @@ prompt.
 
 ### Confirm an edition-specific conflict
 
+When a mandatory answer faces a potentially opposing term, Choose can flag
+the term before you confirm its scope. For example, a restriction on
+commercial use might apply only to a particular activity. Read the cited
+conditions before deciding whether they apply. A warning leaves that
+candidate under consideration for this answer. Other requirements can
+still exclude it.
+
 For a mandatory duty, Choose may show a finding that the duty is expressly absent.
 Confirm only when the particular edition, activity, material and every listed condition
 apply to the work. You can filter long lists by license name, skip confirmation or revise

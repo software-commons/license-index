@@ -374,6 +374,29 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("does not verify a particular work",
                       session.result()["recommended"]["evaluations"]["use_software"]["reason"])
 
+    def test_possible_opposing_terms_are_explained_without_exclusion(self):
+        from tools.licensing_framework import AttributeFact, LicenseCandidate
+        from tools.selection_engine import SelectionAnswer, _evaluate_one
+
+        for state, request, predicate, label in (
+            ("prohibit", "permit", "prohibition", "a prohibition"),
+            ("permit", "prohibit", "permission", "a permission"),
+            ("explicit_absence", "require", "explicit-absence", "an explicit absence"),
+        ):
+            with self.subTest(request=request):
+                fact = AttributeFact(state, conditions=("in this edition",),
+                                     claim={"kind": "claim", "id": "example", "revision": 1},
+                                     projection={"source_predicate": predicate})
+                for extra in ((), (AttributeFact("unresolved"),)):
+                    candidate = LicenseCandidate("sample", "Example", "1", (),
+                                                 {"term": (fact, *extra)})
+                    result = _evaluate_one(candidate, SelectionAnswer("term", request, "mandatory"))
+                    self.assertEqual(result["outcome"], "unknown" if extra else "conditional")
+                    self.assertIn("Check whether " + label, result["reason"])
+                    self.assertEqual(result["evidence"][0]["evaluation_outcome"], "conditional")
+                    preference = _evaluate_one(candidate, SelectionAnswer("term", request))
+                    self.assertNotIn("could conflict", preference["reason"])
+
     def test_unreachable_question_prerequisites_are_rejected(self):
         rows = [
             {"id": "parent", "category": "example", "question": "Parent?",
