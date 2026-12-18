@@ -1156,6 +1156,34 @@ class ClauseLibrary:
             return frozenset(pair for row in self._applicable_wordings(context)
                              for pair in row["expresses"])
 
+    def scope_gaps(self, unsupported, decisions, context):
+        """Identify dimensions blocking every usable wording for a requested decision."""
+        pairs = {(item["attribute"], item["decision"]) for item in unsupported
+                 if "attribute" in item and "decision" in item}
+        missing, different = set(), set()
+        if not pairs:
+            return missing, different
+        unavailable = self._unavailable_reuse()
+        by_pair = {}
+        for row in self.clauses.values():
+            matched = pairs.intersection(row["expresses"])
+            if not matched or row["id"] in unavailable or not self._answers_cover_clause(row, decisions):
+                continue
+            required = set(row["applicability"]) | (_REQUIRED_CONTEXT_SCOPE & row["selected_scope"].keys())
+            absent = required - context.keys()
+            mismatch = {key for scope in (row["applicability"], row["selected_scope"])
+                        for key, value in scope.items() if key in context and context[key] != value}
+            for pair in matched:
+                if pair in by_pair:
+                    prior = by_pair[pair]
+                    by_pair[pair] = prior[0] & absent, prior[1] & mismatch
+                else:
+                    by_pair[pair] = absent, mismatch
+        for absent, mismatch in by_pair.values():
+            missing.update(absent)
+            different.update(mismatch)
+        return missing, different
+
     def linked_decisions(self, pair, decisions, context):
         """Explain common wording constraints, without selecting a clause or changing answers."""
         common = None

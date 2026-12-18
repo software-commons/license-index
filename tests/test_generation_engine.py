@@ -423,6 +423,20 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertIsNone(unsupported["LICENSE"])
         self.assertEqual(unsupported["review.json"]["unsupported_provisions"][0]
                          ["context_dimensions"], ["jurisdiction"])
+        self.assertEqual(current.next_question()["unassessed_context"], ["jurisdiction"])
+        old = current.state()
+        for invalid in (None, [], {"jurisdiction": " "}, {"region": 2}):
+            with self.assertRaisesRegex(GenerationError, "invalid generation context"):
+                current.revise_context(invalid)
+            self.assertEqual(current.state(), old)
+        replacement = {"material": "software"}
+        current.revise_context(replacement)
+        replacement["jurisdiction"] = "zone-a"
+        self.assertEqual(current.state()["answers"], old["answers"])
+        self.assertNotIn("jurisdiction", current.history[-1]["context"])
+        self.assertIsNotNone(current.package()["LICENSE"])
+        current.revise_context(old["context"])
+        self.assertIsNone(current.package()["LICENSE"])
         record["applicability"] = {"jurisdiction": "zone-a"}
         covered = GenerationSession((definition,), ClauseLibrary(
             data, selected_claims=SELECTED, synthetic=True),
@@ -1456,6 +1470,15 @@ class PackageProfileTests(unittest.TestCase):
         self.assertEqual(prior.history[-1]["basis_sha256"], basis)
         self.assertIsNotNone(prior.package()["LICENSE"])
         self.assertIn("Confirm title.\n  Confirmed.", prior.package()["summary.txt"])
+        same = prior.state()
+        self.assertEqual(prior.revise_context(dict(prior.context))["cleared_answers"], [])
+        self.assertEqual(prior.state(), same)
+        changed = prior.revise_context({"material": "other"})
+        self.assertEqual(changed["cleared_answers"], ["attestation:authority"])
+        self.assertFalse(prior.attestation_basis)
+        prior.revise_context(same["context"])
+        self.assertIsNone(prior.package()["LICENSE"])
+        self.assertEqual(prior.next_question()["id"], "attestation:authority")
         prior.revise("attestation:authority", "cannot_confirm")
         self.assertIn("Confirm title.\n  Unable to confirm.", prior.package()["summary.txt"])
         prior.revise("attestation:authority", "confirm")
@@ -3121,6 +3144,19 @@ class PackageTests(unittest.TestCase):
         current.answer("usage", "permit")
         current.answer("variable:PROJECT_NAME", "USPROJECT")
         self.assertEqual(current.package()["LICENSE"], "US USPROJECT.\n")
+        update = current.revise_context({"jurisdiction": "EU"})
+        self.assertEqual(update["cleared_answers"], ["variable:PROJECT_NAME"])
+        self.assertEqual(update["next_question"]["id"], "variable:PROJECT_NAME")
+        self.assertIsNone(current.package()["LICENSE"])
+        current.answer("variable:PROJECT_NAME", "EUPROJECT")
+        self.assertEqual(current.package()["LICENSE"], "EU EUPROJECT.\n")
+        missing = current.revise_context({})["next_question"]
+        self.assertEqual(missing["missing_context"], ["jurisdiction"])
+        self.assertNotIn("mismatched_context", missing)
+        different = current.revise_context({"jurisdiction": "other"})["next_question"]
+        self.assertEqual(different["mismatched_context"], ["jurisdiction"])
+        self.assertNotIn("missing_context", different)
+        self.assertIsNone(current.package()["LICENSE"])
 
     def test_dependency_reports_every_invalid_variable_deterministically(self):
         primary = clause("primary", "Permit {{FIRST}}.",

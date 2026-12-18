@@ -194,6 +194,30 @@ to adopt the existing instrument. The ZIP digest identifies the entire
 package and differs from the license text digest. Recheck the preview
 after revisions because an alternative may no longer apply.
 
+### Correct the scope of a draft
+
+Type `scope` at any Generate prompt after initial scope selection to see the
+current values and review the available wording. Choose zero to keep the
+current scope. You can also supply the entire replacement directly, for
+example `scope {"material":"software","activity":"use"}`. Type `apply` to
+accept the proposed replacement. Any other response cancels it.
+
+A changed scope keeps category choices, attribute decisions and their
+parameters. It clears clause text fields and declarations because their
+meaning can change with the scope. Generate checks the new combination
+and asks for any fields and confirmations it needs again. If a required
+detail lacks qualified wording, keep the requirement and review the gap.
+
+Applications can call `GenerationSession.revise_context(context)`. The
+update includes `cleared_answers` and the next question. An unsupported
+question can identify required details in `missing_context`, conflicting
+scope values in `mismatched_context`, and
+requested dimensions outside the available evidence in `unassessed_context`.
+For replay, insert the following action at the point of the change.
+It replaces the full context, including values supplied by `--context`.
+
+    {"action":"revise_context","context":{"material":"software","activity":"use"}}
+
 ### Compare draft choices with an existing license
 
 While answering Generate questions, type `profiles` to see up to five editions

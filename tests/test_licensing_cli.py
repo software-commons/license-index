@@ -2269,6 +2269,33 @@ class LicensingCliTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "different knowledge releases"):
             _compare_generation_profile(dict(spec, knowledge_revision="older"), profile)
 
+    def test_generate_context_change_requires_confirmation_and_replays_exactly(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), (), revision=REVISION)
+        context = {"activity": "use"}
+        command = "scope " + json.dumps(context)
+        actions = [{"question_id": "category:usage", "decision": "specify"},
+                   {"question_id": "use_software", "decision": "permit"},
+                   {"action": "revise_context", "context": context}]
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._print_line")):
+            def run(*responses):
+                with patch("tools.licensing_cli._read_line", side_effect=responses):
+                    return generate_command(SimpleNamespace(root=ROOT), parser().parse_args(["generate"]))[0]
+
+            original = run("specify", "permit", "done")
+            self.assertEqual(original, run("specify", "permit", command, "", "done"))
+            revised = run("specify", "permit", command, "apply", "done")
+            self.assertEqual(revised["package"]["license.json"]["context"], context)
+            with patch("tools.licensing_cli._answer_actions", return_value=actions):
+                args = parser().parse_args(["generate", "--answers", "-", "--json"])
+                replayed, _ = generate_command(SimpleNamespace(root=ROOT), args)
+                self.assertEqual(revised, replayed)
+                actions[-1]["decision"] = "permit"
+                with self.assertRaisesRegex(DataError, "revise_context requires"):
+                    generate_command(SimpleNamespace(root=ROOT), args)
+
     def test_generate_replays_choices_and_reports_unqualified_text(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)

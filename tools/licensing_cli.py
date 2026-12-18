@@ -1275,6 +1275,31 @@ def _scope_menu_rows(scopes):
             for label, scope in zip(friendly, scopes)]
 
 
+def _select_generation_scope(library, *, revising=False):
+    scopes = _offered_generation_scopes(library)
+    if not scopes:
+        _print_line("No qualified scopes are available. Use 'scope JSON' to enter the exact context.")
+        return None
+    _print_line("Choose the scope these license terms should cover:")
+    if revising:
+        _print_line("  0. Keep the current scope")
+    for number, label in enumerate(_scope_menu_rows(scopes), 1):
+        _print_line(f"  {number}. {label}")
+    number = _scope_choice(_read_line("Scope number:"), len(scopes), allow_zero=revising)
+    if not number:
+        return None
+    return _complete_generation_scope(library, dict(scopes[number - 1]))
+
+
+def _generation_context(raw):
+    try:
+        context = json.loads(raw, object_pairs_hook=unique_fields)
+    except (TypeError, ValueError) as error:
+        raise DataError("--context must be a JSON object of exact scope values") from error
+    require(isinstance(context, dict), "--context must be a JSON object of exact scope values")
+    return context
+
+
 def _complete_generation_scope(library, context):
     """Ask only for exact additional dimensions compatible with the chosen scope."""
     skipped = set()
@@ -1339,6 +1364,8 @@ def _generation_notice(item):
 
 
 def _show_generation_update(session, update):
+    for key in update.get("cleared_answers", ()):
+        _print_line(f"Cleared {key} because the scope changed.")
     for key in update.get("suspended_answers", ()):
         _print_line(f"Set aside your earlier answer to {key}. It no longer applies.")
     for key in update.get("restored_answers", ()):
@@ -1471,6 +1498,16 @@ def _show_generation_question(question, session):
     if question.get("reason"):
         _print_line("Why: " + question["reason"])
     if question["kind"] in {"resolution", "unsupported"}:
+        if question.get("missing_context"):
+            _print_line("Use 'scope' to review missing details: " + ", ".join(question["missing_context"]))
+        if question.get("mismatched_context"):
+            _print_line("The available wording requires different scope values for: "
+                        + ", ".join(question["mismatched_context"]))
+            _print_line("Use 'scope' only if your actual circumstances differ from your answers.")
+        if question.get("unassessed_context"):
+            _print_line("The wording does not cover these requested details: "
+                        + ", ".join(question["unassessed_context"]))
+            _print_line("Use 'scope' to correct mistakes. Keep any requirements that still apply.")
         if question.get("linked_decisions"):
             _print_line("The wording for this choice also includes these terms. "
                         "Review them only if they fit your intent. No answers have changed.")
@@ -1587,19 +1624,9 @@ def generate_command(catalog, args):
                             eligible_entities=provenance.get("entities", ()))
     context_option = getattr(args, "context", None)
     if context_option is not None:
-        try:
-            context = json.loads(context_option, object_pairs_hook=unique_fields)
-        except (TypeError, ValueError) as error:
-            raise DataError("--context must be a JSON object of exact scope values") from error
-        require(isinstance(context, dict), "--context must be a JSON object of exact scope values")
+        context = _generation_context(context_option)
     elif args.answers is None and not args.json and library.clauses:
-        scopes = _offered_generation_scopes(library)
-        _print_line("Choose the scope these license terms should cover:")
-        for number, label in enumerate(_scope_menu_rows(scopes), 1):
-            _print_line(f"  {number}. {label}")
-        response = _read_line("Scope number:")
-        number = _scope_choice(response, len(scopes))
-        context = _complete_generation_scope(library, dict(scopes[number - 1]))
+        context = _select_generation_scope(library)
     else:
         context = None
     session = GenerationSession(
@@ -1613,6 +1640,11 @@ def generate_command(catalog, args):
         require(isinstance(action, dict), "answer action must be an object")
         question_id = action.get("question_id", action.get("attribute_id"))
         operation = action.get("action", "answer")
+        if operation == "revise_context":
+            require(action.keys() == {"action", "context"},
+                    "revise_context requires only an action and the complete context")
+            session.revise_context(action["context"])
+            continue
         require(isinstance(question_id, str) and bool(question_id),
                 "answer action requires a nonempty question_id")
         binding = {}
@@ -1634,6 +1666,7 @@ def generate_command(catalog, args):
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
         _print_line("Use 'profiles' to find editions to inspect or 'compare CANONICAL_ID' "
                     "to review one against your current decisions.")
+        _print_line("Use 'scope' to review or replace the draft scope.")
 
         def parse_value(question_id, raw):
             if question_id == "variable:COVERED_ROWS":
@@ -1703,7 +1736,19 @@ def generate_command(catalog, args):
                 _preview_generation(session.package())
                 return True
             try:
-                if response.startswith("remove "):
+                if response == "scope" or response.startswith("scope "):
+                    _print_line("Current scope: " + json.dumps(session.context, sort_keys=True))
+                    replacement = (_select_generation_scope(library, revising=True)
+                                   if response == "scope" else _generation_context(response[6:]))
+                    if replacement is None or replacement == session.context:
+                        return True
+                    _print_line("Proposed scope: " + json.dumps(replacement, sort_keys=True))
+                    _print_line("This replaces the entire scope and clears text fields and declarations. "
+                                "Your category and attribute choices will be kept.")
+                    if _read_line("Type apply to change scope, or press Enter to cancel:") != "apply":
+                        return True
+                    update = session.revise_context(replacement)
+                elif response.startswith("remove "):
                     update = session.remove(response.split(maxsplit=1)[1])
                 elif response.startswith("revise "):
                     pieces = response.split(maxsplit=2)
@@ -1725,7 +1770,7 @@ def generate_command(catalog, args):
                     break
                 if args.write:
                     _preview_generation(session.package())
-                response = _read_line("No further question. Revise, remove, preview, package, or type done:")
+                response = _read_line("No further question. Revise, remove, scope, preview, package, or type done:")
                 if response == "done":
                     break
                 if not apply_revision_command(response):
@@ -1733,7 +1778,7 @@ def generate_command(catalog, args):
                 continue
             _show_generation_question(question, session)
             if question.get("kind") in {"resolution", "unsupported"}:
-                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', 'preview', 'package', or 'done':")
+                response = _read_line("Enter 'revise QUESTION STATE', 'remove QUESTION', 'scope', 'preview', 'package', or 'done':")
                 if response == "done":
                     break
                 if not apply_revision_command(response):

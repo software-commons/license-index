@@ -236,9 +236,7 @@ class GenerationSession:
         self._validated_inventory = validated_inventory
         self._require_selected_library()
         self.library.validate_rule_references(self.definitions)
-        self.context = {"material": "software"} if context is None else dict(context)
-        _check(all(isinstance(key, str) and key and isinstance(value, str) and value
-                   for key, value in self.context.items()), "invalid generation context")
+        self.context = self._checked_context({"material": "software"} if context is None else context)
         self.category_prompts = {} if category_prompts is None else dict(category_prompts)
         defined_categories = {item.category for item in self.definitions}
         _check(set(self.category_prompts) <= defined_categories
@@ -583,8 +581,15 @@ class GenerationSession:
                     details.append({"attribute": key, "decision": value,
                                     "question": definition.question,
                                     "label": self._option_labels(definition)[value]})
+            missing, different = self.library.scope_gaps(
+                unsupported, self._composition_constraints(self._rule_decisions()), self.context)
+            missing.update(key for item in unsupported for key in item.get("missing_context", ()))
+            unassessed = sorted({key for item in unsupported for key in item.get("context_dimensions", ())})
             return {"id": "unsupported:composition", "kind": "unsupported",
                     "text": reason, "question_ids": sorted(set(targets)),
+                    **({"missing_context": sorted(missing)} if missing else {}),
+                    **({"mismatched_context": sorted(different)} if different else {}),
+                    **({"unassessed_context": unassessed} if unassessed else {}),
                     **({"linked_decisions": details} if details else {}),
                     "options": ["revise", "stop"]}
         for rule in rules:
@@ -608,7 +613,7 @@ class GenerationSession:
     def _atomic_transition(self, operation, *args, **kwargs):
         active_before = set(self._active_records())
         recorded_before = set(self.answers)
-        checkpoint = (dict(self.category_answers), deepcopy(self.answers),
+        checkpoint = (dict(self.context), dict(self.category_answers), deepcopy(self.answers),
                       dict(self.variables), dict(self.attestations),
                       dict(self.attestation_basis), deepcopy(self.history),
                       self.focus_category, self.revision)
@@ -622,10 +627,43 @@ class GenerationSession:
             update["suspended_answers"] = sorted(retained & (active_before - active_after))
             return update
         except Exception:
-            (self.category_answers, self.answers, self.variables, self.attestations,
+            (self.context, self.category_answers, self.answers, self.variables, self.attestations,
              self.attestation_basis, self.history,
              self.focus_category, self.revision) = checkpoint
             raise
+
+    @staticmethod
+    def _checked_context(context):
+        _check(isinstance(context, Mapping), "invalid generation context")
+        result = dict(context)
+        _check(all(isinstance(key, str) and key.strip() and isinstance(value, str) and value.strip()
+                   for key, value in result.items()), "invalid generation context")
+        return result
+
+    def revise_context(self, context: Mapping):
+        """Replace the entire draft scope and reconsider scope-specific wording."""
+        return self._atomic_transition(self._revise_context, self._checked_context(context))
+
+    def _revise_context(self, context):
+        before = self.analyze()["risks"]
+        cleared = []
+        if context != self.context:
+            # Identical field names can have different contracts in different
+            # scopes. Retain requested decisions and parameters, never silently
+            # reuse a completed text field or a declaration about another work.
+            cleared = sorted([f"variable:{key}" for key in self.variables]
+                             + [f"attestation:{key}" for key in self.attestations])
+            self.context = context
+            self.variables.clear()
+            self.attestations.clear()
+            self.attestation_basis.clear()
+            self.revision += 1
+            self.history.append({"revision": self.revision, "action": "revise_context",
+                                 "context": dict(sorted(context.items()))})
+        state = self.state()
+        return {"revision": self.revision, "next_question": self.next_question(),
+                "cleared_answers": cleared, "state": state,
+                "new_notifications": [risk for risk in state["analysis"]["risks"] if risk not in before]}
 
     def answer(self, question_id: str, decision, *, parameters: Mapping | None = None,
                basis_sha256: str | None = None):
