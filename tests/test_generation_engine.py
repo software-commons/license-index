@@ -156,7 +156,9 @@ class InherentPermissionTests(unittest.TestCase):
                 self.assertEqual(lib.compose(choices)["text"] is not None, allowed)
 
     def test_confirmation_separates_inherent_effect_from_individual_answer(self):
+        from tools.generated_schema import validate_generated_package
         from tools.licensing_cli import _show_generation_question
+        from tools.records import ROOT
         rule = dict(id="authority", version="1.0.0", kind="require_attestation",
                     when=[dict(attribute="usage", decision="permit")],
                     message="Confirm title.", question_ids=["usage"], qualification=COMPOSITION)
@@ -190,6 +192,12 @@ class InherentPermissionTests(unittest.TestCase):
                 self.assertEqual("commercial_use" in spec.get("no_preference_attributes", []),
                                  answer == "no_preference")
                 self.assertEqual("commercial_use" in spec["relationships"]["grants"], answer == "permit")
+                validate_generated_package(pkg, ROOT, library=current.library)
+                if answer != "permit":
+                    pkg["summary.txt"] = pkg["summary.txt"].replace(
+                        "  You did not separately request this permission.\n", "")
+                    with self.assertRaisesRegex(DataError, "inherent permission"):
+                        validate_generated_package(pkg, ROOT, library=current.library)
 
     def test_incompatible_narrow_choice_explains_broad_grant_without_rewriting(self):
         for omitted in (False, True):

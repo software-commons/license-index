@@ -1228,6 +1228,18 @@ class ClauseLibrary:
                 explained.update(covered)
         return sorted(effects), explained
 
+    @staticmethod
+    def permission_summary(effects):
+        """Render each permission next to its own individual choice warning."""
+        if not effects:
+            return ""
+        lines = ["", "Effects of the broader permissions you selected"]
+        for item in effects:
+            lines.append("- " + item["message"])
+            if item["individual_answer"] != "permit":
+                lines.append("  You did not separately request this permission.")
+        return "\n".join(lines) + "\n"
+
     def permission_disclosures(self, clause_ids, specification):
         """Keep the selected wording's effects distinct from recorded user choices."""
         given = {row["attribute"]: row["decision"] for row in specification["decisions"]}

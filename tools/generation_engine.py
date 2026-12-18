@@ -1418,12 +1418,7 @@ class GenerationSession:
         summary = self._summary(spec)
         effects = self.library.permission_disclosures(
             (row["id"] for row in composition["clauses"]), spec)
-        if effects:
-            summary += "\nEffects of the broader permissions you selected\n"
-            for item in effects:
-                summary += "- " + item["message"] + "\n"
-                if item["individual_answer"] != "permit":
-                    summary += "  You did not separately request this permission.\n"
+        summary += self.library.permission_summary(effects)
         fingerprint_input = {
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]}

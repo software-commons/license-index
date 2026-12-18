@@ -171,7 +171,7 @@ def validate_generated_package(package, root: Path, *, library=None,
         effects = library.permission_disclosures(clause_ids, spec)
         observed = [row for row in package["review.json"]["risks"]
                     if row.get("id", "").startswith("grant-effect:")]
-        if observed != effects or any(row["message"] not in package["summary.txt"] for row in effects):
+        if observed != effects or library.permission_summary(effects) not in package["summary.txt"]:
             _fails("inherent permission notices differ from the exact composition")
         expected = library.wording_risk_disclosures(clause_ids)
         actual = [row for row in package["review.json"]["risks"]
