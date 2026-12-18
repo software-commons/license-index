@@ -1021,7 +1021,39 @@ def _format_profile_comparison(result, *, detailed):
     return "\n".join(lines)
 
 
+def _format_assessment(report):
+    view = _terminal_safe_data(report)
+    candidate = view["candidate"]
+    lines = [f"{candidate['name']} ({candidate['edition'] or 'edition unspecified'}) [{candidate['id']}]",
+             f"Knowledge: {view['knowledge_revision']} [{view['knowledge_qualification']}]",
+             f"Assessment: {candidate['tier']}",
+             f"{view['candidate_count']} of {view['population_count']} candidates remain.", view["note"]]
+    if view["knowledge_qualification"] == "archive-observation":
+        lines.append("Archive observations are unverified.")
+    if view["question_vocabulary_qualification"] == "frozen-source-unselected":
+        lines.append("The question wording has no selected SCES claim of its own.")
+    if view["inactive_answers"]:
+        lines.append("Inactive answers are excluded from this assessment.")
+    for cell in view["unanswered_followups"]:
+        lines.append(f"Open question after {', '.join(cell['related_answers'])}: "
+                     f"{cell['question']} [{cell['attribute_id']}]")
+        if not cell["facts"]:
+            lines.append("  No recorded finding. This question remains unresolved.")
+        for fact in cell["facts"]:
+            _append_evaluated_evidence(lines, {**fact, "evaluation_outcome": fact["state"]}, "Finding")
+    for answer in view["answers"]:
+        key = answer["attribute_id"]
+        row = candidate["evaluations"][key]
+        lines.append(f"{key} ({answer['strength']}, {answer['state']}): {row['outcome']} — {row['reason']}")
+        for fact in row["evidence"]:
+            _append_evaluated_evidence(lines, fact, "Finding")
+    return "\n".join(lines)
+
+
 def choose_command(catalog, args):
+    assess = getattr(args, "assess", None)
+    require(assess is None or getattr(args, "profile", None) is None,
+            "--assess cannot be combined with --profile")
     against = getattr(args, "against", None)
     attribute = getattr(args, "attribute", None)
     require(against is None or getattr(args, "profile", None) is not None,
@@ -1084,14 +1116,17 @@ def choose_command(catalog, args):
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
         _print_line("For a substantive answer, you can include its strength in one line, "
                     "such as 'mandatory 1' or 'preference permit'.")
+        _print_line("Type 'assess CANONICAL_ID' to inspect a license against your answers.")
         without_facts = session.progress()["candidates_without_decision_facts"]
         if without_facts:
             _print_line(
                 f"{without_facts} candidates have no selected decision-supporting facts. "
                 "This release cannot give a unique recommendation; type done at any time "
                 "to inspect the evidence gathered so far.")
+        requested = None
         while True:
-            question = session.next_question()
+            question = requested or session.next_question()
+            requested = None
             if question is not None:
                 _present_question(question, session.progress()["candidate_count"],
                                   snapshot.qualification)
@@ -1104,6 +1139,24 @@ def choose_command(catalog, args):
                 break
             if response == "done":
                 break
+            if response.startswith("assess ") and response not in (question or {}).get("options", ()):
+                try:
+                    assessment = session.assess_candidate(response.split(maxsplit=1)[1])
+                except DataError as error:
+                    _print_line(str(error))
+                    continue
+                for line in _format_assessment(assessment).split("\n"):
+                    _print_line(line)
+                if assessment["unanswered_followups"]:
+                    first = assessment["unanswered_followups"][0]["attribute_id"]
+                    _print_line(f"Type 'ask ATTRIBUTE' to open a question, for example 'ask {first}'.")
+                continue
+            if response.startswith("ask ") and response not in (question or {}).get("options", ()):
+                try:
+                    requested = session.question_for(response.split(maxsplit=1)[1])
+                except DataError as error:
+                    _print_line(str(error))
+                continue
             if response.startswith("context "):
                 pieces = response.split(maxsplit=3)
                 require(len(pieces) == 4,
@@ -1176,6 +1229,9 @@ def choose_command(catalog, args):
                                       conditions=conditions, context=context,
                                       applicability_confirmation=confirmation)
             _print_line(f"{progress['candidate_count']} candidates remain.")
+    if assess is not None:
+        assessment = session.assess_candidate(assess)
+        return assessment, None if args.json else _format_assessment(assessment)
     result = session.result()
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"

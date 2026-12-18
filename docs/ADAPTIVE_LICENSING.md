@@ -227,6 +227,29 @@ for the chosen scope and current reuse rights. A category warning lists
 the uncovered attribute IDs. A warning can disappear when you revise a
 choice. The final composition still has to satisfy all choices together.
 
+## Check one edition against your answers
+
+Enter `assess CANONICAL_ID` at a Choose question to inspect any active
+license, including an excluded edition or one outside the displayed leaders.
+The assessment shows the population count, your active choices, the evidence
+for each outcome and related questions that your answers unlocked but left
+unanswered. It does not change the selection. To review a saved answer list,
+run the same assessment from the command line.
+
+    license-index choose --policy PATH --answers choices.json --assess CANONICAL_ID --json
+
+For example, allowing binary redistribution can open the question of
+whether recipients must provide source. If the assessment lists that
+question, type `ask source_disclosure` at the next choice prompt. Choose
+checks the prerequisites, offers the normal options and resumes adaptive
+questioning after the answer. Use `revise` for a question already answered.
+Choosing no preference leaves it out of the open questions.
+
+An open question is a prompt for review. Its findings do not count as
+conflicts or matches until you state a requirement or preference. The JSON
+fields `candidate` and `unanswered_followups` accompany normal session
+progress. For the full inventory independent of your answers, use `--profile`.
+
 ## Browse conditions in Choose
 
 After choosing a conditional answer, inspect up to eight entries at a time.

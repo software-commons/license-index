@@ -1634,6 +1634,69 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("Unverified archive observations", human)
         self.assertEqual(archived["knowledge_qualification"], "archive-observation")
 
+    def test_assess_and_ask_use_normal_activation_and_mandatory_confirmation(self):
+        parent = AttributeDefinition("binary", "sample", "Allow binaries?", 1,
+                                     ("permit", "prohibit", "no_preference"))
+        child = AttributeDefinition("source", "sample", "Require source?", 2,
+                                    ("require", "explicit_absence", "no_preference"),
+                                    activate_when={"binary": ("permit",)})
+        snapshot = KnowledgeSnapshot.from_fixture((parent, child), [
+            {"id": key, "name": key, "facts": {"binary": state, "source": "require"}}
+            for key, state in (("one", "permit"), ("two", "prohibit"))
+        ])
+        args = parser().parse_args(["choose"])
+        with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+              patch("tools.licensing_cli._read_line", side_effect=[
+                  "ask source", "preference permit", "assess one", "ask binary",
+                  "ask source", "mandatory require", "done"]),
+              patch("tools.licensing_cli._confirm_scoped_conflict", return_value=None) as confirm,
+              patch("tools.licensing_cli._print_line") as display):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), args)
+        confirm.assert_called_once_with(snapshot, "source", "require")
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual([r["attribute_id"] for r in result["answers"]], ["binary", "source"])
+        shown = "\n".join(call.args[0] for call in display.call_args_list if call.args)
+        self.assertIn("question is not active: source", shown)
+        self.assertIn("use revise for an existing answer: binary", shown)
+        self.assertIn("Open question after binary", shown)
+
+    def test_assess_one_edition_preserves_answers_and_exposes_open_source_question(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "Example", "facts": {
+                "redistribute_binary": "permit", "source_disclosure": {
+                    "state": "require", "conditions": ["when conveying binaries"]}}},
+            {"id": "two", "name": "Other", "facts": {"redistribute_binary": "prohibit"}},
+        ])
+        actions = [{"attribute_id": "redistribute_binary", "state": "permit", "strength": "mandatory"}]
+
+        def assess(key, *options):
+            args = parser().parse_args(["choose", "--answers", "choices.json", "--assess", key, *options])
+            with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                    patch("tools.licensing_cli._answer_actions", return_value=actions):
+                return choose_command(SimpleNamespace(root=ROOT), args)
+
+        report, text = assess("one")
+        self.assertIn("when conveying binaries", text)
+        self.assertIn("Open question after redistribute_binary", text)
+        self.assertEqual(report["candidate"]["tier"], "demonstrated")
+        self.assertEqual((report["candidate_count"], report["population_count"]), (1, 2))
+        self.assertNotIn("source_disclosure", report["candidate"]["evaluations"])
+        self.assertEqual(assess("one", "--json"), (report, None))
+        self.assertEqual(assess("two")[0]["candidate"]["tier"], "excluded")
+        self.assertIn("No recorded finding", assess("two")[1])
+        with self.assertRaisesRegex(DataError, "unknown active"):
+            assess("missing")
+        with self.assertRaisesRegex(DataError, "cannot be combined"):
+            assess("one", "--profile", "two")
+        actions.append({"attribute_id": "source_disclosure", "state": "no_preference"})
+        skipped, _ = assess("one")
+        self.assertNotIn("source_disclosure", [r["attribute_id"] for r in skipped["unanswered_followups"]])
+        actions.append({"action": "revise", "attribute_id": "redistribute_binary", "state": "prohibit"})
+        revised, _ = assess("one")
+        self.assertFalse(revised["unanswered_followups"])
+        self.assertEqual(revised["candidate"]["tier"], "excluded")
+
     def test_choose_profile_mode_reports_exact_candidate_coverage(self):
         parsed = parser().parse_args(["choose", "--profile", "one", "--json"])
         self.assertEqual(parsed.profile, "one")

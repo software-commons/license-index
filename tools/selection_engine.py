@@ -918,10 +918,35 @@ class SelectionSession:
     def inspect_candidates(self):
         return self._candidate_records(include_evidence=True)
 
-    def _candidate_records(self, *, include_evidence):
+    def assess_candidate(self, candidate_id: str):
+        """Inspect one edition without changing the population or inferring missing answers."""
+        profile = self.inspect_profile(candidate_id)
+        record, = self._candidate_records(include_evidence=True, candidate_id=candidate_id)
+        active = self._active_answers()
+        states = {key: answer.state for key, answer in active.items()}
+        followups = []
+        for cell in profile["cells"]:
+            key = cell["attribute_id"]
+            definition = self.definitions[key]
+            if key in self.answers or not definition.applies(states, self.definitions):
+                continue
+            parents = {parent for group in (definition.activate_when, definition.activate_any)
+                       for parent, options in group.items() if parent in states and
+                       definition.prerequisite_matches(parent, states[parent], self.definitions, states=options)}
+            if parents:
+                followups.append({**cell, "related_answers": sorted(parents)})
+        return {
+            **self.progress(), "candidate": record,
+            "unanswered_followups": followups,
+            "note": "This assessment covers your active answers only. Related questions are "
+                    "unanswered and do not affect the result. Check each finding's scope and conditions.",
+        }
+
+    def _candidate_records(self, *, include_evidence, candidate_id=None):
         active = self._active_answers()
         population = [item for item in self.snapshot.candidates
-                      if item.kind == "license" and item.state == "active"]
+                      if item.kind == "license" and item.state == "active"
+                      and (candidate_id is None or item.id == candidate_id)]
         records = []
         columns = None if include_evidence else self._progress_outcomes(active, population)
         substantive = {key: answer for key, answer in active.items()
@@ -1223,7 +1248,23 @@ class SelectionSession:
         # Comparable information values favor shorter, simpler questions.
         near = [item for item in scores if item["score"] >= 0.95 * best]
         chosen = min(near, key=lambda item: (item["complexity"], -item["score"], item["attribute_id"]))
-        definition = self.definitions[chosen["attribute_id"]]
+        return {**self._question_content(self.definitions[chosen["attribute_id"]]),
+                "selection_score": round(chosen["score"], 8),
+                "known_candidates": chosen["known_candidates"],
+                "unknown_candidates": chosen["unknown_candidates"],
+                "distinct_known_states": chosen["distinct_known_states"],
+                "scoped_candidates": chosen["scoped_candidates"]}
+
+    def question_for(self, attribute_id):
+        """Open an applicable unanswered question without overriding activation rules."""
+        require(attribute_id in self.definitions, f"unknown attribute: {attribute_id}")
+        require(attribute_id not in self.answers, f"use revise for an existing answer: {attribute_id}")
+        definition = self.definitions[attribute_id]
+        states = {key: answer.state for key, answer in self._active_answers().items()}
+        require(definition.applies(states, self.definitions), f"question is not active: {attribute_id}")
+        return self._question_content(definition)
+
+    def _question_content(self, definition):
         question = definition.to_dict()
         # Selected term claims do not qualify arbitrary catalog consequences.
         if self.snapshot.question_vocabulary_qualification not in {"selected-sces", "synthetic"}:
@@ -1231,12 +1272,7 @@ class SelectionSession:
             question["option_labels"] = {
                 option: DEFAULT_DECISION_LABELS.get(option, option.replace("_", " "))
                 for option in definition.options}
-        return {**question,
-                "selection_score": round(chosen["score"], 8),
-                "known_candidates": chosen["known_candidates"],
-                "unknown_candidates": chosen["unknown_candidates"],
-                "distinct_known_states": chosen["distinct_known_states"],
-                "scoped_candidates": chosen["scoped_candidates"]}
+        return question
 
     def progress(self):
         return self._progress(self._candidate_records(include_evidence=False))
