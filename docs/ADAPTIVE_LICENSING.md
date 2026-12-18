@@ -362,6 +362,19 @@ currently apply. The `unanswered` list contains every attribute without a
 recorded answer, including questions that may never apply. Use `next_question`
 to continue. These lists are session information outside the draft package.
 
+For replayable confirmations, read `next_question.basis_sha256` when the
+question kind is `attestation`. Review the prompt and current choices.
+If you can confirm, save that digest in the same answer object as the
+`question_id` and `decision`. Pass it back unchanged on replay. Applications
+can supply the same keyword to `GenerationSession.answer` or `revise`.
+Generate rejects a supplied digest that no longer matches the knowledge
+revision, rules, clause records, choices, variables or scope. Review the
+updated question before answering again.
+
+Omitting the digest treats the action as a fresh answer to the current
+question. A matching digest cannot establish identity or ownership. Use
+`--expect-sha256` separately to check the final ZIP against your preview.
+
 Some wording covers several decisions together. If your answers do not fit,
 Generate shows additional choices shared by all current clauses for the
 specified decision and scope. Review any skipped category only if you want

@@ -204,6 +204,9 @@ class GenerationSession:
         rule = next(row for row in self.library.rules if row["id"] == rule_id)
         return sha256(encode({
             "rule_id": rule_id, "rule_sha256": rule["rule_sha256"],
+            "knowledge_revision": self.knowledge_revision,
+            "knowledge_qualification": self.knowledge_qualification,
+            "catalog_revision": self.library.knowledge_revision,
             # Bind the deterministic composition inputs, including every
             # permitted sequence and exact clause revision, across sessions.
             "clause_records": sorted((key, row["record_sha256"])
@@ -506,6 +509,7 @@ class GenerationSession:
                         "text": rule["message"], "question_ids": list(rule["question_ids"]),
                         "options": ["revise", "stop"]}
             return {"id": f"attestation:{rule['id']}", "kind": "attestation",
+                    "basis_sha256": self._current_attestation_basis(rule["id"]),
                     "text": rule["message"], "options": ["confirm", "cannot_confirm"],
                     "option_labels": {
                         "confirm": "I confirm this for the named release and listed files",
@@ -535,14 +539,18 @@ class GenerationSession:
              self.focus_category, self.revision) = checkpoint
             raise
 
-    def answer(self, question_id: str, decision, *, parameters: Mapping | None = None):
+    def answer(self, question_id: str, decision, *, parameters: Mapping | None = None,
+               basis_sha256: str | None = None):
         """Answer or revise a decision and return new contextual notifications."""
         return self._atomic_transition(self._answer_impl, question_id, decision,
-                                       parameters=parameters)
+                                       parameters=parameters, basis_sha256=basis_sha256)
 
-    def _answer_impl(self, question_id: str, decision, *, parameters: Mapping | None = None):
+    def _answer_impl(self, question_id: str, decision, *, parameters: Mapping | None = None,
+                     basis_sha256: str | None = None):
         _check(isinstance(question_id, str) and bool(question_id),
                "question ID must be a nonempty string")
+        _check(basis_sha256 is None or question_id.startswith("attestation:"),
+               "basis_sha256 applies only to attestation questions")
         before = self.analyze()["risks"]
         if question_id.startswith("category:"):
             category = question_id.partition(":")[2]
@@ -607,9 +615,12 @@ class GenerationSession:
             choice = _normalize(decision)
             _check(choice in {"confirm", "cannot_confirm"},
                    f"invalid attestation answer: {choice}")
+            basis = self._current_attestation_basis(identifier)
+            _check(basis_sha256 is None or (isinstance(basis_sha256, str) and basis_sha256 == basis),
+                   "attestation basis changed or invalid; review the current draft before answering")
             self.attestations[identifier] = choice
-            self.attestation_basis[identifier] = self._current_attestation_basis(identifier)
-            stored = {"question": question_id, "decision": choice}
+            self.attestation_basis[identifier] = basis
+            stored = {"question": question_id, "decision": choice, "basis_sha256": basis}
         else:
             definition = self.by_id.get(question_id)
             _check(definition is not None, f"unknown licensing attribute: {question_id}")
@@ -651,8 +662,8 @@ class GenerationSession:
                 "new_notifications": [risk for risk in after if risk not in before],
                 "state": self.state()}
 
-    def revise(self, question_id, decision, *, parameters=None):
-        return self.answer(question_id, decision, parameters=parameters)
+    def revise(self, question_id, decision, *, parameters=None, basis_sha256=None):
+        return self.answer(question_id, decision, parameters=parameters, basis_sha256=basis_sha256)
 
     def remove(self, question_id):
         """Withdraw a recorded decision or detail, including inactive children."""

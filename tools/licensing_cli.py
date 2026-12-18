@@ -1487,13 +1487,20 @@ def generate_command(catalog, args):
         operation = action.get("action", "answer")
         require(isinstance(question_id, str) and bool(question_id),
                 "answer action requires a nonempty question_id")
+        binding = {}
+        if "basis_sha256" in action:
+            basis = action["basis_sha256"]
+            require(operation in {"answer", "revise"} and question_id.startswith("attestation:")
+                    and isinstance(basis, str) and re.fullmatch(r"[0-9a-f]{64}", basis),
+                    "basis_sha256 requires an attestation answer and 64 lowercase hexadecimal characters")
+            binding["basis_sha256"] = basis
         if operation == "remove":
             session.remove(question_id)
             continue
         require(operation in {"answer", "revise"}, f"unknown generation action: {operation}")
         method = session.revise if operation == "revise" else session.answer
         method(question_id, action.get("decision", action.get("state", action.get("value"))),
-               parameters=action.get("parameters"))
+               parameters=action.get("parameters"), **binding)
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")

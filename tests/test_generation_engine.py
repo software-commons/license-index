@@ -1318,14 +1318,25 @@ class PackageProfileTests(unittest.TestCase):
             return session
 
         prior = prepare("1.0.0", "1.0.0")
-        prior.answer("attestation:authority", "confirm")
+        basis = prior.next_question()["basis_sha256"]
+        prior.answer("attestation:authority", "confirm", basis_sha256=basis)
+        self.assertEqual(prior.history[-1]["basis_sha256"], basis)
         self.assertIsNotNone(prior.package()["LICENSE"])
         for versions in (("2.0.0", "1.0.0"), ("1.0.0", "2.0.0")):
             current = prepare(*versions)
+            question = current.next_question()
+            self.assertNotEqual(question["basis_sha256"], basis)
+            before = current.state()
+            with self.assertRaisesRegex(GenerationError, "basis changed"):
+                current.revise("attestation:authority", "confirm", basis_sha256=basis)
+            self.assertEqual(current.state(), before)
+            self.assertEqual(current.attestations, {})
             current.attestations.update(prior.attestations)
             current.attestation_basis.update(prior.attestation_basis)
             self.assertIsNone(current.package()["LICENSE"], versions)
             self.assertEqual(current.next_question()["id"], "attestation:authority")
+            current.revise("attestation:authority", "confirm", basis_sha256=question["basis_sha256"])
+            self.assertIsNotNone(current.package()["LICENSE"])
 
 
     def test_exact_extensions_never_imply_their_union_or_replace_the_core(self):

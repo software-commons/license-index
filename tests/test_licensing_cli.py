@@ -450,6 +450,24 @@ class LicensingCliTests(unittest.TestCase):
                     generate_command(SimpleNamespace(root=ROOT), args)
                 loader.assert_not_called()
 
+    def test_generate_replay_never_discards_supplied_attestation_binding(self):
+        args = parser().parse_args(["generate", "--answers", "example.json", "--json"])
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), (), revision=REVISION)
+        action = {"question_id": "attestation:title", "decision": "confirm", "basis_sha256": "a" * 64}
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._answer_actions", return_value=[action]),
+              patch.object(GenerationSession, "answer") as answer):
+            generate_command(SimpleNamespace(root=ROOT), args)
+            answer.assert_called_once_with("attestation:title", "confirm", parameters=None,
+                                           basis_sha256="a" * 64)
+            for changes in ({"basis_sha256": None}, {"basis_sha256": "A" * 64},
+                            {"question_id": "category:usage"}, {"action": "remove"}):
+                with (patch("tools.licensing_cli._answer_actions", return_value=[{**action, **changes}]),
+                      self.assertRaisesRegex(DataError, "basis_sha256")):
+                    generate_command(SimpleNamespace(root=ROOT), args)
+
     def test_generate_propagates_reviewed_digest(self):
         digest = "a" * 64
         args = parser().parse_args(["generate", "--expect-sha256", digest, "--write",
