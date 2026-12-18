@@ -524,6 +524,11 @@ currently apply. The `unanswered` list contains every attribute without a
 recorded answer, including questions that may never apply. Use `next_question`
 to continue. These lists are session information outside the draft package.
 
+In interactive Generate, answer a declaration when its prompt appears.
+To change a previous declaration, use `remove attestation:RULE_ID` and
+review the question again. The CLI binds each response to the displayed
+draft and rejects attempts to answer a different declaration through `revise`.
+
 For replayable confirmations, read `next_question.basis_sha256` when the
 question kind is `attestation`. Review the prompt and current choices.
 If you can confirm, save that digest in the same answer object as the

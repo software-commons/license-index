@@ -1656,6 +1656,14 @@ def generate_command(catalog, args):
             except (ValueError, InvalidOperation, OverflowError) as error:
                 raise DataError("enter a number for this detail") from error
 
+        def displayed_binding(question_id, displayed):
+            if not question_id.startswith("attestation:"):
+                return {}
+            require(displayed and displayed["kind"] == "attestation"
+                    and displayed["id"] == question_id,
+                    f"Answer the declaration when shown. If already answered, use remove {question_id}.")
+            return {"basis_sha256": displayed["basis_sha256"]}
+
         def apply_revision_command(response):
             if response == "profiles" or response.startswith("profiles "):
                 number = response.partition(" ")[2].strip() or "1"
@@ -1695,7 +1703,8 @@ def generate_command(catalog, args):
                 elif response.startswith("revise "):
                     pieces = response.split(maxsplit=2)
                     require(len(pieces) == 3, "use: revise QUESTION STATE")
-                    update = session.revise(pieces[1], parse_value(pieces[1], pieces[2]))
+                    update = session.revise(pieces[1], parse_value(pieces[1], pieces[2]),
+                                            **displayed_binding(pieces[1], question))
                 else:
                     return False
             except (DataError, GenerationError) as error:
@@ -1735,7 +1744,8 @@ def generate_command(catalog, args):
                     decision = _option_choice(question, response)
                 else:
                     decision = parse_value(question["id"], response.removeprefix("value "))
-                update = session.answer(question["id"], decision)
+                update = session.answer(question["id"], decision,
+                                        **displayed_binding(question["id"], question))
             except (DataError, GenerationError) as error:
                 _print_line("Invalid answer: " + str(error))
                 continue

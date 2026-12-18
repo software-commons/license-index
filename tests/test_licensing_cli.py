@@ -454,6 +454,28 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("  Draft: permit", lines)
         self.assertNotIn("  Edition 0 [id-0]", lines)
 
+    def test_interactive_declaration_only_accepts_the_displayed_basis(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
+        question = dict(id="attestation:title", kind="attestation", text="Confirm?",
+                        basis_sha256="a" * 64, options=["confirm", "cannot_confirm"])
+        with (patch("tools.licensing_cli.load_knowledge",
+                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli._read_line",
+                    side_effect=["revise attestation:other confirm", "1",
+                                 "revise attestation:title cannot_confirm", "done"]),
+              patch("tools.licensing_cli._print_line") as output,
+              patch.object(GenerationSession, "next_question", return_value=question),
+              patch.object(GenerationSession, "answer",
+                           return_value={"new_notifications": []}) as answer):
+            generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        self.assertTrue(any("Answer the declaration when shown" in str(c) for c in output.call_args_list))
+        self.assertEqual([(c.args, c.kwargs) for c in answer.call_args_list], [
+            (("attestation:title", "confirm"), {"basis_sha256": "a" * 64}),
+            (("attestation:title", "cannot_confirm"), {"parameters": None, "basis_sha256": "a" * 64}),
+        ])
+
     def test_interactive_generate_can_enter_command_words_literally(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
