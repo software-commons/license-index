@@ -1083,6 +1083,14 @@ class GenerationSession:
         for category in self.categories:
             if self.category_answers.get(category) == "explicit_absence":
                 lines.append(f"No provision requested for {_summary_inline(category.replace('_', ' '))}.")
+        if specification.get("attestations"):
+            messages = {rule["id"]: rule["message"] for rule in self.library.rules
+                        if rule["kind"] == "require_attestation"}
+            lines.extend(["", "Your answers to the draft confirmations",
+                          "These answers have not been independently verified."])
+            for row in specification["attestations"]:
+                lines.append(_summary_inline(messages[row["rule_id"]]))
+                lines.append("  Confirmed." if row["answer"] == "confirm" else "  Unable to confirm.")
         return "\n".join(lines).rstrip() + "\n"
 
     def package(self):

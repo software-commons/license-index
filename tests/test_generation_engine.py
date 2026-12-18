@@ -1322,6 +1322,10 @@ class PackageProfileTests(unittest.TestCase):
         prior.answer("attestation:authority", "confirm", basis_sha256=basis)
         self.assertEqual(prior.history[-1]["basis_sha256"], basis)
         self.assertIsNotNone(prior.package()["LICENSE"])
+        self.assertIn("Confirm title.\n  Confirmed.", prior.package()["summary.txt"])
+        prior.revise("attestation:authority", "cannot_confirm")
+        self.assertIn("Confirm title.\n  Unable to confirm.", prior.package()["summary.txt"])
+        prior.revise("attestation:authority", "confirm")
         for versions in (("2.0.0", "1.0.0"), ("1.0.0", "2.0.0")):
             current = prepare(*versions)
             question = current.next_question()
@@ -1334,6 +1338,7 @@ class PackageProfileTests(unittest.TestCase):
             current.attestations.update(prior.attestations)
             current.attestation_basis.update(prior.attestation_basis)
             self.assertIsNone(current.package()["LICENSE"], versions)
+            self.assertNotIn("Confirm title.", current.package()["summary.txt"])
             self.assertEqual(current.next_question()["id"], "attestation:authority")
             current.revise("attestation:authority", "confirm", basis_sha256=question["basis_sha256"])
             self.assertIsNotNone(current.package()["LICENSE"])
