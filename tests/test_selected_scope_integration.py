@@ -143,6 +143,14 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         session.answer(key, "confirm", basis_sha256=basis)
         package, digest = session.preview_archive()
         self.assertEqual(package["status"], "ready")
+        checkpoint = session.checkpoint()
+        self.assertNotIn("attestations", checkpoint)
+        restored = GenerationSession.from_checkpoint(self.snapshot, self.library, checkpoint)
+        self.assertIsNone(restored.preview_archive()[1])
+        prompt = restored.next_question()
+        self.assertEqual(prompt["kind"], "attestation")
+        restored.answer(prompt["id"], "confirm", basis_sha256=prompt["basis_sha256"])
+        self.assertEqual(restored.preview_archive(), (package, digest))
         self.assertEqual(package["license.json"]["rendered_fields"], fields)
         source = ROOT / "sces/artifacts/original-minimal-v23"
         expected = b"\n".join((source / name).read_bytes() for name in (

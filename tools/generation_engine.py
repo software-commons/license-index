@@ -766,6 +766,30 @@ class GenerationSession:
         return self._atomic_transition(self._answer_impl, question_id, decision,
                                        parameters=parameters, basis_sha256=basis_sha256)
 
+    def _validated_choice(self, definition, decision, parameters):
+        question_id = definition.id
+        _check(isinstance(decision, str), f"decision for {question_id} must be text")
+        choice = _normalize(decision)
+        _check(choice in definition.options, f"invalid decision for {question_id}: {choice}")
+        _check(parameters is None or isinstance(parameters, Mapping),
+               f"parameters for {question_id} must be an object")
+        supplied = {} if parameters is None else dict(parameters)
+        allowed_parameters = set(definition.parameters)
+        if choice == "conditional":
+            allowed_parameters.add("condition")
+        _check(set(supplied) <= allowed_parameters,
+               f"unknown parameter for {question_id}")
+        _check(all(_parameter_applies(definition.parameters.get(name, {"type": "string"}), choice)
+                   for name in supplied),
+               f"parameter is not applicable to the {question_id} decision")
+        validated = {name: _validate_parameter(value, definition.parameters.get(name, {"type": "string"}),
+                                               f"{question_id}.{name}",
+                                               trusted_pattern=(self.question_vocabulary_qualification == "selected-sces"
+                                                     or (self.question_vocabulary_qualification == "synthetic"
+                                                         and self.library.synthetic)))
+                     for name, value in supplied.items()}
+        return choice, validated
+
     def _answer_impl(self, question_id: str, decision, *, parameters: Mapping | None = None,
                      basis_sha256: str | None = None):
         _check(isinstance(question_id, str) and bool(question_id),
@@ -848,25 +872,7 @@ class GenerationSession:
             _check(self.category_answers.get(definition.category) == "specify"
                    and definition.applies(self._effective_decisions(), self.by_id),
                    f"question {question_id} is not currently applicable")
-            choice = _normalize(decision)
-            _check(choice in definition.options, f"invalid decision for {question_id}: {choice}")
-            _check(parameters is None or isinstance(parameters, Mapping),
-                   f"parameters for {question_id} must be an object")
-            supplied = {} if parameters is None else dict(parameters)
-            allowed_parameters = set(definition.parameters)
-            if choice == "conditional":
-                allowed_parameters.add("condition")
-            _check(set(supplied) <= allowed_parameters,
-                   f"unknown parameter for {question_id}")
-            _check(all(_parameter_applies(definition.parameters.get(name, {"type": "string"}), choice)
-                       for name in supplied),
-                   f"parameter is not applicable to the {question_id} decision")
-            validated = {name: _validate_parameter(value, definition.parameters.get(name, {"type": "string"}),
-                                                   f"{question_id}.{name}",
-                                                   trusted_pattern=(self.question_vocabulary_qualification == "selected-sces"
-                                                         or (self.question_vocabulary_qualification == "synthetic"
-                                                             and self.library.synthetic)))
-                         for name, value in supplied.items()}
+            choice, validated = self._validated_choice(definition, decision, parameters)
             self.answers[question_id] = {"decision": choice, "parameters": validated}
             self.focus_category = definition.category
             stored = {"question": question_id, "decision": choice,
@@ -1341,6 +1347,54 @@ class GenerationSession:
         return {"issues": issues, "risks": risks,
                 "unanswered_categories": [category for category in self.categories
                                           if category not in self.category_answers]}
+
+    def checkpoint(self):
+        """Save current inputs, including suspended choices, without prior attestations."""
+        return {"kind": "generation-session-v1",
+                "knowledge_revision": self.knowledge_revision,
+                "knowledge_qualification": self.knowledge_qualification,
+                "catalog_revision": self.library.knowledge_revision,
+                "question_vocabulary_qualification": self.question_vocabulary_qualification,
+                "context": dict(self.context), "category_answers": dict(self.category_answers),
+                "focus_category": self.focus_category, "answers": deepcopy(self.answers),
+                "variables": dict(self.variables)}
+
+    @classmethod
+    def from_checkpoint(cls, definitions, library, saved, **options):
+        """Revalidate untrusted draft inputs against the caller's own knowledge and library."""
+        _check(isinstance(saved, dict) and isinstance(saved.get("context"), dict),
+               "invalid generation session")
+        session = cls(definitions, library, context=saved["context"], **options)
+        template = session.checkpoint()
+        _check(saved.keys() == template.keys(), "unexpected or missing generation session fields")
+        for key in ("kind", "knowledge_revision", "knowledge_qualification", "catalog_revision",
+                    "question_vocabulary_qualification"):
+            _check(saved[key] == template[key], f"generation session differs in {key}")
+        for key in ("category_answers", "answers", "variables"):
+            _check(isinstance(saved[key], dict) and all(isinstance(k, str) for k in saved[key]),
+                   f"invalid generation session {key}")
+        for key, value in saved["category_answers"].items():
+            _check(key in session.categories and isinstance(value, str) and value in _CATEGORY_CHOICES,
+                   "invalid saved category answer")
+            session.category_answers[key] = value
+        # An inactive answer must survive a parent revision, but cannot
+        # contribute to composition unless the normal activation rules allow it.
+        for key, record in saved["answers"].items():
+            _check(key in session.by_id and isinstance(record, dict)
+                   and record.keys() == {"decision", "parameters"}
+                   and isinstance(record["parameters"], dict), "invalid saved generation answer")
+            choice, values = session._validated_choice(
+                session.by_id[key], record["decision"], record["parameters"])
+            session.answers[key] = {"decision": choice, "parameters": values}
+        focus = saved["focus_category"]
+        _check(focus is None or (isinstance(focus, str) and session.category_answers.get(focus) == "specify"),
+               "invalid saved category focus")
+        session.focus_category = focus
+        for name, value in saved["variables"].items():
+            session.answer("variable:" + name, value)
+        session.history.clear()
+        session.revision = 0
+        return session
 
     def state(self):
         return {"revision": self.revision, "knowledge_revision": self.knowledge_revision,

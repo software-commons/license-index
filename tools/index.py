@@ -103,6 +103,10 @@ def parser():
             sub.add_argument("--attribute", metavar="ID",
                              help="show the detailed evidence for one question in a profile comparison")
         if command == "generate":
+            sub.add_argument("--save-session", type=Path, metavar="NEW.json",
+                             help="save current inputs without confirmations to a new JSON file")
+            sub.add_argument("--resume", type=Path, metavar="SESSION.json",
+                             help="resume a saved draft against the same knowledge revision")
             sub.add_argument("--from-choose", type=Path, metavar="RESULT",
                              help="review a saved Choose JSON result alongside the draft without applying it")
             sub.add_argument("--compare-profile", metavar="CANONICAL_ID",

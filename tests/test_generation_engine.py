@@ -423,6 +423,30 @@ class WordingGuidanceTests(unittest.TestCase):
 
 
 class QuestionnaireTests(unittest.TestCase):
+    def test_checkpoint_preserves_suspended_details_and_validates_them(self):
+        draft = session()
+        draft.answer("category:commercial", "specify")
+        draft.answer("commercial_use", "conditional", parameters={"threshold": 350})
+        draft.answer("commercial_redistribution", "permit")
+        draft.revise("category:commercial", "no_preference")
+        saved = draft.checkpoint()
+        def restore():
+            return GenerationSession.from_checkpoint(definitions(), draft.library, saved,
+                                                     knowledge_revision=REVISION, allow_synthetic=True)
+        resumed = restore()
+        self.assertEqual(resumed.checkpoint(), saved)
+        self.assertEqual(resumed.next_question(), draft.next_question())
+        self.assertEqual(resumed.specification()["decisions"], [])
+        resumed.revise("category:commercial", "specify")
+        self.assertEqual(resumed.answer_status()["active"]["commercial_redistribution"], "permit")
+        self.assertEqual(resumed.answers["commercial_use"]["parameters"]["threshold"], 350)
+        saved["answers"]["commercial_use"]["parameters"]["threshold"] = -1
+        with self.assertRaises(GenerationError):
+            restore()
+        self.assertEqual(draft.answers["commercial_use"]["parameters"]["threshold"], 350)
+        draft.remove("commercial_use")
+        self.assertNotIn("350", json.dumps(draft.checkpoint()))
+
     def test_supporting_text_requires_an_operative_parent(self):
         support = clause("coverage-form", "Coverage: src/main.py", [])
         support["supporting"] = True

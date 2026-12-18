@@ -40,6 +40,37 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_save_and_resume_draft_without_overwriting_or_trusting_extra_fields(self):
+        from tools.li_install import InstallError
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"), (), revision=REVISION)
+        with TemporaryDirectory() as tmp, patch("tools.licensing_cli.load_knowledge",
+                return_value=(snapshot, TEST_GENERATION_PROVENANCE)):
+            def run(*args):
+                return generate_command(SimpleNamespace(root=ROOT),
+                                        parser().parse_args(["generate", "--json", *args]))[0]
+            path = Path(tmp) / "session.json"
+            actions = Path(tmp) / "actions.json"
+            actions.write_bytes(encode([{"question_id": "category:commercial", "decision": "specify"},
+                                        {"question_id": "commercial_use", "decision": "conditional"},
+                                        {"question_id": "condition:commercial_use", "decision": "Under 50 staff"}]))
+            original = run("--answers", str(actions), "--save-session", str(path))
+            raw = path.read_bytes()
+            self.assertEqual(original.pop("saved_session")["sha256"], sha256(raw).hexdigest())
+            self.assertEqual(run("--resume", str(path)), original)
+            with self.assertRaises(InstallError):
+                run("--save-session", str(path))
+            with patch("tools.licensing_cli._read_line") as prompt, self.assertRaises(InstallError):
+                generate_command(SimpleNamespace(root=ROOT),
+                                 parser().parse_args(["generate", "--save-session", str(path)]))
+            prompt.assert_not_called()
+            self.assertEqual(path.read_bytes(), raw)
+            for changes in (dict(knowledge_revision="other"), dict(attestations={"rule": "confirm"}),
+                            dict(answers={"commercial_use": {"decision": [], "parameters": {}}})):
+                path.write_bytes(encode({**json.loads(raw), **changes}))
+                with self.assertRaises(DataError):
+                    run("--resume", str(path))
+
     def test_draft_files_interactive_entry_and_revision(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)

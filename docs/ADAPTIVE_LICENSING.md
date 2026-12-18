@@ -739,6 +739,35 @@ direct option. The largest wording gaps were conditional sharing of changes
 These counts overlap across editions. They measure research needs and cannot
 establish how many licenses Generate can reproduce.
 
+## Save an unfinished draft and resume later
+
+    license-index generate --policy PATH --save-session draft-1.json
+    license-index generate --policy PATH --resume draft-1.json --save-session draft-2.json
+    license-index generate --policy PATH --resume draft-2.json --json
+
+Type `done` to finish the current interview and write the requested
+session file. Saving happens at the end of the command. Use a new file
+each time and keep it in a private directory. The JSON is unencrypted
+and can include names, file paths, detailed conditions and suspended
+answers that could return after revising a parent question.
+
+Use the same knowledge release and qualification mode when resuming.
+The session stores the current scope, category choices, answers and draft
+fields. It omits deleted history and confirmations. Review restored
+inputs before confirming again. The file cannot authorize a license.
+Supply `--from-choose` again if you want the earlier comparison.
+
+With `--resume`, `--answers` applies further actions to the restored inputs.
+Use the interactive `scope` command or a `revise_context` action to change
+the scope. Omit `--context` when resuming. Install a reviewed package in a
+separate command without `--save-session`. A session file is separate from
+the five package members.
+
+Applications can store `session.checkpoint()` and restore it with
+`GenerationSession.from_checkpoint(snapshot, library, saved, category_prompts=prompts)`.
+Restoration checks input types, options and parameters against the loaded
+catalog, recalculates active choices and starts a new revision history.
+
 ## Revisiting a draft decision
 
 Generate asks you to resolve a matching contradiction before collecting

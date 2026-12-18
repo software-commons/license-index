@@ -1954,19 +1954,36 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
                             eligible_entities=provenance.get("entities", ()))
     context_option = getattr(args, "context", None)
-    if context_option is not None:
+    resume = getattr(args, "resume", None)
+    save = getattr(args, "save_session", None)
+    if save is not None:
+        from .li_install import InstallError
+        require(not args.write and not args.force and args.archive is None,
+                "save a session separately from writing a package")
+        require(save.suffix.lower() == ".json", "session output needs a .json target")
+        from .distribution import validate_build_destination
+        validate_build_destination(catalog.root, save)
+        if save.exists() or save.is_symlink():
+            raise InstallError(f"Session target already exists. Choose a new file: {save}")
+        require(save.parent.is_dir(), "choose an existing directory for the session file")
+    prompts = load_category_prompts(
+        provenance["definitions_bytes"],
+        compile_patterns=(snapshot.question_vocabulary_qualification == "selected-sces"))
+    if resume is not None:
+        require(context_option is None, "resume the saved scope first, then use revise_context")
+        try:
+            saved = _licensing_json(resume)
+        except OSError as error:
+            raise DataError(f"cannot read generation session: {error}") from error
+        session = GenerationSession.from_checkpoint(snapshot, library, saved, category_prompts=prompts)
+    elif context_option is not None:
         context = _generation_context(context_option)
     elif args.answers is None and not args.json and library.clauses:
         context = _select_generation_scope(library)
     else:
         context = None
-    session = GenerationSession(
-        snapshot, library,
-        context=context,
-        category_prompts=load_category_prompts(
-            provenance["definitions_bytes"],
-            compile_patterns=(snapshot.question_vocabulary_qualification == "selected-sces")),
-    )
+    if resume is None:
+        session = GenerationSession(snapshot, library, context=context, category_prompts=prompts)
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")
         question_id = action.get("question_id", action.get("attribute_id"))
@@ -1993,6 +2010,10 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         method(question_id, action.get("decision", action.get("state", action.get("value"))),
                parameters=action.get("parameters"), **binding)
     if args.answers is None and not args.json:
+        if resume is not None:
+            _print_line("Draft inputs restored. Review the draft and confirm any declarations again.")
+            for risk in session.analyze()["risks"]:
+                _print_line(_generation_notice(risk))
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
         _print_line("Use 'profiles' to find editions to inspect or 'compare CANONICAL_ID' "
@@ -2169,8 +2190,15 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         raise DataError("--archive requires --write")
     elif package["status"] == "ready":
         result["archive_sha256"] = digest
+    if save is not None:
+        from .li_install import write_license
+        data = encode(session.checkpoint())
+        write_license(save, data)
+        result["saved_session"] = {"path": str(save), "sha256": sha256(data).hexdigest()}
     sections = [f"Generation status: {package['status']}",
                 f"Knowledge release: {_terminal_safe_text(snapshot.revision)}"]
+    if save is not None:
+        sections.append("Draft inputs saved without confirmations to " + _terminal_safe_text(str(save)))
     if snapshot.qualification == "archive-observation":
         sections.append("Offline archive observations are unverified; production text requires --policy and pinned SCES validation.")
     if provenance.get("legacy_question_vocabulary"):
