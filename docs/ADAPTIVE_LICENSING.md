@@ -294,8 +294,14 @@ composition record links a broad permission to a narrower use, Generate explains
 that effect in the summary and in the risk entries in `review.json`. Check the
 linked composition claim before accepting the wording.
 
-For example, version 0.2.0 of the minimal v23 grant links commercial use and
-running the listed software to hosted services and competing products. If you
+If you restrict or explicitly omit a narrower use, Generate checks for a
+conflict with the broader grant. When every available wording for that grant
+in your scope carries the same reviewed effect, the follow-up explains it.
+You can revisit either choice or keep the specification without a draft.
+
+For example, suppose a reviewed grant links commercial use and running the
+listed software to hosted services and competing products. Release 0.2.106
+selects grant version 0.1.0 and has no such permission links. In the example, if you
 allow both broader uses, choosing **No preference** for hosting leaves the broad
 grant intact. The recipient can still charge for a hosted service. Distribution
 duties still apply when the recipient supplies copies. The package preserves

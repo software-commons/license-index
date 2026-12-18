@@ -105,11 +105,13 @@ class InherentPermissionTests(unittest.TestCase):
     """Only an explicitly linked grant may accommodate a narrower skipped use."""
 
     @staticmethod
-    def example():
+    def example(*alternatives):
         class Fixture(ClauseLibrary):
             def _validate_clause(self, raw):
                 row = super()._validate_clause(raw)
                 assert self.synthetic
+                if row["id"] != "broad":
+                    return row
                 row["inherent_permissions"] = {
                     "commercial_use": {"attribute": "commercial_use", "requires": ["usage"],
                                        "message": "The broad grant includes commercial use."}}
@@ -118,7 +120,7 @@ class InherentPermissionTests(unittest.TestCase):
         unit = clause("broad", "Recipients may run this example for any purpose.",
                       [("usage", "permit"), ("commercial_use", "permit")])
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
-                "clauses": [unit], "rules": [], "equivalences": []}
+                "clauses": [unit, *alternatives], "rules": [], "equivalences": []}
         lib = Fixture(data, selected_claims=SELECTED, synthetic=True)
         current = GenerationSession(definitions(), lib, knowledge_revision=REVISION,
                                     allow_synthetic=True)
@@ -152,6 +154,33 @@ class InherentPermissionTests(unittest.TestCase):
             allowed = parent == "permit" and narrow in {"permit", "no_preference"}
             with self.subTest(choices=choices):
                 self.assertEqual(lib.compose(choices)["text"] is not None, allowed)
+
+    def test_incompatible_narrow_choice_explains_broad_grant_without_rewriting(self):
+        for omitted in (False, True):
+            with self.subTest(omitted=omitted):
+                current = self.example()
+                current.answer("category:commercial", "explicit_absence" if omitted else "specify")
+                if not omitted:
+                    current.answer("commercial_use", "prohibit")
+                    current.answer("commercial_redistribution", "no_preference")
+                current.answer("category:warranty", "no_preference")
+                before = current.state()
+                question = current.next_question()
+                self.assertEqual(question["kind"], "unsupported")
+                self.assertIn("The broad grant includes commercial use.", question["text"])
+                self.assertIn("usage", question["question_ids"])
+                self.assertIn("category:commercial" if omitted else "commercial_use",
+                              question["question_ids"])
+                self.assertIsNone(current.package()["LICENSE"])
+                self.assertEqual(before, current.state())
+
+    def test_narrower_wording_prevents_a_universal_grant_warning(self):
+        alternative = clause("limited", "Recipients may run this for private use.",
+                             [("usage", "permit")])
+        model = self.example(alternative).library
+        choices = {"usage": "permit", "commercial_use": "prohibit"}
+        self.assertEqual(model.linked_decisions(
+            ("usage", "permit"), choices, {}, conflicting_effects=True), [])
 
     def test_individual_skip_requires_visible_effect_and_complete_review(self):
         from tools.generated_schema import validate_generated_package

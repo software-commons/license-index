@@ -483,8 +483,24 @@ class GenerationSession:
             first = composition["unsupported"][0]
             targets = self._revision_targets(
                 item["attribute"] for item in composition["unsupported"] if "attribute" in item)
+            reason = first["reason"]
+            effects = []
+            constraints = self._composition_constraints(self._rule_decisions())
+            if any(value in {"prohibit", "conditional", "explicit_absence"}
+                   for value in constraints.values()):
+                for item in composition["unsupported"]:
+                    parent = item.get("attribute")
+                    if item.get("decision") != "permit" or constraints.get(parent) != "permit":
+                        continue
+                    effects = self.library.linked_decisions(
+                        (parent, "permit"), constraints, self.context, conflicting_effects=True)
+                    if effects:
+                        targets.extend(self._revision_targets(key for key, _ in effects))
+                        reason = " ".join(dict.fromkeys(message for _, message in effects))
+                        reason += " Review the broader permission or the narrower choice. No answers have changed."
+                        break
             details = []
-            if "attribute" in first and "decision" in first:
+            if not effects and "attribute" in first and "decision" in first:
                 linked = self.library.linked_decisions(
                     (first["attribute"], first["decision"]), self._rule_decisions(), self.context)
                 for key, value in linked:
@@ -496,7 +512,7 @@ class GenerationSession:
                                     "question": definition.question,
                                     "label": self._option_labels(definition)[value]})
             return {"id": "unsupported:composition", "kind": "unsupported",
-                    "text": first["reason"], "question_ids": sorted(set(targets)),
+                    "text": reason, "question_ids": sorted(set(targets)),
                     **({"linked_decisions": details} if details else {}),
                     "options": ["revise", "stop"]}
         for rule in rules:
@@ -730,13 +746,7 @@ class GenerationSession:
                 variables[f"{identifier}_{name}".upper()] = str(value)
         return variables
 
-    def _compose(self, decisions):
-        required_variables = {
-            f"{identifier}_{name}".upper()
-            for identifier, record in self._active_records().items()
-            if record["decision"] not in {"no_preference", "explicit_absence"}
-            for name in record["parameters"]}
-        variables = self._all_variables()
+    def _composition_constraints(self, decisions):
         # A category omission also covers its skipped follow-up questions.
         # Keep these constraints out of the user's individual answer history.
         # Specifications contain only operative choices. Recover explicit
@@ -749,6 +759,16 @@ class GenerationSession:
                 constraints[definition.id] = "explicit_absence"
             elif self.category_answers.get(definition.category) == "no_preference":
                 constraints[definition.id] = "no_preference"
+        return constraints
+
+    def _compose(self, decisions):
+        required_variables = {
+            f"{identifier}_{name}".upper()
+            for identifier, record in self._active_records().items()
+            if record["decision"] not in {"no_preference", "explicit_absence"}
+            for name in record["parameters"]}
+        variables = self._all_variables()
+        constraints = self._composition_constraints(decisions)
         composition = self.library._compose_unchecked(
             constraints, variables=variables, context=self.context,
             required_variables=required_variables,

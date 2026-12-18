@@ -1122,7 +1122,7 @@ class ClauseLibrary:
                 return False
         return True
 
-    def linked_decisions(self, pair, decisions, context):
+    def linked_decisions(self, pair, decisions, context, *, conflicting_effects=False):
         """Explain common wording constraints, without selecting a clause or changing answers."""
         dimensions = set(context)
         if context.get("material") == "software":
@@ -1136,8 +1136,15 @@ class ClauseLibrary:
                         or dimensions - row["applicability"].keys() - row["selected_scope"].keys()
                         or not self._reuse_current(row)):
                     continue
-                missing = {(key, value) for key, value in row["expresses"]
-                           if decisions.get(key) != value and key not in row["inherent_permissions"]}
+                if conflicting_effects:
+                    missing = {(key, effect["message"])
+                               for key, effect in row["inherent_permissions"].items()
+                               if pair[0] in effect["requires"]
+                               and all(decisions.get(p) == "permit" for p in effect["requires"])
+                               and decisions.get(key) in {"prohibit", "conditional", "explicit_absence"}}
+                else:
+                    missing = {(key, value) for key, value in row["expresses"]
+                               if decisions.get(key) != value and key not in row["inherent_permissions"]}
                 common = missing if common is None else common & missing
                 if not common:
                     break
