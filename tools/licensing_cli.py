@@ -1391,7 +1391,9 @@ def _draft_comparison_candidates(snapshot, spec):
             "draft and search use different knowledge releases")
     choices = _draft_comparison_choices(spec, snapshot.definitions)
     decisions = {r["attribute"]: r["decision"] for r in choices}
-    if not decisions or any(r["parameters"] for r in choices):
+    # A bare conditional label can denote either a permission or a
+    # restriction. An unanswered condition is not a discovery criterion.
+    if not decisions or any(r["parameters"] or r["decision"] == "conditional" for r in choices):
         return None
     rows = []
     for candidate in snapshot.candidates:
@@ -1479,6 +1481,11 @@ def _format_generation_profile(comparison):
             lines.append("  No recorded finding for this question.")
         for fact in row["facts"]:
             lines.append("  Recorded: " + fact["state"] + " " + fact.get("statement", ""))
+            predicate = fact.get("projection", {}).get("source_predicate")
+            if predicate:
+                lines.append("    Source predicate: " + predicate)
+            if fact["state"] == "conditional":
+                lines.append("    Check what the conditions govern. This label alone does not grant permission.")
             for label, ref in (("Source", fact.get("claim")),
                                ("Mapping", fact.get("projection", {}).get("mapping_claim"))):
                 if ref:

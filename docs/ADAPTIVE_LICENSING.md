@@ -179,8 +179,9 @@ Preview the evidence before installing anything.
 Check the listed scope dimensions and conditions. Matching labels do not resolve
 differences in triggers, coverage, context, other obligations or unanswered questions.
 The search skips missing or multiple findings for any requested decision. It also skips
-the search entirely when no substantive choice has been made or a decision has
-parameters. In these cases you can still compare an individual
+the search entirely when no substantive choice has been made, a condition is
+pending or a decision has parameters. A conditional finding may describe a
+restriction. Check the source predicate and the terms when comparing an individual
 profile. An empty search leaves compatibility undetermined.
 Offline observations remain unverified. The search cannot authorize text reuse.
 Only a separately qualified equivalence record can produce an existing alternative

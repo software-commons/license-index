@@ -2007,6 +2007,17 @@ class LicensingCliTests(unittest.TestCase):
         with self.assertRaises(DataError):
             search()
 
+    def test_bare_conditional_label_does_not_suggest_an_existing_license(self):
+        from tools.licensing_cli import _draft_comparison_candidates
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (
+            {"id": "example", "name": "Example", "facts": {
+                "share_modifications": {"state": "conditional", "conditions": ["limited grant"]}}},
+        ), revision=REVISION)
+        spec = dict(knowledge_revision=REVISION, category_decisions=[], decisions=[
+            dict(attribute="share_modifications", decision="conditional", parameters={})])
+        self.assertIsNone(_draft_comparison_candidates(snapshot, spec))
+
     def test_generate_compares_category_omission_including_inactive_followups(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         complete = {"termination_for_breach": "explicit_absence",
@@ -2078,7 +2089,8 @@ class LicensingCliTests(unittest.TestCase):
 
         facts = [{"state": "conditional", "conditions": ["retain credit"],
                   "claim": {"id": "credit-source", "revision": 2},
-                  "projection": {"mapping_claim": {"id": "credit-map", "revision": 1}},
+                  "projection": {"source_predicate": "restriction",
+                                 "mapping_claim": {"id": "credit-map", "revision": 1}},
                   "applicability": {"activity": "distribution"}},
                  {"state": "unresolved", "limitations": ["other material"]}]
         profile = {"knowledge_revision": REVISION, "candidate_id": "x", "name": "Example",
@@ -2096,6 +2108,7 @@ class LicensingCliTests(unittest.TestCase):
         human = _format_generation_profile(report)
         for expected in ("a different credit", "retain credit", "other material",
                          'Draft scope: {"material": "draft"}', "credit-source@2", "credit-map@1",
+                         "Source predicate: restriction", "alone does not grant permission",
                          "No recorded finding", "distribution"):
             self.assertIn(expected, human)
         with self.assertRaisesRegex(DataError, "different knowledge releases"):

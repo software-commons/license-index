@@ -47,6 +47,7 @@ def measure(snapshot, library, context):
             totals[status] += 1
             cells[key] = {"status": status, "findings": [
                 {"state": fact.state, "conditional": bool(fact.conditions) or fact.state == "conditional",
+                 "source_predicate": fact.projection.get("source_predicate"),
                  "claim": dict(fact.claim) if fact.claim else None}
                 for fact in facts]}
         profiles.append({"id": entry.id, "name": entry.name, "edition": entry.edition,
