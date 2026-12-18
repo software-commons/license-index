@@ -211,6 +211,22 @@ for the chosen scope and current reuse rights. A category warning lists
 the uncovered attribute IDs. A warning can disappear when you revise a
 choice. The final composition still has to satisfy all choices together.
 
+## How scope affects question order
+
+Choose estimates which questions could distinguish the remaining editions.
+For a candidate with a single scoped finding, it compares that finding only
+with others requiring the same exact context. A permission and a prohibition
+can separate candidates after confirmation. Different sets of conditions
+can distinguish an exact match from a choice that still needs review.
+The estimate discounts each extra scope dimension and the condition prompt.
+It uses the strongest single split because the user can select only one
+situation per answer. Multiple findings for an edition still contribute
+to coverage and receive full evaluation when the user answers.
+
+This estimate affects question order only. It cannot supply a scope, confirm
+conditions, or exclude a license. Different condition sets alone do not
+establish a conflict.
+
 ## Reproduce the Choose comparison
 
 Run from the repository root with the adopted policy checkout. The command

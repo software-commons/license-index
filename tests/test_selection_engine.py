@@ -2274,6 +2274,54 @@ class SelectionTests(unittest.TestCase):
         session.answer_applicability("use", "activity", unsure_action)
         self.assertNotIn("activity", session.answers["use"].context)
 
+    def test_shared_scope_split_prioritizes_a_question_without_assuming_the_scope(self):
+        definitions = (definition("common"), definition("split"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                "common": {"state": "permit", "applicability": {"activity": "copy"}},
+                "split": {"state": state, "applicability": {"activity": "copy"}}}}
+            for key, state in (("a", "permit"), ("b", "prohibit"))
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "split")
+        self.assertEqual(question["known_candidates"], 0)
+        self.assertEqual(question["scoped_candidates"], 2)
+        self.assertEqual(session.answers, {})
+        pending = session.answer("split", "permit", strength="mandatory")
+        self.assertEqual(pending["candidate_count"], 2)
+        self.assertEqual(pending["next_question"]["dimension"], "activity")
+        self.assertEqual(session.answer_applicability("split", "activity", "copy")["candidate_count"], 1)
+
+    def test_distinct_condition_sets_can_separate_support_without_exclusion(self):
+        def scoped(terms):
+            return {"state": "conditional", "conditions": terms, "applicability": {"activity": "copy"}}
+
+        snapshot = KnowledgeSnapshot.from_fixture((definition("common"), definition("split")), [
+            {"id": key, "name": key, "facts": {
+                "common": scoped(terms), "split": scoped([terms[0]])}}
+            for key, terms in (("a", ["notice", "credit"]), ("b", ["credit", "notice"]))
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.next_question()["id"], "split")
+        progress = session.answer("split", "conditional", strength="mandatory",
+                                  conditions=("notice",), context={"activity": "copy"})
+        self.assertEqual(progress["candidate_count"], 2)
+        outcomes = {row["evaluations"]["split"]["outcome"] for row in session.inspect_candidates()}
+        self.assertEqual(outcomes, {"supported", "conditional"})
+
+    def test_unrelated_contexts_do_not_count_as_opposing_scoped_terms(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("common"), definition("split")), [
+            {"id": key, "name": key, "facts": {
+                "common": {"state": "permit", "applicability": {"activity": "copy"}},
+                "split": {"state": state, "applicability": {"activity": activity}}}}
+            for key, state, activity in (("a", "permit", "copy"), ("b", "prohibit", "modify"))
+        ])
+        session = SelectionSession(snapshot)
+        candidates = session.inspect_candidates()
+        scores = [session._score_question(item, candidates)["score"] for item in snapshot.definitions]
+        self.assertEqual(scores[0], scores[1])
+
     def test_mixed_generic_and_scoped_unknown_still_asks_useful_question(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("commercial_use"),), [
             {"id": "a", "name": "A", "facts": {"commercial_use": [

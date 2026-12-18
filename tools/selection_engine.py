@@ -968,37 +968,82 @@ class SelectionSession:
             records.append(record)
         return sorted(records, key=_evidence_rank_key) if include_evidence else records
 
+    @staticmethod
+    def _scoped_split(groups, probes):
+        """Estimate separation after a follow-up, without adopting any context."""
+        best = 0
+        for scope, facts in groups.items():
+            if len(facts) < 2:
+                continue
+            # One answer can select only one scope. Count each pair at most
+            # once, and discount the extra decisions needed to specify it.
+            plain = [fact for fact in facts if not fact.conditions]
+            for probe in probes:
+                if probe.state == "conditional":
+                    # Exact terms can separate a supported answer from one
+                    # still subject to conditions. Never score that as a
+                    # conflict. Each fact needs only its own exact probe.
+                    matched = Counter()
+                    for fact in facts:
+                        if not fact.conditions:
+                            continue
+                        answer = dataclass_replace(probe, context=dict(scope),
+                                                   conditions=tuple(fact.conditions))
+                        if _fact_outcome(fact, answer) == "supported":
+                            matched[frozenset(fact.conditions)] += 1
+                    total = sum(matched.values())
+                    for count in matched.values():
+                        best = max(best, count * (total - count) / (2 + len(scope)))
+                    continue
+                if len(plain) < 2:
+                    continue
+                scoped = dataclass_replace(probe, context=dict(scope))
+                counts = Counter(_fact_outcome(fact, scoped) for fact in plain)
+                pairs = counts["supported"] * counts["conflict"]
+                best = max(best, pairs / (1 + len(scope)))
+        return best
+
     def _score_question(self, definition: AttributeDefinition, candidates: list[dict]):
         if not candidates:
             return None
         states = []
         scoped_candidates = 0
+        scopes = {}
         by_id = {item.id: item for item in self.snapshot.candidates}
         direction = _question_direction(definition)
         probes = [SelectionAnswer(definition.id, option, direction=direction)
                   for option in definition.options if option != "no_preference"]
-        if "conditional" in definition.options:
-            condition_sets = sorted({tuple(fact.conditions)
-                                     for record in candidates
-                                     for fact in by_id[record["id"]].facts.get(definition.id, ())
-                                     if fact.conditions})
-            probes.extend(SelectionAnswer(definition.id, "conditional",
-                                          conditions=conditions, direction=direction)
-                          for conditions in condition_sets)
+        simple_probes = tuple(probes)
+        need_conditions = "conditional" in definition.options
         for record in candidates:
             candidate = by_id[record["id"]]
             facts = candidate.facts.get(definition.id, ())
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "not_addressed", "inapplicable"}]
-            if not any(_usable_for_default_question(fact) for fact in qualified):
+            single_scope = (_required_context(facts[0]) if qualified and len(facts) == 1 else None)
+            if single_scope or not any(_usable_for_default_question(fact) for fact in qualified):
                 # Retain the full population in the denominator. Only a
                 # scoped finding contributes signal here, never a known vote.
                 scoped_candidates += bool(qualified)
+                # Only single-fact candidates can be compared here without
+                # overlooking another applicable or unresolved finding.
+                if single_scope:
+                    scope = tuple(sorted(single_scope.items()))
+                    scopes.setdefault(scope, []).append(facts[0])
                 states.append(None)
                 continue
             # The key is the actual evaluator's result for every reachable
             # answer, including documented conditional choices. Raw claim
             # predicates can differ while producing the same user outcome.
+            if need_conditions:
+                condition_sets = sorted({tuple(fact.conditions)
+                                         for item in candidates
+                                         for fact in by_id[item["id"]].facts.get(definition.id, ())
+                                         if fact.conditions})
+                probes.extend(SelectionAnswer(definition.id, "conditional",
+                                              conditions=conditions, direction=direction)
+                              for conditions in condition_sets)
+                need_conditions = False
             outcomes = tuple(_evaluate_one(candidate, answer, include_evidence=False)["outcome"]
                              for answer in probes)
             state = outcomes if any(
@@ -1024,7 +1069,8 @@ class SelectionSession:
         # asking the attribute and then a precise applicability followup, but
         # never count as a known yes/no for candidate elimination.
         scoped_signal = scoped_candidates * (unknown + known) + 0.1 * scoped_candidates
-        information = (distinct + 0.2 * known_unknown + 0.1 * scoped_signal) / total_pairs
+        separation = self._scoped_split(scopes, simple_probes)
+        information = (distinct + separation + 0.2 * known_unknown + 0.1 * scoped_signal) / total_pairs
         if information <= 0:
             return None
         score = information / (1 + 0.3 * (definition.complexity - 1))
