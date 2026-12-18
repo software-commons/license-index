@@ -650,6 +650,31 @@ class ClauseLibrary:
         # The frozen record digest covers catalog applicability. A selected
         # composition claim can additionally require an owner-rights context;
         # enforce that condition at runtime without changing the reviewed record.
+        # A narrower use may be inherent in an expressly selected broad grant.
+        # Require an exact reviewed composition binding for each such permission.
+        inherent = {}
+        if not self.synthetic:
+            composition = selected["composition"]
+            policy = json.loads(composition["value"], object_pairs_hook=unique_fields)
+            if "inherent_permissions" in policy:
+                rows = policy["inherent_permissions"]
+                _check(composition["category"] == "derived" and isinstance(rows, list)
+                       and 0 < len(rows) < len(expresses),
+                       f"{identifier}: invalid inherent permission evidence")
+                for row in rows:
+                    _check(isinstance(row, dict)
+                           and row.keys() == {"attribute", "requires", "message"},
+                           f"{identifier}: invalid inherent permission record")
+                    attr, parents, message = row["attribute"], row["requires"], row["message"]
+                    _check(isinstance(attr, str) and (attr, "permit") in expresses
+                           and attr not in inherent and isinstance(parents, list) and parents
+                           and all(isinstance(p, str) and (p, "permit") in expresses
+                                   for p in parents) and len(set(parents)) == len(parents)
+                           and isinstance(message, str) and message.strip() and message.isprintable(),
+                           f"{identifier}: unsupported inherent permission")
+                    inherent[attr] = row
+                _check(all(set(row["requires"]).isdisjoint(inherent) for row in rows),
+                       f"{identifier}: an inherent permission needs explicit parent grants")
         runtime_applicability = dict(applicability)
         if not self.synthetic:
             holder = selected["composition"]["scope"].get("rights-holder")
@@ -741,7 +766,7 @@ class ClauseLibrary:
         return {
             "id": identifier, "version": version, "text": text,
             "text_sha256": digest, "record_sha256": record_digest,
-            "order": order, "expresses": expresses,
+            "order": order, "expresses": expresses, "inherent_permissions": inherent,
             "supporting": supporting,
             "conditional_directions": conditional_directions,
             "requires": requires, "excludes": excludes, "variables": variables,
@@ -773,6 +798,10 @@ class ClauseLibrary:
         _check(len(when) == len({attribute for attribute, _ in when}),
                f"rule {identifier} has conflicting activation conditions")
         members = raw.get("member_clause_ids")
+        extensions = raw.get("package_extensions", [])
+        if "package_extensions" in raw:
+            _check(package_profile and isinstance(extensions, list) and bool(extensions),
+                   f"rule {identifier}: expected a nonempty list of exact package extensions")
         if package_profile:
             _check(isinstance(members, list) and len(members) >= 2
                    and all(isinstance(value, str) and value in self.clauses
@@ -782,6 +811,24 @@ class ClauseLibrary:
             _check(members == sorted(members, key=lambda value: (
                 self.clauses[value]["order"], value)),
                 f"rule {identifier}: package members differ from renderer order")
+            # An extension names the entire reviewed sequence. Two reviewed
+            # extensions never implicitly authorize their combination.
+            seen = set()
+            for sequence in extensions:
+                _check(isinstance(sequence, list)
+                       and all(isinstance(c, str) and c in self.clauses for c in sequence)
+                       and len(sequence) == len(set(sequence))
+                       and set(members) < set(sequence)
+                       and tuple(sequence) not in seen,
+                       f"rule {identifier}: invalid or duplicate package extension")
+                _check(sequence == sorted(sequence, key=lambda c: (self.clauses[c]["order"], c)),
+                       f"rule {identifier}: extension differs from renderer order")
+                included = set(sequence)
+                _check(all(set(self.clauses[c]["requires"]) <= included
+                           and not included.intersection(self.clauses[c]["excludes"])
+                           for c in sequence),
+                       f"rule {identifier}: incompatible extension dependencies")
+                seen.add(tuple(sequence))
         else:
             _check(members is None,
                    f"rule {identifier}: only package profiles may list member clauses")
@@ -806,6 +853,8 @@ class ClauseLibrary:
         }
         if package_profile:
             fingerprint["member_clause_ids"] = members
+            if extensions:
+                fingerprint["package_extensions"] = extensions
         rule_digest = _fingerprint(fingerprint)
         subject = None
         if not self.synthetic:
@@ -846,6 +895,8 @@ class ClauseLibrary:
                 "profile_entity_id": raw.get("profile_entity_id")}
         if package_profile:
             result["member_clause_ids"] = tuple(members)
+            if extensions:
+                result["package_extensions"] = tuple(tuple(seq) for seq in extensions)
         return result
 
     def _validate_equivalence(self, raw):
@@ -923,6 +974,13 @@ class ClauseLibrary:
                         stack.append((dependency,
                                       iter(self.clauses[dependency]["requires"])))
 
+    @staticmethod
+    def _package_members(rule):
+        members = set(rule["member_clause_ids"])
+        for seq in rule.get("package_extensions", ()):
+            members.update(seq)
+        return members
+
     def _partition_rules(self, decisions, context, *, clause_ids=()):
         context = {} if context is None else context
         clause_ids = frozenset(clause_ids)
@@ -930,7 +988,7 @@ class ClauseLibrary:
         unresolved = []
         for rule in self.rules:
             if rule["kind"] == "package_profile":
-                if not clause_ids.intersection(rule["member_clause_ids"]):
+                if not clause_ids.intersection(self._package_members(rule)):
                     continue
             elif not _match(rule["when"], decisions):
                 continue
@@ -957,6 +1015,8 @@ class ClauseLibrary:
                         "qualification": _plain(rule["qualification"])}
                 if rule["kind"] == "package_profile":
                     item["member_clause_ids"] = list(rule["member_clause_ids"])
+                    if "package_extensions" in rule:
+                        item["package_extensions"] = _plain(rule["package_extensions"])
                 unresolved.append(item)
             else:
                 matched.append(_plain(rule))
@@ -1006,12 +1066,12 @@ class ClauseLibrary:
         clause_ids = frozenset(clause_ids)
         touched = {identifier for rule in self.rules
                    if rule["kind"] == "package_profile"
-                   for identifier in rule["member_clause_ids"] if identifier in clause_ids}
+                   for identifier in self._package_members(rule) if identifier in clause_ids}
         matched, unresolved = self._partition_rules({}, context, clause_ids=clause_ids)
         matched = [row for row in matched if row["kind"] == "package_profile"]
         unresolved = [row for row in unresolved if row["kind"] == "package_profile"]
         covered = {identifier for rule in (*matched, *unresolved)
-                   for identifier in rule.get("member_clause_ids", ()) if identifier in clause_ids}
+                   for identifier in self._package_members(rule) if identifier in clause_ids}
         # An incompatible caller context must not disable every package rule
         # for a selected member and silently permit a partial license.
         return matched, unresolved, sorted(touched - covered)
@@ -1037,6 +1097,24 @@ class ClauseLibrary:
                 decisions, variables=variables, context=context,
                 required_variables=required_variables,
                 unavailable_variables=unavailable_variables)
+
+    @staticmethod
+    def _answers_cover_clause(row, decisions):
+        for attribute, decision in row["expresses"]:
+            if decisions.get(attribute) == decision:
+                continue
+            linked = row["inherent_permissions"].get(attribute)
+            if (linked is None or decisions.get(attribute) != "no_preference"
+                    or not all(decisions.get(key) == "permit" for key in linked["requires"])):
+                return False
+        return True
+
+    def permission_disclosures(self, clause_ids):
+        return [{"id": f"grant-effect:{identifier}:{attribute}", "kind": "risk",
+                 "message": item["message"],
+                 "claim": _plain(self.clauses[identifier]["qualifications"]["composition"])}
+                for identifier in clause_ids
+                for attribute, item in sorted(self.clauses[identifier]["inherent_permissions"].items())]
 
     def _compose_locked(self, decisions: Mapping[str, str], *, variables=None,
                         context=None, required_variables=(),
@@ -1067,8 +1145,7 @@ class ClauseLibrary:
                     "unsupported": [{"reason": "No operative licensing provision was selected."}],
                     "conflicts": []}
         applicable = [row for row in self.clauses.values()
-                      if all(decisions.get(attribute) == decision
-                             for attribute, decision in row["expresses"])
+                      if self._answers_cover_clause(row, decisions)
                       and all(context.get(key) == value
                               for key, value in row["applicability"].items())
                       and _selected_scope_applies(row["selected_scope"], context)]
@@ -1143,8 +1220,7 @@ class ClauseLibrary:
                 if (set(clause["variables"]) & unavailable_variables
                         or not self._reuse_current(clause)):
                     return None
-                if (any(decisions.get(attribute) != decision
-                        for attribute, decision in clause["expresses"])
+                if (not self._answers_cover_clause(clause, decisions)
                         or any(context.get(key) != value
                                for key, value in clause["applicability"].items())
                         or not _selected_scope_applies(clause["selected_scope"], context)
@@ -1182,8 +1258,10 @@ class ClauseLibrary:
         visits = 0
         exhausted = False
 
+        rejected_sequence = None
+
         def search(selected):
-            nonlocal visits, exhausted
+            nonlocal visits, exhausted, rejected_sequence
             if selected in failed:
                 return None
             visits += 1
@@ -1216,6 +1294,18 @@ class ClauseLibrary:
                     unused_parameters_seen.update(unused)
                     failed.add(selected)
                     return None
+                # A locally matching clause can prevent an otherwise valid
+                # package. Try all qualified alternatives before reporting it.
+                matched, pending, uncovered = self.package_profile_rules(selected, context=context)
+                order = sorted(selected, key=lambda c: (self.clauses[c]["order"], c))
+                if pending or uncovered or any(
+                        not any(order == list(seq) for seq in (
+                            r["member_clause_ids"], *r.get("package_extensions", ())))
+                        for r in matched):
+                    if rejected_sequence is None:
+                        rejected_sequence = selected
+                    failed.add(selected)
+                    return None
                 return selected
             pair = min(remaining, key=lambda item: (len(choices[item]), item))
             for identifier in choices[pair]:
@@ -1231,6 +1321,10 @@ class ClauseLibrary:
             return None
 
         expanded = search(frozenset())
+        # Keep the first rejected set only to explain the package rule in
+        # GenerationSession. The session checks it again before any release.
+        if expanded is None and not exhausted:
+            expanded = rejected_sequence
         if expanded is None:
             if exhausted:
                 return {"text": None, "clauses": [],

@@ -100,6 +100,75 @@ def unqualified_shipped_library(data):
                           "clauses": [], "rules": [], "equivalences": []})
 
 
+
+class InherentPermissionTests(unittest.TestCase):
+    """Only an explicitly linked grant may accommodate a narrower skipped use."""
+
+    @staticmethod
+    def example():
+        class Fixture(ClauseLibrary):
+            def _validate_clause(self, raw):
+                row = super()._validate_clause(raw)
+                assert self.synthetic
+                row["inherent_permissions"] = {
+                    "commercial_use": {"attribute": "commercial_use", "requires": ["usage"],
+                                       "message": "The broad grant includes commercial use."}}
+                return row
+
+        unit = clause("broad", "Recipients may run this example for any purpose.",
+                      [("usage", "permit"), ("commercial_use", "permit")])
+        data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [unit], "rules": [], "equivalences": []}
+        lib = Fixture(data, selected_claims=SELECTED, synthetic=True)
+        current = GenerationSession(definitions(), lib, knowledge_revision=REVISION,
+                                    allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        return current
+
+    def test_category_skip_keeps_effect_separate_from_user_choices(self):
+        current = self.example()
+        self.assertIsNone(current.package()["LICENSE"])
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        pkg = current.package()
+        self.assertEqual(pkg["status"], "synthetic-test-only")
+        self.assertIn("includes commercial use", pkg["summary.txt"])
+        self.assertTrue(any(n.get("id") == "grant-effect:broad:commercial_use"
+                            for n in pkg["review.json"]["risks"]))
+        self.assertFalse(any(x["attribute"] == "commercial_use"
+                             for x in pkg["license.json"]["decisions"]))
+        current.revise("category:commercial", "explicit_absence")
+        self.assertIsNone(current.package()["LICENSE"])
+
+    def test_narrow_preference_never_overrides_a_conflict_or_parent(self):
+        current = self.example()
+        lib = current.library
+        for parent, narrow in product((None, "permit", "prohibit", "no_preference"),
+                                      (None, "permit", "prohibit", "conditional",
+                                       "no_preference", "explicit_absence")):
+            choices = {k: v for k, v in [("usage", parent), ("commercial_use", narrow)]
+                       if v is not None}
+            allowed = parent == "permit" and narrow in {"permit", "no_preference"}
+            with self.subTest(choices=choices):
+                self.assertEqual(lib.compose(choices)["text"] is not None, allowed)
+
+    def test_individual_skip_requires_visible_effect_and_complete_review(self):
+        from tools.generated_schema import validate_generated_package
+        from tools.records import ROOT
+        current = self.example()
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        pkg = current.package()
+        self.assertEqual(pkg["status"], "synthetic-test-only")
+        self.assertEqual(current.state()["answers"]["commercial_use"]["decision"], "no_preference")
+        self.assertFalse(any(x["attribute"] == "commercial_use"
+                             for x in pkg["license.json"]["decisions"]))
+        pkg["review.json"]["risks"] = []
+        with self.assertRaisesRegex(DataError, "inherent permission"):
+            validate_generated_package(pkg, ROOT, library=current.library)
+
 class OmissionCoverageTests(unittest.TestCase):
     def test_unverified_omission_does_not_silently_become_a_skip(self):
         for question in ("warranty", "category:warranty"):
@@ -1146,6 +1215,97 @@ class QuestionnaireTests(unittest.TestCase):
 
 
 class PackageProfileTests(unittest.TestCase):
+    def test_confirmation_cannot_follow_a_revised_package(self):
+        definition = AttributeDefinition(
+            id="grant", category="usage", question="Grant?", complexity=1,
+            options=("require", "no_preference"))
+
+        risk = AttributeDefinition(
+            id="risk", category="usage", question="Risk?", complexity=1,
+            options=("require", "no_preference"))
+
+        def prepare(unit_version, rule_version):
+            unit = clause("grant", "Synthetic grant.", [("grant", "require")], order=1)
+            unit["version"] = unit_version
+            profile = dict(id="profile", version=rule_version, kind="package_profile",
+                           when=[], member_clause_ids=["grant", "risk"], message="Use this grant.",
+                           question_ids=["grant"], qualification=COMPOSITION)
+            authority = dict(id="authority", version="1.0.0", kind="require_attestation",
+                             when=[dict(attribute="grant", decision="require")],
+                             message="Confirm title.", question_ids=["grant"],
+                             qualification=COMPOSITION)
+            data = dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                        clauses=[unit, clause("risk", "Risk.", [("risk", "require")], order=2)],
+                        rules=[profile, authority], equivalences=[])
+            library = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+            session = GenerationSession((definition, risk), library, knowledge_revision=REVISION,
+                                        allow_synthetic=True)
+            session.answer("category:usage", "specify")
+            session.answer("grant", "require")
+            session.answer("risk", "require")
+            return session
+
+        prior = prepare("1.0.0", "1.0.0")
+        prior.answer("attestation:authority", "confirm")
+        self.assertIsNotNone(prior.package()["LICENSE"])
+        for versions in (("2.0.0", "1.0.0"), ("1.0.0", "2.0.0")):
+            current = prepare(*versions)
+            current.attestations.update(prior.attestations)
+            current.attestation_basis.update(prior.attestation_basis)
+            self.assertIsNone(current.package()["LICENSE"], versions)
+            self.assertEqual(current.next_question()["id"], "attestation:authority")
+
+
+    def test_exact_extensions_never_imply_their_union_or_replace_the_core(self):
+        keys = ["grant", "risk", "credit", "changes", "coverage"]
+        definitions = tuple(AttributeDefinition(
+            id=k, category="usage", question=k, complexity=1,
+            options=("require", "no_preference")) for k in keys)
+        clauses = [clause(k, f"Synthetic {k}.", [(k, "require")], order=i + 1)
+                   for i, k in enumerate(keys)]
+        core = ["grant", "risk", "coverage"]
+        credit = ["grant", "risk", "credit", "coverage"]
+        changes = ["grant", "risk", "changes", "coverage"]
+        rule = {"id": "whole-package", "version": "1.0.0",
+                "kind": "package_profile", "when": [], "member_clause_ids": core,
+                "message": "Select an assessed package.", "question_ids": keys,
+                "qualification": COMPOSITION}
+
+        def build(extensions, units=clauses):
+            data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                    "clauses": units, "rules": [{**rule, "package_extensions": extensions}],
+                    "equivalences": []}
+            return ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+
+        # A second candidate matches the same attribute first but is not
+        # part of a reviewed sequence. Search must backtrack to the right one.
+        early = clause("aaa", "Not in this package.", [("credit", "require")],
+                       requires=["grant"], order=1)
+        lib = build([credit, changes], [early, *clauses])
+        for bits in product([False, True], repeat=len(keys)):
+            chosen = [k for k, use in zip(keys, bits) if use]
+            session = GenerationSession(definitions, lib, knowledge_revision=REVISION,
+                                        allow_synthetic=True)
+            session.answer("category:usage", "specify")
+            for k in keys:
+                session.answer(k, "require" if k in chosen else "no_preference")
+            result = session.package()
+            permitted = chosen in [core, credit, changes]
+            self.assertEqual(result["LICENSE"] is not None, permitted, chosen)
+            if permitted:
+                self.assertEqual([r["id"] for r in result["provenance.json"]["clauses"]],
+                                 chosen)
+        self.assertNotEqual(lib.rules[0]["rule_sha256"],
+                            build([credit, changes, keys]).rules[0]["rule_sha256"])
+        for malformed in ([], None, [core], [credit, credit], [credit[:-1]],
+                          [list(reversed(credit))], [credit + ["missing"]], [credit + ["grant"]]):
+            with self.assertRaises(ClauseError):
+                build(malformed)
+        for field, target in (("requires", "changes"), ("excludes", "grant")):
+            with self.assertRaises(ClauseError):
+                build([credit], [{**c, field: [target]} if c["id"] == "credit" else c
+                                 for c in clauses])
+
     def test_claim_bound_package_requires_exact_units_in_order(self):
         definitions = tuple(AttributeDefinition(
             id=identifier, category=category, question=identifier,

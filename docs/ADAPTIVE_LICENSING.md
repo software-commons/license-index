@@ -213,6 +213,42 @@ The generated `license.json`, `provenance.json`, and `review.json` members have 
 
 The local 0.2.94 selected catalog has three exact v23 clauses and four composition rules; no existing-license equivalence record is selected. The qualified path rejects other clause combinations until their exact text, reuse rights, interactions, and source records pass SCES review. The v23 wording decision uses the owner's bounded reasonable-search standard and preserves material uncertainty; it is limited to the frozen text units and intended uses.
 
+### Review permissions included in a broader grant
+
+Check the selected clause version in the package provenance. When a reviewed
+composition record links a broad permission to a narrower use, Generate explains
+that effect in the summary and in the risk entries in `review.json`. Check the
+linked composition claim before accepting the wording.
+
+For example, version 0.2.0 of the minimal v23 grant links commercial use and
+running the listed software to hosted services and competing products. If you
+allow both broader uses, choosing **No preference** for hosting leaves the broad
+grant intact. The recipient can still charge for a hosted service. Distribution
+duties still apply when the recipient supplies copies. The package preserves
+your choice and separately identifies what the clause permits.
+
+If you want to prohibit hosting, select the restriction explicitly. This grant
+cannot express it. Generate withholds the draft until the conflict is resolved
+with eligible wording or you revise the decision. An unanswered question, a
+request to leave the provision out and a skipped preference have distinct
+effects. Skipping a narrower use cannot supply a required parent permission.
+
+### Specify allowed combinations of clauses
+
+A `package_profile` rule lists the required clauses in `member_clause_ids`.
+To support extra duties, add `package_extensions` only after reviewing each
+complete sequence. List the core and all additional clauses in rendering
+order, sorted by order number and then by clause ID. Every sequence must
+respect dependencies and exclusions. The composition fingerprint covers
+the ordered alternatives. A change requires corresponding evidence and
+a newly qualified record.
+
+For example, if a package permits either a notice or a change log, review
+each alternative with the core. A request for both duties needs a third
+sequence containing both. Without it, Generate must withhold that combination.
+Confirmations and the selected clause versions still apply to each draft.
+Adding a sequence to the rule does not establish permission to reuse its text.
+
 The versioned `licensing/clauses/v1.json` file is a stable header with empty operative arrays. Reusable clauses, composition rules, and exact equivalences live in individual canonical JSON files under `licensing/clauses/records/`, `licensing/clauses/rules/`, and `licensing/clauses/equivalences/`. `tools/clause_records.py` assembles them in path order; adding a record does not edit a shared array. Production validation checks the complete path set and each exact byte sequence against the qualified release's frozen `source_commit`. An offline bundle carries the same records and a digest binding the header plus ordered record paths and hashes, together with qualified clause and composition-profile entity rows as archive observations. The CLI does not promote them to production generation without pinned SCES validation. Version 1 offline manifests without exact clause and entity digests are rejected.
 
 The checked distribution includes `licensing/qualified-snapshot-v1.json` and `licensing/qualified-snapshot-manifest-v1.json`. Their public contracts are `schemas/domain/licensing-snapshot-v1.schema.json` and `schemas/domain/licensing-snapshot-manifest-v1.schema.json`; release staging validates the generated records against both. The manifest binds distribution bytes for consistency but is not an independent signature or SCES qualification.

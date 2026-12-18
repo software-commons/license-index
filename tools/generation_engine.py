@@ -204,6 +204,12 @@ class GenerationSession:
         rule = next(row for row in self.library.rules if row["id"] == rule_id)
         return sha256(encode({
             "rule_id": rule_id, "rule_sha256": rule["rule_sha256"],
+            # Bind the deterministic composition inputs, including every
+            # permitted sequence and exact clause revision, across sessions.
+            "clause_records": sorted((key, row["record_sha256"])
+                                     for key, row in self.library.clauses.items()),
+            "rule_records": sorted((row["id"], row["rule_sha256"])
+                                   for row in self.library.rules),
             "category_answers": self.category_answers,
             "answers": self.answers, "variables": self.variables,
             "context": self.context,
@@ -686,10 +692,16 @@ class GenerationSession:
         variables = self._all_variables()
         # A category omission also covers its skipped follow-up questions.
         # Keep these constraints out of the user's individual answer history.
-        constraints = dict(decisions)
+        # Specifications contain only operative choices. Recover explicit
+        # skips from active answers without changing the specification.
+        constraints = {key: value for key, value in self._effective_decisions().items()
+                       if value == "no_preference"}
+        constraints.update(decisions)
         for definition in self.definitions:
             if self.category_answers.get(definition.category) == "explicit_absence":
                 constraints[definition.id] = "explicit_absence"
+            elif self.category_answers.get(definition.category) == "no_preference":
+                constraints[definition.id] = "no_preference"
         composition = self.library._compose_unchecked(
             constraints, variables=variables, context=self.context,
             required_variables=required_variables,
@@ -733,7 +745,8 @@ class GenerationSession:
                 "reason": (f"Package profile {rule['id']} needs context for "
                            + ", ".join(rule["missing_context"]) + ".")})
         for rule in package_rules:
-            if rendered_ids != list(rule["member_clause_ids"]):
+            allowed = [rule["member_clause_ids"], *rule.get("package_extensions", ())]
+            if not any(rendered_ids == list(sequence) for sequence in allowed):
                 composition["unsupported"].append({
                     "kind": "incomplete-package-profile", "rule_id": rule["id"],
                     "required_clause_ids": list(rule["member_clause_ids"]),
@@ -1048,6 +1061,10 @@ class GenerationSession:
         if self.library.synthetic and status == "ready":
             status = "synthetic-test-only"
         summary = self._summary(spec)
+        effects = self.library.permission_disclosures(row["id"] for row in composition["clauses"])
+        if effects:
+            summary += "\nEffects of the broader permissions you selected\n"
+            summary += "".join("- " + item["message"] + "\n" for item in effects)
         fingerprint_input = {
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]}
@@ -1091,7 +1108,7 @@ class GenerationSession:
         report = {
             "schema_version": "1.0.0", "status": status,
             "issues": analysis["issues"],
-            "risks": [*analysis["risks"], *self.library.wording_risk_disclosures(
+            "risks": [*analysis["risks"], *effects, *self.library.wording_risk_disclosures(
                 clause["id"] for clause in composition["clauses"])],
             "unanswered_categories": analysis["unanswered_categories"],
             "unanswered_attributes": unanswered,

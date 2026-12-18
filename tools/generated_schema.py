@@ -149,6 +149,11 @@ def validate_generated_package(package, root: Path, *, library=None,
         rows = (expected_composition["clauses"] if expected_composition is not None
                 else package["provenance.json"]["clauses"])
         clause_ids = [row["id"] for row in rows]
+        effects = library.permission_disclosures(clause_ids)
+        observed = [row for row in package["review.json"]["risks"]
+                    if row.get("id", "").startswith("grant-effect:")]
+        if observed != effects or any(row["message"] not in package["summary.txt"] for row in effects):
+            _fails("inherent permission notices differ from the exact composition")
         expected = library.wording_risk_disclosures(clause_ids)
         actual = [row for row in package["review.json"]["risks"]
                   if row.get("id", "").startswith("wording-risk:")]
