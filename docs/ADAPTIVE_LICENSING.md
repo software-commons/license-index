@@ -669,6 +669,19 @@ inventories include dependent questions that your answers may later skip.
 Refresh the prompt after changing scope. A listed choice can still require
 other answers, details and a successful joint composition check.
 
+When a selected clause also permits narrower uses, Generate shows those
+effects before confirmation. Skipping a question does not exclude that use
+from the broader grant. If an effect conflicts with your plans, revisit
+the indicated category or question before confirming.
+
+The prompt's `permission_effects` and the corresponding `grant-effect:`
+entries in `review.json` identify the broader decisions and the separate
+answer for each narrower use. An `individual_answer` of `no_preference`
+means you skipped that detail. A null value means there was no individual
+answer, for example because you skipped its category. The optional
+`no_preference_attributes` list in `license.json` records active details
+you explicitly skipped. Neither kind of omission counts as a request.
+
 For replayable confirmations, read `next_question.basis_sha256` when the
 question kind is `attestation`. Review the prompt and current choices.
 If you can confirm, save that digest in the same answer object as the

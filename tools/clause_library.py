@@ -1228,8 +1228,13 @@ class ClauseLibrary:
                 explained.update(covered)
         return sorted(effects), explained
 
-    def permission_disclosures(self, clause_ids):
+    def permission_disclosures(self, clause_ids, specification):
+        """Keep the selected wording's effects distinct from recorded user choices."""
+        given = {row["attribute"]: row["decision"] for row in specification["decisions"]}
+        skipped = set(specification.get("no_preference_attributes", ()))
         return [{"id": f"grant-effect:{identifier}:{attribute}", "kind": "risk",
+                 "attribute": attribute, "requires": list(item["requires"]),
+                 "individual_answer": ("no_preference" if attribute in skipped else given.get(attribute)),
                  "message": item["message"],
                  "claim": _plain(self.clauses[identifier]["qualifications"]["composition"])}
                 for identifier in clause_ids

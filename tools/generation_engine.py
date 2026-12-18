@@ -681,7 +681,10 @@ class GenerationSession:
                 return {"id": f"unsupported:{rule['id']}", "kind": "unsupported",
                         "text": rule["message"], "question_ids": list(rule["question_ids"]),
                         "options": ["revise", "stop"]}
+            effects = self.library.permission_disclosures(
+                (row["id"] for row in composition["clauses"]), self.specification())
             return {"id": f"attestation:{rule['id']}", "kind": "attestation",
+                    **({"permission_effects": effects} if effects else {}),
                     "basis_sha256": self._current_attestation_basis(rule["id"]),
                     "text": rule["message"], "options": ["confirm", "cannot_confirm"],
                     "option_labels": {
@@ -1143,6 +1146,10 @@ class GenerationSession:
                 "relationships": relationships,
                 "unanswered_categories": [category for category in self.categories
                                           if category not in self.category_answers]}
+        skipped = sorted(key for key, record in records.items()
+                         if record["decision"] == "no_preference")
+        if skipped:
+            specification["no_preference_attributes"] = skipped
         active_attestations = [
             {"rule_id": rule["id"], "answer": self._attestation_answer(rule["id"])}
             for rule in self.library.matching_rules(
@@ -1409,10 +1416,14 @@ class GenerationSession:
         if self.library.synthetic and status == "ready":
             status = "synthetic-test-only"
         summary = self._summary(spec)
-        effects = self.library.permission_disclosures(row["id"] for row in composition["clauses"])
+        effects = self.library.permission_disclosures(
+            (row["id"] for row in composition["clauses"]), spec)
         if effects:
             summary += "\nEffects of the broader permissions you selected\n"
-            summary += "".join("- " + item["message"] + "\n" for item in effects)
+            for item in effects:
+                summary += "- " + item["message"] + "\n"
+                if item["individual_answer"] != "permit":
+                    summary += "  You did not separately request this permission.\n"
         fingerprint_input = {
             "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
             "context": spec["context"]}

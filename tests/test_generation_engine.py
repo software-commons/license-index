@@ -105,7 +105,7 @@ class InherentPermissionTests(unittest.TestCase):
     """Only an explicitly linked grant may accommodate a narrower skipped use."""
 
     @staticmethod
-    def example(*alternatives):
+    def example(*alternatives, rules=()):
         class Fixture(ClauseLibrary):
             def _validate_clause(self, raw):
                 row = super()._validate_clause(raw)
@@ -120,7 +120,7 @@ class InherentPermissionTests(unittest.TestCase):
         unit = clause("broad", "Recipients may run this example for any purpose.",
                       [("usage", "permit"), ("commercial_use", "permit")])
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
-                "clauses": [unit, *alternatives], "rules": [], "equivalences": []}
+                "clauses": [unit, *alternatives], "rules": list(rules), "equivalences": []}
         lib = Fixture(data, selected_claims=SELECTED, synthetic=True)
         current = GenerationSession(definitions(), lib, knowledge_revision=REVISION,
                                     allow_synthetic=True)
@@ -154,6 +154,42 @@ class InherentPermissionTests(unittest.TestCase):
             allowed = parent == "permit" and narrow in {"permit", "no_preference"}
             with self.subTest(choices=choices):
                 self.assertEqual(lib.compose(choices)["text"] is not None, allowed)
+
+    def test_confirmation_separates_inherent_effect_from_individual_answer(self):
+        from tools.licensing_cli import _show_generation_question
+        rule = dict(id="authority", version="1.0.0", kind="require_attestation",
+                    when=[dict(attribute="usage", decision="permit")],
+                    message="Confirm title.", question_ids=["usage"], qualification=COMPOSITION)
+        for answer in (None, "no_preference", "permit"):
+            with self.subTest(answer=answer):
+                current = self.example(rules=[rule])
+                current.answer("category:warranty", "no_preference")
+                current.answer("category:commercial", "specify" if answer else "no_preference")
+                if answer:
+                    current.answer("commercial_use", answer)
+                    if answer == "permit":
+                        current.answer("commercial_redistribution", "no_preference")
+                question = current.next_question()
+                self.assertEqual(question["kind"], "attestation")
+                effect, = question["permission_effects"]
+                self.assertEqual(effect["individual_answer"], answer)
+                self.assertEqual(effect["attribute"], "commercial_use")
+                self.assertEqual(effect["requires"], ["usage"])
+                lines = []
+                with patch("tools.licensing_cli._print_line", side_effect=lines.append):
+                    _show_generation_question(question, current)
+                self.assertIn("includes commercial use", " ".join(lines))
+                if answer != "permit":
+                    target = "commercial_use" if answer else "category:commercial"
+                    self.assertIn("Revisit " + target, " ".join(lines))
+                current.answer(question["id"], "confirm", basis_sha256=question["basis_sha256"])
+                pkg = current.package()
+                self.assertIn(effect, pkg["review.json"]["risks"])
+                self.assertEqual("did not separately request" in pkg["summary.txt"], answer != "permit")
+                spec = pkg["license.json"]
+                self.assertEqual("commercial_use" in spec.get("no_preference_attributes", []),
+                                 answer == "no_preference")
+                self.assertEqual("commercial_use" in spec["relationships"]["grants"], answer == "permit")
 
     def test_incompatible_narrow_choice_explains_broad_grant_without_rewriting(self):
         for omitted in (False, True):

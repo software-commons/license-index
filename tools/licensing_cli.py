@@ -1600,6 +1600,16 @@ def _coverage_input(raw):
 
 def _show_generation_question(question, session):
     """Display the engine's question and the exact identifiers usable in revisions."""
+    if question.get("permission_effects"):
+        _print_line("Before confirming, review what the broader grant allows.")
+        for effect in question["permission_effects"]:
+            _print_line(_generation_notice(effect))
+            if effect["individual_answer"] != "permit":
+                target = effect["attribute"]
+                if effect["individual_answer"] is None:
+                    target = "category:" + session.by_id[target].category
+                _print_line("  You did not separately request this permission. "
+                            f"Revisit {target} if it conflicts with your plans.")
     if question["id"] == "variable:COVERED_ROWS":
         _print_line("Use distinct paths from the release root in sorted order, one whole file per path.")
         _print_line('Enter a single path or use :files ["src/helpers.py", "src/main.py"]')

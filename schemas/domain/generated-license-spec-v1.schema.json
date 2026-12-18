@@ -12,6 +12,10 @@
     "knowledge_revision": {"type": "string", "minLength": 1},
     "context": {"$ref": "#/$defs/stringMap"},
     "rendered_fields": {"$ref": "#/$defs/stringMap"},
+    "no_preference_attributes": {
+      "type": "array", "uniqueItems": true, "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
     "attestations": {
       "type": "array",
       "items": {

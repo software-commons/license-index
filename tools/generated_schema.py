@@ -142,6 +142,8 @@ def validate_generated_package(package, root: Path, *, library=None,
             raise DataError(f"generated package schema unavailable: {filename}") from error
         _check(schema, package[member], schema.get("$defs", {}), member)
     spec = package["license.json"]
+    if set(spec.get("no_preference_attributes", ())) & {row["attribute"] for row in spec["decisions"]}:
+        _fails("a skipped attribute also has an operative decision")
     provenance = package["provenance.json"]
     text = package["LICENSE"]
     if provenance["license_sha256"] != (sha256(text.encode("utf-8")).hexdigest()
@@ -166,7 +168,7 @@ def validate_generated_package(package, root: Path, *, library=None,
         rows = (expected_composition["clauses"] if expected_composition is not None
                 else package["provenance.json"]["clauses"])
         clause_ids = [row["id"] for row in rows]
-        effects = library.permission_disclosures(clause_ids)
+        effects = library.permission_disclosures(clause_ids, spec)
         observed = [row for row in package["review.json"]["risks"]
                     if row.get("id", "").startswith("grant-effect:")]
         if observed != effects or any(row["message"] not in package["summary.txt"] for row in effects):
