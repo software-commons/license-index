@@ -751,8 +751,10 @@ class LicensingCliTests(unittest.TestCase):
 
         for row in selected:
             complete_claim(row)
+        original = json.dumps(raw)
         self.assertEqual(_checked_archived_projection(raw, selected, entities).qualification,
                          "archive-observation")
+        self.assertEqual(json.dumps(raw), original, "archive loading must preserve the supplied evidence")
         for ident in ("first-identity", "first-spdx"):
             changed = json.loads(json.dumps(selected))
             next(row for row in changed if row["claim"]["id"] == ident)["claim"][

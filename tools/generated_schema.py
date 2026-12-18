@@ -34,20 +34,23 @@ def _same(left, right):
     return type(left) is type(right) and left == right
 
 
+_JSON_TYPES = {"object": dict, "array": list, "string": str}
+
+
 def _type_matches(value, kind):
-    return {
-        "object": lambda: isinstance(value, dict),
-        "array": lambda: isinstance(value, list),
-        "string": lambda: isinstance(value, str),
-        "integer": lambda: type(value) is int,
-        "number": lambda: type(value) in (int, float),
-        "boolean": lambda: type(value) is bool,
-        "null": lambda: value is None,
-    }[kind]()
+    if kind in _JSON_TYPES:
+        return isinstance(value, _JSON_TYPES[kind])
+    if kind == "integer":
+        return type(value) is int
+    if kind == "number":
+        return type(value) in (int, float)
+    if kind == "boolean":
+        return type(value) is bool
+    return kind == "null" and value is None
 
 
 def _check(schema, value, definitions, path):
-    if not isinstance(schema, dict) or schema.keys() - _KEYWORDS:
+    if not isinstance(schema, dict) or not schema.keys() <= _KEYWORDS:
         _fails(f"unsupported schema keyword at {path}")
     if "$ref" in schema:
         ref = schema["$ref"]

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from collections import deque
+from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
@@ -15,7 +16,6 @@ import math
 from pathlib import Path
 import re
 from types import MappingProxyType
-from typing import Mapping, Sequence
 
 from .records import DataError, OPAQUE_ID, decode, encode, require, unique_fields
 
@@ -120,6 +120,8 @@ def _nonempty(value, label):
 
 def _freeze(value):
     """Detach nested input collections so selected facts cannot change in place."""
+    if type(value) in (str, int, bool, float) or value is None:
+        return value
     if isinstance(value, Mapping):
         return MappingProxyType({key: _freeze(item) for key, item in value.items()})
     if isinstance(value, (list, tuple)):
@@ -129,6 +131,8 @@ def _freeze(value):
 
 def _plain(value):
     """Return ordinary JSON-compatible copies at the public serialization edge."""
+    if type(value) in (str, int, bool, float) or value is None:
+        return value
     if isinstance(value, Mapping):
         return {key: _plain(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):

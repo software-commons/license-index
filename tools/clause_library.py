@@ -14,7 +14,7 @@ import json
 import re
 from threading import RLock
 from types import MappingProxyType
-from typing import Mapping
+from collections.abc import Mapping
 
 from .clause_records import (_CLAUSE_FIELDS, _RULE_FIELDS, _OPTIONAL_RULE_FIELDS,
                              _WINDOWS_DEVICE_STEMS)
@@ -76,10 +76,10 @@ def _check_identity_scope(entity, identity, expected, label):
 
 
 def _claim_key(ref):
-    _check(isinstance(ref, dict) and ref.get("kind") == "claim"
-           and isinstance(ref.get("id"), str) and _ID.fullmatch(ref["id"])
-           and type(ref.get("revision")) is int and ref["revision"] >= 1,
-           f"invalid exact claim reference: {ref!r}")
+    if not (isinstance(ref, dict) and ref.get("kind") == "claim"
+            and isinstance(ref.get("id"), str) and _ID.fullmatch(ref["id"])
+            and type(ref.get("revision")) is int and ref["revision"] >= 1):
+        raise ClauseError(f"invalid exact claim reference: {ref!r}")
     return ref["id"], ref["revision"]
 
 
@@ -95,7 +95,6 @@ def _claim_row(item):
         row = {**item, **item["claim"]}
     else:
         row = item
-    _claim_key(row)
     return row
 
 
@@ -119,6 +118,8 @@ def _fingerprint(value):
 
 
 def _freeze(value):
+    if type(value) in (str, int, bool, float) or value is None:
+        return value
     if isinstance(value, Mapping):
         return MappingProxyType({key: _freeze(item) for key, item in value.items()})
     if isinstance(value, (list, tuple)):
@@ -187,8 +188,7 @@ class ClauseLibrary:
                "clause library requires a pinned knowledge revision")
         self.synthetic = bool(synthetic)
         self._risk_lock = RLock()
-        self.selected_claims = {_claim_key(_claim_row(item)): _claim_row(item)
-                                for item in selected_claims}
+        self.selected_claims = {_claim_key(row): row for row in map(_claim_row, selected_claims)}
         # An adverse rights claim or withdrawn decision can invalidate live
         # sessions immediately; a durable release correction is still required.
         self._withdrawn_risk_claims = set()

@@ -401,17 +401,20 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
     # The producer's serializer is the offline schema contract. Its only
     # permitted normalization here is lowering selected evidence to archive
     # observations; missing or extra serialized fields cannot be concealed.
-    from copy import deepcopy
-    lowered = deepcopy(raw_snapshot)
+    # Copy only the containers whose qualification changes. Source edges and
+    # reviewed mappings can be compared in place without rewriting the input.
+    lowered = dict(raw_snapshot)
     lowered["qualification"] = "archive-observation"
     if lowered["question_vocabulary_qualification"] == "selected-sces":
         lowered["question_vocabulary_qualification"] = "archive-observation"
     elif lowered["question_vocabulary_qualification"] == "frozen-source-unselected":
         lowered["question_vocabulary_qualification"] = "unverified"
-    for candidate in lowered["candidates"]:
-        for facts in candidate["facts"].values():
-            for fact in facts:
-                fact["qualification"] = "archive-observation"
+    lowered["candidates"] = [
+        {**candidate, "facts": {
+            key: [{**fact, "qualification": "archive-observation"} for fact in facts]
+            for key, facts in candidate["facts"].items()
+        }} for candidate in raw_snapshot["candidates"]
+    ]
     require(lowered == snapshot.to_dict(),
             "offline snapshot differs from the published serialization contract")
     return snapshot
@@ -517,7 +520,9 @@ def load_knowledge(catalog, policy):
         {"release": replay_report, "entities": entities,
          "claims": selected_claims}, definitions,
         bindings=bindings, bindings_reviewed=True)
-    require(replayed.to_dict()["candidates"] == snapshot.to_dict()["candidates"],
+    # Both sides are the same frozen candidate and fact dataclasses. Compare
+    # every field, including ordered sources, without serializing both again.
+    require(replayed.candidates == snapshot.candidates,
             "offline projected facts differ from archived claim evidence")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
