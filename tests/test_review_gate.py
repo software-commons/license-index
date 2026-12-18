@@ -1354,6 +1354,29 @@ class ReviewGateTests(unittest.TestCase):
                                          BytesIO(), cwd=directory, env=os.environ)
 
     def test_protected_rehearsal_records_a_review_without_reading_a_token_or_writing_a_check(self):
+        self._exercise_protected_rehearsal(stream=False)
+
+    def test_streamed_rehearsal_verifies_proof_before_closing_private_capture(self):
+        self._exercise_protected_rehearsal(stream=True)
+
+    def test_streamed_capture_rejects_issuance_queue_and_unprotected_review(self):
+        with TemporaryDirectory() as directory:
+            for changes in ({"app_id": 123}, {"queue_admission": True}, {"queue_run": 10},
+                            {"mode": "review"}, {"revoke_only": True}, {"stream_selection": "short"}):
+                args = SimpleNamespace(state_dir=Path(directory), app_id=None, mode="inspect",
+                                       reviewer=None, stream_selection=SNAPSHOT.merge)
+                vars(args).update(changes)
+                github = Mock()
+                with self.subTest(changes=changes), self.assertRaises(DataError):
+                    run(args, github)
+                self.assertFalse(github.mock_calls)
+            self.assertFalse(list(Path(directory).iterdir()))
+
+    def _exercise_protected_rehearsal(self, *, stream):
+        from contextlib import contextmanager
+        from tools.records import encode
+        from tools.review_payload import CapturedFile
+
         with TemporaryDirectory() as directory:
             root = Path(directory)
             reviewer = Reviewer(4001, 4002, root / "reviewer-home")
@@ -1368,6 +1391,26 @@ class ReviewGateTests(unittest.TestCase):
             policy_manifest = json.dumps({"files": policy_sources}).encode()
             policy_digest = sha256(policy_manifest).hexdigest()
 
+            opened = []
+            evidence = {"sces-00001.data": b"bound record"}
+            path = "sces/records/claim/sample--1.json"
+            hashes = {path: sha256(evidence["sces-00001.data"]).hexdigest()}
+            evidence_digest = sha256(encode(hashes)).hexdigest()
+
+            @contextmanager
+            def mapped(api, snapshot, checkout, pin):
+                self.assertIs(api, github)
+                self.assertEqual(snapshot.merge, pin)
+                raw = evidence["sces-00001.data"]
+                receipt = {"tree": "e" * 40, "protected_paths": ["tools/sample.py"], "authoritative": False,
+                           "handoff": {"files": 1, "bytes": len(raw), "sces_evidence_sha256": evidence_digest}}
+                opened.append(True)
+                try:
+                    yield (receipt, {path: CapturedFile(b"private" + raw, 7, len(raw), hashes[path])},
+                           CapturedFile(PATCH, 0, len(PATCH), sha256(PATCH).hexdigest()))
+                finally:
+                    opened.pop()
+
             def fake_launch(_codex, _model, input_dir, _schema, _audit, *, reviewer):
                 self.assertEqual(reviewer.uid, 4001)
                 self.assertEqual((input_dir / "review.diff").read_bytes(), PATCH)
@@ -1379,7 +1422,14 @@ class ReviewGateTests(unittest.TestCase):
                 self.assertEqual(raw, policy_files["policy-00001.data"])
                 line = f"policy-00001.data {sha256(token.encode() + raw).hexdigest()}\n"
                 proof = f"policy-proof 0 {sha256(line.encode()).hexdigest()}"
-                events = make_trace(token, verdict={"review_policy_sha256": policy_digest}).splitlines()
+                verdict = {"review_policy_sha256": policy_digest}
+                if stream:
+                    self.assertTrue(opened)
+                    self.assertEqual(review_input["sces_review_files"], {"sces-00001.data": path})
+                    self.assertEqual((input_dir / "sces-00001.data").read_bytes(), evidence["sces-00001.data"])
+                    self.assertFalse((input_dir / "capture.json").exists())
+                    verdict["sces_evidence_sha256"] = evidence_digest
+                events = make_trace(token, verdict=verdict, evidence=evidence if stream else None).splitlines()
                 events.insert(-2, json.dumps({"type": "item.completed", "item": {
                     "type": "command_execution", "status": "completed", "exit_code": 0,
                     "command": "read policy listed in review-input.json", "aggregated_output": proof,
@@ -1388,6 +1438,7 @@ class ReviewGateTests(unittest.TestCase):
 
             with (patch("tools.review_gate.load_issuer",
                         return_value=(root, root / "codex", "fixture", None, reviewer, None, None, None)) as load,
+                  patch("tools.preflight_review_pull.open_pull_capture", side_effect=mapped),
                   patch("tools.review_gate.GitHub", return_value=github),
                   patch("tools.review_gate.capture_diff", return_value=("e" * 40, PATCH)) as capture,
                   patch("tools.review_gate.load_review_policy",
@@ -1398,10 +1449,18 @@ class ReviewGateTests(unittest.TestCase):
                   patch("tools.review_gate.create_check") as issuer,
                   patch("tools.review_gate.sys.stdout", SimpleNamespace(buffer=stdout)),
                   patch("tools.review_gate.sys.stdin", stdin)):
-                self.assertEqual(main(["review", "1", "--rehearsal-config", str(config), "--queue-admission"]), 0)
+                options = ["--stream-selection", SNAPSHOT.merge] if stream else ["--queue-admission"]
+                self.assertEqual(main(["review", "1", "--rehearsal-config", str(config), *options]), 0)
 
             load.assert_called_once_with(config, rehearsal=True, revocation=False)
-            self.assertTrue(capture.call_args.kwargs["linear_head"])
+            if stream:
+                capture.assert_not_called()
+                self.assertFalse(opened)
+                captured = json.loads(stdout.getvalue())
+                receipt = (Path(captured["audit"]) / "capture.json").read_bytes()
+                self.assertEqual(captured["binding"]["inspection_capture_sha256"], sha256(receipt).hexdigest())
+            else:
+                self.assertTrue(capture.call_args.kwargs["linear_head"])
             self.assertEqual(share.call_args.args[1], reviewer.gid)
             self.assertEqual(launch.call_args.kwargs["reviewer"], reviewer)
             self.assertEqual(len(github.method_calls), 2)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import suppress
+from contextlib import ExitStack, suppress
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from hashlib import file_digest, sha256
@@ -549,6 +549,11 @@ def supersede_checks(github, snapshot, target, app_id, token, previous, publishe
 
 
 def run(args, github, *, token_input=None, publisher=write_check):
+    with ExitStack() as captures:
+        return _run(args, github, captures, token_input=token_input, publisher=publisher)
+
+
+def _run(args, github, captures, *, token_input, publisher):
     state = args.state_dir.resolve()
     require(state.is_dir(), "configure an existing issuer-owned state directory")
     reviewer = getattr(args, "reviewer", None)
@@ -559,6 +564,14 @@ def run(args, github, *, token_input=None, publisher=write_check):
     revoke_only = getattr(args, "revoke_only", False)
     expected_merge = getattr(args, "expected_merge", None)
     expected_head = getattr(args, "expected_head", None)
+    stream_pin = getattr(args, "stream_selection", None)
+    receipt = None
+    if stream_pin is not None:
+        require(args.app_id is None and token_input is None and not admission and run_id is None
+                and not revoke_only and isinstance(stream_pin, str) and re.fullmatch(r"[0-9a-f]{40}", stream_pin)
+                and (args.mode == "inspect" or (args.mode == "review" and rehearsal
+                                              and getattr(args, "review_policy_required", False))),
+                "streamed selection requires a pinned inspection or protected rehearsal without App access")
     require(not (admission and run_id is not None), "select one review phase")
     require(not revoke_only or expected_merge is not None or expected_head is not None,
             "revocation requires an exact expected head or merge SHA")
@@ -684,12 +697,19 @@ def run(args, github, *, token_input=None, publisher=write_check):
                         "successful CI does not name the authenticated merge queue target")
             snapshot = replace(pull, merge=observation["merge"])
             capture_options["queue_ref"] = observation["queue_ref"]
-        if tree is None:
-            tree, diff = capture_diff(snapshot, checkout, **capture_options)
+        if stream_pin is not None:
+            from .preflight_review_pull import open_pull_capture
+            receipt, evidence, diff = captures.enter_context(
+                open_pull_capture(github, snapshot, checkout, stream_pin))
+            tree, controls = receipt["tree"], receipt["protected_paths"]
+            save(audit / "capture.json", encode(receipt))
         else:
-            diff = capture_candidate_patch(snapshot, checkout)
-        controls = capture_control_paths(checkout, snapshot)
-        evidence = capture_selected_evidence(checkout, snapshot.merge, REPOSITORY, base=snapshot.base)
+            if tree is None:
+                tree, diff = capture_diff(snapshot, checkout, **capture_options)
+            else:
+                diff = capture_candidate_patch(snapshot, checkout)
+            controls = capture_control_paths(checkout, snapshot)
+            evidence = capture_selected_evidence(checkout, snapshot.merge, REPOSITORY, base=snapshot.base)
     control_required = bool(controls) and args.app_id is not None and BASE_REF == "main"
     authorized = getattr(args, "authorized_control_merge", None)
     binding = {**asdict(snapshot), "repository": REPOSITORY, "base_ref": BASE_REF,
@@ -704,6 +724,12 @@ def run(args, github, *, token_input=None, publisher=write_check):
     if evidence:
         files = {path: payload_digest(blob) for path, blob in evidence.items()}
         binding.update(sces_evidence=files, sces_evidence_sha256=sha256(encode(files)).hexdigest())
+    if receipt is not None:
+        require(evidence and receipt["authoritative"] is False
+                and receipt["handoff"] == {"files": len(files), "bytes": sum(v.size for v in evidence.values()),
+                                           "sces_evidence_sha256": binding["sces_evidence_sha256"]},
+                "streamed evidence does not match the capture receipt")
+        binding["inspection_capture_sha256"] = sha256(encode(receipt)).hexdigest()
     policy_files = {}
     if getattr(args, "review_policy_required", False):
         policy_manifest, policy_sources, policy_files = load_review_policy()
@@ -937,6 +963,8 @@ def main(argv=None):
     parser.add_argument("mode", choices=("inspect", "review"))
     parser.add_argument("pull", type=int)
     parser.add_argument("--state-dir", type=Path)
+    parser.add_argument("--stream-selection", metavar="MERGE_SHA",
+                        help="stream the active SCES selection for inspection or protected rehearsal only")
     parser.add_argument("--codex", type=Path, help="absolute path to an issuer-controlled Codex CLI")
     parser.add_argument("--model", help="model name for the fresh Codex execution")
     phase = parser.add_mutually_exclusive_group()
@@ -949,6 +977,9 @@ def main(argv=None):
     config.add_argument("--issuer-config", type=Path, help="protected issuer configuration, installation token read from stdin")
     config.add_argument("--rehearsal-config", type=Path, help="protected reviewer configuration without App access")
     args = parser.parse_args(argv)
+    if args.stream_selection is not None and (args.issuer_config or args.queue_admission or args.queue_run is not None
+            or args.revoke_only or args.mode == "review" and not args.rehearsal_config):
+        parser.error("--stream-selection is only for inspection or protected rehearsal of a test merge")
     if (args.revoke_only and args.expected_merge is None and args.expected_head is None
             or any(pin is not None and (not args.issuer_config or not re.fullmatch(r"[0-9a-f]{40}", pin))
                    for pin in (args.expected_merge, args.expected_head))

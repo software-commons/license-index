@@ -4,6 +4,7 @@ This diagnostic has no issuer credentials, policy overrides or publication path.
 """
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import asdict
 import json
 from pathlib import Path
@@ -27,19 +28,25 @@ def _extend_history(root, snapshot):
     require(fetched == snapshot.merge.encode("ascii"), "GitHub test merge moved during history capture")
 
 
+@contextmanager
+def open_pull_capture(github, snapshot, root, expected_merge):
+    """Bind private mappings to the live test merge, never a caller-provided local tree."""
+    require(snapshot.merge == expected_merge, "unexpected GitHub test merge")
+    tree = capture_candidate_tree(snapshot, root)
+    controls = capture_control_paths(root, snapshot)
+    _extend_history(root, snapshot)
+    with open_capture(root, snapshot.base, snapshot.merge, check_selection=True) as (receipt, files, diff):
+        require(diff.transfer() == receipt["streams"]["patch"]["sha256"], "captured patch changed")
+        require(github.get_pull(snapshot.number) == snapshot, "pull request changed during inspection")
+        yield {**receipt, "snapshot": asdict(snapshot), "tree": tree, "protected_paths": controls,
+               "scope": "public test merge inspection only"}, files, diff
+
+
 def inspect_pull(github, number, expected_merge):
     snapshot = github.get_pull(number)
-    require(snapshot.merge == expected_merge, "unexpected GitHub test merge")
     with TemporaryDirectory() as directory:
-        root = Path(directory)
-        tree = capture_candidate_tree(snapshot, root)
-        controls = capture_control_paths(root, snapshot)
-        _extend_history(root, snapshot)
-        with open_capture(root, snapshot.base, snapshot.merge, check_selection=True) as (receipt, _, diff):
-            require(diff.transfer() == receipt["streams"]["patch"]["sha256"], "captured patch changed")
-        require(github.get_pull(number) == snapshot, "pull request changed during inspection")
-        return {**receipt, "snapshot": asdict(snapshot), "tree": tree, "protected_paths": controls,
-                "scope": "public test merge inspection only"}
+        with open_pull_capture(github, snapshot, Path(directory), expected_merge) as (receipt, _, _patch):
+            return receipt
 
 
 def main():

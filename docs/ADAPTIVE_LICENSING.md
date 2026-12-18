@@ -434,6 +434,21 @@ be reachable within the 16-level fetch. A changed PR or missing ancestry
 invalidates the inspection. The receipt confers no authority to approve,
 publish or merge. The protected issuer retains its own capture limits.
 
+To retain the audit and exercise the gate itself, use an existing private
+audit directory and the same test merge ID.
+
+```text
+python -m tools.review_gate inspect NUMBER --state-dir AUDIT_DIR --stream-selection MERGE_SHA
+python -m tools.review_gate review NUMBER --rehearsal-config CONFIG --stream-selection MERGE_SHA
+```
+
+The second command requires the protected reviewer account and configuration.
+The audit binds `capture.json` by SHA-256 alongside the exact patch, control paths
+and selected evidence. Only the selected evidence gets neutral reviewer names.
+The gate checks nonce-bound inspection proofs before closing the capture.
+This mode cannot issue checks, revoke decisions or review queue candidates.
+It uses the current policy pin and does not accept the multipart proposal.
+
 To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
 in a disposable repository, use `--check-selection --proposed-parts`. This mode
 requires the proposal's exact policy digest in both the adoption manifest and
