@@ -811,6 +811,27 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertEqual(question["question_ids"], ["warranty", "usage"])
         self.assertEqual(current.remove("warranty")["next_question"]["id"], "warranty")
 
+    def test_reopening_category_reports_retained_choices_without_revealing_inactive_values(self):
+        current = session()
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional", parameters={"threshold": 12345})
+        current.answer("commercial_redistribution", "no_preference")
+        hidden = current.revise("category:commercial", "no_preference")
+        keys = ["commercial_redistribution", "commercial_use"]
+        self.assertEqual(hidden["suspended_answers"], keys)
+        self.assertEqual(current.answer_status(), {
+            "active": {}, "suspended": keys, "unanswered": ["usage", "warranty"]})
+        self.assertEqual(current.specification()["decisions"], [])
+        restored = current.revise("category:commercial", "specify")
+        self.assertEqual(restored["restored_answers"], keys)
+        self.assertEqual(current.answer_status()["active"],
+                         {"commercial_use": "conditional", "commercial_redistribution": "no_preference"})
+        self.assertEqual(current.specification()["decisions"][0]["parameters"], {"threshold": 12345})
+        self.assertEqual(current.remove("commercial_use")["suspended_answers"],
+                         ["commercial_redistribution"])
+        self.assertEqual(current.answer("commercial_use", "permit")["restored_answers"],
+                         ["commercial_redistribution"])
+
     def test_linked_wording_explains_skipped_category_without_filling_it_in(self):
         combined = clause("combined", "Commercial use and warranty.",
                           [("commercial_use", "permit"), ("warranty", "require")], order=30)

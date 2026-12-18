@@ -351,6 +351,17 @@ unrelated details. If you deliberately omitted a whole category, the prompt
 points to that category. For example, `revise category:warranty specify`
 opens the warranty questions. Your other decisions remain recorded.
 
+If you skip a category after answering its questions, Generate tells you which
+answers it set aside. Reopening the category restores applicable answers and
+shows their decisions so you can revise or remove them. A change in a
+prerequisite can also suspend or restore a dependent answer.
+
+In the JSON response, `answer_status.active` includes explicit skips as
+`no_preference`. The `suspended` list identifies retained answers that do not
+currently apply. The `unanswered` list contains every attribute without a
+recorded answer, including questions that may never apply. Use `next_question`
+to continue. These lists are session information outside the draft package.
+
 Some wording covers several decisions together. If your answers do not fit,
 Generate shows additional choices shared by all current clauses for the
 specified decision and scope. Review any skipped category only if you want

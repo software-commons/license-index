@@ -484,6 +484,19 @@ class LicensingCliTests(unittest.TestCase):
                     self.assertEqual(fragment in shown, ready)
         self.assertIsNone(package["LICENSE"])
 
+    def test_generation_revision_reports_retained_and_restored_choices(self):
+        from tools.licensing_cli import _show_generation_update
+
+        session = SimpleNamespace(answers={"share": {"decision": "require"}},
+                                  by_id={"share": SimpleNamespace(question="Require sharing?")})
+        with patch("tools.licensing_cli._print_line") as display:
+            _show_generation_update(session, {"suspended_answers": ["other"],
+                                              "restored_answers": ["share"], "new_notifications": []})
+        lines = [call.args[0] for call in display.call_args_list]
+        self.assertIn("earlier answer to other", lines[0])
+        self.assertIn("share [require]  Require sharing?", lines[1])
+        self.assertIn("remove share", lines[2])
+
     def test_generation_notices_distinguish_uncertainty_from_selected_rules(self):
         from tools.licensing_cli import _generation_notice
 

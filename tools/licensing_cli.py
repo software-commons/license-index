@@ -1185,6 +1185,17 @@ def _generation_notice(item):
     return label + ": " + item["message"]
 
 
+def _show_generation_update(session, update):
+    for key in update.get("suspended_answers", ()):
+        _print_line(f"Set aside your earlier answer to {key}. It no longer applies.")
+    for key in update.get("restored_answers", ()):
+        decision = session.answers[key]["decision"]
+        _print_line(f"Restored {key} [{decision}]  {session.by_id[key].question}")
+        _print_line(f"Use revise {key} <state> or remove {key} to change it.")
+    for notice in update["new_notifications"]:
+        _print_line(_generation_notice(notice))
+
+
 def _preview_generation(package):
     """Show the actual draft and risk disclosures while answers are editable."""
     _print_line("Draft status: " + package["status"])
@@ -1532,8 +1543,7 @@ def generate_command(catalog, args):
             except (DataError, GenerationError) as error:
                 _print_line("Invalid change: " + str(error))
                 return True
-            for notice in update["new_notifications"]:
-                _print_line(_generation_notice(notice))
+            _show_generation_update(session, update)
             return True
 
         while True:
@@ -1571,10 +1581,10 @@ def generate_command(catalog, args):
             except (DataError, GenerationError) as error:
                 _print_line("Invalid answer: " + str(error))
                 continue
-            for notice in update["new_notifications"]:
-                _print_line(_generation_notice(notice))
+            _show_generation_update(session, update)
     package, digest = (session.package(), None) if args.write else session.preview_archive()
     result = {"package": package, "next_question": session.next_question(),
+              "answer_status": session.answer_status(),
               "knowledge_revision": snapshot.revision,
               "knowledge_qualification": snapshot.qualification}
     if provenance.get("legacy_question_vocabulary"):

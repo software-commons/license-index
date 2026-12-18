@@ -514,12 +514,21 @@ class GenerationSession:
         return None
 
     def _atomic_transition(self, operation, *args, **kwargs):
+        active_before = set(self._active_records())
+        recorded_before = set(self.answers)
         checkpoint = (dict(self.category_answers), deepcopy(self.answers),
                       dict(self.variables), dict(self.attestations),
                       dict(self.attestation_basis), deepcopy(self.history),
                       self.focus_category, self.revision)
         try:
-            return operation(*args, **kwargs)
+            update = operation(*args, **kwargs)
+            active_after = set(self._active_records())
+            # Only report retained answers whose applicability changed. Do not
+            # treat newly entered or deliberately removed answers as restored.
+            retained = recorded_before & self.answers.keys()
+            update["restored_answers"] = sorted(retained & (active_after - active_before))
+            update["suspended_answers"] = sorted(retained & (active_before - active_after))
+            return update
         except Exception:
             (self.category_answers, self.answers, self.variables, self.attestations,
              self.attestation_basis, self.history,
@@ -1031,6 +1040,15 @@ class GenerationSession:
                 "variables": dict(sorted(self.variables.items())),
                 "next_question": self.next_question_summary(),
                 "analysis": self.analyze()}
+
+    def answer_status(self):
+        """Report recorded choices separately from the operative specification."""
+        active = self._active_records()
+        return {
+            "active": {key: active[key]["decision"] for key in sorted(active)},
+            "suspended": sorted(self.answers.keys() - active.keys()),
+            "unanswered": sorted(self.by_id.keys() - self.answers.keys()),
+        }
 
     def next_question_summary(self):
         # This method intentionally avoids calling next_question recursively from state().
