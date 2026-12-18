@@ -492,7 +492,9 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
+    from .distribution import check_archive_selection
     selected_claims = decode(claims_raw)
+    check_archive_selection(catalog, selected_claims, entities)
     snapshot = _checked_archived_projection(_licensing_json(raw), selected_claims, entities)
     definitions = load_definitions(definitions_raw, compile_patterns=False)
     load_category_prompts(definitions_raw, compile_patterns=False)

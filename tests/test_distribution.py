@@ -21,6 +21,26 @@ from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, 
 
 
 class DistributionTests(unittest.TestCase):
+    def test_offline_projection_must_fit_recorded_selection(self):
+        from tools.distribution import check_archive_selection
+        saved = {"assessment": {"catalog": {"accepted_entities": 2},
+                                "qualification": {"selected_claims": 3,
+                                                  "recorded_claim_revisions": 5,
+                                                  "status": "qualified-selection"}}}
+        with TemporaryDirectory() as directory, \
+             patch("tools.distribution._current_snapshot", return_value=saved) as current:
+            catalog = Catalog(Path(directory).resolve())
+            check_archive_selection(catalog, [{}], [{}])
+            current.assert_not_called()
+            (catalog.root / "catalog.json").write_bytes(b"{}")
+            check_archive_selection(catalog, [{}] * 3, [{}])
+            current.assert_called_once_with(catalog)
+            for count in (2, 4):
+                with self.assertRaisesRegex(DataError, "claim count"):
+                    check_archive_selection(catalog, [{}] * count, [{}])
+            with self.assertRaisesRegex(DataError, "entities exceed"):
+                check_archive_selection(catalog, [{}] * 3, [{}] * 3)
+
     def test_validate_extracted_adaptive_archive_checks_snapshot_manifest(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()

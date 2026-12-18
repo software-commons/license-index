@@ -1278,8 +1278,20 @@ class LicensingCliTests(unittest.TestCase):
                              "licensing/qualified-snapshot-manifest-v1.json"):
                     self.assertEqual(archive.read(name), (root / name).read_bytes())
                 archive.extractall(rebuilt_directory)
-                restored, _ = load_knowledge(
-                    SimpleNamespace(root=Path(rebuilt_directory).resolve()), policy=None)
+                extracted = SimpleNamespace(root=Path(rebuilt_directory).resolve())
+                # This reduced BUNDLE_SUPPORT fixture omits current coverage.
+                with self.assertRaisesRegex(DataError, "missing or linked file"):
+                    load_knowledge(extracted, policy=None)
+                count = len(json.loads(claims))
+                selection = {"selected_claims": count, "recorded_claim_revisions": count,
+                             "status": "qualified-selection"}
+                saved = {"assessment": {"catalog": {"accepted_entities": 1},
+                                        "qualification": selection}}
+                with patch("tools.distribution._current_snapshot", return_value=saved):
+                    restored, _ = load_knowledge(extracted, policy=None)
+                    selection["selected_claims"] -= 1
+                    with self.assertRaisesRegex(DataError, "claim count"):
+                        load_knowledge(extracted, policy=None)
                 self.assertEqual(restored.qualification, "archive-observation")
             with patch("tools.licensing_cli._answer_actions", return_value=[]):
                 generated, _ = generate_command(SimpleNamespace(root=root), Namespace(

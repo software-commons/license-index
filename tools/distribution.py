@@ -495,6 +495,19 @@ def _bundle_recorded_selection(snapshot):
     return {"accepted_entities": accepted, "selected_claims": selected, "status": status}
 
 
+def check_archive_selection(catalog, claims, entities):
+    """Reconcile a distribution's licensing inventory with recorded coverage."""
+    if not any((catalog.root / name).exists() for name in (DISCOVERY_EXPORT, COVERAGE)):
+        return  # Standalone licensing projection without a discovery ledger.
+    recorded = _bundle_recorded_selection(_current_snapshot(catalog))
+    require(recorded["status"] == "qualified-selection"
+            and isinstance(claims, list) and len(claims) == recorded["selected_claims"],
+            "offline selected claim count differs from recorded coverage")
+    # qualified_export filters the registry to selected identity claims.
+    require(len(entities) <= recorded["accepted_entities"],
+            "offline qualified entities exceed recorded coverage")
+
+
 def coverage_assessment(catalog, qualified_claims=(), *, base=None, policy=None):
     """Report recorded evidence separately from policy-validated active selection."""
     require(policy is not None or not _has_active_selection(catalog),
