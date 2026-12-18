@@ -1057,11 +1057,22 @@ class SelectionSession:
                 # Retain the full population in the denominator. Only a
                 # scoped finding contributes signal here, never a known vote.
                 scoped_candidates += bool(qualified)
-                # Only single-fact candidates can be compared here without
-                # overlooking another applicable or unresolved finding.
                 if single_scope:
                     scope = tuple(sorted(single_scope.items()))
                     scopes.setdefault(scope, []).append(facts[0])
+                elif qualified and len(facts) > 1:
+                    # A source-only finding can distinguish two licenses even
+                    # when each has separate binary terms. Count a candidate
+                    # once per exact scope, only if that scope rules out every
+                    # sibling (including unresolved findings) for every probe.
+                    contexts = [_required_context(fact) for fact in facts]
+                    for index, (fact, context) in enumerate(zip(facts, contexts)):
+                        if not context or fact not in qualified:
+                            continue
+                        if all(any(key in other and other[key] != value
+                                   for key, value in context.items())
+                               for j, other in enumerate(contexts) if j != index):
+                            scopes.setdefault(tuple(sorted(context.items())), []).append(fact)
                 states.append(None)
                 continue
             # The key is the actual evaluator's result for every reachable

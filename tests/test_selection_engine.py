@@ -1028,13 +1028,27 @@ class FrameworkTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(b"{}\n")
             offline = SimpleNamespace(root=root, candidates={}, packaged={}, profiles={})
-            coverage = {"schema_version": "3.0.0",
+            from tools.coverage_context import COVERAGE, _SCOPE_FIELDS
+            predecessor = "registry/coverage/snapshots/prior.json"
+            prior = encode({"snapshot": predecessor})
+            (root / predecessor).write_bytes(prior)
+            count = len(export["claims"])
+            coverage = {"schema_version": "4.0.0",
+                        "assessment": {"catalog": {"accepted_entities": 1},
+                                       "qualification": {"selected_claims": count,
+                                                         "recorded_claim_revisions": count,
+                                                         "status": "qualified-selection"}},
+                        "research_scope": {field: ["fixture"] for field in _SCOPE_FIELDS},
+                        "predecessor": {"snapshot": predecessor, "commit": "a" * 40,
+                                        "sha256": sha256(prior).hexdigest()},
                         "source_manifest": "research/sources/offline.json",
                         "snapshot": "registry/coverage/snapshots/offline.json"}
+            for path in (COVERAGE, coverage["snapshot"]):
+                (root / path).write_bytes(encode(coverage))
             with patch("tools.distribution._has_active_selection", return_value=False), \
                     patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
                     patch("tools.distribution.discovery_export", return_value={}), \
-                    patch("tools.distribution.BUNDLE_SUPPORT", set(catalogs)):
+                    patch("tools.distribution.BUNDLE_SUPPORT", set(catalogs) | {COVERAGE}):
                 bundle(offline, root / "rebuilt.zip")
             with ZipFile(root / "rebuilt.zip") as archive:
                 for name, payload in artifacts.items():
@@ -2363,6 +2377,55 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(progress["candidate_count"], 2)
         outcomes = {row["evaluations"]["split"]["outcome"] for row in session.inspect_candidates()}
         self.assertEqual(outcomes, {"supported", "conditional"})
+
+    def test_separate_source_and_binary_findings_inform_question_priority(self):
+        def scoped(state, activity):
+            return {"state": state, "applicability": {"activity": activity}}
+
+        for sibling, expected in (
+                (scoped("permit", "binary"), "split"),
+                (scoped("unresolved", "binary"), "split"),
+                (scoped("unresolved", "source"), "common"),
+                ({"state": "unresolved", "applicability": {"material": "files"}}, "common"),
+                (scoped("permit", "source"), "common")):
+            with self.subTest(sibling=sibling):
+                snapshot = KnowledgeSnapshot.from_fixture((definition("common"), definition("split")), [
+                    {"id": "a", "name": "A", "facts": {
+                        "common": scoped("permit", "source"),
+                        "split": [scoped("permit", "source"), sibling]}},
+                    {"id": "b", "name": "B", "facts": {
+                        "common": scoped("permit", "source"),
+                        "split": scoped("prohibit", "source")}},
+                ])
+                session = SelectionSession(snapshot)
+                self.assertEqual(session.next_question()["id"], expected)
+                self.assertEqual(session.next_question()["known_candidates"], 0)
+                if expected == "split":
+                    progress = session.answer("split", "permit", strength="mandatory")
+                    self.assertEqual(progress["candidate_count"], 2)
+                    progress = session.answer_applicability("split", "activity", "source")
+                    self.assertEqual(progress["candidate_count"], 1)
+                    self.assertEqual(session.inspect_candidates()[0]["id"], "a")
+
+    def test_disjoint_notice_conditions_separate_support_without_eliminating_editions(self):
+        def term(activity, condition):
+            return {"state": "conditional", "conditions": [condition],
+                    "applicability": {"activity": activity}}
+
+        snapshot = KnowledgeSnapshot.from_fixture((definition("common"), definition("notice")), [
+            {"id": key, "name": key, "facts": {
+                "common": term("source", "retain"),
+                "notice": [term("source", condition), term("binary", "retain")]}}
+            for key, condition in (("a", "retain"), ("b", "include"))
+        ])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.next_question()["id"], "notice")
+        progress = session.answer("notice", "conditional", conditions=("retain",),
+                                  context={"activity": "source"}, strength="mandatory")
+        self.assertEqual(progress["candidate_count"], 2)
+        self.assertEqual({r["id"]: r["evaluations"]["notice"]["outcome"]
+                          for r in session.inspect_candidates()},
+                         {"a": "supported", "b": "conditional"})
 
     def test_unrelated_contexts_do_not_count_as_opposing_scoped_terms(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("common"), definition("split")), [
