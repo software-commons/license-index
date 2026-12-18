@@ -1384,6 +1384,22 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
         self.assertEqual(session.result()["candidate_count"], 1)
 
+        source["predicate"] = "textual-omission"
+        omitted = KnowledgeSnapshot._from_pinned_export(export, (definition("ai_training"),))
+        self.assertEqual(omitted.candidates[0].facts["ai_training"][0].state, "not_addressed")
+        for decision in ("permit", "prohibit"):
+            session = SelectionSession(omitted)
+            session.answer("ai_training", decision, strength="mandatory",
+                           context={"edition": "fixture", "material": "software",
+                                    "activity": "training"})
+            self.assertEqual(session.inspect_candidates()[0]["tier"], "unresolved")
+        for invalid in ("explicit_absence", "conditional", "unresolved", "inapplicable",
+                        "permit", "require", "prohibit"):
+            with self.subTest(omission_state=invalid), self.assertRaises(DataError):
+                mapping["value"] = json.dumps({**binding_value, "state": invalid})
+                KnowledgeSnapshot._from_pinned_export(export, (definition("ai_training"),))
+        mapping["value"] = json.dumps(binding_value)
+
         # A reviewed partial answer to a compound question remains an
         # evidence-bearing unknown and cannot eliminate this candidate.
         source["predicate"] = "partial-coverage"

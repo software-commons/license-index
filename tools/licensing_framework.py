@@ -66,6 +66,9 @@ _PREDICATE_STATES = {
     # the practical answer open. A selected review can preserve that gap.
     # Textual non-addressing remains unknown to selection; the predicate
     # describes the bounded source assessment, not an express denial.
+    # A bounded search found no rule for the precise object and act.
+    # This cannot establish permission, a duty, or an explicit exemption.
+    "textual-omission": {"not_addressed"},
     "partial-coverage": {"unresolved", "not_addressed"},
 }
 

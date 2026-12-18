@@ -172,6 +172,15 @@ A clause can carry additional duties in its text. A missing attribute in its cat
 
 ## Shared vocabulary and evidence semantics
 
+Use the `textual-omission` predicate for a bounded finding that an examined
+edition supplies no operative rule for the specific material and action in the
+question. Record the exact scope, related provisions and reason they do not
+apply. This normative finding requires targeted review and can support only
+`not_addressed`. For example, a database notice duty and an exclusion of
+software used to operate the database do not establish a notice exemption
+for sharing that software. Choose keeps the answer unknown for both permission
+and prohibition requests. A missing assessment has no finding at all.
+
 A selected `partial-coverage` fact maps to `unresolved` when the governing text addresses only part of a compound question. The ISC profile uses this for six questions, including notice delivery and AI training. Selection retains the candidate and displays the uncovered scope instead of inferring a grant from narrower license text.
 
 The selected BSD-2-Clause and BSD-3-Clause documentary profiles each cover all 33 questions. Their license-text-with-copies cells remain unresolved because the notices require specific components on source and binary redistribution without expressly requiring the entire grant text with every copy. The BSD-3-Clause profile also preserves its separate restriction on using holder or contributor names for endorsement or promotion.
