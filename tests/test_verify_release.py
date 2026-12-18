@@ -13,7 +13,9 @@ import warnings
 from zipfile import ZipFile
 
 from tools.distribution import archive_entry
-from tools.qualification import DATASET, POLICY_COMMIT, POLICY_DIGEST, REPOSITORY, SCHEMA_VERSION
+from tools.qualification import (
+    DATASET, POLICY_COMMIT, POLICY_DIGEST, PROPOSED_PARTS_POLICY, REPOSITORY, SCHEMA_VERSION, _canonical,
+)
 from tools.records import ROOT, DataError, decode, encode
 from tools.stage_release import CHECKSUMS, CONTRACTS_ASSET, REQUEST_STATUS, checksum_listing
 from tools.verify_release import GATES, main, verify
@@ -72,6 +74,47 @@ class VerifyReleaseTests(unittest.TestCase):
 
     def check_local(self, raw):
         return verify(raw, describe(raw)["sha256"], archive_path=self.zip_path)
+
+    def test_recomputed_checksums_cannot_hide_wrong_parts(self):
+        del self.assets["claims.json"]
+        second = {"kind": "claim", "id": "second", "revision": 1}
+        self.report["claims"].append(second)
+        self.report["coverage"]["selected"] = 2
+        self.report["artifacts"] = []
+        for n, claim in enumerate(self.report["claims"], 1):
+            name = f"claims-{n:04d}.json"
+            data = self.assets[name] = _canonical([{"claim": claim, "dependencies": []}])
+            self.report["artifacts"].append({"path": "sces/releases/fixture/" + name,
+                                             "sha256": describe(data)["sha256"]})
+        with self.assertRaisesRegex(DataError, "multipart policy pin"):
+            self.check_local(self.pack())
+        self.report["policy_sha256"] = self.request["policy_sha256"] = PROPOSED_PARTS_POLICY
+        with (patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.verify_release.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification._CLAIM_PART_BYTES", len(self.assets["claims-0001.json"]))):
+            self.assertEqual(self.check_local(self.pack())["selected_claims"], 2)
+            self.report["artifacts"].reverse()
+            with self.assertRaisesRegex(DataError, "out of order"):
+                self.check_local(self.pack())
+            self.report["artifacts"].reverse()
+            last = self.assets.pop("claims-0002.json")
+            with self.assertRaisesRegex(DataError, "asset names"):
+                self.check_local(self.pack())
+            self.assets["claims.json"] = last
+            with self.assertRaisesRegex(DataError, "asset names"):
+                self.check_local(self.pack())
+            del self.assets["claims.json"]
+            self.assets["claims-0002.json"] = self.assets["claims-0001.json"]
+            with self.assertRaisesRegex(DataError, "digest mismatch"):
+                self.check_local(self.pack())
+            self.report["artifacts"][1]["sha256"] = self.report["artifacts"][0]["sha256"]
+            with self.assertRaisesRegex(DataError, "unordered claim"):
+                self.check_local(self.pack())
+            self.assets["claims-0002.json"] = last
+            self.report["artifacts"][1]["sha256"] = describe(last)["sha256"]
+            with patch("tools.qualification._CLAIM_PART_BYTES", 1024):
+                with self.assertRaisesRegex(DataError, "part boundaries"):
+                    self.check_local(self.pack())
 
     def authorization(self, raw):
         return {

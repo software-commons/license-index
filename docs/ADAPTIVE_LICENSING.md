@@ -441,6 +441,20 @@ composition rules. The 135,868,710-byte offline claims export is a generated
 bundle member and exceeds the Git host's single-file limit. Keep the export
 out of the source tree. These results do not change the selected coverage below.
 
+The staging and archive readers derive the expected file names from the
+compiled policy pin and the file count. A report or staging request cannot
+enable multipart support on its own. Under the proposal, each numbered file
+retains its original bytes and its own checksum in the ZIP. The reader checks
+the complete member set, report digests, partition boundaries and ordered
+claim identities before returning any claims. The adopted pin still expects
+`claims.json`.
+
+An isolated test with the proposed pin produced two identical 141,696,066-byte
+archives from the trial files. The adopted verifier rejected the trial. Run
+`python -m unittest discover -s tests -p test_stage_release.py` and
+`python -m unittest discover -s tests -p test_verify_release.py` for synthetic
+round trips and rejection cases. These tests do not authorize publication.
+
 ## Current qualification boundary
 
 The local SCES 0.2.106 selection populates 12,796 of 17,919 possible cells across 396 of 543 active standalone licenses. Of these, 387 have findings for all 33 attributes. There are 374 with one assessment per question. Twelve distinguish source and binary notice duties. ZPL 2.1 also has separate assessments of changes and notice retention under different activity and material scopes. Of the 12,796 assessed cells, 3,285 have only unresolved findings and 4,165 record only textual omissions. Another 147 candidates have no selected facts. An assessment may record an absence, an unresolved question or a finding limited to a particular activity, material or route. A missing or scoped-out fact remains unknown to Choose and cannot eliminate a candidate. The source text for an indexed license also does not establish adoption by any particular work.

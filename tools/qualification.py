@@ -14,6 +14,7 @@ from .records import DATA_COMMIT, OPAQUE_ID, DataError, decode, require
 
 POLICY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
 POLICY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+PROPOSED_PARTS_POLICY = "07f6da9a55e8447d926128e548c0c5da6f98976169a6d146a7ec952abc7059af"
 REPOSITORY = "software-commons/license-index"
 DATASET = "license-index"
 SCHEMA_VERSION = "1.0.0"
@@ -445,6 +446,70 @@ def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
                 f"{identity}: discovery candidate {', '.join(sorted(unmatched))} has no qualified crosswalk for its frozen origin")
 
 
+# Proposed multipart layout. The pinned policy remains the production gate.
+_CLAIM_PART_BYTES = 96 * 1024 * 1024
+
+
+def _claim_paths(name, count):
+    require(_matches(_KEY, name) and 1 <= count <= 9999, "invalid SCES claim file set")
+    stem = f"sces/releases/{name}/claims"
+    if count == 1:
+        return [stem + ".json"]
+    return [f"{stem}-{n:04d}.json" for n in range(1, count + 1)]
+
+
+def _pinned_claim_paths(name, count):
+    # Only the compiled policy pin can enable numbered release artifacts.
+    require(count == 1 or POLICY_DIGEST == PROPOSED_PARTS_POLICY,
+            "numbered claims require the multipart policy pin")
+    return _claim_paths(name, count)
+
+
+def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_single=False):
+    """Read only expected paths. Verify all parts before returning any rows."""
+    artifacts = report.get("artifacts")
+    require(isinstance(artifacts, list) and len(artifacts) == len(paths),
+            "incomplete SCES claim descriptors")
+    rows = []
+    previous = None
+    for path, item in zip(paths, artifacts, strict=True):
+        require(isinstance(item, dict) and item.get("path") == path,
+                "SCES claim artifacts missing or out of order")
+        data = read_blob(path)
+        require(item == {"path": path, "sha256": sha256(data).hexdigest()},
+                "SCES claims artifact digest mismatch")
+        group = decode(data)
+        require(isinstance(group, list) and group and (not canonical or data == _canonical(group)),
+                "noncanonical SCES claim payload")
+        if len(paths) > 1 or limit_single:
+            # The comma plus the first row takes precisely its canonical length including LF.
+            require(len(data) <= _CLAIM_PART_BYTES and (
+                previous is None or previous + len(_canonical(group[0])) > _CLAIM_PART_BYTES),
+                "SCES claims have noncanonical part boundaries")
+        previous = len(data)
+        rows.extend(group)
+    refs = []
+    for row in rows:
+        require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"}
+                and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
+                "invalid SCES claim payload")
+        claim = row["claim"]
+        require(claim.get("kind") == "claim" and _matches(_KEY, claim.get("id"))
+                and type(claim.get("revision")) is int and claim["revision"] > 0
+                and (not refs or refs[-1]["id"] < claim["id"]), "invalid or unordered claim")
+        refs.append({key: claim[key] for key in ("kind", "id", "revision")})
+    require(_canonical(refs) == _canonical(report.get("claims")), "SCES claim identity mismatch")
+    return rows
+
+
+def _read_pinned_claims(report, read_blob):
+    require(report.get("policy_sha256") == POLICY_DIGEST and isinstance(report.get("artifacts"), list),
+            "active report differs from the policy pin")
+    paths = _pinned_claim_paths(report["release"], len(report["artifacts"]))
+    numbered = POLICY_DIGEST == PROPOSED_PARTS_POLICY
+    return _read_claim_artifacts(report, paths, read_blob, canonical=numbered, limit_single=numbered)
+
+
 def _report(root, name):
     require(_matches(_KEY, name), "invalid SCES release slug")
     report = decode(_exact_file(root / "sces/releases" / name / "qualification.json"))
@@ -521,7 +586,8 @@ def _qualified(catalog, policy, *, base=None, historical_timestamp=None):
     current = _entity_blobs(root, catalog.entities)
     require(expected.keys() == current.keys(), "canonical entity paths differ from the frozen SCES source")
     require(expected == current, "canonical record bytes differ from the frozen SCES source")
-    payload = decode(_exact_file(root / "sces/releases" / name / "claims.json"))
+    require(report.get("release") == name, "SCES report does not match the selected release")
+    payload = _read_pinned_claims(report, lambda path: _exact_file(root / path))
     bound = _bind_payload(catalog.entities, payload)
     _validate_frozen_provenance(root, report["source_commit"], catalog.entities, catalog.candidates)
     return report, bound

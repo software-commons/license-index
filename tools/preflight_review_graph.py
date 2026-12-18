@@ -4,12 +4,8 @@ from datetime import datetime, timezone
 from hashlib import sha256
 
 from . import review_evidence as review
-from .preflight_claims import _CLAIM_PART_BYTES, _claim_paths
-from .qualification import POLICY_DIGEST, REPOSITORY, _canonical
+from .qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, REPOSITORY, _CLAIM_PART_BYTES, _canonical, _claim_paths
 from .records import DATA_COMMIT, decode, require
-
-
-PROPOSED_PARTS_POLICY = "07f6da9a55e8447d926128e548c0c5da6f98976169a6d146a7ec952abc7059af"
 
 
 def frozen_source(root, candidate):

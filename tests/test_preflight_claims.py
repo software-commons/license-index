@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from tools.preflight_claims import read_release
 from tools.preflight_release_inputs import inspect
-from tools.qualification import _blob_hash, _canonical
+from tools.qualification import PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError
 
 
@@ -21,7 +21,7 @@ class ClaimInputsTests(TestCase):
         self.report = self.directory / "qualification.json"
         self.rows = [{"claim": {"kind": "claim", "id": name, "revision": 1},
                       "dependencies": []} for name in ("a", "b", "c")]
-        cap = patch("tools.preflight_claims._CLAIM_PART_BYTES", len(_canonical(self.rows[:2])))
+        cap = patch("tools.qualification._CLAIM_PART_BYTES", len(_canonical(self.rows[:2])))
         cap.start()
         self.addCleanup(cap.stop)
 
@@ -50,6 +50,13 @@ class ClaimInputsTests(TestCase):
         _, combined, blobs = read_release(self.root, "sample")
         self.assertEqual(len(blobs), 3)
         self.assertEqual(combined, legacy)
+
+    def test_proposal_rejects_oversize_unsplit_payload_with_correct_digest(self):
+        report = self.write(self.rows)
+        report["policy_sha256"] = PROPOSED_PARTS_POLICY
+        self.report.write_bytes(_canonical(report))
+        with self.assertRaisesRegex(DataError, "part boundaries"):
+            read_release(self.root, "sample")
 
     def test_rejects_ambiguous_and_missing_parts(self):
         self.write(self.rows[:2], self.rows[2:])

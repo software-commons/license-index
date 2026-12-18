@@ -16,7 +16,8 @@ from tools.coverage_context import validate_coverage_context
 from tools.distribution import COVERAGE, _checked_historical_claims, validate, validate_discovery, validate_incoming_snapshots
 from tools.index import execute, parser
 from tools.qualification import (
-    POLICY_COMMIT, POLICY_DIGEST, _bind_payload, _claim_value, _run, _validate_policy, check_history, qualified,
+    POLICY_COMMIT, POLICY_DIGEST, PROPOSED_PARTS_POLICY, _bind_payload, _canonical, _claim_value,
+    _run, _validate_policy, check_history, qualified,
 )
 from tools.records import COVERAGE_VERSION_V3, ROOT, Catalog, DataError, encode
 
@@ -325,12 +326,18 @@ class GitHistoryTests(unittest.TestCase):
 
     def select_fixture(self, frozen, payload):
         self.write("sces/publication.json", {"release": "synthetic-fixture"})
+        path = "sces/releases/synthetic-fixture/claims.json"
+        rows = sorted(payload, key=lambda row: row["claim"]["id"])
+        raw = _canonical(rows)
         report = {
             "repository": "software-commons/license-index", "dataset": "license-index",
             "schema_version": "1.0.0", "synthetic": False, "source_commit": frozen,
+            "release": "synthetic-fixture", "policy_sha256": POLICY_DIGEST,
+            "claims": [{k: row["claim"][k] for k in ("kind", "id", "revision")} for row in rows],
+            "artifacts": [{"path": path, "sha256": sha256(raw).hexdigest()}],
         }
         self.write("sces/releases/synthetic-fixture/qualification.json", report)
-        self.write("sces/releases/synthetic-fixture/claims.json", payload)
+        (self.root / path).write_bytes(raw)
         return report
 
     def spdx_admission(self, identifier="MIT", revision=SOURCE, release="3.2.0", *, kind="license",
@@ -389,6 +396,33 @@ class GitHistoryTests(unittest.TestCase):
                 with patch("tools.qualification._validate_policy"):
                     with self.assertRaisesRegex(DataError, "candidate|provenance|origin"):
                         qualified(Catalog(self.root), self.root)
+
+    def test_multipart_admission_binds_entities_across_parts_and_rejects_damaged_bytes(self):
+        self.write(f"registry/candidates/{OTHER[:2]}/{OTHER}.json", self.spdx_lead())
+        payload = sorted(self.spdx_admission(), key=lambda row: row["claim"]["id"])
+        self.commit("Freeze the exact crosswalk and identity")
+        report = self.select_fixture(self.git("rev-parse", "HEAD").strip(), payload)
+        stem = "sces/releases/synthetic-fixture"
+        (self.root / stem / "claims.json").unlink()
+        report.update(release="synthetic-fixture", policy_sha256=PROPOSED_PARTS_POLICY, artifacts=[], claims=[])
+        cap = 0
+        for n, row in enumerate(payload, 1):
+            path = f"{stem}/claims-{n:04d}.json"
+            raw = _canonical([row])
+            cap = max(cap, len(raw))
+            (self.root / path).write_bytes(raw)
+            report["artifacts"].append({"path": path, "sha256": sha256(raw).hexdigest()})
+            report["claims"].append({k: row["claim"][k] for k in ("kind", "id", "revision")})
+        self.write(f"{stem}/qualification.json", report)
+        with patch("tools.qualification._validate_policy"):
+            with self.assertRaisesRegex(DataError, "policy pin"):
+                qualified(Catalog(self.root), self.root)
+            with (patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+                  patch("tools.qualification._CLAIM_PART_BYTES", cap)):
+                self.assertEqual(qualified(Catalog(self.root), self.root), (report, payload))
+                (self.root / path).write_bytes(b"[]\n")
+                with self.assertRaisesRegex(DataError, "digest mismatch"):
+                    qualified(Catalog(self.root), self.root)
 
     def test_active_admission_rejects_an_unrelated_exported_candidate_id(self):
         self.write(f"registry/candidates/{OTHER[:2]}/{OTHER}.json", self.spdx_lead())
