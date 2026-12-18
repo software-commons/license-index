@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from tools.sces_batched_git import BatchGit
 
@@ -33,6 +34,23 @@ class BatchGitTests(unittest.TestCase):
                 for name in ("one.json", "two.json", "one.json"):
                     expression = f"{commit}:sces/records/{name}"
                     self.assertEqual(batch(root, "show", expression), original(root, "show", expression))
+                listing = ("ls-tree", "-r", "-z", "--name-only", commit, "--",
+                           "sces/adoption.json", "sces/records", "sces/artifacts")
+                expression = f"{commit}:sces/records/one.json"
+                oid = git("rev-parse", expression).decode().strip()
+                for _ in range(2):
+                    self.assertEqual(batch(root, *listing), git(*listing))
+                    with patch.object(batch, "blob", wraps=batch.blob) as read:
+                        self.assertEqual(batch(root, "show", expression), git("show", expression))
+                        read.assert_called_once_with(oid)
+                with patch.object(batch, "blob", return_value=b"wrong"):
+                    with self.assertRaisesRegex(RuntimeError, "identity mismatch"):
+                        batch(root, "show", expression)
+                with patch.object(batch, "original", side_effect=[git(*listing), b""]):
+                    with self.assertRaisesRegex(RuntimeError, "inconsistent"):
+                        batch(root, *listing)
+                self.assertIsNone(batch.index_commit)
+                batch(root, *listing)
                 before = len(calls)
                 with self.assertRaises(subprocess.CalledProcessError):
                     batch(root, "show", f"{commit}:sces/records/missing.json")
