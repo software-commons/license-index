@@ -890,7 +890,7 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
         if not packages:
             _print_line("No matching term. No applicability confirmed.")
             return None
-    for number, package in enumerate(packages, 1):
+    def show_term(number, package):
         edition = package["edition"] or "unspecified"
         _print_line(f"  {number}. {package['example']} (edition {edition}) — {package['claim']['id']}@"
                     f"{package['claim']['revision']}")
@@ -906,17 +906,28 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
             _print_line("     • " + condition)
         if package["provenance"]:
             _print_line("     Source: " + package["provenance"])
-    reply = _read_line("Exact term number, or 0 if unconfirmed:")
-    require(reply.isdecimal() and len(reply) <= 32 and 0 <= int(reply) <= len(packages),
-            "choose a listed term or 0")
-    if int(reply) == 0:
+
+    for number, package in enumerate(packages, 1):
+        show_term(number, package)
+    reply = _read_line("Exact term number(s) separated by commas, or 0 if unconfirmed:")
+    if reply.isdecimal() and len(reply) <= 32 and int(reply) == 0:
         return None
-    package = packages[int(reply) - 1]
-    answer = _read_line("Do the exact scope and every condition above apply here? [y/N]").casefold()
-    require(answer in {"", "y", "yes", "n", "no"}, "answer yes or no")
-    if answer not in {"y", "yes"}:
-        return None
-    return {key: package[key] for key in ("claim", "conditions", "context")} | {"confirmed": True}
+    entries = [item.strip() for item in reply.split(",")]
+    require(all(item.isdecimal() and len(item) <= 32 and 1 <= int(item) <= len(packages)
+                for item in entries), "choose a listed term or 0")
+    numbers = [int(item) for item in entries]
+    require(len(set(numbers)) == len(numbers), "choose each term only once")
+    confirmed = []
+    for number in numbers:
+        package = packages[number - 1]
+        if len(packages) > 1:
+            show_term(number, package)
+        answer = _read_line("Do the exact scope and every condition above apply here? [y/N]").casefold()
+        require(answer in {"", "y", "yes", "n", "no"}, "answer yes or no")
+        if answer in {"y", "yes"}:
+            confirmed.append({key: package[key] for key in ("claim", "conditions", "context")}
+                             | {"confirmed": True})
+    return confirmed[0] if len(confirmed) == 1 else confirmed or None
 
 
 def _attach_text_options(catalog, view, provenance):

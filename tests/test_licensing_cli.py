@@ -2243,6 +2243,28 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(confirmed["claim"]["id"], "term-4")
         self.assertEqual(set(confirmed), {"claim", "conditions", "context", "confirmed"})
 
+        with (patch("tools.licensing_cli._read_line", side_effect=["Example", "2, 4, 6", "y", "", "yes"]),
+              patch("tools.licensing_cli._print_line")):
+            selected = _confirm_scoped_conflict(snapshot, key)
+        self.assertEqual([item["claim"]["id"] for item in selected], ["term-1", "term-5"])
+        session = SelectionSession(snapshot)
+        session.answer(key, "permit", strength="mandatory", applicability_confirmation=selected)
+        def excluded(current):
+            return {row["id"] for row in current.inspect_candidates() if row["tier"] == "excluded"}
+        self.assertEqual(excluded(session), {"id-1", "id-5"})
+        replay = SelectionSession.from_saved(snapshot, session.result())
+        self.assertEqual(excluded(replay), excluded(session))
+        for invalid in ([], [selected[0]] * 2, [selected[0], dict(selected[1], confirmed=False)]):
+            with self.assertRaises(DataError):
+                session.revise(key, "permit", applicability_confirmation=invalid)
+            self.assertEqual(excluded(session), {"id-1", "id-5"})
+        selected[1]["conditions"].append("unverified extra")
+        self.assertEqual(excluded(session), {"id-1", "id-5"})
+        session.revise(key, "permit", applicability_confirmation=selected)
+        self.assertEqual(excluded(session), {"id-1"})
+        session.revise(key, "permit")
+        self.assertFalse(excluded(session))
+
     def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
         from tools.licensing_cli import _confirm_scoped_conflict
 

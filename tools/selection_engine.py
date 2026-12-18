@@ -74,7 +74,7 @@ class SelectionAnswer:
     context: Mapping[str, str] = field(default_factory=dict)
     context_actions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     direction: str | None = None
-    applicability_confirmation: Mapping[str, object] | None = None
+    applicability_confirmation: Mapping[str, object] | list[dict] | None = None
 
     def to_dict(self):
         return {
@@ -83,7 +83,7 @@ class SelectionAnswer:
             "context": dict(self.context),
             "context_actions": {key: list(values)
                                 for key, values in self.context_actions.items()},
-            "applicability_confirmation": self.applicability_confirmation,
+            "applicability_confirmation": deepcopy(self.applicability_confirmation),
         }
 
 
@@ -119,6 +119,8 @@ def _confirmable_conflict(fact, state):
 
 def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     confirmation = answer.applicability_confirmation
+    if isinstance(confirmation, list):
+        confirmation = next((row for row in confirmation if row["claim"] == fact.claim), None)
     confirmed = (_confirmable_conflict(fact, answer.state)
                  and answer.strength == "mandatory"
                  and confirmation is not None and confirmation["claim"] == fact.claim
@@ -490,15 +492,29 @@ class SelectionSession:
                     and all(isinstance(item, str) and item for item in rejected),
                     "invalid applicability actions")
             normalized_actions[key] = tuple(sorted(set(rejected)))
-        if applicability_confirmation is not None:
+        multiple = isinstance(applicability_confirmation, list)
+        confirmations = (applicability_confirmation if multiple else
+                         [] if applicability_confirmation is None else [applicability_confirmation])
+        require(not multiple or bool(confirmations), "empty applicability confirmation list")
+        checked = []
+        seen_claims = set()
+        if confirmations:
+            eligible_claims = {
+                (fact.claim["id"], fact.claim["revision"])
+                for candidate in self.snapshot.candidates
+                if candidate.kind == "license" and candidate.state == "active"
+                for fact in candidate.facts.get(attribute_id, ())
+                if fact.qualification in {"selected-sces", "synthetic"}
+                and _confirmable_conflict(fact, state)}
+        for confirmation in confirmations:
             require(state in {"permit", "require", "prohibit"} and strength == "mandatory"
-                    and isinstance(applicability_confirmation, dict)
-                    and applicability_confirmation.keys() == {"claim", "conditions", "context", "confirmed"}
-                    and applicability_confirmation["confirmed"] is True,
+                    and isinstance(confirmation, dict)
+                    and confirmation.keys() == {"claim", "conditions", "context", "confirmed"}
+                    and confirmation["confirmed"] is True,
                     "applicability confirmation requires a mandatory permission, duty or prohibition")
-            claim = applicability_confirmation["claim"]
-            checked_conditions = applicability_confirmation["conditions"]
-            checked_context = applicability_confirmation["context"]
+            claim = confirmation["claim"]
+            checked_conditions = confirmation["conditions"]
+            checked_context = confirmation["context"]
             require(isinstance(claim, dict) and claim.keys() == {"kind", "id", "revision"}
                     and claim["kind"] == "claim" and isinstance(claim["id"], str)
                     and type(claim["revision"]) is int and claim["revision"] > 0
@@ -509,13 +525,14 @@ class SelectionSession:
                     and all(isinstance(key, str) and key and isinstance(value, str) and value
                             for key, value in checked_context.items()),
                     "invalid applicability confirmation")
-            require(any(fact.claim == claim and _confirmable_conflict(fact, state)
-                        for candidate in self.snapshot.candidates
-                        if candidate.kind == "license" and candidate.state == "active"
-                        for fact in candidate.facts.get(attribute_id, ())),
+            identity = (claim["id"], claim["revision"])
+            require(identity in eligible_claims,
                     "applicability confirmation does not identify a confirmable conflict")
-            applicability_confirmation = {"claim": dict(claim), "conditions": list(checked_conditions),
-                                          "context": dict(checked_context), "confirmed": True}
+            require(identity not in seen_claims, "duplicate applicability confirmation")
+            seen_claims.add(identity)
+            checked.append({"claim": dict(claim), "conditions": list(checked_conditions),
+                            "context": dict(checked_context), "confirmed": True})
+        applicability_confirmation = checked if multiple else (checked[0] if checked else None)
         previous = self.answers.get(attribute_id)
         self.answers[attribute_id] = SelectionAnswer(
             attribute_id, state, strength, tuple(conditions), dict(context),

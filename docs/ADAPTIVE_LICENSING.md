@@ -206,6 +206,18 @@ confirm again. Mere silence, archived observations and unresolved findings canno
 confirmed as an explicit absence. A confirmed conflict can exclude the edition unless
 another potentially applicable finding leaves the outcome unresolved.
 
+To review several opposing terms for the same question, enter their displayed
+numbers separated by commas, such as `2, 4, 6`. Choose shows each selected
+term again and asks separately whether it applies. Press Enter to leave
+that term unconfirmed. Other terms you explicitly confirm remain recorded.
+Revising the answer clears all its prior confirmations.
+
+For machine input, `applicability_confirmation` accepts one confirmation
+object or a nonempty array of them. Each must identify a distinct claim
+revision and include its own conditions, context and explicit confirmation.
+Choose checks each against the corresponding finding. A confirmation for
+one edition cannot resolve another edition's conditions.
+
 ### Find existing terms while drafting
 
 Generate searches the active license profiles for the same recorded choices as your draft.
