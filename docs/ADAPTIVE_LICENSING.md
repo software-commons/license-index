@@ -418,6 +418,31 @@ The long-term coverage target is a dynamic questionnaire and qualified construct
 
 Qualification of this target requires an independently reviewed per-license decision vector, exact scope and edition mapping, clause coverage, contradiction and interaction tests, generated-text comparison, and a recorded disposition for every unsupported or ambiguous provision. Measure both expressible decisions and safely constructible text; a questionnaire answer alone does not establish draft coverage. A supported semantic match is a claim about the mapped decisions and conditions within reviewed bounds. It is not, by itself, a claim of legal equivalence, enforceability, compatibility, SPDX recognition, or approval. Such external claims require their own evidence and qualification. The current versioned catalogs and data-driven sessions admit new attributes and clauses without changing the core questioning or composition algorithms, while incomplete evidence remains explicit.
 
+## Measure gaps between license profiles and draft wording
+
+Run the inventory against the pinned policy and an explicit Generate scope.
+For the frozen 0.2.106 selection the full scope is shown below.
+
+    python -m tools.generation_coverage --policy PATH --context '{"activity":"copyright-use-and-distribution-with-coverage-statement","material":"one-offeror-entire-file-release-with-complete-copyright-authority","representation":"controlled-git-source-candidate","rights-holder":"requesting-individual-owner-to-rights-held"}'
+
+Compare the supplied context with `offered_scopes` before interpreting gaps.
+Each active edition contributes one cell per question. The report separates
+missing, unresolved, inapplicable, silent and multiple findings. For a single
+substantive finding, `no_direct_option` means the question lacks that exact
+state label. A parameterized question may still capture the intent.
+`no_expression` means no currently reusable clause in this scope advertises
+the pair. `label_only` calls for further investigation of the actual scope,
+conditions and interactions. Look up the edition and attribute in Choose
+to inspect the underlying claims.
+
+The local 0.2.106 replay found 746 matching labels across 543 editions and
+33 attributes. All 746 findings carried conditions. Another 4,567 cells
+lacked matching expressions and 18 conditional exception findings had no
+direct option. The largest wording gaps were conditional sharing of changes
+(315 editions), source redistribution (296) and binary redistribution (291).
+These counts overlap across editions. They measure research needs and cannot
+establish how many licenses Generate can reproduce.
+
 ## Revisiting a draft decision
 
 Generate asks you to resolve a matching contradiction before collecting

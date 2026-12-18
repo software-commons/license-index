@@ -210,6 +210,30 @@ class InherentPermissionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "inherent permission"):
             validate_generated_package(pkg, ROOT, library=current.library)
 
+class GenerationCoverageTests(unittest.TestCase):
+    def test_counts_cells_once_and_keeps_ambiguous_findings_out_of_gaps(self):
+        from tools.generation_coverage import measure
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "a", "name": "A", "facts": {
+                "usage": {"state": "permit", "conditions": ["credit"]},
+                "commercial_use": "prohibit", "warranty": "not_addressed"}},
+            {"id": "b", "name": "B", "facts": {
+                "usage": [{"state": "permit"}, {"state": "prohibit"}],
+                "commercial_use": "unresolved", "warranty": "explicit_absence"}},
+        ], revision=REVISION)
+        report = measure(snapshot, library(), {"material": "software"})
+        self.assertEqual(report["cell_counts"], {
+            "label_only": 1, "no_expression": 2, "multiple_findings": 1,
+            "not_addressed": 1, "unresolved": 1, "missing": 2})
+        self.assertEqual({row["attribute"] for row in report["gaps"]}, {"commercial_use", "warranty"})
+        self.assertTrue(report["profiles"][0]["cells"]["usage"]["findings"][0]["conditional"])
+        self.assertEqual(len(report["profiles"][1]["cells"]["usage"]["findings"]), 2)
+        self.assertEqual(measure(snapshot, library(), {"jurisdiction": "AU"})["available_expressions"], [])
+        with self.assertRaisesRegex(GenerationError, "revisions differ"):
+            measure(KnowledgeSnapshot.from_fixture(definitions(), [], revision="other"),
+                    library(), {"material": "software"})
+
+
 class OmissionCoverageTests(unittest.TestCase):
     def test_omission_requires_current_wording_in_the_requested_scope(self):
         reviewed = clause("limited", "Synthetic grant without warranty terms.",
