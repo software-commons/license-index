@@ -1346,17 +1346,30 @@ def _show_generation_question(question, session):
             _print_line("     " + consequence)
 
 
+def _draft_comparison_choices(spec, definitions):
+    """Expand intentional category omissions for comparison only."""
+    choices = [row for row in spec["decisions"] if row["decision"] != "no_preference"]
+    omitted = {row["category"] for row in spec.get("category_decisions", ())
+               if row["decision"] == "explicit_absence"}
+    if not omitted:
+        return choices
+    affected = [item for item in definitions if item.category in omitted]
+    require({item.category for item in affected} == omitted,
+            "draft omission has no corresponding comparison attributes")
+    require(not {item.id for item in affected}.intersection(row["attribute"] for row in choices),
+            "draft comparison has an individual choice in an omitted category")
+    return choices + [{"attribute": item.id, "decision": "explicit_absence",
+                       "parameters": {}, "omitted_category": item.category}
+                      for item in affected]
+
+
 def _draft_comparison_candidates(snapshot, spec):
     """Find editions worth inspecting, without creating an equivalence record."""
     require(snapshot.revision == spec["knowledge_revision"],
             "draft and search use different knowledge releases")
-    decisions = {r["attribute"]: r["decision"] for r in spec["decisions"]
-                 if r["decision"] != "no_preference"}
-    # Category omissions include follow-up questions outside active decisions.
-    # Do not silently drop those constraints or any structured parameters.
-    if (not decisions or any(r["parameters"] for r in spec["decisions"])
-            or any(r["decision"] == "explicit_absence"
-                   for r in spec["category_decisions"])):
+    choices = _draft_comparison_choices(spec, snapshot.definitions)
+    decisions = {r["attribute"]: r["decision"] for r in choices}
+    if not decisions or any(r["parameters"] for r in choices):
         return None
     rows = []
     for candidate in snapshot.candidates:
@@ -1399,21 +1412,25 @@ def _format_draft_candidates(report):
     return "\n".join(lines)
 
 
-def _compare_generation_profile(spec, profile):
+def _compare_generation_profile(spec, profile, definitions=()):
     """Keep every scoped observation separate from the requested draft choices."""
     require(spec["knowledge_revision"] == profile["knowledge_revision"],
             "draft and comparison profile use different knowledge releases")
     cells = {cell["attribute_id"]: cell for cell in profile["cells"]}
     rows = []
-    for decision in spec["decisions"]:
+    for decision in _draft_comparison_choices(spec, definitions):
         key = decision["attribute"]
         require(key in cells, f"unknown draft comparison attribute: {key}")
         cell = cells[key]
-        rows.append({**cell, "draft_decision": decision["decision"],
-                     "draft_parameters": decision["parameters"]})
+        row = {**cell, "draft_decision": decision["decision"],
+               "draft_parameters": decision["parameters"]}
+        if "omitted_category" in decision:
+            row["omitted_category"] = decision["omitted_category"]
+        rows.append(row)
     return {**{k: v for k, v in profile.items() if k not in {"cells", "coverage_note"}},
             "draft_context": spec["context"], "decisions": rows,
-            "note": "Only explicit draft decisions are compared. Check each scope, condition "
+            "note": "Explicit choices include every attribute in a deliberately omitted category. "
+                    "Check each scope, condition "
                     "and limitation. Equal labels do not establish equivalence, compatibility "
                     "or permission to reuse wording."}
 
@@ -1421,11 +1438,18 @@ def _compare_generation_profile(spec, profile):
 def _format_generation_profile(comparison):
     view = _terminal_safe_data(comparison)
     lines = [f"Draft comparison with {view['name']} [{view['candidate_id']}]",
+             f"Edition: {view.get('edition') or 'unspecified'}",
+             f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
+             "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
+    if view.get("question_vocabulary_qualification") == "frozen-source-unselected":
+        lines.append("The question wording has no selected SCES claim of its own.")
     if not view["decisions"]:
         lines.append("No explicit draft decisions to compare yet.")
     for row in view["decisions"]:
         lines.append(f"{row['question']} [{row['attribute_id']}]")
+        if "omitted_category" in row:
+            lines.append(f"  You asked to omit the entire {row['omitted_category']} category.")
         parameters = row["draft_parameters"]
         lines.append("  Draft: " + row["draft_decision"]
                      + (" " + json.dumps(parameters, ensure_ascii=False) if parameters else ""))
@@ -1433,6 +1457,10 @@ def _format_generation_profile(comparison):
             lines.append("  No recorded finding for this question.")
         for fact in row["facts"]:
             lines.append("  Recorded: " + fact["state"] + " " + fact.get("statement", ""))
+            for label, ref in (("Source", fact.get("claim")),
+                               ("Mapping", fact.get("projection", {}).get("mapping_claim"))):
+                if ref:
+                    lines.append(f"    {label}: {ref['id']}@{ref['revision']}")
             for field in ("scope", "applicability", "conditions", "limitations"):
                 if fact.get(field):
                     lines.append("    " + field + ": " + json.dumps(fact[field], ensure_ascii=False))
@@ -1601,7 +1629,8 @@ def generate_command(catalog, args):
     if candidates:
         result["comparison_candidates"] = candidates
     if profile is not None:
-        result["profile_comparison"] = _compare_generation_profile(package["license.json"], profile)
+        result["profile_comparison"] = _compare_generation_profile(
+            package["license.json"], profile, snapshot.definitions)
     if args.write:
         target = args.archive if args.archive is not None else args.output
         result["installation"] = session.install_archive(

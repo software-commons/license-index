@@ -2007,6 +2007,45 @@ class LicensingCliTests(unittest.TestCase):
         with self.assertRaises(DataError):
             search()
 
+    def test_generate_compares_category_omission_including_inactive_followups(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        complete = {"termination_for_breach": "explicit_absence",
+                    "reinstatement_after_cure": "explicit_absence"}
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (
+            {"id": "all", "name": "All", "facts": complete},
+            {"id": "partial", "name": "Partial",
+             "facts": {"termination_for_breach": "explicit_absence"}},
+            {"id": "silent", "name": "Silent",
+             "facts": {**complete, "reinstatement_after_cure": "not_addressed"}},
+            {"id": "unknown", "name": "Unknown",
+             "facts": {**complete, "reinstatement_after_cure": "unresolved"}},
+        ), revision=REVISION)
+        actions = [{"question_id": "category:termination", "decision": "explicit_absence"},
+                   {"question_id": "category:usage", "decision": "no_preference"}]
+        args = parser().parse_args(["generate", "--answers", "choices.json",
+                                    "--compare-profile", "partial"])
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            compared, human = generate_command(SimpleNamespace(root=ROOT), args)
+            args.compare_profile = None
+            plain, _ = generate_command(SimpleNamespace(root=ROOT), args)
+        report = compared.pop("profile_comparison")
+        self.assertEqual(compared, plain)
+        self.assertEqual(plain["package"]["license.json"]["decisions"], [])
+        self.assertEqual(plain["package"]["existing_alternatives"], [])
+        search = plain["comparison_candidates"]
+        self.assertEqual(search["attributes"], sorted(complete))
+        self.assertEqual([row["id"] for row in search["profiles"]], ["all"])
+        cells = {row["attribute_id"]: row for row in report["decisions"]}
+        self.assertEqual(set(cells), set(complete))
+        self.assertEqual(cells["reinstatement_after_cure"]["facts"], [])
+        for cell in cells.values():
+            self.assertEqual(cell["omitted_category"], "termination")
+            self.assertEqual(cell["draft_decision"], "explicit_absence")
+        self.assertIn("omit the entire termination category", human)
+        self.assertIn("No recorded finding", human)
+
     def test_generate_compares_active_decisions_without_changing_package(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (
@@ -2038,6 +2077,8 @@ class LicensingCliTests(unittest.TestCase):
         from tools.licensing_cli import _compare_generation_profile, _format_generation_profile
 
         facts = [{"state": "conditional", "conditions": ["retain credit"],
+                  "claim": {"id": "credit-source", "revision": 2},
+                  "projection": {"mapping_claim": {"id": "credit-map", "revision": 1}},
                   "applicability": {"activity": "distribution"}},
                  {"state": "unresolved", "limitations": ["other material"]}]
         profile = {"knowledge_revision": REVISION, "candidate_id": "x", "name": "Example",
@@ -2054,6 +2095,7 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(second["facts"], [])
         human = _format_generation_profile(report)
         for expected in ("a different credit", "retain credit", "other material",
+                         'Draft scope: {"material": "draft"}', "credit-source@2", "credit-map@1",
                          "No recorded finding", "distribution"):
             self.assertIn(expected, human)
         with self.assertRaisesRegex(DataError, "different knowledge releases"):

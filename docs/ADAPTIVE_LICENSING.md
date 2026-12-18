@@ -179,8 +179,8 @@ Preview the evidence before installing anything.
 Check the listed scope dimensions and conditions. Matching labels do not resolve
 differences in triggers, coverage, context, other obligations or unanswered questions.
 The search skips missing or multiple findings for any requested decision. It also skips
-the search entirely when no substantive choice has been made, a category is explicitly
-omitted or a decision has parameters. In these cases you can still compare an individual
+the search entirely when no substantive choice has been made or a decision has
+parameters. In these cases you can still compare an individual
 profile. An empty search leaves compatibility undetermined.
 Offline observations remain unverified. The search cannot authorize text reuse.
 Only a separately qualified equivalence record can produce an existing alternative
@@ -192,7 +192,15 @@ Use an active canonical ID from Choose to inspect an existing edition before ins
 
     license-index generate --policy PATH --answers draft-answers.json --compare-profile CANONICAL_ID --json
 
-The optional `profile_comparison` shows each explicit decision and its parameters beside every recorded finding for that question, including the applicable scope, limitations and evidence references. It retains conflicting observations separately and shows gaps even when the draft is incomplete or unsupported. Skipped and inactive decisions are excluded. The candidate totals describe the entire license profile.
+The optional `profile_comparison` shows each explicit decision and its parameters beside every recorded finding for that question, including the applicable scope, limitations and evidence references. It retains conflicting observations separately and shows gaps even when the draft is incomplete or unsupported. The candidate totals describe the entire license profile.
+
+Choosing **No preference** skips the category. Deliberately omitting a category
+compares every attribute in it, including follow-ups that would otherwise be
+inactive. Each affected comparison row names the `omitted_category`. For example,
+omitting termination also asks the search to check reinstatement after cure.
+Each affected attribute needs a single recorded `explicit_absence` finding to
+appear in the discovery results. Missing evidence and textual silence cannot
+satisfy that request. The specification retains the original category decision.
 
 Matching labels alone establish neither legal equivalence nor authorization to copy wording. Review the material, activity and conditions for each finding. The comparison does not alter the draft, its ZIP digest, or the qualified alternatives in the package. Offline observations carry the archive's verification limits.
 
