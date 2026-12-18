@@ -511,11 +511,16 @@ class SelectionSession:
         return progress
 
     def _context_values(self, attribute_id: str, *, ignore_context=False,
-                        revising_dimension=None) -> dict[str, set[str]]:
+                        revising_dimension=None, excluded_ids=None) -> dict[str, set[str]]:
         """Qualified scope values in candidates not excluded by other answers."""
         active = self._active_answers()
         require(not (ignore_context and revising_dimension is not None),
                 "invalid applicability revision probe")
+        if excluded_ids is not None:
+            # Only current answers have scored tiers. Revision menus withdraw
+            # an answer and must recompute eligibility with that change.
+            require(not ignore_context and revising_dimension is None,
+                    "revision requires a fresh eligibility check")
         if ignore_context or revising_dimension is not None:
             # Revision choices must remain available when this very answer
             # excluded the only candidate carrying the scoped fact. Keep
@@ -544,8 +549,11 @@ class SelectionSession:
             facts = candidate.facts.get(attribute_id)
             if not facts or candidate.kind != "license" or candidate.state != "active":
                 continue
-            if any(_evaluate_one(candidate, requirement, include_evidence=False)["outcome"] == "conflict"
-                   for requirement in mandatory):
+            if excluded_ids is not None:
+                if candidate.id in excluded_ids:
+                    continue
+            elif any(_evaluate_one(candidate, requirement, include_evidence=False)["outcome"]
+                     == "conflict" for requirement in mandatory):
                 continue
             for fact in facts:
                 if fact.state in {"unresolved", "not_addressed"}:
@@ -660,11 +668,13 @@ class SelectionSession:
         })
         return progress
 
-    def _next_applicability_question(self):
+    def _next_applicability_question(self, records=None):
+        excluded = (None if records is None else
+                    {row["id"] for row in records if row["tier"] == "excluded"})
         for attribute_id, answer in self._active_answers().items():
             if answer.state == "no_preference":
                 continue
-            values = self._context_values(attribute_id)
+            values = self._context_values(attribute_id, excluded_ids=excluded)
             pending = [(dimension, options) for dimension, options in values.items()
                        if dimension not in answer.context
                        and (attribute_id, dimension) not in self.context_skips]
@@ -1018,7 +1028,7 @@ class SelectionSession:
         return self._next_question(None)
 
     def _next_question(self, records):
-        applicability = self._next_applicability_question()
+        applicability = self._next_applicability_question(records)
         if applicability is not None:
             return applicability
         active = self._active_answers()

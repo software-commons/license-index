@@ -1235,6 +1235,37 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_progress_reuses_only_current_mandatory_exclusions(self):
+        from tools import selection_engine
+
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("copy"), definition("use")), [
+                {"id": label, "name": label, "facts": {
+                    "copy": state, "use": {
+                        "state": "permit", "applicability": {"activity": label}}}}
+                for label, state in (("internal", "permit"), ("external", "prohibit"))
+            ])
+        session = SelectionSession(snapshot)
+        session.answer("copy", "permit", strength="mandatory")
+        session.answer("use", "permit", strength="mandatory")
+        for choice in ("permit", "prohibit", "permit"):
+            session.revise("copy", choice, strength="mandatory")
+            records = session._candidate_records(include_evidence=False)
+            # The separate action menu can withdraw the use answer. Only
+            # the current menu can reuse the existing exclusion decisions.
+            with patch.object(selection_engine, "_evaluate_one",
+                              wraps=selection_engine._evaluate_one) as evaluate:
+                question = session._next_question(records)
+                self.assertTrue(all(call.args[1].attribute_id != "use"
+                                    for call in evaluate.call_args_list))
+            self.assertEqual(question, session.next_question())
+            self.assertIn("internal" if choice == "permit" else "external",
+                          question["options"])
+            self.assertNotIn("external" if choice == "permit" else "internal",
+                             question["options"])
+        session.remove("copy")
+        self.assertTrue({"internal", "external"} <= set(session.next_question()["options"]))
+
     def test_top_evidence_ties_include_unshown_candidates_and_ignore_identity(self):
         from tools.licensing_cli import _format_selection
         candidates = [{"id": f"id-{i}", "name": f"Candidate {i}", "edition": str(i),
