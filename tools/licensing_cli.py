@@ -1261,21 +1261,8 @@ def _generation_wording_hint(question, session):
     """Report clause inventory without predicting a successful composition."""
     if question["kind"] != "attribute":
         return None
-    from .clause_library import _selected_scope_applies
-
-    context = session.context
-    dimensions = set(context)
-    if context.get("material") == "software":
-        dimensions.discard("material")
-    choices = set()
-    with session.library.composition_guard():
-        for row in session.library.clauses.values():
-            if (not all(context.get(k) == v for k, v in row["applicability"].items())
-                    or not _selected_scope_applies(row["selected_scope"], context)
-                    or dimensions - row["applicability"].keys() - row["selected_scope"].keys()
-                    or not session.library._reuse_current(row)):
-                continue
-            choices.update(state for key, state in row["expresses"] if key == question["id"])
+    choices = {state for key, state in session.library.available_expressions(session.context)
+               if key == question["id"]}
     labels = [question.get("option_labels", {}).get(
         option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         for option in question["options"] if option in choices]

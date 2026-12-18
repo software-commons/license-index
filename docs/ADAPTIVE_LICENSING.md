@@ -206,6 +206,11 @@ Choose **No preference** to leave a question open. Choose **Omit** only if the d
 
 A clause can carry additional duties in its text. A missing attribute in its catalog entry gives no assurance that a duty is absent. Generate therefore requires a matching qualified `explicit_absence` expression in the applicable composition for each intentional omission. The current v23 catalog has none. For example, the grant includes a changed-file notice, so asking to omit change notices must withhold the draft. Check `review.json` under `unsupported_provisions` and the next question's `question_ids` to locate choices for revision. Keep the specification if those choices are essential. A skip is appropriate only if the provision can be left open.
 
+Generate checks omission requests immediately against wording available
+for the chosen scope and current reuse rights. A category warning lists
+the uncovered attribute IDs. A warning can disappear when you revise a
+choice. The final composition still has to satisfy all choices together.
+
 ## Reproduce the Choose comparison
 
 Run from the repository root with the adopted policy checkout. The command

@@ -211,6 +211,35 @@ class InherentPermissionTests(unittest.TestCase):
             validate_generated_package(pkg, ROOT, library=current.library)
 
 class OmissionCoverageTests(unittest.TestCase):
+    def test_omission_requires_current_wording_in_the_requested_scope(self):
+        reviewed = clause("limited", "Synthetic grant without warranty terms.",
+                          [("usage", "permit"), ("warranty", "explicit_absence")], order=80)
+        catalog = library(extra_clauses=[reviewed])
+        for context, current in (({"jurisdiction": "AU"}, True), ({}, False), ({}, True)):
+            with self.subTest(context=context, current=current), patch.object(
+                    ClauseLibrary, "_reuse_current", return_value=current):
+                s = GenerationSession(definitions(), catalog, context=context,
+                                      knowledge_revision=REVISION, allow_synthetic=True)
+                update = s.answer("category:warranty", "explicit_absence")
+                warnings = [item for item in update["new_notifications"]
+                            if item["id"] == "unverified-omission-category-warranty"]
+                self.assertEqual(len(warnings), int(bool(context) or not current))
+                if warnings:
+                    self.assertIn("in this scope", warnings[0]["message"])
+                    self.assertIn("omission of warranty.", warnings[0]["message"])
+                    self.assertNotIn(warnings[0], s.revise(
+                        "category:warranty", "explicit_absence")["new_notifications"])
+
+    def test_category_warning_identifies_only_missing_omissions(self):
+        reviewed = clause("limited", "Synthetic grant without commercial use terms.",
+                          [("usage", "permit"), ("commercial_use", "explicit_absence")], order=80)
+        s = session(extra_clauses=[reviewed])
+        update = s.answer("category:commercial", "explicit_absence")
+        warning, = [item for item in update["new_notifications"]
+                    if item["id"] == "unverified-omission-category-commercial"]
+        self.assertIn("commercial_redistribution", warning["message"])
+        self.assertNotIn("commercial_use", warning["message"])
+
     def test_unverified_omission_does_not_silently_become_a_skip(self):
         for question in ("warranty", "category:warranty"):
             with self.subTest(question=question):

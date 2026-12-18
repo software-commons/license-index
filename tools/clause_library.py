@@ -1133,6 +1133,12 @@ class ClauseLibrary:
                     and self._reuse_current(row)):
                 yield row
 
+    def available_expressions(self, context):
+        """Return current in-scope choices without promising joint composition."""
+        with self.composition_guard():
+            return frozenset(pair for row in self._applicable_wordings(context)
+                             for pair in row["expresses"])
+
     def linked_decisions(self, pair, decisions, context):
         """Explain common wording constraints, without selecting a clause or changing answers."""
         common = None

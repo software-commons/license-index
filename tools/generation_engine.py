@@ -1027,8 +1027,8 @@ class GenerationSession:
                               "message": "Review the boundaries and practical effect of this AI-use restriction.",
                               "qualification": "procedural-uncertainty"})
         # Missing metadata cannot establish absence. Report catalog gaps
-        # immediately, once per decision. Scope, expiry and compatibility
-        # remain the responsibility of the final composition check.
+        # immediately, once per decision. Composition still checks joint
+        # compatibility and rechecks reuse at the time of rendering.
         omitted = {definition.id: (
             f"category:{definition.category}"
             if self.category_answers.get(definition.category) == "explicit_absence"
@@ -1037,14 +1037,20 @@ class GenerationSession:
             if decisions.get(definition.id) == "explicit_absence"
             or self.category_answers.get(definition.category) == "explicit_absence"}
         if omitted:
-            recorded = {attribute for row in self.library.clauses.values()
-                        for attribute, state in row["expresses"] if state == "explicit_absence"}
-            for target in sorted({omitted[key] for key in omitted.keys() - recorded}):
+            recorded = {attribute for attribute, state in self.library.available_expressions(self.context)
+                        if state == "explicit_absence"}
+            missing = omitted.keys() - recorded
+            for target in sorted({omitted[key] for key in missing}):
                 label = target.removeprefix("category:").replace("_", " ")
+                if target.startswith("category:"):
+                    attributes = sorted(key for key in missing if omitted[key] == target)
+                    if attributes != [label]:
+                        label += " (" + ", ".join(attributes) + ")"
                 risks.append({
                     "id": "unverified-omission-" + target.replace(":", "-"),
                     "kind": "risk", "qualification": "procedural-uncertainty",
-                    "message": (f"The catalog lacks evidence for the requested omission of {label}. "
+                    "message": ("No currently reusable wording in this scope supports "
+                                f"the requested omission of {label}. "
                                 "You can keep this specification, but a draft cannot be issued "
                                 "with that choice. No preference leaves the question open."),
                 })
