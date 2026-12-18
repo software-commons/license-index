@@ -6,7 +6,7 @@
   "crosswalks": [
     {
       "claim": {
-        "id": "publisher-dl-de-zero-2-0-20261217-correspondence",
+        "id": "publisher-dl-de-zero-2-0-20261218-correspondence",
         "kind": "claim",
         "revision": 1
       },
@@ -25,7 +25,7 @@
   ],
   "id": "426e4d2d80c148559ded6c9173c1a777",
   "identity_claim": {
-    "id": "publisher-dl-de-zero-2-0-20261217-identity",
+    "id": "publisher-dl-de-zero-2-0-20261218-identity",
     "kind": "claim",
     "revision": 1
   },

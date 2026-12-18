@@ -6,7 +6,7 @@
   "crosswalks": [
     {
       "claim": {
-        "id": "publisher-ogc-software-1-0-20261217-correspondence",
+        "id": "publisher-ogc-software-1-0-20261218-correspondence",
         "kind": "claim",
         "revision": 1
       },
@@ -25,7 +25,7 @@
   ],
   "id": "a8078e6ff7dd444dab6203c96f20e437",
   "identity_claim": {
-    "id": "publisher-ogc-software-1-0-20261217-identity",
+    "id": "publisher-ogc-software-1-0-20261218-identity",
     "kind": "claim",
     "revision": 1
   },
