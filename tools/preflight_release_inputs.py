@@ -12,7 +12,7 @@ from pathlib import Path
 
 from tools.distribution import validate_licensing_inputs
 from tools.preflight_claims import read_release
-from tools.qualification import _blob_hash, _canonical, _exact_file, _git, _git_blobs
+from tools.qualification import _bind_payload, _blob_hash, _canonical, _exact_file, _git, _git_blobs
 from tools.records import Catalog, DataError, decode, encode, local_path
 
 
@@ -36,6 +36,11 @@ def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
     if _canonical(sorted(publication["claims"], key=lambda row: row["id"])) != _canonical(report["claims"]):
         issues.append("selected-claim-identities")
     catalog = Catalog(root)
+    # A policy-valid claim can still fail the Index's exact field contract.
+    try:
+        _bind_payload(catalog.entities, claims)
+    except DataError as error:
+        issues.append("canonical-binding:" + str(error))
     # A newer release can reuse an older catalog. Bind its actual bytes and
     # validate the selected references against that catalog's own revision.
     try:

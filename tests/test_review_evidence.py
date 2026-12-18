@@ -150,6 +150,29 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "review summary"):
             inspect(self.root, source, changed, check_selection=True)
 
+    def test_stream_preflight_proposal_requires_opt_in_and_matching_pins(self):
+        from tools.preflight_review_graph import PROPOSED_PARTS_POLICY
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture()
+        path = "sces/adoption.json"
+        inputs[path] = _canonical(dict(decode(inputs[path]), policy_sha256=PROPOSED_PARTS_POLICY))
+        source = self.commit(inputs, "freeze proposed policy")
+        publication = make_publication(source)
+        mismatch = self.commit(publication, "inconsistent report pin")
+        with self.assertRaisesRegex(DataError, "invalid proposal report"):
+            inspect(self.root, source, mismatch, check_selection=True, proposed_parts=True)
+        path = RELEASE + "qualification.json"
+        report = dict(decode(publication[path]), policy_sha256=PROPOSED_PARTS_POLICY)
+        candidate = self.commit({path: _canonical(report)}, "consistent proposed report")
+        with self.assertRaisesRegex(DataError, "foreign or unpinned"):
+            inspect(self.root, source, candidate, check_selection=True)
+        with self.assertRaisesRegex(DataError, "require a selection"):
+            inspect(self.root, source, candidate, proposed_parts=True)
+        result = inspect(self.root, source, candidate, check_selection=True, proposed_parts=True)
+        self.assertFalse(result["authoritative"])
+        self.assertTrue(result["selection"]["proposed_parts"])
+        self.assertEqual(result["selection"]["claim_files"], 1)
+
     def test_stream_preflight_rejects_changed_adoption_bytes(self):
         from tools.preflight_review_stream import inspect
         inputs, make_publication = fixture()

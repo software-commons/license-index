@@ -35,7 +35,8 @@ class ClaimInputsTests(TestCase):
             artifacts.append({"path": path.relative_to(self.root).as_posix(),
                               "sha256": sha256(data).hexdigest()})
         report = {"release": "sample", "artifacts": artifacts,
-                  "claims": [row["claim"] for group in groups for row in group]}
+                  "claims": [{k: row["claim"][k] for k in ("kind", "id", "revision")}
+                             for group in groups for row in group]}
         self.report.write_bytes(_canonical(report))
         return report
 
@@ -91,6 +92,16 @@ class ClaimInputsTests(TestCase):
             read_release(self.root, "sample")
 
     def test_history_detects_same_size_selection_swap_and_catalog_error(self):
+        identity = "11111111111141118111111111111111"
+        ref = dict(self.rows[0]["claim"])
+        entity = dict(id=identity, kind="license", name="Example", state="active",
+                      identity_claim=ref, aliases=[], crosswalks=[], relations=[],
+                      candidate_ids=["22222222222242228222222222222222"])
+        for row in self.rows:
+            row["claim"].update(subject="e-" + identity, predicate="instrument-identity",
+                                value='{"kind":"license","name":"Example","state":"active"}',
+                                polarity="affirmative", modality="descriptive", scope={}, conditions=[])
+        self.rows[0]["claim"]["conditions"] = ["Lookup requires registry admission."]
         report = self.write(self.rows)
         publication = {"release": "sample", "source_commit": "a" * 40, "claims": report["claims"]}
         raw = _canonical(publication)
@@ -118,10 +129,13 @@ class ClaimInputsTests(TestCase):
               patch("tools.preflight_release_inputs._git_blobs", side_effect=[
                   {"sces/adoption.json": _blob_hash(b"frozen", "sha1")},
                   {**current, selection: _blob_hash(changed, "sha1")}, current])):
+            catalog.return_value.entities = {identity: entity}
             catalog.return_value.coverage.return_value = assessment
             result = inspect(self.root, "base")
         self.assertEqual(result["history_commits"], 2)
-        self.assertEqual(result["issues"], ["frozen-adoption-mismatch",
+        self.assertEqual(result["issues"], [f"canonical-binding:{identity}: exact SCES claim does not bind "
+                                            "the canonical field: ('a', 1)",
+                                            "frozen-adoption-mismatch",
                                             "frozen-licensing-inputs:stale binding",
                                             "history-release-mismatch:" + old])
         self.assertFalse(result["authoritative"])

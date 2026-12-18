@@ -4,8 +4,12 @@ from datetime import datetime, timezone
 from hashlib import sha256
 
 from . import review_evidence as review
+from .preflight_claims import _CLAIM_PART_BYTES, _claim_paths
 from .qualification import POLICY_DIGEST, REPOSITORY, _canonical
 from .records import DATA_COMMIT, decode, require
+
+
+PROPOSED_PARTS_POLICY = "07f6da9a55e8447d926128e548c0c5da6f98976169a6d146a7ec952abc7059af"
 
 
 def frozen_source(root, candidate):
@@ -66,16 +70,40 @@ class _Graph:
                 "missing record in selection graph")
 
 
-def _payload_digest(graph, selected):
+def _payload_digests(graph, selected, limit):
+    # Rebuild from the evidence, independently of reported part boundaries.
     digest = sha256(b"[")
-    for number, identity in enumerate(sorted(selected)):
-        if number:
-            digest.update(b",")
+    size = 3
+    parts = []
+    for identity in sorted(selected):
         row = {"claim": graph.rows[identity],
                "dependencies": [graph.rows[edge] for edge in sorted(graph.edges[identity])]}
-        digest.update(_canonical(row)[:-1])
+        raw = _canonical(row)[:-1]
+        if limit is not None:
+            require(len(raw) + 3 <= limit, "oversized individual claim")
+            if size + (size > 3) + len(raw) > limit:
+                digest.update(b"]\n")
+                parts.append(digest.hexdigest())
+                digest = sha256(b"[")
+                size = 3
+        if size > 3:
+            digest.update(b",")
+            size += 1
+        digest.update(raw)
+        size += len(raw)
     digest.update(b"]\n")
-    return digest.hexdigest()
+    return [*parts, digest.hexdigest()]
+
+
+def _check_payload(current, slug, artifacts, digests):
+    paths = _claim_paths(slug, len(digests))
+    stem = f"sces/releases/{slug}/"
+    require({path for path in current.paths if path.startswith(stem)}
+            == {stem + "qualification.json", *paths}, "incomplete or mixed active release")
+    require(artifacts == [{"path": path, "sha256": digest}
+                          for path, digest in zip(paths, digests, strict=True)]
+            and all(current.digest(path) == digest for path, digest in zip(paths, digests, strict=True)),
+            "inconsistent selected payload")
 
 
 def _check_reviews(graph, summaries):
@@ -92,7 +120,7 @@ def _check_reviews(graph, summaries):
     require(count == len(summaries), "extra verification summary")
 
 
-def inspect_selection(spool, index, trees, source):
+def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     current = _Files(spool, index, trees["candidate"])
     frozen = _Files(spool, index, trees["frozen"])
     raw = current.read(review._SELECTION, review._MAX_EVIDENCE)
@@ -105,12 +133,18 @@ def inspect_selection(spool, index, trees, source):
             and current.paths[review._ADOPTION] == frozen.paths.get(review._ADOPTION),
             "SCES adoption manifest differs from frozen source")
     adoption = decode(current[review._ADOPTION])
+    policy = PROPOSED_PARTS_POLICY if proposed_parts else POLICY_DIGEST
     require(adoption["repository"] == REPOSITORY and adoption["mode"] == "index"
-            and adoption["policy"] == "SCES-1.0" and adoption["policy_sha256"] == POLICY_DIGEST,
+            and adoption["policy"] == "SCES-1.0" and adoption["policy_sha256"] == policy,
             "foreign or unpinned evidence")
     stem = f"sces/releases/{slug}/"
     report = decode(current.read(stem + "qualification.json", 64 * 1024**2))
-    review._qualification_identity(report, slug)
+    if proposed_parts:
+        require(report["release"] == slug and report["repository"] == REPOSITORY
+                and report["policy"] == "SCES-1.0" and report["policy_sha256"] == policy
+                and report["synthetic"] is False, "invalid proposal report")
+    else:
+        review._qualification_identity(report, slug)
     review._bind_base_qualification(report, selection, raw)
     require(report.get("previous_report") == selection.get("previous_report"),
             "inconsistent predecessor")
@@ -125,10 +159,8 @@ def inspect_selection(spool, index, trees, source):
     now = datetime.now(timezone.utc)
     graph = _Graph(current, reverse, selected, now)
     _check_reviews(graph, report["verifications"])
-    path = stem + "claims.json"
-    checksum = current.digest(path)
-    require(report["artifacts"] == [{"path": path, "sha256": checksum}]
-            and _payload_digest(graph, selected) == checksum, "inconsistent selected payload")
+    digests = _payload_digests(graph, selected, _CLAIM_PART_BYTES if proposed_parts else None)
+    _check_payload(current, slug, report["artifacts"], digests)
     inputs = {review._record_path(key) for key in graph.used} | set(graph.artifacts) | {review._ADOPTION}
     require(all(current.digest(path) == digest for path, digest in graph.artifacts.items()),
             "wrong selected artifact digest")
@@ -140,6 +172,7 @@ def inspect_selection(spool, index, trees, source):
     require(graph.used == original.used and graph.artifacts == original.artifacts,
             "selected graph differs from frozen source")
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
+            "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
             "records": len(graph.used), "artifacts": len(graph.artifacts),
             "input_bytes": sum(index[current.paths[path]][1] for path in inputs),
             "inputs_sha256": report["inputs_sha256"]}

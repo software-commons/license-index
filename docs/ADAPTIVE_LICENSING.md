@@ -393,8 +393,10 @@ From a full checkout with the working ledger present, run
 `python -m tools.preflight_release_inputs --base BASE --head HEAD`.
 Use a base before the first commit to inspect. The check compares each commit
 selecting the current release with the working selection, report and claim files.
-It checks coverage against the working ledger and validates frozen catalog bytes
-and references. It also compares the working adoption manifest byte for byte
+It checks coverage against the working ledger, binds the claims to canonical
+entity fields and validates frozen catalog bytes and references. An identity
+or crosswalk claim with conditions cannot bind an unconditional field.
+The check also compares the working adoption manifest byte for byte
 with the selected source commit. A later selection can reuse an earlier catalog revision.
 
 For large changes, run `python -m tools.preflight_review_stream --base BASE --candidate HEAD_SHA`
@@ -404,6 +406,16 @@ Allow temporary disk space for the largest stream. Add `--check-selection` to
 compare the active single-file release, its reviews and its evidence dependencies
 with the frozen source. This local diagnostic does not replay historical releases,
 issue approval or change the limits of protected review.
+
+To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
+in a disposable repository, use `--check-selection --proposed-parts`. This mode
+requires the proposal's exact policy digest in both the adoption manifest and
+the report. The default check rejects that digest. The diagnostic rebuilds
+each claim with its ordered dependencies from the evidence records and packs
+whole rows into canonical JSON arrays of at most 96 MiB. It checks the resulting
+file names and SHA-256 digests against both the report and the Git tree.
+The receipt identifies the tested policy, mode and number of claim files.
+Keep rehearsal commits out of publication and protected integration.
 
 This diagnostic and `tools/preflight_complete_profile.py` can read the proposed
 numbered claim files for local experiments. Neither authorizes that layout.

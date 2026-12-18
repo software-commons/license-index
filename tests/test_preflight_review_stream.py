@@ -5,16 +5,52 @@ from io import BytesIO
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
 from tools import preflight_review_stream as stream
-from tools.qualification import _blob_hash
+from tools.preflight_review_graph import _check_payload, _payload_digests
+from tools.qualification import _blob_hash, _canonical
 from tools.records import DataError
 from tools.review_snapshot import capture_candidate_patch
 
 
 class ReviewStreamTests(TestCase):
+    def test_rebuild_parts_by_canonical_byte_size_including_commas_and_newlines(self):
+        rows = {"a": {"text": "é"}, "b": {"text": "A"}, "c": {"text": "Z"}, "e": {"link": 1}}
+        graph = SimpleNamespace(rows=rows, edges={"a": ["e"], "b": [], "c": []})
+        claims = [{"claim": rows[key], "dependencies": [rows[e] for e in graph.edges[key]]}
+                  for key in "abc"]
+        def checksum(group):
+            return sha256(_canonical(group)).hexdigest()
+        size = len(_canonical(claims[:2]))
+        self.assertEqual(_payload_digests(graph, "cba", None), [checksum(claims)])
+        self.assertEqual(_payload_digests(graph, "cba", size),
+                         [checksum(claims[:2]), checksum(claims[2:])])
+        self.assertEqual(_payload_digests(graph, "cba", size - 1),
+                         [checksum(claims[:1]), checksum(claims[1:])])
+        with self.assertRaisesRegex(DataError, "oversized"):
+            _payload_digests(graph, "abc", len(_canonical(claims[:1])) - 1)
+
+    def test_verify_both_descriptor_order_and_actual_part_bytes(self):
+        stem = "sces/releases/sample/"
+        digests = ["a" * 64, "b" * 64]
+        parts = {stem + f"claims-{i:04d}.json": h for i, h in enumerate(digests, 1)}
+        artifacts = [{"path": path, "sha256": h} for path, h in parts.items()]
+        paths = {stem + "qualification.json", *parts}
+        current = SimpleNamespace(paths=paths, digest=parts.__getitem__)
+        _check_payload(current, "sample", artifacts, digests)
+        for bad in (artifacts[::-1], artifacts[:1], artifacts * 2, [artifacts[0]] * 2):
+            with self.assertRaisesRegex(DataError, "inconsistent"):
+                _check_payload(current, "sample", bad, digests)
+        for bad in (paths | {stem + "claims.json"}, paths - {artifacts[1]["path"]}):
+            with self.assertRaisesRegex(DataError, "incomplete or mixed"):
+                _check_payload(SimpleNamespace(paths=bad), "sample", artifacts, digests)
+        parts[artifacts[1]["path"]] = digests[0]
+        with self.assertRaisesRegex(DataError, "inconsistent"):
+            _check_payload(current, "sample", artifacts, digests)
+
     def test_chunks_require_exact_complete_ordered_bytes(self):
         data = b"abc123xyz!"
         spool = BytesIO()
@@ -53,7 +89,6 @@ class ReviewStreamTests(TestCase):
                 stream._check_objects(BytesIO(bad), [first, second])
 
     def test_exact_patch_and_shared_objects(self):
-        from types import SimpleNamespace
         with TemporaryDirectory() as work:
             root = Path(work).resolve()
             def git(*args):

@@ -123,7 +123,8 @@ def _check_objects(stream, ordered):
     return index
 
 
-def inspect(root, base, candidate, *, check_selection=False):
+def inspect(root, base, candidate, *, check_selection=False, proposed_parts=False):
+    require(not proposed_parts or check_selection, "proposed parts require a selection check")
     require(DATA_COMMIT.fullmatch(base) and DATA_COMMIT.fullmatch(candidate) and base != candidate,
             "supply distinct full Git commit IDs")
     objects = set()
@@ -157,7 +158,8 @@ def inspect(root, base, candidate, *, check_selection=False):
         index = _check_objects(spool, ordered)
         extra = {}
         if check_selection:
-            extra["selection"] = inspect_selection(spool, index, trees, revisions[-1][1])
+            extra["selection"] = inspect_selection(spool, index, trees, revisions[-1][1],
+                                                   proposed_parts=proposed_parts)
         streams["objects"] = receipt
     with TemporaryFile() as spool:
         with _git_stream(root, "-c", "core.quotePath=true", "diff", "--no-ext-diff", "--no-textconv",
@@ -181,10 +183,13 @@ def main():
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--check-selection", action="store_true",
                         help="compare active evidence against the committed frozen source")
+    parser.add_argument("--proposed-parts", action="store_true",
+                        help="rehearse only the pinned multipart proposal with --check-selection")
     args = parser.parse_args()
     try:
         print(json.dumps(inspect(args.root.resolve(), args.base, args.candidate,
-                                 check_selection=args.check_selection), sort_keys=True))
+                                 check_selection=args.check_selection,
+                                 proposed_parts=args.proposed_parts), sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError) as error:
         parser.error(str(error))
 
