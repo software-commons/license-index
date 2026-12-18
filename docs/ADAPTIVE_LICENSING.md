@@ -23,6 +23,15 @@ material question separately. Choose offers the shortcut only when the
 eligible findings that mention that option agree on the complete set of
 details. You can still choose a different situation or say you are unsure.
 
+For more than ten scope values, Choose shows ten at a time. Use `/next`
+and `/prev` to turn pages. Try `/find AFL-3.0` to look up an identifier,
+or search by license name, edition or the detail itself. Use `/all` to clear
+the filter. The original numbers stay fixed. Search only changes the display.
+Choosing a different situation rejects all options for that detail, including
+hidden pages. If you cannot tell which applies, choose “I'm not sure”.
+Applications can call `session.scope_sources(attribute_id, dimension)` to
+inspect the eligible editions behind each value for the current answer.
+
 JSON clients can display the optional `scope_choices` map on an applicability
 question. After the user confirms an exact combination, send a `revise`
 action for that attribute with its existing state and the chosen map entry

@@ -738,7 +738,55 @@ def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=Tru
         return conditions, {}
 
 
-def _present_question(question, count, qualification):
+def _read_choose_question(session, question, count, qualification):
+    """Page large applicability menus while keeping exact, stable option numbers."""
+    options = question["options"]
+    if question.get("kind") != "applicability" or len(options) <= 12:
+        _present_question(question, count, qualification)
+        return _read_line("Choice:")
+    sources = session.scope_sources(question["attribute_id"], question["dimension"])
+    query, offset, size = "", 0, 10
+    while True:
+        entries = {}
+        for index, value in enumerate(options[:-2], 1):
+            rows = sources.get(value, [])
+            if query and query not in value.casefold() and query not in question["option_labels"][value].casefold():
+                rows = [row for row in rows if any(query in field.casefold() for field in
+                        (row["name"], row["id"], row["edition"] or "", *row["identifiers"]))]
+                if not rows:
+                    continue
+            entries[index] = rows
+        page = list(entries)[offset:offset + size]
+        visible = {index: entries[index] for index in page}
+        visible.update({len(options) - 1: [], len(options): []})
+        _present_question(question, count, qualification, visible=visible)
+        _print_line(f"Showing {len(page)} of {len(entries)} matching details. "
+                    "Use /find TEXT, /next, /prev or /all.")
+        _print_line("A different situation rules out every listed value, including hidden pages.")
+        response = _read_line("Choice:")
+        if response not in options and response in {"/next", "/prev", "/all"}:
+            if response == "/all":
+                query, offset = "", 0
+            elif response == "/prev":
+                offset = max(0, offset - size)
+            elif offset + size < len(entries):
+                offset += size
+            continue
+        if response not in options and response.startswith("/find "):
+            query, offset = response[6:].strip().casefold(), 0
+            continue
+        number = response if response in options else response.removeprefix("scope ")
+        if number.isascii() and number.isdecimal() and len(number) <= 32:
+            if int(number) not in visible:
+                _print_line("Choose a displayed number. Use /find or /next to show more.")
+                continue
+        elif response in options and options.index(response) + 1 not in visible:
+            _print_line("Use /find to display that detail before choosing it.")
+            continue
+        return response
+
+
+def _present_question(question, count, qualification, *, visible=None):
     # Render each exact scope by its original option index. Sanitized option
     # labels can coincide, so they cannot safely key a choice.
     scopes = {index: question["scope_choices"][value]
@@ -759,10 +807,16 @@ def _present_question(question, count, qualification):
         _print_line(f"Some {source} apply only in specific contexts; "
                     "your answer may leave those candidates conditional.")
     for number, option in enumerate(question["options"], 1):
+        if visible is not None and number not in visible:
+            continue
         label = question.get("option_labels", {}).get(
             option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         consequence = question.get("consequences", {}).get(option)
         _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
+        if visible and visible[number]:
+            rows = visible[number]
+            names = ", ".join(row["name"] for row in rows[:2])
+            _print_line("     " + names + (f" and {len(rows) - 2} more" if len(rows) > 2 else ""))
         if number in scopes:
             _print_line(f"     scope {number}  " + json.dumps(scopes[number], sort_keys=True))
 
@@ -1182,9 +1236,8 @@ def choose_command(catalog, args):
             question = requested or session.next_question()
             requested = None
             if question is not None:
-                _present_question(question, session.progress()["candidate_count"],
-                                  snapshot.qualification)
-                response = _read_line("Choice:")
+                response = _read_choose_question(session, question, session.progress()["candidate_count"],
+                                                 snapshot.qualification)
             elif session.answers:
                 _print_line(f"{session.progress()['candidate_count']} candidates remain. "
                             "No further selected question separates them.")

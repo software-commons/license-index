@@ -560,7 +560,7 @@ class SelectionSession:
         return progress
 
     def _context_values(self, attribute_id: str, *, ignore_context=False,
-                        revising_dimension=None, excluded_ids=None) -> dict[str, set[str]]:
+                        revising_dimension=None, excluded_ids=None, collect_sources=None) -> dict[str, set[str]]:
         """Qualified scope values in candidates not excluded by other answers."""
         active = self._active_answers()
         require(not (ignore_context and revising_dimension is not None),
@@ -625,7 +625,21 @@ class SelectionSession:
                             and (attribute_id, dimension) in self.context_skips):
                         continue
                     values.setdefault(dimension, set()).add(value)
+                    if collect_sources is not None:
+                        collect_sources.setdefault((dimension, value), {})[candidate.id] = candidate
         return values
+
+    def scope_sources(self, attribute_id, dimension):
+        """Identify editions behind current applicability options without changing intent."""
+        active = self._active_answers()
+        require(attribute_id in active and active[attribute_id].state != "no_preference",
+                "scope lookup requires an active substantive answer")
+        sources = {}
+        self._context_values(attribute_id, collect_sources=sources)
+        return {value: [{"id": row.id, "name": row.name, "edition": row.edition,
+                         "identifiers": list(row.identifiers)}
+                        for row in sorted(rows.values(), key=lambda row: (row.name, row.id))]
+                for (key, value), rows in sorted(sources.items()) if key == dimension}
 
     def condition_set_details(self, attribute_id: str):
         """Return documented conditions and their exact still-applicable scopes."""

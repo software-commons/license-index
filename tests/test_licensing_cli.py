@@ -1679,6 +1679,35 @@ class LicensingCliTests(unittest.TestCase):
         changed, _ = run(answer, "/pin second", "2", answer, "/all", "1", "done")
         self.assertEqual(changed, run(answer, "2", answer, "1", "done")[0])
 
+    def test_large_scope_menu_uses_edition_search_and_stable_numbers(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": f"c{i}", "name": f"Edition {i}", "facts": {"use_software": {
+                "state": "permit", "applicability": {"activity": f"run-{i:02}", "material": "code"}}}}
+            for i in range(1, 14)])
+
+        def choose(*responses):
+            with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+                  patch("tools.licensing_cli._read_line", side_effect=("mandatory 1", *responses, "done")),
+                  patch("tools.licensing_cli._print_line") as output):
+                result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=None, json=False))
+                return result, [call.args[0] for call in output.call_args_list if call.args]
+
+        pending, first = choose()
+        self.assertEqual(pending["answers"][0]["context"], {})
+        self.assertFalse(any("scope 13 " in line for line in first))
+        matched, lines = choose("scope 13", "/find edition 13", "1", "scope 13")
+        self.assertEqual(sum("Choose a displayed number" in line for line in lines), 2)
+        self.assertTrue(any("Edition 13" in line for line in lines))
+        self.assertEqual(matched["answers"][0]["context"], {"activity": "run-13", "material": "code"})
+        paged, _ = choose("/find no-match", "/all", "/next", "/prev", "/next", "scope 13")
+        self.assertEqual(paged, matched)
+        unsure, _ = choose("/find no-match", "15", "code")
+        self.assertEqual(unsure["answers"][0]["context"], {"material": "code"})
+
     def test_choose_scope_number_needs_an_explicit_unambiguous_choice(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
