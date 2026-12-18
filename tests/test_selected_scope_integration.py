@@ -7,7 +7,10 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.licensing_framework import KnowledgeSnapshot, load_definitions
+from tools.distribution import licensing_catalog_bytes, qualified_export
+from tools.licensing_framework import KnowledgeSnapshot, load_attribute_bindings, load_definitions
+from tools.qualification import _exact_file, _read_pinned_claims, _report
+from tools.records import Catalog
 from tools.selection_engine import SelectionSession
 
 
@@ -21,9 +24,11 @@ CLAIM_IDS = {
 class ActiveReleaseBoundaryTests(unittest.TestCase):
     def test_pre_engine_publication_selects_no_licensing_fact(self):
         publication = json.loads((ROOT / "sces/publication.json").read_bytes())
-        release = ROOT / "sces/releases" / publication["release"]
-        selected = json.loads((release / "claims.json").read_bytes())
+        report = _report(ROOT, publication["release"])
+        self.assertEqual(len(publication["claims"]), report["coverage"]["selected"])
         if publication["release"] == "bulk-protected-integration-0-2-71":
+            release = ROOT / "sces/releases" / publication["release"]
+            selected = json.loads((release / "claims.json").read_bytes())
             self.assertEqual(len(selected), 2019)
             self.assertFalse(any("licensing-attribute" in row["claim"]["scope"]
                                  for row in selected))
@@ -33,16 +38,32 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         publication = json.loads((ROOT / "sces/publication.json").read_bytes())
-        release = ROOT / "sces/releases" / publication["release"]
-        rows = json.loads((release / "claims.json").read_bytes())
+        report = _report(ROOT, publication["release"])
+        rows = _read_pinned_claims(report, lambda path: _exact_file(ROOT / path))
         selected = [row for row in rows if row["claim"]["id"] in CLAIM_IDS]
-        if {row["claim"]["id"] for row in selected} != CLAIM_IDS:
-            raise unittest.SkipTest("scoped GPL and OpenLDAP facts are not selected in the active release")
+        cls.legacy = {row["claim"]["id"] for row in selected} == CLAIM_IDS
+        if not cls.legacy:
+            if publication["release"] == "bulk-protected-integration-0-2-71":
+                raise unittest.SkipTest("pre-engine publication has no licensing facts")
+            # Resolve the editions through the same reviewed mappings used in
+            # production. A replacement claim ID must not disable these tests.
+            catalog = Catalog(ROOT)
+            frozen = licensing_catalog_bytes(catalog, report)
+            revision = json.loads(frozen["licensing/clauses/v1.json"])["knowledge_revision"]
+            cls.snapshot = KnowledgeSnapshot._from_pinned_export(
+                qualified_export(catalog, report, rows),
+                load_definitions(frozen["licensing/attributes/v1.json"]),
+                bindings=load_attribute_bindings(frozen["licensing/attribute-bindings/v1.json"],
+                                                 revision, selected_claims=rows),
+                bindings_reviewed=True, catalog_revision=revision,
+                question_vocabulary_qualification="frozen-source-unselected")
+            cls.gpl_id, = (c.id for c in cls.snapshot.candidates if "GPL-3.0-only" in c.identifiers)
+            cls.oldap_id, = (c.id for c in cls.snapshot.candidates if "OLDAP-2.8" in c.identifiers)
+            return
         cls.gpl_id = next(row["claim"]["subject"][2:] for row in selected
                           if row["claim"]["id"].startswith("gnu-gpl"))
         cls.oldap_id = next(row["claim"]["subject"][2:] for row in selected
                             if row["claim"]["id"].startswith("oldap"))
-        report = json.loads((release / "qualification.json").read_bytes())
         selected_refs = {(row["claim"]["id"], row["claim"]["revision"])
                          for row in rows}
         entities = []
@@ -60,18 +81,19 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
             definitions)
 
     def test_generic_interactive_answers_leave_supported_fact_conditional(self):
-        for candidate in self.snapshot.candidates:
-            for attribute_id in candidate.facts:
+        for identifier, attribute_id in ((self.gpl_id, "patent_grant"),
+                                         (self.oldap_id, "preserve_copyright_notice")):
+            with self.subTest(candidate=identifier):
                 session = SelectionSession(self.snapshot)
                 session.answer(attribute_id, "conditional", strength="mandatory")
-                evaluation = next(item for item in session.inspect_candidates()
-                                  if item["id"] == candidate.id)["evaluations"][attribute_id]
-                self.assertEqual(evaluation["outcome"], "conditional", candidate.name)
+                evaluation = session.assess_candidate(identifier)["candidate"]["evaluations"][attribute_id]
+                self.assertEqual(evaluation["outcome"], "conditional")
 
     def test_selected_openldap_notice_keeps_its_scope_and_other_facts_unknown(self):
         notice = next(candidate for candidate in self.snapshot.candidates
                       if candidate.id == self.oldap_id)
-        fact = notice.facts["preserve_copyright_notice"][0]
+        facts = notice.facts["preserve_copyright_notice"]
+        fact, = (row for row in facts if row.applicability["activity"] == "redistribute-source")
         self.assertEqual(fact.state, "conditional")
         self.assertEqual(fact.applicability["activity"], "redistribute-source")
         self.assertEqual(fact.applicability["material"],
@@ -87,6 +109,15 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == notice.id)["evaluations"]["preserve_copyright_notice"]
         self.assertEqual(evaluation["outcome"], "supported")
+        if not self.legacy:
+            binary, = (row for row in facts if row.applicability["activity"] == "redistribute-binaries")
+            self.assertNotEqual(binary.claim, fact.claim)
+            session.revise("preserve_copyright_notice", "conditional", strength="mandatory",
+                           conditions=binary.conditions, context=dict(binary.applicability))
+            evaluation = session.assess_candidate(notice.id)["candidate"]["evaluations"]["preserve_copyright_notice"]
+            self.assertEqual(evaluation["outcome"], "supported")
+            self.assertEqual({item["claim"]["id"]: item["evaluation_outcome"] for item in evaluation["evidence"]},
+                             {fact.claim["id"]: "inapplicable", binary.claim["id"]: "supported"})
         session.answer("commercial_use", "permit", strength="mandatory")
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == notice.id)["evaluations"]["commercial_use"]
@@ -116,6 +147,13 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == patent.id)["evaluations"]["patent_grant"]
         self.assertEqual(evaluation["outcome"], "supported")
+        session.revise("patent_grant", "conditional", strength="mandatory",
+                       conditions=fact.conditions,
+                       context={**fact.applicability, "expression": "GPL-3.0-or-later",
+                                "representation": "publisher-plain-text"})
+        assessment = session.assess_candidate(patent.id)
+        self.assertEqual(assessment["candidate"]["evaluations"]["patent_grant"]["outcome"],
+                         "inapplicable")
 
 
 

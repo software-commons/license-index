@@ -781,6 +781,37 @@ with a reduced part size. The protected capture limits still apply, including
 4 MiB per blob and 16 MiB for staged evidence. A successful local stream
 check cannot substitute for that capture or its independent review.
 
+## Check the active selection and an extracted archive
+
+From a full source checkout, run these consumer checks with the repository's
+test dependencies installed. The scope tests use the active selection and
+check the GPL expression and representation separately. They also distinguish
+OpenLDAP notice duties for source and binary distribution.
+
+    python -B -m unittest discover -s tests -p test_selected_scope_integration.py
+    python -B -m unittest discover -s tests -p test_active_licensing_projection.py
+    python -B -m unittest discover -s tests -p test_v23_package_candidate.py
+    python -B -m unittest discover -s tests -p test_cli.py
+
+To check an existing offline distribution, extract it into a fresh directory
+and run the following commands there. Use a new destination outside the
+extracted tree. The rebundled ZIP retains the checked observations. It cannot
+prove that the original selection passed protected review.
+
+    python -I -B tools/run_isolated.py index --json validate --schema
+    python -I -B tools/run_isolated.py index --json bundle PATH_TO_NEW_ZIP
+
+Extract the new ZIP separately. In that directory, use an answers file
+containing `[{"attribute_id":"use_software","state":"permit","strength":"mandatory"}]`.
+Use a shell that writes UTF-8 JSON when redirecting the first result.
+
+    python -I -B tools/run_isolated.py index --json choose --answers requirements.json > choices.json
+    python -I -B tools/run_isolated.py index --json generate --from-choose choices.json
+
+Check that Choose reports `archive-observation` and no recommendation.
+Generate should show the open requirement in `selection_review` and leave
+`package.LICENSE` null. These checks exercise offline behavior only.
+
 ## Current qualification boundary
 
 The local SCES 0.2.106 selection populates 12,796 of 17,919 possible cells across 396 of 543 active standalone licenses. Of these, 387 have findings for all 33 attributes. There are 374 with one assessment per question. Twelve distinguish source and binary notice duties. ZPL 2.1 also has separate assessments of changes and notice retention under different activity and material scopes. Of the 12,796 assessed cells, 3,285 have only unresolved findings and 4,165 record only textual omissions. Another 147 candidates have no selected facts. An assessment may record an absence, an unresolved question or a finding limited to a particular activity, material or route. A missing or scoped-out fact remains unknown to Choose and cannot eliminate a candidate. The source text for an indexed license also does not establish adoption by any particular work.
