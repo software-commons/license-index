@@ -211,6 +211,28 @@ class InherentPermissionTests(unittest.TestCase):
             validate_generated_package(pkg, ROOT, library=current.library)
 
 class GenerationCoverageTests(unittest.TestCase):
+    def test_comparisons_follow_revisions_and_require_a_snapshot(self):
+        with self.assertRaisesRegex(GenerationError, "knowledge snapshot"):
+            session().comparison_candidates()
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "one", "name": "One", "facts": {"usage": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"usage": "prohibit"}},
+        ], revision=REVISION)
+        current = GenerationSession(snapshot, library(), allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        before = current.state()
+        self.assertEqual(current.comparison_candidates()["profiles"][0]["id"], "one")
+        report = current.compare_profile("two")
+        self.assertEqual(report["decisions"][0]["facts"][0]["state"], "prohibit")
+        self.assertEqual(current.state(), before)
+        current.revise("usage", "prohibit")
+        self.assertEqual(current.comparison_candidates()["profiles"][0]["id"], "two")
+        self.assertEqual(current.compare_profile("one")["decisions"][0]["draft_decision"], "prohibit")
+        current.remove("usage")
+        self.assertIsNone(current.comparison_candidates())
+        self.assertEqual(current.compare_profile("one")["decisions"], [])
+
     def test_counts_cells_once_and_keeps_ambiguous_findings_out_of_gaps(self):
         from tools.generation_coverage import measure
         snapshot = KnowledgeSnapshot.from_fixture(definitions(), [

@@ -196,7 +196,17 @@ after revisions because an alternative may no longer apply.
 
 ### Compare draft choices with an existing license
 
-Use an active canonical ID from Choose to inspect an existing edition before installing a draft.
+While answering Generate questions, type `profiles` to see up to five editions
+whose recorded labels match your choices. Use `profiles 2` for the next page.
+Type `compare CANONICAL_ID` to inspect any active license, even if the search
+has no suggestions. Both commands leave the question and answers unchanged.
+After revising an answer, run either command again to see the updated comparison.
+Prefix literal answers that resemble commands with `value `, as in `value profiles`.
+
+Applications can call `GenerationSession.comparison_candidates()` and
+`GenerationSession.compare_profile(candidate_id)` on a session created with a
+knowledge snapshot. The first returns `None` when there are no suggestions.
+For a saved answer file, use the edition's canonical ID as follows.
 
     license-index generate --policy PATH --answers draft-answers.json --compare-profile CANONICAL_ID --json
 

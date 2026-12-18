@@ -1502,95 +1502,25 @@ def _show_generation_question(question, session):
             _print_line("     " + consequence)
 
 
-def _draft_comparison_choices(spec, definitions):
-    """Expand intentional category omissions for comparison only."""
-    choices = [row for row in spec["decisions"] if row["decision"] != "no_preference"]
-    omitted = {row["category"] for row in spec.get("category_decisions", ())
-               if row["decision"] == "explicit_absence"}
-    if not omitted:
-        return choices
-    affected = [item for item in definitions if item.category in omitted]
-    require({item.category for item in affected} == omitted,
-            "draft omission has no corresponding comparison attributes")
-    require(not {item.id for item in affected}.intersection(row["attribute"] for row in choices),
-            "draft comparison has an individual choice in an omitted category")
-    return choices + [{"attribute": item.id, "decision": "explicit_absence",
-                       "parameters": {}, "omitted_category": item.category}
-                      for item in affected]
-
-
-def _draft_comparison_candidates(snapshot, spec):
-    """Find editions worth inspecting, without creating an equivalence record."""
-    require(snapshot.revision == spec["knowledge_revision"],
-            "draft and search use different knowledge releases")
-    choices = _draft_comparison_choices(spec, snapshot.definitions)
-    decisions = {r["attribute"]: r["decision"] for r in choices}
-    # A bare conditional label can denote either a permission or a
-    # restriction. An unanswered condition is not a discovery criterion.
-    if not decisions or any(r["parameters"] or r["decision"] == "conditional" for r in choices):
-        return None
-    rows = []
-    for candidate in snapshot.candidates:
-        if candidate.kind != "license" or candidate.state != "active":
-            continue
-        # Missing, mixed-scope and incomplete evidence must not receive credit.
-        if not all(len(candidate.facts.get(key, ())) == 1
-                   and candidate.facts[key][0].state == choice
-                   and choice not in {"unresolved", "not_addressed"}
-                   for key, choice in decisions.items()):
-            continue
-        rows.append({"id": candidate.id, "name": candidate.name,
-                     "check_context": sorted({dim for key in decisions
-                                              for dim in _required_context(candidate.facts[key][0])}),
-                     "check_conditions": sorted(key for key in decisions
-                                                if candidate.facts[key][0].conditions)})
-    if not rows:
-        return None
-    return {"attributes": sorted(decisions),
-            "profiles": sorted(rows, key=lambda r: (r["name"].casefold(), r["id"])),
-            "note": "Only the recorded labels for your explicit choices agree. Check scope, "
-                    "conditions, other provisions and unanswered questions before choosing. "
-                    "This search does not establish equivalence, suitability or reuse rights."}
-
-
-def _format_draft_candidates(report):
+def _format_draft_candidates(report, *, interactive=False, page=1):
     view = _terminal_safe_data(report)
     rows = view["profiles"]
     lines = [f"Existing licenses to inspect ({len(rows)}, alphabetical)",
              view["note"]]
-    for row in rows[:5]:
+    start = 5 * (page - 1)
+    if interactive and len(rows) > 5:
+        lines.append(f"Page {page} of {(len(rows) + 4) // 5}. Type 'profiles NUMBER' for another page.")
+    for row in rows[start:start + 5]:
         lines.append(f"  {row['name']} [{row['id']}]")
         if row["check_context"]:
             lines.append("    Check scope for " + ", ".join(row["check_context"]))
         if row["check_conditions"]:
             lines.append("    Check conditions for " + ", ".join(row["check_conditions"]))
-    if len(rows) > 5:
+    if not interactive and len(rows) > 5:
         lines.append(f"Use --json for all {len(rows)} profiles.")
-    lines.append("Preview with --compare-profile ID and omit --write to inspect the evidence.")
+    lines.append("Type 'compare ID' to inspect an edition without changing your draft."
+                 if interactive else "Preview with --compare-profile ID and omit --write to inspect the evidence.")
     return "\n".join(lines)
-
-
-def _compare_generation_profile(spec, profile, definitions=()):
-    """Keep every scoped observation separate from the requested draft choices."""
-    require(spec["knowledge_revision"] == profile["knowledge_revision"],
-            "draft and comparison profile use different knowledge releases")
-    cells = {cell["attribute_id"]: cell for cell in profile["cells"]}
-    rows = []
-    for decision in _draft_comparison_choices(spec, definitions):
-        key = decision["attribute"]
-        require(key in cells, f"unknown draft comparison attribute: {key}")
-        cell = cells[key]
-        row = {**cell, "draft_decision": decision["decision"],
-               "draft_parameters": decision["parameters"]}
-        if "omitted_category" in decision:
-            row["omitted_category"] = decision["omitted_category"]
-        rows.append(row)
-    return {**{k: v for k, v in profile.items() if k not in {"cells", "coverage_note"}},
-            "draft_context": spec["context"], "decisions": rows,
-            "note": "Explicit choices include every attribute in a deliberately omitted category. "
-                    "Check each scope, condition "
-                    "and limitation. Equal labels do not establish equivalence, compatibility "
-                    "or permission to reuse wording."}
 
 
 def _format_generation_profile(comparison):
@@ -1640,8 +1570,9 @@ def generate_command(catalog, args):
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
     compare_id = getattr(args, "compare_profile", None)
-    profile = (SelectionSession(snapshot).inspect_profile(compare_id)
-               if compare_id is not None else None)
+    if compare_id is not None and args.answers is None and not args.json:
+        # Catch an invalid command-line ID before collecting interactive answers.
+        SelectionSession(snapshot).inspect_profile(compare_id)
     library_data = json.loads(provenance["clauses_bytes"])
     if args.policy is None:
         # The checked archive supplies the questionnaire vocabulary but
@@ -1696,6 +1627,8 @@ def generate_command(catalog, args):
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
+        _print_line("Use 'profiles' to find editions to inspect or 'compare CANONICAL_ID' "
+                    "to review one against your current decisions.")
 
         def parse_value(question_id, raw):
             if question_id == "variable:COVERED_ROWS":
@@ -1724,6 +1657,32 @@ def generate_command(catalog, args):
                 raise DataError("enter a number for this detail") from error
 
         def apply_revision_command(response):
+            if response == "profiles" or response.startswith("profiles "):
+                number = response.partition(" ")[2].strip() or "1"
+                if not re.fullmatch(r"[1-9][0-9]{0,8}", number):
+                    _print_line("Use 'profiles' or enter a positive page number after 'profiles'.")
+                    return True
+                matches = session.comparison_candidates()
+                page = int(number)
+                if matches and page > (len(matches["profiles"]) + 4) // 5:
+                    _print_line("No such page. Type 'profiles' to see the first page.")
+                elif matches:
+                    for line in _format_draft_candidates(matches, interactive=True, page=page).split("\n"):
+                        _print_line(line)
+                else:
+                    _print_line("No suggestions for these choices. The search needs explicit decisions "
+                                "without pending conditions or parameters and one matching finding per choice. "
+                                "You can still type 'compare CANONICAL_ID'.")
+                return True
+            if response.startswith("compare "):
+                try:
+                    report = session.compare_profile(response.split(maxsplit=1)[1])
+                except DataError as error:
+                    _print_line("Cannot compare: " + str(error))
+                    return True
+                for line in _format_generation_profile(report).split("\n"):
+                    _print_line(line)
+                return True
             if response == "package":
                 _preview_generation_files(session)
                 return True
@@ -1788,12 +1747,11 @@ def generate_command(catalog, args):
               "knowledge_qualification": snapshot.qualification}
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
-    candidates = _draft_comparison_candidates(snapshot, package["license.json"])
+    candidates = session.comparison_candidates()
     if candidates:
         result["comparison_candidates"] = candidates
-    if profile is not None:
-        result["profile_comparison"] = _compare_generation_profile(
-            package["license.json"], profile, snapshot.definitions)
+    if compare_id is not None:
+        result["profile_comparison"] = session.compare_profile(compare_id)
     if args.write:
         target = args.archive if args.archive is not None else args.output
         result["installation"] = session.install_archive(
@@ -1813,7 +1771,7 @@ def generate_command(catalog, args):
         sections.append("This qualified release predates the question catalog; no reusable clause is selected.")
     elif snapshot.question_vocabulary_qualification == "frozen-source-unselected":
         sections.append("The question wording matches the release source, but has no selected SCES claim of its own.")
-    if profile is not None:
+    if compare_id is not None:
         sections.append(_format_generation_profile(result["profile_comparison"]))
     if candidates:
         sections.append(_format_draft_candidates(candidates))

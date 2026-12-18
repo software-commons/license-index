@@ -425,6 +425,35 @@ class LicensingCliTests(unittest.TestCase):
         self.assertNotIn("archive_sha256", result)
         self.assertIn("No installable ZIP is available for these choices.", lines)
 
+    def test_generate_compares_editions_mid_session_without_mutating_draft(self):
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": f"id-{i}", "name": f"Edition {i}", "facts": {"use_software": "permit"}}
+            for i in range(7)
+        ], revision=REVISION)
+
+        def run(*commands):
+            with (patch("tools.licensing_cli.load_knowledge",
+                        return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+                  patch("tools.licensing_cli._read_line", side_effect=commands),
+                  patch("tools.licensing_cli._print_line") as display,
+                  patch.object(GenerationSession, "install_archive") as install):
+                result, _ = generate_command(SimpleNamespace(root=ROOT), parser().parse_args(["generate"]))
+            install.assert_not_called()
+            return result, [call.args[0] for call in display.call_args_list if call.args]
+
+        result, lines = run("profiles", "specify", "permit", "profiles 2", "profiles 3",
+                            "profiles -1", "compare unknown", "compare id-6", "done")
+        self.assertEqual(result, run("specify", "permit", "done")[0])
+        self.assertTrue(any(line.startswith("No suggestions") for line in lines))
+        self.assertTrue(any(line.startswith("Page 2 of 2") for line in lines))
+        self.assertTrue(any(line.startswith("No such page") for line in lines))
+        self.assertTrue(any("positive page number" in line for line in lines))
+        self.assertTrue(any("Cannot compare" in line for line in lines))
+        self.assertIn("Draft comparison with Edition 6 [id-6]", lines)
+        self.assertIn("  Draft: permit", lines)
+        self.assertNotIn("  Edition 0 [id-0]", lines)
+
     def test_interactive_generate_can_enter_command_words_literally(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (), revision=REVISION)
@@ -432,7 +461,8 @@ class LicensingCliTests(unittest.TestCase):
         with (patch("tools.licensing_cli.load_knowledge",
                     return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
               patch("tools.licensing_cli._read_line",
-                    side_effect=["value package", "value value package", "value done", "done"]),
+                    side_effect=["value package", "value value package", "value profiles",
+                                 "value compare id-1", "value done", "done"]),
               patch("tools.licensing_cli._print_line"),
               patch.object(GenerationSession, "next_question", return_value=question),
               patch.object(GenerationSession, "answer",
@@ -440,7 +470,7 @@ class LicensingCliTests(unittest.TestCase):
             generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=None, json=False, write=False, archive=None))
         self.assertEqual([call.args[1] for call in answer.call_args_list],
-                         ["package", "value package", "done"])
+                         ["package", "value package", "profiles", "compare id-1", "done"])
 
     def test_generate_requires_valid_digest_and_write_before_loading(self):
         for suffix, message in (([], "requires --write"), (["--write"], "64 lowercase")):
@@ -2072,7 +2102,8 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(apply(SelectionSession(ambiguous), confirmation), 2)
 
     def test_draft_discovery_preserves_constraints_and_ties(self):
-        from tools.licensing_cli import _draft_comparison_candidates, _format_draft_candidates
+        from tools.generation_engine import _draft_comparison_candidates
+        from tools.licensing_cli import _format_draft_candidates
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (
             {"id": "z", "name": "Zulu", "facts": {"use_software": "permit"}},
@@ -2099,7 +2130,7 @@ class LicensingCliTests(unittest.TestCase):
             search()
 
     def test_bare_conditional_label_does_not_suggest_an_existing_license(self):
-        from tools.licensing_cli import _draft_comparison_candidates
+        from tools.generation_engine import _draft_comparison_candidates
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, (
             {"id": "example", "name": "Example", "facts": {
@@ -2176,7 +2207,8 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIsNone(compared["package"]["LICENSE"])
 
     def test_draft_profile_preserves_ambiguity_parameters_and_gaps(self):
-        from tools.licensing_cli import _compare_generation_profile, _format_generation_profile
+        from tools.generation_engine import _compare_generation_profile
+        from tools.licensing_cli import _format_generation_profile
 
         facts = [{"state": "conditional", "conditions": ["retain credit"],
                   "claim": {"id": "credit-source", "revision": 2},

@@ -19,6 +19,7 @@ from .clause_library import ClauseError, ClauseLibrary, _plain
 from .li_install import write_license
 from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, DEFAULT_DECISION_LABELS
 from .records import DataError, encode
+from .selection_engine import SelectionSession, _required_context
 
 
 class GenerationError(DataError):
@@ -83,6 +84,80 @@ def _validate_parameter(value, rule, label, *, trusted_pattern=True):
     return value
 
 
+def _draft_comparison_choices(spec, definitions):
+    """Expand intentional category omissions for comparison only."""
+    choices = [row for row in spec["decisions"] if row["decision"] != "no_preference"]
+    omitted = {row["category"] for row in spec.get("category_decisions", ())
+               if row["decision"] == "explicit_absence"}
+    if not omitted:
+        return choices
+    affected = [item for item in definitions if item.category in omitted]
+    _check({item.category for item in affected} == omitted,
+            "draft omission has no corresponding comparison attributes")
+    _check(not {item.id for item in affected}.intersection(row["attribute"] for row in choices),
+            "draft comparison has an individual choice in an omitted category")
+    return choices + [{"attribute": item.id, "decision": "explicit_absence",
+                       "parameters": {}, "omitted_category": item.category}
+                      for item in affected]
+
+
+def _draft_comparison_candidates(snapshot, spec):
+    """Find editions worth inspecting, without creating an equivalence record."""
+    _check(snapshot.revision == spec["knowledge_revision"],
+            "draft and search use different knowledge releases")
+    choices = _draft_comparison_choices(spec, snapshot.definitions)
+    decisions = {r["attribute"]: r["decision"] for r in choices}
+    # A bare conditional label can denote either a permission or a
+    # restriction. An unanswered condition is not a discovery criterion.
+    if not decisions or any(r["parameters"] or r["decision"] == "conditional" for r in choices):
+        return None
+    rows = []
+    for candidate in snapshot.candidates:
+        if candidate.kind != "license" or candidate.state != "active":
+            continue
+        # Missing, mixed-scope and incomplete evidence must not receive credit.
+        if not all(len(candidate.facts.get(key, ())) == 1
+                   and candidate.facts[key][0].state == choice
+                   and choice not in {"unresolved", "not_addressed"}
+                   for key, choice in decisions.items()):
+            continue
+        rows.append({"id": candidate.id, "name": candidate.name,
+                     "check_context": sorted({dim for key in decisions
+                                              for dim in _required_context(candidate.facts[key][0])}),
+                     "check_conditions": sorted(key for key in decisions
+                                                if candidate.facts[key][0].conditions)})
+    if not rows:
+        return None
+    return {"attributes": sorted(decisions),
+            "profiles": sorted(rows, key=lambda r: (r["name"].casefold(), r["id"])),
+            "note": "Only the recorded labels for your explicit choices agree. Check scope, "
+                    "conditions, other provisions and unanswered questions before choosing. "
+                    "This search does not establish equivalence, suitability or reuse rights."}
+
+
+def _compare_generation_profile(spec, profile, definitions=()):
+    """Keep every scoped observation separate from the requested draft choices."""
+    _check(spec["knowledge_revision"] == profile["knowledge_revision"],
+            "draft and comparison profile use different knowledge releases")
+    cells = {cell["attribute_id"]: cell for cell in profile["cells"]}
+    rows = []
+    for decision in _draft_comparison_choices(spec, definitions):
+        key = decision["attribute"]
+        _check(key in cells, f"unknown draft comparison attribute: {key}")
+        cell = cells[key]
+        row = {**cell, "draft_decision": decision["decision"],
+               "draft_parameters": decision["parameters"]}
+        if "omitted_category" in decision:
+            row["omitted_category"] = decision["omitted_category"]
+        rows.append(row)
+    return {**{k: v for k, v in profile.items() if k not in {"cells", "coverage_note"}},
+            "draft_context": spec["context"], "decisions": rows,
+            "note": "Explicit choices include every attribute in a deliberately omitted category. "
+                    "Check each scope, condition "
+                    "and limitation. Equal labels do not establish equivalence, compatibility "
+                    "or permission to reuse wording."}
+
+
 class GenerationSession:
     """Machine-readable session; CLI and future website share this state model."""
 
@@ -94,7 +169,8 @@ class GenerationSession:
         knowledge_qualification = None
         validated_inventory = None
         catalog_revision = None
-        if isinstance(definitions, KnowledgeSnapshot):
+        self._snapshot = definitions if isinstance(definitions, KnowledgeSnapshot) else None
+        if self._snapshot is not None:
             snapshot = definitions
             knowledge_qualification = snapshot.qualification
             if knowledge_qualification == "selected-sces" and not snapshot._validated_export:
@@ -851,6 +927,24 @@ class GenerationSession:
             composition["text"] = None
             composition["clauses"] = []
         return composition
+
+    def _comparison_snapshot(self):
+        self._require_selected_library()
+        _check(self._snapshot is not None, "draft comparisons require a knowledge snapshot")
+        _check(self._snapshot.revision == self.knowledge_revision
+               and self._snapshot.qualification == self.knowledge_qualification,
+               "comparison knowledge differs from the draft")
+        return self._snapshot
+
+    def comparison_candidates(self):
+        """Find editions for inspection without changing answers or claiming equivalence."""
+        return _draft_comparison_candidates(self._comparison_snapshot(), self.specification())
+
+    def compare_profile(self, candidate_id):
+        """Compare the current specification to one exact edition, even before completion."""
+        snapshot = self._comparison_snapshot()
+        profile = SelectionSession(snapshot).inspect_profile(candidate_id)
+        return _compare_generation_profile(self.specification(), profile, snapshot.definitions)
 
     def specification(self):
         records = self._active_records()
