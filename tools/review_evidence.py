@@ -293,6 +293,11 @@ def _registry(directory, paths, reverse_cache, budget, *, frozen_source=None):
     uncached = [path for path in registry if paths[path] not in reverse_cache]
     for path, blob in _record_blobs(directory, paths, uncached, budget, frozen_source=frozen_source):
         reverse_cache[paths[path]] = _reverse_record(blob)
+    return _registry_links(registry, paths, reverse_cache)
+
+
+def _registry_links(registry, paths, reverse_cache):
+    """Resolve reverse links after the caller has verified and indexed each record."""
     edges = defaultdict(list)
     reviews = {}
     dispositions, conflicts = {}, {}

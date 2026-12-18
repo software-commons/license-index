@@ -100,6 +100,7 @@ class ClaimInputsTests(TestCase):
         self.report.write_bytes(_canonical(report))
         _, _, current = read_release(self.root, "sample")
         current[selection] = _blob_hash(raw, "sha1")
+        (self.root / "sces/adoption.json").write_bytes(b"changed")
         changed = _canonical(dict(publication, claims=[*report["claims"][:2],
                                                        dict(report["claims"][2], id="d")]))
         assessment = {"qualification": {"selected_claims": 3}}
@@ -115,11 +116,13 @@ class ClaimInputsTests(TestCase):
               patch("tools.preflight_release_inputs._git", side_effect=[
                   b"a"*40, new.encode(), (old + "\n" + new).encode(), changed]),
               patch("tools.preflight_release_inputs._git_blobs", side_effect=[
+                  {"sces/adoption.json": _blob_hash(b"frozen", "sha1")},
                   {**current, selection: _blob_hash(changed, "sha1")}, current])):
             catalog.return_value.coverage.return_value = assessment
             result = inspect(self.root, "base")
         self.assertEqual(result["history_commits"], 2)
-        self.assertEqual(result["issues"], ["frozen-licensing-inputs:stale binding",
+        self.assertEqual(result["issues"], ["frozen-adoption-mismatch",
+                                            "frozen-licensing-inputs:stale binding",
                                             "history-release-mismatch:" + old])
         self.assertFalse(result["authoritative"])
 

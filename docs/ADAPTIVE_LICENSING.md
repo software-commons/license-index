@@ -392,7 +392,16 @@ From a full checkout with the working ledger present, run
 Use a base before the first commit to inspect. The check compares each commit
 selecting the current release with the working selection, report and claim files.
 It checks coverage against the working ledger and validates frozen catalog bytes
-and references. A later selection can reuse an earlier catalog revision.
+and references. It also compares the working adoption manifest byte for byte
+with the selected source commit. A later selection can reuse an earlier catalog revision.
+
+For large changes, run `python -m tools.preflight_review_stream --base BASE --candidate HEAD_SHA`
+with two full local commit IDs. This reads committed SCES trees, verifies Git blob
+identities and records chunk digests for inventories, objects and the patch.
+Allow temporary disk space for the largest stream. Add `--check-selection` to
+compare the active single-file release, its reviews and its evidence dependencies
+with the frozen source. This local diagnostic does not replay historical releases,
+issue approval or change the limits of protected review.
 
 This diagnostic and `tools/preflight_complete_profile.py` can read the proposed
 numbered claim files for local experiments. Neither authorizes that layout.

@@ -1,0 +1,193 @@
+"""Offline transport preflight for two local commits. Never issues a review decision."""
+
+import argparse
+from contextlib import contextmanager
+from hashlib import sha1, sha256
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryFile
+from threading import Timer
+
+from .records import DATA_COMMIT, require
+from .review_evidence import _MAX_BLOB, _MAX_EVIDENCE, _MAX_INVENTORY, _TREE_PATH
+from .review_snapshot import MAX_DIFF_BYTES, _isolated_git_environment
+
+
+# Independent offline experiment. These ceilings never apply to the issuer.
+_MAX_OBJECTS = 500_000
+_MAX_TREE_BYTES = 64 * 1024**2
+_MAX_PATCH_BYTES = 512 * 1024**2
+_MAX_STREAM_BYTES = 2 * 1024**3
+_MAX_PATH = 4096
+
+
+@contextmanager
+def _git_stream(root, *args, source=None):
+    env = _isolated_git_environment()
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    process = subprocess.Popen(
+        ["git", "--no-pager", "-C", str(root), *args], env=env,
+        stdin=source if source is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    timer = Timer(300, process.kill)
+    timer.start()
+    try:
+        with process.stdout as stream:
+            yield stream
+        require(process.wait() == 0, "Git failed or timed out during local capture")
+    finally:
+        timer.cancel()
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        timer.join()
+
+
+def _capture(raw, spool, size, limit):
+    """Frame the byte stream without interpreting boundaries as record delimiters."""
+    total = 0
+    chunks = []
+    digest = sha256()
+    while data := raw.read(min(size, limit - total + 1)):
+        total += len(data)
+        require(total <= limit, "offline capture budget exceeded")
+        require(spool.write(data) == len(data), "short offline capture write")
+        chunks.append([len(data), sha256(data).hexdigest()])
+        digest.update(data)
+    return {"bytes": total, "sha256": digest.hexdigest(), "chunks": chunks}
+
+
+def _verify(spool, receipt, size):
+    """Reassemble in receipt order. Reject missing, altered or surplus data."""
+    spool.seek(0)
+    total = 0
+    digest = sha256()
+    for length, checksum in receipt["chunks"]:
+        require(0 < length == min(size, receipt["bytes"] - total), "invalid chunk boundary")
+        data = spool.read(length)
+        require(len(data) == length and sha256(data).hexdigest() == checksum,
+                "short or altered capture chunk")
+        digest.update(data)
+        total += length
+    require(not spool.read(1) and total == receipt["bytes"]
+            and digest.hexdigest() == receipt["sha256"], "capture stream mismatch")
+    spool.seek(0)
+
+
+def _inventory(stream, objects, paths=None):
+    pending = b""
+    names = set()
+    while data := stream.read(65536):
+        *rows, pending = (pending + data).split(b"\0")
+        require(len(pending) <= _MAX_PATH + 64, "oversized SCES inventory entry")
+        for row in rows:
+            match = re.fullmatch(rb"100644 blob ([0-9a-f]{40})\t([^\0]+)", row)
+            require(match is not None, "expected regular SCES Git blob")
+            name = match[2].decode("ascii")
+            folded = name.casefold()
+            require(len(name) <= _MAX_PATH and _TREE_PATH.fullmatch(name) and folded not in names,
+                    "unsafe or duplicate SCES path")
+            names.add(folded)
+            objects.add(match[1])
+            if paths is not None:
+                paths[name] = match[1]
+            require(len(names) <= _MAX_OBJECTS and len(objects) <= _MAX_OBJECTS,
+                    "offline object count limit exceeded")
+    require(not pending, "truncated SCES inventory")
+    return len(names)
+
+
+def _check_objects(stream, ordered):
+    """Bind every complete batch response to its requested Git object."""
+    index = {}
+    for oid in ordered:
+        header = re.fullmatch(rb"([0-9a-f]{40}) blob ([0-9]{1,10})\n", stream.readline(80))
+        require(header is not None and header[1] == oid, "missing or reordered SCES object")
+        remaining = int(header[2])
+        offset = stream.tell()
+        checksum = sha256()
+        require(remaining <= _MAX_STREAM_BYTES, "oversized SCES object")
+        digest = sha1(b"blob " + header[2] + b"\0", usedforsecurity=False)
+        while remaining:
+            data = stream.read(min(_MAX_BLOB, remaining))
+            require(data, "truncated SCES object")
+            digest.update(data)
+            checksum.update(data)
+            remaining -= len(data)
+        require(stream.read(1) == b"\n" and digest.hexdigest().encode("ascii") == oid,
+                "SCES object identity mismatch")
+        index[oid] = (offset, int(header[2]), checksum.hexdigest())
+    require(not stream.read(1), "surplus SCES objects")
+    return index
+
+
+def inspect(root, base, candidate, *, check_selection=False):
+    require(DATA_COMMIT.fullmatch(base) and DATA_COMMIT.fullmatch(candidate) and base != candidate,
+            "supply distinct full Git commit IDs")
+    objects = set()
+    streams = {}
+    trees = {}
+    revisions = [("base", base), ("candidate", candidate)]
+    if check_selection:
+        from .preflight_review_graph import frozen_source, inspect_selection
+        revisions.append(("frozen", frozen_source(root, candidate)))
+    for label, revision in revisions:
+        with _git_stream(root, "cat-file", "-t", revision) as raw:
+            require(raw.read(16) == b"commit\n", "expected a Git commit")
+        with TemporaryFile() as spool:
+            with _git_stream(root, "ls-tree", "-r", "-z", revision, "--", "sces") as raw:
+                receipt = _capture(raw, spool, _MAX_INVENTORY, _MAX_TREE_BYTES)
+            _verify(spool, receipt, _MAX_INVENTORY)
+            paths = {} if check_selection and label != "base" else None
+            receipt["paths"] = _inventory(spool, objects, paths)
+            if paths is not None:
+                trees[label] = paths
+            streams[label] = receipt
+    ordered = sorted(objects)
+    require(ordered, "no SCES objects to compare")
+    with TemporaryFile() as request, TemporaryFile() as spool:
+        for oid in ordered:
+            request.write(oid + b"\n")
+        request.seek(0)
+        with _git_stream(root, "cat-file", "--batch", source=request) as raw:
+            receipt = _capture(raw, spool, _MAX_EVIDENCE, _MAX_STREAM_BYTES)
+        _verify(spool, receipt, _MAX_EVIDENCE)
+        index = _check_objects(spool, ordered)
+        extra = {}
+        if check_selection:
+            extra["selection"] = inspect_selection(spool, index, trees, revisions[-1][1])
+        streams["objects"] = receipt
+    with TemporaryFile() as spool:
+        with _git_stream(root, "-c", "core.quotePath=true", "diff", "--no-ext-diff", "--no-textconv",
+                         "--no-color", "--no-relative", "--no-renames", "--binary", "--full-index",
+                         "--src-prefix=a/", "--dst-prefix=b/", "--ignore-submodules=none",
+                         "--diff-algorithm=myers", "--no-indent-heuristic", base, candidate, "--") as raw:
+            receipt = _capture(raw, spool, MAX_DIFF_BYTES, _MAX_PATCH_BYTES)
+        require(receipt["bytes"], "empty candidate diff")
+        _verify(spool, receipt, MAX_DIFF_BYTES)
+        streams["patch"] = receipt
+    scope = "local byte transport and active selection" if check_selection else "local byte transport only"
+    return {"authoritative": False, "scope": scope,
+            "base": base, "candidate": candidate, "distinct_blobs": len(ordered), "streams": streams,
+            **extra}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--candidate", required=True)
+    parser.add_argument("--check-selection", action="store_true",
+                        help="compare active evidence against the committed frozen source")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(inspect(args.root.resolve(), args.base, args.candidate,
+                                 check_selection=args.check_selection), sort_keys=True))
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

@@ -28,6 +28,11 @@ def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
     if (report.get("source_commit") != publication.get("source_commit")
             or report.get("selection_sha256") != sha256(raw).hexdigest()):
         issues.append("release-report-pin")
+    else:
+        adoption = "sces/adoption.json"
+        frozen = _git_blobs(root, report.get("source_commit"), adoption)
+        if frozen.get(adoption) != _blob_hash(_exact_file(root / adoption), "sha1"):
+            issues.append("frozen-adoption-mismatch")
     if _canonical(sorted(publication["claims"], key=lambda row: row["id"])) != _canonical(report["claims"]):
         issues.append("selected-claim-identities")
     catalog = Catalog(root)

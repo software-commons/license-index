@@ -130,6 +130,43 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         self.assertEqual(staged, {**inputs, **publication})
         self.assertNotIn(UNSELECTED, staged)
 
+    def test_stream_preflight_recomputes_the_entire_selected_graph(self):
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        publication = make_publication(source)
+        candidate = self.commit(publication, "select claim and premise")
+        result = inspect(self.root, source, candidate, check_selection=True)
+        self.assertFalse(result["authoritative"])
+        selection = result["selection"]
+        self.assertEqual(selection["selected"], 1)
+        self.assertEqual(selection["reviewed"], 2)
+        self.assertEqual(selection["input_bytes"], sum(map(len, inputs.values())))
+        report_path = RELEASE + "qualification.json"
+        report = decode(publication[report_path])
+        self.assertEqual(selection["inputs_sha256"], report["inputs_sha256"])
+        report["verifications"][0]["record"]["revision"] = True
+        changed = self.commit({report_path: _canonical(report)}, "alter review reference")
+        with self.assertRaisesRegex(DataError, "review summary"):
+            inspect(self.root, source, changed, check_selection=True)
+
+    def test_stream_preflight_rejects_changed_adoption_bytes(self):
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture()
+        source = self.commit(inputs, "freeze adoption")
+        path = "sces/adoption.json"
+        candidate = self.commit({**make_publication(source), path: inputs[path] + b" "}, "change adoption")
+        with self.assertRaisesRegex(DataError, "adoption manifest differs"):
+            inspect(self.root, source, candidate, check_selection=True)
+
+    def test_stream_preflight_rejects_different_frozen_sources(self):
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture()
+        source = self.commit({**inputs, SOURCE_ARTIFACT: b"something else"}, "different frozen text")
+        candidate = self.commit({**inputs, **make_publication(source)}, "inconsistent source pin")
+        with self.assertRaisesRegex(DataError, "differs from frozen tree"):
+            inspect(self.root, source, candidate, check_selection=True)
+
     def test_large_candidate_and_frozen_registries_stage_only_the_small_selected_closure(self):
         inputs, make_publication = fixture()
         unrelated = {}
