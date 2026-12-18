@@ -12,7 +12,7 @@ from tempfile import TemporaryFile
 from threading import Timer
 
 from .records import DATA_COMMIT, encode, require
-from .review_payload import CapturedFile, payload_digest
+from .review_payload import CapturedFile, check_patch_capacity, payload_digest
 from .review_evidence import _MAX_BLOB, _MAX_EVIDENCE, _MAX_INVENTORY, _TREE_PATH
 from .review_snapshot import MAX_DIFF_BYTES, _isolated_git_environment
 
@@ -190,6 +190,7 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
     streams["patch"] = receipt
     patch_map = stack.enter_context(mmap(patch_spool.fileno(), 0, access=ACCESS_READ))
     patch = CapturedFile(patch_map, 0, receipt["bytes"], receipt["sha256"])
+    check_patch_capacity(patch, len(evidence))
     scope = "local byte transport and active selection" if check_selection else "local byte transport only"
     return {"authoritative": False, "scope": scope,
             "base": base, "candidate": candidate, "distinct_blobs": len(ordered), "streams": streams,

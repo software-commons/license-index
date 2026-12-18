@@ -769,7 +769,8 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
             expected_reviews.append({"record": dict(zip(("kind", "id", "revision"), key, strict=True)),
                                      "phase": row["phase"], "execution": row["run"]["execution"],
                                      "result": row["conclusion"], "record_sha256": _digest(record_blobs[_record_path(key)])})
-    require(report["verifications"] == expected_reviews, "SCES report omits or changes selected verification records")
+    require(_canonical(report["verifications"]) == _canonical(expected_reviews),
+            "SCES report omits or changes selected verification records")
 
     evidence = {**{_record_path(key): record_blobs[_record_path(key)] for key in used},
                 **_blobs(directory, paths, sorted(artifacts), limit=captured.remaining + 64 * len(artifacts))}

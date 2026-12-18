@@ -33,6 +33,36 @@ class ReviewStreamTests(TestCase):
         with self.assertRaisesRegex(DataError, "oversized"):
             _payload_digests(graph, "abc", len(_canonical(claims[:1])) - 1)
 
+    def test_stop_before_decoding_surplus_dependencies(self):
+        rows = {"a": {}, "b": {"text": "x" * 100}}
+        # Accessing missing c would raise KeyError if reconstruction ran ahead.
+        graph = SimpleNamespace(rows=rows, edges={"a": ["b", "c"]})
+        with self.assertRaisesRegex(DataError, "payload budget"):
+            _payload_digests(graph, ["a"], None, budget=64)
+        with self.assertRaisesRegex(DataError, "oversized"):
+            _payload_digests(graph, ["a"], 64)
+
+    def test_predecessor_rejects_hash_consistent_malformed_claims(self):
+        from tools.preflight_review_graph import _predecessor, PROPOSED_PARTS_POLICY, REPOSITORY
+        stem = "sces/releases/earlier/"
+        path = stem + "qualification.json"
+        name = stem + "claims.json"
+        data = {name: b"[{}]\n"}
+        def checksum(key):
+            return sha256(data[key]).hexdigest()
+        data[path] = _canonical(dict(release="earlier", dataset="fixture", policy="SCES-1.0",
+                                     repository=REPOSITORY, policy_sha256=PROPOSED_PARTS_POLICY,
+                                     synthetic=False, claims=[], artifacts=[dict(path=name, sha256=checksum(name))]))
+        base = SimpleNamespace(paths={k: k for k in data}, digest=checksum, read=lambda key, limit: data[key],
+                               spool=b"".join(data.values()), index={k: (0, len(v), checksum(k)) for k, v in data.items()})
+        selection = dict(dataset="fixture", release="next", previous_report=dict(path=path, sha256=checksum(path)))
+        from unittest.mock import patch
+        with patch("tools.preflight_review_graph._MAX_HANDOFF_BYTES", len(data[path])):
+            with self.assertRaisesRegex(DataError, "bytes exceed"):
+                _predecessor(base, selection, PROPOSED_PARTS_POLICY)
+        with self.assertRaisesRegex(DataError, "invalid SCES claim payload"):
+            _predecessor(base, selection, PROPOSED_PARTS_POLICY)
+
     def test_verify_both_descriptor_order_and_actual_part_bytes(self):
         stem = "sces/releases/sample/"
         digests = ["a" * 64, "b" * 64]

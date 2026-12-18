@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 from hashlib import sha256
 
 from . import review_evidence as review
-from .qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, REPOSITORY, _CLAIM_PART_BYTES, _canonical, _claim_paths
+from .qualification import (
+    POLICY_DIGEST, PROPOSED_PARTS_POLICY, REPOSITORY, _CLAIM_PART_BYTES,
+    _canonical, _claim_paths, _read_claim_artifacts,
+)
 from .records import DATA_COMMIT, decode, require
 from .review_payload import CapturedFile
 
@@ -71,27 +74,45 @@ class _Graph:
                 "missing record in selection graph")
 
 
-def _payload_digests(graph, selected, limit):
-    # Rebuild from the evidence, independently of reported part boundaries.
+def _claim_chunks(graph, identity):
+    # Same key order and separators as _canonical, retaining one record at a time.
+    yield b'{"claim":'
+    yield _canonical(graph.rows[identity])[:-1]
+    yield b',"dependencies":['
+    for position, edge in enumerate(sorted(graph.edges[identity])):
+        if position:
+            yield b","
+        yield _canonical(graph.rows[edge])[:-1]
+    yield b"]}"
+
+
+def _payload_digests(graph, selected, limit, *, budget=_MAX_HANDOFF_BYTES):
+    # Try appending to a copy. Only a row crossing a boundary needs a second pass.
     digest = sha256(b"[")
     size = 3
     parts = []
     for identity in sorted(selected):
-        row = {"claim": graph.rows[identity],
-               "dependencies": [graph.rows[edge] for edge in sorted(graph.edges[identity])]}
-        raw = _canonical(row)[:-1]
-        if limit is not None:
-            require(len(raw) + 3 <= limit, "oversized individual claim")
-            if size + (size > 3) + len(raw) > limit:
-                digest.update(b"]\n")
-                parts.append(digest.hexdigest())
-                digest = sha256(b"[")
-                size = 3
-        if size > 3:
-            digest.update(b",")
-            size += 1
-        digest.update(raw)
-        size += len(raw)
+        while True:
+            trial = digest.copy()
+            length = size
+            if size > 3:
+                trial.update(b",")
+                length += 1
+            for chunk in _claim_chunks(graph, identity):
+                length += len(chunk)
+                require(length <= budget, "rebuilt claims exceed payload budget")
+                if limit is not None and length > limit:
+                    break
+                trial.update(chunk)
+            else:
+                digest, size = trial, length
+                break
+            require(size > 3, "oversized individual claim")
+            digest.update(b"]\n")
+            parts.append(digest.hexdigest())
+            budget -= size
+            digest = sha256(b"[")
+            size = 3
     digest.update(b"]\n")
     return [*parts, digest.hexdigest()]
 
@@ -178,11 +199,17 @@ def _predecessor(base, selection, policy):
         require(len(prior["artifacts"]) == 1, "legacy predecessor must have one payload")
     digests = [item["sha256"] for item in prior["artifacts"]]
     _check_payload(base, slug, prior["artifacts"], digests)
-    return {path, *_claim_paths(slug, len(digests))}
+    paths = _claim_paths(slug, len(digests))
+    if prior["policy_sha256"] == PROPOSED_PARTS_POLICY:
+        _handoff(base, {path, *paths})
+        _read_claim_artifacts(prior, paths, lambda name: base.read(name, _CLAIM_PART_BYTES),
+                              limit_single=True, retain=False)
+    return {path, *paths}
 
 
 def _handoff(current, paths):
     require(len(paths) <= _MAX_HANDOFF_FILES, "review file count exceeds local limit")
+    require(all(path in current.paths for path in paths), "missing selected review file")
     total = sum(current.index[current.paths[path]][1] for path in paths)
     require(total <= _MAX_HANDOFF_BYTES, "review bytes exceed local limit")
     return {path: CapturedFile(current.spool, *current.index[current.paths[path]]) for path in sorted(paths)}
@@ -224,13 +251,19 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     require(selected and len({item[:2] for item in selected}) == len(selected)
             and sorted(selected) == [review._key(row, "claim") for row in report["claims"]],
             "inconsistent selected claims")
+    claims = _claim_paths(slug, len(report["artifacts"]))
+    metadata = {review._SELECTION, stem + "qualification.json", *claims}
+    fixed = metadata | history | {review._ADOPTION}
+    _handoff(current, fixed)
     reverse = {}
     now = datetime.now(timezone.utc)
     graph = _Graph(current, reverse, selected, now)
     _check_reviews(graph, report["verifications"])
-    digests = _payload_digests(graph, selected, _CLAIM_PART_BYTES if proposed_parts else None)
-    _check_payload(current, slug, report["artifacts"], digests)
     inputs = {review._record_path(key) for key in graph.used} | set(graph.artifacts) | {review._ADOPTION}
+    evidence = _handoff(current, inputs | fixed)
+    budget = sum(evidence[path].size for path in claims)
+    digests = _payload_digests(graph, selected, _CLAIM_PART_BYTES if proposed_parts else None, budget=budget)
+    _check_payload(current, slug, report["artifacts"], digests)
     require(all(current.digest(path) == digest for path, digest in graph.artifacts.items()),
             "wrong selected artifact digest")
     require(review._digest(_canonical({path: current.digest(path) for path in inputs})) == report["inputs_sha256"],
@@ -240,8 +273,6 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     original = _Graph(frozen, reverse, selected, now)
     require(graph.used == original.used and graph.artifacts == original.artifacts,
             "selected graph differs from frozen source")
-    metadata = {review._SELECTION, stem + "qualification.json", *_claim_paths(slug, len(digests))}
-    evidence = _handoff(current, inputs | metadata | history)
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
             "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
             "records": len(graph.used), "artifacts": len(graph.artifacts), "retained_files": retained,

@@ -465,12 +465,15 @@ def _pinned_claim_paths(name, count):
     return _claim_paths(name, count)
 
 
-def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_single=False):
+def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_single=False, retain=True):
     """Read only expected paths. Verify all parts before returning any rows."""
     artifacts = report.get("artifacts")
     require(isinstance(artifacts, list) and len(artifacts) == len(paths),
             "incomplete SCES claim descriptors")
     rows = []
+    refs = report.get("claims")
+    require(isinstance(refs, list), "SCES claim identity mismatch")
+    position, last_id = 0, None
     previous = None
     for path, item in zip(paths, artifacts, strict=True):
         require(isinstance(item, dict) and item.get("path") == path,
@@ -487,18 +490,23 @@ def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_sin
                 previous is None or previous + len(_canonical(group[0])) > _CLAIM_PART_BYTES),
                 "SCES claims have noncanonical part boundaries")
         previous = len(data)
-        rows.extend(group)
-    refs = []
-    for row in rows:
-        require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"}
-                and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
-                "invalid SCES claim payload")
-        claim = row["claim"]
-        require(claim.get("kind") == "claim" and _matches(_KEY, claim.get("id"))
-                and type(claim.get("revision")) is int and claim["revision"] > 0
-                and (not refs or refs[-1]["id"] < claim["id"]), "invalid or unordered claim")
-        refs.append({key: claim[key] for key in ("kind", "id", "revision")})
-    require(_canonical(refs) == _canonical(report.get("claims")), "SCES claim identity mismatch")
+        for row in group:
+            require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"}
+                    and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
+                    "invalid SCES claim payload")
+            claim = row["claim"]
+            require(claim.get("kind") == "claim" and _matches(_KEY, claim.get("id"))
+                    and type(claim.get("revision")) is int and claim["revision"] > 0
+                    and (last_id is None or last_id < claim["id"]), "invalid or unordered claim")
+            ref = {key: claim[key] for key in ("kind", "id", "revision")}
+            require(position < len(refs) and _canonical(ref) == _canonical(refs[position]),
+                    "SCES claim identity mismatch")
+            position += 1
+            last_id = claim["id"]
+        if retain:
+            rows.extend(group)
+        del group, data
+    require(position == len(refs), "SCES claim identity mismatch")
     return rows
 
 

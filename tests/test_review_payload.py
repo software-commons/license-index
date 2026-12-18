@@ -10,7 +10,7 @@ from unittest.mock import patch
 from tools import preflight_review_graph as graph
 from tools.records import DataError
 from tools.review_gate import EVIDENCE_PROOF_BATCH, evidence_proofs, patch_body_inspected, save
-from tools.review_payload import CapturedFile, payload_digest, reviewer_files
+from tools.review_payload import CapturedFile, check_patch_capacity, payload_digest, reviewer_files
 
 
 class ReviewPayloadTests(unittest.TestCase):
@@ -54,6 +54,8 @@ class ReviewPayloadTests(unittest.TestCase):
 
     def test_handoff_counts_reused_blobs_for_each_filename(self):
         current = SimpleNamespace(paths={"a": 1, "b": 1}, index={1: (0, 3, "")})
+        with self.assertRaisesRegex(DataError, "missing selected"):
+            graph._handoff(current, {"missing"})
         with patch.object(graph, "_MAX_HANDOFF_FILES", 1):
             with self.assertRaisesRegex(DataError, "file count"):
                 graph._handoff(current, current.paths)
@@ -64,6 +66,13 @@ class ReviewPayloadTests(unittest.TestCase):
     def test_oversized_lines_cannot_be_matched_by_prefix_or_lower_priority(self):
         data = b"new file mode 100644\n@@ example\n+  \n+" + b"x" * 2000000
         item = CapturedFile(b"outside" + data + b"\n+hidden", 7, len(data), sha256(data).hexdigest())
+        with patch("tools.review_payload.MAX_TRACE_BYTES", 1024):
+            for payload in (b"@@ h\n+" + b"a" * 1022, b"@@ h\n+" + b'"' * 510):
+                with self.assertRaisesRegex(DataError, "trace limit"):
+                    check_patch_capacity(CapturedFile(payload, 0, len(payload), sha256(payload).hexdigest()))
+            with self.assertRaisesRegex(DataError, "trace limit"):
+                check_patch_capacity(item)
+            check_patch_capacity(CapturedFile(data + b"\n-z", 0, len(data) + 3, sha256(data + b"\n-z").hexdigest()))
         self.assertFalse(patch_body_inspected(item, ["new file mode 100644\n+  \n+xxx\n+hidden"]))
         self.assertTrue(patch_body_inspected(data + b"\n-y\r", ["-y\r"]))
         self.assertFalse(patch_body_inspected(data + b"\n-y\r", ["-y"]))

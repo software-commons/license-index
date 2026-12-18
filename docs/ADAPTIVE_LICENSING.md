@@ -419,6 +419,12 @@ transfer verifies the original digest, including when computing a proof.
 Keep the private Git object mapping out of reviewer inputs. The mappings
 and temporary files close when the context exits.
 
+The diagnostic checks the combined file budget before reconstructing claims.
+It hashes one dependency at a time and checks archived multipart claims in
+order. It also rejects large patches when no eligible complete record can
+fit alongside minimum trace framing and required proof lines. The actual
+review must still fit the full trace and show a complete eligible record.
+
 For an open, mergeable, non-draft PR targeting `main`, run
 `python -m tools.preflight_review_pull --pull NUMBER --expected-merge MERGE_SHA`.
 Supply GitHub's full test merge ID. This read-only check uses public GitHub

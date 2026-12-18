@@ -237,6 +237,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         self.assertEqual(selection["inputs_sha256"], report["inputs_sha256"])
         report["verifications"][0]["record"]["revision"] = True
         changed = self.commit({report_path: _canonical(report)}, "alter review reference")
+        with self.assertRaisesRegex(DataError, "selected verification records"):
+            capture_selected_evidence(self.root, changed, REPOSITORY, base=source)
         with self.assertRaisesRegex(DataError, "review summary"):
             inspect(self.root, source, changed, check_selection=True)
 

@@ -28,7 +28,9 @@ from uuid import UUID, uuid4
 from .records import DataError, NoRedirects, decode, encode, require
 from .review_authorization import validate_control_authorization
 from .review_evidence import capture_selected_evidence
-from .review_payload import payload_digest, payload_view, reviewer_files, write_payload
+from .review_payload import (
+    EVIDENCE_PROOF_BATCH, MAX_TRACE_BYTES, patch_body_inspected, payload_digest, payload_view, reviewer_files, write_payload,
+)
 from .review_protection import commissioning_policy, observed_approval
 from .review_queue import capture_queue_observation, capture_queue_target
 from .review_snapshot import (
@@ -60,10 +62,8 @@ REVIEWER_ENV = {
     "APPDATA", "CODEX_HOME", "COMSPEC", "HOME", "LANG", "LC_ALL", "LOCALAPPDATA", "PATH", "PATHEXT",
     "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "USERPROFILE", "WINDIR",
 }
-MAX_TRACE_BYTES = 32 * 1024 * 1024
 MAX_REVIEW_STDERR_BYTES = 1024 * 1024
 REVIEW_TIMEOUT = 1800
-EVIDENCE_PROOF_BATCH = 128
 APP_TOKEN = re.compile(r"ghs_[A-Za-z0-9._-]{36,}")
 RUNTIME_KEYS = {"audit_dir", "codex", "codex_sha256", "model", "reviewer_uid", "reviewer_gid", "reviewer_home"}
 
@@ -117,51 +117,6 @@ def evidence_proofs(inspection_token, files, *, label="sces-proof"):
         batch = names[start:start + EVIDENCE_PROOF_BATCH]
         entries = "".join(f"{name} {payload_digest(files[name], token)}\n" for name in batch)
         yield f"{label} {start // EVIDENCE_PROOF_BATCH} {sha256(entries.encode('ascii')).hexdigest()}"
-
-
-_NONSPACE = re.compile(rb"\S")
-
-
-def patch_body_inspected(diff, inspections):
-    """Require a complete displayed record of the highest available priority.
-
-    A compact JSON line can exceed the entire trace budget. Count its priority
-    even when no displayed record is long enough to match it.
-    """
-    displayed = {line for output in inspections for line in output.encode("utf-8").split(b"\n") if line}
-    if not displayed:
-        return False
-    longest = max(map(len, displayed))
-    section = "metadata"
-    best = matched = 0
-    with payload_view(diff) as view:
-        for record in re.finditer(rb"[^\n]+", view):
-            start, stop = record.span()
-            head = bytes(view[start:min(stop, start + 20)])
-            if head.startswith(b"diff --git "):
-                section = "metadata"
-                continue
-            elif head.startswith(b"@@ "):
-                section = "text"
-                continue
-            elif head == b"GIT binary patch":
-                section = "binary"
-                continue
-            elif section == "text" and head.startswith((b"+", b"-")):
-                priority = 4 if _NONSPACE.search(view, start + 1, stop) else 3
-            elif section == "binary" and not head.startswith((b"literal ", b"delta ")):
-                priority = 2
-            elif section == "metadata" and head.startswith(
-                    (b"old mode ", b"new mode ", b"new file mode ", b"deleted file mode ")):
-                priority = 1
-            else:
-                continue
-            best = max(best, priority)
-            if priority == best and stop - start <= longest and bytes(view[start:stop]) in displayed:
-                matched = priority
-                if matched == 4:
-                    return True
-    return best > 0 and matched == best
 
 
 def bound_review_verdict_fields(binding):
