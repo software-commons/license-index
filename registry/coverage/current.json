@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 18060,
-      "recorded_independently_reviewed_claims": 16929,
+      "recorded_claim_revisions": 29016,
+      "recorded_independently_reviewed_claims": 27885,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 16606,
+      "selected_claims": 27562,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-17",
-  "method": "Reconcile 16,606 selected claims and seventy-two additional editions.",
+  "method": "Reconcile 27,562 selected claims and 166 additional editions.",
   "predecessor": {
-    "commit": "16eae0c9f055e56637409de4c81f57798e9d4e13",
-    "sha256": "73b1f010da0ebb0374044f9efc4d5becea2cc1ccd78b261ec3b3a7d10acf38f2",
-    "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-104.json"
+    "commit": "821025bc6bb709aa2f591d85e8a6174d34b7e5da",
+    "sha256": "6e8d5c382ce31f1815765eec56279eb11e4f4a94c1d13dbefc0dff4010d4181b",
+    "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-105.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -278,6 +278,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-105.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-17-adaptive-selected-0-2-106.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
