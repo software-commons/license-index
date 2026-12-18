@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
 
-from tools.qualification import POLICY_DIGEST, _blob_hash, _canonical
+from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError, NoRedirects, decode, encode
 from tools.review_evidence import (
     _RecordBudget, _fetch_frozen_records, _frozen_inputs, _record_blobs,
@@ -100,6 +100,30 @@ def fixture(*, reused_execution_for=None):
     return inputs, publication
 
 
+class ArchivePolicyTests(unittest.TestCase):
+    def test_legacy_pin_only_applies_to_an_inherited_single_file_bundle(self):
+        from tools.review_evidence import _check_archived_claims, _claim_files, _qualification_identity
+        _, publish = fixture()
+        bundle = publish("1" * 40)
+        path = RELEASE + "qualification.json"
+        old = decode(bundle[path])
+        with (patch("tools.review_evidence.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY)):
+            _qualification_identity(old, "test-release", inherited=True)
+            _check_archived_claims(old, path, bundle, _claim_files(path, bundle))
+            with self.assertRaisesRegex(DataError, "invalid protected"):
+                _qualification_identity(old, "test-release")
+            with self.assertRaisesRegex(DataError, "invalid protected"):
+                _qualification_identity(dict(old, policy_sha256="0" * 64), "test-release", inherited=True)
+            numbered = [RELEASE + f"claims-{n:04d}.json" for n in (1, 2)]
+            with self.assertRaisesRegex(DataError, "archived claims"):
+                _check_archived_claims(old, path, bundle, numbered)
+            for unexpected in (numbered[:1], numbered + [RELEASE + "claims.json"],
+                               [numbered[0], RELEASE + "claims-0003.json"]):
+                with self.assertRaisesRegex(DataError, "mixed"):
+                    _claim_files(path, [path, *unexpected])
+
+
 class CaptureSelectedEvidenceTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -129,6 +153,60 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         staged = capture_selected_evidence(self.root, candidate, REPOSITORY, base=baseline)
         self.assertEqual(staged, {**inputs, **publication})
         self.assertNotIn(UNSELECTED, staged)
+
+    def test_numbered_claims_survive_successor_withdrawal_and_reactivation(self):
+        inputs, publish = fixture()
+        original = self.commit(inputs, "freeze single-file policy")
+        legacy = publish(original)
+        base = self.commit(legacy, "legacy report")
+        adoption = "sces/adoption.json"
+        inputs[adoption] = _canonical(dict(decode(inputs[adoption]), policy_sha256=PROPOSED_PARTS_POLICY))
+        source = self.commit(inputs, "freeze the proposed policy separately")
+        path = RELEASE + "qualification.json"
+        previous = {"path": path, "sha256": digest(legacy[path])}
+        stem = "sces/releases/numbered/"
+        current = publish(source, previous_report=previous, release="numbered")
+        selection = decode(current[SELECTION])
+        selection["claims"].insert(0, ref("claim", "premise"))
+        current[SELECTION] = _canonical(selection)
+        first = _canonical([{"claim": decode(inputs["sces/records/claim/premise--1.json"]),
+                             "dependencies": [decode(inputs["sces/records/dependency/premise-origin--1.json"])]}])
+        second = current.pop(stem + "claims.json")
+        parts = {stem + "claims-0001.json": first, stem + "claims-0002.json": second}
+        current.update(parts)
+        report_path = stem + "qualification.json"
+        current[report_path] = _canonical(dict(
+            decode(current[report_path]), claims=selection["claims"], policy_sha256=PROPOSED_PARTS_POLICY,
+            selection_sha256=digest(current[SELECTION]),
+            artifacts=[{"path": name, "sha256": digest(blob)} for name, blob in parts.items()]))
+        active = self.commit(current, "numbered release linked to single-file predecessor")
+        with self.assertRaisesRegex(DataError, "multipart policy pin"):
+            capture_selected_evidence(self.root, active, REPOSITORY, base=base)
+        with (patch("tools.review_evidence.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification._CLAIM_PART_BYTES", max(len(first), len(second)))):
+            staged = capture_selected_evidence(self.root, active, REPOSITORY, base=base)
+            self.assertEqual(staged, {**inputs, **current, path: legacy[path],
+                                      RELEASE + "claims.json": legacy[RELEASE + "claims.json"]})
+            link = {"path": report_path, "sha256": digest(current[report_path])}
+            advisory = "sces/advisories/numbered.json"
+            advice = _canonical(dict(report=link, affected=selection["claims"], reason="Fixture withdrawal",
+                                     recorded="2026-10-02T00:00:00Z"))
+            old = _canonical(dict(report=previous, affected=[ref("claim", "selected")],
+                                  reason="Withdraw predecessor", recorded="2026-10-01T00:00:00Z"))
+            (self.root / SELECTION).unlink()
+            withdrawn = self.commit({advisory: advice, "sces/advisories/test-release.json": old}, "withdraw both")
+            evidence = capture_selected_evidence(self.root, withdrawn, REPOSITORY, base=active)
+            self.assertEqual(evidence["base:sces/publication.json"], current[SELECTION])
+            restored = publish(source, release="reactivated", previous_report=link)
+            next_path = "sces/releases/reactivated/qualification.json"
+            restored[next_path] = _canonical(dict(decode(restored[next_path]), policy_sha256=PROPOSED_PARTS_POLICY))
+            tip = self.commit(restored, "successor of withdrawn multipart publication")
+            revived = capture_selected_evidence(self.root, tip, REPOSITORY, base=withdrawn)
+            for name, blob in {**parts, advisory: advice, report_path: current[report_path]}.items():
+                self.assertEqual(evidence[name], blob)
+                self.assertEqual(revived[name], blob)
+            self.assertNotIn(path, revived)
 
     def test_stream_preflight_recomputes_the_entire_selected_graph(self):
         from tools.preflight_review_stream import inspect
@@ -169,7 +247,6 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
             inspect(self.root, base, changed, check_selection=True)
 
     def test_stream_preflight_proposal_requires_opt_in_and_matching_pins(self):
-        from tools.preflight_review_graph import PROPOSED_PARTS_POLICY
         from tools.preflight_review_stream import inspect
         inputs, make_publication = fixture()
         path = "sces/adoption.json"

@@ -455,6 +455,16 @@ archives from the trial files. The adopted verifier rejected the trial. Run
 `python -m unittest discover -s tests -p test_verify_release.py` for synthetic
 round trips and rejection cases. These tests do not authorize publication.
 
+The review reader derives claim file names from the verified Git tree.
+It includes every part when inspecting the active report, its predecessor,
+a new withdrawal or the latest withdrawn report on reactivation. The proposed
+reader accepts the earlier policy digest only for an inherited single-file
+report. An active successor must use the exact installed policy. The synthetic
+transition test in `tests/test_review_evidence.py` exercises both layouts
+with a reduced part size. The protected capture limits still apply, including
+4 MiB per blob and 16 MiB for staged evidence. A successful local stream
+check cannot substitute for that capture or its independent review.
+
 ## Current qualification boundary
 
 The local SCES 0.2.106 selection populates 12,796 of 17,919 possible cells across 396 of 543 active standalone licenses. Of these, 387 have findings for all 33 attributes. There are 374 with one assessment per question. Twelve distinguish source and binary notice duties. ZPL 2.1 also has separate assessments of changes and notice retention under different activity and material scopes. Of the 12,796 assessed cells, 3,285 have only unresolved findings and 4,165 record only textual omissions. Another 147 candidates have no selected facts. An assessment may record an absence, an unresolved question or a finding limited to a particular activity, material or route. A missing or scoped-out fact remains unknown to Choose and cannot eliminate a candidate. The source text for an indexed license also does not establish adoption by any particular work.
