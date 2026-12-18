@@ -26,7 +26,6 @@ def _preference(target, definition):
 
 def _run(snapshot, target, *, fixed=False, desired=None):
     session = SelectionSession(snapshot)
-    order = iter(snapshot.definitions)
     seen = set()
     trace = []
     progress = session.progress()
@@ -36,7 +35,8 @@ def _run(snapshot, target, *, fixed=False, desired=None):
             question = session._next_applicability_question()
             if question is None:
                 states = {k: answer.state for k, answer in session._active_answers().items()}
-                definition = next((item for item in order if item.applies(states, session.definitions)), None)
+                definition = next((item for item in snapshot.definitions
+                                   if item.id not in seen and item.applies(states, session.definitions)), None)
                 if definition is None:
                     break
                 question = {"id": definition.id}
@@ -47,6 +47,7 @@ def _run(snapshot, target, *, fixed=False, desired=None):
         seen.add(key)
         before = progress["candidate_count"]
         combined = False
+        followups = []
         if question.get("kind") == "applicability":
             attribute = question["attribute_id"]
             dimension = question["dimension"]
@@ -62,11 +63,22 @@ def _run(snapshot, target, *, fixed=False, desired=None):
                 progress = session.answer_applicability(attribute, dimension, value)
         else:
             state, conditions = _preference(target, session.definitions[key])
-            progress = session.answer(key, state, conditions=conditions)
+            context = {}
+            if state == "conditional":
+                followups.append("conditions")
+                wanted = desired.get(key) if desired else None
+                if wanted and any(item["conditions"] == conditions and wanted in item["scopes"]
+                                  for item in session.condition_set_details(key)):
+                    context = wanted
+                    combined = True
+            if state != "no_preference":
+                followups.append("mandatory")
+            progress = session.answer(key, state, conditions=conditions, context=context)
         trace.append({"question": key, "before": before, "after": progress["candidate_count"],
-                      "combined_scope": combined})
+                      "combined_scope": combined, "followups": followups})
     result = session.result()
-    summary = {"questions": len(trace), "status": result["status"],
+    summary = {"questions": len(trace), "answer_prompts": sum(1 + len(t["followups"]) for t in trace),
+               "status": result["status"],
                "complete": result["complete"], "remaining": result["candidate_count"],
                "top_tie": result["top_evidence_tie_count"],
                "no_reduction": sum(row["before"] == row["after"] for row in trace),
@@ -82,23 +94,29 @@ def measure(snapshot, identifiers):
     runs = []
     for identifier in identifiers:
         target = targets[identifier]
-        original, baseline, adaptive = _run(snapshot, target)
-        desired = {row["attribute_id"]: row["context"] for row in baseline["answers"]}
-        replay, result, combined = _run(snapshot, target, desired=desired)
-        require(result == baseline and replay.inspect_candidates() == original.inspect_candidates(),
-                f"scope shortcut changed the outcome for {identifier}")
-        _, _, fixed = _run(snapshot, target, fixed=True)
-        runs.append({"id": identifier, "name": target.name, "fixed": fixed,
-                     "adaptive": adaptive, "combined": combined})
-    metrics = {}
-    for mode in ("fixed", "adaptive", "combined"):
-        counts = [run[mode]["questions"] for run in runs]
-        metrics[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts)}
+        run = {"id": identifier, "name": target.name}
+        for mode, paired in (("fixed", "fixed_combined"), ("adaptive", "combined")):
+            fixed = mode == "fixed"
+            original, baseline, run[mode] = _run(snapshot, target, fixed=fixed)
+            desired = {row["attribute_id"]: row["context"] for row in baseline["answers"]}
+            replay, result, run[paired] = _run(snapshot, target, fixed=fixed, desired=desired)
+            require(result == baseline and replay.inspect_candidates() == original.inspect_candidates(),
+                    f"{mode} scope shortcut changed the outcome for {identifier}")
+        runs.append(run)
+
+    def metrics(field):
+        totals = {}
+        for mode in ("fixed", "fixed_combined", "adaptive", "combined"):
+            counts = [run[mode][field] for run in runs]
+            totals[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts)}
+        return totals
     return {"revision": snapshot.revision, "qualification": snapshot.qualification,
             "method": "Scripted preferences from target facts. No mandatory exclusions. "
                       "Combined replay accepts only identical complete contexts. "
+                      "Answer prompts include conditions and strength, excluding navigation and edits. "
                       "An unchanged count can conceal ranking changes. No accuracy inference.",
-            "population": len(targets), "metrics": metrics, "runs": runs,
+            "population": len(targets), "metrics": metrics("questions"),
+            "answer_prompts": metrics("answer_prompts"), "runs": runs,
             "seconds_after_loading": round(perf_counter() - started, 3)}
 
 

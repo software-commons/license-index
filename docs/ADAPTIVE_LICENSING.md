@@ -218,24 +218,31 @@ The table records a local replay of the frozen 0.2.106 selection after its
 qualification. The tool scripts preferences from each target's own facts.
 It chooses the first usable claim by ID and leaves unknowns open. The fixed
 run asks applicable questions in catalog order. The adaptive run follows
-Choose. The last run accepts a complete scope only when it reproduces the
-separate answers exactly. The tool compares both adaptive results and every
-candidate's evaluation and fails if they differ.
+Choose. For each order, a second run accepts a complete scope from the
+condition menu or an applicability question only when it matches the
+separate answers exactly. Each replay must preserve the result and every
+candidate evaluation.
 
-| Target | Fixed | Adaptive | Adaptive with complete scopes |
-| --- | ---: | ---: | ---: |
-| BSD 2-Clause | 93 | 93 | 93 |
-| BSD 3-Clause | 95 | 95 | 94 |
-| AGPL 3.0 | 129 | 129 | 78 |
-| EPL 2.0 | 89 | 89 | 59 |
-| PolyForm Noncommercial 1.0.0 | 89 | 89 | 86 |
-| MIT | 65 | 65 | 59 |
-| Apache 2.0 | 75 | 75 | 65 |
-| **Median** | **89** | **89** | **78** |
-| **Worst** | **129** | **129** | **94** |
+Both orders gave the same counts for each target. Answer prompts include
+the follow-up decisions about conditions and whether an answer is mandatory.
+The counts exclude navigation, corrections and the final exit command.
 
-Question ordering alone saved no prompts. Explicit combined scopes saved
-101 of 635 prompts (15.9%). All seven targets finished with
+| Target | Separate questions | Combined questions | Separate answer prompts | Combined answer prompts |
+| --- | ---: | ---: | ---: | ---: |
+| BSD 2-Clause | 93 | 65 | 131 | 103 |
+| BSD 3-Clause | 95 | 65 | 135 | 105 |
+| AGPL 3.0 | 129 | 41 | 175 | 87 |
+| EPL 2.0 | 89 | 45 | 122 | 78 |
+| PolyForm Noncommercial 1.0.0 | 89 | 49 | 118 | 78 |
+| MIT | 65 | 32 | 91 | 58 |
+| Apache 2.0 | 75 | 45 | 100 | 70 |
+| **Median** | 89 | 45 | 122 | 78 |
+| **Worst** | 129 | 65 | 175 | 105 |
+| **Total** | 635 | 342 | 872 | 579 |
+
+Question ordering alone saved no prompts in these preference-only cases.
+Explicit combined scopes saved 293 of 635 questions (46.1%) and 293 of
+872 answer prompts (33.6%). All seven targets finished with
 `unresolved_or_tied`. Preferences left all 543 licenses eligible throughout
 each run. They can change rankings without eliminating a candidate.
 The trace records counts before and after every question and rejects any
