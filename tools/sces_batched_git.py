@@ -15,6 +15,10 @@ import subprocess
 
 
 _EXACT_BLOB = re.compile(r"[0-9a-f]{40}:[^\r\n\x00]+\Z")
+_POLICY_TREES = (
+    ("--", "sces/adoption.json", "sces/records", "sces/artifacts"),
+    ("--", "sces/records", "sces/artifacts", "sces/releases", "sces/advisories"),
+)
 
 
 class BatchGit:
@@ -28,10 +32,10 @@ class BatchGit:
     def __call__(self, root, *args):
         if Path(root).resolve() != self.root:
             return self.original(root, *args)
-        if (len(args) == 9 and args[:4] == ("ls-tree", "-r", "-z", "--name-only")
+        if (len(args) >= 5 and args[:4] == ("ls-tree", "-r", "-z", "--name-only")
                 and re.fullmatch(r"[0-9a-f]{40}", args[4])
-                and args[5:] == ("--", "sces/adoption.json", "sces/records", "sces/artifacts")):
-            # Rebuild on every policy pin scan. Return the original listing
+                and args[5:] in _POLICY_TREES):
+            # Rebuild on every history or pin scan. Return the original listing
             # unchanged and check the additional tree traversal against it.
             self.index_commit = None
             self.object_ids = {}
