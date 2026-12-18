@@ -481,25 +481,20 @@ class GenerationSession:
                     "options": ["revise"]}
         if composition["unsupported"]:
             first = composition["unsupported"][0]
-            targets = self._revision_targets(
-                item["attribute"] for item in composition["unsupported"] if "attribute" in item)
+            unsupported = composition["unsupported"]
+            choices = {item["attribute"] for item in unsupported if "attribute" in item}
+            effects, explained = self.library.conflicting_grants(
+                unsupported, self._composition_constraints(self._rule_decisions()), self.context)
             reason = first["reason"]
-            effects = []
-            constraints = self._composition_constraints(self._rule_decisions())
-            if any(value in {"prohibit", "conditional", "explicit_absence"}
-                   for value in constraints.values()):
-                for item in composition["unsupported"]:
-                    parent = item.get("attribute")
-                    if item.get("decision") != "permit" or constraints.get(parent) != "permit":
-                        continue
-                    effects = self.library.linked_decisions(
-                        (parent, "permit"), constraints, self.context, conflicting_effects=True)
-                    if effects:
-                        targets = self._revision_targets(
-                            key for narrow, parents, _ in effects for key in (narrow, *parents))
-                        reason = " ".join(dict.fromkeys(message for _, _, message in effects))
-                        reason += " Review the broader permission or the narrower choice. No answers have changed."
-                        break
+            if effects:
+                affected = {key for narrow, parents, _ in effects for key in (narrow, *parents)}
+                independent = choices - explained - affected
+                choices = affected | independent
+                reason = " ".join(dict.fromkeys(message for _, _, message in effects))
+                reason += " Review the broader permission or the narrower choice. No answers have changed."
+                if independent:
+                    reason += " Other choices also lack supported wording. Review them separately."
+            targets = self._revision_targets(sorted(choices))
             details = []
             if not effects and "attribute" in first and "decision" in first:
                 linked = self.library.linked_decisions(

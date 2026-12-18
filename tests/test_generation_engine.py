@@ -173,13 +173,26 @@ class InherentPermissionTests(unittest.TestCase):
                 self.assertIsNone(current.package()["LICENSE"])
                 self.assertEqual(before, current.state())
 
+    def test_independent_unsupported_choices_survive_a_grant_conflict(self):
+        current = self.example()
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "prohibit")
+        current.answer("commercial_redistribution", "permit")
+        current.answer("category:warranty", "specify")
+        current.answer("warranty", "require")
+        question = current.next_question()
+        self.assertEqual(question["question_ids"],
+                         ["commercial_redistribution", "commercial_use", "usage", "warranty"])
+        self.assertIn("broad grant includes commercial use", question["text"])
+        self.assertIsNone(current.package()["LICENSE"])
+
     def test_narrower_wording_prevents_a_universal_grant_warning(self):
         alternative = clause("limited", "Recipients may run this for private use.",
                              [("usage", "permit")])
         model = self.example(alternative).library
         choices = {"usage": "permit", "commercial_use": "prohibit"}
-        self.assertEqual(model.linked_decisions(
-            ("usage", "permit"), choices, {}, conflicting_effects=True), [])
+        self.assertEqual(model.conflicting_grants(
+            [{"attribute": "usage", "decision": "permit"}], choices, {}), ([], set()))
 
     def test_individual_skip_requires_visible_effect_and_complete_review(self):
         from tools.generated_schema import validate_generated_package

@@ -1122,33 +1122,60 @@ class ClauseLibrary:
                 return False
         return True
 
-    def linked_decisions(self, pair, decisions, context, *, conflicting_effects=False):
-        """Explain common wording constraints, without selecting a clause or changing answers."""
+    def _applicable_wordings(self, context):
         dimensions = set(context)
         if context.get("material") == "software":
             dimensions.discard("material")
+        for row in self.clauses.values():
+            if (all(context.get(k) == v for k, v in row["applicability"].items())
+                    and _selected_scope_applies(row["selected_scope"], context)
+                    and not (dimensions - row["applicability"].keys() - row["selected_scope"].keys())
+                    and self._reuse_current(row)):
+                yield row
+
+    def linked_decisions(self, pair, decisions, context):
+        """Explain common wording constraints, without selecting a clause or changing answers."""
         common = None
         with self.composition_guard():
-            for row in self.clauses.values():
-                if (pair not in row["expresses"]
-                        or not all(context.get(k) == v for k, v in row["applicability"].items())
-                        or not _selected_scope_applies(row["selected_scope"], context)
-                        or dimensions - row["applicability"].keys() - row["selected_scope"].keys()
-                        or not self._reuse_current(row)):
+            for row in self._applicable_wordings(context):
+                if pair not in row["expresses"]:
                     continue
-                if conflicting_effects:
-                    missing = {(key, tuple(sorted(effect["requires"])), effect["message"])
-                               for key, effect in row["inherent_permissions"].items()
-                               if pair[0] in effect["requires"]
-                               and all(decisions.get(p) == "permit" for p in effect["requires"])
-                               and decisions.get(key) in {"prohibit", "conditional", "explicit_absence"}}
-                else:
-                    missing = {(key, value) for key, value in row["expresses"]
-                               if decisions.get(key) != value and key not in row["inherent_permissions"]}
+                missing = {(key, value) for key, value in row["expresses"]
+                           if decisions.get(key) != value and key not in row["inherent_permissions"]}
                 common = missing if common is None else common & missing
                 if not common:
                     break
         return sorted(common or ())
+
+    def conflicting_grants(self, unsupported, decisions, context):
+        """Find shared effects per parent and the other decisions explained by those grants."""
+        parents = {item["attribute"] for item in unsupported
+                   if item.get("decision") == "permit" and decisions.get(item.get("attribute")) == "permit"}
+        if not parents or not set(decisions.values()) & {"prohibit", "conditional", "explicit_absence"}:
+            return [], set()
+        common = {}
+        with self.composition_guard():
+            for row in self._applicable_wordings(context):
+                matched = {key for key, value in row["expresses"] if decisions.get(key) == value}
+                for parent in parents & matched:
+                    conflicts = {(key, tuple(sorted(effect["requires"])), effect["message"])
+                                 for key, effect in row["inherent_permissions"].items()
+                                 if parent in effect["requires"]
+                                 and all(decisions.get(p) == "permit" for p in effect["requires"])
+                                 and decisions.get(key) in {"prohibit", "conditional", "explicit_absence"}}
+                    if parent in common:
+                        prior, shared = common[parent]
+                        conflicts &= prior
+                        covered = matched & shared
+                    else:
+                        covered = matched
+                    common[parent] = conflicts, covered
+        effects, explained = set(), set()
+        for conflicts, covered in common.values():
+            if conflicts:
+                effects.update(conflicts)
+                explained.update(covered)
+        return sorted(effects), explained
 
     def permission_disclosures(self, clause_ids):
         return [{"id": f"grant-effect:{identifier}:{attribute}", "kind": "risk",
