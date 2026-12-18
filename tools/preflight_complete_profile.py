@@ -15,20 +15,25 @@ parser.add_argument("--repo", type=Path, required=True)
 parser.add_argument("--release", required=True)
 parser.add_argument("--candidate-id", required=True)
 args = parser.parse_args()
+if not __debug__:
+    parser.error("profile integrity checks require Python assertions enabled")
 sys.path.insert(0, str(args.repo))
-from tools.licensing_framework import KnowledgeSnapshot, load_definitions  # noqa: E402
+from tools.licensing_framework import KnowledgeSnapshot, load_attribute_bindings, load_definitions  # noqa: E402
+from tools.preflight_claims import read_release  # noqa: E402
 
 definitions_path = args.repo / "licensing/attributes/v1.json"
 definitions = json.loads(definitions_path.read_bytes())
 questions = {item["id"]: item for item in definitions["attributes"]}
-release_path = args.repo / "sces/releases" / args.release
-release = json.loads((release_path / "qualification.json").read_bytes())
-selected = json.loads((release_path / "claims.json").read_bytes())
+release, selected, _ = read_release(args.repo, args.release)
 entities = [json.loads(path.read_bytes()) for path in (args.repo / "registry/entities").rglob("*.json")]
 candidate_entity = next(item for item in entities if item.get("id") == args.candidate_id)
-baseline = KnowledgeSnapshot._from_pinned_export(
+revision = json.loads((args.repo / "licensing/clauses/v1.json").read_bytes())["knowledge_revision"]
+existing = load_attribute_bindings((args.repo / "licensing/attribute-bindings/v1.json").read_bytes(),
+                                   revision, selected_claims=selected)
+vocabulary = load_definitions(definitions_path)
+baseline = KnowledgeSnapshot._project_export(
     {"release": release, "claims": selected, "entities": entities},
-    load_definitions(definitions_path))
+    vocabulary, bindings=existing, bindings_reviewed=True, qualification="synthetic")
 candidate = next(item for item in baseline.candidates if item.id == args.candidate_id)
 missing = set(questions) - set(candidate.facts)
 
@@ -68,7 +73,7 @@ for attribute, item in bindings.items():
 
 projection = KnowledgeSnapshot._project_export(
     {"release": release, "claims": selected, "entities": entities},
-    load_definitions(definitions_path), bindings=(), bindings_reviewed=False,
+    vocabulary, bindings=existing, bindings_reviewed=True,
     qualification="synthetic")
 target = next(item for item in projection.candidates if item.id == args.candidate_id)
 assert set(target.facts) == set(questions), "consumer projection remains incomplete"

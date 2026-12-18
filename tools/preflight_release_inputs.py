@@ -9,66 +9,59 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
-import subprocess
 
-from tools.records import Catalog, decode, encode
-
-
-def _git(root: Path, *args: str) -> bytes:
-    return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.DEVNULL)
+from tools.distribution import validate_licensing_inputs
+from tools.preflight_claims import read_release
+from tools.qualification import _blob_hash, _canonical, _exact_file, _git, _git_blobs
+from tools.records import Catalog, DataError, decode, encode, local_path
 
 
 def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
     root = root.resolve()
-    publication = decode((root / "sces/publication.json").read_bytes())
+    selection_path = "sces/publication.json"
+    raw = _exact_file(root / selection_path)
+    publication = decode(raw)
     release = publication["release"]
-    report_path = f"sces/releases/{release}/qualification.json"
-    report = decode((root / report_path).read_bytes())
-    claim_path = f"sces/releases/{release}/claims.json"
-    claims_raw = (root / claim_path).read_bytes()
-    claims = decode(claims_raw)
+    report, claims, identities = read_release(root, release)
+    identities[selection_path] = _blob_hash(raw, "sha1")
     issues = []
-    if report.get("release") != release or report.get("source_commit") != publication.get("source_commit"):
+    if (report.get("source_commit") != publication.get("source_commit")
+            or report.get("selection_sha256") != sha256(raw).hexdigest()):
         issues.append("release-report-pin")
-    if len(claims) != len(publication["claims"]):
-        issues.append("selected-claim-count")
-    for artifact in report.get("artifacts", []):
-        path = root / artifact["path"]
-        if not path.is_file() or sha256(path.read_bytes()).hexdigest() != artifact["sha256"]:
-            issues.append("release-artifact-digest:" + artifact["path"])
-    bindings = decode((root / "licensing/attribute-bindings/v1.json").read_bytes())
-    if bindings.get("knowledge_revision") != release:
-        issues.append("binding-release-pin")
-    clause_catalog = decode((root / "licensing/clauses/v1.json").read_bytes())
-    if clause_catalog.get("knowledge_revision") != release:
-        issues.append("clause-catalog-release-pin")
-    current = (root / "registry/coverage/current.json").read_bytes()
+    if _canonical(sorted(publication["claims"], key=lambda row: row["id"])) != _canonical(report["claims"]):
+        issues.append("selected-claim-identities")
+    catalog = Catalog(root)
+    # A newer release can reuse an older catalog. Bind its actual bytes and
+    # validate the selected references against that catalog's own revision.
+    try:
+        validate_licensing_inputs(catalog, report, claims)
+    except DataError as error:
+        issues.append("frozen-licensing-inputs:" + str(error))
+    current = _exact_file(root / "registry/coverage/current.json")
     snapshot = decode(current)
-    archive = root / snapshot["snapshot"]
+    archive = local_path(root, snapshot["snapshot"])
     if not archive.is_file() or archive.read_bytes() != current:
         issues.append("coverage-archive")
     if snapshot["assessment"]["qualification"].get("selected_claims") != len(claims):
         issues.append("coverage-selected-count")
-    if encode(Catalog(root).coverage([item["claim"] for item in claims],
-                                     schema_version=snapshot["schema_version"])) != encode(snapshot["assessment"]):
+    if encode(catalog.coverage(claims, schema_version=snapshot["schema_version"])) != encode(snapshot["assessment"]):
         issues.append("coverage-live-ledger")
+    base = _git(root, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
+    head = _git(root, "rev-parse", "--verify", "--end-of-options", head + "^{commit}").decode().strip()
     checked = []
     for commit in _git(root, "rev-list", "--reverse", f"{base}..{head}").decode().splitlines():
-        try:
-            historical = json.loads(_git(root, "show", f"{commit}:sces/publication.json"))
-        except (subprocess.CalledProcessError, ValueError):
+        # Compare Git object IDs after checking the live SHA-256 digests once.
+        # This also detects a changed selection or report with unchanged row counts.
+        blobs = _git_blobs(root, commit, selection_path, f"sces/releases/{release}")
+        if selection_path not in blobs:
             continue
-        if historical.get("release") != release:
-            continue
+        if blobs[selection_path] != identities[selection_path]:
+            historical = decode(_git(root, "cat-file", "blob", blobs[selection_path]))
+            if historical.get("release") != release:
+                continue
         checked.append(commit)
-        try:
-            old_report = json.loads(_git(root, "show", f"{commit}:{report_path}"))
-            for artifact in old_report["artifacts"]:
-                data = _git(root, "show", f"{commit}:{artifact['path']}")
-                if sha256(data).hexdigest() != artifact["sha256"]:
-                    issues.append("history-artifact-digest:" + commit)
-        except (subprocess.CalledProcessError, KeyError, ValueError):
-            issues.append("history-artifact-missing:" + commit)
+        if blobs != identities:
+            issues.append("history-release-mismatch:" + commit)
     if not checked:
         issues.append("history-release-not-in-range")
     return {"release": release, "selected": len(claims), "history_commits": len(checked),

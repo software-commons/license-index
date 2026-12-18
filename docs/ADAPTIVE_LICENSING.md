@@ -342,6 +342,20 @@ The long-term coverage target is a dynamic questionnaire and qualified construct
 
 Qualification of this target requires an independently reviewed per-license decision vector, exact scope and edition mapping, clause coverage, contradiction and interaction tests, generated-text comparison, and a recorded disposition for every unsupported or ambiguous provision. Measure both expressible decisions and safely constructible text; a questionnaire answer alone does not establish draft coverage. A supported semantic match is a claim about the mapped decisions and conditions within reviewed bounds. It is not, by itself, a claim of legal equivalence, enforceability, compatibility, SPDX recognition, or approval. Such external claims require their own evidence and qualification. The current versioned catalogs and data-driven sessions admit new attributes and clauses without changing the core questioning or composition algorithms, while incomplete evidence remains explicit.
 
+## Release preflight
+
+From a full checkout with the working ledger present, run
+`python -m tools.preflight_release_inputs --base BASE --head HEAD`.
+Use a base before the first commit to inspect. The check compares each commit
+selecting the current release with the working selection, report and claim files.
+It checks coverage against the working ledger and validates frozen catalog bytes
+and references. A later selection can reuse an earlier catalog revision.
+
+This diagnostic and `tools/preflight_complete_profile.py` can read the proposed
+numbered claim files for local experiments. Neither authorizes that layout.
+Profile projections remain synthetic. Run the pinned SCES checks and required
+independent review before treating any change as qualified.
+
 ## Current qualification boundary
 
 The local SCES 0.2.106 selection populates 12,796 of 17,919 possible cells across 396 of 543 active standalone licenses. Of these, 387 have findings for all 33 attributes. There are 374 with one assessment per question. Twelve distinguish source and binary notice duties. ZPL 2.1 also has separate assessments of changes and notice retention under different activity and material scopes. Of the 12,796 assessed cells, 3,285 have only unresolved findings and 4,165 record only textual omissions. Another 147 candidates have no selected facts. An assessment may record an absence, an unresolved question or a finding limited to a particular activity, material or route. A missing or scoped-out fact remains unknown to Choose and cannot eliminate a candidate. The source text for an indexed license also does not establish adoption by any particular work.
