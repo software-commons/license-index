@@ -236,6 +236,15 @@ to adopt the existing instrument. The ZIP digest identifies the entire
 package and differs from the license text digest. Recheck the preview
 after revisions because an alternative may no longer apply.
 
+### Revise a conditional choice
+
+Type `revise ATTRIBUTE conditional` to browse terms again. Enter a displayed
+scope label such as `scope 1.2` to supply the conditions and fill in missing
+details of your situation together. A set number alone keeps your previous
+scope. A blank response keeps any earlier conditions. If a scope would
+replace an existing detail or a rejected option, first use
+`context ATTRIBUTE DIMENSION VALUE` to correct that detail.
+
 ### Reconsider conflicting requirements
 
 If no candidate remains, Choose previews each single change to

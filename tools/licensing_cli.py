@@ -642,6 +642,12 @@ def _condition_rows(details, query):
 def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=True, browser=None):
     """Pair terms with a scope only when the user explicitly selects both."""
     details = session.condition_set_details(attribute_id)
+    previous = session.answers.get(attribute_id) if offer_scope else None
+    def can_add_scope(scope):
+        return previous is None or all(
+            key not in previous.context_actions and previous.context.get(key, value) == value
+            for key, value in scope.items())
+
     query = browser.get("pin", "") if browser is not None else ""
     rows = list(_condition_rows(details, query.casefold()))
     page_size = 8
@@ -668,10 +674,13 @@ def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=Tru
                     visible[number] = terms
                 if scope:
                     label = f"scope {number}.{index}"
-                    if offer_scope:
+                    if offer_scope and can_add_scope(scope):
                         scoped[label] = (terms, scope)
-                    _print_line("     " + (label if offer_scope else "Scope") + ": "
+                    _print_line("     " + (label if label in scoped else "Scope") + ": "
                                 + json.dumps(scope, sort_keys=True, ensure_ascii=False))
+                    if offer_scope and label not in scoped:
+                        _print_line("     This scope would replace a previous answer. "
+                                    "Revise the context separately to change it.")
                 if len(sources) > 3:
                     counts = Counter(row["predicate"] or row["state"] for row in sources)
                     _print_line("     Findings: " + ", ".join(
@@ -720,7 +729,7 @@ def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=Tru
             response = response[9:]
         elif offer_scope and response.startswith("scope ") and response[6:7].isdigit():
             if response not in scoped and any(
-                    response == f"scope {number}.{index}" and scope
+                    response == f"scope {number}.{index}" and scope and can_add_scope(scope)
                     for number, index, _, scope, _ in _condition_rows(details, "")):
                 _print_line("That scope is hidden. Use /all or /find to display it first.")
                 continue
@@ -1303,9 +1312,9 @@ def choose_command(catalog, args):
                         "use: revise ATTRIBUTE STATE [mandatory|preference]")
                 prior = session.answers.get(pieces[1])
                 require(prior is not None, f"no earlier answer for {pieces[1]}")
-                conditions = (_read_condition_choice(session, pieces[1], prior=prior.conditions,
-                                                     browser=condition_browser)
-                              if pieces[2] == "conditional" else ())
+                conditions, added_scope = (_read_condition_decision(
+                    session, pieces[1], prior=prior.conditions, browser=condition_browser)
+                    if pieces[2] == "conditional" else ((), {}))
                 confirmation = (_confirm_scoped_conflict(snapshot, pieces[1], pieces[2])
                                 if pieces[2] in {"permit", "require", "prohibit"} and
                                 (len(pieces) == 4 and pieces[3] == "mandatory"
@@ -1315,6 +1324,7 @@ def choose_command(catalog, args):
                     pieces[1], pieces[2],
                     strength=pieces[3] if len(pieces) == 4 else prior.strength,
                     conditions=conditions,
+                    context={**prior.context, **added_scope},
                     applicability_confirmation=confirmation,
                 )
                 _print_line(f"{progress['candidate_count']} candidates remain.")

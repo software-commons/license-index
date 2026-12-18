@@ -1768,6 +1768,11 @@ class LicensingCliTests(unittest.TestCase):
                 return result
 
         combined = choose("conditional", "scope 1.2", "n", "done")
+        revised = choose("permit", "n", "revise use_software conditional", "scope 1.2", "done")
+        self.assertEqual(revised["answers"], combined["answers"])
+        self.assertEqual(revised["recommended"], combined["recommended"])
+        keep = choose("conditional", "scope 1.2", "n", "revise use_software conditional", "", "done")
+        self.assertEqual(keep["answers"], combined["answers"])
         self.assertEqual(choose("preference conditional", "scope 1.2", "done"), combined)
         separate = choose("conditional", "1", "n", "run", "binary", "done")
         self.assertEqual(combined["answers"], separate["answers"])
@@ -1779,6 +1784,20 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(pending["next_question"]["kind"], "applicability")
         with self.assertRaisesRegex(DataError, "displayed scope"):
             choose("conditional", "scope 1.3")
+
+        from tools.licensing_cli import _read_condition_decision
+        current = SelectionSession(snapshot)
+        current.answer("use_software", "permit", context_actions={"activity": ["copy"]})
+        before = current.to_dict()
+        lines = []
+        with patch("tools.licensing_cli._print_line", side_effect=lines.append), \
+                patch("tools.licensing_cli._read_line", return_value="1"):
+            terms, scope = _read_condition_decision(current, "use_software")
+        self.assertEqual(terms, ("retain notice",))
+        self.assertEqual(scope, {})
+        self.assertIn("Revise the context separately", "\n".join(lines))
+        self.assertNotIn("scope 1.1", "\n".join(lines))
+        self.assertEqual(current.to_dict(), before)
 
     def test_choose_replays_answers_and_reports_evidence_tiers(self):
         definition = AttributeDefinition(
