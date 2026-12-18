@@ -186,6 +186,13 @@ Offline observations remain unverified. The search cannot authorize text reuse.
 Only a separately qualified equivalence record can produce an existing alternative
 in the package. Search results never change draft contents or the archive digest.
 
+When such an alternative applies, interactive preview and the final report
+identify the existing edition, its equivalence claim and the SHA-256 of
+the exact UTF-8 `LICENSE` bytes. Review those bytes before deciding whether
+to adopt the existing instrument. The ZIP digest identifies the entire
+package and differs from the license text digest. Recheck the preview
+after revisions because an alternative may no longer apply.
+
 ### Compare draft choices with an existing license
 
 Use an active canonical ID from Choose to inspect an existing edition before installing a draft.

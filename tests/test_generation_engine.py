@@ -2907,8 +2907,22 @@ class PackageTests(unittest.TestCase):
         }
         current = self.ready(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)
+        from tools.licensing_cli import _preview_generation, _generation_sections
+        package = current.package()
+        with patch("tools.licensing_cli._print_line") as display:
+            _preview_generation(package)
+        preview = "\n".join(call.args[0] for call in display.call_args_list)
+        for rendered in (preview, "\n".join(_generation_sections(package))):
+            self.assertIn("Synthetic alternatives for testing only", rendered)
+            self.assertIn("Synthetic-1.0 [synthetic-existing-instrument]", rendered)
+            self.assertIn("synthetic-interaction@1", rendered)
+            self.assertIn("LICENSE SHA-256: " + text_sha256, rendered)
+            self.assertNotIn("Consider an existing license", rendered)
+        with self.assertRaisesRegex(DataError, "displayed license text"):
+            _generation_sections({**package, "LICENSE": package["LICENSE"] + " "})
         current.revise("commercial_use", "conditional", parameters={"threshold": 200})
         self.assertEqual(current.package()["existing_alternatives"], [])
+        self.assertNotIn("Synthetic-1.0", "\n".join(_generation_sections(current.package())))
 
     def test_exact_existing_alternative_is_lost_after_variable_change(self):
         record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",

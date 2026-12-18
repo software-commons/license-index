@@ -1210,9 +1210,31 @@ def _show_generation_update(session, update):
         _print_line(_generation_notice(notice))
 
 
+def _existing_text_options(package):
+    """Identify byte-identical alternatives without suggesting a different text source."""
+    text = package.get("LICENSE")
+    alternatives = package.get("existing_alternatives")
+    if not text or not alternatives or package["status"] not in {"ready", "synthetic-test-only"}:
+        return []
+    digest = sha256(text.encode("utf-8")).hexdigest()
+    require(all(row["text_route"]["sha256"] == digest for row in alternatives),
+            "existing alternative does not identify the displayed license text")
+    title = ("Consider an existing license before adopting a custom draft."
+             if package["status"] == "ready" else "Synthetic alternatives for testing only.")
+    lines = [title, "The LICENSE file contains the exact text of each listed alternative."]
+    for row in _terminal_safe_data(alternatives):
+        claim = row["qualification"]
+        lines.append(f"  {row['identifier']} [{row['entity_id']}]  "
+                     f"Equivalence claim {claim['id']}@{claim['revision']}")
+    lines.append("LICENSE SHA-256: " + digest)
+    return lines
+
+
 def _preview_generation(package):
     """Show the actual draft and risk disclosures while answers are editable."""
     _print_line("Draft status: " + package["status"])
+    for line in _existing_text_options(package):
+        _print_line(line)
     if package["LICENSE"]:
         _print_line("Read the complete terms. A clause can include details beyond your answers.")
         for question in _draft_review_questions():
@@ -1232,7 +1254,7 @@ def _preview_generation(package):
 
 
 def _generation_sections(package):
-    sections = []
+    sections = _existing_text_options(package)
     if package.get("LICENSE"):
         sections.append("Review the draft before installation\n" + "\n".join(_draft_review_questions()))
     for name in ("LICENSE", "license.json", "summary.txt", "provenance.json", "review.json"):
@@ -1240,8 +1262,8 @@ def _generation_sections(package):
         sections.append(f"--- {name} ---\n"
                         + (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)))
     if package.get("existing_alternatives"):
-        sections.append("Existing qualified alternatives: "
-                        + json.dumps(package["existing_alternatives"], ensure_ascii=False))
+        sections.append("Alternative evidence: "
+                        + json.dumps(_terminal_safe_data(package["existing_alternatives"]), ensure_ascii=False))
     return sections
 
 
