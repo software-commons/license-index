@@ -2227,6 +2227,60 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(all(row["evaluations"]["use"]["outcome"] != "supported"
                             for row in restored.inspect_candidates()))
 
+    def test_browse_condition_sets_keeps_original_numbers_and_does_not_answer(self):
+        from tools.licensing_cli import _read_condition_decision
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": f"key-{i}", "name": f"Edition {i}", "facts": {"use": {
+                "state": "conditional", "conditions": [f"term {i}"],
+                "applicability": {"activity": f"action-{i}"}}}}
+            for i in range(10)
+        ])
+        session = SelectionSession(snapshot)
+        before = session.to_dict()
+
+        def browse(*answers):
+            with patch("tools.licensing_cli._print_line") as output, patch(
+                    "tools.licensing_cli._read_line", side_effect=answers):
+                result = _read_condition_decision(session, "use")
+            return result, [call.args[0] for call in output.call_args_list]
+
+        selected, lines = browse("/find EDITION 9", "scope 10.1")
+        self.assertIn("Showing 1–8 of 10 entries.", lines)
+        self.assertNotIn('  9. ["term 8"]', lines)
+        self.assertIn('  10. ["term 9"]', lines)
+        self.assertEqual(selected, (("term 9",), {"activity": "action-9"}))
+        self.assertEqual(browse("/next", "scope 10.1")[0], selected)
+        self.assertEqual(browse("/next", "/back", "1")[0], (("term 0",), {}))
+        self.assertEqual(browse("/find absent", "/all", "2")[0], (("term 1",), {}))
+        self.assertEqual(browse("/literal /next")[0], (("/next",), {}))
+        self.assertEqual(browse("/literal 10")[0], (("10",), {}))
+        for hidden in ("1", "scope 1.1"):
+            result, lines = browse("/find key-9", hidden, "scope 10.1")
+            self.assertEqual(result, selected)
+            self.assertTrue(any("is hidden" in line for line in lines))
+        self.assertEqual(session.to_dict(), before)
+
+    def test_condition_search_preserves_the_source_and_scope_of_identical_terms(self):
+        from tools.licensing_cli import _read_condition_decision
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": key, "name": key, "facts": {"use": {
+                "state": state, "conditions": ["notice"], "applicability": {"activity": activity}}}}
+            for key, state, activity in (("first", "permit", "copy"), ("second", "prohibit", "run"))
+        ])
+        session = SelectionSession(snapshot)
+        row, = session.condition_set_details("use")
+        self.assertEqual([group[0]["id"] for group in row["sources_by_scope"]], ["first", "second"])
+        with patch("tools.licensing_cli._print_line") as output, patch(
+                "tools.licensing_cli._read_line", side_effect=["/find second", "scope 1.2"]):
+            self.assertEqual(_read_condition_decision(session, "use"), (("notice",), {"activity": "run"}))
+        self.assertTrue(any("second [second]" in call.args[0] and "prohibit" in call.args[0]
+                            for call in output.call_args_list))
+        session.answer("use", "conditional", conditions=["notice"], context={"activity": "copy"})
+        with patch("tools.licensing_cli._print_line"), patch(
+                "tools.licensing_cli._read_line", side_effect=["/find second", ""]):
+            self.assertEqual(_read_condition_choice(session, "use", prior=("notice",)), ("notice",))
+        self.assertEqual(session.answers["use"].context, {"activity": "copy"})
+
     def test_condition_menu_preserves_exact_tuple_boundaries(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "a", "name": "A", "facts": {"use": {

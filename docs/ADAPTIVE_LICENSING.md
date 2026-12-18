@@ -227,6 +227,22 @@ for the chosen scope and current reuse rights. A category warning lists
 the uncovered attribute IDs. A warning can disappear when you revise a
 choice. The final composition still has to satisfy all choices together.
 
+## Browse conditions in Choose
+
+After choosing a conditional answer, inspect up to eight entries at a time.
+Use `/next` and `/back` to page or `/find notice` to search the wording.
+You can also search by license name, identifier, canonical ID, scope value
+or source predicate. Use `/all` to clear a search. These controls affect
+only the menu. They do not change the licenses under consideration.
+
+Set numbers stay the same while browsing. Enter a displayed number for the
+terms alone or a displayed label such as `scope 12.1` for the terms and
+that exact scope. A revision keeps the earlier scope. Enter `/literal 12`
+for a numeric condition, or `/literal /next` to use a command as text.
+Review the source descriptions before answering. A condition attached to
+a restriction is not evidence of a grant. Inspect the exact license profile
+for the complete findings, including any limitations.
+
 ## How scope affects question order
 
 Choose estimates which questions could distinguish the remaining editions.

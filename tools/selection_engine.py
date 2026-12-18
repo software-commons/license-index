@@ -644,7 +644,7 @@ class SelectionSession:
         for candidate in self.snapshot.candidates:
             if candidate.kind != "license" or candidate.state != "active":
                 continue
-            if any(_evaluate_one(candidate, answer)["outcome"] == "conflict"
+            if any(_evaluate_one(candidate, answer, include_evidence=False)["outcome"] == "conflict"
                    for answer in other_mandatory):
                 continue
             for fact in candidate.facts.get(attribute_id, ()):
@@ -654,10 +654,17 @@ class SelectionSession:
                     continue
                 conditions = tuple(fact.conditions)
                 scope = tuple(sorted(_required_context(fact).items()))
-                options.setdefault(conditions, set()).add(scope)
-        return tuple({"conditions": conditions,
-                      "scopes": [dict(scope) for scope in sorted(options[conditions])]}
-                     for conditions in sorted(options))
+                sources = options.setdefault(conditions, {}).setdefault(scope, [])
+                sources.append({"id": candidate.id, "name": candidate.name,
+                                "edition": candidate.edition, "identifiers": list(candidate.identifiers),
+                                "state": fact.state, "predicate": fact.projection.get("source_predicate")})
+        result = []
+        for conditions, origins in sorted(options.items()):
+            scopes = sorted(origins)
+            result.append({"conditions": conditions, "scopes": [dict(scope) for scope in scopes],
+                           "sources_by_scope": [sorted(origins[scope], key=lambda row: row["id"])
+                                                for scope in scopes]})
+        return tuple(result)
 
     def condition_sets(self, attribute_id: str):
         """Return complete evidence condition tuples still relevant to this answer."""

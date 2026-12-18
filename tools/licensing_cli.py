@@ -611,45 +611,104 @@ def _read_condition_choice(session, attribute_id, *, prior=()):
     return _read_condition_decision(session, attribute_id, prior=prior, offer_scope=False)[0]
 
 
+def _condition_rows(details, query):
+    """Keep the original set and scope numbers when filtering the display."""
+    for number, item in enumerate(details, 1):
+        terms = item["conditions"]
+        groups = item.get("sources_by_scope")
+        for index, scope in enumerate(item["scopes"] or ({},), 1):
+            sources = groups[index - 1] if groups else ()
+            if query and not any(query in value.casefold() for value in (*terms, *scope.values())):
+                sources = [row for row in sources if any(
+                    query in value.casefold() for value in (
+                        row["name"], row["id"], row["edition"] or "", *row["identifiers"],
+                        row["predicate"] or "", row["state"]))]
+                if not sources:
+                    continue
+            yield number, index, terms, scope, sources
+
+
 def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=True):
     """Pair terms with a scope only when the user explicitly selects both."""
-    scoped = {}
     details = session.condition_set_details(attribute_id)
-    options = tuple(item["conditions"] for item in details)
-    if options:
-        label = {"selected-sces": "Selected evidence condition sets",
-                 "archive-observation": "Unverified archived condition sets",
-                 "synthetic": "Synthetic fixture condition sets"}[session.snapshot.qualification]
-        _print_line(label + " for this question:")
-        for number, item in enumerate(details, 1):
-            _print_line(f"  {number}. " + json.dumps(list(item["conditions"]), ensure_ascii=False))
-            for index, scope in enumerate(item["scopes"], 1):
-                if not scope:
-                    continue
-                label = f"scope {number}.{index}"
-                if offer_scope:
-                    scoped[label] = (item["conditions"], scope)
-                _print_line("     " + (label if offer_scope else "Scope") + ": "
-                            + json.dumps(scope, sort_keys=True, ensure_ascii=False))
-        if scoped:
-            _print_line("Enter a set number for conditions alone. To also specify the exact "
-                        "situation shown, type its scope label, such as " + next(iter(scoped)) + ".")
-        _print_line("Matching a term does not prove your project meets its conditions.")
-    response = _read_line(
-        "Set number or semicolon-separated conditions; leave blank if unsure"
-        + (" or to keep the earlier answer:" if prior else ":"))
-    if not response:
-        return tuple(prior), {}
-    if scoped and response.startswith("scope ") and response[6:7].isdigit():
-        require(response in scoped, "choose a displayed scope label or enter the set number alone")
-        return scoped[response]
-    if response.isascii() and response.isdecimal() and len(response) <= 32:
-        number = int(response)
-        if 1 <= number <= len(options):
-            return options[number - 1], {}
-    conditions = tuple(item.strip() for item in response.split(";"))
-    require(all(conditions), "conditions must be nonempty; separate them with semicolons")
-    return conditions, {}
+    rows = list(_condition_rows(details, ""))
+    page_size = 8
+    offset = 0
+    while True:
+        scoped = {}
+        visible = {}
+        if details:
+            label = {"selected-sces": "Selected evidence condition sets",
+                     "archive-observation": "Unverified archived condition sets",
+                     "synthetic": "Synthetic fixture condition sets"}[session.snapshot.qualification]
+            _print_line(label + " for this question:")
+            if not rows:
+                _print_line("No matching entries. Use /all to clear the search.")
+            elif len(rows) > page_size:
+                _print_line(f"Showing {offset + 1}–{min(len(rows), offset + page_size)} of {len(rows)} entries.")
+            for number, index, terms, scope, sources in rows[offset:offset + page_size]:
+                if number not in visible:
+                    _print_line(f"  {number}. " + json.dumps(list(terms), ensure_ascii=False))
+                    visible[number] = terms
+                if scope:
+                    label = f"scope {number}.{index}"
+                    if offer_scope:
+                        scoped[label] = (terms, scope)
+                    _print_line("     " + (label if offer_scope else "Scope") + ": "
+                                + json.dumps(scope, sort_keys=True, ensure_ascii=False))
+                if len(sources) > 3:
+                    counts = Counter(row["predicate"] or row["state"] for row in sources)
+                    _print_line("     Findings: " + ", ".join(
+                        f"{kind} ({count})" for kind, count in sorted(counts.items())))
+                for source in sources[:3]:
+                    kind = source["predicate"] or source["state"]
+                    term = kind if kind == source["state"] else f"{kind} ({source['state']})"
+                    _print_line(f"     {source['name']} [{source['id']}] — {term}")
+                if len(sources) > 3:
+                    _print_line(f"     {len(sources) - 3} more findings. Use /find with an edition ID.")
+            if scoped:
+                _print_line("Enter a set number for conditions alone. To also specify the exact "
+                            "situation shown, type its scope label, such as " + next(iter(scoped)) + ".")
+            _print_line("Conditions may describe restrictions. Matching a term does not prove "
+                        "your project meets its conditions.")
+            _print_line("Use /find TEXT, /all, /next or /back to browse. Use /literal TEXT for literal input.")
+        response = _read_line(
+            "Set number or semicolon-separated conditions; leave blank if unsure"
+            + (" or to keep the earlier answer:" if prior else ":"))
+        if not response:
+            return tuple(prior), {}
+        if details and (response in {"/all", "/find"} or response.startswith("/find ")):
+            query = response[6:].strip().casefold()
+            rows = list(_condition_rows(details, query))
+            offset = 0
+            continue
+        if details and response in {"/next", "/back"}:
+            step = page_size if response == "/next" else -page_size
+            if 0 <= offset + step < len(rows):
+                offset += step
+            else:
+                _print_line("No more entries in that direction.")
+            continue
+        if details and response.startswith("/literal "):
+            response = response[9:]
+        elif offer_scope and response.startswith("scope ") and response[6:7].isdigit():
+            if response not in scoped and any(
+                    response == f"scope {number}.{index}" and scope
+                    for number, index, _, scope, _ in _condition_rows(details, "")):
+                _print_line("That scope is hidden. Use /all or /find to display it first.")
+                continue
+            require(response in scoped, "choose a displayed scope label or enter the set number alone")
+            return scoped[response]
+        elif details and response.isascii() and response.isdecimal():
+            if len(response) <= 32 and 1 <= int(response) <= len(details) and int(response) not in visible:
+                _print_line("That set is hidden. Use /all or /find to display it first.")
+                continue
+            require(len(response) <= 32 and int(response) in visible,
+                    "choose a displayed set number or use /literal for a numeric condition")
+            return visible[int(response)], {}
+        conditions = tuple(item.strip() for item in response.split(";"))
+        require(all(conditions), "conditions must be nonempty; separate them with semicolons")
+        return conditions, {}
 
 
 def _present_question(question, count, qualification):
