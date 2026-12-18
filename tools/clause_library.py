@@ -67,6 +67,14 @@ def _check(condition, message):
         raise ClauseError(message)
 
 
+def _check_identity_scope(entity, identity, expected, label):
+    """A stable entity key cannot widen the explicit scope of its selected identity."""
+    for scope in (entity.get("identity_scope", {}), identity.get("scope", {})):
+        _check(isinstance(scope, Mapping) and all(
+            field not in scope or scope[field] == value for field, value in expected.items()
+        ), f"{label}: identity scope does not cover this key and version")
+
+
 def _claim_key(ref):
     _check(isinstance(ref, dict) and ref.get("kind") == "claim"
            and isinstance(ref.get("id"), str) and _ID.fullmatch(ref["id"])
@@ -520,6 +528,8 @@ class ClauseLibrary:
                    and identity.get("predicate") == "clause-identity"
                    and identity.get("polarity") == "affirmative",
                    f"{identifier}: accepted clause identity is not selected")
+            _check_identity_scope(entity, identity, {"clause-id": identifier, "clause-version": version},
+                                  identifier)
             subject = f"e-{entity_id}"
         qualifications = raw.get("qualifications")
         _check(isinstance(qualifications, dict)
@@ -871,6 +881,9 @@ class ClauseLibrary:
                    and identity.get("predicate") == "composition-profile-identity"
                    and identity.get("polarity") == "affirmative",
                    f"rule {identifier}: composition profile identity is not selected")
+            _check_identity_scope(profile, identity,
+                                  {"profile-key": profile_key, "profile-version": profile_version},
+                                  f"rule {identifier}")
             subject = f"e-{profile_id}"
         selected = self._selected(
             raw.get("qualification"), f"rule {identifier}", role="composition",

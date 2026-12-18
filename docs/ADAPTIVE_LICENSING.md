@@ -396,6 +396,11 @@ selecting the current release with the working selection, report and claim files
 It checks coverage against the working ledger, binds the claims to canonical
 entity fields and validates frozen catalog bytes and references. An identity
 or crosswalk claim with conditions cannot bind an unconditional field.
+Generate checks any explicit clause ID and version or profile key and
+version in both the registry identity scope and its selected identity
+claim. A new version outside either scope needs updated identity evidence.
+Compare a rule's profile version to the profile identity. The rule's own
+version is independent and must match the selected rule qualification.
 The check also compares the working adoption manifest byte for byte
 with the selected source commit. A later selection can reuse an earlier catalog revision.
 

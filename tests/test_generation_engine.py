@@ -1757,6 +1757,15 @@ class ClauseTests(unittest.TestCase):
                                                 if key != "synthetic_entity"}]}
             return ClauseLibrary(production, selected_claims=rows, eligible_entities=entities)
         self.assertIn("test-clause", checked().clauses)
+        scope = {"clause-id": record["id"], "clause-version": record["version"]}
+        self.assertIn("test-clause", checked([{**identity, "scope": scope}, *selected[1:]],
+                                             [{**entity, "identity_scope": scope}]).clauses)
+        for invalid in ({"clause-id": "another-key"}, {"clause-version": "9.9.9"}, None):
+            with self.subTest(scope=invalid):
+                with self.assertRaisesRegex(ClauseError, "identity scope"):
+                    checked([{**identity, "scope": invalid}, *selected[1:]])
+                with self.assertRaisesRegex(ClauseError, "identity scope"):
+                    checked(entities=[{**entity, "identity_scope": invalid}])
         public = checked().compose(
             {"usage": "permit"}, context={"material": "software", "activity": "use"})
         self.assertIsNone(public["text"])
@@ -2257,6 +2266,13 @@ class ClauseTests(unittest.TestCase):
             return ClauseLibrary(data, selected_claims=[identity, claim],
                                  eligible_entities=[profile])
         self.assertEqual(checked().rules[0]["id"], "usage-rule")
+        scope = {"profile-key": rule["profile_key"], "profile-version": rule["profile_version"]}
+        for invalid in ({"profile-key": "different-profile"}, {"profile-version": "0.1.0"}, []):
+            for source in ("registry", "claim"):
+                with self.subTest(scope=invalid, source=source), self.assertRaisesRegex(ClauseError, "identity scope"):
+                    ClauseLibrary(data, selected_claims=[{**identity, "scope": invalid if source == "claim" else scope},
+                                                        selected],
+                                  eligible_entities=[{**profile, "identity_scope": invalid if source == "registry" else scope}])
         with self.assertRaisesRegex(ClauseError, "activation direction is unsupported"):
             ClauseLibrary({**data, "rules": [{**rule, "when": [
                 {"attribute": "usage", "decision": "permit", "direction": "duty"}]}]},
