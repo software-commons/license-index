@@ -75,6 +75,14 @@ GPLv3 companion. Inspect the preview before removing `--dry-run`.
 An empty options list can mean no exact SPDX crosswalk, unavailable
 publisher bytes, or a failed check. No alternative text is substituted.
 
+Some editions have a publisher reference without an SPDX identifier.
+Look for `publisher_sources` beside `text_options`. Each reference includes
+the publisher URL, expected SHA-256, crosswalk claim and discovery ID.
+Use `license-index sources DISCOVERY_ID` to inspect the discovery record.
+Check the downloaded file against the digest before relying on it.
+Publisher references neither install files nor grant permission to reuse
+the wording. References from offline archives remain unverified observations.
+
 Example machine input for selection:
 
 ```json

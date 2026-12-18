@@ -531,6 +531,9 @@ def load_knowledge(catalog, policy):
     object.__setattr__(snapshot, "_catalog_revision", catalog_revision)
     return snapshot, {"release": {"release": snapshot.revision},
                       "claims": [], "entities": [],
+                      "archived_publisher_entities": [
+                          entity for entity in entities
+                          if any(link["origin"].startswith("https://") for link in entity["crosswalks"])],
                       "definitions_bytes": definitions_raw,
                       "clauses_bytes": clause_bytes,
                       "archived_claims_count": len(selected_claims),
@@ -851,19 +854,33 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
     return {key: package[key] for key in ("claim", "conditions", "context")} | {"confirmed": True}
 
 
-def _attach_text_options(catalog, view):
+def _attach_text_options(catalog, view, provenance):
     from .records import Catalog
     if isinstance(catalog, Catalog):
         view["text_options"] = catalog.text_options(view["identifiers"])
+        identity = view.get("candidate_id", view.get("id"))
+        entities = provenance.get("archived_publisher_entities", provenance.get("entities", ()))
+        entity = next((item for item in entities if item["id"] == identity), None)
+        if entity:
+            sources = catalog.publisher_sources(entity)
+            if sources:
+                view["publisher_sources"] = sources
 
 
 def _text_option_lines(view):
     from .li_install import LGPL_V3_SUPPLEMENT
     if "text_options" not in view:
         return []
+    lines = []
+    for reference in view.get("publisher_sources", ()):
+        claim = reference["crosswalk_claim"]
+        lines.extend([f"Publisher reference for {reference['identifier']}: {reference['source']}",
+                      f"Expected SHA-256: {reference['sha256']}  Crosswalk: {claim['id']}@{claim['revision']}",
+                      f"Inspect discovery record: license-index sources {reference['discovery_id']}",
+                      "Check the publisher bytes against the digest. This reference does not authorize reuse."])
     if not view["text_options"]:
-        return ["No verified local text or pinned SPDX retrieval route is available in this catalog."]
-    lines = ["Check the edition and notices before use. An SPDX crosswalk does not prove text equivalence."]
+        return lines + ["No bundled text or pinned SPDX retrieval route is available in this catalog."]
+    lines.append("Check the edition and notices before use. An SPDX crosswalk does not prove text equivalence.")
     for option in view["text_options"]:
         identifier = option["identifier"]
         source = "" if option["bundled"] else " --artifact-root PATH"
@@ -1101,7 +1118,7 @@ def choose_command(catalog, args):
             return comparison, None if args.json else _format_profile_comparison(
                 comparison, detailed=attribute is not None)
         profile = session.inspect_profile(args.profile)
-        _attach_text_options(catalog, profile)
+        _attach_text_options(catalog, profile, provenance)
         if args.json:
             return profile, None
         lines = [f"{profile['name']} ({profile['candidate_id']})",
@@ -1181,7 +1198,7 @@ def choose_command(catalog, args):
             if response.startswith("assess ") and response not in (question or {}).get("options", ()):
                 try:
                     assessment = session.assess_candidate(response.split(maxsplit=1)[1])
-                    _attach_text_options(catalog, assessment["candidate"])
+                    _attach_text_options(catalog, assessment["candidate"], provenance)
                 except DataError as error:
                     _print_line(str(error))
                     continue
@@ -1271,11 +1288,11 @@ def choose_command(catalog, args):
             _print_line(f"{progress['candidate_count']} candidates remain.")
     if assess is not None:
         assessment = session.assess_candidate(assess)
-        _attach_text_options(catalog, assessment["candidate"])
+        _attach_text_options(catalog, assessment["candidate"], provenance)
         return assessment, None if args.json else _format_assessment(assessment)
     result = session.result()
     if result["recommended"]:
-        _attach_text_options(catalog, result["recommended"])
+        _attach_text_options(catalog, result["recommended"], provenance)
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
         return result, (_format_selection(result) + "\nThis qualified release predates the question catalog; "
@@ -1798,7 +1815,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
             if response.startswith("compare "):
                 try:
                     report = session.compare_profile(response.split(maxsplit=1)[1])
-                    _attach_text_options(catalog, report)
+                    _attach_text_options(catalog, report, provenance)
                 except DataError as error:
                     _print_line("Cannot compare: " + str(error))
                     return True
@@ -1896,7 +1913,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         result["comparison_candidates"] = candidates
     if compare_id is not None:
         result["profile_comparison"] = session.compare_profile(compare_id)
-        _attach_text_options(catalog, result["profile_comparison"])
+        _attach_text_options(catalog, result["profile_comparison"], provenance)
     if args.write:
         target = args.archive if args.archive is not None else args.output
         result["installation"] = session.install_archive(

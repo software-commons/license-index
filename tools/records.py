@@ -260,6 +260,35 @@ class Catalog:
             "legal_interpretation_qualification": "unqualified",
         }
 
+    def publisher_sources(self, entity):
+        """Link checked entity crosswalks to current discovery origins without fetching bytes."""
+        from .qualification import _matches_discovery_crosswalk
+
+        if entity.get("kind") != "license" or entity.get("state") != "active":
+            return []
+        identity = entity.get("identity_scope", {})
+        sources = []
+        for link in entity.get("crosswalks", ()):
+            # Only display plain publisher HTTPS locators. Do not offer a
+            # command to fetch arbitrary URLs from an untrusted archive.
+            if not re.fullmatch(r"https://[A-Za-z0-9.-]+/[A-Za-z0-9._~+/-]+", link["origin"]):
+                continue
+            scope = link.get("scope", {})
+            if (not identity.get("edition") or scope.get("edition") != identity["edition"]
+                    or identity.get("revision") != link["revision"]
+                    or scope.get("revision", link["revision"]) != link["revision"]):
+                continue
+            matches = [key for key in entity["candidate_ids"]
+                       if key in self.candidates and OPAQUE_ID.fullmatch(key)
+                       and _matches_discovery_crosswalk(
+                           link, key, self.candidates[key]["origin"], "license")]
+            if len(matches) != 1:
+                continue
+            sources.append({"discovery_id": matches[0], "identifier": link["key"],
+                            "source": link["origin"], "sha256": link["revision"].removeprefix("sha256:"),
+                            "crosswalk_claim": dict(link["claim"])})
+        return sorted(sources, key=lambda item: (item["discovery_id"], item["source"]))
+
     def text_options(self, identifiers):
         """Describe exact catalog routes without fetching text or writing files."""
         options = []

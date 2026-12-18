@@ -301,6 +301,44 @@ class LicensingCliTests(unittest.TestCase):
             catalog.packaged["MIT"] = {"path": "missing.txt"}
             self.assertEqual(catalog.text_options(["MIT"]), [])
 
+    def test_publisher_source_requires_one_bound_origin_and_matching_edition(self):
+        from hashlib import sha256
+        from tools.qualification import _canonical
+        candidate_id = "00000000000040008000000000000000"
+        url = "https://publisher.example/license/1.txt"
+        origin = {"kind": "publisher", "identifier": "Example", "source": url, "revision": "1"}
+        digest = sha256(_canonical({"candidate_id": candidate_id, "origin": origin})).hexdigest()
+        link = {"origin": url, "key": "Example", "revision": "sha256:" + "b" * 64,
+                "scope": {"edition": "one", "discovery-origin": "sha256:" + digest},
+                "claim": {"kind": "claim", "id": "edition-link", "revision": 1}}
+        entity = {"kind": "license", "state": "active", "id": "edition",
+                  "identity_scope": {"edition": "one", "revision": link["revision"]},
+                  "candidate_ids": [candidate_id], "crosswalks": [link]}
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"),
+            [{"id": "edition", "name": "Example", "facts": {}}], revision=REVISION)
+        with TemporaryDirectory() as directory, patch("tools.records.build_opener") as opener:
+            catalog = Catalog(Path(directory))
+            catalog.candidates[candidate_id] = {"origin": origin}
+            for key in ("entities", "archived_publisher_entities"):
+                provenance = {**TEST_GENERATION_PROVENANCE, key: [entity]}
+                with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, provenance)):
+                    result, human = choose_command(catalog, parser().parse_args(["choose", "--profile", "edition"]))
+                source, = result["publisher_sources"]
+                self.assertEqual(source["sha256"], "b" * 64)
+                self.assertEqual(source["crosswalk_claim"], link["claim"])
+                self.assertIn("license-index sources " + candidate_id, human)
+                self.assertNotIn("license-index add", human)
+                self.assertNotIn("--fetch", human)
+            for fields in ({"candidate_ids": []}, {"candidate_ids": [candidate_id, candidate_id]},
+                           {"state": "withdrawn"}, {"identity_scope": {"edition": "two",
+                                                                        "revision": link["revision"]}}):
+                self.assertFalse(catalog.publisher_sources({**entity, **fields}))
+            for fields in ({"origin": "https://other.example/license"}, {"revision": "sha256:" + "a" * 64},
+                           {"scope": {**link["scope"], "discovery-origin": "sha256:" + "c" * 64}}):
+                self.assertFalse(catalog.publisher_sources({**entity, "crosswalks": [{**link, **fields}]}))
+            opener.assert_not_called()
+
     def test_generation_comparison_and_choose_inspection_share_text_options(self):
         snapshot = KnowledgeSnapshot.from_fixture(
             load_definitions(ROOT / "licensing/attributes/v1.json"),
