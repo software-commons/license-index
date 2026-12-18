@@ -1550,6 +1550,15 @@ def _show_generation_question(question, session):
                 _print_line(f"  [{i}] {path}")
             _print_line("To correct the list, use revise variable:COVERED_ROWS <value>.")
     _print_line(question.get("text", question.get("question", "")))
+    if "exception_targets" in question:
+        if question["exception_targets"]:
+            _print_line("Enter an attribute reference from this list or describe the restriction in your own words.")
+        else:
+            _print_line("No active restriction, duty or condition is available to link. "
+                        "Describe the intended restriction or revise an earlier choice.")
+        for item in question["exception_targets"]:
+            _print_line(f"  {item['reference']} [{item['decision']}]  {item['question']}")
+        _print_line("Use 'revise special_exception STATE' to change the exception decision.")
     if question.get("reason"):
         _print_line("Why: " + question["reason"])
     if question["kind"] in {"resolution", "unsupported"}:

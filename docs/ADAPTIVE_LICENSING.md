@@ -256,6 +256,26 @@ Applications using the same snapshot can call
 `generation_session.review_selection(selection_session)`. For saved JSON,
 first call `SelectionSession.from_saved(snapshot, saved_result)`.
 
+### Connect an exception to an earlier choice
+
+When you request an exception, Generate asks which restriction it changes.
+The question's `exception_targets` lists active prohibitions, conditions and
+duties. For example, if you prohibited commercial use, enter
+`attribute:commercial_use` to link that decision. Specify when the exception
+applies in the separate scope question.
+
+    {"question_id":"parameter:special_exception:affected_restriction","value":"attribute:commercial_use"}
+
+The draft records an active link in
+`license.json` under `relationships.exception_targets.special_exception`.
+If you change the target to an unconditional permission, skip its category
+or remove it, Generate keeps the original request and asks you to review
+the link before it can issue a draft. Check the scope again after changing
+the target. You can also describe a restriction in your own words. The
+prefix `attribute:` is reserved for references. Free text remains unlinked
+and appears as a review concern. Neither approach supplies qualified wording
+or determines the exception's legal effect.
+
 ### Correct the scope of a draft
 
 Type `scope` at any Generate prompt after initial scope selection to see the

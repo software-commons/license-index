@@ -1205,6 +1205,50 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertFalse(any(issue.get("id") == "require-warranty-answer"
                              for issue in current.analyze()["issues"]))
 
+    def test_exception_links_follow_active_restrictions_without_guessing_from_text(self):
+        from tools.generated_schema import validate_generated_package
+        root = Path(__file__).resolve().parents[1]
+        shared = load_definitions(root / "licensing/attributes/v1.json")
+        data = json.loads((root / "licensing/clauses/v1.json").read_bytes())
+        current = GenerationSession(shared, unqualified_shipped_library(data),
+                                    knowledge_revision=data["knowledge_revision"])
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "prohibit")
+        current.answer("category:exceptions", "specify")
+        current.answer("special_exception", "permit")
+        key = "parameter:special_exception:affected_restriction"
+        question = current.next_question()
+        self.assertEqual(question["id"], key)
+        self.assertEqual([row["reference"] for row in question["exception_targets"]],
+                         ["attribute:commercial_use"])
+        current.answer(key, "attribute:commercial_use")
+        current.answer("parameter:special_exception:exception_scope", "During an evaluation")
+        original = current.specification()
+        self.assertEqual(original["relationships"]["exception_targets"],
+                         {"special_exception": "commercial_use"})
+        self.assertIn("exception-scope", {item["id"] for item in current.analyze()["risks"]})
+        validate_generated_package(current.package(), root)
+        for decision in ("permit", "no_preference"):
+            current.revise("commercial_use", decision)
+            self.assertEqual(current.next_question()["id"], key)
+            self.assertIn("not an active", current.next_question()["reason"])
+            package = current.package()
+            self.assertNotIn("exception_targets", package["license.json"]["relationships"])
+            self.assertTrue(any(issue.get("parameter") == "affected_restriction"
+                                for issue in package["review.json"]["issues"]))
+            self.assertIsNone(package["LICENSE"])
+        current.revise("commercial_use", "prohibit")
+        self.assertEqual(current.specification(), original)
+        current.revise("category:commercial", "no_preference")
+        self.assertEqual(current.next_question()["id"], key)
+        current.revise(key, "the commercial use restriction")
+        self.assertNotIn("exception_targets", current.specification()["relationships"])
+        self.assertIn("unlinked-exception", {item["id"] for item in current.analyze()["risks"]})
+        current.revise(key, "attribute:nonexistent")
+        self.assertEqual(current.next_question()["id"], key)
+        current.revise("special_exception", "explicit_absence")
+        self.assertNotEqual(current.next_question()["id"], key)
+
     def test_question_dependencies_are_not_legal_conditions_or_remedies(self):
         root = Path(__file__).resolve().parents[1]
         shared = load_definitions(root / "licensing/attributes/v1.json")

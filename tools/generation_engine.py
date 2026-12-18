@@ -391,13 +391,47 @@ class GenerationSession:
             })
         return rows
 
+    def _exception_targets(self, active):
+        return {key: row["decision"] for key, row in sorted(active.items())
+                if key != "special_exception" and row["decision"] in {"prohibit", "conditional", "require"}}
+
+    @staticmethod
+    def _exception_reference(active):
+        record = active.get("special_exception")
+        if not record or record["decision"] != "permit":
+            return None
+        value = record["parameters"].get("affected_restriction")
+        if isinstance(value, str) and value.startswith("attribute:"):
+            return value.removeprefix("attribute:")
+        return None
+
     def _pending_parameters(self):
-        for identifier, record in sorted(self._active_records().items()):
+        active = self._active_records()
+        for identifier, record in sorted(active.items()):
             definition = self.by_id[identifier]
             for name, rule in sorted(definition.parameters.items()):
                 if (record["decision"] in rule.get("required_when", ())
                         and name not in record["parameters"]):
                     yield identifier, name, rule
+                elif (identifier, name) == ("special_exception", "affected_restriction"):
+                    target = self._exception_reference(active)
+                    if target is not None and target not in self._exception_targets(active):
+                        yield identifier, name, {**rule, "reason": (
+                            f"The linked choice attribute:{target} is not an active restriction, duty or "
+                            "condition. Review the target or revise the exception.")}
+
+    def _parameter_question(self, identifier, name, parameter):
+        question = {"id": f"parameter:{identifier}:{name}", "kind": "parameter",
+                    "category": self.by_id[identifier].category,
+                    "text": parameter["prompt"], "attribute": identifier,
+                    "parameter": name, "type": parameter["type"],
+                    "reason": parameter.get("reason", "This detail is needed to express your choice.")}
+        if (identifier, name) == ("special_exception", "affected_restriction"):
+            question["exception_targets"] = [
+                {"reference": f"attribute:{key}", "question": self.by_id[key].question,
+                 "decision": decision}
+                for key, decision in self._exception_targets(self._active_records()).items()]
+        return question
 
     def _consequences(self, definition):
         # The catalog is explanatory prose, not selected legal evidence unless
@@ -484,11 +518,7 @@ class GenerationSession:
                     question["reason"] = rule["message"]
                     return question
         for identifier, name, parameter in self._pending_parameters():
-            return {"id": f"parameter:{identifier}:{name}", "kind": "parameter",
-                    "category": self.by_id[identifier].category,
-                    "text": parameter["prompt"], "attribute": identifier,
-                    "parameter": name, "type": parameter["type"],
-                    "reason": "This detail is needed to express your conditional choice."}
+            return self._parameter_question(identifier, name, parameter)
         for identifier, record in sorted(self._active_records().items()):
             if record["decision"] != "conditional" or record["parameters"]:
                 continue
@@ -1049,6 +1079,9 @@ class GenerationSession:
                 relationships["exceptions"].append(definition.id)
             if definition.category == "termination" and record["decision"] != "explicit_absence":
                 relationships["remedies"].append(definition.id)
+        target = self._exception_reference(records)
+        if target in self._exception_targets(records):
+            relationships["exception_targets"] = {"special_exception": target}
         specification = {"schema_version": "1.0.0", "kind": "custom-license-draft",
                 "knowledge_revision": self.knowledge_revision,
                 "context": dict(sorted(self.context.items())),
@@ -1077,9 +1110,24 @@ class GenerationSession:
         risks = []
         for identifier, name, rule in self._pending_parameters():
             issues.append({"kind": "missing-prerequisite", "attribute": identifier,
-                           "parameter": name, "message": rule["prompt"],
+                           "parameter": name, "message": rule.get("reason", rule["prompt"]),
                            "question_ids": [f"parameter:{identifier}:{name}"]})
         active = self._active_records()
+        exception = active.get("special_exception")
+        if (exception and exception["decision"] == "permit"
+                and "affected_restriction" in exception["parameters"]):
+            target = self._exception_reference(active)
+            if target is None:
+                risks.append({"id": "unlinked-exception", "kind": "risk",
+                              "qualification": "procedural-uncertainty",
+                              "message": "The exception describes its target in free text. Check that the "
+                                         "restriction exists and still matches after each revision."})
+            elif target in self._exception_targets(active):
+                risks.append({"id": "exception-scope", "kind": "risk",
+                              "qualification": "procedural-uncertainty",
+                              "question_ids": ["special_exception", target],
+                              "message": f"Review who can invoke the exception to {target} and when. "
+                                         "A link between choices does not verify their legal effect."})
         if decisions.get("copyright_grant") == "prohibit" and any(
                 decisions.get(activity) in {"permit", "conditional"}
                 for activity in ("modify_software", "redistribute_source", "redistribute_binary")):

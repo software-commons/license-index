@@ -57,6 +57,10 @@
         "conditional_terms": {"$ref": "#/$defs/stringArray"},
         "explicit_omissions": {"$ref": "#/$defs/stringArray"},
         "exceptions": {"$ref": "#/$defs/stringArray"},
+        "exception_targets": {
+          "type": "object", "required": ["special_exception"], "additionalProperties": false,
+          "properties": {"special_exception": {"type": "string", "minLength": 1}}
+        },
         "remedies": {"$ref": "#/$defs/stringArray"},
         "definitions": {
           "type": "array", "items": {
