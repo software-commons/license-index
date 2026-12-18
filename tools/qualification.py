@@ -1,5 +1,6 @@
 """Validate SCIRS domain records before projecting a checked SCES release."""
 
+from contextlib import closing
 from hashlib import new as new_hash, sha256
 import json
 import os
@@ -396,7 +397,17 @@ def _matches_discovery_crosswalk(crosswalk, candidate_id, origin, list_kind):
 
 def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
     """Resolve canonical links against the source snapshot and retained discovery history."""
+    from .sces_batched_git import BatchGit
+
     candidate_blobs = _git_blobs(root, frozen, "registry/candidates")
+    try:
+        with closing(BatchGit(root, _git)) as reader:
+            _validate_discovery_links(candidate_blobs, entities, retained_candidates, reader)
+    except (OSError, RuntimeError) as error:
+        raise DataError(f"cannot read frozen discovery records: {error}") from error
+
+
+def _validate_discovery_links(candidate_blobs, entities, retained_candidates, reader):
     candidates = {}
     for identity, entity in entities.items():
         for candidate_id in entity["candidate_ids"]:
@@ -404,7 +415,11 @@ def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
                 path = f"registry/candidates/{candidate_id[:2]}/{candidate_id}.json"
                 require(path in candidate_blobs,
                         f"{identity}: discovery candidate {candidate_id} is absent from the frozen SCES source")
-                candidate = decode(_git(root, "cat-file", "blob", candidate_blobs[path]))
+                oid = candidate_blobs[path]
+                require(_matches(DATA_COMMIT, oid), f"{path}: invalid frozen Git object ID")
+                payload = reader.blob(oid)
+                require(_blob_hash(payload, "sha1") == oid, f"{path}: frozen discovery blob differs")
+                candidate = decode(payload)
                 require(isinstance(candidate, dict) and candidate.get("id") == candidate_id
                         and isinstance(candidate.get("origin"), dict) and isinstance(candidate.get("history"), list),
                         f"{path}: invalid frozen discovery record")

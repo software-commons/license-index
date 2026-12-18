@@ -54,6 +54,23 @@ def identity_claim(row):
     return claim(row["identity_claim"], row["id"], "instrument-identity", value, row.get("identity_scope"))
 
 class BindingsTests(unittest.TestCase):
+    def test_frozen_discovery_checks_batch_payload_before_decoding_and_closes_reader(self):
+        from tools.qualification import _validate_frozen_provenance
+        path = f"registry/candidates/{CANDIDATE[:2]}/{CANDIDATE}.json"
+        entities = {MIT: {"candidate_ids": [CANDIDATE]}}
+        with patch("tools.qualification._git_blobs", return_value={path: SOURCE}), \
+                patch("tools.sces_batched_git.BatchGit") as batch:
+            reader = batch.return_value
+            reader.blob.return_value = b"{}"
+            with self.assertRaisesRegex(DataError, "frozen discovery blob differs"):
+                _validate_frozen_provenance(ROOT, SOURCE, entities, {})
+            reader.blob.assert_called_once_with(SOURCE)
+            reader.close.assert_called_once()
+            reader.blob.side_effect = RuntimeError("missing indexed Git blob")
+            with self.assertRaisesRegex(DataError, "missing indexed Git blob"):
+                _validate_frozen_provenance(ROOT, SOURCE, entities, {})
+            self.assertEqual(reader.close.call_count, 2)
+
     def test_canonical_provenance_requires_distinct_opaque_candidate_ids(self):
         row = entity()
         for candidate_ids in (None, [], [CANDIDATE, CANDIDATE], ["MIT"]):
