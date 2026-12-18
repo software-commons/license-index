@@ -209,12 +209,24 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
             self.assertNotIn(path, revived)
 
     def test_stream_preflight_recomputes_the_entire_selected_graph(self):
-        from tools.preflight_review_stream import inspect
+        from tools.preflight_review_stream import inspect, open_capture
+        from tools.review_snapshot import capture_candidate_patch
         inputs, make_publication = fixture()
-        source = self.commit(inputs, "freeze evidence")
+        source = self.commit({**inputs, UNSELECTED: _canonical(ref("claim", "unselected"))}, "freeze evidence")
         publication = make_publication(source)
         candidate = self.commit(publication, "select claim and premise")
-        result = inspect(self.root, source, candidate, check_selection=True)
+        expected = capture_selected_evidence(self.root, candidate, REPOSITORY, base=source)
+        snapshot = SimpleNamespace(base=source, merge=candidate)
+        with open_capture(self.root, source, candidate, check_selection=True) as (result, files, diff):
+            self.assertNotIn(UNSELECTED, files)
+            hashes = {path: digest(data) for path, data in expected.items()}
+            self.assertEqual({path: item.transfer() for path, item in files.items()}, hashes)
+            self.assertEqual(result["handoff"]["sces_evidence_sha256"], digest(encode(hashes)))
+            self.assertEqual(diff.transfer(), digest(capture_candidate_patch(snapshot, self.root)))
+        with self.assertRaises(ValueError):
+            diff.transfer()
+        with self.assertRaises(ValueError):
+            files[CLAIM].transfer()
         self.assertFalse(result["authoritative"])
         selection = result["selection"]
         self.assertEqual(selection["selected"], 1)
@@ -239,6 +251,9 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         candidate = self.commit(publish(source, previous_report=previous, release="successor"), "advance")
         receipt = inspect(self.root, base, candidate, check_selection=True)
         self.assertEqual(receipt["selection"]["retained_files"], 2)
+        expected = capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        hashes = {path: digest(data) for path, data in expected.items()}
+        self.assertEqual(receipt["handoff"]["sces_evidence_sha256"], digest(encode(hashes)))
         unlinked = self.commit(publish(source, release="successor"), "omit predecessor")
         with self.assertRaisesRegex(DataError, "wrong active predecessor"):
             inspect(self.root, base, unlinked, check_selection=True)

@@ -28,6 +28,7 @@ from uuid import UUID, uuid4
 from .records import DataError, NoRedirects, decode, encode, require
 from .review_authorization import validate_control_authorization
 from .review_evidence import capture_selected_evidence
+from .review_payload import payload_digest, payload_view, reviewer_files, write_payload
 from .review_protection import commissioning_policy, observed_approval
 from .review_queue import capture_queue_observation, capture_queue_target
 from .review_snapshot import (
@@ -98,7 +99,7 @@ PROTECTED_POLICY_MANIFEST_SHA256 = "433c2892c3702dcf885e74910c17b3b94d82f2b4a09c
 
 def save(path, data):
     with path.open("xb") as file:
-        file.write(data)
+        write_payload(file, data)
 
 
 def valid_execution(value):
@@ -114,30 +115,53 @@ def evidence_proofs(inspection_token, files, *, label="sces-proof"):
     token = inspection_token.encode("ascii")
     for start in range(0, len(names), EVIDENCE_PROOF_BATCH):
         batch = names[start:start + EVIDENCE_PROOF_BATCH]
-        entries = "".join(f"{name} {sha256(token + files[name]).hexdigest()}\n" for name in batch)
+        entries = "".join(f"{name} {payload_digest(files[name], token)}\n" for name in batch)
         yield f"{label} {start // EVIDENCE_PROOF_BATCH} {sha256(entries.encode('ascii')).hexdigest()}"
 
 
-def patch_body_lines(diff):
-    """Choose verifiable body records without normalizing Git patch bytes."""
-    text, binary, metadata = set(), set(), set()
+_NONSPACE = re.compile(rb"\S")
+
+
+def patch_body_inspected(diff, inspections):
+    """Require a complete displayed record of the highest available priority.
+
+    A compact JSON line can exceed the entire trace budget. Count its priority
+    even when no displayed record is long enough to match it.
+    """
+    displayed = {line for output in inspections for line in output.encode("utf-8").split(b"\n") if line}
+    if not displayed:
+        return False
+    longest = max(map(len, displayed))
     section = "metadata"
-    for line in diff.split(b"\n"):
-        if line.startswith(b"diff --git "):
-            section = "metadata"
-        elif line.startswith(b"@@ "):
-            section = "text"
-        elif line == b"GIT binary patch":
-            section = "binary"
-        elif section == "text" and line.startswith((b"+", b"-")):
-            text.add(line)
-        elif section == "binary" and line and not line.startswith((b"literal ", b"delta ")):
-            binary.add(line)
-        elif section == "metadata" and line.startswith(
-                (b"old mode ", b"new mode ", b"new file mode ", b"deleted file mode ")):
-            metadata.add(line)
-    changed = {line for line in text if line[1:].strip()}
-    return changed or text or binary or metadata
+    best = matched = 0
+    with payload_view(diff) as view:
+        for record in re.finditer(rb"[^\n]+", view):
+            start, stop = record.span()
+            head = bytes(view[start:min(stop, start + 20)])
+            if head.startswith(b"diff --git "):
+                section = "metadata"
+                continue
+            elif head.startswith(b"@@ "):
+                section = "text"
+                continue
+            elif head == b"GIT binary patch":
+                section = "binary"
+                continue
+            elif section == "text" and head.startswith((b"+", b"-")):
+                priority = 4 if _NONSPACE.search(view, start + 1, stop) else 3
+            elif section == "binary" and not head.startswith((b"literal ", b"delta ")):
+                priority = 2
+            elif section == "metadata" and head.startswith(
+                    (b"old mode ", b"new mode ", b"new file mode ", b"deleted file mode ")):
+                priority = 1
+            else:
+                continue
+            best = max(best, priority)
+            if priority == best and stop - start <= longest and bytes(view[start:stop]) in displayed:
+                matched = priority
+                if matched == 4:
+                    return True
+    return best > 0 and matched == best
 
 
 def bound_review_verdict_fields(binding):
@@ -181,10 +205,9 @@ def review_result(trace, binding, inspection_token, diff, evidence_files=None, *
     commands = [item for item in items[:final_position] if item["type"] == "command_execution"
                 and item.get("status") == "completed" and type(item.get("exit_code")) is int and item["exit_code"] == 0]
     inspections = [item.get("aggregated_output", "") for item in commands if "review.diff" in item.get("command", "")]
-    witness = sha256(inspection_token.encode("ascii") + diff).hexdigest()
-    patch_lines = patch_body_lines(diff)
+    witness = payload_digest(diff, inspection_token.encode("ascii"))
     require(any(witness in output.casefold() for output in inspections)
-            and any(not patch_lines.isdisjoint(output.encode("utf-8").split(b"\n")) for output in inspections),
+            and patch_body_inspected(diff, inspections),
             "review trace lacks a successful exact-byte proof and patch body inspection")
     if bound_fields:
         observed = {line for item in commands if "review-input.json" in item.get("command", "")
@@ -715,7 +738,7 @@ def run(args, github, *, token_input=None, publisher=write_check):
     control_required = bool(controls) and args.app_id is not None and BASE_REF == "main"
     authorized = getattr(args, "authorized_control_merge", None)
     binding = {**asdict(snapshot), "repository": REPOSITORY, "base_ref": BASE_REF,
-               "tree": tree, "diff_sha256": sha256(diff).hexdigest(),
+               "tree": tree, "diff_sha256": payload_digest(diff),
                "phase": "queue-admission" if admission else "queue-merge" if observation else "pull-inspection",
                "protected_paths": controls,
                "protected_control_authorization": {"required": control_required, "authorized_merge": authorized}}
@@ -724,7 +747,7 @@ def run(args, github, *, token_input=None, publisher=write_check):
     if approval is not None:
         binding["commissioning"] = {"phase": policy.phase, "approval": asdict(approval)}
     if evidence:
-        files = {path: sha256(blob).hexdigest() for path, blob in evidence.items()}
+        files = {path: payload_digest(blob) for path, blob in evidence.items()}
         binding.update(sces_evidence=files, sces_evidence_sha256=sha256(encode(files)).hexdigest())
     policy_files = {}
     if getattr(args, "review_policy_required", False):
@@ -732,7 +755,9 @@ def run(args, github, *, token_input=None, publisher=write_check):
         binding.update(review_policy=policy_sources, review_policy_sha256=sha256(policy_manifest).hexdigest())
         save(audit / "review-policy-manifest.json", policy_manifest)
     history_files = {}
-    if getattr(args, "review_policy_required", False) and _COVERAGE_PATCH_PATH.search(diff):
+    with payload_view(diff) as view:
+        coverage_changed = bool(getattr(args, "review_policy_required", False) and _COVERAGE_PATCH_PATH.search(view))
+    if coverage_changed:
         history_receipt, history, history_files = load_review_history(snapshot.base, snapshot.head)
         binding.update(review_history=history, review_history_sha256=history["sha256"])
         save(audit / "review-history-receipt.json", history_receipt)
@@ -786,9 +811,8 @@ def run(args, github, *, token_input=None, publisher=write_check):
         review_input = {**binding, "inspection_token": token}
         evidence_files = {}
         if evidence:
-            names = {f"sces-{index:05}.data": path for index, path in enumerate(sorted(evidence), start=1)}
+            names, evidence_files = reviewer_files(evidence)
             review_input["sces_review_files"] = names
-            evidence_files = {name: evidence[path] for name, path in names.items()}
             for name, blob in evidence_files.items():
                 save(input_dir / name, blob)
         for name, content in (policy_files | history_files).items():

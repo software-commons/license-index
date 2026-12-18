@@ -1,16 +1,18 @@
 """Offline transport preflight for two local commits. Never issues a review decision."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from hashlib import sha1, sha256
 import json
+from mmap import ACCESS_READ, mmap
 from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryFile
 from threading import Timer
 
-from .records import DATA_COMMIT, require
+from .records import DATA_COMMIT, encode, require
+from .review_payload import CapturedFile, payload_digest
 from .review_evidence import _MAX_BLOB, _MAX_EVIDENCE, _MAX_INVENTORY, _TREE_PATH
 from .review_snapshot import MAX_DIFF_BYTES, _isolated_git_environment
 
@@ -123,7 +125,14 @@ def _check_objects(stream, ordered):
     return index
 
 
-def inspect(root, base, candidate, *, check_selection=False, proposed_parts=False):
+@contextmanager
+def open_capture(root, base, candidate, *, check_selection=False, proposed_parts=False):
+    """Keep private mappings live only while an offline consumer reads the verified inputs."""
+    with ExitStack() as stack:
+        yield _capture_inputs(stack, root, base, candidate, check_selection, proposed_parts)
+
+
+def _capture_inputs(stack, root, base, candidate, check_selection, proposed_parts):
     require(not proposed_parts or check_selection, "proposed parts require a selection check")
     require(DATA_COMMIT.fullmatch(base) and DATA_COMMIT.fullmatch(candidate) and base != candidate,
             "supply distinct full Git commit IDs")
@@ -151,7 +160,9 @@ def inspect(root, base, candidate, *, check_selection=False, proposed_parts=Fals
             streams[label] = receipt
     ordered = sorted(objects)
     require(ordered, "no SCES objects to compare")
-    with TemporaryFile() as request, TemporaryFile() as spool:
+    spool = stack.enter_context(TemporaryFile())
+    evidence = {}
+    with TemporaryFile() as request:
         for oid in ordered:
             request.write(oid + b"\n")
         request.seek(0)
@@ -161,22 +172,34 @@ def inspect(root, base, candidate, *, check_selection=False, proposed_parts=Fals
         index = _check_objects(spool, ordered)
         extra = {}
         if check_selection:
-            extra["selection"] = inspect_selection(spool, index, trees, revisions[-1][1],
-                                                   proposed_parts=proposed_parts)
+            objects_map = stack.enter_context(mmap(spool.fileno(), 0, access=ACCESS_READ))
+            extra["selection"], evidence = inspect_selection(objects_map, index, trees, revisions[-1][1],
+                                                             proposed_parts=proposed_parts)
+            hashes = {path: payload_digest(blob) for path, blob in evidence.items()}
+            extra["handoff"] = {"files": len(evidence), "bytes": sum(blob.size for blob in evidence.values()),
+                                "sces_evidence_sha256": sha256(encode(hashes)).hexdigest()}
         streams["objects"] = receipt
-    with TemporaryFile() as spool:
-        with _git_stream(root, "-c", "core.quotePath=true", "diff", "--no-ext-diff", "--no-textconv",
-                         "--no-color", "--no-relative", "--no-renames", "--binary", "--full-index",
-                         "--src-prefix=a/", "--dst-prefix=b/", "--ignore-submodules=none",
-                         "--diff-algorithm=myers", "--no-indent-heuristic", base, candidate, "--") as raw:
-            receipt = _capture(raw, spool, MAX_DIFF_BYTES, _MAX_PATCH_BYTES)
-        require(receipt["bytes"], "empty candidate diff")
-        _verify(spool, receipt, MAX_DIFF_BYTES)
-        streams["patch"] = receipt
+    patch_spool = stack.enter_context(TemporaryFile())
+    with _git_stream(root, "-c", "core.quotePath=true", "diff", "--no-ext-diff", "--no-textconv",
+                     "--no-color", "--no-relative", "--no-renames", "--binary", "--full-index",
+                     "--src-prefix=a/", "--dst-prefix=b/", "--ignore-submodules=none",
+                     "--diff-algorithm=myers", "--no-indent-heuristic", base, candidate, "--") as raw:
+        receipt = _capture(raw, patch_spool, MAX_DIFF_BYTES, _MAX_PATCH_BYTES)
+    require(receipt["bytes"], "empty candidate diff")
+    _verify(patch_spool, receipt, MAX_DIFF_BYTES)
+    streams["patch"] = receipt
+    patch_map = stack.enter_context(mmap(patch_spool.fileno(), 0, access=ACCESS_READ))
+    patch = CapturedFile(patch_map, 0, receipt["bytes"], receipt["sha256"])
     scope = "local byte transport and active selection" if check_selection else "local byte transport only"
     return {"authoritative": False, "scope": scope,
             "base": base, "candidate": candidate, "distinct_blobs": len(ordered), "streams": streams,
-            **extra}
+            **extra}, evidence, patch
+
+
+def inspect(root, base, candidate, *, check_selection=False, proposed_parts=False):
+    with open_capture(root, base, candidate, check_selection=check_selection,
+                      proposed_parts=proposed_parts) as (receipt, _, _patch):
+        return receipt
 
 
 def main():

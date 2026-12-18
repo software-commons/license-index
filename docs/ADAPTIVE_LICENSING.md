@@ -402,12 +402,22 @@ with the selected source commit. A later selection can reuse an earlier catalog 
 For large changes, run `python -m tools.preflight_review_stream --base BASE --candidate HEAD_SHA`
 with two full local commit IDs. This reads committed SCES trees, verifies Git blob
 identities and records chunk digests for inventories, objects and the patch.
-Allow temporary disk space for the largest stream. Add `--check-selection` to
+Allow temporary disk space for Git objects and the patch together. Add `--check-selection` to
 compare the active single-file release, its reviews and its evidence dependencies
 with the frozen source. Choose the immediate predecessor as the base. The check
 requires existing release files and advisories to remain byte-identical and a
 successor to link to the active base report. It does not replay historical releases,
-issue approval or change the limits of protected review.
+issue approval or change the limits of protected review. New withdrawals and
+reactivations require separate review and are outside this diagnostic.
+
+With selection checking enabled, the receipt includes the file count, byte
+count and evidence digest under `handoff`. The limit is 300,000 selected files
+and 1 GiB in total, counting identical files at different paths separately.
+Within `open_capture`, trusted tooling can copy selected files under neutral
+names and check the patch without loading the collection into memory. Each
+transfer verifies the original digest, including when computing a proof.
+Keep the private Git object mapping out of reviewer inputs. The mappings
+and temporary files close when the context exits.
 
 To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
 in a disposable repository, use `--check-selection --proposed-parts`. This mode

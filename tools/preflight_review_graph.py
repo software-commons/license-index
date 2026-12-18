@@ -6,6 +6,11 @@ from hashlib import sha256
 from . import review_evidence as review
 from .qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, REPOSITORY, _CLAIM_PART_BYTES, _canonical, _claim_paths
 from .records import DATA_COMMIT, decode, require
+from .review_payload import CapturedFile
+
+
+_MAX_HANDOFF_BYTES = 1024 ** 3
+_MAX_HANDOFF_FILES = 300_000
 
 
 def frozen_source(root, candidate):
@@ -122,6 +127,10 @@ def _check_history(base, current, selection):
     inherited = {k: v for k, v in base.paths.items() if k != review._SELECTION}
     require(all(current.paths.get(k) == oid for k, oid in inherited.items()),
             "inherited SCES release or advisory changed")
+    require(not any(k.startswith("sces/advisories/") and k not in inherited for k in current.paths),
+            "new withdrawals require separate review capture")
+    require(all(review._archived_report_path(k)[1] in inherited for k in inherited
+                if k.startswith("sces/advisories/")), "advisory lacks an archived report")
     stem = f"sces/releases/{selection['release']}/"
     additions = {k for k in current.paths if k.startswith("sces/releases/") and k not in inherited}
     require(all(k.startswith(stem) for k in additions)
@@ -132,6 +141,7 @@ def _check_history(base, current, selection):
         previous = decode(raw)
         slug = previous["release"]
         require(review._SLUG.fullmatch(slug), "invalid base selection")
+        require(selection["dataset"] == previous["dataset"], "different base dataset")
         path = f"sces/releases/{slug}/qualification.json"
         require(path in inherited, "missing base qualification")
         report = decode(base.read(path, 64 * 1024**2))
@@ -142,10 +152,44 @@ def _check_history(base, current, selection):
         else:
             require(additions and selection.get("previous_report") ==
                     {"path": path, "sha256": base.digest(path)}, "wrong active predecessor")
+    else:
+        require(not inherited and "previous_report" not in selection,
+                "inactive history requires separate reactivation capture")
     return len(inherited)
 
 
+def _predecessor(base, selection, policy):
+    link = selection["previous_report"]
+    require(isinstance(link, dict) and set(link) == {"path", "sha256"}, "invalid predecessor link")
+    path = link["path"]
+    require(path in base.paths and path.endswith("/qualification.json")
+            and base.digest(path) == link["sha256"], "wrong predecessor digest")
+    prior = decode(base.read(path, 64 * 1024**2))
+    slug = prior["release"]
+    require(review._SLUG.fullmatch(slug) and slug != selection["release"]
+            and path == f"sces/releases/{slug}/qualification.json"
+            and prior["dataset"] == selection["dataset"], "invalid predecessor release")
+    if prior["policy_sha256"] == PROPOSED_PARTS_POLICY:
+        require(policy == PROPOSED_PARTS_POLICY and prior["repository"] == REPOSITORY
+                and prior["policy"] == "SCES-1.0" and prior["synthetic"] is False,
+                "invalid proposal predecessor")
+    else:
+        review._qualification_identity(prior, slug, inherited=True)
+        require(len(prior["artifacts"]) == 1, "legacy predecessor must have one payload")
+    digests = [item["sha256"] for item in prior["artifacts"]]
+    _check_payload(base, slug, prior["artifacts"], digests)
+    return {path, *_claim_paths(slug, len(digests))}
+
+
+def _handoff(current, paths):
+    require(len(paths) <= _MAX_HANDOFF_FILES, "review file count exceeds local limit")
+    total = sum(current.index[current.paths[path]][1] for path in paths)
+    require(total <= _MAX_HANDOFF_BYTES, "review bytes exceed local limit")
+    return {path: CapturedFile(current.spool, *current.index[current.paths[path]]) for path in sorted(paths)}
+
+
 def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
+    base = _Files(spool, index, trees["base"])
     current = _Files(spool, index, trees["candidate"])
     frozen = _Files(spool, index, trees["frozen"])
     raw = current.read(review._SELECTION, review._MAX_EVIDENCE)
@@ -154,7 +198,7 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     require(review._SLUG.fullmatch(slug) and selection["source_commit"] == source,
             "selection or frozen source changed")
     require(f"sces/advisories/{slug}.json" not in current.paths, "active release withdrawn")
-    retained = _check_history(_Files(spool, index, trees["base"]), current, selection)
+    retained = _check_history(base, current, selection)
     require(review._ADOPTION in current.paths
             and current.paths[review._ADOPTION] == frozen.paths.get(review._ADOPTION),
             "SCES adoption manifest differs from frozen source")
@@ -172,11 +216,10 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     else:
         review._qualification_identity(report, slug)
     review._bind_base_qualification(report, selection, raw)
-    require(report.get("previous_report") == selection.get("previous_report"),
+    require(("previous_report" in report) == ("previous_report" in selection)
+            and report.get("previous_report") == selection.get("previous_report"),
             "inconsistent predecessor")
-    if "previous_report" in selection:
-        predecessor = selection["previous_report"]
-        require(current.digest(predecessor["path"]) == predecessor["sha256"], "wrong predecessor digest")
+    history = _predecessor(base, selection, policy) if "previous_report" in selection else set()
     selected = [review._key(row, "claim") for row in selection["claims"]]
     require(selected and len({item[:2] for item in selected}) == len(selected)
             and sorted(selected) == [review._key(row, "claim") for row in report["claims"]],
@@ -197,8 +240,10 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     original = _Graph(frozen, reverse, selected, now)
     require(graph.used == original.used and graph.artifacts == original.artifacts,
             "selected graph differs from frozen source")
+    metadata = {review._SELECTION, stem + "qualification.json", *_claim_paths(slug, len(digests))}
+    evidence = _handoff(current, inputs | metadata | history)
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
             "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
             "records": len(graph.used), "artifacts": len(graph.artifacts), "retained_files": retained,
             "input_bytes": sum(index[current.paths[path]][1] for path in inputs),
-            "inputs_sha256": report["inputs_sha256"]}
+            "inputs_sha256": report["inputs_sha256"]}, evidence
