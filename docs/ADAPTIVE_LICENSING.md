@@ -236,6 +236,19 @@ to adopt the existing instrument. The ZIP digest identifies the entire
 package and differs from the license text digest. Recheck the preview
 after revisions because an alternative may no longer apply.
 
+### Reconsider conflicting requirements
+
+If no candidate remains, Choose previews each single change to
+`no_preference` that would bring candidates back. For example,
+`revise commercial_use no_preference` skips the commercial-use decision.
+Review which saved answers would become inactive or return before typing
+the command. You can keep your requirements and type `generate` instead.
+
+The result's `revision_options` lists the attribute, proposed state,
+resulting candidate count and any deactivated or reactivated answers.
+Counts include candidates with unresolved evidence. A preview leaves your
+answers unchanged. An empty list can mean that no single skip is enough.
+
 ### Move from Choose to Generate
 
 If the remaining licenses conflict with your requirements or the evidence

@@ -445,9 +445,9 @@ class SelectionSession:
         session.history.clear()
         return session
 
-    def _active_answers(self) -> dict[str, SelectionAnswer]:
+    def _active_answers(self, answers=None) -> dict[str, SelectionAnswer]:
         active: dict[str, SelectionAnswer] = {}
-        pending = dict(self.answers)
+        pending = dict(self.answers if answers is None else answers)
         while pending:
             states = {key: answer.state for key, answer in active.items()}
             ready = [key for key in pending if self.definitions[key].applies(states, self.definitions)]
@@ -1330,6 +1330,38 @@ class SelectionSession:
             "complete": next_question is None,
         }
 
+    def _revision_options(self, records, active):
+        """Preview single skips using the same mandatory exclusions as the live session."""
+        population = {row["id"] for row in records}
+        excluded = {
+            key: {row["id"] for row in records
+                  if row["evaluations"][key]["outcome"] == "conflict"}
+            for key, answer in active.items()
+            if answer.strength == "mandatory" and answer.state != "no_preference"}
+        conflicts = [key for key, ids in excluded.items() if ids]
+        options = []
+        for key, answer in active.items():
+            if answer.state == "no_preference" or "no_preference" not in self.definitions[key].options:
+                continue
+            revised = self._active_answers({
+                **self.answers, key: SelectionAnswer(key, "no_preference", answer.strength)})
+            remaining = population.copy()
+            for detail, choice in revised.items():
+                if choice.strength != "mandatory" or choice.state == "no_preference":
+                    continue
+                # A revision may revive a previously inactive saved detail.
+                if detail not in excluded:
+                    excluded[detail] = {
+                        item.id for item in self.snapshot.candidates if item.id in population
+                        and _evaluate_one(item, choice, include_evidence=False)["outcome"] == "conflict"}
+                remaining.difference_update(excluded[detail])
+            if remaining:
+                options.append({"attribute": key, "state": "no_preference",
+                                "candidate_count": len(remaining),
+                                "deactivated": sorted(active.keys() - revised.keys()),
+                                "reactivated": sorted(revised.keys() - active.keys())})
+        return conflicts, options
+
     def result(self):
         records = self.inspect_candidates()
         eligible = [item for item in records if item["tier"] != "excluded"]
@@ -1353,34 +1385,9 @@ class SelectionSession:
                            "known_terms": {key: [fact.to_dict() for fact in values]
                                            for key, values in sorted(candidate.facts.items())}}
         conflicts = []
-        single_revision_suffices = False
+        revision_options = []
         if not eligible:
-            mandatory = {key: answer for key, answer in active.items()
-                         if answer.strength == "mandatory" and answer.state != "no_preference"}
-            active_candidates = [candidate for candidate in self.snapshot.candidates
-                                 if candidate.kind == "license" and candidate.state == "active"]
-            outcomes = {candidate.id: {key: _evaluate_one(candidate, answer)["outcome"]
-                                       for key, answer in mandatory.items()}
-                        for candidate in active_candidates}
-            conflicts = [key for key in mandatory
-                         if any(row[key] == "conflict" for row in outcomes.values())]
-            # A parent answer can activate several conflicting details even
-            # when the parent itself has no contrary evidence. Recompute the
-            # whole active set after revising each substantive answer.
-            for key, answer in active.items():
-                if answer.state == "no_preference":
-                    continue
-                revised = SelectionSession(self.snapshot)
-                revised.answers = dict(self.answers)
-                revised.context_skips = set(self.context_skips)
-                revised.answers[key] = SelectionAnswer(
-                    key, "no_preference", answer.strength)
-                revised.context_skips = {item for item in revised.context_skips
-                                         if item[0] != key}
-                if any(item["tier"] != "excluded"
-                       for item in revised.inspect_candidates()):
-                    single_revision_suffices = True
-                    break
+            conflicts, revision_options = self._revision_options(records, active)
         # inspect_candidates already orders by evidence, then by identity.
         # Count every equal rank before truncating the list for display.
         top_count = 0
@@ -1405,10 +1412,11 @@ class SelectionSession:
             "conflicting_requirements": conflicts,
             "excluded_candidates": [item for item in records if item["tier"] == "excluded"]
             if not eligible else [],
-            "single_revision_suffices": single_revision_suffices if not eligible else None,
+            "revision_options": revision_options,
+            "single_revision_suffices": bool(revision_options) if not eligible else None,
             "reconsideration": (
-                "Revise one evidenced conflicting requirement or consider custom generation."
-                if not eligible and single_revision_suffices else
+                "Review the effect of skipping one answer or consider custom generation."
+                if revision_options else
                 "Multiple mandatory requirements conflict with every candidate; review their combination or consider custom generation."
                 if not eligible and conflicts else
                 "No active license candidate is available for these requirements."

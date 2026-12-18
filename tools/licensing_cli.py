@@ -957,6 +957,22 @@ def _text_option_lines(view):
     return lines
 
 
+def _revision_lines(options):
+    if not options:
+        return []
+    lines = ["These changes would bring candidates back for review. "
+             "They do not establish suitability or change your answers."]
+    for option in options:
+        count = option["candidate_count"]
+        lines.append(f"  revise {option['attribute']} {option['state']} "
+                     f"→ {count} candidate{'s' if count != 1 else ''}")
+        if option["deactivated"]:
+            lines.append("    Would deactivate answers to " + ", ".join(option["deactivated"]))
+        if option["reactivated"]:
+            lines.append("    Would restore answers to " + ", ".join(option["reactivated"]))
+    return lines
+
+
 def _format_selection(result):
     result = _terminal_safe_data(result)
     lines = [f"Knowledge release: {result['knowledge_revision']}",
@@ -988,6 +1004,7 @@ def _format_selection(result):
         lines.append("No candidate satisfies every mandatory requirement on available evidence.")
         if result["conflicting_requirements"]:
             lines.append("Evidenced conflicts: " + ", ".join(result["conflicting_requirements"]))
+        lines.extend(_revision_lines(result.get("revision_options", ())))
         excluded = result.get("excluded_candidates", ())
         for item in excluded[:5]:
             lines.append(f"Excluded: {item['name']} ({item['id']})")
@@ -1239,8 +1256,12 @@ def choose_command(catalog, args):
                 response = _read_choose_question(session, question, session.progress()["candidate_count"],
                                                  snapshot.qualification)
             elif session.answers:
-                _print_line(f"{session.progress()['candidate_count']} candidates remain. "
+                count = session.progress()["candidate_count"]
+                _print_line(f"{count} candidates remain. "
                             "No further selected question separates them.")
+                if count == 0:
+                    for line in _revision_lines(_terminal_safe_data(session.result()["revision_options"])):
+                        _print_line(line)
                 response = _read_line("Revise an answer, remove it, type generate, or type done:")
             else:
                 break

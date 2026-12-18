@@ -2677,8 +2677,29 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result["status"], "no_candidate")
         self.assertEqual(result["conflicting_requirements"], ["a", "b"])
         self.assertFalse(result["single_revision_suffices"])
+        self.assertEqual(result["revision_options"], [])
         self.assertIn("Multiple mandatory", result["reconsideration"])
         self.assertNotIn("c", _format_selection(result).split("Evidenced conflicts:", 1)[1].split("\n", 1)[0])
+
+    def test_revision_preview_rechecks_restored_answers_without_changing_session(self):
+        definitions = (definition("parent"),
+                       definition("detail", activate_when={"parent": ("no_preference",)}))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "one", "name": "One", "facts": {"parent": "prohibit", "detail": "prohibit"}},
+            {"id": "two", "name": "Two", "facts": {"parent": "prohibit"}}])
+        session = SelectionSession(snapshot)
+        session.answer("parent", "no_preference")
+        session.answer("detail", "permit", strength="mandatory")
+        session.revise("parent", "permit", strength="mandatory")
+        before = session.to_dict()
+        option, = session.result()["revision_options"]
+        self.assertEqual(session.to_dict(), before)
+        self.assertEqual(option["reactivated"], ["detail"])
+        self.assertEqual(option["candidate_count"], 1)
+        progress = session.revise(option["attribute"], option["state"])
+        self.assertEqual(progress["candidate_count"], option["candidate_count"])
+        self.assertEqual(progress["tiers"]["unresolved"], 1)
+        self.assertEqual(session.result()["revision_options"], [])
 
     def test_parent_revision_deactivates_child_when_reconsidering_conflict(self):
         definitions = (
@@ -2717,6 +2738,12 @@ class SelectionTests(unittest.TestCase):
         result = session.result()
         self.assertEqual(result["conflicting_requirements"], ["first", "second"])
         self.assertTrue(result["single_revision_suffices"])
+        self.assertEqual(result["revision_options"], [
+            {"attribute": "parent", "state": "no_preference", "candidate_count": 1,
+             "deactivated": ["first", "second"], "reactivated": []}])
+        self.assertIn("revise parent no_preference", _format_selection(result))
+        self.assertIn("Would deactivate answers to first, second", _format_selection(result))
+        self.assertEqual(session.progress()["candidate_count"], 0)
         session.revise("parent", "no_preference")
         self.assertEqual(session.progress()["candidate_count"], 1)
         self.assertEqual(len(session.progress()["inactive_answers"]), 2)

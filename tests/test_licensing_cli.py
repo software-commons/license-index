@@ -2139,6 +2139,29 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIsNone(result["next_question"])
         self.assertIn("No further question can distinguish", human)
 
+    def test_choose_shows_recovery_before_waiting_for_revision(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "require", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "Synthetic B", "facts": {"use_software": "prohibit"}},
+        ))
+        lines = []
+        def responses():
+            yield "require"
+            yield "y"
+            self.assertIn("revise use_software no_preference", "\n".join(lines))
+            yield "revise use_software no_preference"
+            yield "done"
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._read_line", side_effect=responses()), \
+                patch("tools.licensing_cli._print_line", side_effect=lines.append):
+            result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False))
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertIsNone(result["recommended"])
+
     def test_choose_can_revise_strength_after_last_question(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
