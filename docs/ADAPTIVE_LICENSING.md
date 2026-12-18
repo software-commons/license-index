@@ -121,6 +121,10 @@ output. This duty identifies the file. It does not require an edit history.
 
 The offeror supplies coverage for entire listed files in one release. Confirm
 authority over those files and check the complete inventory before attesting.
+Check who originally held the rights and who holds them today. Naming the
+offeror in the coverage statement cannot verify ownership. Before sharing
+the first copy, check that the recipient can read the statement and identify
+the release and covered files. Repeat that check for compiled copies.
 The grant excludes unlisted files, third-party material and later contributions
 by others. It grants no patent or trademark rights. Paying for a copy or service
 does not expand those rights. Review these terms even if you skipped a related

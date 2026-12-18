@@ -1162,7 +1162,10 @@ def _complete_generation_scope(library, context):
 def _draft_review_questions():
     """Prompt review of the actual wording, including terms beyond quiz labels."""
     return (
-        "Which files and contributions are covered? Check the offeror's authority for each one.",
+        "Which files and contributions are covered? Check the offeror's authority for each one. "
+        "Who originally owned the rights, and who holds them today?",
+        "When you first share the software, can each recipient read the coverage statement "
+        "and identify the release and files it covers?",
         "What must travel with each copy? Check the license, coverage details and original notices.",
         "For modified files, check whether to identify the files or describe each edit. "
         "Does this also apply to compiled copies?",
