@@ -6,6 +6,7 @@ Unknown evidence is retained as uncertainty, never treated as a contrary fact.
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass, field, replace as dataclass_replace
 from collections import Counter
 from typing import Mapping
@@ -341,6 +342,33 @@ class SelectionSession:
         self.answers: dict[str, SelectionAnswer] = {}
         self.context_skips: set[tuple[str, str]] = set()
         self.history: list[dict] = []
+        self._score_snapshot = snapshot
+        self._score_population = ()
+        self._direct_scores = {}
+        self._progress_snapshot = snapshot
+        self._answer_outcomes = {}
+        self._scope_menus = {}
+
+    def _check_progress_snapshot(self):
+        if self._progress_snapshot is not self.snapshot:
+            self._progress_snapshot = self.snapshot
+            self._answer_outcomes.clear()
+            self._scope_menus.clear()
+
+    def _progress_outcomes(self, active, population):
+        """One column per current decision. Evidence is always evaluated afresh."""
+        self._check_progress_snapshot()
+        columns = {}
+        for key, answer in active.items():
+            cached = self._answer_outcomes.get(key)
+            if cached is None or cached[0] != answer:
+                # A frozen SelectionAnswer can hold caller-owned nested mappings.
+                column = {item.id: _evaluate_one(item, answer, include_evidence=False)
+                          for item in population if item.facts}
+                cached = deepcopy(answer), column
+                self._answer_outcomes[key] = cached
+            columns[key] = cached[1]
+        return columns
 
     @classmethod
     def from_saved(cls, snapshot: KnowledgeSnapshot, saved: Mapping):
@@ -672,12 +700,23 @@ class SelectionSession:
         return progress
 
     def _next_applicability_question(self, records=None):
-        excluded = (None if records is None else
-                    {row["id"] for row in records if row["tier"] == "excluded"})
-        for attribute_id, answer in self._active_answers().items():
+        self._check_progress_snapshot()
+        active = self._active_answers()
+        if records is None and any(a.strength == "mandatory" and a.state != "no_preference"
+                                   for a in active.values()):
+            records = self._candidate_records(include_evidence=False)
+        excluded = frozenset(row["id"] for row in records or () if row["tier"] == "excluded")
+        for attribute_id, answer in active.items():
             if answer.state == "no_preference":
                 continue
-            values = self._context_values(attribute_id, excluded_ids=excluded)
+            # Only current menus depend solely on this answer and current
+            # exclusions. Revisions still recompute their counterfactual menu.
+            entry = self._scope_menus.get(attribute_id)
+            if entry is None or entry[0] != answer or entry[1] != excluded:
+                values = self._context_values(attribute_id, excluded_ids=excluded)
+                entry = deepcopy(answer), excluded, values
+                self._scope_menus[attribute_id] = entry
+            values = entry[2]
             pending = [(dimension, options) for dimension, options in values.items()
                        if dimension not in answer.context
                        and (attribute_id, dimension) not in self.context_skips]
@@ -831,6 +870,7 @@ class SelectionSession:
         population = [item for item in self.snapshot.candidates
                       if item.kind == "license" and item.state == "active"]
         records = []
+        columns = None if include_evidence else self._progress_outcomes(active, population)
         substantive = {key: answer for key, answer in active.items()
                        if answer.state != "no_preference"}
         for candidate in population:
@@ -840,8 +880,9 @@ class SelectionSession:
                 records.append({"id": candidate.id,
                                 "tier": "unresolved" if substantive else "unassessed"})
                 continue
-            evaluations = {key: _evaluate_one(candidate, answer, include_evidence=include_evidence)
-                           for key, answer in active.items()}
+            evaluations = ({key: _evaluate_one(candidate, answer)
+                            for key, answer in active.items()} if include_evidence else
+                           {key: column[candidate.id] for key, column in columns.items()})
             mandatory = [(active[key], evaluation) for key, evaluation in evaluations.items()
                          if active[key].strength == "mandatory" and active[key].state != "no_preference"]
             preferences = [(active[key], evaluation) for key, evaluation in evaluations.items()
@@ -1039,14 +1080,23 @@ class SelectionSession:
         if records is None:
             records = self._candidate_records(include_evidence=False)
         candidates = [item for item in records if item["tier"] != "excluded"]
-        direct_scores = {}
+        # Direct discrimination uses only the frozen facts, definition and
+        # eligible IDs. Recompute applicability and prerequisite paths for
+        # every answer, even when the same licenses remain in contention.
+        population = tuple(sorted(item["id"] for item in candidates))
+        if self._score_snapshot is not self.snapshot or population != self._score_population:
+            self._score_snapshot = self.snapshot
+            self._score_population = population
+            self._direct_scores.clear()
         unlock_scores = {}
 
         def score_for(identifier):
-            if identifier not in direct_scores:
-                direct_scores[identifier] = self._score_question(
-                    self.definitions[identifier], candidates)
-            return direct_scores[identifier]
+            definition = self.definitions[identifier]
+            entry = self._direct_scores.get(identifier)
+            if entry is None or entry[0] is not definition:
+                entry = definition, self._score_question(definition, candidates)
+                self._direct_scores[identifier] = entry
+            return entry[1]
 
         scores = []
         for definition in self.snapshot.definitions:

@@ -1235,6 +1235,47 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_direct_scores_follow_eligible_ids_including_same_size_revisions(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("copy"), definition("host")), [
+                {"id": key, "name": key, "facts": {"use": use, "copy": copy, "host": host}}
+                for key, use, copy, host in (
+                    ("a", "permit", "permit", "permit"),
+                    ("b", "permit", "prohibit", "permit"),
+                    ("c", "prohibit", "permit", "prohibit"),
+                    ("d", "prohibit", "permit", "permit"),
+                )])
+        session = SelectionSession(snapshot)
+        with patch.object(session, "_score_question", wraps=session._score_question) as score:
+            first = session.next_question()
+            self.assertEqual(score.call_count, 3)
+            self.assertEqual(first, session.next_question())
+            session.answer("use", "permit")
+            self.assertEqual(score.call_count, 3)
+            for state, expected in (("permit", "copy"), ("prohibit", "host"), ("permit", "copy")):
+                before = score.call_count
+                progress = session.revise("use", state, strength="mandatory")
+                self.assertEqual(progress["candidate_count"], 2)
+                self.assertEqual(progress["next_question"]["id"], expected)
+                self.assertEqual(score.call_count, before + 2)
+                self.assertEqual(session.next_question(), progress["next_question"])
+                self.assertEqual(score.call_count, before + 2)
+
+    def test_progress_follows_edits_to_nested_scope_and_matches_fresh_evidence(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": key, "name": key, "facts": {
+                "use": {"state": state, "applicability": {"activity": "modify"}}}}
+            for key, state in (("a", "permit"), ("b", "prohibit"))])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory", context={"activity": "modify"})
+        self.assertEqual(session.progress()["candidate_count"], 1)
+        session.answers["use"].context.clear()
+        result = session.progress()
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["next_question"]["dimension"], "activity")
+        self.assertEqual(result["tiers"]["excluded"], sum(
+            row["tier"] == "excluded" for row in session.inspect_candidates()))
+
     def test_progress_reuses_only_current_mandatory_exclusions(self):
         from tools import selection_engine
 
