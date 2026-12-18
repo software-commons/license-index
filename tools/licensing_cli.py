@@ -606,9 +606,10 @@ def _option_choice(question, response):
     return response
 
 
-def _read_condition_choice(session, attribute_id, *, prior=()):
+def _read_condition_choice(session, attribute_id, *, prior=(), browser=None):
     """Keep the prior scope on revision unless the user changes it separately."""
-    return _read_condition_decision(session, attribute_id, prior=prior, offer_scope=False)[0]
+    return _read_condition_decision(session, attribute_id, prior=prior, offer_scope=False,
+                                    browser=browser)[0]
 
 
 def _condition_rows(details, query):
@@ -628,10 +629,11 @@ def _condition_rows(details, query):
             yield number, index, terms, scope, sources
 
 
-def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=True):
+def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=True, browser=None):
     """Pair terms with a scope only when the user explicitly selects both."""
     details = session.condition_set_details(attribute_id)
-    rows = list(_condition_rows(details, ""))
+    query = browser.get("pin", "") if browser is not None else ""
+    rows = list(_condition_rows(details, query.casefold()))
     page_size = 8
     offset = 0
     while True:
@@ -642,6 +644,10 @@ def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=Tru
                      "archive-observation": "Unverified archived condition sets",
                      "synthetic": "Synthetic fixture condition sets"}[session.snapshot.qualification]
             _print_line(label + " for this question:")
+            if browser and browser.get("pin"):
+                _print_line("Pinned menu search: " + browser["pin"] + ". Use /all to clear it.")
+            if query and (not browser or browser.get("pin") != query):
+                _print_line("Current menu search: " + query)
             if not rows:
                 _print_line("No matching entries. Use /all to clear the search.")
             elif len(rows) > page_size:
@@ -672,14 +678,25 @@ def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=Tru
             _print_line("Conditions may describe restrictions. Matching a term does not prove "
                         "your project meets its conditions.")
             _print_line("Use /find TEXT, /all, /next or /back to browse. Use /literal TEXT for literal input.")
+            if browser is not None:
+                _print_line("Use /pin TEXT to repeat a menu search on later questions. "
+                            "This does not filter licenses or select an answer.")
         response = _read_line(
             "Set number or semicolon-separated conditions; leave blank if unsure"
             + (" or to keep the earlier answer:" if prior else ":"))
         if not response:
             return tuple(prior), {}
-        if details and (response in {"/all", "/find"} or response.startswith("/find ")):
-            query = response[6:].strip().casefold()
-            rows = list(_condition_rows(details, query))
+        if details and (response in {"/all", "/find"} or response.startswith("/find ")
+                        or browser is not None and response.startswith("/pin ")):
+            query = response.partition(" ")[2].strip()
+            if browser is not None:
+                if response == "/all":
+                    browser.clear()
+                elif response.startswith("/pin "):
+                    browser["pin"] = query
+                elif not query:
+                    query = browser.get("pin", "")
+            rows = list(_condition_rows(details, query.casefold()))
             offset = 0
             continue
         if details and response in {"/next", "/back"}:
@@ -1062,6 +1079,7 @@ def choose_command(catalog, args):
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
     if args.answers is None and not args.json:
+        condition_browser = {}
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
         _print_line("For a substantive answer, you can include its strength in one line, "
@@ -1099,7 +1117,8 @@ def choose_command(catalog, args):
                         "use: revise ATTRIBUTE STATE [mandatory|preference]")
                 prior = session.answers.get(pieces[1])
                 require(prior is not None, f"no earlier answer for {pieces[1]}")
-                conditions = (_read_condition_choice(session, pieces[1], prior=prior.conditions)
+                conditions = (_read_condition_choice(session, pieces[1], prior=prior.conditions,
+                                                     browser=condition_browser)
                               if pieces[2] == "conditional" else ())
                 confirmation = (_confirm_scoped_conflict(snapshot, pieces[1], pieces[2])
                                 if pieces[2] in {"permit", "require", "prohibit"} and
@@ -1143,7 +1162,7 @@ def choose_command(catalog, args):
             state = _option_choice(question, response)
             require(strength is None or state != "no_preference",
                     "omit the strength when choosing no preference")
-            conditions, context = (_read_condition_decision(session, question["id"])
+            conditions, context = (_read_condition_decision(session, question["id"], browser=condition_browser)
                                    if state == "conditional" else ((), {}))
             if state == "no_preference":
                 strength = "preference"

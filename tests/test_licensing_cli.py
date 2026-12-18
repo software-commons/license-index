@@ -1451,6 +1451,34 @@ class LicensingCliTests(unittest.TestCase):
         }]}
         _checked_archived_entities(snapshot, [entity], selected)
 
+    def test_pinned_condition_search_is_local_to_the_cli_and_never_selects_an_answer(self):
+        definitions = tuple(AttributeDefinition(
+            id=key, category="synthetic", question="Allow this?", complexity=1,
+            options=("permit", "conditional", "no_preference")) for key in ("a", "b"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                attr: {"state": "conditional", "conditions": [key + attr]}
+                for attr in ("a", "b")}} for key in ("first", "second")
+        ])
+
+        def run(*responses):
+            with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+                  patch("tools.licensing_cli._read_line", side_effect=responses),
+                  patch("tools.licensing_cli._print_line") as display):
+                result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=None, json=False))
+                return result, [call.args[0] for call in display.call_args_list if call.args]
+
+        answer = "preference conditional"
+        pinned, lines = run(answer, "/pin second", "2", answer, "2", "done")
+        manual, second_run = run(answer, "2", answer, "2", "done")
+        self.assertEqual(pinned, manual)
+        self.assertEqual(pinned["candidate_count"], 2)
+        self.assertEqual(sum("Pinned menu search: second" in line for line in lines), 2)
+        self.assertFalse(any("Pinned menu search:" in line for line in second_run))
+        changed, _ = run(answer, "/pin second", "2", answer, "/all", "1", "done")
+        self.assertEqual(changed, run(answer, "2", answer, "1", "done")[0])
+
     def test_choose_scope_number_needs_an_explicit_unambiguous_choice(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

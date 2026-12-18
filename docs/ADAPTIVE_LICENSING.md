@@ -235,6 +235,12 @@ You can also search by license name, identifier, canonical ID, scope value
 or source predicate. Use `/all` to clear a search. These controls affect
 only the menu. They do not change the licenses under consideration.
 
+If you already have a reference edition in mind, enter `/pin TEXT` with
+its name or canonical ID. Choose repeats that search in later condition
+menus, including revisions, and displays the active pin. Use `/find TEXT`
+for a one-time search or `/all` to remove the pin. No term is selected
+automatically. The pin expires when you leave the interactive session.
+
 Set numbers stay the same while browsing. Enter a displayed number for the
 terms alone or a displayed label such as `scope 12.1` for the terms and
 that exact scope. A revision keeps the earlier scope. Enter `/literal 12`
@@ -312,6 +318,13 @@ The table assumes separate strength prompts. The combined traces contain
 137 strength prompts and 100 condition prompts. Entering every preference
 on the same line would reduce the 579 answer prompts to 442. This estimate
 does not measure typing time or the effort of reviewing the terms.
+
+Navigation adds work. In a separate check of the 100 condition prompts
+from these seven traces, 91 target entries lay beyond the first eight
+entries. Searching by the known target ID put the relevant entry first
+in all 100 menus. One pin per session would add seven commands. This
+estimate assumes the user knows which edition to inspect and does not
+measure the effort of discovering a suitable edition.
 
 ## Shared vocabulary and evidence semantics
 
