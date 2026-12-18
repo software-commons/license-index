@@ -32,6 +32,8 @@ It supplies no evidence of permission and applies only to that answer.
 If you need a license to forbid an activity, Choose can ask about a grant
 that expressly permits it under conditions. For example, redistribution
 with a notice can conflict with a requirement to forbid redistribution.
+When more than five terms could apply, filter by license name or identifier.
+Read the finding and its limitations for the edition you intend to use.
 Check the exact edition, activity, material and every condition before
 confirming. Enter `0` if you are unsure. A different scope, a missing
 finding or a conditional term without an identified grant cannot establish

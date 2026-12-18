@@ -1798,6 +1798,33 @@ class LicensingCliTests(unittest.TestCase):
                 policy=None, answers=None, json=False, write=False, archive=None))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
+    def test_confirmation_filter_shows_exact_edition_finding_and_limits(self):
+        from tools.licensing_cli import _confirm_scoped_conflict
+
+        key = "share"
+        definition = AttributeDefinition(key, "synthetic", "Share copies?", 1,
+                                         ("permit", "prohibit", "no_preference"))
+        candidates = []
+        for n in range(6):
+            fact = AttributeFact("prohibit", conditions=("Only for this route.",),
+                                 applicability={"activity": "share-copies"},
+                                 statement=f"Finding for edition {n}.",
+                                 limitations=("No other routes examined.",),
+                                 claim={"kind": "claim", "id": f"term-{n}", "revision": 1})
+            candidates.append(LicenseCandidate(f"id-{n}", "Example", str(n), (f"EX-{n}",),
+                                               {key: (fact,)}))
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), tuple(candidates), "synthetic")
+        with (patch("tools.licensing_cli._read_line", side_effect=["ex-4", "1", "yes"]),
+              patch("tools.licensing_cli._print_line") as display):
+            confirmed = _confirm_scoped_conflict(snapshot, key)
+        output = str(display.call_args_list)
+        for expected in ("edition 4", "EX-4", "Finding for edition 4.", "No other routes examined.",
+                         "share-copies", "Only for this route."):
+            self.assertIn(expected, output)
+        self.assertNotIn("term-3", output)
+        self.assertEqual(confirmed["claim"]["id"], "term-4")
+        self.assertEqual(set(confirmed), {"claim", "conditions", "context", "confirmed"})
+
     def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
         from tools.licensing_cli import _confirm_scoped_conflict
 

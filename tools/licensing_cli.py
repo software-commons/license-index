@@ -715,6 +715,8 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
             seen.add(key)
             packages.append({"claim": dict(fact.claim), "conditions": list(fact.conditions),
                              "context": context, "example": candidate.name,
+                             "edition": candidate.edition, "identifiers": candidate.identifiers,
+                             "statement": fact.statement, "limitations": fact.limitations,
                              "provenance": fact.scope.get("provenance")})
     if not packages:
         return None
@@ -730,19 +732,27 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
         _print_line("A selected license term may prohibit this sharing. Confirm applicability only "
                     "if you know every listed fact holds for the software and planned activity.")
     if len(packages) > 5:
-        query = _read_line(f"{len(packages)} possible terms. Filter by license name "
+        query = _read_line(f"{len(packages)} possible terms. Filter by license name or identifier "
                            "or leave blank to skip confirmation:").strip().casefold()
         if not query:
             return None
-        packages = [p for p in packages if query in p["example"].casefold()]
+        packages = [p for p in packages
+                    if any(query in label.casefold() for label in (p["example"], *p["identifiers"]))]
         if not packages:
             _print_line("No matching term. No applicability confirmed.")
             return None
     for number, package in enumerate(packages, 1):
-        _print_line(f"  {number}. {package['example']} — {package['claim']['id']}@"
+        edition = package["edition"] or "unspecified"
+        _print_line(f"  {number}. {package['example']} (edition {edition}) — {package['claim']['id']}@"
                     f"{package['claim']['revision']}")
+        if package["identifiers"]:
+            _print_line("     Identifiers: " + ", ".join(package["identifiers"]))
+        if package["statement"]:
+            _print_line("     Finding: " + package["statement"])
+        for limit in package["limitations"]:
+            _print_line("     Limitation: " + limit)
         for key, value in sorted(package["context"].items()):
-            _print_line(f"     {key.replace('_', ' ')}: {value.replace('-', ' ')}")
+            _print_line(f"     {key.replace('_', ' ')}: {value}")
         for condition in package["conditions"]:
             _print_line("     • " + condition)
         if package["provenance"]:
