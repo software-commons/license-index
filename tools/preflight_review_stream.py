@@ -141,9 +141,12 @@ def inspect(root, base, candidate, *, check_selection=False, proposed_parts=Fals
             with _git_stream(root, "ls-tree", "-r", "-z", revision, "--", "sces") as raw:
                 receipt = _capture(raw, spool, _MAX_INVENTORY, _MAX_TREE_BYTES)
             _verify(spool, receipt, _MAX_INVENTORY)
-            paths = {} if check_selection and label != "base" else None
+            paths = {} if check_selection else None
             receipt["paths"] = _inventory(spool, objects, paths)
             if paths is not None:
+                if label == "base":
+                    paths = {k: v for k, v in paths.items()
+                             if k.startswith(("sces/releases/", "sces/advisories/")) or k == "sces/publication.json"}
                 trees[label] = paths
             streams[label] = receipt
     ordered = sorted(objects)

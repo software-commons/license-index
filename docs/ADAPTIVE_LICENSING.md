@@ -404,7 +404,9 @@ with two full local commit IDs. This reads committed SCES trees, verifies Git bl
 identities and records chunk digests for inventories, objects and the patch.
 Allow temporary disk space for the largest stream. Add `--check-selection` to
 compare the active single-file release, its reviews and its evidence dependencies
-with the frozen source. This local diagnostic does not replay historical releases,
+with the frozen source. Choose the immediate predecessor as the base. The check
+requires existing release files and advisories to remain byte-identical and a
+successor to link to the active base report. It does not replay historical releases,
 issue approval or change the limits of protected review.
 
 To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
@@ -421,6 +423,23 @@ This diagnostic and `tools/preflight_complete_profile.py` can read the proposed
 numbered claim files for local experiments. Neither authorizes that layout.
 Profile projections remain synthetic. Run the pinned SCES checks and required
 independent review before treating any change as qualified.
+
+### Multipart consumer rehearsal
+
+The isolated trial used License Index inputs at
+`d0026e9ac1176a86b11926f748d5d99de9709c24` and proposed policy digest
+`07f6da9a55e8447d926128e548c0c5da6f98976169a6d146a7ec952abc7059af`.
+It kept the 0.2.106 report as predecessor. The two proposed payloads measured
+100,661,586 and 12,706,833 bytes. The four replacement publisher claims for
+OGC 1.0 and DL-DE-ZERO 2.0 preserve the editorial caveat as a limitation.
+The prior versions passed the policy check but failed the Index field binding.
+
+The consumer bound 37,860 trial claims to a registry of 797 entities and
+produced 543 candidate profiles with 33 assessments each. Unresolved findings
+still count as assessments. The trial retained three clauses and four
+composition rules. The 135,868,710-byte offline claims export is a generated
+bundle member and exceeds the Git host's single-file limit. Keep the export
+out of the source tree. These results do not change the selected coverage below.
 
 ## Current qualification boundary
 

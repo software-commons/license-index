@@ -120,6 +120,35 @@ def _check_reviews(graph, summaries):
     require(count == len(summaries), "extra verification summary")
 
 
+def _check_history(base, current, selection):
+    # Retain the exact historical bytes even if replacement descriptors are
+    # internally consistent. Only a new active bundle may add release files.
+    inherited = {k: v for k, v in base.paths.items() if k != review._SELECTION}
+    require(all(current.paths.get(k) == oid for k, oid in inherited.items()),
+            "inherited SCES release or advisory changed")
+    stem = f"sces/releases/{selection['release']}/"
+    additions = {k for k in current.paths if k.startswith("sces/releases/") and k not in inherited}
+    require(all(k.startswith(stem) for k in additions)
+            and not (additions and any(k.startswith(stem) for k in inherited)),
+            "unexpected SCES release additions")
+    if review._SELECTION in base.paths:
+        raw = base.read(review._SELECTION, review._MAX_EVIDENCE)
+        previous = decode(raw)
+        slug = previous["release"]
+        require(review._SLUG.fullmatch(slug), "invalid base selection")
+        path = f"sces/releases/{slug}/qualification.json"
+        require(path in inherited, "missing base qualification")
+        report = decode(base.read(path, 64 * 1024**2))
+        review._bind_base_qualification(report, previous, raw)
+        if slug == selection["release"]:
+            require(base.paths[review._SELECTION] == current.paths[review._SELECTION],
+                    "changed existing release selection")
+        else:
+            require(additions and selection.get("previous_report") ==
+                    {"path": path, "sha256": base.digest(path)}, "wrong active predecessor")
+    return len(inherited)
+
+
 def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     current = _Files(spool, index, trees["candidate"])
     frozen = _Files(spool, index, trees["frozen"])
@@ -129,6 +158,7 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     require(review._SLUG.fullmatch(slug) and selection["source_commit"] == source,
             "selection or frozen source changed")
     require(f"sces/advisories/{slug}.json" not in current.paths, "active release withdrawn")
+    retained = _check_history(_Files(spool, index, trees["base"]), current, selection)
     require(review._ADOPTION in current.paths
             and current.paths[review._ADOPTION] == frozen.paths.get(review._ADOPTION),
             "SCES adoption manifest differs from frozen source")
@@ -173,6 +203,6 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
             "selected graph differs from frozen source")
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
             "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
-            "records": len(graph.used), "artifacts": len(graph.artifacts),
+            "records": len(graph.used), "artifacts": len(graph.artifacts), "retained_files": retained,
             "input_bytes": sum(index[current.paths[path]][1] for path in inputs),
             "inputs_sha256": report["inputs_sha256"]}

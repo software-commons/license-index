@@ -150,6 +150,24 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "review summary"):
             inspect(self.root, source, changed, check_selection=True)
 
+    def test_stream_preflight_retains_base_and_requires_its_exact_predecessor(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        first = publish(source)
+        base = self.commit(first, "select original release")
+        path = RELEASE + "qualification.json"
+        previous = {"path": path, "sha256": digest(first[path])}
+        candidate = self.commit(publish(source, previous_report=previous, release="successor"), "advance")
+        receipt = inspect(self.root, base, candidate, check_selection=True)
+        self.assertEqual(receipt["selection"]["retained_files"], 2)
+        unlinked = self.commit(publish(source, release="successor"), "omit predecessor")
+        with self.assertRaisesRegex(DataError, "wrong active predecessor"):
+            inspect(self.root, base, unlinked, check_selection=True)
+        changed = self.commit({RELEASE + "claims.json": b"[]\n"}, "replace archived payload")
+        with self.assertRaisesRegex(DataError, "inherited SCES"):
+            inspect(self.root, base, changed, check_selection=True)
+
     def test_stream_preflight_proposal_requires_opt_in_and_matching_pins(self):
         from tools.preflight_review_graph import PROPOSED_PARTS_POLICY
         from tools.preflight_review_stream import inspect
