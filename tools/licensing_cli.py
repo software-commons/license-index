@@ -15,7 +15,9 @@ from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   exact_json_number, _licensing_json, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
-from .selection_engine import SelectionSession, _required_context, _confirmable_conflict
+from .selection_engine import (
+    SelectionSession, _required_context, _confirmable_conflict, _question_direction, _requested_term,
+)
 
 
 DEFINITIONS = "licensing/attributes/v1.json"
@@ -846,8 +848,26 @@ def _append_evaluated_evidence(lines, evidence, label):
         lines.append("  Limit: " + limitation)
 
 
-def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
+def _review_opposing_terms(snapshot, key, state, strength, conditions, context):
+    if strength != "mandatory":
+        return None
+    if state in {"permit", "require", "prohibit"}:
+        return _confirm_scoped_conflict(snapshot, key, state)
+    if state == "conditional" and conditions:
+        return _confirm_scoped_conflict(snapshot, key, state, conditions=conditions, context=context)
+    return None
+
+
+def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditions=(), context=None):
     """Ask whether an exact opposing term applies."""
+    overlap = None
+    if state == "conditional":
+        definition = next(item for item in snapshot.definitions if item.id == attribute_id)
+        state = _requested_term(state, _question_direction(definition))
+        if not conditions or state is None:
+            return None
+        overlap = {"state": state, "conditions": list(conditions)}
+    prior_context = context or {}
     packages = []
     seen = set()
     for candidate in snapshot.candidates:
@@ -858,6 +878,8 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
                     or not _confirmable_conflict(fact, state)):
                 continue
             context = _required_context(fact)
+            if overlap and any(context.get(k) != v for k, v in prior_context.items()):
+                continue
             key = (fact.claim["id"], fact.claim["revision"])
             if key in seen:
                 continue
@@ -878,7 +900,7 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
                     "Confirm only if the exact edition, scope and all conditions apply. "
                     "A confirmed conflict can exclude that edition.")
     else:
-        _print_line("A selected license term may prohibit this sharing. Confirm applicability only "
+        _print_line("A selected license term may prohibit this activity. Confirm applicability only "
                     "if you know every listed fact holds for the software and planned activity.")
     if len(packages) > 5:
         query = _read_line(f"{len(packages)} possible terms. Filter by license name or identifier "
@@ -922,11 +944,19 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
         package = packages[number - 1]
         if len(packages) > 1:
             show_term(number, package)
-        answer = _read_line("Do the exact scope and every condition above apply here? [y/N]").casefold()
+        if overlap:
+            term = "permission" if state == "permit" else "duty"
+            _print_line(f"You requested a {term} under these conditions: "
+                        + json.dumps(overlap["conditions"], ensure_ascii=False))
+            prompt = (f"Does the exact term above apply, including every listed condition, "
+                      f"in a situation where you need that {term}? [y/N]")
+        else:
+            prompt = "Do the exact scope and every condition above apply here? [y/N]"
+        answer = _read_line(prompt).casefold()
         require(answer in {"", "y", "yes", "n", "no"}, "answer yes or no")
         if answer in {"y", "yes"}:
             confirmed.append({key: package[key] for key in ("claim", "conditions", "context")}
-                             | {"confirmed": True})
+                             | {"confirmed": True} | ({"overlap": overlap} if overlap else {}))
     return confirmed[0] if len(confirmed) == 1 else confirmed or None
 
 
@@ -1326,16 +1356,12 @@ def choose_command(catalog, args):
                 conditions, added_scope = (_read_condition_decision(
                     session, pieces[1], prior=prior.conditions, browser=condition_browser)
                     if pieces[2] == "conditional" else ((), {}))
-                confirmation = (_confirm_scoped_conflict(snapshot, pieces[1], pieces[2])
-                                if pieces[2] in {"permit", "require", "prohibit"} and
-                                (len(pieces) == 4 and pieces[3] == "mandatory"
-                                 or len(pieces) == 3 and prior.strength == "mandatory")
-                                else None)
+                strength = pieces[3] if len(pieces) == 4 else prior.strength
+                context = {**prior.context, **added_scope}
+                confirmation = None if prior.context_actions else _review_opposing_terms(
+                    snapshot, pieces[1], pieces[2], strength, conditions, context)
                 progress = session.revise(
-                    pieces[1], pieces[2],
-                    strength=pieces[3] if len(pieces) == 4 else prior.strength,
-                    conditions=conditions,
-                    context={**prior.context, **added_scope},
+                    pieces[1], pieces[2], strength=strength, conditions=conditions, context=context,
                     applicability_confirmation=confirmation,
                 )
                 _print_line(f"{progress['candidate_count']} candidates remain.")
@@ -1377,8 +1403,8 @@ def choose_command(catalog, args):
                 reply = _read_line("Is this mandatory? [y/N]").casefold()
                 require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
                 strength = "mandatory" if reply in {"y", "yes"} else "preference"
-            confirmation = (_confirm_scoped_conflict(snapshot, question["id"], state)
-                            if state in {"permit", "require", "prohibit"} and strength == "mandatory" else None)
+            confirmation = _review_opposing_terms(snapshot, question["id"], state, strength,
+                                                  conditions, context)
             progress = session.answer(question["id"], state, strength=strength,
                                       conditions=conditions, context=context,
                                       applicability_confirmation=confirmation)

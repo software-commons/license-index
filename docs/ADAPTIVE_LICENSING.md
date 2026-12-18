@@ -218,6 +218,21 @@ revision and include its own conditions, context and explicit confirmation.
 Choose checks each against the corresponding finding. A confirmation for
 one edition cannot resolve another edition's conditions.
 
+For a mandatory conditional choice, first describe when you need the
+permission or duty. Suppose you need to supply copies to customers and a
+term prohibits distribution during an evaluation period. Confirm the
+overlap only if you need to supply those copies during that period and
+every listed condition applies. Press Enter if unsure. A condition on
+another activity cannot settle this question.
+
+For that answer, each confirmation must also include an `overlap` object.
+Its `state` is `permit` for a grant question or `require` for a duty.
+Its `conditions` array repeats your exact requested conditions in order.
+The confirmation's outer `conditions` array still describes the cited
+term. Choose rejects a stale overlap after the requested conditions change.
+No overlap can be confirmed for an unspecified condition or a question
+with no established grant or duty direction.
+
 ### Find existing terms while drafting
 
 Generate searches the active license profiles for the same recorded choices as your draft.

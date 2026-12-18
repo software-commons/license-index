@@ -2265,6 +2265,44 @@ class LicensingCliTests(unittest.TestCase):
         session.revise(key, "permit")
         self.assertFalse(excluded(session))
 
+    def test_conditional_conflict_needs_the_requested_situation_to_overlap(self):
+        from tools.licensing_cli import _confirm_scoped_conflict
+        for request, opposing, predicate in (("permit", "prohibit", "prohibition"),
+                                              ("require", "explicit_absence", "explicit-absence")):
+            with self.subTest(request=request):
+                definition = AttributeDefinition("term", "synthetic", "Test?", 1,
+                                                 (request, "conditional", "no_preference"))
+                fact = AttributeFact(opposing, conditions=("During evaluation",),
+                                     applicability={"material": "software"},
+                                     claim={"kind": "claim", "id": "example", "revision": 1},
+                                     projection={"source_predicate": predicate})
+                snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+                    LicenseCandidate("a", "Example", "1", (), {"term": (fact,)}),), "synthetic")
+                session = SelectionSession(snapshot)
+                user = ["When supplying a customer"]
+                session.answer("term", "conditional", strength="mandatory", conditions=user)
+                self.assertEqual(session.progress()["candidate_count"], 1)
+                with patch("tools.licensing_cli._read_line", side_effect=["1", "", "1", "y"]), \
+                        patch("tools.licensing_cli._print_line") as lines:
+                    def ask(**kwargs):
+                        return _confirm_scoped_conflict(snapshot, "term", "conditional", **kwargs)
+                    self.assertIsNone(ask())
+                    self.assertIsNone(ask(conditions=user, context={"material": "data"}))
+                    self.assertIsNone(ask(conditions=user))
+                    confirmation = ask(conditions=user)
+                self.assertIn(user[0], str(lines.call_args_list))
+                self.assertEqual(confirmation["overlap"], {"state": request, "conditions": user})
+                for conditions in ([], ["Different situation"]):
+                    with self.assertRaises(DataError):
+                        session.revise("term", "conditional", conditions=conditions,
+                                       applicability_confirmation=confirmation)
+                self.assertEqual(session.revise("term", "conditional",
+                    applicability_confirmation=confirmation)["candidate_count"], 0)
+                restored = SelectionSession.from_saved(snapshot, session.result())
+                self.assertEqual(restored.progress()["candidate_count"], 0)
+                self.assertEqual(restored.revise("term", "conditional",
+                    conditions=["Different situation"])["candidate_count"], 1)
+
     def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
         from tools.licensing_cli import _confirm_scoped_conflict
 

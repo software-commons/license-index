@@ -102,6 +102,11 @@ def _conditional_supports(fact: AttributeFact, direction: str | None) -> bool:
     return predicate in _CONDITIONAL_SUPPORT_PREDICATES.get(direction, ())
 
 
+def _requested_term(state, direction):
+    """A conditional answer alone does not tell us whether it asks for a grant or duty."""
+    return {"grant": "permit", "duty": "require"}.get(direction) if state == "conditional" else state
+
+
 def _confirmable_conflict(fact, state):
     """Only an express opposing term can support a confirmed conflict."""
     if not fact.conditions or fact.claim is None:
@@ -121,9 +126,13 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     confirmation = answer.applicability_confirmation
     if isinstance(confirmation, list):
         confirmation = next((row for row in confirmation if row["claim"] == fact.claim), None)
-    confirmed = (_confirmable_conflict(fact, answer.state)
+    requested = _requested_term(answer.state, answer.direction)
+    confirmed = (_confirmable_conflict(fact, requested)
                  and answer.strength == "mandatory"
                  and confirmation is not None and confirmation["claim"] == fact.claim
+                 and (answer.state != "conditional" or (
+                     bool(answer.conditions) and confirmation.get("overlap") == {
+                         "state": requested, "conditions": list(answer.conditions)}))
                  and set(confirmation["conditions"]) == set(fact.conditions))
     if confirmed:
         # A claim-specific confirmation may fill gaps but cannot supersede
@@ -255,7 +264,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     elif "conflict" in outcomes:
         outcome = "conflict"
         reason = ("Under your confirmed applicability and conditions, a selected term conflicts with this choice."
-                  if any(_confirmable_conflict(fact, answer.state)
+                  if any(_confirmable_conflict(fact, _requested_term(answer.state, answer.direction))
                          for fact, result in zip(facts, outcomes) if result == "conflict")
                   else f"{evidence_article} {evidence_label} conflicts with this choice.")
     elif "opposing_inapplicable" in outcomes:
@@ -271,8 +280,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     # The question's direction can identify an opposing term for review.
     # It cannot establish that the user's requested conditions are met.
-    requested = ({"grant": "permit", "duty": "require"}.get(answer.direction)
-                 if answer.state == "conditional" else answer.state)
+    requested = _requested_term(answer.state, answer.direction)
     if (outcome in {"conditional", "unknown"} and answer.strength == "mandatory"
             and any(result == "conditional" and fact.qualification in {"selected-sces", "synthetic"}
                     and _confirmable_conflict(fact, requested)
@@ -499,19 +507,28 @@ class SelectionSession:
         checked = []
         seen_claims = set()
         if confirmations:
+            requested = _requested_term(state, _question_direction(definition))
+            fields = {"claim", "conditions", "context", "confirmed"}
+            if state == "conditional":
+                require(requested is not None and conditions,
+                        "conditional confirmation needs a directed question and explicit conditions")
+                fields.add("overlap")
             eligible_claims = {
                 (fact.claim["id"], fact.claim["revision"])
                 for candidate in self.snapshot.candidates
                 if candidate.kind == "license" and candidate.state == "active"
                 for fact in candidate.facts.get(attribute_id, ())
                 if fact.qualification in {"selected-sces", "synthetic"}
-                and _confirmable_conflict(fact, state)}
+                and _confirmable_conflict(fact, requested)}
         for confirmation in confirmations:
-            require(state in {"permit", "require", "prohibit"} and strength == "mandatory"
+            require(requested in {"permit", "require", "prohibit"} and strength == "mandatory"
                     and isinstance(confirmation, dict)
-                    and confirmation.keys() == {"claim", "conditions", "context", "confirmed"}
+                    and confirmation.keys() == fields
                     and confirmation["confirmed"] is True,
                     "applicability confirmation requires a mandatory permission, duty or prohibition")
+            if state == "conditional":
+                require(confirmation["overlap"] == {"state": requested, "conditions": list(conditions)},
+                        "confirmation does not cover the requested conditions")
             claim = confirmation["claim"]
             checked_conditions = confirmation["conditions"]
             checked_context = confirmation["context"]
@@ -532,6 +549,8 @@ class SelectionSession:
             seen_claims.add(identity)
             checked.append({"claim": dict(claim), "conditions": list(checked_conditions),
                             "context": dict(checked_context), "confirmed": True})
+            if state == "conditional":
+                checked[-1]["overlap"] = deepcopy(confirmation["overlap"])
         applicability_confirmation = checked if multiple else (checked[0] if checked else None)
         previous = self.answers.get(attribute_id)
         self.answers[attribute_id] = SelectionAnswer(
