@@ -3,11 +3,17 @@
 This tests projection and question semantics; pinned SCES CI qualifies the payload.
 """
 
+from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
+from tools.clause_library import ClauseLibrary
+from tools.clause_records import assemble_clause_catalog
 from tools.distribution import licensing_catalog_bytes, qualified_export
+from tools.generation_engine import GenerationError, GenerationSession
 from tools.licensing_framework import KnowledgeSnapshot, load_attribute_bindings, load_definitions
 from tools.qualification import _exact_file, _read_pinned_claims, _report
 from tools.records import Catalog
@@ -50,13 +56,19 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
             catalog = Catalog(ROOT)
             frozen = licensing_catalog_bytes(catalog, report)
             revision = json.loads(frozen["licensing/clauses/v1.json"])["knowledge_revision"]
+            exported = qualified_export(catalog, report, rows)
             cls.snapshot = KnowledgeSnapshot._from_pinned_export(
-                qualified_export(catalog, report, rows),
+                exported,
                 load_definitions(frozen["licensing/attributes/v1.json"]),
                 bindings=load_attribute_bindings(frozen["licensing/attribute-bindings/v1.json"],
                                                  revision, selected_claims=rows),
                 bindings_reviewed=True, catalog_revision=revision,
                 question_vocabulary_qualification="frozen-source-unselected")
+            header = "licensing/clauses/v1.json"
+            records = {key: value for key, value in frozen.items()
+                       if key.startswith("licensing/clauses/") and key != header}
+            cls.library = ClauseLibrary(assemble_clause_catalog(frozen[header], records),
+                                        selected_claims=rows, eligible_entities=exported["entities"])
             cls.gpl_id, = (c.id for c in cls.snapshot.candidates if "GPL-3.0-only" in c.identifiers)
             cls.oldap_id, = (c.id for c in cls.snapshot.candidates if "OLDAP-2.8" in c.identifiers)
             return
@@ -79,6 +91,67 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         cls.snapshot = KnowledgeSnapshot._from_pinned_export(
             {"release": report, "entities": entities, "claims": selected},
             definitions)
+
+    def test_selected_v23_package_matches_frozen_text_and_requires_fresh_confirmation(self):
+        """Consumer rehearsal with fictitious input. No assertion of real ownership."""
+        if self.legacy:
+            self.skipTest("legacy selection predates the v23 package")
+        context = {"activity": "copyright-use-and-distribution-with-coverage-statement",
+                   "material": "one-offeror-entire-file-release-with-complete-copyright-authority",
+                   "representation": "controlled-git-source-candidate",
+                   "rights-holder": "requesting-individual-owner-to-rights-held"}
+        session = GenerationSession(self.snapshot, self.library, context=context)
+        choices = {key: "permit" for key in (
+            "use_software", "commercial_use", "commercial_redistribution", "modify_software",
+            "share_modifications", "redistribute_source", "redistribute_binary", "copyright_grant")}
+        choices.update({key: "require" for key in (
+            "provide_coverage_statement", "provide_license_text_with_copies",
+            "warranty_disclaimer", "liability_limit")})
+        fields = {"OFFEROR_NAME": "ExampleOwner", "RELEASE_ID": "release_1",
+                  "COVERED_ROWS": "src/main.py\nsrc/util.py"}
+        asked = set()
+        while True:
+            question = session.next_question()
+            self.assertIsNotNone(question)
+            key = question["id"]
+            self.assertNotIn(key, asked)
+            asked.add(key)
+            if question["kind"] == "attestation":
+                break
+            if question["kind"] == "category":
+                answer = "specify"
+            elif question["kind"] == "variable":
+                answer = fields[question["variable"]]
+            else:
+                self.assertEqual(question["kind"], "attribute")
+                answer = choices.get(key, "no_preference")
+            session.answer(key, answer)
+        self.assertTrue(choices.keys() <= asked)
+        self.assertIsNone(session.preview_archive()[1])
+        basis = question["basis_sha256"]
+        session.answer(key, "confirm", basis_sha256=basis)
+        package, digest = session.preview_archive()
+        self.assertEqual(package["status"], "ready")
+        self.assertEqual(package["license.json"]["rendered_fields"], fields)
+        source = ROOT / "sces/artifacts/original-minimal-v23"
+        expected = b"\n".join((source / name).read_bytes() for name in (
+            "01-grant.txt", "02-risk.txt", "03-coverage-template.txt"))
+        for name, value in fields.items():
+            expected = expected.replace(("{{" + name + "}}").encode(), value.encode())
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "draft.zip"
+            session.install_archive(path, expected_sha256=digest)
+            self.assertEqual(sha256(path.read_bytes()).hexdigest(), digest)
+            with ZipFile(path) as archive:
+                self.assertCountEqual(archive.namelist(), [
+                    "LICENSE", "license.json", "provenance.json", "summary.txt", "review.json"])
+                self.assertEqual(archive.read("LICENSE"), expected)
+                self.assertEqual(json.loads(archive.read("license.json")), package["license.json"])
+            session.revise("variable:COVERED_ROWS", "src/main.py")
+            with self.assertRaisesRegex(GenerationError, "basis changed"):
+                session.answer(key, "confirm", basis_sha256=basis)
+            self.assertIsNone(session.preview_archive()[1])
+            self.assertEqual(sha256(path.read_bytes()).hexdigest(), digest)
 
     def test_generic_interactive_answers_leave_supported_fact_conditional(self):
         for identifier, attribute_id in ((self.gpl_id, "patent_grant"),

@@ -9,6 +9,7 @@ from tools.distribution import (licensing_projection_artifacts,
                                 qualified_export)
 from tools.licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                        load_definitions)
+from tools.qualification import _exact_file, _read_pinned_claims, _report
 from tools.records import Catalog
 from tools.selection_engine import SelectionSession
 
@@ -28,12 +29,11 @@ def _historical_question_catalog(report):
 class ActiveLicensingProjectionTests(unittest.TestCase):
     def test_selected_claims_form_a_consumable_projection(self):
         publication = json.loads((ROOT / "sces/publication.json").read_bytes())
-        release = ROOT / "sces/releases" / publication["release"]
-        report = json.loads((release / "qualification.json").read_bytes())
-        claims = json.loads((release / "claims.json").read_bytes())
+        report = _report(ROOT, publication["release"])
+        claims = _read_pinned_claims(report, lambda path: _exact_file(ROOT / path))
         self.assertEqual(report["release"], publication["release"])
         self.assertEqual(report["outcome"], "structure-and-recorded-review-qualified")
-        self.assertEqual(len(claims), len(publication["claims"]))
+        self.assertEqual(report["claims"], publication["claims"])
 
         # This is a consumer compatibility test, not a replacement for pinned
         # SCES validation of the report and its source evidence.

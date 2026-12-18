@@ -811,7 +811,12 @@ check cannot substitute for that capture or its independent review.
 From a full source checkout, run these consumer checks with the repository's
 test dependencies installed. The scope tests use the active selection and
 check the GPL expression and representation separately. They also distinguish
-OpenLDAP notice duties for source and binary distribution.
+OpenLDAP notice duties for source and binary distribution. The active v23
+test uses fictional release details, walks the questionnaire, installs the
+five-file ZIP in a temporary directory and compares the license bytes with
+the frozen grant, risk text and populated coverage template. It then changes
+the file list and checks that the old confirmation fails. This exercise
+does not establish ownership or authorize publication.
 
     python -B -m unittest discover -s tests -p test_selected_scope_integration.py
     python -B -m unittest discover -s tests -p test_active_licensing_projection.py
