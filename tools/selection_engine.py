@@ -118,10 +118,13 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                  and answer.strength == "mandatory"
                  and confirmation is not None and confirmation["claim"] == fact.claim
                  and set(confirmation["conditions"]) == set(fact.conditions))
-    if confirmed and answer.state == "require":
-        confirmed = (dict(confirmation["context"]) == dict(_required_context(fact))
+    if confirmed:
+        # A claim-specific confirmation may fill gaps but cannot supersede
+        # a contrary edition, material or activity in the user's answer.
+        confirmed = (not answer.context_actions
                      and all(confirmation["context"].get(k) == v for k, v in answer.context.items())
-                     and not answer.context_actions)
+                     and (answer.state != "require"
+                          or dict(confirmation["context"]) == dict(_required_context(fact))))
     comparison_context = confirmation["context"] if confirmed else answer.context
     # Documentary metadata alone is not required for a generic answer. When
     # supplied, it must match the selected scope or explicit applicability.

@@ -131,6 +131,23 @@ class ConditionedProhibitionTests(unittest.TestCase):
         session.revise("commercial_use", "permit")
         self.assertEqual(outcome(session, "redistribute_binary"), "conditional")
 
+    def test_confirmation_cannot_override_a_contradictory_answer_scope(self):
+        model, binding = snapshot()
+        confirmation = {"claim": binding["claim"], "context": binding["applicability"],
+                        "conditions": binding["conditions"], "confirmed": True}
+        for field in ("edition", "material", "activity"):
+            with self.subTest(field=field):
+                session = SelectionSession(model)
+                session.answer("redistribute_binary", "permit", strength="mandatory",
+                               context={field: "other-situation"},
+                               applicability_confirmation=confirmation)
+                self.assertEqual(outcome(session, "redistribute_binary"), "inapplicable")
+                self.assertEqual(session.progress()["candidate_count"], 2)
+                session.revise("redistribute_binary", "permit",
+                               context={field: binding["applicability"][field]},
+                               applicability_confirmation=confirmation)
+                self.assertEqual(session.progress()["candidate_count"], 1)
+
     def test_incomplete_or_wrong_confirmation_never_excludes(self):
         model, binding = snapshot()
         base = {"claim": binding["claim"], "context": binding["applicability"],
