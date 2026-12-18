@@ -216,6 +216,7 @@
             "require",
             "conditional",
             "explicit_absence",
+            "not_addressed",
             "unresolved",
             "inapplicable"
           ]
@@ -281,12 +282,16 @@
                 "permission",
                 "restriction",
                 "condition",
+                "warranty-disclaimer",
+                "liability-limitation",
                 "notice-obligation",
                 "source-disclosure",
                 "reciprocity",
                 "attribution",
                 "patent-grant",
-                "explicit-absence"
+                "explicit-absence",
+                "textual-omission",
+                "partial-coverage"
               ]
             }
           },
