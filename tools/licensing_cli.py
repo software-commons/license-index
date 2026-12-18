@@ -653,11 +653,19 @@ def _read_condition_decision(session, attribute_id, *, prior=(), offer_scope=Tru
 
 
 def _present_question(question, count, qualification):
+    # Render each exact scope by its original option index. Sanitized option
+    # labels can coincide, so they cannot safely key a choice.
+    scopes = {index: question["scope_choices"][value]
+              for index, value in enumerate(question["options"], 1)
+              if value in question.get("scope_choices", {})
+              and f"scope {index}" not in question["options"]}
     question = _terminal_safe_data(question)
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
         _print_line("For your earlier answer: " + question["context_for"])
     _print_line(question["question"])
+    if scopes:
+        _print_line("Type a number for one detail, or the displayed 'scope N' for all details together.")
     if question.get("scoped_candidates") and question.get("kind") != "applicability":
         source = ("archived observations" if qualification == "archive-observation"
                   else "synthetic fixture facts" if qualification == "synthetic"
@@ -669,6 +677,8 @@ def _present_question(question, count, qualification):
             option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         consequence = question.get("consequences", {}).get(option)
         _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
+        if number in scopes:
+            _print_line(f"     scope {number}  " + json.dumps(scopes[number], sort_keys=True))
 
 
 def _append_evaluated_evidence(lines, evidence, label):
@@ -1034,6 +1044,16 @@ def choose_command(catalog, args):
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
             require(question is not None, "type revise, remove, or done")
+            if (question.get("scope_choices") and response.startswith("scope ")
+                    and response not in question["options"]):
+                number = response.removeprefix("scope ")
+                choices = {str(index): value for index, value in enumerate(question["options"], 1)}
+                scope = question["scope_choices"].get(choices.get(number))
+                require(scope is not None, "choose a displayed scope number")
+                key = question["attribute_id"]
+                progress = session.revise(key, session.answers[key].state, context=scope)
+                _print_line(f"{progress['candidate_count']} candidates remain.")
+                continue
             state = _option_choice(question, response)
             if question.get("kind") == "applicability":
                 progress = session.answer_applicability(

@@ -1404,6 +1404,38 @@ class LicensingCliTests(unittest.TestCase):
         }]}
         _checked_archived_entities(snapshot, [entity], selected)
 
+    def test_choose_scope_number_needs_an_explicit_unambiguous_choice(self):
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": key, "name": key, "facts": {"use_software": {
+                "state": "permit", "applicability": {"activity": activity, "material": material}}}}
+            for key, activity, material in (("a", "copy", "source"), ("b", "copy", "binary"),
+                                             ("c", "run", "binary"))
+        ])
+
+        def choose(*responses):
+            with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+                  patch("tools.licensing_cli._read_line", side_effect=responses),
+                  patch("tools.licensing_cli._print_line") as output):
+                result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                    policy=None, answers=None, json=False))
+                return result, [call.args[0] for call in output.call_args_list if call.args]
+
+        pending, lines = choose("permit", "y", "done")
+        self.assertEqual(pending["answers"][0]["context"], {})
+        self.assertEqual(pending["next_question"]["scope_choices"],
+                         {"run": {"activity": "run", "material": "binary"}})
+        self.assertTrue(any('scope 2  {"activity": "run", "material": "binary"}' in line for line in lines))
+        combined, _ = choose("permit", "y", "scope 2", "done")
+        separate, _ = choose("permit", "y", "run", "binary", "done")
+        self.assertEqual(combined, separate)
+        self.assertEqual(combined["answers"][0]["strength"], "mandatory")
+        for invalid in ("scope 1", "scope 42", "scope run"):
+            with self.assertRaisesRegex(DataError, "displayed scope"):
+                choose("permit", "y", invalid)
+
     def test_scoped_condition_shortcut_matches_separate_answers(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

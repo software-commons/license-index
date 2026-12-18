@@ -1261,6 +1261,16 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(session.next_question(), progress["next_question"])
                 self.assertEqual(score.call_count, before + 2)
 
+    def test_removing_and_reanswering_after_unsure_restores_the_scope_prompt(self):
+        session = SelectionSession(KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {
+                "use": {"state": "permit", "applicability": {"activity": "modify"}}}}]))
+        session.answer("use", "permit", context={"activity": "modify"})
+        session.answer_applicability("use", "activity", None)
+        self.assertIsNone(session.next_question())
+        session.remove("use")
+        self.assertEqual(session.answer("use", "permit")["next_question"]["dimension"], "activity")
+
     def test_progress_follows_edits_to_nested_scope_and_matches_fresh_evidence(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": key, "name": key, "facts": {

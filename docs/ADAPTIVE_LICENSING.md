@@ -15,6 +15,20 @@ When a release freezes all three licensing catalogs, its offline ZIP contains a 
 
 Both commands accept `--json` for machine output. Without `--answers`, JSON returns current state and the next question without prompting. `--answers FILE` replays a JSON action list; `--answers -` reads it from standard input. Interactive `choose` asks one question at a time and reports the candidate count after every answer. Its prompt accepts a numbered choice, `revise ATTRIBUTE STATE [mandatory|preference]`, `context ATTRIBUTE DIMENSION VALUE`, `remove ATTRIBUTE`, or `done`; revision remains available after the last useful question. For each substantive choice it asks whether the answer is mandatory. When selected evidence requires a particular activity, material, or exact license expression, `choose` follows up in plain language. Answering "I'm not sure" leaves that applicability unresolved. A machine action can supply the same decision as `{"action":"applicability","attribute_id":"patent_grant","dimension":"activity","value":"use-contributor-version"}`; repeating the action revises it. For a conditional answer, the interactive CLI lists complete condition sets found in the remaining facts and labels their qualification; choose a set number, enter semicolon-separated conditions, or leave them undecided. On a new answer, a displayed label such as `scope 2.1` selects both condition set 2 and its first listed situation. Choose it only when every displayed detail applies. The set number alone leaves scope questions open. JSON clients can supply the corresponding `conditions` and `context` together. Revise a scope dimension separately with `context ATTRIBUTE DIMENSION VALUE`. The versioned question graph supports at most 64 activation levels and rejects deeper catalogs with an explicit error before interactive traversal. Applicability choices keep literal evidence values distinct from the actions “a different situation” and “I'm not sure,” even when a literal is named `other` or `unsure`. Interactive `generate` chooses an available qualified clause scope when clauses exist, then establishes whether each category matters and asks relevant details. `--context '{"material":"...","activity":"..."}'` supplies an exact scope for generation replay; mismatched scope leaves a provision unsupported. A dependent answer whose prerequisite changed must be revised or removed; `revise QUESTION STATE` and `remove QUESTION` remain available after the last useful question. `done` previews the current package.
 
+When Choose asks which situation applies, a number answers just the detail
+on screen. A line such as `scope 2  {"activity": "run", "material": "binary"}`
+offers a shortcut. Type `scope 2` only if **every** detail fits. For example,
+if you run source code instead, choose the activity alone and answer the
+material question separately. Choose offers the shortcut only when the
+eligible findings that mention that option agree on the complete set of
+details. You can still choose a different situation or say you are unsure.
+
+JSON clients can display the optional `scope_choices` map on an applicability
+question. After the user confirms an exact combination, send a `revise`
+action for that attribute with its existing state and the chosen map entry
+as `context`. The shortcut preserves the requirement strength and conditions.
+It supplies no evidence of permission and applies only to that answer.
+
 When Choose leaves several contenders, copy two canonical IDs from the result. Compare the exact editions in the same knowledge release, then inspect the claims for one question.
 
     license-index choose --policy PATH --profile FIRST_ID --against SECOND_ID

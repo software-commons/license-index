@@ -699,6 +699,31 @@ class SelectionSession:
         })
         return progress
 
+    def _scope_choices(self, answer, dimension, options, pending, excluded):
+        """Offer a complete situation only when the displayed value has a single expansion."""
+        if (len(pending) < 2 or answer.context or answer.context_actions
+                or answer.applicability_confirmation or any(
+                    key == answer.attribute_id for key, _ in self.context_skips)):
+            return {}
+        expansions = {}
+        for candidate in self.snapshot.candidates:
+            if candidate.kind != "license" or candidate.state != "active" or candidate.id in excluded:
+                continue
+            for fact in candidate.facts.get(answer.attribute_id, ()):
+                if fact.state in {"unresolved", "not_addressed"}:
+                    continue
+                context = _required_context(fact)
+                value = context.get(dimension)
+                if value not in options or _fact_outcome(fact, answer) == "inapplicable":
+                    continue
+                # Even a narrower scope for this value makes the shortcut ambiguous.
+                if value in expansions and expansions[value] != context:
+                    expansions[value] = None
+                else:
+                    expansions[value] = context
+        return {value: dict(sorted(scope.items())) for value, scope in sorted(expansions.items())
+                if scope and len(scope) > 1}
+
     def _next_applicability_question(self, records=None):
         self._check_progress_snapshot()
         active = self._active_answers()
@@ -709,14 +734,15 @@ class SelectionSession:
         for attribute_id, answer in active.items():
             if answer.state == "no_preference":
                 continue
-            # Only current menus depend solely on this answer and current
-            # exclusions. Revisions still recompute their counterfactual menu.
+            # A skipped dimension is omitted from the menu even if the
+            # substantive answer stays unchanged. Revisions compute fresh menus.
+            skipped = frozenset(dim for key, dim in self.context_skips if key == attribute_id)
             entry = self._scope_menus.get(attribute_id)
-            if entry is None or entry[0] != answer or entry[1] != excluded:
+            if entry is None or entry[:3] != (answer, excluded, skipped):
                 values = self._context_values(attribute_id, excluded_ids=excluded)
-                entry = deepcopy(answer), excluded, values
+                entry = deepcopy(answer), excluded, skipped, values
                 self._scope_menus[attribute_id] = entry
-            values = entry[2]
+            values = entry[3]
             pending = [(dimension, options) for dimension, options in values.items()
                        if dimension not in answer.context
                        and (attribute_id, dimension) not in self.context_skips]
@@ -726,6 +752,7 @@ class SelectionSession:
                 pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
                                            len(item[1]), item[0]))
             choices = sorted(options)
+            scopes = self._scope_choices(answer, dimension, options, pending, excluded)
             actions = _applicability_actions(
                 self._context_values(attribute_id, ignore_context=True).get(dimension, options))
             labels = {value: _plain_context(value) for value in choices}
@@ -749,6 +776,7 @@ class SelectionSession:
                     actions["unsure"]: "These findings remain uncertain for your situation.",
                 },
                 "context_for": self.definitions[attribute_id].question,
+                **({"scope_choices": scopes} if scopes else {}),
             }
         return None
 
