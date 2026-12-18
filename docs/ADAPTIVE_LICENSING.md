@@ -344,6 +344,17 @@ The long-term coverage target is a dynamic questionnaire and qualified construct
 
 Qualification of this target requires an independently reviewed per-license decision vector, exact scope and edition mapping, clause coverage, contradiction and interaction tests, generated-text comparison, and a recorded disposition for every unsupported or ambiguous provision. Measure both expressible decisions and safely constructible text; a questionnaire answer alone does not establish draft coverage. A supported semantic match is a claim about the mapped decisions and conditions within reviewed bounds. It is not, by itself, a claim of legal equivalence, enforceability, compatibility, SPDX recognition, or approval. Such external claims require their own evidence and qualification. The current versioned catalogs and data-driven sessions admit new attributes and clauses without changing the core questioning or composition algorithms, while incomplete evidence remains explicit.
 
+## Revisiting a draft decision
+
+Generate asks you to resolve a matching contradiction before collecting
+unrelated details. If you deliberately omitted a whole category, the prompt
+points to that category. For example, `revise category:warranty specify`
+opens the warranty questions. Your other decisions remain recorded.
+
+During the questionnaire and draft preview, a selected SCES rule shows its
+claim ID and revision when available. An uncertain effect is a prompt to
+consider legal review. Archive observations are labeled as unverified.
+
 ## Release preflight
 
 From a full checkout with the working ledger present, run

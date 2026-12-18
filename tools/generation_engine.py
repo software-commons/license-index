@@ -343,16 +343,37 @@ class GenerationSession:
                 "consequences": self._consequences(definition),
                 "complexity": definition.complexity}
 
+    def _revision_targets(self, identifiers):
+        """Point to the recorded choice when one omission controls several attributes."""
+        targets = []
+        for identifier in identifiers:
+            definition = self.by_id.get(identifier)
+            if definition and self.category_answers.get(definition.category) == "explicit_absence":
+                identifier = f"category:{definition.category}"
+            if identifier not in targets:
+                targets.append(identifier)
+        return targets
+
     def next_question(self):
         """Select the next applicable question from the shared definitions."""
         self._require_selected_library()
         decisions = self._effective_decisions()
-        if self._structural_issues():
-            issue = self._structural_issues()[0]
+        structural = self._structural_issues()
+        if structural:
+            issue = structural[0]
             return {"id": f"resolve:{issue['id']}", "kind": "resolution",
                     "text": issue["message"], "question_ids": issue["question_ids"],
                     "options": ["revise", "remove"]}
-        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
+        rules = self.library.matching_rules(self._rule_decisions(), context=self.context)
+        # An existing conflict may change which dependent details are needed.
+        for rule in rules:
+            if rule["kind"] == "contradiction":
+                triggers = [attribute for attribute, _ in rule["when"]]
+                return {"id": f"resolve:{rule['id']}", "kind": "resolution",
+                        "text": rule["message"],
+                        "question_ids": self._revision_targets([*rule["question_ids"], *triggers]),
+                        "options": ["revise"]}
+        for rule in rules:
             if rule["kind"] == "require_answer":
                 for identifier in rule["question_ids"]:
                     definition = self.by_id.get(identifier)
@@ -426,11 +447,6 @@ class GenerationSession:
             definition = min(eligible, key=lambda item: (item.complexity,
                                                         self.categories.index(item.category), item.id))
             return self._question(definition)
-        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
-            if rule["kind"] == "contradiction":
-                return {"id": f"resolve:{rule['id']}", "kind": "resolution",
-                        "text": rule["message"], "question_ids": list(rule["question_ids"]),
-                        "options": ["revise"]}
         composition = self._compose(decisions)
         for item in composition["unsupported"]:
             missing = item.get("variables", ())
@@ -456,20 +472,17 @@ class GenerationSession:
         if composition["conflicts"]:
             return {"id": "resolve:composition", "kind": "resolution",
                     "text": composition["conflicts"][0]["reason"],
-                    "question_ids": sorted({attribute for item in composition["conflicts"]
-                                            for attribute in item.get("attributes", ())}),
+                    "question_ids": sorted(self._revision_targets(
+                        attribute for item in composition["conflicts"]
+                        for attribute in item.get("attributes", ()))),
                     "options": ["revise"]}
         if composition["unsupported"]:
             return {"id": "unsupported:composition", "kind": "unsupported",
                     "text": composition["unsupported"][0]["reason"],
-                    "question_ids": sorted({
-                        f"category:{self.by_id[item['attribute']].category}"
-                        if item["attribute"] in self.by_id and self.category_answers.get(
-                            self.by_id[item["attribute"]].category) == "explicit_absence"
-                        else item["attribute"]
-                        for item in composition["unsupported"] if "attribute" in item}),
+                    "question_ids": sorted(self._revision_targets(
+                        item["attribute"] for item in composition["unsupported"] if "attribute" in item)),
                     "options": ["revise", "stop"]}
-        for rule in self.library.matching_rules(self._rule_decisions(), context=self.context):
+        for rule in rules:
             if rule["kind"] != "require_attestation":
                 continue
             if self._attestation_answer(rule["id"]) == "confirm":

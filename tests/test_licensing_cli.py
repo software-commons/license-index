@@ -484,6 +484,20 @@ class LicensingCliTests(unittest.TestCase):
                     self.assertEqual(fragment in shown, ready)
         self.assertIsNone(package["LICENSE"])
 
+    def test_generation_notices_distinguish_uncertainty_from_selected_rules(self):
+        from tools.licensing_cli import _generation_notice
+
+        item = {"message": "Review the scope.", "claim": {"id": "rule-1", "revision": 2}}
+        for qualification, label in (("selected-sces", "Selected SCES rule"),
+                                     ("archive-observation", "Unverified archive observation"),
+                                     ("synthetic", "Test fixture")):
+            self.assertEqual(_generation_notice(dict(item, qualification=qualification)),
+                             label + " [rule-1@2]: Review the scope.")
+        warning = _generation_notice({"qualification": "procedural-uncertainty",
+                                      "message": "Check the jurisdiction."})
+        self.assertIn("consider legal review", warning)
+        self.assertNotIn("SCES", warning)
+
     def test_ready_preview_discloses_actual_terms_and_risks(self):
         from tools.licensing_cli import _preview_generation
         draft = {"status": "ready", "LICENSE": "Grant\nAdditional condition",

@@ -789,6 +789,28 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertFalse(any(row["attribute"] == "commercial_use"
                              for row in current.specification()["decisions"]))
 
+    def test_conflict_preempts_unrelated_questions_and_points_to_recorded_omission(self):
+        rule = {"id": "omitted-warranty-conflict", "version": "1.0.0",
+                "kind": "contradiction", "message": "An express disclaimer is required.",
+                "when": [{"attribute": "usage", "decision": "permit"},
+                         {"attribute": "warranty", "decision": "explicit_absence"}],
+                "question_ids": ["warranty"], "qualification": INTERACTION}
+        current = session(rules=[rule])
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        update = current.answer("category:warranty", "explicit_absence")
+        question = update["next_question"]
+        self.assertEqual(question["id"], "resolve:omitted-warranty-conflict")
+        self.assertEqual(question["question_ids"], ["category:warranty", "usage"])
+        self.assertNotIn("commercial", current.category_answers)
+        self.assertIsNone(current.package()["LICENSE"])
+        revised = current.revise(question["question_ids"][0], "specify")
+        self.assertEqual(revised["next_question"]["id"], "warranty")
+        self.assertEqual(current.answers["usage"]["decision"], "permit")
+        question = current.answer("warranty", "explicit_absence")["next_question"]
+        self.assertEqual(question["question_ids"], ["warranty", "usage"])
+        self.assertEqual(current.remove("warranty")["next_question"]["id"], "warranty")
+
     def test_category_omission_triggers_same_selected_contradiction(self):
         rule = {"id": "omitted-warranty-conflict", "version": "1.0.0",
                 "kind": "contradiction", "message": "An express disclaimer is required.",

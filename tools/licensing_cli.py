@@ -1170,6 +1170,21 @@ def _draft_review_questions():
     )
 
 
+def _generation_notice(item):
+    """Keep the evidence boundary visible while a user can still change the answer."""
+    label = {
+        "procedural-uncertainty": "Uncertain effect, consider legal review",
+        "structural-logic": "Conflicting choices",
+        "selected-sces": "Selected SCES rule",
+        "archive-observation": "Unverified archive observation",
+        "synthetic": "Test fixture",
+    }.get(item.get("qualification"), "Review")
+    claim = item.get("claim")
+    if isinstance(claim, dict) and "id" in claim and "revision" in claim:
+        label += f" [{claim['id']}@{claim['revision']}]"
+    return label + ": " + item["message"]
+
+
 def _preview_generation(package):
     """Show the actual draft and risk disclosures while answers are editable."""
     _print_line("Draft status: " + package["status"])
@@ -1185,7 +1200,7 @@ def _preview_generation(package):
             _print_line(line)
     review = package["review.json"]
     for item in (*review["issues"], *review["risks"]):
-        _print_line("Review: " + item["message"])
+        _print_line(_generation_notice(item))
     for item in (*review["unsupported_provisions"], *review["clause_conflicts"]):
         _print_line("Review: " + (item.get("reason") or item.get("message")
                                   or json.dumps(item, ensure_ascii=False)))
@@ -1513,7 +1528,7 @@ def generate_command(catalog, args):
                 _print_line("Invalid change: " + str(error))
                 return True
             for notice in update["new_notifications"]:
-                _print_line("Review: " + notice["message"])
+                _print_line(_generation_notice(notice))
             return True
 
         while True:
@@ -1552,7 +1567,7 @@ def generate_command(catalog, args):
                 _print_line("Invalid answer: " + str(error))
                 continue
             for notice in update["new_notifications"]:
-                _print_line("Review: " + notice["message"])
+                _print_line(_generation_notice(notice))
     package, digest = (session.package(), None) if args.write else session.preview_archive()
     result = {"package": package, "next_question": session.next_question(),
               "knowledge_revision": snapshot.revision,
