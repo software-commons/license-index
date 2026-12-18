@@ -851,6 +851,8 @@ def _append_evaluated_evidence(lines, evidence, label):
 def _review_opposing_terms(snapshot, key, state, strength, conditions, context):
     if strength != "mandatory":
         return None
+    if state == "explicit_absence":
+        return _confirm_scoped_conflict(snapshot, key, state, context=context)
     if state in {"permit", "require", "prohibit"}:
         return _confirm_scoped_conflict(snapshot, key, state)
     if state == "conditional" and conditions:
@@ -878,7 +880,8 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
                     or not _confirmable_conflict(fact, state)):
                 continue
             context = _required_context(fact)
-            if overlap and any(context.get(k) != v for k, v in prior_context.items()):
+            if (overlap or state == "explicit_absence") and any(
+                    context.get(k) != v for k, v in prior_context.items()):
                 continue
             key = (fact.claim["id"], fact.claim["revision"])
             if key in seen:
@@ -891,7 +894,11 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
                              "provenance": fact.scope.get("provenance")})
     if not packages:
         return None
-    if state == "prohibit":
+    if state == "explicit_absence":
+        _print_line("You need this provision to be absent. Some editions include it in a "
+                    "specific situation. Confirm only if that exact situation applies. "
+                    "A confirmed term can rule out that edition.")
+    elif state == "prohibit":
         _print_line("A license permits the activity under specific conditions. "
                     "Confirm only if the exact edition, scope and every condition apply. "
                     "A confirmed permission can rule out that license for your ban.")

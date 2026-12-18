@@ -2303,6 +2303,44 @@ class LicensingCliTests(unittest.TestCase):
                 self.assertEqual(restored.revise("term", "conditional",
                     conditions=["Different situation"])["candidate_count"], 1)
 
+    def test_mandatory_omission_can_confirm_a_duty_for_one_distribution_route(self):
+        from tools.licensing_cli import _review_opposing_terms
+        key = "source_disclosure"
+        definition = AttributeDefinition(key, "synthetic", "Must recipients share source?", 1,
+                                         ("require", "conditional", "explicit_absence", "no_preference"))
+        fact = AttributeFact("require", conditions=("Supply a copy to a customer.",),
+                             applicability={"activity": "binary-distribution"},
+                             claim={"kind": "claim", "id": "binary-duty", "revision": 1},
+                             projection={"source_predicate": "source-disclosure"})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            LicenseCandidate("a", "Example", "1", (), {key: (fact,)}),
+            LicenseCandidate("b", "Unknown", "2", (), {})), "synthetic")
+        session = SelectionSession(snapshot)
+        session.answer(key, "explicit_absence", strength="mandatory")
+        pending = session.assess_candidate("a")["candidate"]["evaluations"][key]
+        self.assertIn("a provision you want omitted", pending["reason"])
+        self.assertEqual(session.progress()["candidate_count"], 2)
+        with patch("tools.licensing_cli._read_line", side_effect=["1", "yes"]), \
+                patch("tools.licensing_cli._print_line") as lines:
+            self.assertIsNone(_review_opposing_terms(
+                snapshot, key, "explicit_absence", "preference", (), {}))
+            self.assertIsNone(_review_opposing_terms(
+                snapshot, key, "explicit_absence", "mandatory", (), {"activity": "hosting"}))
+            confirmation = _review_opposing_terms(snapshot, key, "explicit_absence", "mandatory", (), {})
+        self.assertIn("provision to be absent", str(lines.call_args_list))
+        for changed in (dict(confirmation, conditions=["Other route"]), dict(confirmation, context={})):
+            self.assertEqual(session.revise(key, "explicit_absence",
+                applicability_confirmation=changed)["candidate_count"], 2)
+        self.assertEqual(session.revise(key, "explicit_absence",
+            applicability_confirmation=confirmation)["candidate_count"], 1)
+        self.assertEqual(SelectionSession.from_saved(snapshot, session.result()).progress()["candidate_count"], 1)
+        def reason():
+            return session.assess_candidate("a")["candidate"]["evaluations"][key]["reason"]
+        self.assertIn("confirmed applicability", reason())
+        session.revise(key, "explicit_absence", context={"activity": "binary-distribution"})
+        self.assertNotIn("confirmed applicability", reason())
+        self.assertEqual(session.revise(key, "no_preference")["candidate_count"], 2)
+
     def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
         from tools.licensing_cli import _confirm_scoped_conflict
 

@@ -198,6 +198,13 @@ conditions before deciding whether they apply. A warning leaves that
 candidate under consideration for this answer. Other requirements can
 still exclude it.
 
+If a provision must be absent, Choose can show a term that applies only
+in a particular situation. For example, you might need to distribute
+compiled software without a source disclosure duty. Check the edition,
+material and distribution route before confirming that the cited term
+applies. Leave it unconfirmed if the route is uncertain. An unresolved
+finding cannot establish that a duty is present or absent.
+
 For a mandatory duty, Choose may show a finding that the duty is expressly absent.
 Confirm only when the particular edition, activity, material and every listed condition
 apply to the work. You can filter long lists by license name, skip confirmation or revise

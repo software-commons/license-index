@@ -111,6 +111,11 @@ def _confirmable_conflict(fact, state):
     """Only an express opposing term can support a confirmed conflict."""
     if not fact.conditions or fact.claim is None:
         return False
+    if state == "explicit_absence":
+        # The user wants no such provision. Any express term in the
+        # applicable scope opposes that choice, regardless of direction.
+        return (fact.qualification in {"synthetic", "selected-sces"}
+                and fact.state in {"permit", "require", "prohibit", "conditional"})
     if state == "permit":
         return fact.state == "prohibit"
     if state == "prohibit":
@@ -122,7 +127,7 @@ def _confirmable_conflict(fact, state):
             and fact.projection.get("source_predicate") == "explicit-absence")
 
 
-def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
+def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
     confirmation = answer.applicability_confirmation
     if isinstance(confirmation, list):
         confirmation = next((row for row in confirmation if row["claim"] == fact.claim), None)
@@ -141,7 +146,13 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                      and all(confirmation["context"].get(k) == v for k, v in answer.context.items())
                      and (answer.state == "permit"
                           or dict(confirmation["context"]) == dict(_required_context(fact))))
-    comparison_context = confirmation["context"] if confirmed else answer.context
+    return confirmation["context"] if confirmed else None
+
+
+def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
+    scope = _confirmed_scope(fact, answer)
+    confirmed = scope is not None
+    comparison_context = scope if confirmed else answer.context
     # Documentary metadata alone is not required for a generic answer. When
     # supplied, it must match the selected scope or explicit applicability.
     unknown_metadata = False
@@ -264,7 +275,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     elif "conflict" in outcomes:
         outcome = "conflict"
         reason = ("Under your confirmed applicability and conditions, a selected term conflicts with this choice."
-                  if any(_confirmable_conflict(fact, _requested_term(answer.state, answer.direction))
+                  if any(_confirmed_scope(fact, answer) is not None
                          for fact, result in zip(facts, outcomes) if result == "conflict")
                   else f"{evidence_article} {evidence_label} conflicts with this choice.")
     elif "opposing_inapplicable" in outcomes:
@@ -286,6 +297,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
                     and _confirmable_conflict(fact, requested)
                     for fact, result in zip(facts, outcomes))):
         term = {"permit": "a prohibition", "prohibit": "a permission",
+                "explicit_absence": "a provision you want omitted",
                 "require": "an explicit absence of the required provision"}[requested]
         reason += (f" Check whether {term} applies to your situation. "
                    "It could conflict with your requirement. This answer has not excluded the license.")
@@ -521,11 +533,11 @@ class SelectionSession:
                 if fact.qualification in {"selected-sces", "synthetic"}
                 and _confirmable_conflict(fact, requested)}
         for confirmation in confirmations:
-            require(requested in {"permit", "require", "prohibit"} and strength == "mandatory"
+            require(requested in {"permit", "require", "prohibit", "explicit_absence"} and strength == "mandatory"
                     and isinstance(confirmation, dict)
                     and confirmation.keys() == fields
                     and confirmation["confirmed"] is True,
-                    "applicability confirmation requires a mandatory permission, duty or prohibition")
+                    "applicability confirmation requires a mandatory permission, duty, prohibition or omission")
             if state == "conditional":
                 require(confirmation["overlap"] == {"state": requested, "conditions": list(conditions)},
                         "confirmation does not cover the requested conditions")
