@@ -1119,6 +1119,11 @@ def _format_selection(result):
     else:
         lines.append("No unique qualified recommendation is justified by the available evidence.")
         leaders = result.get("top_evidence_tie_count", 0)
+        if leaders and result.get("best_supported"):
+            first = result["best_supported"][0]
+            if not first["mandatory_matches"] and not first["preference_matches"]:
+                lines.append("No answer has a confirmed match in the leading group. "
+                             "Check the scope and conditions before relying on these editions.")
         if leaders > 1:
             lines.append(f"{leaders} candidates share the highest evidence rank. "
                          "Display order within that group is not a preference.")
@@ -1136,6 +1141,9 @@ def _format_selection(result):
                     pending = [key for key, row in item["evaluations"].items()
                                if row["outcome"] in {"conditional", "unknown", "inapplicable"}]
                     lines.append("Still to verify: " + ", ".join(pending))
+                if item.get("possible_conflicts"):
+                    lines.append("Possible conflicts with mandatory answers: "
+                                 + ", ".join(item["possible_conflicts"]))
         if leaders > 3:
             lines.append(f"Comparing three of {leaders} equally ranked candidates.")
             lines.append("Use --candidates with the same answers to inspect every tied edition.")
@@ -1241,8 +1249,13 @@ def _candidate_lines(report, start=0, size=None):
         rank = f"rank {row['rank']}" if row["rank"] is not None else "unranked"
         lines.append(f"{number}. {row['name']} ({row['edition'] or 'edition unspecified'}) "
                      f"[{row['id']}] — {rank}, {row['tier']}")
+        if row["rank"] is not None and not row["mandatory_matches"] and not row["preference_matches"]:
+            lines.append("   No confirmed matches.")
         if row["identifiers"]:
             lines.append("   Identifiers: " + ", ".join(row["identifiers"]))
+        if row["possible_conflicts"]:
+            lines.append("   Possible conflicts with mandatory answers: "
+                         + ", ".join(row["possible_conflicts"]))
         for outcome, label in (("supported", "Supported"), ("conflict", "Preference conflicts"),
                                ("conditional", "Check conditions or scope"), ("unknown", "Unresolved"),
                                ("inapplicable", "Outside scope")):

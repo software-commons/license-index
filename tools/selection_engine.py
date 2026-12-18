@@ -292,10 +292,12 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     # The question's direction can identify an opposing term for review.
     # It cannot establish that the user's requested conditions are met.
     requested = _requested_term(answer.state, answer.direction)
-    if (outcome in {"conditional", "unknown"} and answer.strength == "mandatory"
-            and any(result == "conditional" and fact.qualification in {"selected-sces", "synthetic"}
-                    and _confirmable_conflict(fact, requested)
-                    for fact, result in zip(facts, outcomes))):
+    possible_conflict = (
+        outcome in {"conditional", "unknown"} and answer.strength == "mandatory"
+        and any(result == "conditional" and fact.qualification in {"selected-sces", "synthetic"}
+                and _confirmable_conflict(fact, requested)
+                for fact, result in zip(facts, outcomes)))
+    if possible_conflict:
         term = {"permit": "a prohibition", "prohibit": "a permission",
                 "explicit_absence": "a provision you want omitted",
                 "require": "an explicit absence of the required provision"}[requested]
@@ -305,14 +307,21 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     evidence = ([{**fact.to_dict(), "evaluation_outcome": (
         "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
                  for fact, fact_outcome in zip(facts, outcomes)] if include_evidence else [])
-    return {"outcome": outcome, "evidence": evidence, "reason": reason}
+    return {"outcome": outcome, "evidence": evidence, "reason": reason,
+            **({"possible_conflict": True} if possible_conflict else {})}
+
+
+def _match_score(item):
+    # Compare warnings only when every substantive choice has applicable
+    # or conditional evidence. A missing finding cannot earn an advantage.
+    return (-item["preference_matches"], item["preference_conflicts"],
+            -item["mandatory_matches"], item["unknown_count"],
+            len(item["possible_conflicts"]) if item["tier"] == "conditional" else 0)
 
 
 def _rank_key(item):
-    """Higher qualification support first; opaque identity gives stable ties."""
-    return (-item["preference_matches"], item["preference_conflicts"],
-            -item["mandatory_matches"], item["unknown_count"],
-            item["name"].casefold(), item["edition"], item["id"])
+    """Use identity only to make display order stable within a tie."""
+    return (*_match_score(item), item["name"].casefold(), item["edition"], item["id"])
 
 
 _TIER_ORDER = {"demonstrated": 0, "conditional": 1, "unresolved": 2,
@@ -352,7 +361,7 @@ def _plain_context(value: str) -> str:
 
 
 def _evidence_score(item):
-    return (_TIER_ORDER[item["tier"]], *_rank_key(item)[:4])
+    return (_TIER_ORDER[item["tier"]], *_match_score(item))
 
 
 def _evidence_rank_key(item):
@@ -1082,6 +1091,8 @@ class SelectionSession:
                 "mandatory_matches": sum(item["outcome"] == "supported" for _, item in mandatory),
                 "preference_matches": sum(item["outcome"] == "supported" for _, item in preferences),
                 "preference_conflicts": sum(item["outcome"] == "conflict" for _, item in preferences),
+                "possible_conflicts": sorted(key for key, value in evaluations.items()
+                                             if value.get("possible_conflict")),
                 "unknown_count": sum(item["outcome"] in {"unknown", "inapplicable"}
                                      for item in evaluations.values()),
                 "evaluations": evaluations,
@@ -1448,8 +1459,8 @@ class SelectionSession:
         substantive = any(answer.state != "no_preference" for answer in active.values())
         front_runners = []
         if substantive and demonstrated:
-            top = _rank_key(demonstrated[0])[:4]
-            front_runners = [item for item in demonstrated if _rank_key(item)[:4] == top]
+            top = _match_score(demonstrated[0])
+            front_runners = [item for item in demonstrated if _match_score(item) == top]
         unique = (substantive and len(front_runners) == 1 and not uncertain
                   and self.snapshot.qualification != "archive-observation")
         recommended = front_runners[0] if unique else None

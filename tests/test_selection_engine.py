@@ -374,6 +374,40 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("does not verify a particular work",
                       session.result()["recommended"]["evaluations"]["use_software"]["reason"])
 
+    def test_possible_opposition_orders_conditional_peers_without_certifying_a_match(self):
+        from tools.licensing_framework import AttributeFact, LicenseCandidate
+        from tools.licensing_cli import _candidate_lines
+        def candidate(key, state):
+            fact = AttributeFact(state, conditions=("on distribution",),
+                                 claim={"kind": "claim", "id": key, "revision": 1},
+                                 projection={"source_predicate": (
+                                     "permission" if state == "permit" else "restriction")})
+            return LicenseCandidate(key, key, "1", (), {"share": (fact,)})
+        snapshot = KnowledgeSnapshot("fixture", (definition("share"), definition("missing")), (
+            candidate("a", "prohibit"), candidate("b", "permit"), candidate("c", "permit"),
+            LicenseCandidate("d", "d", "1", (), {})), "synthetic")
+        session = SelectionSession(snapshot)
+        session.answer("share", "permit", strength="mandatory")
+        result = session.result()
+        self.assertEqual(result["candidate_count"], 4)
+        self.assertEqual(result["top_evidence_tie_count"], 2)
+        self.assertIsNone(result["recommended"])
+        self.assertIn("No answer has a confirmed match", _format_selection(result))
+        listing = session.browse_candidates()
+        self.assertIn("No confirmed matches.", "\n".join(_candidate_lines(listing)))
+        self.assertEqual([(x["id"], x["rank"]) for x in listing["candidates"]],
+                         [("b", 1), ("c", 1), ("a", 3), ("d", 4)])
+        self.assertIn("Possible conflicts with mandatory answers: share",
+                      "\n".join(_candidate_lines(listing)))
+        self.assertEqual(listing["candidates"][2]["possible_conflicts"], ["share"])
+        self.assertFalse(any(x["mandatory_matches"] for x in listing["candidates"]))
+        session.answer("missing", "permit", strength="mandatory")
+        self.assertEqual(session.result()["top_evidence_tie_count"], 3)
+        session.remove("missing")
+        session.revise("share", "permit", strength="preference")
+        self.assertEqual(session.result()["top_evidence_tie_count"], 3)
+        self.assertFalse(any(x["possible_conflicts"] for x in session.browse_candidates()["candidates"]))
+
     def test_possible_opposing_terms_are_explained_without_exclusion(self):
         from tools.licensing_framework import AttributeFact, LicenseCandidate
         from tools.selection_engine import SelectionAnswer, _evaluate_one

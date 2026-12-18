@@ -434,6 +434,17 @@ Rank is null until you give a substantive answer. A high rank can still
 leave mandatory questions unresolved. Only the separate recommendation
 result evaluates whether a unique choice is justified.
 
+When two conditional editions have the same match and conflict counts,
+Choose lists the edition with fewer possible conflicts with mandatory
+answers first. For example, an edition may prohibit a required activity
+in a particular situation. The result lists the affected questions in
+`possible_conflicts` and flags each affected evaluation with
+`possible_conflict`. Check the evidence before confirming applicability.
+The warning alone cannot eliminate a candidate. Missing or out-of-scope
+findings leave the edition in the unresolved tier, where these warnings
+do not break ties. Even a single first-place edition can have zero
+confirmed matches.
+
 ## Check one edition against your answers
 
 Enter `assess CANONICAL_ID` at a Choose question to inspect any active
