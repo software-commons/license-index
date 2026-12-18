@@ -1122,7 +1122,24 @@ class ClauseLibrary:
                 return False
         return True
 
+    def _unavailable_reuse(self):
+        """Propagate a failed reuse check to every clause that requires it."""
+        unavailable = {key for key, row in self.clauses.items() if not self._reuse_current(row)}
+        if unavailable:
+            parents = {}
+            for key, row in self.clauses.items():
+                for dependency in row["requires"]:
+                    parents.setdefault(dependency, []).append(key)
+            pending = list(unavailable)
+            while pending:
+                for parent in parents.get(pending.pop(), ()):
+                    if parent not in unavailable:
+                        unavailable.add(parent)
+                        pending.append(parent)
+        return unavailable
+
     def _applicable_wordings(self, context):
+        unavailable = self._unavailable_reuse()
         dimensions = set(context)
         if context.get("material") == "software":
             dimensions.discard("material")
@@ -1130,7 +1147,7 @@ class ClauseLibrary:
             if (all(context.get(k) == v for k, v in row["applicability"].items())
                     and _selected_scope_applies(row["selected_scope"], context)
                     and not (dimensions - row["applicability"].keys() - row["selected_scope"].keys())
-                    and self._reuse_current(row)):
+                    and row["id"] not in unavailable):
                 yield row
 
     def available_expressions(self, context):
@@ -1236,9 +1253,9 @@ class ClauseLibrary:
         # Validate each variable only against a composition that uses it.
         # A revised answer can leave an old value in session state while a
         # different qualified alternative no longer needs that variable.
-        eligible = [row for row in potential
-                    if not set(row["variables"]) & unavailable_variables
-                    and self._reuse_current(row)]
+        unavailable = self._unavailable_reuse()
+        reusable = [row for row in potential if row["id"] not in unavailable]
+        eligible = [row for row in reusable if not set(row["variables"]) & unavailable_variables]
         choices = {
             pair: tuple(sorted((row["id"] for row in eligible if pair in row["expresses"]),
                                key=lambda identifier: (
@@ -1257,15 +1274,21 @@ class ClauseLibrary:
                                  if dimension not in row["applicability"]
                                  and dimension not in row["selected_scope"]}) if not any(
                                      pair in row["expresses"] for row in potential) else []
-            reason = ("No qualified clause assesses every requested context dimension: "
-                      + ", ".join(unassessed) + ".") if unassessed else (
-                          "Available qualified clauses require a detail for an inactive licensing choice."
-                          if any(pair in row["expresses"] for row in potential)
-                          else "No qualified reusable clause expresses this decision in this scope.")
-            if pair[1] == "explicit_absence" and not unassessed:
+            if unassessed:
+                reason = ("No qualified clause assesses every requested context dimension: "
+                          + ", ".join(unassessed) + ".")
+            elif any(pair in row["expresses"] for row in reusable):
+                reason = "Available qualified clauses require a detail for an inactive licensing choice."
+            elif any(pair in row["expresses"] for row in potential):
+                reason = ("Reuse authorization is no longer current for matching wording or "
+                          "a required supporting clause. Keep the specification until reuse "
+                          "is verified or select another supported provision.")
+            elif pair[1] == "explicit_absence":
                 reason = (f"The available wording does not verify the requested omission "
                           f"of {pair[0].replace('_', ' ')} in this scope. Revise the choice "
                           "or keep the specification without generating text.")
+            else:
+                reason = "No qualified reusable clause expresses this decision in this scope."
             item = {"attribute": pair[0], "decision": pair[1], "reason": reason}
             if unassessed:
                 item["context_dimensions"] = unassessed

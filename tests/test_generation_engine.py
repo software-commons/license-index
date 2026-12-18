@@ -332,9 +332,26 @@ class QuestionnaireTests(unittest.TestCase):
         # Dependency expansion must recheck it before emitting either unit.
         with patch.object(active.library, "_reuse_current",
                           side_effect=lambda row: row["id"] != "coverage-form"):
+            self.assertNotIn(("usage", "permit"), active.library.available_expressions(active.context))
             withdrawn = active.package()
+            self.assertIn("Reuse authorization", active.next_question()["text"])
+        self.assertIn("required supporting clause",
+                      withdrawn["review.json"]["unsupported_provisions"][0]["reason"])
         self.assertIsNone(withdrawn["LICENSE"])
         self.assertEqual(withdrawn["status"], "unsupported")
+        alternative = clause("independent-grant", "Recipients may run the program.",
+                             [("usage", "permit")], order=2)
+        fallback = ClauseLibrary({**data, "clauses": [grant, support, alternative]},
+                                 selected_claims=SELECTED, synthetic=True)
+        with patch.object(fallback, "_reuse_current",
+                          side_effect=lambda row: row["id"] != "coverage-form"):
+            self.assertIn(("usage", "permit"), fallback.available_expressions(active.context))
+            session_with_choice = GenerationSession((definitions()[0],), fallback,
+                                                    knowledge_revision=REVISION, allow_synthetic=True)
+            session_with_choice.answer("category:usage", "specify")
+            session_with_choice.answer("usage", "permit")
+            self.assertEqual(session_with_choice.package()["LICENSE"],
+                             "Recipients may run the program.\n")
         with self.assertRaisesRegex(ClauseError, "supporting clause needs an operative parent"):
             ClauseLibrary({**data, "clauses": [support]},
                           selected_claims=SELECTED, synthetic=True)
@@ -2139,6 +2156,9 @@ class ClauseTests(unittest.TestCase):
         after_withdrawal = live.package()
         self.assertEqual(after_withdrawal["status"], "unsupported")
         self.assertIsNone(after_withdrawal["LICENSE"])
+        self.assertIn("Reuse authorization", live.next_question()["text"])
+        self.assertNotIn("inactive licensing choice",
+                         after_withdrawal["review.json"]["unsupported_provisions"][0]["reason"])
         with self.assertRaisesRegex(ClauseError, "bounded-risk decision is not selected"):
             checked([identity, meaning, bounded_reuse, composition])
         with self.assertRaisesRegex(ClauseError, "reuse conditions differ"):
