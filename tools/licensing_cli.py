@@ -1005,6 +1005,8 @@ def choose_command(catalog, args):
     if args.answers is None and not args.json:
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
+        _print_line("For a substantive answer, you can include its strength in one line, "
+                    "such as 'mandatory 1' or 'preference permit'.")
         without_facts = session.progress()["candidates_without_decision_facts"]
         if without_facts:
             _print_line(
@@ -1068,16 +1070,25 @@ def choose_command(catalog, args):
                 progress = session.revise(key, session.answers[key].state, context=scope)
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
-            state = _option_choice(question, response)
             if question.get("kind") == "applicability":
+                state = _option_choice(question, response)
                 progress = session.answer_applicability(
                     question["attribute_id"], question["dimension"], state)
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
+            strength = None
+            parts = response.split(maxsplit=1)
+            if (response not in question["options"] and len(parts) == 2
+                    and parts[0] in {"mandatory", "preference"}):
+                strength, response = parts
+            state = _option_choice(question, response)
+            require(strength is None or state != "no_preference",
+                    "omit the strength when choosing no preference")
             conditions, context = (_read_condition_decision(session, question["id"])
                                    if state == "conditional" else ((), {}))
-            strength = "preference"
-            if state != "no_preference":
+            if state == "no_preference":
+                strength = "preference"
+            elif strength is None:
                 reply = _read_line("Is this mandatory? [y/N]").casefold()
                 require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
                 strength = "mandatory" if reply in {"y", "yes"} else "preference"

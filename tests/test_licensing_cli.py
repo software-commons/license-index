@@ -1476,6 +1476,14 @@ class LicensingCliTests(unittest.TestCase):
                          {"run": {"activity": "run", "material": "binary"}})
         self.assertTrue(any('scope 2  {"activity": "run", "material": "binary"}' in line for line in lines))
         combined, _ = choose("permit", "y", "scope 2", "done")
+        with patch("tools.licensing_cli._confirm_scoped_conflict", return_value=None) as confirm:
+            inline, _ = choose("mandatory 1", "scope 2", "done")
+            confirm.assert_called_once_with(snapshot, "use_software", "permit")
+        self.assertEqual(inline, combined)
+        with self.assertRaisesRegex(DataError, "omit the strength"):
+            choose("mandatory no_preference")
+        with self.assertRaises(DataError):
+            choose("mandatory permit", "mandatory run")
         separate, _ = choose("permit", "y", "run", "binary", "done")
         self.assertEqual(combined, separate)
         self.assertEqual(combined["answers"][0]["strength"], "mandatory")
@@ -1503,6 +1511,7 @@ class LicensingCliTests(unittest.TestCase):
                 return result
 
         combined = choose("conditional", "scope 1.2", "n", "done")
+        self.assertEqual(choose("preference conditional", "scope 1.2", "done"), combined)
         separate = choose("conditional", "1", "n", "run", "binary", "done")
         self.assertEqual(combined["answers"], separate["answers"])
         self.assertEqual(combined["answers"][0]["context"], {"activity": "run", "material": "binary"})

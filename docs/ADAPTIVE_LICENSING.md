@@ -249,6 +249,17 @@ The trace records counts before and after every question and rejects any
 repeated question ID without a revision. These cases measure effort.
 They cannot establish recommendation accuracy or legal suitability.
 
+You can also type `preference permit` or `mandatory 1` at a question about
+a license attribute. Check what option 1 means for that question first.
+Giving the strength on the same line skips only the mandatory yes/no prompt.
+Choose still asks for conditions and any applicable conflict confirmation.
+Use the ordinary menu for scope and leave the strength off `no_preference`.
+
+The table assumes separate strength prompts. The combined traces contain
+137 strength prompts and 100 condition prompts. Entering every preference
+on the same line would reduce the 579 answer prompts to 442. This estimate
+does not measure typing time or the effort of reviewing the terms.
+
 ## Shared vocabulary and evidence semantics
 
 Use the `textual-omission` predicate for a bounded finding that an examined
