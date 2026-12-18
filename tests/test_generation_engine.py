@@ -1600,6 +1600,12 @@ class PackageProfileTests(unittest.TestCase):
             result = session.package()
             permitted = chosen in [core, credit, changes]
             self.assertEqual(result["LICENSE"] is not None, permitted, chosen)
+            if chosen == keys:
+                question = session.next_question()
+                self.assertEqual(question["question_ids"], ["changes", "credit"])
+                self.assertNotIn("linked_decisions", question)
+            if chosen == ["grant"]:
+                self.assertEqual(session.next_question()["question_ids"], ["coverage", "risk"])
             if permitted:
                 self.assertEqual([r["id"] for r in result["provenance.json"]["clauses"]],
                                  chosen)
@@ -1651,6 +1657,21 @@ class PackageProfileTests(unittest.TestCase):
         self.assertIsNone(preview["LICENSE"])
         self.assertEqual(preview["review.json"]["unsupported_provisions"][0]["kind"],
                          "incomplete-package-profile")
+        before = partial.specification()
+        question = partial.next_question()
+        self.assertEqual(question["question_ids"], ["category:distribution", "category:warranty"])
+        self.assertEqual([(item["attribute"], item["decision"])
+                          for item in question["linked_decisions"]],
+                         [("coverage", "require"), ("warranty", "require")])
+        self.assertEqual(partial.specification(), before)
+        self.assertEqual(preview["review.json"]["unsupported_provisions"][0]["question_ids"],
+                         question["question_ids"])
+        partial.revise("category:warranty", "specify")
+        partial.answer("warranty", "require")
+        self.assertEqual(partial.next_question()["question_ids"], ["category:distribution"])
+        partial.revise("category:distribution", "specify")
+        partial.answer("coverage", "require")
+        self.assertEqual(partial.package()["status"], "synthetic-test-only")
 
         complete = new_session()
         for category, attribute, decision in (

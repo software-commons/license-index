@@ -545,6 +545,15 @@ effects. Skipping a narrower use cannot supply a required parent permission.
 
 ### Specify allowed combinations of clauses
 
+When a required unit is missing, Generate lists the decisions to revisit in
+`next_question.question_ids`. A skipped category appears under its category
+ID. For example, if the package needs a warranty decision and you want to
+consider one, enter `revise category:warranty specify` and review the question.
+The `linked_decisions` entries describe the choices associated with the
+missing wording. Generate keeps your answers unchanged until you revise them.
+If a combination of optional clauses lacks review, revisit those choices.
+You can keep the specification without issuing a draft.
+
 A `package_profile` rule lists the required clauses in `member_clause_ids`.
 To support extra duties, add `package_extensions` only after reviewing each
 complete sequence. List the core and all additional clauses in rendering

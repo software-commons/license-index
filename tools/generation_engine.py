@@ -474,6 +474,37 @@ class GenerationSession:
                 targets.append(identifier)
         return targets
 
+    def _package_guidance(self, rule, rendered_ids, decisions):
+        """Describe missing core choices without assuming an optional extension."""
+        core = set(rule["member_clause_ids"])
+        missing = core.difference(rendered_ids)
+        linked = set()
+        if missing:
+            with self.library.composition_guard():
+                available = {row["id"]: row for row in self.library._applicable_wordings(self.context)}
+                if core <= available.keys():
+                    for identifier in missing:
+                        row = available[identifier]
+                        linked.update((key, value) for key, value in row["expresses"]
+                                      if key not in row["inherent_permissions"]
+                                      and decisions.get(key) != value and key in self.by_id
+                                      and value in self.by_id[key].options)
+        # When an unreviewed combination of extensions is the problem,
+        # point back to the extras instead of proposing another extension.
+        keys = {key for key, _ in linked}
+        if not missing:
+            keys.update(key for identifier in set(rendered_ids) - core
+                        for key, _ in self.library.clauses[identifier]["expresses"]
+                        if key in self.by_id)
+        targets = set()
+        for key in keys or rule["question_ids"]:
+            category = self.by_id[key].category
+            targets.add(key if self.category_answers.get(category) == "specify"
+                        else f"category:{category}")
+        return {"question_ids": sorted(targets),
+                "linked_decisions": [{"attribute": key, "decision": value}
+                                     for key, value in sorted(linked)]}
+
     def next_question(self):
         """Select the next applicable question from the shared definitions."""
         self._require_selected_library()
@@ -612,10 +643,17 @@ class GenerationSession:
                     reason += " Other choices also lack supported wording. Review them separately."
             targets = self._revision_targets(sorted(choices))
             details = []
-            if not effects and "attribute" in first and "decision" in first:
-                linked = self.library.linked_decisions(
-                    (first["attribute"], first["decision"]), self._rule_decisions(), self.context)
-                for key, value in linked:
+            if not effects:
+                linked = set()
+                for item in unsupported:
+                    if item.get("kind") == "incomplete-package-profile":
+                        targets.extend(item["question_ids"])
+                        linked.update((row["attribute"], row["decision"])
+                                      for row in item["linked_decisions"])
+                if "attribute" in first and "decision" in first:
+                    linked.update(self.library.linked_decisions(
+                        (first["attribute"], first["decision"]), self._rule_decisions(), self.context))
+                for key, value in sorted(linked):
                     definition = self.by_id[key]
                     category = definition.category
                     targets.append(key if self.category_answers.get(category) == "specify"
@@ -970,6 +1008,7 @@ class GenerationSession:
                     "kind": "incomplete-package-profile", "rule_id": rule["id"],
                     "required_clause_ids": list(rule["member_clause_ids"]),
                     "rendered_clause_ids": rendered_ids,
+                    **self._package_guidance(rule, rendered_ids, constraints),
                     "reason": rule["message"],
                 })
         # A caller-supplied dimension cannot silently disappear from the
