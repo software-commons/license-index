@@ -1691,6 +1691,14 @@ def _show_generation_question(question, session):
             if rule in session.attestations:
                 _print_line(f"  To revisit your declaration, remove attestation:{rule}")
         return
+    if question.get("wording_links"):
+        _print_line("The available wording for earlier choices also includes these terms. "
+                    "Choose them only if they fit your plans.")
+        for link in question["wording_links"]:
+            if question["kind"] == "category":
+                _print_line(f"  {link['question']}  {link['label']}")
+            else:
+                _print_line(f"  {link['label']} ({link['decision']})")
     hint = _generation_wording_hint(question, session)
     if hint:
         _print_line(hint)

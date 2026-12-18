@@ -539,6 +539,22 @@ The generated `license.json`, `provenance.json`, and `review.json` members have 
 
 The local 0.2.94 selected catalog has three exact v23 clauses and four composition rules; no existing-license equivalence record is selected. The qualified path rejects other clause combinations until their exact text, reuse rights, interactions, and source records pass SCES review. The v23 wording decision uses the owner's bounded reasonable-search standard and preserves material uncertainty; it is limited to the frozen text units and intended uses.
 
+### See linked terms before skipping a category
+
+After you make a choice, Generate flags related terms as you reach their
+categories and questions. For example, the selected minimal grant and its
+risk provisions belong to the same package. After choosing a permission
+in that grant, you can see the linked warranty and liability terms before
+deciding whether to skip their category.
+
+The optional `next_question.wording_links` entries identify each term and
+the earlier choices in `linked_to`. Generate checks the wordings available
+for each earlier choice in the current scope, including required clauses
+and the core of each applicable package. It shows only terms shared by
+all alternatives for that choice. The hints leave your answers unchanged.
+You can still record a different preference even when the library cannot
+produce a draft for it. A hint does not guarantee a complete package.
+
 ### Review permissions included in a broader grant
 
 Check the selected clause version in the package provenance. When a reviewed

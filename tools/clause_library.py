@@ -1184,6 +1184,46 @@ class ClauseLibrary:
             different.update(mismatch)
         return missing, different
 
+    def pending_wording_links(self, decisions, context, targets):
+        """Find shared terms of current wording alternatives for unanswered questions."""
+        if not decisions or not targets:
+            return {}
+        requested = set(decisions.items())
+        common = {}
+        with self.composition_guard():
+            available = {row["id"]: row for row in self._applicable_wordings(context)}
+            for identifier, row in available.items():
+                triggers = requested.intersection(row["expresses"])
+                if not triggers:
+                    continue
+                # Follow only required clauses and package cores. An optional
+                # extension must never become a suggested prerequisite.
+                pending = [identifier]
+                seen = set()
+                terms = set()
+                while pending:
+                    member = pending.pop()
+                    if member in seen:
+                        continue
+                    seen.add(member)
+                    rules, unresolved, uncovered = self.package_profile_rules([member], context=context)
+                    if member not in available or unresolved or uncovered:
+                        terms.clear()
+                        break
+                    unit = available[member]
+                    pending.extend(unit["requires"])
+                    for rule in rules:
+                        pending.extend(rule["member_clause_ids"])
+                    terms.update((key, state) for key, state in unit["expresses"]
+                                 if key in targets and key not in unit["inherent_permissions"])
+                for trigger in triggers:
+                    common[trigger] = common.get(trigger, terms) & terms
+        links = {}
+        for trigger, terms in sorted(common.items()):
+            for term in terms:
+                links.setdefault(term, []).append(trigger)
+        return links
+
     def linked_decisions(self, pair, decisions, context):
         """Explain common wording constraints, without selecting a clause or changing answers."""
         common = None

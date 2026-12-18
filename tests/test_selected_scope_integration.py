@@ -110,10 +110,19 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         fields = {"OFFEROR_NAME": "ExampleOwner", "RELEASE_ID": "release_1",
                   "COVERED_ROWS": "src/main.py\nsrc/util.py"}
         asked = set()
+        guided = set()
         while True:
             question = session.next_question()
             self.assertIsNotNone(question)
             key = question["id"]
+            for link in question.get("wording_links", ()):
+                self.assertEqual(choices[link["attribute"]], link["decision"])
+                for earlier in link["linked_to"]:
+                    self.assertIn(earlier["attribute"], asked)
+                    self.assertEqual(choices[earlier["attribute"]], earlier["decision"])
+                if question["kind"] == "attribute":
+                    self.assertEqual(link["attribute"], key)
+                    guided.add(key)
             self.assertNotIn(key, asked)
             asked.add(key)
             if question["kind"] == "attestation":
@@ -127,6 +136,8 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
                 answer = choices.get(key, "no_preference")
             session.answer(key, answer)
         self.assertTrue(choices.keys() <= asked)
+        self.assertTrue({"warranty_disclaimer", "liability_limit"} <= guided)
+        self.assertGreaterEqual(len(guided), 11)
         self.assertIsNone(session.preview_archive()[1])
         basis = question["basis_sha256"]
         session.answer(key, "confirm", basis_sha256=basis)

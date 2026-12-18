@@ -455,8 +455,20 @@ class GenerationSession:
             labels.update(definition.option_labels)
         return labels
 
+    def _wording_links(self, definitions):
+        targets = {item.id for item in definitions}
+        links = self.library.pending_wording_links(self._effective_decisions(), self.context, targets)
+        rows = [{"attribute": key, "decision": value,
+                 "question": self.by_id[key].question,
+                 "label": self._option_labels(self.by_id[key])[value],
+                 "linked_to": [{"attribute": source, "decision": state} for source, state in triggers]}
+                for (key, value), triggers in sorted(links.items())
+                if value in self.by_id[key].options]
+        return {"wording_links": rows} if rows else {}
+
     def _question(self, definition, *, kind="attribute"):
         return {"id": definition.id, "kind": kind, "category": definition.category,
+                **self._wording_links([definition]),
                 "text": definition.question, "options": list(definition.options),
                 "option_labels": self._option_labels(definition),
                 "wording_options": wording_options(self.library, self.context, [definition]),
@@ -579,11 +591,11 @@ class GenerationSession:
             return self._question(definition)
         for category in self.categories:
             if category not in self.category_answers:
+                members = [item for item in self.definitions if item.category == category]
                 return {"id": f"category:{category}", "kind": "category",
                         "category": category,
-                        "wording_options": wording_options(
-                            self.library, self.context,
-                            (item for item in self.definitions if item.category == category)),
+                        **self._wording_links(members),
+                        "wording_options": wording_options(self.library, self.context, members),
                         "text": self.category_prompts.get(
                             category,
                             f"Do you want to set terms about {category.replace('_', ' ')}?"),

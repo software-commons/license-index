@@ -130,6 +130,7 @@ class InherentPermissionTests(unittest.TestCase):
 
     def test_category_skip_keeps_effect_separate_from_user_choices(self):
         current = self.example()
+        self.assertNotIn("wording_links", current.next_question())
         self.assertIsNone(current.package()["LICENSE"])
         current.answer("category:commercial", "no_preference")
         current.answer("category:warranty", "no_preference")
@@ -1063,12 +1064,47 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("warranty", "require")
         self.assertEqual(current.package()["LICENSE"], "Commercial use and warranty.\n")
 
+    def test_linked_terms_appear_before_skipping_a_category_and_follow_revisions(self):
+        from tools.licensing_cli import _show_generation_question
+        combined = clause("combined", "Commercial use and warranty.",
+                          [("commercial_use", "permit"), ("warranty", "require")], order=30)
+        current = session(extra_clauses=[combined])
+        current.answer("category:usage", "no_preference")
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "permit")
+        current.answer("commercial_redistribution", "no_preference")
+        category = current.next_question()
+        self.assertEqual(category["id"], "category:warranty")
+        link, = category["wording_links"]
+        self.assertEqual(link["linked_to"], [{"attribute": "commercial_use", "decision": "permit"}])
+        self.assertEqual((link["attribute"], link["decision"]), ("warranty", "require"))
+        lines = []
+        with patch("tools.licensing_cli._print_line", side_effect=lines.append):
+            _show_generation_question(category, current)
+        self.assertIn(link["question"], " ".join(lines))
+        current.answer("category:warranty", "specify")
+        self.assertEqual(current.next_question()["wording_links"], [link])
+        current.revise("commercial_use", "prohibit")
+        self.assertNotIn("wording_links", current.next_question())
+        self.assertNotIn("warranty", current.answers)
+
     def test_linked_wording_never_presents_one_alternative_as_mandatory(self):
         pair = ("commercial_use", "permit")
         rows = [clause("combined", "Combined.", [pair, ("warranty", "require")], order=30),
                 clause("alternative", "Alternative.", [pair, ("usage", "permit")], order=40)]
         model = library(extra_clauses=rows)
         self.assertEqual(model.linked_decisions(pair, dict([pair]), {}), [])
+        self.assertEqual(model.pending_wording_links(dict([pair]), {}, {"warranty", "usage"}), {})
+        self.assertEqual(model.pending_wording_links(dict([pair]), {"activity": "other"}, {"usage"}), {})
+        # Both choices require the same supporting clause, even though
+        # they express different additional terms themselves.
+        dependent = [dict(row, requires=["support"]) for row in rows]
+        support = clause("support", "Supporting condition.",
+                         [("commercial_redistribution", "prohibit")], order=5)
+        model = library(extra_clauses=[support, *dependent])
+        self.assertEqual(model.pending_wording_links(
+            dict([pair]), {}, {"usage", "warranty", "commercial_redistribution"}),
+            {("commercial_redistribution", "prohibit"): [pair]})
         self.assertEqual(library(extra_clauses=rows[:1]).linked_decisions(
             pair, dict([pair]), {"activity": "other"}), [])
 
@@ -1569,6 +1605,8 @@ class PackageProfileTests(unittest.TestCase):
                                         allow_synthetic=True)
             session.answer("category:usage", "specify")
             session.answer("grant", "require")
+            link, = session.next_question()["wording_links"]
+            self.assertEqual((link["attribute"], link["decision"]), ("risk", "require"))
             session.answer("risk", "require")
             return session
 
