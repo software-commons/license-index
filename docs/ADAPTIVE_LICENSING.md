@@ -419,6 +419,15 @@ transfer verifies the original digest, including when computing a proof.
 Keep the private Git object mapping out of reviewer inputs. The mappings
 and temporary files close when the context exits.
 
+For an open, mergeable, non-draft PR targeting `main`, run
+`python -m tools.preflight_review_pull --pull NUMBER --expected-merge MERGE_SHA`.
+Supply GitHub's full test merge ID. This read-only check uses public GitHub
+access and a temporary bare repository. It verifies the merge parents, records
+protected paths and checks the current SCES selection. The frozen source must
+be reachable within the 16-level fetch. A changed PR or missing ancestry
+invalidates the inspection. The receipt confers no authority to approve,
+publish or merge. The protected issuer retains its own capture limits.
+
 To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
 in a disposable repository, use `--check-selection --proposed-parts`. This mode
 requires the proposal's exact policy digest in both the adoption manifest and
