@@ -1164,8 +1164,8 @@ def _draft_review_questions():
     return (
         "Which files and contributions are covered? Check the offeror's authority for each one. "
         "Who originally owned the rights, and who holds them today?",
-        "When you first share the software, can each recipient read the coverage statement "
-        "and identify the release and files it covers?",
+        "From the first copy onward, can each recipient read the coverage statement "
+        "with every separately transferable copy and identify the release and files it covers?",
         "What must travel with each copy? Check the license, coverage details and original notices.",
         "For modified files, check whether to identify the files or describe each edit. "
         "Does this also apply to compiled copies?",

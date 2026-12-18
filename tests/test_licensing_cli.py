@@ -498,7 +498,8 @@ class LicensingCliTests(unittest.TestCase):
             for shown in ("\n".join(c.args[0] for c in display.call_args_list),
                           "\n".join(_generation_sections(package))):
                 for fragment in ("compiled copies", "coverage details", "patent and trademark",
-                                 "offeror's authority", "who holds them today", "first share the software",
+                                 "offeror's authority", "who holds them today", "first copy onward",
+                                 "every separately transferable copy",
                                  "read the coverage statement", "Exact example"):
                     self.assertEqual(fragment in shown, ready)
         self.assertIsNone(package["LICENSE"])
