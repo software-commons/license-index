@@ -1798,6 +1798,58 @@ class LicensingCliTests(unittest.TestCase):
                 policy=None, answers=None, json=False, write=False, archive=None))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
+    def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
+        from tools.licensing_cli import _confirm_scoped_conflict
+
+        key = "redistribute_binary"
+        definition = AttributeDefinition(key, "synthetic", "Share binaries?", 1,
+                                         ("permit", "prohibit", "conditional", "no_preference"))
+        claim = {"kind": "claim", "id": "grant", "revision": 1}
+        context = {"activity": "redistribute", "material": "binaries"}
+        fact = AttributeFact("conditional", conditions=("Keep the notice.",),
+                             applicability=context, claim=claim,
+                             projection={"source_predicate": "permission"})
+
+        def model(*facts):
+            return KnowledgeSnapshot(REVISION, (definition,), (
+                LicenseCandidate("a", "Example", "1", (), {key: facts}),
+                LicenseCandidate("b", "Other", "2", (), {})), "synthetic")
+
+        with (patch("tools.licensing_cli._read_line", side_effect=["1", "yes"]),
+              patch("tools.licensing_cli._print_line") as display):
+            confirmation = _confirm_scoped_conflict(model(fact), key, "prohibit")
+        self.assertIsNotNone(confirmation)
+        self.assertIn("permits", str(display.call_args_list))
+        for response in (["00"], ["1", "n"]):
+            with (patch("tools.licensing_cli._read_line", side_effect=response),
+                  patch("tools.licensing_cli._print_line")):
+                self.assertIsNone(_confirm_scoped_conflict(model(fact), key, "prohibit"))
+        for predicate in ("restriction", "condition", "textual-omission", "explicit-absence"):
+            other = replace(fact, projection={"source_predicate": predicate})
+            self.assertIsNone(_confirm_scoped_conflict(model(other), key, "prohibit"))
+        for state in ("permit", "conditional"):
+            snapshot = model(replace(fact, state=state))
+            session = SelectionSession(snapshot)
+            self.assertEqual(session.answer(key, "prohibit", strength="mandatory",
+                                             context=context)["candidate_count"], 2)
+            result = session.revise(key, "prohibit", applicability_confirmation=confirmation)
+            self.assertEqual(result["candidate_count"], 1)
+            restored = SelectionSession.from_saved(snapshot, session.result())
+            self.assertEqual(restored.progress()["candidate_count"], 1)
+            self.assertEqual(session.revise(key, "prohibit")["candidate_count"], 2)
+            for change in ({"conditions": ["Something else."]},
+                           {"context": {"activity": "redistribute"}},
+                           {"context": dict(context, material="source")}):
+                progress = session.revise(key, "prohibit", context={},
+                                          applicability_confirmation={**confirmation, **change})
+                self.assertEqual(progress["candidate_count"], 2)
+            with self.assertRaises(DataError):
+                session.answer(key, "prohibit", strength="preference",
+                               applicability_confirmation=confirmation)
+        session = SelectionSession(model(fact, AttributeFact("unresolved")))
+        self.assertEqual(session.answer(key, "prohibit", strength="mandatory",
+                                        applicability_confirmation=confirmation)["candidate_count"], 2)
+
     def test_confirmed_absence_of_duty_requires_exact_applicability(self):
         from dataclasses import replace
         from tools.licensing_cli import _confirm_scoped_conflict

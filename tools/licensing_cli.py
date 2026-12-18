@@ -698,7 +698,7 @@ def _append_evaluated_evidence(lines, evidence, label):
 
 
 def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
-    """Ask whether one selected prohibition or explicit absence applies."""
+    """Ask whether an exact opposing term applies."""
     packages = []
     seen = set()
     for candidate in snapshot.candidates:
@@ -718,7 +718,11 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
                              "provenance": fact.scope.get("provenance")})
     if not packages:
         return None
-    if state == "require":
+    if state == "prohibit":
+        _print_line("A license permits the activity under specific conditions. "
+                    "Confirm only if the exact edition, scope and every condition apply. "
+                    "A confirmed permission can rule out that license for your ban.")
+    elif state == "require":
         _print_line("Some editions expressly lack the requested duty in a specific scope. "
                     "Confirm only if the exact edition, scope and all conditions apply. "
                     "A confirmed conflict can exclude that edition.")
@@ -744,9 +748,9 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit"):
         if package["provenance"]:
             _print_line("     Source: " + package["provenance"])
     reply = _read_line("Exact term number, or 0 if unconfirmed:")
-    require(reply.isdecimal() and 0 <= int(reply) <= len(packages),
+    require(reply.isdecimal() and len(reply) <= 32 and 0 <= int(reply) <= len(packages),
             "choose a listed term or 0")
-    if reply == "0":
+    if int(reply) == 0:
         return None
     package = packages[int(reply) - 1]
     answer = _read_line("Do the exact scope and every condition above apply here? [y/N]").casefold()
@@ -1027,7 +1031,7 @@ def choose_command(catalog, args):
                 conditions = (_read_condition_choice(session, pieces[1], prior=prior.conditions)
                               if pieces[2] == "conditional" else ())
                 confirmation = (_confirm_scoped_conflict(snapshot, pieces[1], pieces[2])
-                                if pieces[2] in {"permit", "require"} and
+                                if pieces[2] in {"permit", "require", "prohibit"} and
                                 (len(pieces) == 4 and pieces[3] == "mandatory"
                                  or len(pieces) == 3 and prior.strength == "mandatory")
                                 else None)
@@ -1068,7 +1072,7 @@ def choose_command(catalog, args):
                 require(reply in {"", "y", "yes", "n", "no"}, "answer yes or no")
                 strength = "mandatory" if reply in {"y", "yes"} else "preference"
             confirmation = (_confirm_scoped_conflict(snapshot, question["id"], state)
-                            if state in {"permit", "require"} and strength == "mandatory" else None)
+                            if state in {"permit", "require", "prohibit"} and strength == "mandatory" else None)
             progress = session.answer(question["id"], state, strength=strength,
                                       conditions=conditions, context=context,
                                       applicability_confirmation=confirmation)

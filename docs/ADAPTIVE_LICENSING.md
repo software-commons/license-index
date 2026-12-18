@@ -29,6 +29,14 @@ action for that attribute with its existing state and the chosen map entry
 as `context`. The shortcut preserves the requirement strength and conditions.
 It supplies no evidence of permission and applies only to that answer.
 
+If you need a license to forbid an activity, Choose can ask about a grant
+that expressly permits it under conditions. For example, redistribution
+with a notice can conflict with a requirement to forbid redistribution.
+Check the exact edition, activity, material and every condition before
+confirming. Enter `0` if you are unsure. A different scope, a missing
+finding or a conditional term without an identified grant cannot establish
+this conflict. Revising the answer clears the confirmation.
+
 When Choose leaves several contenders, copy two canonical IDs from the result. Compare the exact editions in the same knowledge release, then inspect the claims for one question.
 
     license-index choose --policy PATH --profile FIRST_ID --against SECOND_ID

@@ -103,11 +103,15 @@ def _conditional_supports(fact: AttributeFact, direction: str | None) -> bool:
 
 
 def _confirmable_conflict(fact, state):
-    """A mandatory duty can conflict with a scoped explicit absence, never mere silence."""
+    """Only an express opposing term can support a confirmed conflict."""
     if not fact.conditions or fact.claim is None:
         return False
     if state == "permit":
         return fact.state == "prohibit"
+    if state == "prohibit":
+        return (fact.state in {"permit", "conditional"}
+                and fact.qualification in {"synthetic", "selected-sces"}
+                and fact.projection.get("source_predicate") == "permission")
     return (state == "require" and fact.state == "explicit_absence"
             and fact.qualification in {"synthetic", "selected-sces"}
             and fact.projection.get("source_predicate") == "explicit-absence")
@@ -124,7 +128,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         # a contrary edition, material or activity in the user's answer.
         confirmed = (not answer.context_actions
                      and all(confirmation["context"].get(k) == v for k, v in answer.context.items())
-                     and (answer.state != "require"
+                     and (answer.state == "permit"
                           or dict(confirmation["context"]) == dict(_required_context(fact))))
     comparison_context = confirmation["context"] if confirmed else answer.context
     # Documentary metadata alone is not required for a generic answer. When
@@ -185,6 +189,8 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         # exercising a grant or performing a duty depends on conditions.
         return "conflict"
     if fact.state == "conditional":
+        if confirmed:
+            return "conflict"
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
         if answer.state == "conditional" and frozenset(answer.conditions) == frozenset(fact.conditions):
@@ -473,11 +479,11 @@ class SelectionSession:
                     "invalid applicability actions")
             normalized_actions[key] = tuple(sorted(set(rejected)))
         if applicability_confirmation is not None:
-            require(state in {"permit", "require"} and strength == "mandatory"
+            require(state in {"permit", "require", "prohibit"} and strength == "mandatory"
                     and isinstance(applicability_confirmation, dict)
                     and applicability_confirmation.keys() == {"claim", "conditions", "context", "confirmed"}
                     and applicability_confirmation["confirmed"] is True,
-                    "applicability confirmation requires a mandatory permission or duty")
+                    "applicability confirmation requires a mandatory permission, duty or prohibition")
             claim = applicability_confirmation["claim"]
             checked_conditions = applicability_confirmation["conditions"]
             checked_context = applicability_confirmation["context"]
