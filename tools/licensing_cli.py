@@ -1298,6 +1298,11 @@ def _show_generation_question(question, session):
     if question.get("reason"):
         _print_line("Why: " + question["reason"])
     if question["kind"] in {"resolution", "unsupported"}:
+        if question.get("linked_decisions"):
+            _print_line("The wording for this choice also includes these terms. "
+                        "Review them only if they fit your intent. No answers have changed.")
+            for item in question["linked_decisions"]:
+                _print_line(f"  {item['question']}  {item['label']} ({item['decision']})")
         for key in question.get("question_ids", ()):
             if key in session.by_id:
                 definition = session.by_id[key]

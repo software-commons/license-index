@@ -2307,11 +2307,20 @@ class LicensingCliTests(unittest.TestCase):
                   "consequences": {"permit": "Recipients may pass copies on."}}
         with patch("tools.licensing_cli._print_line") as printed:
             _show_generation_question(prompt, session)
+            _show_generation_question({
+                "id": "unsupported:composition", "kind": "unsupported",
+                "text": "These answers do not fit the wording.",
+                "linked_decisions": [{"attribute": "usage", "question": "Allow use?",
+                                      "label": "Allow", "decision": "permit"}],
+                "question_ids": ["share"],
+            }, session)
             _show_generation_question({"id": "unsupported:authority", "kind": "unsupported",
                                        "text": "Review authority.", "question_ids": ["share"]}, session)
         lines = [call.args[0].strip() for call in printed.call_args_list]
         self.assertTrue(any(line.startswith("No clause is available") for line in lines))
         self.assertIn("Why: Required by distribution.", lines)
+        self.assertIn("Allow use?  Allow (permit)", lines)
+        self.assertTrue(any("No answers have changed" in line for line in lines))
         self.assertIn("Recipients may pass copies on.", lines)
         self.assertIn("share [permit]  Allow sharing?", lines)
         self.assertIn("To revisit your declaration, remove attestation:authority", lines)

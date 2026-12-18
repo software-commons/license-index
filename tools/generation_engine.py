@@ -477,10 +477,24 @@ class GenerationSession:
                         for attribute in item.get("attributes", ()))),
                     "options": ["revise"]}
         if composition["unsupported"]:
+            first = composition["unsupported"][0]
+            targets = self._revision_targets(
+                item["attribute"] for item in composition["unsupported"] if "attribute" in item)
+            details = []
+            if "attribute" in first and "decision" in first:
+                linked = self.library.linked_decisions(
+                    (first["attribute"], first["decision"]), self._rule_decisions(), self.context)
+                for key, value in linked:
+                    definition = self.by_id[key]
+                    category = definition.category
+                    targets.append(key if self.category_answers.get(category) == "specify"
+                                   else f"category:{category}")
+                    details.append({"attribute": key, "decision": value,
+                                    "question": definition.question,
+                                    "label": self._option_labels(definition)[value]})
             return {"id": "unsupported:composition", "kind": "unsupported",
-                    "text": composition["unsupported"][0]["reason"],
-                    "question_ids": sorted(self._revision_targets(
-                        item["attribute"] for item in composition["unsupported"] if "attribute" in item)),
+                    "text": first["reason"], "question_ids": sorted(set(targets)),
+                    **({"linked_decisions": details} if details else {}),
                     "options": ["revise", "stop"]}
         for rule in rules:
             if rule["kind"] != "require_attestation":

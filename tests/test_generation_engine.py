@@ -811,6 +811,35 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertEqual(question["question_ids"], ["warranty", "usage"])
         self.assertEqual(current.remove("warranty")["next_question"]["id"], "warranty")
 
+    def test_linked_wording_explains_skipped_category_without_filling_it_in(self):
+        combined = clause("combined", "Commercial use and warranty.",
+                          [("commercial_use", "permit"), ("warranty", "require")], order=30)
+        current = session(extra_clauses=[combined])
+        current.answer("category:usage", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "permit")
+        current.answer("commercial_redistribution", "no_preference")
+        question = current.next_question()
+        self.assertEqual(question["kind"], "unsupported")
+        self.assertIn("category:warranty", question["question_ids"])
+        detail, = question["linked_decisions"]
+        self.assertEqual((detail["attribute"], detail["decision"]), ("warranty", "require"))
+        self.assertNotIn("warranty", current.answers)
+        self.assertIsNone(current.package()["LICENSE"])
+        current.revise("category:warranty", "specify")
+        current.answer("warranty", "require")
+        self.assertEqual(current.package()["LICENSE"], "Commercial use and warranty.\n")
+
+    def test_linked_wording_never_presents_one_alternative_as_mandatory(self):
+        pair = ("commercial_use", "permit")
+        rows = [clause("combined", "Combined.", [pair, ("warranty", "require")], order=30),
+                clause("alternative", "Alternative.", [pair, ("usage", "permit")], order=40)]
+        model = library(extra_clauses=rows)
+        self.assertEqual(model.linked_decisions(pair, dict([pair]), {}), [])
+        self.assertEqual(library(extra_clauses=rows[:1]).linked_decisions(
+            pair, dict([pair]), {"activity": "other"}), [])
+
     def test_category_omission_triggers_same_selected_contradiction(self):
         rule = {"id": "omitted-warranty-conflict", "version": "1.0.0",
                 "kind": "contradiction", "message": "An express disclaimer is required.",

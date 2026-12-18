@@ -1109,6 +1109,27 @@ class ClauseLibrary:
                 return False
         return True
 
+    def linked_decisions(self, pair, decisions, context):
+        """Explain common wording constraints, without selecting a clause or changing answers."""
+        dimensions = set(context)
+        if context.get("material") == "software":
+            dimensions.discard("material")
+        common = None
+        with self.composition_guard():
+            for row in self.clauses.values():
+                if (pair not in row["expresses"]
+                        or not all(context.get(k) == v for k, v in row["applicability"].items())
+                        or not _selected_scope_applies(row["selected_scope"], context)
+                        or dimensions - row["applicability"].keys() - row["selected_scope"].keys()
+                        or not self._reuse_current(row)):
+                    continue
+                missing = {(key, value) for key, value in row["expresses"]
+                           if decisions.get(key) != value and key not in row["inherent_permissions"]}
+                common = missing if common is None else common & missing
+                if not common:
+                    break
+        return sorted(common or ())
+
     def permission_disclosures(self, clause_ids):
         return [{"id": f"grant-effect:{identifier}:{attribute}", "kind": "risk",
                  "message": item["message"],

@@ -351,6 +351,12 @@ unrelated details. If you deliberately omitted a whole category, the prompt
 points to that category. For example, `revise category:warranty specify`
 opens the warranty questions. Your other decisions remain recorded.
 
+Some wording covers several decisions together. If your answers do not fit,
+Generate shows additional choices shared by all current clauses for the
+specified decision and scope. Review any skipped category only if you want
+those terms. The prompt leaves your answers unchanged. Other requirements
+can still prevent a draft.
+
 During the questionnaire and draft preview, a selected SCES rule shows its
 claim ID and revision when available. An uncertain effect is a prompt to
 consider legal review. Archive observations are labeled as unverified.
