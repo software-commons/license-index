@@ -56,9 +56,13 @@ authorization and cross-version compatibility can require separate evidence.
 Use `--legal` to inspect available source passages alongside each other.
 
 Compare, Choose profile inspection and Generate's existing-license comparison
-share `version_elections` on each applicable edition. The optional
-`version_election_legal` section carries legal references outside the
-attribute rows. Full export or archive replay rebuilds this context from
+share `version_elections` and `context_terms` on each applicable edition.
+For example, a source delivery method can have conditions that do not
+fit a single catalog answer. Detailed comparison groups those findings
+by topic with their conditions and evidence. A finding on one side
+leaves the other side unresolved unless it has its own evidence.
+The optional `version_election_legal` and `context_legal` sections carry
+legal references outside the attribute rows. Full export or archive replay rebuilds this context from
 the claims, their support edges and matching entity revisions. A standalone
 v1 snapshot cannot supply it. Archive observations remain unverified.
 These records never contribute a score, exclude a candidate, change the

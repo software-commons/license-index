@@ -1040,17 +1040,20 @@ def _revision_lines(options):
     return lines
 
 
-def _version_lines(row):
+def _inspection_lines(row, *, terms=True):
     lines = []
-    for option in row.get("version_elections", ()):
-        ref = option["claim"]
+    if row.get("version_elections"):
         identifier = row.get("compared_as", "")
         lines.append(f"Version choice for {row['name']} under the stated notice only")
         if identifier.endswith("-only") and identifier in row.get("identifiers", ()):
             lines.append(f"  You selected {identifier}. This comparison keeps that exact version. "
-                         "The later-version example below concerns a different notice.")
+                         "An option requiring a different notice does not override this selection.")
         lines.append("  Check the actual notice and terms. Do not assume that selecting one "
                      "edition automatically authorizes a switch.")
+    for option in [*row.get("version_elections", ()), *(row.get("context_terms", ()) if terms else ())]:
+        ref = option["claim"]
+        if option in row.get("context_terms", ()):
+            lines.append(f"{row['name']} · {option['topic'].replace('-', ' ')} [{option['modality']}]")
         lines.append("  " + option["statement"])
         lines.extend("  Condition: " + value for value in option["conditions"])
         lines.extend("  Limit: " + value for value in option["limitations"])
@@ -1470,7 +1473,19 @@ def _pair_summary(pair, *, detailed=False):
         for side in ("left", "right"):
             lines.extend(_choice_notice_lines(pair[side]))
             if not focused and (detailed or pair["same_edition"]) and (side == "left" or not pair["same_edition"]):
-                lines.extend(_version_lines(pair[side]))
+                lines.extend(_inspection_lines(pair[side], terms=False))
+        if not focused and not pair["same_edition"]:
+            topics = sorted({t["topic"] for s in ("left", "right") for t in pair[s].get("context_terms", ())})
+            if topics:
+                lines.append("Additional terms depend on the activity. A missing finding leaves the other "
+                             "license unresolved on that point.")
+                if not detailed:
+                    lines.append("Check --detailed for " + ", ".join(t.replace("-", " ") for t in topics) + ".")
+                else:
+                    for topic in topics:
+                        for side in ("left", "right"):
+                            terms = [t for t in pair[side].get("context_terms", ()) if t["topic"] == topic]
+                            lines.extend(_inspection_lines({"name": pair[side]["name"], "context_terms": terms}))
         if not detailed and not pair["same_edition"] and any(pair[s].get("version_elections") for s in ("left", "right")):
             lines.append("Check --detailed for notice-dependent version choices before switching versions.")
         if pair["knowledge_qualification"] == "archive-observation":
@@ -1689,11 +1704,12 @@ def _comparison_passages(catalog, pair):
                     break
                 unavailable[side] = "unsupported_representation"
     rows = list(pair["rows"])
-    context = None
-    pair.pop("version_election_legal", None)
-    if not pair.get("focused_attribute") and any(pair[s].get("version_elections") for s in ("left", "right")):
-        context = {s: {"facts": pair[s].get("version_elections", [])} for s in ("left", "right")}
-        rows.append(context)
+    contexts = {}
+    for field, key in (("version_elections", "version_election_legal"), ("context_terms", "context_legal")):
+        pair.pop(key, None)
+        if not pair.get("focused_attribute") and any(pair[s].get(field) for s in ("left", "right")):
+            contexts[key] = {s: {"facts": pair[s].get(field, [])} for s in ("left", "right")}
+            rows.append(contexts[key])
     for row in rows:
         row["legal"] = {}
         for side in ("left", "right"):
@@ -1735,8 +1751,8 @@ def _comparison_passages(catalog, pair):
             status = ("verified" if passages else "no_reference" if not sources else
                       unavailable[side] if side not in texts else "no_verified_subrange")
             row["legal"][side] = {"references": sources, "passages": passages, "excerpt_status": status}
-    if context is not None:
-        pair["version_election_legal"] = context["legal"]
+    for key, context in contexts.items():
+        pair[key] = context["legal"]
 
 
 def _legal_view(pair):
@@ -1753,6 +1769,9 @@ def _legal_view(pair):
                      "No automatic switch is inferred.")
     context = ([{"attribute_id": "Version choices", "classification": "notice-dependent context",
                  "legal": pair["version_election_legal"]}] if "version_election_legal" in pair else [])
+    if "context_legal" in pair:
+        context.append({"attribute_id": "Additional terms", "classification": "activity-dependent context",
+                        "legal": pair["context_legal"]})
     for row in [*context, *pair["rows"]]:
         if not pair.get("focused_attribute") and row["classification"] in {
                 "equivalent_findings", "same_provisional_description"}:
@@ -1863,7 +1882,7 @@ def _format_profile_comparison(result, *, detailed):
         lines.append(f"{label}  {item['name']}  {item['edition'] or ''} ({item['candidate_id']})")
         lines.extend(_choice_notice_lines(item))
         if detailed:
-            lines.extend(_version_lines(item))
+            lines.extend(_inspection_lines(item))
     for row in data["rows"]:
         lines.append(f"{row['attribute_id']}  [{row['comparison'].replace('_', ' ')}]  {row['question']}")
         for label, side in (("A", "left"), ("B", "right")):
@@ -2138,7 +2157,7 @@ def choose_command(catalog, args):
                  f"textual omission: {profile['textual_omission_attribute_count']}; "
                  f"scoped: {profile['scoped_fact_count']}; no fact: {profile['missing_fact_count']}"]
         lines.extend(_choice_notice_lines(profile))
-        lines.extend(_version_lines(profile))
+        lines.extend(_inspection_lines(profile))
         for cell in profile["cells"]:
             scope = ("; context: " + ", ".join(cell["required_context_dimensions"])
                      if cell["required_context_dimensions"] else "")
@@ -2805,7 +2824,7 @@ def _format_generation_profile(comparison):
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
     if not view.get("focused_attribute"):
-        lines.extend(_version_lines(view))
+        lines.extend(_inspection_lines(view))
     if view.get("license_sha256"):
         lines.append(f"Rendered draft [{view['draft_status']}] SHA-256 {view['license_sha256']}")
     else:

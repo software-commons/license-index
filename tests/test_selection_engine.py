@@ -88,6 +88,25 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(pair["left"]["version_elections"][0]["sources"][0]["basis"], edge["basis"])
         self.assertNotIn("version_elections", snapshot.to_dict()["candidates"][0])
         self.assertFalse(snapshot.candidates[0].facts)
+        claim.update(predicate="condition", value="designated-place-source-access",
+                     statement="Offer source at the designated place.")
+        context = load()
+        candidate = context.candidates[0]
+        self.assertFalse(candidate.facts)
+        self.assertFalse(candidate.version_elections)
+        self.assertNotIn("context_terms", candidate.to_dict())
+        comparison = SelectionSession(context).compare_profiles(identifier, identifier)
+        self.assertEqual(comparison["left"]["context_terms"][0]["topic"], claim["value"])
+        self.assertNotIn(claim["statement"], _pair_summary(comparison, detailed=True))
+        comparison["same_edition"] = False
+        comparison["right"].pop("context_terms")
+        self.assertIn(claim["statement"], _pair_summary(comparison, detailed=True))
+        self.assertIn("unresolved", _pair_summary(comparison))
+        self.assertNotIn(claim["statement"], _pair_summary(comparison))
+        claim.update(predicate="permission")
+        self.assertFalse(load().candidates[0].context_terms)
+        claim.update(value="proxy-version-acceptance")
+        self.assertTrue(load().candidates[0].version_elections)
         scope["revision"] = "sha256:" + "b" * 64
         self.assertFalse(load().candidates[0].version_elections)
         scope.update(identity)
