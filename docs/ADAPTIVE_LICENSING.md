@@ -1370,8 +1370,11 @@ To test the [multipart proposal](https://github.com/software-commons/.github/pul
 in a disposable repository, use `--check-selection --proposed-parts`. This mode
 requires the proposal's exact policy digest in both the adoption manifest and
 the report. The current rehearsal targets policy commit
-`45c419b34c623916eb2d25ccfc9404b758142c89` with bundle digest
-`9fbaaf0ba732c855a2ac498da0c502a352bc6ac407aa4764060c35bd18fd2e84`.
+`bbb4e6292688390afcd4acf6e0e634244d327dc6` with bundle digest
+`2a4572c033c4179e5e68b8bdac5c5a4639b024c2598a69b556f88d00937debcc`.
+This proposal reads Git blobs in batches with a new process for each
+history check and each independent build. The adopted policy remains
+`ab26f278422772f2d9e5d4dd016407d14372a710`.
 The default check rejects that digest. The diagnostic rebuilds
 each claim with its ordered dependencies from the evidence records and packs
 whole rows into canonical JSON arrays of at most 96 MiB. It checks the resulting
