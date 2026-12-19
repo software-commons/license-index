@@ -98,6 +98,7 @@ class StreamedQueueInspectionTests(unittest.TestCase):
         self.tree = self.enterContext(patch.object(preflight, "capture_candidate_tree", return_value="5"*40))
         self.controls = self.enterContext(patch.object(preflight, "capture_control_paths", return_value=[]))
         self.git = self.enterContext(patch.object(preflight, "_git", return_value=QUEUE_SHA.encode()))
+        self.enterContext(patch.object(preflight, "frozen_source_id", return_value="6" * 40))
         self.capture = self.enterContext(patch.object(preflight, "open_capture"))
         receipt = {"authoritative": False, "streams": {"patch": {"sha256": "digest"}}}
         diff = Mock()

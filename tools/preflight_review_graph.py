@@ -16,11 +16,16 @@ _MAX_HANDOFF_BYTES = 1024 ** 3
 _MAX_HANDOFF_FILES = 300_000
 
 
-def frozen_source(root, candidate):
+def frozen_source_id(root, candidate):
     raw = review._git(root, "cat-file", "blob", candidate + ":sces/publication.json",
                       limit=review._MAX_EVIDENCE)
     commit = decode(raw)["source_commit"]
     require(isinstance(commit, str) and DATA_COMMIT.fullmatch(commit), "invalid frozen source")
+    return commit
+
+
+def frozen_source(root, candidate):
+    commit = frozen_source_id(root, candidate)
     review._git(root, "merge-base", "--is-ancestor", commit, candidate)
     return commit
 
@@ -200,10 +205,11 @@ def _predecessor(base, selection, policy):
     digests = [item["sha256"] for item in prior["artifacts"]]
     _check_payload(base, slug, prior["artifacts"], digests)
     paths = _claim_paths(slug, len(digests))
-    if prior["policy_sha256"] == PROPOSED_PARTS_POLICY:
-        _handoff(base, {path, *paths})
-        _read_claim_artifacts(prior, paths, lambda name: base.read(name, _CLAIM_PART_BYTES),
-                              limit_single=True, retain=False)
+    # The first multipart successor inherits a single-file report. Check that
+    # payload against the ordered claim references too, before staging it.
+    _handoff(base, {path, *paths})
+    _read_claim_artifacts(prior, paths, lambda name: base.read(name, _CLAIM_PART_BYTES),
+                          limit_single=True, retain=False)
     return {path, *paths}
 
 

@@ -63,6 +63,33 @@ class ReviewStreamTests(TestCase):
         with self.assertRaisesRegex(DataError, "invalid SCES claim payload"):
             _predecessor(base, selection, PROPOSED_PARTS_POLICY)
 
+    def test_first_multipart_successor_checks_legacy_payload_against_prior_references(self):
+        from tools.preflight_review_graph import _predecessor, PROPOSED_PARTS_POLICY, REPOSITORY
+        from tools.review_evidence import _SINGLE_FILE_POLICY
+        stem = "sces/releases/earlier/"
+        path, name = stem + "qualification.json", stem + "claims.json"
+        ref = dict(kind="claim", id="expected", revision=1)
+        for actual in (ref, dict(ref, id="unrelated"), dict(ref, revision=2)):
+            payload = _canonical([dict(claim=actual, dependencies=[])])
+            report = _canonical(dict(release="earlier", dataset="fixture", policy="SCES-1.0",
+                                     repository=REPOSITORY, policy_sha256=_SINGLE_FILE_POLICY,
+                                     synthetic=False, claims=[ref],
+                                     artifacts=[dict(path=name, sha256=sha256(payload).hexdigest())]))
+            data = {path: report, name: payload}
+            digests = {key: sha256(raw).hexdigest() for key, raw in data.items()}
+            base = SimpleNamespace(paths={k: k for k in data}, digest=digests.__getitem__,
+                                   read=lambda key, limit: data[key], spool=report + payload,
+                                   index={path: (0, len(report), digests[path]),
+                                          name: (len(report), len(payload), digests[name])})
+            selection = dict(dataset="fixture", release="next",
+                             previous_report=dict(path=path, sha256=digests[path]))
+            with self.subTest(actual=actual):
+                if actual == ref:
+                    self.assertEqual(_predecessor(base, selection, PROPOSED_PARTS_POLICY), set(data))
+                else:
+                    with self.assertRaisesRegex(DataError, "claim identity mismatch"):
+                        _predecessor(base, selection, PROPOSED_PARTS_POLICY)
+
     def test_verify_both_descriptor_order_and_actual_part_bytes(self):
         stem = "sces/releases/sample/"
         digests = ["a" * 64, "b" * 64]

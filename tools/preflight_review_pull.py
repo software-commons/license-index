@@ -10,23 +10,33 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .preflight_review_graph import frozen_source_id
 from .preflight_review_stream import open_capture
 from .records import require
 from .review_queue import capture_queue_observation
 from .review_snapshot import (
-    GitHub, _REMOTE_URL, _git, capture_candidate_tree, capture_control_paths,
+    GitHub, SnapshotError, _REMOTE_URL, _git, capture_candidate_tree, capture_control_paths,
 )
 
 
 def _extend_history(root, snapshot, *, queue_ref=None):
-    # The normal shallow checkout contains the merge and parents. Fetch only
-    # the same ref, with a finite horizon. open_capture checks actual ancestry.
-    _git(root, "fetch", "--quiet", "--depth=16", "--no-tags", "--no-recurse-submodules",
-         "--no-auto-maintenance", "--", _REMOTE_URL, queue_ref or f"refs/pull/{snapshot.number}/merge",
-         config=("http.followRedirects=false", "fetch.fsckObjects=true",
-                 "protocol.allow=never", "protocol.https.allow=always"))
-    fetched = _git(root, "rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
-    require(fetched == snapshot.merge.encode("ascii"), "GitHub merge moved during history capture")
+    # Engineering work may place the selection many commits behind the PR.
+    # Never use a candidate-supplied object ID as the remote fetch target.
+    source = frozen_source_id(root, snapshot.merge)
+    ref = queue_ref or f"refs/pull/{snapshot.number}/merge"
+    for depth in (16, 128, 256):
+        _git(root, "fetch", "--quiet", f"--depth={depth}", "--no-tags", "--no-recurse-submodules",
+             "--no-auto-maintenance", "--", _REMOTE_URL, ref,
+             config=("http.followRedirects=false", "fetch.fsckObjects=true",
+                     "protocol.allow=never", "protocol.https.allow=always"))
+        fetched = _git(root, "rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
+        require(fetched == snapshot.merge.encode("ascii"), "GitHub merge moved during history capture")
+        try:
+            _git(root, "merge-base", "--is-ancestor", source, snapshot.merge)
+            return
+        except SnapshotError:
+            if depth == 256 or _git(root, "rev-parse", "--is-shallow-repository").strip() != b"true":
+                raise
 
 
 @contextmanager

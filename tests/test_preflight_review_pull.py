@@ -17,6 +17,7 @@ class PullPreflightTests(TestCase):
         self.tree = self.enterContext(patch.object(pull, "capture_candidate_tree", return_value="4" * 40))
         self.enterContext(patch.object(pull, "capture_control_paths", return_value=["tools/file"]))
         self.git = self.enterContext(patch.object(pull, "_git", return_value=self.snapshot.merge.encode()))
+        self.source = self.enterContext(patch.object(pull, "frozen_source_id", return_value="5" * 40))
         self.capture = self.enterContext(patch.object(pull, "open_capture"))
         self.diff = Mock()
         self.diff.transfer.return_value = "hash"
@@ -46,6 +47,31 @@ class PullPreflightTests(TestCase):
     def test_history_fetch_may_not_switch_target(self):
         self.git.return_value = self.snapshot.head.encode()
         with self.assertRaisesRegex(DataError, "merge moved"):
+            self.inspect()
+        self.capture.assert_not_called()
+
+    def test_deepen_only_same_merge_ref_until_source_is_reachable(self):
+        missing = pull.SnapshotError("source outside shallow tree")
+        merge = self.snapshot.merge.encode()
+        self.git.side_effect = [b"", merge, missing, b"true", b"", merge, b""]
+        self.inspect()
+        calls = [c.args for c in self.git.call_args_list if c.args[1] == "fetch"]
+        self.assertEqual([c[3] for c in calls], ["--depth=16", "--depth=128"])
+        self.assertEqual({c[-1] for c in calls}, {"refs/pull/144/merge"})
+        self.assertEqual(self.git.call_args.args[1:],
+                         ("merge-base", "--is-ancestor", self.source.return_value, self.snapshot.merge))
+
+    def test_deeper_history_rejects_changed_merge_and_unproven_ancestry(self):
+        missing = pull.SnapshotError("unproven ancestry")
+        merge = self.snapshot.merge.encode()
+        self.git.side_effect = [b"", merge, missing, b"true", b"", self.snapshot.head.encode()]
+        with self.assertRaisesRegex(DataError, "merge moved"):
+            self.inspect()
+        self.git.side_effect = [b"", merge, missing, b"false"]
+        with self.assertRaisesRegex(pull.SnapshotError, "unproven ancestry"):
+            self.inspect()
+        self.git.side_effect = [b"", merge, missing, b"true"] * 2 + [b"", merge, missing]
+        with self.assertRaisesRegex(pull.SnapshotError, "unproven ancestry"):
             self.inspect()
         self.capture.assert_not_called()
 

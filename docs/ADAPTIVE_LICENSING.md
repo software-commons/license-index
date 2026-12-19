@@ -1043,8 +1043,10 @@ For an open, mergeable, non-draft PR targeting `main`, run
 `python -m tools.preflight_review_pull --pull NUMBER --expected-merge MERGE_SHA`.
 Supply GitHub's full test merge ID. This read-only check uses public GitHub
 access and a temporary bare repository. It verifies the merge parents, records
-protected paths and checks the current SCES selection. The frozen source must
-be reachable within the 16-level fetch. A changed PR or missing ancestry
+protected paths and checks the current SCES selection. If the frozen source
+is beyond the initial 16 levels of history, the inspector can deepen the
+same ref to 128 and then 256 levels. It verifies the exact merge ID on
+each fetch and requires the source to be an ancestor. A changed PR or missing ancestry
 invalidates the inspection. The receipt confers no authority to approve,
 publish or merge. The protected issuer retains its own capture limits.
 
@@ -1081,10 +1083,16 @@ It uses the current policy pin and does not accept the multipart proposal.
 To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
 in a disposable repository, use `--check-selection --proposed-parts`. This mode
 requires the proposal's exact policy digest in both the adoption manifest and
-the report. The default check rejects that digest. The diagnostic rebuilds
+the report. The current rehearsal targets policy commit
+`45c419b34c623916eb2d25ccfc9404b758142c89` with bundle digest
+`9fbaaf0ba732c855a2ac498da0c502a352bc6ac407aa4764060c35bd18fd2e84`.
+The default check rejects that digest. The diagnostic rebuilds
 each claim with its ordered dependencies from the evidence records and packs
 whole rows into canonical JSON arrays of at most 96 MiB. It checks the resulting
 file names and SHA-256 digests against both the report and the Git tree.
+It also checks the predecessor's ordered claim identities and revisions
+against its payload, including when a single-file release precedes the first
+multipart release.
 The receipt identifies the tested policy, mode and number of claim files.
 Keep rehearsal commits out of publication and protected integration.
 
@@ -1102,6 +1110,14 @@ It kept the 0.2.106 report as predecessor. The two proposed payloads measured
 100,661,586 and 12,706,833 bytes. The four replacement publisher claims for
 OGC 1.0 and DL-DE-ZERO 2.0 preserve the editorial caveat as a limitation.
 The prior versions passed the policy check but failed the Index field binding.
+
+After the proposed workflow time limit changed, a second isolated build
+using policy commit `45c419b34c623916eb2d25ccfc9404b758142c89` produced
+the same two claim files and 75,744 verification summaries. The reader
+reconstructed the same selected claims and entities byte for byte. Only
+the frozen source ID changed in the snapshot. The manifest changed that
+ID and the corresponding snapshot digest. Both trials used a local Git
+object reader. Neither established a hosted validation or adoption.
 
 The consumer bound 37,860 trial claims to a registry of 797 entities and
 produced 543 candidate profiles with 33 assessments each. Unresolved findings
