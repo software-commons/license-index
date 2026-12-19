@@ -1367,6 +1367,20 @@ Type `package` at a Generate prompt to inspect all five files and any existing a
 
 A ready preview reports the ZIP SHA-256 digest (`archive_sha256` in JSON). To install exactly the reviewed bytes, repeat the same command with the same answers and add `--write --expect-sha256 DIGEST`. Replace DIGEST with the 64 lowercase hexadecimal characters from the preview. A mismatch stops the write even with `--force`. The digest checks byte equality. It does not authenticate the publisher or replace qualification checks.
 
+In an interactive interview with a selected clause library, type
+`check package` to preview the core choices for a package in the current
+scope. If several profiles are available, select one with
+`check package RULE_ID`. The preview lists the core clauses, category
+choices and required answers. It flags permissions included in a broader
+grant even when you skip their individual questions.
+
+Read each proposal before using `apply checked`. You can continue the
+ordinary interview instead. The package preview preserves existing
+decisions, stops on conflicts and leaves optional extensions, text fields,
+coverage details and declarations to you. Further checks can still prevent
+generation. The equivalent API is
+`GenerationSession.preview_package_decisions(rule_id=None)`.
+
 Use `check QUESTION STATE` to try an attribute or category change without
 editing your draft. You can test several choices together, for example
 `check redistribute_binary permit source_disclosure require`. Generate

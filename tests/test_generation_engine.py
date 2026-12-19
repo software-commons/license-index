@@ -2252,6 +2252,43 @@ class QuestionnaireTests(unittest.TestCase):
 
 
 class PackageProfileTests(unittest.TestCase):
+    def test_package_preview_preserves_declared_intent_and_omits_optional_extensions(self):
+        units = [clause("grant", "Grant.", [("usage", "permit")], order=1),
+                 clause("business", "Business.", [("commercial_use", "permit")], order=2),
+                 clause("extra", "Extra.", [("commercial_redistribution", "permit")], order=3)]
+        rule = dict(id="profile", version="1.0.0", kind="package_profile", when=[],
+                    member_clause_ids=["grant", "business"],
+                    package_extensions=[["grant", "business", "extra"]],
+                    message="Use the reviewed sequence.", question_ids=["usage", "commercial_use"],
+                    qualification=COMPOSITION)
+        library = ClauseLibrary(dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                                     clauses=units, rules=[rule]), selected_claims=SELECTED, synthetic=True)
+        session = GenerationSession(definitions(), library, knowledge_revision=REVISION, allow_synthetic=True)
+        before = session.checkpoint()
+        proposal = session.preview_package_decisions()
+        self.assertEqual(proposal, session.preview_package_decisions("profile"))
+        self.assertEqual(proposal["changes"], {"category:usage": "specify", "usage": "permit",
+                                               "category:commercial": "specify", "commercial_use": "permit"})
+        self.assertEqual(session.checkpoint(), before)
+        with self.assertRaisesRegex(GenerationError, "Choose one"):
+            session.preview_package_decisions("missing")
+        session.answer("category:usage", "no_preference")
+        with self.assertRaisesRegex(GenerationError, "category choice"):
+            session.preview_package_decisions()
+        session.revise("category:usage", "specify")
+        session.answer("usage", "prohibit")
+        before = session.checkpoint()
+        with self.assertRaisesRegex(GenerationError, "existing answer"):
+            session.preview_package_decisions()
+        self.assertEqual(session.checkpoint(), before)
+        session.revise("usage", "permit")
+        proposal = session.preview_package_decisions()
+        self.assertNotIn("usage", proposal["changes"])
+        session.apply_revisions(proposal["changes"])
+        self.assertNotIn("commercial_redistribution", session.answers)
+        with self.assertRaisesRegex(GenerationError, "already recorded"):
+            session.preview_package_decisions()
+
     def test_overlapping_core_decisions_require_the_exact_reviewed_sequence(self):
         grant = clause("grant", "Grant.", [("usage", "permit")], order=1)
         scope = clause("scope", "Scope.", [("usage", "permit")], order=2)

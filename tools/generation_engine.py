@@ -1066,6 +1066,57 @@ class GenerationSession:
         update["new_notifications"] = self._new_notifications(before, update["state"]["analysis"]["risks"])
         return update
 
+    def preview_package_decisions(self, rule_id=None):
+        """Offer core decisions for one in-scope package without selecting extensions."""
+        self._require_selected_library()
+        with self.library.composition_guard():
+            available = {row["id"]: row for row in self.library._applicable_wordings(self.context)}
+            matched, _, _ = self.library.package_profile_rules(available, context=self.context)
+            profiles = {r["id"]: r for r in matched if set(r["member_clause_ids"]) <= available.keys()}
+            _check(profiles, "No complete package profile is available in this scope.")
+            if rule_id is None and len(profiles) == 1:
+                rule_id = next(iter(profiles))
+            _check(rule_id in profiles, "Choose one package profile: " + ", ".join(sorted(profiles)))
+            rule = profiles[rule_id]
+            required = {}
+            inherent = set()
+            for identifier in rule["member_clause_ids"]:
+                unit = available[identifier]
+                for key, state in unit["expresses"]:
+                    if key in unit["inherent_permissions"]:
+                        inherent.add(key)
+                        continue
+                    _check(required.setdefault(key, state) == state,
+                           f"Package choices disagree about {key}. Review the individual questions.")
+        changes = {}
+        for key, state in sorted(required.items()):
+            category = self.by_id[key].category
+            if category not in self.category_answers:
+                changes["category:" + category] = "specify"
+            _check(self.category_answers.get(category, "specify") == "specify",
+                   f"Review your existing category choice for {category} first.")
+            if key in self.answers:
+                _check(self.answers[key]["decision"] == state, f"Review your existing answer for {key} first.")
+        for key in sorted(inherent):
+            _check(self.category_answers.get(self.by_id[key].category) != "explicit_absence"
+                   and self.answers.get(key, {}).get("decision", "no_preference") in {"permit", "no_preference"},
+                   f"The grant includes {key}. Review your existing choice first.")
+        states = self._effective_decisions()
+        _check(not (required.keys() & self.answers.keys()) - states.keys(),
+               "Review inactive package answers before previewing this package.")
+        pending = {k: v for k, v in required.items() if k not in self.answers}
+        while pending:
+            ready = sorted(k for k in pending if self.by_id[k].applies(states, self.by_id))
+            _check(ready, "Review prerequisites for " + ", ".join(sorted(pending)) + " first.")
+            for key in ready:
+                states[key] = changes[key] = pending.pop(key)
+        _check(changes, "The required package choices are already recorded.")
+        preview = self.preview_revisions(changes)
+        _check(not preview["inactive_changes"] and not preview["suspended"],
+               "Review the dependent choices individually before using this package.")
+        return {**preview, "package_rule": rule_id, "member_clauses": list(rule["member_clause_ids"]),
+                "included_permissions": sorted(inherent)}
+
     def preview_linked_decisions(self):
         """Try the current wording dependencies without committing any answers."""
         question = self.next_question() or {}

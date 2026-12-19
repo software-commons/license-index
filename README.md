@@ -50,7 +50,11 @@ details do not change Choose scores. Use `--detailed` to find the topic
 ID, then pass it to `--attribute` to inspect just that activity. A topic
 can appear for only one edition. The other edition remains unresolved.
 
-During Generate, use `compare MIT` to check your draft against MIT.
+During Generate, type `check package` to see the choices required by a
+package available in your selected scope. Review the list before typing
+`apply checked`. You can still answer each question individually.
+
+Use `compare MIT` to check your draft against MIT.
 Type `compare-legal MIT commercial_use` to read any linked draft clause
 beside available publisher wording. For a saved draft, use
 `generate --resume draft.json --policy PATH --compare-profile MIT --compare-attribute commercial_use --legal`.

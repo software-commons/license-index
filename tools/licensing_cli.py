@@ -4137,6 +4137,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     "to review all decisions or one topic.")
         _print_line("Use 'compare-legal ID ATTRIBUTE' to inspect available passages.")
         _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
+        _print_line("Use 'check package' to preview the core choices for an available package in this scope.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
         _print_line("Use 'apply checked' to adopt the last previewed choices together.")
@@ -4254,16 +4255,27 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     parts = response.split()[1:]
                     if parts == ["linked"]:
                         preview = session.preview_linked_decisions()
+                    elif parts[:1] == ["package"] and len(parts) <= 2 and "package" not in session.by_id:
+                        preview = session.preview_package_decisions(*parts[1:])
                     else:
                         require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
                                 "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")
                         preview = session.preview_revisions(dict(zip(parts[::2], parts[1::2])))
                     _print_line("Hypothetical choices only. Your draft is unchanged.")
+                    if "package_rule" in preview:
+                        _print_line("Core package " + preview["package_rule"] + " — "
+                                    + ", ".join(preview["member_clauses"]))
+                        _print_line("Review each proposed choice. Further questions and checks can still block rendering.")
+                        if preview["included_permissions"]:
+                            _print_line("The grant also includes these uses even if you skip their questions: "
+                                        + ", ".join(preview["included_permissions"]))
                     for key, value in preview["changes"].items():
                         previous = (session.category_answers.get(key.partition(":")[2])
                                     if key.startswith("category:") else session.answers.get(key, {}).get("decision"))
                         suffix = f" (replaces {previous})" if previous is not None else ""
                         _print_line(_terminal_safe_text(f"  {key} -> {value}{suffix}"))
+                        if "package_rule" in preview and key in session.by_id:
+                            _print_line(_terminal_safe_text("    " + session.by_id[key].question))
                     for field, label in (("suspended", "Answers set aside"), ("restored", "Answers restored"),
                                          ("inactive_changes", "Proposed answers that would be inactive"),
                                          ("cleared_parameters", "Answers losing entered details"),
