@@ -161,6 +161,15 @@ class ReviewStreamTests(TestCase):
         self.assertEqual(checks["largest_selected_blob"]["excess"], 10)
         self.assertEqual(checks["selected_evidence"]["excess"], stream._MAX_BLOB + 10)
 
+    def test_full_registry_identity_includes_paths_and_unselected_object_ids(self):
+        from tools.preflight_review_graph import _same_registry
+        records = {"sces/records/a": b"a", "sces/records/b": b"b"}
+        self.assertTrue(_same_registry(records, {**records, "sces/publication.json": b"c"}))
+        for changed in ({"sces/records/a": b"a"}, {**records, "sces/records/b": b"c"},
+                        {"sces/records/b": b"a", "sces/records/a": b"b"}):
+            self.assertFalse(_same_registry(records, changed))
+            self.assertFalse(_same_registry(changed, records))
+
     def test_registry_budget_counts_cached_closures_and_only_new_frozen_scan_paths(self):
         trees = {"candidate": {"sces/records/a": b"a", "sces/records/b": b"b",
                                "sces/records/c": b"b", "sces/artifacts/file": b"d"},

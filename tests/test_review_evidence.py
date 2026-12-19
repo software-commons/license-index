@@ -308,6 +308,21 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "adoption manifest differs"):
             inspect(self.root, source, candidate, check_selection=True)
 
+    def test_stream_reuses_only_an_identical_complete_registry(self):
+        from tools import preflight_review_graph as graph
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        candidate = self.commit(publish(source), "select frozen evidence")
+        with patch.object(graph, "_Graph", wraps=graph._Graph) as builds:
+            first = inspect(self.root, source, candidate, check_selection=True)
+            self.assertEqual(builds.call_count, 1)
+            builds.reset_mock()
+            changed = self.commit({UNSELECTED: _canonical(ref("claim", "unselected"))}, "add unrelated claim")
+            second = inspect(self.root, source, changed, check_selection=True)
+            self.assertEqual(builds.call_count, 2)
+            self.assertEqual(first["handoff"], second["handoff"])
+
     def test_stream_preflight_rejects_different_frozen_sources(self):
         from tools.preflight_review_stream import inspect
         inputs, make_publication = fixture()
@@ -793,6 +808,10 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         candidate = self.commit(make_publication(frozen), "omit conflict and rebuild report digests")
         with self.assertRaisesRegex(DataError, "selected record membership differs from the frozen source commit"):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=frozen)
+
+        from tools.preflight_review_stream import inspect
+        with self.assertRaisesRegex(DataError, "selected graph differs from frozen source"):
+            inspect(self.root, frozen, candidate, check_selection=True)
 
     def test_rebuilt_report_cannot_hide_a_frozen_dependency(self):
         inputs, make_publication = fixture()

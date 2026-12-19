@@ -2055,6 +2055,13 @@ selected record closure in each tree. The issuer charges the frozen
 closure even for reused bytes. This measures processing, not disk usage
 or network transfer. Remote fetch counts and timing remain untested.
 
+The offline preflight compares the complete record inventories, including
+unselected records. When every path and verified Git object matches, the
+same selection and timestamp yield the same graph. Otherwise it rebuilds
+the frozen graph separately to catch missing reverse links. In both cases
+it checks every selected input against the frozen tree and reports the
+full issuer processing budget, including both closure charges.
+
 For an exact test merge that proposes adopting the pinned multipart
 policy, run a separate read-only rehearsal.
 

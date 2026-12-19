@@ -66,6 +66,17 @@ class _Rows:
         return row
 
 
+def _same_registry(current, frozen):
+    """Check both directions, including unselected records that can add reverse links."""
+    count = 0
+    for path, oid in current.items():
+        if path.startswith("sces/records/"):
+            if frozen.get(path) != oid:
+                return False
+            count += 1
+    return count == sum(path.startswith("sces/records/") for path in frozen)
+
+
 class _Graph:
     def __init__(self, files, reverse, selected, now):
         self.raw = files
@@ -286,9 +297,14 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
             "selected input digest mismatch")
     require(all(current.paths[path] == frozen.paths.get(path) for path in inputs),
             "selected input differs from frozen tree")
-    original = _Graph(frozen, reverse, selected, now)
-    require(graph.used == original.used and graph.artifacts == original.artifacts,
-            "selected graph differs from frozen source")
+    # Both trees refer to the same verified spool. Identical record maps,
+    # roots and evaluation time imply identical reverse links and closure.
+    # Any registry difference requires a fresh traversal even if every
+    # selected input above matched (e.g. a conflict only in the frozen tree).
+    if not _same_registry(current.paths, frozen.paths):
+        original = _Graph(frozen, reverse, selected, now)
+        require(graph.used == original.used and graph.artifacts == original.artifacts,
+                "selected graph differs from frozen source")
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
             "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
             "records": len(graph.used), "artifacts": len(graph.artifacts), "retained_files": retained,
