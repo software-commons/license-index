@@ -1276,6 +1276,19 @@ def _format_assessment(report):
         lines.append("The question wording has no selected SCES claim of its own.")
     if view["inactive_answers"]:
         lines.append("Inactive answers are excluded from this assessment.")
+    for preview in view["scope_previews"]:
+        key = preview["attribute_id"]
+        lines.append(f"Possible scope for {key} on this edition only. No answers changed.")
+        for option in preview["options"]:
+            details = json.dumps(option["details"], ensure_ascii=False, sort_keys=True)
+            lines.append(f"  {details} -> {option['outcome']}. {option['reason']}")
+            for term in option["remaining_terms"]:
+                claim = term["claim"]
+                source = f" ({claim['id']}@{claim['revision']})" if claim else ""
+                lines.append(f"  These details alone cannot settle the following term{source}.")
+                lines.extend(f"    {condition}" for condition in term["conditions"])
+        lines.append(f"Only if these details describe your situation, use 'context {key} DIMENSION VALUE' "
+                     "for each detail. This changes the comparison for all editions.")
     for review in view["pending_term_reviews"]:
         lines.append(f"Check {len(review['terms'])} potentially opposing term(s) for "
                      f"{review['attribute_id']}. In Choose, type "

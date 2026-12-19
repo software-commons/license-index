@@ -566,6 +566,15 @@ run the same assessment from the command line.
 
     license-index choose --policy PATH --answers choices.json --assess CANONICAL_ID --json
 
+For an open answer, `scope_previews` shows what would happen to that
+answer on this edition if you supplied the missing details of a finding.
+Choose checks all findings for that attribute together. A condition can
+remain unresolved even with every detail supplied. Each option is a
+separate hypothetical situation. The preview leaves your answers intact
+and skips answers with prior confirmations or rejected scope values.
+If an option describes your situation, enter each listed detail using
+`context ATTRIBUTE DIMENSION VALUE`. The new details apply to all editions.
+
 For example, allowing binary redistribution can open the question of
 whether recipients must provide source. If the assessment lists that
 question, type `ask source_disclosure` at the next choice prompt. Choose

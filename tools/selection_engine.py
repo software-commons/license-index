@@ -1094,6 +1094,36 @@ class SelectionSession:
                         "Ties share a rank. A search changes only the display. "
                         "A high rank alone does not establish suitability."}
 
+    @staticmethod
+    def _scope_previews(candidate, answer):
+        """Try each compatible finding's missing details against the entire edition."""
+        if answer.applicability_confirmation or answer.context_actions:
+            return []
+        previews = []
+        seen = set()
+        for fact in candidate.facts.get(answer.attribute_id, ()):
+            if (fact.qualification not in {"synthetic", "selected-sces"}
+                    or fact.state in {"unresolved", "not_addressed"}
+                    or _fact_outcome(fact, answer) == "inapplicable"):
+                continue
+            required = _required_context(fact)
+            missing = tuple(sorted((k, v) for k, v in required.items() if k not in answer.context))
+            if not missing or missing in seen:
+                continue
+            seen.add(missing)
+            trial = dataclass_replace(answer, context={**answer.context, **dict(missing)})
+            evaluation = _evaluate_one(candidate, trial, include_evidence=False)
+            remaining = []
+            if evaluation["outcome"] in {"conditional", "unknown"}:
+                for finding in candidate.facts[answer.attribute_id]:
+                    if (finding.conditions and _required_context(finding).keys() <= trial.context.keys()
+                            and _fact_outcome(finding, trial) == "conditional"):
+                        remaining.append({"claim": dict(finding.claim) if finding.claim else None,
+                                          "conditions": list(finding.conditions)})
+            previews.append({"details": dict(missing), "outcome": evaluation["outcome"],
+                             "reason": evaluation["reason"], "remaining_terms": remaining})
+        return previews
+
     def assess_candidate(self, candidate_id: str):
         """Inspect one edition without changing the population or inferring missing answers."""
         profile = self.inspect_profile(candidate_id)
@@ -1112,9 +1142,14 @@ class SelectionSession:
             if parents:
                 followups.append({**cell, "related_answers": sorted(parents)})
         reviews = []
+        scope_previews = []
         if record["tier"] != "excluded":
             candidate = next(item for item in self.snapshot.candidates if item.id == candidate_id)
             for key, answer in active.items():
+                if record["evaluations"][key]["outcome"] in {"conditional", "unknown"}:
+                    options = self._scope_previews(candidate, answer)
+                    if options:
+                        scope_previews.append({"attribute_id": key, "options": options})
                 if (not record["evaluations"][key].get("possible_conflict") or answer.context_actions
                         or (answer.state == "conditional" and not answer.conditions)):
                     continue
@@ -1128,6 +1163,7 @@ class SelectionSession:
                                                 if answer.state == "conditional" else None)})
         return {
             **self.progress(), "candidate": record, "pending_term_reviews": reviews,
+            "scope_previews": scope_previews,
             "unanswered_followups": followups,
             "note": "This assessment covers your active answers only. Related questions are "
                     "unanswered and do not affect the result. Check each finding's scope and conditions.",

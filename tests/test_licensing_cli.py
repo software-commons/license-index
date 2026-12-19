@@ -2043,6 +2043,41 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("use revise for an existing answer: binary", shown)
         self.assertIn("Open question after binary", shown)
 
+    def test_assess_previews_only_missing_compatible_details_against_all_facts(self):
+        definition = AttributeDefinition("use", "sample", "Allow use?", 1,
+                                         ("permit", "prohibit", "no_preference"))
+        grant = {"state": "permit", "applicability": {"material": "library", "activity": "copy"}}
+        other = {"state": "prohibit", "applicability": {"material": "tool", "activity": "run"}}
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": "a", "name": "A", "facts": {"use": [grant, other]}},
+            {"id": "b", "name": "B", "facts": {"use": [grant, dict(grant, state="prohibit")]}},
+            {"id": "c", "name": "C", "facts": {"use": dict(grant, conditions=["with notice"])}},
+            {"id": "d", "name": "D", "facts": {"use": dict(grant, state="prohibit")}},
+            {"id": "e", "name": "E", "facts": {"use": dict(grant, state="unresolved")}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory", context={"material": "library"})
+        before = session.result()
+        for identifier, outcome in (("a", "supported"), ("b", "unknown"),
+                                    ("c", "conditional"), ("d", "conflict")):
+            preview, = session.assess_candidate(identifier)["scope_previews"]
+            option, = preview["options"]
+            self.assertEqual(option["details"], {"activity": "copy"})
+            self.assertEqual(option["outcome"], outcome)
+            self.assertEqual(option["remaining_terms"],
+                             [{"claim": None, "conditions": ["with notice"]}] if identifier == "c" else [])
+        self.assertFalse(session.assess_candidate("e")["scope_previews"])
+        self.assertEqual(session.result(), before)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=before["answers"]):
+            _, human = choose_command(SimpleNamespace(root=ROOT), parser().parse_args(
+                ["choose", "--answers", "choices.json", "--assess", "a"]))
+        self.assertIn('{"activity": "copy"} -> supported', human)
+        self.assertIn("context use DIMENSION VALUE", human)
+        session.answer_applicability("use", "activity", "copy")
+        self.assertFalse(session.assess_candidate("a")["scope_previews"])
+        self.assertEqual(session.assess_candidate("d")["candidate"]["tier"], "excluded")
+
     def test_assess_one_edition_preserves_answers_and_exposes_open_source_question(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         snapshot = KnowledgeSnapshot.from_fixture(definitions, [
