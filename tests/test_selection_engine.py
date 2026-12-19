@@ -1594,6 +1594,31 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual([item["attribute_id"] for item in session.result()["tie_diagnosis"]["question_previews"]],
                          ["share"])
 
+    def test_conditional_preview_restores_out_of_scope_exclusion_before_ranking(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("copy", direction="grant"),), [
+            {"id": "a", "name": "A", "facts": {"copy": {
+                "state": "conditional", "conditions": ["Keep credit"],
+                "applicability": {"material": "source"}}}},
+            {"id": "b", "name": "B", "facts": {"copy": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("copy", "permit", strength="mandatory")
+        before = session.to_dict()
+        proposal, = session.assess_candidate("a")["conditional_revisions"]
+        preview = session.preview_conditional_action(proposal["action"])
+        self.assertEqual(session.to_dict(), before)
+        self.assertEqual(preview["remaining"], 1)
+        self.assertEqual(preview["outcomes"]["supported"], 1)
+        projection = preview["projected_result"]
+        self.assertEqual(projection["restored"], 1)
+        self.assertEqual(projection["newly_excluded"], 0)
+        self.assertIsNone(projection["recommended_id"])
+        session.revise("copy", "conditional", context={"material": "source"}, conditions=["Keep credit"])
+        actual = session.result()
+        for key in ("candidate_count", "status", "top_evidence_tie_count", "uncertain_alternatives_count"):
+            self.assertEqual(projection[key], actual[key])
+        self.assertEqual(actual["status"], "supported_with_uncertainty")
+
     def test_new_conditional_tie_preference_requires_explicit_confirmation(self):
         from tools.licensing_cli import _consider_revision, _compare_remaining, _pair_summary
         snapshot = KnowledgeSnapshot.from_fixture(
@@ -1608,6 +1633,16 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("consider a add-1", _pair_summary(pair))
         proposal = pair["tie_diagnosis"]["conditional_questions"][0]
         preview = session.preview_conditional_action(proposal["action"])
+        from tools.index import parser
+        from tools.licensing_cli import choose_command
+        args = parser().parse_args(["choose", "--resume", "saved.json", "--consider", "a", "add-1"])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._licensing_json", return_value=before):
+            report, human = choose_command(None, args)
+        self.assertEqual(report["tied_pair"], ["a", "b"])
+        self.assertEqual(report["projected_result"], preview["projected_result"])
+        for term in ("Retain credits", "Share source"):
+            self.assertIn(term, human)
         self.assertEqual(preview["remaining"], 2)
         self.assertEqual(preview["outcomes"], {"supported": 1, "conditional": 1, "conflict": 0,
                                                "unknown": 0, "inapplicable": 0})
@@ -1619,6 +1654,8 @@ class SelectionTests(unittest.TestCase):
         with patch("tools.licensing_cli._read_line", return_value="yes"), patch("tools.licensing_cli._print_line"):
             _consider_revision(session, "consider a add-1")
         self.assertEqual(session.answers["copy"].conditions, ("Retain credits",))
+        for field in ("status", "top_evidence_tie_count", "candidate_count"):
+            self.assertEqual(preview["projected_result"][field], session.result()[field])
         self.assertEqual(session.answers["copy"].strength, "preference")
         self.assertEqual(session.remaining_ids(), {"a", "b"})
         with self.assertRaises(DataError):

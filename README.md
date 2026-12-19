@@ -50,4 +50,9 @@ other terms of the existing license, for example with
 `compare GPL-3.0-only source_disclosure`. If you skipped the topic,
 the comparison leaves its effect on your draft open.
 
+In a saved Choose interview, preview how a conditional answer would change
+the ranking with `choose --policy PATH --resume saved.json --consider ID NUMBER`.
+Use the number from the current assessment or `add-N` from a tie comparison.
+The preview leaves the interview unchanged.
+
 Compare, Choose and Generate share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.

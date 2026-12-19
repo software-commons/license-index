@@ -1370,18 +1370,29 @@ class SelectionSession:
         return revisions
 
     def preview_conditional_action(self, action):
-        """Evaluate one menu proposal across current survivors without changing any answer."""
+        """Evaluate the proposal for current survivors and rerank the full inventory in isolation."""
         key = action["attribute_id"]
         require(key in self.definitions and action["state"] == "conditional"
                 and "conditional" in self.definitions[key].options and action["conditions"],
                 "expected a conditional proposal with exact terms")
-        trial = SelectionAnswer(key, "conditional", strength=action["strength"],
-                                conditions=tuple(action["conditions"]), context=action["context"],
-                                direction=_question_direction(self.definitions[key]))
+        branch = SelectionSession(self.snapshot)
+        branch.answers = deepcopy(self.answers)
+        branch.context_skips = self.context_skips.copy()
+        apply = branch.revise if key in branch.answers else branch.answer
+        apply(key, "conditional", strength=action["strength"],
+              conditions=action["conditions"], context=action["context"])
         remaining = self.remaining_ids()
-        outcomes = Counter(_evaluate_one(candidate, trial, include_evidence=False)["outcome"]
-                           for candidate in self.snapshot.candidates if candidate.id in remaining)
+        records = branch._candidate_records(include_evidence=False, summary=True)
+        outcomes = Counter(item["evaluations"][key]["outcome"] for item in records if item["id"] in remaining)
+        eligible, uncertain, _, recommended, top_count, status = branch._ranking(records, branch._active_answers())
+        after = {item["id"] for item in eligible}
         return {"attribute_id": key, "remaining": len(remaining),
+                "projected_result": {
+                    "status": status, "candidate_count": len(after),
+                    "restored": len(after - remaining), "newly_excluded": len(remaining - after),
+                    "top_evidence_tie_count": top_count, "uncertain_alternatives_count": len(uncertain),
+                    "recommended_id": recommended["id"] if recommended else None,
+                },
                 "outcomes": {kind: outcomes[kind] for kind in sorted(_OUTCOMES)}}
 
     def _revision_menu(self, candidate, active, evaluations):
@@ -2041,14 +2052,13 @@ class SelectionSession:
             row["strength"] != "mandatory", -row["only_open_answer"],
             -row["edition_count"], row["attribute"]))
 
-    def result(self):
-        records = self.inspect_candidates()
+    def _ranking(self, records, active):
+        """The same decision rule for a preview and a committed interview."""
         eligible = [item for item in records if item["tier"] != "excluded"]
         demonstrated = sorted((item for item in eligible if item["tier"] == "demonstrated"),
                               key=_rank_key)
         uncertain = [item for item in eligible if item["tier"] not in
                      {"demonstrated", "preference_conflict"}]
-        active = self._active_answers()
         substantive = any(answer.state != "no_preference" for answer in active.values())
         front_runners = []
         if substantive and demonstrated:
@@ -2057,6 +2067,21 @@ class SelectionSession:
         unique = (substantive and len(front_runners) == 1 and not uncertain
                   and self.snapshot.qualification != "archive-observation")
         recommended = front_runners[0] if unique else None
+        top_count = 0
+        if substantive and eligible:
+            best = _evidence_score(eligible[0])
+            top_count = sum(_evidence_score(item) == best for item in eligible)
+        status = ("no_substantive_answers" if not substantive
+                  else "unverified_archive" if self.snapshot.qualification == "archive-observation"
+                  else "no_candidate" if not eligible else "unique_supported" if unique
+                  else "supported_with_uncertainty" if len(front_runners) == 1
+                  else "unresolved_or_tied")
+        return eligible, uncertain, front_runners, recommended, top_count, status
+
+    def result(self):
+        records = self.inspect_candidates()
+        active = self._active_answers()
+        eligible, uncertain, front_runners, recommended, top_count, status = self._ranking(records, active)
         if recommended is not None:
             candidate = next(item for item in self.snapshot.candidates
                              if item.id == recommended["id"])
@@ -2067,12 +2092,6 @@ class SelectionSession:
         revision_options = []
         if not eligible:
             conflicts, revision_options = self._revision_options(records, active)
-        # inspect_candidates already orders by evidence, then by identity.
-        # Count every equal rank before truncating the list for display.
-        top_count = 0
-        if substantive and eligible:
-            best = _evidence_score(eligible[0])
-            top_count = sum(_evidence_score(item) == best for item in eligible)
         contrast = self._tie_comparison(eligible[:top_count], active) if top_count > 1 else None
         # Keep inspection separate from the recommendation and from the
         # shared ranked records to which the CLI must not attach retrieval data.
@@ -2087,15 +2106,11 @@ class SelectionSession:
             **self._progress(records),
             **inspection,
             **({"tie_comparison": contrast} if contrast else {}),
-            "status": ("no_substantive_answers" if not substantive
-                       else "unverified_archive" if self.snapshot.qualification == "archive-observation"
-                       else "no_candidate" if not eligible else "unique_supported" if unique
-                       else "supported_with_uncertainty" if len(front_runners) == 1
-                       else "unresolved_or_tied"),
+            "status": status,
             "recommended": recommended,
-            "unique": unique,
+            "unique": recommended is not None,
             "front_runners": front_runners,
-            "best_supported": eligible[:10] if substantive else [],
+            "best_supported": eligible[:10] if top_count else [],
             "top_evidence_tie_count": top_count,
             "uncertain_alternatives_count": len(uncertain),
             "alternatives": [item for item in eligible

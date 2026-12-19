@@ -2188,32 +2188,56 @@ def _format_assessment(report):
     return "\n".join(lines)
 
 
-def _show_proposal_coverage(session, action):
-    preview = session.preview_conditional_action(action)
+def _proposal_lines(preview):
+    lines = []
     counts = preview["outcomes"]
-    _print_line(f"Proposed answer across {preview['remaining']} remaining editions. "
+    lines.append(f"Proposed answer across {preview['remaining']} remaining editions. "
                 f"Exact support {counts['supported']}, conflict {counts['conflict']}, "
                 f"conditional {counts['conditional']}, unknown {counts['unknown']}, "
                 f"outside scope {counts['inapplicable']}.")
     if counts["supported"] == 1 and preview["remaining"] > 1 and not counts["conflict"]:
-        _print_line("Only one edition has exact support. The others remain open. "
+        lines.append("Only one edition has exact support. The others remain open. "
                     "This answer alone cannot establish a unique recommendation.")
-    _print_line("This preview assumes no further confirmations. It does not predict the final ranking.")
+    projected = preview["projected_result"]
+    lines.append(f"With your other answers and no further confirmations, "
+                f"{projected['candidate_count']} editions would remain "
+                f"({projected['restored']} restored, {projected['newly_excluded']} newly excluded).")
+    if projected["recommended_id"]:
+        lines.append(f"Choose would recommend {projected['recommended_id']}.")
+    elif projected["top_evidence_tie_count"] > 1:
+        lines.append(f"{projected['top_evidence_tie_count']} editions would tie for first place.")
+    elif not projected["candidate_count"]:
+        lines.append("No edition would meet all mandatory requirements.")
+    else:
+        lines.append("One edition would rank first, but the evidence would not support a unique recommendation.")
+    lines.append("Your answers are unchanged.")
+    return lines
+
+
+def _conditional_proposal(session, identifier, number):
+    if number.startswith("add-"):
+        diagnosis = session.result().get("tie_diagnosis", {})
+        proposal = next((p for p in diagnosis.get("conditional_questions", ())
+                         if number == f"add-{p['number']}" and diagnosis[p["side"]] == identifier), None)
+        require(proposal, "choose a current conditional question from compare tied")
+        require(proposal["action"]["attribute_id"] not in session.answers, "question already answered")
+        return proposal, (diagnosis["left"], diagnosis["right"])
+    view = session.assess_candidate(identifier)
+    proposals = view["conditional_revisions"]
+    require(number in {str(i) for i in range(1, len(proposals) + 1)}, "choose a displayed revision number")
+    return proposals[int(number) - 1], None
 
 
 def _consider_revision(session, response):
     pieces = response.split()
     require(len(pieces) == 3, "use: consider CANONICAL_ID NUMBER")
     _, identifier, number = pieces
-    if number.startswith("add-"):
-        diagnosis = session.result().get("tie_diagnosis", {})
-        proposal = next((p for p in diagnosis.get("conditional_questions", ())
-                         if number == f"add-{p['number']}" and diagnosis[p["side"]] == identifier), None)
-        require(proposal, "choose a current conditional question from compare tied")
-        action = proposal["action"]
-        key = action["attribute_id"]
-        require(key not in session.answers, "question already answered")
-        pair = _identified_pair(session, (diagnosis["left"], diagnosis["right"]), attribute=key)
+    proposal, tied = _conditional_proposal(session, identifier, number)
+    action = proposal["action"]
+    key = action["attribute_id"]
+    preview = _proposal_lines(session.preview_conditional_action(action))
+    if tied:
+        pair = _identified_pair(session, tied, attribute=key)
         _print_line(_terminal_safe_text(_pair_summary(pair, detailed=True)))
         _print_line(_terminal_safe_text(f"Proposed preference for {key} from {identifier}"))
         for term in action["conditions"]:
@@ -2222,24 +2246,21 @@ def _consider_revision(session, response):
             _print_line("Scope: " + json.dumps(action["context"], sort_keys=True))
         _print_line("This preference applies to all editions. A wording match alone does not "
                     "establish different legal outcomes or compliance.")
-        _show_proposal_coverage(session, action)
+        for line in preview:
+            _print_line(line)
         if _read_line("Add this exact conditional preference? [y/N]").casefold() not in {"y", "yes"}:
             _print_line("Your answers are unchanged.")
             return
         return session.answer(key, "conditional", strength="preference",
                               conditions=action["conditions"], context=action["context"])
-    view = session.assess_candidate(identifier)
-    proposals = view["conditional_revisions"]
-    require(number in {str(i) for i in range(1, len(proposals) + 1)}, "choose a displayed revision number")
-    proposal = proposals[int(number) - 1]
-    action = proposal["action"]
-    key = action["attribute_id"]
     prior = session.answers[key]
-    _print_line(_terminal_safe_text(f"{view['candidate']['name']} [{identifier}] — {key} ({prior.strength})"))
+    name = next(c.name for c in session.snapshot.candidates if c.id == identifier)
+    _print_line(_terminal_safe_text(f"{name} [{identifier}] — {key} ({prior.strength})"))
     _print_line("Current answer: " + json.dumps(prior.to_dict(), sort_keys=True))
     _print_line("Proposed replacement: " + json.dumps(proposal, sort_keys=True))
     _print_line("This changes your requirement for all editions. A matching term does not establish compliance.")
-    _show_proposal_coverage(session, action)
+    for line in preview:
+        _print_line(line)
     if _read_line("Replace this answer with the exact conditional requirement? [y/N]").casefold() not in {"y", "yes"}:
         _print_line("Your answers are unchanged.")
         return
@@ -2379,11 +2400,14 @@ def _save_session(session, save):
 
 
 def choose_command(catalog, args):
+    consider = getattr(args, "consider", None)
     compare = getattr(args, "compare", None)
     assess = getattr(args, "assess", None)
     search = getattr(args, "candidates", None)
     save = getattr(args, "save_session", None)
     resume = getattr(args, "resume", None)
+    require(consider is None or all(v is None for v in (compare, assess, search, save, getattr(args, "profile", None))),
+            "--consider previews one proposal and cannot be combined with another inspection or saving")
     require(compare is None or (save is None and search is None and assess is None
                                 and getattr(args, "profile", None) is None),
             "--compare cannot be combined with saving, searching or inspecting one edition")
@@ -2472,6 +2496,26 @@ def choose_command(catalog, args):
                                context=action.get("context"),
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
+    if consider is not None:
+        proposal, tied = _conditional_proposal(session, *consider)
+        preview = session.preview_conditional_action(proposal["action"])
+        report = {"knowledge_revision": snapshot.revision, "knowledge_qualification": snapshot.qualification,
+                  "candidate_id": consider[0], "proposal": proposal, "tied_pair": list(tied) if tied else None,
+                  "assumes_no_further_confirmations": True, **preview}
+        if args.json:
+            return report, None
+        action = proposal["action"]
+        lines = [f"{consider[0]} ({snapshot.qualification})",
+                 f"Proposed {action['strength']} answer for {action['attribute_id']} across all editions",
+                 *("  " + _terminal_safe_text(term) for term in action["conditions"])]
+        if action["context"]:
+            lines.append("Scope: " + json.dumps(action["context"], sort_keys=True))
+        if proposal.get("claim"):
+            lines.append("Evidence: " + json.dumps(proposal["claim"], sort_keys=True))
+        if tied:
+            lines.append(_pair_summary(_identified_pair(session, tied, attribute=action["attribute_id"]), detailed=True))
+        lines.extend(_proposal_lines(preview))
+        return report, _terminal_safe_text("\n".join(lines), preserve_newlines=True)
     if compare is not None:
         pair = _compare_remaining(session, compare, attribute=attribute)
         return pair, None if args.json else _pair_summary(pair)

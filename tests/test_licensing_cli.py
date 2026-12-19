@@ -2178,10 +2178,30 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(original, declined)
         self.assertIn("consider a 1", text)
         self.assertIn("across 4 remaining editions. Exact support 1", text)
+        self.assertIn("4 editions would remain", text)
+        self.assertIn("would not support a unique recommendation", text)
         self.assertIn("The others remain open", text)
         self.assertIn("with notice", text)
         self.assertIn("all editions", text)
         accepted, _ = choose("mandatory permit", "consider a 1", "yes", "done")
+        saved = SelectionSession.from_saved(snapshot, original).checkpoint()
+        def inspect(*options):
+            args = parser().parse_args(["choose", "--resume", "saved.json", "--consider", "a", *options])
+            with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                    patch("tools.licensing_cli._licensing_json", return_value=saved), \
+                    patch("tools.licensing_cli._read_line", side_effect=AssertionError("unexpected prompt")):
+                return choose_command(SimpleNamespace(root=ROOT), args)
+
+        report, human = inspect("1")
+        self.assertIn("4 editions would remain", human)
+        self.assertEqual(inspect("1", "--json"), (report, None))
+        self.assertEqual(report["proposal"], proposal)
+        for key in ("status", "top_evidence_tie_count"):
+            self.assertEqual(report["projected_result"][key], accepted[key])
+        self.assertEqual(saved, SelectionSession.from_saved(snapshot, original).checkpoint())
+        for options in (("0",), ("add-0",), ("1", "--save-session", "new.json"), ("1", "--compare", "a", "b")):
+            with self.assertRaises(DataError):
+                inspect(*options)
         restored = SelectionSession.from_saved(snapshot, accepted)
         self.assertEqual(restored.assess_candidate("a")["candidate"]["tier"], "demonstrated")
         for key in ("strength", "state", "conditions", "context"):

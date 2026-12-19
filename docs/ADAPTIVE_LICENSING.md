@@ -134,7 +134,19 @@ Before either form of `consider` asks for confirmation, Choose counts
 how many currently remaining editions support the proposed answer,
 conflict with it, remain conditional, lack evidence or fall outside scope.
 The counts cover that one answer before any additional confirmations.
-The final ranking also depends on your other choices.
+Choose then previews the overall result with your other answers and no
+further confirmations. It includes previously excluded editions that
+would return after the revision. A single highest rank can still leave
+too much uncertainty for a recommendation. The machine method
+`preview_conditional_action` returns these counts and the provisional
+recommendation ID in `projected_result`. The interview stays unchanged
+until you accept.
+
+For a read-only preview from a saved interview, run
+`license-index choose --policy PATH --resume saved.json --consider CANONICAL_ID NUMBER --json`.
+Use the current revision number from `--assess` or the `add-N` shown for a tied pair.
+Numbers can change after a revision. Omit `--json` for a readable summary.
+The command exits without prompting or writing a session.
 
 During Generate, type `compare MIT` or run
 `license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
