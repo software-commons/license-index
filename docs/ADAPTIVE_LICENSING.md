@@ -1842,6 +1842,20 @@ For the frozen 0.2.106 selection the full scope is shown below.
 
     python -m tools.generation_coverage --policy PATH --context '{"activity":"copyright-use-and-distribution-with-coverage-statement","material":"one-offeror-entire-file-release-with-complete-copyright-authority","representation":"controlled-git-source-candidate","rights-holder":"requesting-individual-owner-to-rights-held"}'
 
+The report counts editions with each kind of `text_routes` entry.
+`bundled` checks local text bytes. `spdx_descriptor` uses the expected
+digest of a pinned SPDX representation. `publisher_reference` uses a
+publisher crosswalk digest, which may refer to a web page. An edition
+can have several routes. The separate `editions_with_equivalence_records`
+count does not imply a match for the current draft or context.
+
+For a rendered draft, `generate --compare-profile ID` reports
+`draft_text_checks` for edition-bound routes. The digest covers the
+entire representation, including formatting and notices. Different
+digests do not prove different permissions. Matching digests cannot
+replace the specification, scope and qualification checks. No remote
+text is downloaded by this comparison.
+
 Compare the supplied context with `offered_scopes` before interpreting gaps.
 Each active edition contributes one cell per question. The report separates
 missing, unresolved, inapplicable, silent and multiple findings. For a single

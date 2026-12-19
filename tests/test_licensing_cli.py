@@ -447,6 +447,41 @@ class LicensingCliTests(unittest.TestCase):
             catalog.packaged["MIT"] = {"path": "missing.txt"}
             self.assertEqual(catalog.text_options(["MIT"]), [])
 
+    def test_draft_digest_checks_require_the_exact_edition_and_discovery_revision(self):
+        from tools.licensing_cli import _attach_text_options, _text_option_lines
+        key = "00000000000040008000000000000000"
+        link = {"origin": "spdx", "key": "Sample", "revision": "a" * 40,
+                "scope": {"edition": "Example", "upstream-release": "1.2"},
+                "claim": {"kind": "claim", "id": "sample-link", "revision": 1}}
+        entity = {"id": "one", "kind": "license", "state": "active", "candidate_ids": [key],
+                  "identity_scope": {"edition": "Example"}, "crosswalks": [link]}
+        with TemporaryDirectory() as directory, patch("tools.records.build_opener") as opener:
+            catalog = Catalog(Path(directory))
+            catalog.spdx["sample"] = {
+                "id": key, "origin": {"kind": "spdx", "identifier": "Sample", "release": "1.2",
+                                     "list_kind": "license", "deprecated": False, "source": "a" * 40,
+                                     "artifacts": {"text": {"path": "text/Sample.txt", "bytes": 1,
+                                                            "sha256": "b" * 64}}}}
+
+            def check(record, digest="b" * 64):
+                view = {"candidate_id": "one", "identifiers": ["Sample"], "license_sha256": digest,
+                        "existing_license_check": {"status": "no_mapping"}}
+                _attach_text_options(catalog, view, {"entities": [record]})
+                self.assertEqual(view["existing_license_check"], {"status": "no_mapping"})
+                return view
+
+            verified = check(entity)
+            route, = verified["draft_text_checks"]
+            self.assertTrue(route["same_digest"])
+            self.assertEqual(route["crosswalk_claim"], link["claim"])
+            self.assertIn("matches the pinned SPDX text digest", " ".join(_text_option_lines(verified)))
+            self.assertFalse(check(entity, "c" * 64)["draft_text_checks"][0]["same_digest"])
+            self.assertNotIn("draft_text_checks", check(entity, None))
+            for changes in ({"candidate_ids": []}, {"identity_scope": {"edition": "Other"}},
+                            {"crosswalks": [link, link]}, {"crosswalks": [dict(link, revision="c" * 40)]}):
+                self.assertEqual(check({**entity, **changes})["draft_text_checks"], [])
+            opener.assert_not_called()
+
     def test_publisher_source_requires_one_bound_origin_and_matching_edition(self):
         from hashlib import sha256
         from tools.qualification import _canonical

@@ -288,6 +288,31 @@ class Catalog:
                             "crosswalk_claim": dict(link["claim"])})
         return sorted(sources, key=lambda item: (item["discovery_id"], item["source"]))
 
+    def edition_text_routes(self, entity, options, publisher_sources):
+        """Index discovery digests for this edition, separately from equivalence claims."""
+        from .qualification import _matches_discovery_crosswalk
+
+        if entity.get("kind") != "license" or entity.get("state") != "active":
+            return []
+        edition = entity.get("identity_scope", {}).get("edition")
+        routes = []
+        for option in options:
+            identifier = option["identifier"]
+            row = self.spdx_exact(identifier)
+            if not row or row.get("id") not in entity.get("candidate_ids", ()):
+                continue
+            links = [link for link in entity.get("crosswalks", ())
+                     if link["origin"] == "spdx" and edition and link.get("scope", {}).get("edition") == edition
+                     and _matches_discovery_crosswalk(link, row["id"], row["origin"], "license")]
+            if len(links) == 1:
+                routes.append({"kind": "bundled" if option["bundled"] else "spdx_descriptor",
+                               "identifier": identifier, "sha256": option["sha256"],
+                               "crosswalk_claim": dict(links[0]["claim"])})
+        for source in publisher_sources:
+            routes.append({"kind": "publisher_reference", "identifier": source["identifier"],
+                           "sha256": source["sha256"], "crosswalk_claim": dict(source["crosswalk_claim"])})
+        return routes
+
     def text_options(self, identifiers):
         """Describe exact catalog routes without fetching text or writing files."""
         options = []

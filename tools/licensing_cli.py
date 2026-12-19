@@ -1027,6 +1027,10 @@ def _attach_text_options(catalog, view, provenance):
             sources = catalog.publisher_sources(entity)
             if sources:
                 view["publisher_sources"] = sources
+            if view.get("license_sha256") and "existing_license_check" in view:
+                routes = catalog.edition_text_routes(entity, view["text_options"], sources)
+                view["draft_text_checks"] = [
+                    {**route, "same_digest": route["sha256"] == view["license_sha256"]} for route in routes]
 
 
 def _text_option_lines(view):
@@ -1034,6 +1038,16 @@ def _text_option_lines(view):
     if "text_options" not in view:
         return []
     lines = []
+    if "draft_text_checks" in view:
+        if not view["draft_text_checks"]:
+            lines.append("No edition-bound catalog digest is available to compare with LICENSE.")
+        for route in view["draft_text_checks"]:
+            label = {"bundled": "bundled text", "spdx_descriptor": "pinned SPDX text",
+                     "publisher_reference": "publisher reference"}[route["kind"]]
+            result = "matches" if route["same_digest"] else "differs from"
+            lines.append(f"Draft LICENSE digest {result} the {label} digest for {route['identifier']}.")
+        if view["draft_text_checks"]:
+            lines.append("Digest comparisons alone cannot establish legal equivalence or reuse rights.")
     for reference in view.get("publisher_sources", ()):
         claim = reference["crosswalk_claim"]
         lines.extend([f"Publisher reference for {reference['identifier']}: {reference['source']}",

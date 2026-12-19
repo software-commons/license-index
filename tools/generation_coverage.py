@@ -11,7 +11,7 @@ from .licensing_cli import _offered_generation_scopes, load_knowledge
 from .records import Catalog, require, unique_fields
 
 
-def measure(snapshot, library, context):
+def measure(snapshot, library, context, *, catalog=None):
     """Count each edition and attribute once. Never infer a user's desired terms."""
     require(snapshot.qualification == ("synthetic" if library.synthetic else "selected-sces"),
             "generation coverage requires matched selected knowledge or synthetic fixtures")
@@ -52,7 +52,18 @@ def measure(snapshot, library, context):
                 for fact in facts]}
         profiles.append({"id": entry.id, "name": entry.name, "edition": entry.edition,
                          "cells": cells})
+        if catalog is not None:
+            entity = library.eligible_entities[entry.id]
+            profiles[-1]["text_routes"] = catalog.edition_text_routes(
+                entity, catalog.text_options(entry.identifiers), catalog.publisher_sources(entity))
+    coverage = {}
+    if catalog is not None:
+        kinds = Counter(kind for profile in profiles for kind in {r["kind"] for r in profile["text_routes"]})
+        coverage = {"editions_by_route": dict(kinds),
+                    "editions_without_route": sum(not p["text_routes"] for p in profiles),
+                    "editions_with_equivalence_records": len({r["entity_id"] for r in library.equivalences})}
     return {
+        **coverage,
         "knowledge_revision": snapshot.revision, "qualification": session.knowledge_qualification,
         "catalog_revision": library.knowledge_revision, "context": dict(session.context),
         "offered_scopes": [dict(scope) for scope in _offered_generation_scopes(library)],
@@ -76,10 +87,11 @@ def main():
     args = parser.parse_args()
     context = json.loads(args.context, object_pairs_hook=unique_fields)
     require(isinstance(context, dict) and context, "supply a nonempty generation scope")
-    snapshot, provenance = load_knowledge(Catalog(args.root.resolve()), args.policy.resolve())
+    catalog = Catalog(args.root.resolve())
+    snapshot, provenance = load_knowledge(catalog, args.policy.resolve())
     library = ClauseLibrary(json.loads(provenance["clauses_bytes"]),
                             selected_claims=provenance["claims"], eligible_entities=provenance["entities"])
-    print(json.dumps(measure(snapshot, library, context), sort_keys=True))
+    print(json.dumps(measure(snapshot, library, context, catalog=catalog), sort_keys=True))
 
 
 if __name__ == "__main__":
