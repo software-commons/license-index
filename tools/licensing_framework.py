@@ -220,9 +220,9 @@ class AttributeFact:
                 "invalid fact conditions")
         require(all(isinstance(key, str) and isinstance(value, str)
                     for key, value in self.applicability.items()), "invalid applicability")
-        require(self.qualification in {"selected-sces", "synthetic"},
+        require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid attribute qualification")
-        if self.qualification == "selected-sces":
+        if self.qualification != "synthetic":
             require(self.claim is not None and self.statement,
                     "selected fact requires its exact claim and statement")
             require(isinstance(self.claim, dict) and self.claim.get("kind") == "claim"
@@ -282,7 +282,7 @@ class KnowledgeSnapshot:
     source_commit: str | None = None
 
     def __post_init__(self):
-        require(self.qualification in {"selected-sces", "synthetic"},
+        require(self.qualification in {"selected-sces", "archive-observation", "synthetic"},
                 "invalid knowledge qualification")
         require(len({item.id for item in self.definitions}) == len(self.definitions),
                 "duplicate attribute definitions")
@@ -291,13 +291,13 @@ class KnowledgeSnapshot:
         ids = {item.id for item in self.definitions}
         require(all(set(candidate.facts) <= ids for candidate in self.candidates),
                 "candidate refers to undefined attribute")
-        if self.qualification == "selected-sces":
+        if self.qualification != "synthetic":
             require(isinstance(self.source_commit, str)
                     and bool(re.fullmatch(r"[0-9a-f]{40}", self.source_commit)),
                     "selected knowledge requires a pinned source commit")
             require(all(bool(OPAQUE_ID.fullmatch(candidate.id))
                         and candidate.kind == "license" and candidate.state == "active"
-                        and all(fact.qualification == "selected-sces"
+                        and all(fact.qualification == self.qualification
                                 for values in candidate.facts.values() for fact in values)
                         for candidate in self.candidates),
                     "invalid selected candidate or fact")
@@ -393,6 +393,11 @@ class KnowledgeSnapshot:
         require(validated, "a pinned SCES validation is required before loading qualified knowledge")
         require(not bindings or bindings_reviewed,
                 "provisional claim-to-attribute bindings cannot enter qualified knowledge")
+        return cls._project_records(export, definitions, bindings, "selected-sces")
+
+    @classmethod
+    def _project_records(cls, export, definitions, bindings, qualification):
+        """Apply the same mapping to pinned inputs and untrusted archive observations."""
         report = export.get("release", {})
         require(report.get("repository") == "software-commons/license-index"
                 and report.get("synthetic") is False
@@ -447,7 +452,7 @@ class KnowledgeSnapshot:
                 claim={"kind": "claim", "id": claim["id"], "revision": claim["revision"]},
                 statement=claim["statement"],
                 limitations=tuple(claim.get("limitations", ())),
-                sources=sources, qualification="selected-sces",
+                sources=sources, qualification=qualification,
                 projection={"kind": "direct-tagged-claim", "schema": ATTRIBUTE_SCHEMA},
             )
             facts[subject[2:]].setdefault(attribute_id, []).append(fact)
@@ -533,7 +538,7 @@ class KnowledgeSnapshot:
                 sources=tuple({"basis": dependency.get("basis"),
                                "citation": dependency.get("citation")}
                               for dependency in dependencies),
-                qualification="selected-sces",
+                qualification=qualification,
                 projection={"kind": "reviewed-binding", "mapping_claim": mapping_ref},
             )
             facts[subject[2:]].setdefault(attribute_id, []).append(fact)
@@ -549,7 +554,7 @@ class KnowledgeSnapshot:
             ))
         rows.sort(key=lambda item: (item.name.casefold(), item.edition, item.id))
         return cls(report["release"], tuple(definitions), tuple(rows),
-                   "selected-sces", report.get("source_commit"))
+                   qualification, report.get("source_commit"))
 
     def to_dict(self):
         return {

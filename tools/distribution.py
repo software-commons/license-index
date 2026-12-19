@@ -1291,11 +1291,11 @@ def bundle(catalog, output, *, policy=None):
                 validated=True, bindings=bindings, bindings_reviewed=True)
             payload = encode(projection.to_dict())
             claims_payload = encode(checked_claims)
-            entities_payload = encode([row for row in catalog.entities.values()
-                                       if row["kind"] in {"clause", "composition-profile"}])
+            entities_payload = encode(list(catalog.entities.values()))
             manifest = {
                 "schema_version": "1.0.0", "status": "checked-development-projection",
                 "release": report["release"], "source_commit": report["source_commit"],
+                "qualification_report": report,
                 "sha256": sha256(payload).hexdigest(),
                 "definitions_sha256": sha256(inputs[_QUESTIONS]).hexdigest(),
                 "bindings_sha256": sha256(inputs[_BINDINGS]).hexdigest(),

@@ -11,7 +11,8 @@ license-index choose --policy PATH_TO_SCES_POLICY
 license-index generate --policy PATH_TO_SCES_POLICY
 ```
 
-The offline ZIP contains a deterministic projection made only after pinned policy validation. Its `choose` and `generate` commands read the archive's release and digest-bound snapshot without a policy checkout. The ZIP itself remains a development distribution unless separately published under the repository's release process.
+The development ZIP includes the qualification report, selected claims, canonical entities and frozen catalogs. The loader reconstructs the snapshot from these records and checks each claim reference. An archive and its adjacent digests cannot establish their own authenticity. Choose labels these results as unverified archive observations and withholds recommendations. Use `--policy` with the pinned checkout to verify the release and obtain recommendations. Rebuild older development ZIPs that lack the replay inputs.
+
 
 Both commands accept `--json` for machine output. Without `--answers`, JSON returns current state and the next question without prompting. `--answers FILE` replays a JSON action list; `--answers -` reads it from standard input. Interactive `choose` asks one question at a time and reports the candidate count after every answer. Its prompt accepts a numbered choice, `revise ATTRIBUTE STATE [mandatory|preference]`, `remove ATTRIBUTE`, or `done`; revision remains available after the last useful question. For each substantive choice it asks whether the answer is mandatory. Interactive `generate` first establishes whether a category matters, then asks its relevant details and reports new contextual notifications. A dependent answer whose prerequisite changed must be revised or removed; `revise QUESTION STATE` and `remove QUESTION` remain available after the last useful question. `done` previews the current package.
 
@@ -92,7 +93,8 @@ An existing-license result includes exact identity, edition, selected claim stat
 
 The current 0.2.72 publication pins `sces/adoption.json`, so clause predicates are kept as an unselected [successor proposal](../research/adaptive-engines/clause-predicate-proposal.json). A future source commit and selected successor release must adopt those scopes before any clause claim can enter the production catalog.
 
-A nonempty production clause catalog must match the exact bytes at the qualified release's frozen `source_commit`. An offline bundle carries digest-bound clause catalog bytes and the eligible clause and composition-profile entity rows. Older offline manifests can load only an empty clause catalog.
+The question, binding and clause catalogs must match the exact bytes at the qualified release's frozen `source_commit`. Offline generation can collect intentions with an empty clause library. Production composition requires a pinned policy checkout.
+
 
 `GenerationSession` records category decisions, attribute decisions, parameters, definitions, and clause variables separately. Explicit omission is distinct from skip and unanswered. The package preview contains `LICENSE`, `license.json`, `summary.txt`, `provenance.json`, and `review.json`. `LICENSE` is absent while the session is incomplete or an operative decision cannot be expressed by selected reusable clauses. The risk report explains missing parameters, contradictions, unqualified combinations, and jurisdiction-dependent uncertainty. An exact selected equivalence may identify an existing license, but the generator never gives materially changed text an existing SPDX identifier or asserts OSI approval or enforceability.
 

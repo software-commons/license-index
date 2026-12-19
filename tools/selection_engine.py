@@ -333,7 +333,8 @@ class SelectionSession:
         if substantive and demonstrated:
             top = _rank_key(demonstrated[0])[:4]
             front_runners = [item for item in demonstrated if _rank_key(item)[:4] == top]
-        unique = substantive and len(front_runners) == 1 and not uncertain
+        archived = self.snapshot.qualification == "archive-observation"
+        unique = substantive and len(front_runners) == 1 and not uncertain and not archived
         recommended = front_runners[0] if unique else None
         if recommended is not None:
             candidate = next(item for item in self.snapshot.candidates
@@ -359,6 +360,7 @@ class SelectionSession:
         return {
             **self.progress(),
             "status": ("no_substantive_answers" if not substantive
+                       else "unverified_archive" if archived
                        else "no_candidate" if not eligible else "unique_supported" if unique
                        else "supported_with_uncertainty" if len(front_runners) == 1
                        else "unresolved_or_tied"),

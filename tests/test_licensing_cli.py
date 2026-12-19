@@ -25,6 +25,56 @@ def generation_inputs():
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_archive_replays_claims_and_entities_without_policy_authority(self):
+        from tools.licensing_cli import _replay_archive
+        from tools.licensing_framework import ATTRIBUTE_SCHEMA
+        from tools.qualification import _canonical, _claim_value
+        from tools.records import encode
+        from tools.selection_engine import SelectionSession
+
+        identity = "0" * 12 + "40008000" + "0" * 12
+        ref = {"kind": "claim", "id": "fixture-identity", "revision": 1}
+        grant = dict(ref, id="fixture-use")
+        fields = {"kind": "license", "name": "Fixture", "state": "active"}
+        entity = dict(fields, id=identity, identity_claim=ref, aliases=[], relations=[],
+                      candidate_ids=[identity], crosswalks=[])
+        base = dict(subject="e-" + identity, polarity="affirmative", conditions=[], scope={})
+        claims = [
+            {"claim": {**base, **ref, "predicate": "instrument-identity", "modality": "descriptive",
+                       "value": _claim_value(fields)}},
+            {"claim": {**base, **grant, "predicate": "permission", "category": "normative",
+                       "scope": {"licensing-attribute": "use"}, "statement": "Fixture permits use.",
+                       "value": _claim_value({"schema": ATTRIBUTE_SCHEMA, "state": "permit"})}},
+        ]
+        definition = AttributeDefinition("use", "example", "Use?", 1, ("permit", "no_preference"))
+        report = {"repository": "software-commons/license-index", "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified", "release": "fixture",
+                  "source_commit": "a" * 40, "claims": [ref, grant],
+                  "artifacts": [{"path": "sces/releases/fixture/claims.json",
+                                 "sha256": sha256(_canonical(claims)).hexdigest()}]}
+        manifest = dict(qualification_report=report, release="fixture", source_commit="a" * 40)
+        export = {"release": report, "entities": [entity], "claims": claims}
+        payload = encode(KnowledgeSnapshot._project_records(
+            export, (definition,), (), "selected-sces").to_dict())
+
+        def replay(items, raw=payload, row=entity):
+            return _replay_archive(manifest, [row], items, (definition,), (), raw)
+
+        snapshot = replay(claims)
+        self.assertEqual(snapshot.qualification, "archive-observation")
+        self.assertEqual(snapshot.candidates[0].facts["use"][0].qualification, "archive-observation")
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertIsNone(session.result()["recommended"])
+        self.assertEqual(session.result()["status"], "unverified_archive")
+        for items in ([], claims[:1]):
+            with self.assertRaises(DataError):
+                replay(items)
+        with self.assertRaises(DataError):
+            replay(claims, row=dict(entity, name="Changed"))
+        with self.assertRaises(DataError):
+            replay(claims, payload.replace(b"Fixture permits", b"Fixture prohibits"))
+
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
         catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
         entities = json.dumps([{"id": "accepted-clause", "kind": "clause"}]).encode()

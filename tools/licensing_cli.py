@@ -9,7 +9,7 @@ import sys
 
 from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                   load_category_prompts, load_definitions)
-from .records import DataError, encode, require
+from .records import DataError, decode, encode, require
 from .selection_engine import SelectionSession
 
 
@@ -51,6 +51,39 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None)
     return entities
 
 
+def _replay_archive(manifest, entities, claims, definitions, bindings, raw):
+    """Replay every entity and claim binding without granting policy authority."""
+    from .qualification import _bind_payload, _canonical
+
+    report = manifest.get("qualification_report")
+    require(isinstance(report, dict) and report.get("release") == manifest["release"]
+            and report.get("source_commit") == manifest["source_commit"]
+            and report.get("outcome") == "structure-and-recorded-review-qualified"
+            and isinstance(claims, list) and claims and entities,
+            "offline replay requires a complete qualification report, claims and entities")
+    expected = {"path": f"sces/releases/{report['release']}/claims.json",
+                "sha256": sha256(_canonical(claims)).hexdigest()}
+    require(expected in report["artifacts"], "archived claim artifact differs from the release report")
+    by_id = {row["id"]: row for row in entities}
+    require(len(by_id) == len(entities), "duplicate archived qualified entity")
+    bound = _bind_payload(by_id, claims)
+    references = [{k: row["claim"][k] for k in ("kind", "id", "revision")} for row in bound]
+    require(references == report["claims"], "archived claim selection differs from the release report")
+    snapshot = KnowledgeSnapshot._project_records(
+        {"release": report, "claims": bound, "entities": entities},
+        definitions, bindings, "archive-observation")
+    # Compare against the builder's serialized labels only. Never return them
+    # as policy-verified facts just because adjacent archive files agree.
+    expected_snapshot = snapshot.to_dict()
+    expected_snapshot["qualification"] = "selected-sces"
+    for candidate in expected_snapshot["candidates"]:
+        for facts in candidate["facts"].values():
+            for fact in facts:
+                fact["qualification"] = "selected-sces"
+    require(encode(expected_snapshot) == raw, "offline snapshot differs from its claim and entity projection")
+    return snapshot
+
+
 def load_knowledge(catalog, policy):
     """Load checked local SCES data or an integrity-checked offline projection."""
     if policy is not None:
@@ -90,17 +123,16 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
-    definitions = load_definitions(questions)
-    load_attribute_bindings(bindings_raw, snapshot.revision)
-    require(snapshot.qualification == "selected-sces" and snapshot.revision == manifest.get("release")
-            and snapshot.source_commit == manifest.get("source_commit")
-            and snapshot.definitions == definitions
-            and isinstance(json.loads(claims_raw), list),
-            "offline qualified snapshot release mismatch")
+    try:
+        claims = decode(claims_raw)
+        definitions = load_definitions(questions)
+        bindings = load_attribute_bindings(bindings_raw, manifest["release"])
+        snapshot = _replay_archive(manifest, entities, claims, definitions, bindings, raw)
+    except (KeyError, IndexError, TypeError, AttributeError, ValueError) as error:
+        raise DataError(f"invalid offline projection: {error}") from error
     return snapshot, {"questions": questions, "clauses": clause_bytes,
                       "release": {"release": snapshot.revision},
-                      "claims": json.loads(claims_raw), "entities": entities}
+                      "claims": claims, "entities": entities}
 
 
 def _answer_actions(path):
@@ -149,12 +181,16 @@ def _present_question(question, count):
         label = question.get("option_labels", {}).get(
             option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         consequence = question.get("consequences", {}).get(option)
-        _print_line(f"  {number}. {label}" + (f" â€” {consequence}" if consequence else ""))
+        _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
 
 
 def _format_selection(result):
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
+    archived = result.get("knowledge_qualification") == "archive-observation"
+    if archived:
+        lines.append("Unverified archive observations. Use --policy with the pinned checkout for recommendations.")
+    evidence_label = "Archived observation" if archived else "Selected SCES"
     tiers = result["tiers"]
     lines.append("Evidence: " + ", ".join(f"{count} {tier}" for tier, count in tiers.items()))
     if result["status"] == "no_substantive_answers":
@@ -177,14 +213,14 @@ def _format_selection(result):
         for attribute_id, evaluation in recommended["evaluations"].items():
             if evaluation["outcome"] == "skipped":
                 continue
-            lines.append(f"{attribute_id}: {evaluation['outcome']} â€” {evaluation['reason']}")
+            lines.append(f"{attribute_id}: {evaluation['outcome']} — {evaluation['reason']}")
             for evidence in evaluation["evidence"]:
                 claim = evidence.get("claim") or {}
-                lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}: "
+                lines.append(f"  {evidence_label} {claim.get('id', 'unknown')}@{claim.get('revision', '?')}: "
                              + evidence.get("statement", ""))
                 mapping = evidence.get("projection", {}).get("mapping_claim")
                 if mapping:
-                    lines.append(f"  Selected SCES attribute mapping {mapping['id']}@{mapping['revision']}")
+                    lines.append(f"  {evidence_label} attribute mapping {mapping['id']}@{mapping['revision']}")
                 for limitation in evidence.get("limitations", ()):
                     lines.append("  Limit: " + limitation)
         remaining_terms = {key: value for key, value in recommended.get("known_terms", {}).items()
@@ -192,9 +228,9 @@ def _format_selection(result):
         for attribute_id, facts in remaining_terms.items():
             for fact in facts:
                 claim = fact.get("claim") or {}
-                lines.append(f"Other selected term, {attribute_id}: {fact['state']} â€” "
+                lines.append(f"Other selected term, {attribute_id}: {fact['state']} — "
                              + fact.get("statement", ""))
-                lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
+                lines.append(f"  {evidence_label} {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
                 for condition in fact.get("conditions", ()):
                     lines.append("  Condition: " + condition)
                 for limitation in fact.get("limitations", ()):
@@ -226,7 +262,7 @@ def _format_selection(result):
                         claim = evidence.get("claim") or {}
                         if not claim:
                             continue
-                        lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@"
+                        lines.append(f"  {evidence_label} {claim.get('id', 'unknown')}@"
                                      f"{claim.get('revision', '?')}: "
                                      + evidence.get("statement", ""))
                         for condition in evidence.get("conditions", ()):
@@ -334,6 +370,9 @@ def generate_command(catalog, args):
     library_data = json.loads(provenance["clauses"])
     library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
                             eligible_entities=provenance.get("entities", ()))
+    require(snapshot.qualification != "archive-observation" or not (
+        library.clauses or library.rules or library.equivalences),
+        "production composition requires a pinned policy checkout")
     session = GenerationSession(
         snapshot, library,
         category_prompts=load_category_prompts(provenance["questions"]),
