@@ -157,6 +157,12 @@ def _draft_search_gaps(snapshot, choices):
                     "An empty search does not prove incompatibility or rule out an edition."}
 
 
+def _unmatched_draft_dimensions(facts, context):
+    """Different free-text labels can overlap. Require review without inferring conflict."""
+    return sorted({name for fact in facts for name, value in context.items()
+                   if fact.applicability.get(name, fact.scope.get(name)) != value})
+
+
 def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
     """Find editions worth inspecting, without creating an equivalence record."""
     _check(snapshot.revision == spec["knowledge_revision"],
@@ -189,7 +195,10 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
         if not all(_label_bucket(candidate.facts.get(key, ()), choice) == "matching"
                    for key, choice in decisions.items()):
             continue
+        unmatched = {key: dims for key in sorted(decisions)
+                     if (dims := _unmatched_draft_dimensions(candidate.facts[key], spec.get("context", {})))}
         rows.append({"id": candidate.id, "name": candidate.name,
+                     **({"unmatched_draft_dimensions": unmatched} if unmatched else {}),
                      "check_context": sorted({dim for key in decisions
                                               for dim in _required_context(candidate.facts[key][0])}),
                      "check_conditions": sorted(key for key in decisions
@@ -1433,9 +1442,7 @@ class GenerationSession:
             context = report["draft_context"]
             # Generation context accepts free text, unlike the exact scope
             # choices in Choose. Unequal labels need not be disjoint.
-            unmatched = sorted({name for fact in candidate.facts.get(key, ())
-                                for name, value in context.items()
-                                if fact.applicability.get(name, fact.scope.get(name)) != value})
+            unmatched = _unmatched_draft_dimensions(candidate.facts.get(key, ()), context)
             row["unmatched_draft_dimensions"] = unmatched
             if unmatched:
                 scoped = {"outcome": "unknown",

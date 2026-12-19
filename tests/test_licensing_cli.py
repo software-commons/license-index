@@ -3019,6 +3019,20 @@ class LicensingCliTests(unittest.TestCase):
         spec["decisions"].append(dict(attribute="use_software", decision="permit", parameters={}))
         self.assertEqual([r["id"] for r in search()["profiles"]], ["a", "z"])
         self.assertIn("--compare-profile", _format_draft_candidates(search()))
+        spec["context"] = {"material": "software"}
+        matches = search()
+        self.assertEqual([r["id"] for r in matches["profiles"]], ["a", "z"])
+        for row in matches["profiles"]:
+            self.assertEqual(row["unmatched_draft_dimensions"], {"use_software": ["material"]})
+        shared = _format_draft_candidates(matches)
+        self.assertEqual(shared.count("Different labels can overlap."), 1)
+        self.assertIn("For all editions shown here", shared)
+        matches["profiles"][1].pop("unmatched_draft_dimensions")
+        mixed = _format_draft_candidates(matches)
+        self.assertNotIn("For all editions shown here", mixed)
+        self.assertLess(mixed.index("Alpha"), mixed.index("Draft scope unconfirmed"))
+        self.assertLess(mixed.index("Draft scope unconfirmed"), mixed.index("Zulu"))
+        del spec["context"]
         spec["decisions"].append(dict(attribute="commercial_use", decision="permit", parameters={}))
         self.assertIsNone(search())
         spec["decisions"].pop()

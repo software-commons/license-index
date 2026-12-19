@@ -3607,8 +3607,24 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
     if interactive and len(rows) > 5:
         suffix = " " + " ".join(view["attributes"]) if command == "terms" else ""
         lines.append(f"Page {page} of {(len(rows) + 4) // 5}. Type '{command} NUMBER{suffix}' for another page.")
-    for row in rows[start:start + 5]:
+    visible = rows[start:start + 5]
+
+    def scope_warning(unmatched):
+        dimensions = sorted({dim for values in unmatched.values() for dim in values})
+        affected = next(iter(unmatched)) if len(unmatched) == 1 else f"{len(unmatched)} choices"
+        return ("Draft scope unconfirmed for " + ", ".join(dimensions)
+                + f" ({affected}). Different labels can overlap.")
+
+    shared = visible[0].get("unmatched_draft_dimensions") if len(visible) > 1 else None
+    if shared and all(row.get("unmatched_draft_dimensions") == shared for row in visible):
+        lines.append("For all editions shown here — " + scope_warning(shared))
+    else:
+        shared = None
+    for row in visible:
         lines.append(f"  {row['name']} [{row['id']}]")
+        unmatched = row.get("unmatched_draft_dimensions", {})
+        if unmatched and not shared:
+            lines.append("    " + scope_warning(unmatched))
         if row["check_context"]:
             lines.append("    Check scope for " + ", ".join(row["check_context"]))
         if row["check_conditions"]:

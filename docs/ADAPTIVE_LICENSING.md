@@ -656,6 +656,11 @@ For example, after allowing commercial use and modification, inspect an edition 
 questions have a single finding with the same label. Results are alphabetical. A tied
 position conveys no preference. The terminal shows up to five entries. JSON includes all
 entries under `comparison_candidates.profiles` when the search finds any.
+When a draft scope label differs from an edition finding or has no corresponding
+value, the list flags the affected dimensions. In JSON, `unmatched_draft_dimensions`
+maps each affected choice to those dimensions. Different labels can overlap, so
+the edition remains available for inspection. Matching labels alone cannot
+confirm that a provision applies.
 
 Preview the evidence before installing anything.
 

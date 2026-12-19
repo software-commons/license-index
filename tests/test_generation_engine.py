@@ -506,6 +506,15 @@ class GenerationCoverageTests(unittest.TestCase):
             current.answer("usage", decision)
             report = current.compare_profile("R")
             row, = report["decisions"]
+            if decision == state == "permit":
+                from tools.licensing_cli import _format_draft_candidates
+                for matches in (current.comparison_candidates(), current.find_terms(["usage"])):
+                    candidate, = matches["profiles"]
+                    self.assertEqual(candidate["id"], "R")
+                    self.assertEqual(candidate.get("unmatched_draft_dimensions", {}).get("usage", []),
+                                     row["unmatched_draft_dimensions"])
+                    self.assertEqual("Draft scope unconfirmed for activity (usage)" in
+                                     _format_draft_candidates(matches), bool(activity))
             self.assertIn("does not establish", report["effect_limit"])
             self.assertEqual(row["facts"][0]["statement"], statement)
             if decision == "permit":
