@@ -485,6 +485,39 @@ class CompareTests(TestCase):
         classes["written-source-offer"] = "insufficient_evidence"
         self.assertEqual(_activity_order(keys, classes)[0], ["noncompliance-reinstatement", "patent-acts"])
 
+    def test_paired_patent_overview_keeps_trigger_scope_and_notices_together(self):
+        for first, second in (("a", "b"), ("b", "a")):
+            pair = SelectionSession(self.snapshot).compare_profiles(first, second)
+            pair["knowledge_qualification"] = "selected-sces"
+            topics = ("notice-content", "patent-litigation-termination", "patent-acts")
+            pair["context_comparisons"] = [{"topic": k, "classification": "textual_treatment"} for k in topics]
+            for side in ("left", "right"):
+                name = pair[side]["name"]
+                pair[side]["context_terms"] = [
+                    dict(topic=k, statement=name + " " + k, conditions=[name + " trigger"],
+                         limitations=[name + " limit"], sources=[], modality="conditional",
+                         scope={}, predicate="condition", claim=dict(id=name + "-" + k, revision=1))
+                    for k in topics]
+            rows = {r["attribute_id"]: r for r in pair["rows"]}
+            patent, changes = rows["use"], rows["silent"]
+            patent.update(attribute_id="patent_grant", classification="textual_treatment")
+            changes.update(attribute_id="mark_changes", classification="textual_treatment")
+            changes["left"]["facts"][0]["state"] = "require"
+            changes["right"]["facts"][0]["state"] = "conditional"
+            pair["rows"] = [patent, changes]
+            before = encode(pair)
+            text = _pair_summary(pair)
+            for key in ("mark_changes", "patent_grant", *topics):
+                self.assertIn("--attribute " + key, text)
+            for name in ("a", "b"):
+                for key in topics:
+                    self.assertIn(name + "-" + key + "@1", text)
+                self.assertIn(name + " trigger", text)
+                self.assertIn(name + " limit", text)
+            self.assertEqual(before, encode(pair))
+            changes["relevance"] = "mandatory"
+            self.assertIn("identify changes", _pair_summary(pair))
+
     def test_dense_activity_view_keeps_change_marking_separate_from_notice_content(self):
         pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
         topics = ("notice-content", "patent-litigation-termination", "patent-acts",

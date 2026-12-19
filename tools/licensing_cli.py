@@ -1934,9 +1934,12 @@ def _reuse_overview(pair, classifications):
 
 
 def _activity_summary(pair, topics, classifications, *, index_only=False, overview_words=None,
-                      followups=()):
+                      followups=(), compact_labels=False):
     """Prioritize actionable paired evidence and point to narrower findings."""
     expanded, deferred = _activity_order(topics, classifications)
+    if compact_labels and tuple(expanded) == _LEADING_ACTIVITIES:
+        # Explain the patent grant before the event that can end it.
+        expanded = ["notice-content", "patent-acts", "patent-litigation-termination"]
     notes = []
     reuse = _reuse_overview(pair, classifications)
     if reuse:
@@ -1986,14 +1989,14 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
     omission = False
     for topic in expanded:
         compact = reuse and topic in {"notice-content", "default-warranty", "damages-coverage"}
-        notes.append(_CONTEXT_QUESTIONS[topic] + (f" [--attribute {topic}]" if compact else ""))
+        notes.append(_CONTEXT_QUESTIONS[topic] + (f" [--attribute {topic}]" if compact or compact_labels else ""))
         for side in ("left", "right"):
             for term in pair[side]["context_terms"]:
                 if term["topic"] != topic:
                     continue
                 ref = term["claim"]
                 omission |= term.get("predicate") == "explicit-absence"
-                name = (reuse and pair[side].get("compared_as")) or pair[side]["name"]
+                name = ((reuse or compact_labels) and pair[side].get("compared_as")) or pair[side]["name"]
                 notes.append(f"  {name} — {term['statement']} "
                              f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
                 if compact and term["predicate"] != "explicit-absence":
@@ -2010,7 +2013,7 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
 
-    if overview_words is not None:
+    if overview_words is not None or compact_labels:
         if followups:
             notes[:0] = [*followups, ""]
         # Keep the exhaustive topic index in detailed mode. Label gaps by side.
@@ -2275,6 +2278,29 @@ def _comparison_body(pair, *, detailed=False):
         folded_scope |= text != fact["statement"]
         return text
 
+    # The paired patent-acts and litigation findings give the scope,
+    # trigger and limits together. Prefer them over repeating the broader
+    # patent question when the complete notice comparison also fits.
+    patent_overview = []
+    if (not detailed and pair["knowledge_qualification"] == "selected-sces"
+            and "mark_changes" in by_topic and rows[0]["attribute_id"] == "patent_grant"
+            and all(len(rows[0][s]["facts"]) == 1 for s in ("left", "right"))
+            and by_topic["mark_changes"]["classification"] == "textual_treatment"
+            and rows[0]["classification"] == "textual_treatment"
+            and all(r["relevance"] == "other" and "requirement" not in r
+                    and not outcome_differs(r) and (
+                        r["attribute_id"] in {"patent_grant", "mark_changes"}
+                        or r["classification"] in {"equivalent_findings", "scope_difference",
+                                                   "unresolved", "insufficient_evidence", "edition_label_only"})
+                    for r in rows)
+            and all(classifications.get(k) == "textual_treatment" for k in _LEADING_ACTIVITIES)
+            and all(len([t for t in pair[side]["context_terms"] if t["topic"] == k]) == 1
+                    for side in ("left", "right") for k in _LEADING_ACTIVITIES)
+            and not any(_matching_descriptions(pair, k) for k in _LEADING_ACTIVITIES)):
+        complete = _activity_summary(pair, topics, classifications, compact_labels=True)
+        if sum(len(line.split()) for line in complete) <= 530:
+            patent_overview = complete
+
     gaps = 0
     omitted = 0
     grouped = {}
@@ -2288,6 +2314,9 @@ def _comparison_body(pair, *, detailed=False):
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
             gaps += 1
+        if patent_overview:
+            omitted += 1
+            continue
         if reuse and not outcome_differs(row):
             # Keep the general notice row until both editions have a notice assessment.
             retain = not grouped_notices and key == "preserve_copyright_notice"
@@ -2493,7 +2522,12 @@ def _comparison_body(pair, *, detailed=False):
         lines[delivery_end:delivery_end] = notice_links
     for group in grouped.values():
         lines.extend(group)
-    if (activity_count and not detailed and not provisional and shown and not reuse
+    if patent_overview:
+        patent_overview.append("Inspect the broader questions with --attribute patent_grant or "
+                               "--attribute mark_changes.")
+        activity_notes[:activity_count] = patent_overview
+        shown = len(_LEADING_ACTIVITIES)
+    elif (activity_count and not detailed and not provisional and shown and not reuse
             and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 340)):
         # Move whole findings together with their conditions, never cut a sentence
         # or leave one side of an activity in the overview without its counterpart.
