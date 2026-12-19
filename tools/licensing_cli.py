@@ -1640,6 +1640,7 @@ def _numbered_passage(raw, locator):
 def _comparison_passages(catalog, pair):
     """Match exact citation ranges against admitted, locally packaged publisher bytes."""
     texts = {}
+    unavailable = {}
     for side in ("left", "right"):
         view = pair[side]
         labels = view.get("identifiers", [view["name"]])
@@ -1648,12 +1649,18 @@ def _comparison_passages(catalog, pair):
         elif len(labels) > 1:
             # An edition ID alone cannot select one of several application variants.
             labels = []
+        unavailable[side] = "no_packaged_text" if labels else "ambiguous_identifier"
         for identifier in labels:
             if identifier in catalog.packaged:
                 raw, package = catalog.text(catalog.resolve(identifier))
-                if package["representation"] == "publisher plain text":
+                # Catalog.text checks the edition, source, rights pin and bytes.
+                # Never infer Markdown ranges from numbered section headings.
+                if (package["representation"] == "publisher plain text"
+                        or (package["representation"] == "publisher source Markdown"
+                            and pair["knowledge_qualification"] != "provisional")):
                     texts[side] = raw, package
                     break
+                unavailable[side] = "unsupported_representation"
     for row in pair["rows"]:
         row["legal"] = {}
         for side in ("left", "right"):
@@ -1692,7 +1699,9 @@ def _comparison_passages(catalog, pair):
                                      "source": package["source"], "rights": package["rights"],
                                      "document_sha256": package["sha256"],
                                      "text": passage})
-            row["legal"][side] = {"references": sources, "passages": passages}
+            status = ("verified" if passages else "no_reference" if not sources else
+                      unavailable[side] if side not in texts else "no_verified_subrange")
+            row["legal"][side] = {"references": sources, "passages": passages, "excerpt_status": status}
 
 
 def _legal_view(pair):
@@ -1724,7 +1733,13 @@ def _legal_view(pair):
                 column.append(f"{excerpts[key]} {entry['source']} [{entry['start']},{entry['end']})")
                 column.extend(entry["text"].splitlines())
             if not cell["passages"]:
-                column.append("No verified excerpt available.")
+                column.append({
+                    "no_reference": "No source reference for this topic.",
+                    "no_packaged_text": "No publisher text packaged for this identifier.",
+                    "ambiguous_identifier": "Choose an exact identifier for this edition.",
+                    "unsupported_representation": "This text format is unavailable for excerpts.",
+                    "no_verified_subrange": "No verified excerpt range within the packaged text.",
+                }.get(cell.get("excerpt_status"), "No verified excerpt available."))
             repeated = []
             seen = set()
             for ref in cell["references"]:

@@ -53,6 +53,12 @@ display the containing section when its boundaries are identifiable.
 Offsets are zero-based with an exclusive end. Use `--legal --json` for
 exact bytes encoded as UTF-8 text, document digests and rights references.
 When no passage can be verified, follow the listed source references.
+Each side's `excerpt_status` distinguishes a verified passage from a
+missing source reference, missing packaged text, ambiguous identifier,
+unsupported representation or unavailable verified range. For admitted
+publisher Markdown, only explicit source citations with matching byte
+ranges and digests can supply excerpts. Whole-document citations remain
+references. A missing excerpt says nothing about whether a term applies.
 The legal view labels passages with `P` and references with `R`. A later
 topic may point to an earlier label on the same side. Labels are local to
 one comparison. Use `--attribute` to read a topic in isolation or

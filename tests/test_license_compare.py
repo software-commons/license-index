@@ -87,6 +87,28 @@ class CompareTests(TestCase):
                     for name in ("use", "share"):
                         self.assertIn(template.format(name), summary)
 
+    def test_publisher_markdown_requires_exact_subrange_and_rights_pin(self):
+        catalog = Catalog(ROOT)
+        identifier = "PolyForm-Noncommercial-1.0.0"
+        raw, package = catalog.text(catalog.resolve(identifier))
+        pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
+        pair["left"]["identifiers"] = [identifier]
+        row = pair["rows"][0]
+        citation = {"start": 992, "end": 1347, "sha256": sha256(raw[992:1347]).hexdigest()}
+        row["left"]["facts"][0]["sources"] = [{"basis": {"kind": "source"}, "citation": citation}]
+        _comparison_passages(catalog, pair)
+        self.assertEqual(row["legal"]["left"]["excerpt_status"], "verified")
+        passage, = row["legal"]["left"]["passages"]
+        self.assertEqual(passage["text"].encode(), raw[992:1347])
+        self.assertEqual(passage["rights"], package["rights"])
+        citation.update(start=0, end=len(raw), sha256=package["sha256"])
+        _comparison_passages(catalog, pair)
+        self.assertEqual(row["legal"]["left"]["excerpt_status"], "no_verified_subrange")
+        self.assertFalse(row["legal"]["left"]["passages"])
+        with patch.dict(catalog.packaged[identifier], rights_sha256="0" * 64):
+            with self.assertRaisesRegex(DataError, "rights"):
+                _comparison_passages(catalog, pair)
+
     def test_pair_classification_and_symmetry(self):
         session = SelectionSession(self.snapshot)
         session.answer("use", "permit", strength="mandatory")
