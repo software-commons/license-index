@@ -194,6 +194,16 @@ To inspect one active decision, type `compare MIT redistribute_binary` or
 add `--compare-attribute redistribute_binary` to the command. The filter
 affects the comparison rows only. The full draft, its hash, grant effects
 and evidence stay intact.
+
+The same filter accepts a recorded activity or version choice from the
+existing edition. For example, when the selected evidence includes that
+topic, type `compare Apache-2.0 contribution-terms`. The draft has no
+independently assessed counterpart on these topics. The result preserves
+the existing edition's conditions and limitations and reports
+`draft_topic_status` as `unassessed`. In `context_comparisons`, the
+draft is on the left and the existing edition on the right. This leaves
+any practical gain or loss open even after the draft renders.
+
 The comparison uses Choose's assessment of the existing edition against
 each explicit decision. For incomplete drafts `comparison_basis` is
 `intent_only`. With a rendered draft, inspect the text hash, matching

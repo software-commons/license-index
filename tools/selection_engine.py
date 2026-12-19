@@ -407,6 +407,21 @@ def _edition_words(labels, value):
     return tuple(_identifier_token(labels[0]).split(value))
 
 
+def _focus_context(left, right, topic):
+    """Filter activity evidence without changing either profile or any score."""
+    fields = ("version_elections", "context_terms")
+    field = next((key for key in fields if any(term["topic"] == topic
+                  for profile in (left, right) for term in profile.get(key, ()))), None)
+    require(field is not None, "unknown comparison attribute")
+
+    def project(profile):
+        result = {k: v for k, v in profile.items() if k not in fields}
+        result[field] = [term for term in profile.get(field, ()) if term["topic"] == topic]
+        return result
+
+    return project(left), project(right), field
+
+
 def _context_comparisons(left, right, *, field="context_terms"):
     """Compare contextual evidence separately from scored catalog attributes."""
     sides = [profile.get(field, ()) for profile in (left, right)]
@@ -1240,15 +1255,7 @@ class SelectionSession:
         context_only = attribute_id is not None and attribute_id not in self.definitions
         field = "context_terms"
         if context_only:
-            left, right = dict(left), dict(right)
-            if any(term["topic"] == attribute_id for profile in (left, right)
-                   for term in profile.get("version_elections", ())):
-                field = "version_elections"
-            other = "context_terms" if field == "version_elections" else "version_elections"
-            for profile in (left, right):
-                profile.pop(other, None)
-                profile[field] = [term for term in profile.get(field, ()) if term["topic"] == attribute_id]
-            require(left[field] or right[field], "unknown comparison attribute")
+            left, right, field = _focus_context(left, right, attribute_id)
         candidates = {item.id: item for item in self.snapshot.candidates}
         active = self._active_answers()
         rows = []

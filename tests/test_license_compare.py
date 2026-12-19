@@ -130,6 +130,20 @@ class CompareTests(TestCase):
         self.assertEqual(pair["context_legal"]["right"]["excerpt_status"], "unassessed")
         self.assertIn("No assessment for this topic", _legal_view(pair))
         self.assertIn("Section A", _legal_view(pair))
+        from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
+        draft = dict(session.inspect_profile("a"), draft_context={}, note="Example",
+                     decisions=[{"attribute_id": "use"}])
+        before = encode(draft)
+        view = _focus_generation_profile(draft, topic)
+        self.assertEqual(view["draft_topic_status"], "unassessed")
+        self.assertEqual(view["context_comparisons"][0]["left"], [])
+        self.assertEqual(view["context_comparisons"][0]["right"], [term["claim"]])
+        self.assertEqual(view["context_terms"], pair["left"]["context_terms"])
+        rendered = _format_generation_profile(view)
+        self.assertIn("No gain or loss", rendered)
+        self.assertIn("Only for copies.", rendered)
+        self.assertNotIn("Unrelated", rendered)
+        self.assertEqual(before, encode(draft))
 
     def test_repeated_comparisons_recheck_answers_and_snapshot_identity(self):
         session = SelectionSession(self.snapshot)

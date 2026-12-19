@@ -17,7 +17,8 @@ from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   choice_notices, load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import (
-    SelectionSession, _edition_words, _opposing_terms, _question_direction, _requested_term,
+    SelectionSession, _context_comparisons, _edition_words, _focus_context, _opposing_terms,
+    _question_direction, _requested_term,
 )
 
 
@@ -1739,6 +1740,19 @@ def _activity_summary(pair, topics, classifications):
     return notes
 
 
+def _focused_term_lines(profile):
+    terms = profile.get("version_elections") or profile.get("context_terms")
+    if not terms:
+        return [f"{profile['name']} — no assessment for this topic."]
+    lines = _inspection_lines(profile)
+    for term in terms:
+        scope = term["scope"]
+        lines.append(f"  {term['predicate'].replace('-', ' ').capitalize()} · "
+                     f"{scope['activity'].replace('-', ' ')} · {scope['material'].replace('-', ' ')}")
+        lines.append(f"  Edition: {scope['edition']} · {scope['authority']} · {scope['revision']}")
+    return lines
+
+
 def _focused_context_summary(pair):
     comparison, = pair["context_comparisons"]
     topic = comparison["topic"]
@@ -1755,16 +1769,7 @@ def _focused_context_summary(pair):
         if side == "right" and pair["same_edition"]:
             lines.append("Both identifiers resolve to the same edition. Check any notice-specific choices.")
             break
-        terms = profile.get("version_elections") or profile.get("context_terms")
-        if not terms:
-            lines.append(f"{profile['name']} — no assessment for this topic.")
-            continue
-        lines.extend(_inspection_lines(profile))
-        for term in terms:
-            scope = term["scope"]
-            lines.append(f"  {term['predicate'].replace('-', ' ').capitalize()} · "
-                         f"{scope['activity'].replace('-', ' ')} · {scope['material'].replace('-', ' ')}")
-            lines.append(f"  Edition: {scope['edition']} · {scope['authority']} · {scope['revision']}")
+        lines.extend(_focused_term_lines(profile))
     lines.append({
         "insufficient_evidence": "One-sided evidence cannot establish a difference.",
         "unresolved": "The evidence leaves the comparison unresolved.",
@@ -3441,6 +3446,14 @@ def _focus_generation_profile(report, attribute):
     extra = [row for row in report.get("additional_permissions", ()) if row["attribute_id"] == attribute]
     other = [row for row in report.get("other_edition_terms", ()) if row["attribute_id"] == attribute]
     observations = [row for row in report.get("other_edition_observations", ()) if row["attribute_id"] == attribute]
+    if not (rows or extra or other or observations) and any(
+            term["topic"] == attribute for key in ("context_terms", "version_elections")
+            for term in report.get(key, ())):
+        draft, edition, field = _focus_context({}, report, attribute)
+        return {**edition, "decisions": [], "additional_permissions": [], "other_edition_terms": [],
+                "other_edition_observations": [], "total_decisions": len(report["decisions"]),
+                "focused_context": attribute, "draft_topic_status": "unassessed",
+                "context_comparisons": _context_comparisons(draft, edition, field=field)}
     require(len(rows) + len(extra) + len(other) + len(observations) == 1,
             f"no explicit active draft decision, rendered permission or other edition finding for {attribute}")
     return {**report, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
@@ -3456,7 +3469,14 @@ def _format_generation_profile(comparison):
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
-    if not view.get("focused_attribute"):
+    if view.get("focused_context"):
+        topic = view["focused_context"]
+        classification = view["context_comparisons"][0]["classification"]
+        lines.append(_CONTEXT_QUESTIONS.get(topic, topic.replace("-", " ").capitalize()))
+        lines.append(f"{topic} [{classification}] · Only the existing edition has a finding. "
+                     "The draft's effect is unassessed. No gain or loss is established.")
+        lines.extend(_focused_term_lines(view))
+    elif not view.get("focused_attribute"):
         lines.extend(_inspection_lines(view))
     if view.get("license_sha256"):
         lines.append(f"Rendered draft [{view['draft_status']}] SHA-256 {view['license_sha256']}")
@@ -3465,6 +3485,11 @@ def _format_generation_profile(comparison):
     lines.append("A match compares recorded terms. It does not establish legal equivalence or compliance.")
     if view.get("effect_limit"):
         lines.append(view["effect_limit"])
+    if view.get("focused_context"):
+        lines.extend(_text_option_lines(view))
+        if view.get("question_vocabulary_qualification") == "frozen-source-unselected":
+            lines.append("The question wording has no selected SCES claim of its own.")
+        return "\n".join(lines)
     extra = view.get("additional_permissions", ())
     other = view.get("other_edition_terms", ())
     observations = view.get("other_edition_observations", ())
