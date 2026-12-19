@@ -41,6 +41,11 @@ The concise view omits matching findings and shows up to three main topics.
 When license delivery is shown, it can include related findings about
 marking changed files and keeping upstream notices. Follow the displayed
 `--attribute` references before applying those findings to a release.
+For patent grants, check separate termination limits in the breach evidence.
+An assessment that gives more detail for one edition does not establish
+that the other lacks that limitation. For downloads, Compare distinguishes
+sending object code to peers from incidental receipt when the supporting
+findings are available.
 The detailed view includes evidence gaps and conditions. The JSON
 `license-comparison-v1` rows preserve both sides, including matching
 findings, so a consumer can audit what was suppressed. Each attribute

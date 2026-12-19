@@ -1571,7 +1571,45 @@ def _download_context(pair):
         locations = ", ".join(edge["citation"]["locator"] for edge in finding["sources"])
         label = pair[side].get("compared_as") or pair[side]["name"]
         lines.append(f"  {label} — {finding['statement']} ({locations})")
+    # Peer delivery and incidental receipt have different triggers. A finding
+    # for one edition cannot supply the other edition's answer.
+    shared = {r["topic"] for r in pair.get("context_comparisons", ())
+              if r["classification"] == "equivalent_findings"}
+    for topic, title in (("peer-source-directions", "Sending object code to peers"),
+                         ("incidental-peer-receipt", "Receiving a copy from peers")):
+        if topic in shared:
+            continue
+        entries = [(side, term) for side in ("left", "right")
+                   for term in pair[side].get("context_terms", ()) if term["topic"] == topic]
+        if not entries:
+            continue
+        lines.append(f"  {title}")
+        for side, term in entries:
+            source = term["claim"]
+            label = pair[side].get("compared_as") or pair[side]["name"]
+            lines.append(f"    {label} — {term['statement']} ({source['id']}@{source['revision']})")
+            lines.extend("      " + c for c in term["conditions"])
+        if len({side for side, _ in entries}) == 1:
+            lines.append("    No corresponding finding here for the other edition.")
     return lines
+
+
+def _patent_termination_lines(by_topic, side):
+    """Quote only explicit patent caveats from a scoped negative breach finding."""
+    breach = by_topic.get("termination_for_breach")
+    if not breach or breach["classification"] in {"equivalent_findings", "edition_label_only"}:
+        return []
+    facts = breach[side]["facts"]
+    if len(facts) != 1 or facts[0]["state"] != "explicit_absence":
+        return []
+    fact = facts[0]
+    ref = fact.get("claim")
+    if not ref:
+        return []
+    return [f"    General breach and patent termination: {fact['statement']} {limit} "
+            f"({ref['id']}@{ref['revision']})"
+            for limit in fact["limitations"]
+            if "patent" in limit.casefold() and "terminat" in limit.casefold()]
 
 
 def _short_finding(key, fact):
@@ -1782,6 +1820,11 @@ def _pair_summary(pair, *, detailed=False):
         if provisional and kind == "textual_treatment":
             label = "compare recorded descriptions"
         lines.append(f"\n{topic} [{label}{relevance}]")
+        if key == "patent_grant" and not detailed and not provisional and all(
+                any(f["state"] in {"permit", "conditional"} for f in row[s]["facts"])
+                for s in ("left", "right")):
+            lines.append("  A limit described for just one grant may also apply to the other. "
+                         "Different levels of detail do not establish different patent rights.")
         if "requirement" in row:
             request = row["requirement"]
             lines.append(f"  Your answer: {request['state']}")
@@ -1817,7 +1860,8 @@ def _pair_summary(pair, *, detailed=False):
                     lines.append(f"  {name}{caution} — {summarize(key, fact)} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
                     shown_conditions = ()
-                    scoped_term = (key in {"network_source_offer", "mark_changes", "reciprocity_file"}
+                    scoped_term = (key in {"network_source_offer", "mark_changes", "reciprocity_file",
+                                           "patent_grant"}
                                    and fact["state"] in {"permit", "require", "prohibit", "conditional",
                                                          "explicit_absence"})
                     if (scoped_term or key in {"copyright_grant", "redistribute_binary", "reciprocity_file",
@@ -1831,8 +1875,8 @@ def _pair_summary(pair, *, detailed=False):
                                       for term in row[other]["facts"][0]["conditions"]}
                             terms = tuple(term for term in terms
                                           if _edition_words(pair[side]["identifiers"], term) not in common)
-                        if terms and sum(map(len, terms)) <= 440:
-                            if (side, terms) in shown_terms:
+                        if terms and sum(map(len, terms)) <= (900 if key == "patent_grant" else 440):
+                            if (side, terms) in shown_terms and key != "patent_grant":
                                 lines.append(f"    Same recorded conditions as for {shown_terms[side, terms]}.")
                             else:
                                 lines.append("    Conditions: " + " ".join(terms))
@@ -1846,6 +1890,8 @@ def _pair_summary(pair, *, detailed=False):
                             lines.append("    Limits: " + " ".join(limits))
                         elif limits:
                             lines.append(f"    Check --detailed --attribute {key} for the limits on this finding.")
+                        if key == "patent_grant" and fact["state"] in {"permit", "conditional"} and len(cell["facts"]) == 1:
+                            lines.extend(_patent_termination_lines(by_topic, side))
                 if not detailed and not provisional and len(cell["facts"]) == 1:
                     links = _related_context_lines(pair, side, key) if not focused else []
                     lines.extend(links)

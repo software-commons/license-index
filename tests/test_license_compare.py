@@ -407,6 +407,41 @@ class CompareTests(TestCase):
             self.assertEqual(text.count("Check --attribute carry_notice_attributions"), 2)
             self.assertNotIn("Separate credits", _pair_summary(_identified_pair(session, ids, attribute=keys[0])))
 
+    def test_patent_links_only_quote_a_bound_same_side_breach_limitation(self):
+        from tools.licensing_cli import _patent_termination_lines
+        fact = {"state": "explicit_absence", "claim": {"id": "breach", "revision": 3},
+                "statement": "No general breach term found.",
+                "limitations": ["Patent termination differs.", "Another limitation."]}
+        row = {"left": {"facts": [fact]}, "right": {"facts": []}, "classification": "scope_difference"}
+        by_topic = {"termination_for_breach": row}
+        self.assertEqual(_patent_termination_lines(by_topic, "left"),
+                         ["    General breach and patent termination: No general breach term found. "
+                          "Patent termination differs. (breach@3)"])
+        self.assertEqual(_patent_termination_lines(by_topic, "right"), [])
+        for state in ("not_addressed", "unresolved", "inapplicable"):
+            fact["state"] = state
+            self.assertEqual(_patent_termination_lines(by_topic, "left"), [])
+
+    def test_peer_delivery_cannot_supply_a_missing_receipt_finding(self):
+        from tools.licensing_cli import _download_context
+        def term(topic, text):
+            return {"topic": topic, "statement": text, "conditions": ["Specific route only."],
+                    "limitations": [], "claim": {"id": text, "revision": 1}, "sources": []}
+        a, b = [{"name": name, "context_terms": [term("designated-place-source-access", name)]}
+                for name in ("A", "B")]
+        b["context_terms"].extend([term("peer-source-directions", "Send."),
+                                   term("incidental-peer-receipt", "Receive.")])
+        for first, second in ((a, b), (b, a)):
+            pair = {"left": first, "right": second}
+            text = "\n".join(_download_context(pair))
+            self.assertIn("B — Send.", text)
+            self.assertIn("B — Receive.", text)
+            self.assertEqual(text.count("Specific route only."), 2)
+            self.assertEqual(text.count("No corresponding finding"), 2)
+            pair["context_comparisons"] = [{"topic": "incidental-peer-receipt",
+                                            "classification": "equivalent_findings"}]
+            self.assertNotIn("Receive.", "\n".join(_download_context(pair)))
+
     def test_conditional_scope_note_folds_only_exact_suffixes_for_the_same_question(self):
         from tools.licensing_cli import _short_finding
         suffix = (" For the shared mark_changes question, this conditional answer applies only to the stated "
