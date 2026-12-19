@@ -71,6 +71,26 @@ class CompareTests(TestCase):
                 "terms": {"state": "permit", "conditions": ["notice" if key == "a" else "payment"]}}}
             for key, state in (("a", "permit"), ("b", "prohibit"))])
 
+    def test_repeated_comparisons_recheck_answers_and_snapshot_identity(self):
+        session = SelectionSession(self.snapshot)
+        def compare():
+            return session.compare_profiles("a", "b", attribute_id="use")["rows"][0]
+
+        first = compare()
+        first["left"]["facts"].clear()
+        session.answer("use", "permit")
+        self.assertEqual(compare()["left_evaluation"]["outcome"], "supported")
+        session.revise("use", "prohibit", strength="mandatory")
+        revised = compare()
+        self.assertEqual(revised["relevance"], "mandatory")
+        self.assertEqual(revised["left_evaluation"]["outcome"], "conflict")
+        self.assertEqual(revised["comparison"], "different_states")
+        session.snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+            {"id": key, "name": key, "facts": {"use": "prohibit"}} for key in ("a", "b")])
+        self.assertEqual(session.snapshot.revision, self.snapshot.revision)
+        self.assertEqual(compare()["classification"], "equivalent_findings")
+        self.assertEqual(compare()["left_evaluation"]["outcome"], "supported")
+
     def test_names_inside_words_preserve_conditions_and_tie_contrasts(self):
         for template, embedded in (("Credit {}.", False), ("If {}d externally", True),
                                    ("Apply {}.2", True)):

@@ -542,12 +542,14 @@ class SelectionSession:
         self._progress_snapshot = snapshot
         self._answer_outcomes = {}
         self._scope_menus = {}
+        self._comparison_observations = {}
 
     def _check_progress_snapshot(self):
         if self._progress_snapshot is not self.snapshot:
             self._progress_snapshot = self.snapshot
             self._answer_outcomes.clear()
             self._scope_menus.clear()
+            self._comparison_observations.clear()
 
     def _progress_outcomes(self, active, population):
         """One column per current decision. Evidence is always evaluated afresh."""
@@ -1163,8 +1165,32 @@ class SelectionSession:
             "coverage_note": "Fact presence does not establish a general right, actual work adoption, or a complete decision-grade profile.",
         }
 
+    def _observations(self, candidate, key, split=None):
+        """Reuse immutable edition data only. Never cache a pair or user evaluation."""
+        cache_key = (candidate.id, key, split)
+        cached = self._comparison_observations.get(cache_key)
+        if cached is not None:
+            return cached
+
+        def wording(value):
+            if split is None:
+                return value
+            # Splitting preserves the number and position of every label.
+            labels = candidate.identifiers if split == "identifier" else (candidate.name,)
+            return _edition_words(labels, value)
+
+        observations = tuple(
+            (fact.state, tuple(sorted(_required_context(fact).items())),
+             tuple(map(wording, fact.conditions)), wording(fact.statement),
+             tuple(map(wording, fact.limitations)),
+             fact.projection.get("source_predicate") if split else None)
+            for fact in candidate.facts.get(key, ()))
+        self._comparison_observations[cache_key] = observations
+        return observations
+
     def compare_profiles(self, left_id: str, right_id: str, *, attribute_id=None):
         """Compare recorded observations without inferring equivalence or compatibility."""
+        self._check_progress_snapshot()
         left, right = self.inspect_profile(left_id), self.inspect_profile(right_id)
         if attribute_id is not None:
             require(attribute_id in self.definitions, "unknown comparison attribute")
@@ -1177,23 +1203,8 @@ class SelectionSession:
                 continue
             # Keep each finding paired with its own conditions and scope. Two
             # editions can swap source and binary duties with identical state sets.
-            def observations(candidate_id, *, split_name=False, split_identifier=False):
-                candidate = candidates[candidate_id]
-
-                def wording(value):
-                    if split_identifier:
-                        return _edition_words(candidate.identifiers, value)
-                    # Splitting preserves the number and position of every name.
-                    # Never replace source text or use this display grouping in ranking.
-                    return _edition_words((candidate.name,), value) if split_name else value
-
-                return [(fact.state, tuple(sorted(_required_context(fact).items())),
-                         tuple(map(wording, fact.conditions)), wording(fact.statement),
-                         tuple(map(wording, fact.limitations)),
-                         fact.projection.get("source_predicate") if split_name or split_identifier else None)
-                        for fact in candidate.facts.get(key, ())]
-
-            x, y = observations(left_id), observations(right_id)
+            x = self._observations(candidates[left_id], key)
+            y = self._observations(candidates[right_id], key)
             if not x or not y:
                 status = "both_missing" if not x and not y else "evidence_gap"
             elif {v[0] for v in x} != {v[0] for v in y}:
@@ -1202,12 +1213,12 @@ class SelectionSession:
                 status = "different_scopes"
             elif Counter(x) == Counter(y):
                 status = "same_recorded_pattern"
-            elif Counter(observations(left_id, split_name=True)) == Counter(
-                    observations(right_id, split_name=True)):
+            elif Counter(self._observations(candidates[left_id], key, "name")) == Counter(
+                    self._observations(candidates[right_id], key, "name")):
                 status = "candidate_name_only_in_wording"
             else:
-                xid = observations(left_id, split_identifier=True)
-                yid = observations(right_id, split_identifier=True)
+                xid = self._observations(candidates[left_id], key, "identifier")
+                yid = self._observations(candidates[right_id], key, "identifier")
                 if Counter(xid) == Counter(yid):
                     status = "candidate_name_only_in_wording"
                 elif (Counter(v[:3] for v in x) != Counter(v[:3] for v in y)
