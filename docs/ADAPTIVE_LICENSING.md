@@ -4,6 +4,14 @@
 
 ## Compare two editions
 
+When Choose suggests an unanswered conditional preference in `compare tied`,
+the counts describe that one answer across all current leaders, before
+reranking. A single matching edition can reflect the exact wording of its
+conditions. Other editions may need additional evidence or a different scope.
+Use `consider ID add-N` to inspect the terms and preview the full ranking.
+The JSON field `tie_diagnosis.conditional_questions[].tied_outcomes` separates
+conditional, unknown and inapplicable outcomes. Zero counts are omitted.
+
     license-index compare MIT Apache-2.0
     license-index compare MIT Apache-2.0 --detailed --policy PATH
     license-index compare MIT Apache-2.0 --legal

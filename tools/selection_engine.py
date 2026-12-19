@@ -1957,7 +1957,7 @@ class SelectionSession:
                                 "reactivated": sorted(revised.keys() - active.keys())})
         return conflicts, options
 
-    def _diagnose_tie(self, left_id, right_id):
+    def _diagnose_tie(self, left_id, right_id, leaders):
         """Explain one tied pair without granting a score to a missing answer."""
         pair = self.compare_profiles(left_id, right_id)
         active = self._active_answers()
@@ -1987,7 +1987,7 @@ class SelectionSession:
                 cause = "outside_active_questions"
             reasons.setdefault(cause, []).append(key)
         diagnosis = {"left": left_id, "right": right_id, "reasons": reasons}
-        candidates = {c.id: c for c in self.snapshot.candidates if c.id in (left_id, right_id)}
+        candidates = {c.id: c for c in self.snapshot.candidates}
         # Different observations need not be distinguishable by a catalog
         # answer. Probe only active, unanswered questions with no invented
         # context, applicability confirmation or acceptance of conditions.
@@ -2028,9 +2028,17 @@ class SelectionSession:
                         evaluation = _evaluate_one(candidates[diagnosis[other]], trial, include_evidence=False)
                         if evaluation["outcome"] not in {"conditional", "conflict"}:
                             continue
+                        # An edition-specific condition can single out its source
+                        # without establishing a conflict anywhere else. Measure
+                        # the proposed answer over the original tie, before any
+                        # reranking or changes to the user's answers.
+                        outcomes = Counter(_evaluate_one(candidates[row["id"]], trial,
+                                                         include_evidence=False)["outcome"]
+                                           for row in leaders)
                         menu = diagnosis.setdefault("conditional_questions", [])
                         menu.append({"side": side, "number": len(menu) + 1, "question": definition.question,
-                                     "action": action, "claim": option["claim"], "other_evaluation": evaluation})
+                                     "action": action, "claim": option["claim"], "other_evaluation": evaluation,
+                                     "tied_outcomes": dict(sorted(outcomes.items()))})
         for comparison in pair.get("context_comparisons", ()):
             if comparison["classification"] == "textual_treatment":
                 diagnosis.setdefault("unscored_context", []).append(comparison["topic"])
@@ -2231,7 +2239,8 @@ class SelectionSession:
         inspection = {}
         if top_count > 1:
             examples = contrast["examples"] if contrast else eligible[:2]
-            inspection["tie_diagnosis"] = self._diagnose_tie(examples[0]["id"], examples[1]["id"])
+            inspection["tie_diagnosis"] = self._diagnose_tie(examples[0]["id"], examples[1]["id"],
+                                                             eligible[:top_count])
         elif top_count == 1 and len(eligible) > 1:
             inspection["ranking_comparisons"] = [
                 self._rank_comparison(eligible[0], other) for other in eligible[1:4]]

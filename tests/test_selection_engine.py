@@ -1666,6 +1666,26 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(projection[key], actual[key])
         self.assertEqual(actual["status"], "supported_with_uncertainty")
 
+    def test_tied_preference_counts_include_other_leaders_but_exclude_lower_ranks(self):
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("copy", direction="grant")),
+            [{"id": key, "name": key, "facts": {"use": state, "copy": {
+                "state": "conditional", "conditions": [condition]}}}
+             for key, state, condition in (("a", "permit", "Retain credits"), ("b", "permit", "Share source"),
+                                           ("c", "permit", "Retain credits"), ("d", "prohibit", "Share source"))])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="preference")
+        before = session.checkpoint()
+        pair = _compare_remaining(session, ["tied"], attribute="copy")
+        previews = pair["tie_diagnosis"]["conditional_questions"]
+        self.assertEqual(len(previews), 2)
+        for preview in previews:
+            expected = 2 if preview["action"]["conditions"] == ["Retain credits"] else 1
+            self.assertEqual(preview["tied_outcomes"], {"supported": expected, "conditional": 3 - expected})
+        self.assertIn("Across 3 tied editions", _pair_summary(pair))
+        self.assertEqual(session.checkpoint(), before)
+
     def test_new_conditional_tie_preference_requires_explicit_confirmation(self):
         from tools.licensing_cli import _consider_revision, _compare_remaining, _pair_summary
         snapshot = KnowledgeSnapshot.from_fixture(
@@ -1679,6 +1699,8 @@ class SelectionTests(unittest.TestCase):
         pair = _compare_remaining(session, ["tied"])
         self.assertIn("consider a add-1", _pair_summary(pair))
         proposal = pair["tie_diagnosis"]["conditional_questions"][0]
+        self.assertEqual(proposal["tied_outcomes"], {"supported": 1, "conditional": 1})
+        self.assertIn("an exact match alone does not rule out", _pair_summary(pair))
         preview = session.preview_conditional_action(proposal["action"])
         from tools.index import parser
         from tools.licensing_cli import choose_command

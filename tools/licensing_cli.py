@@ -1105,6 +1105,7 @@ def _tie_preview_lines(diagnosis):
     if diagnosis.get("unscored_context"):
         lines.append("Additional wording differences have no separate scoring question. "
                      + ", ".join(diagnosis["unscored_context"]))
+    cautions = set()
     for side in ("left", "right"):
         option = next((p for p in diagnosis.get("conditional_questions", ()) if p["side"] == side), None)
         if option:
@@ -1113,6 +1114,18 @@ def _tie_preview_lines(diagnosis):
                          f"preference on {option['action']['attribute_id']}. With these exact conditions "
                          f"{diagnosis[side]} would be supported and {diagnosis[other]} would have outcome "
                          f"{option['other_evaluation']['outcome']}.")
+            counts = option.get("tied_outcomes")
+            if counts:
+                total = sum(counts.values())
+                supported = counts.get("supported", 0)
+                conflicts = counts.get("conflict", 0)
+                lines.append(f"  Across {total} tied editions · {supported} supported · "
+                             f"{conflicts} conflicting · {total - supported - conflicts} undetermined")
+                if not conflicts:
+                    cautions.add(option["action"]["attribute_id"])
+    if cautions:
+        lines.append("For " + ", ".join(sorted(cautions)) + ", an exact match alone does not rule out "
+                     "other editions. Choose these terms only if you want them for your project.")
     previews = diagnosis.get("conditional_previews", [])
     if previews:
         lines.append("If you changed one answer to accept exact conditions, these two editions "
