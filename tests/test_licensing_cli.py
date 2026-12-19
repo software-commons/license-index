@@ -1857,7 +1857,7 @@ class LicensingCliTests(unittest.TestCase):
         combined, _ = choose("permit", "y", "scope 2", "done")
         with patch("tools.licensing_cli._confirm_scoped_conflict", return_value=None) as confirm:
             inline, _ = choose("mandatory 1", "scope 2", "done")
-            confirm.assert_called_once_with(snapshot, "use_software", "permit")
+            confirm.assert_called_once_with(snapshot, "use_software", "permit", context={})
         self.assertEqual(inline, combined)
         with self.assertRaisesRegex(DataError, "omit the strength"):
             choose("mandatory no_preference")
@@ -2022,7 +2022,7 @@ class LicensingCliTests(unittest.TestCase):
               patch("tools.licensing_cli._confirm_scoped_conflict", return_value=None) as confirm,
               patch("tools.licensing_cli._print_line") as display):
             result, _ = choose_command(SimpleNamespace(root=ROOT), args)
-        confirm.assert_called_once_with(snapshot, "source", "require")
+        confirm.assert_called_once_with(snapshot, "source", "require", context={})
         self.assertEqual(result["candidate_count"], 2)
         self.assertEqual([r["attribute_id"] for r in result["answers"]], ["binary", "source"])
         shown = "\n".join(call.args[0] for call in display.call_args_list if call.args)
@@ -2502,7 +2502,7 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(session.revise(key, "no_preference")["candidate_count"], 2)
 
     def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
-        from tools.licensing_cli import _confirm_scoped_conflict
+        from tools.licensing_cli import _confirm_scoped_conflict, _review_opposing_terms
 
         key = "redistribute_binary"
         definition = AttributeDefinition(key, "synthetic", "Share binaries?", 1,
@@ -2520,7 +2520,16 @@ class LicensingCliTests(unittest.TestCase):
 
         with (patch("tools.licensing_cli._read_line", side_effect=["1", "yes"]),
               patch("tools.licensing_cli._print_line") as display):
-            confirmation = _confirm_scoped_conflict(model(fact), key, "prohibit")
+            confirmation = _review_opposing_terms(model(fact), key, "prohibit", "mandatory",
+                                                   (), {"material": "binaries"})
+        with patch("tools.licensing_cli._read_line") as prompt:
+            for state, opposing in (("permit", replace(fact, state="prohibit")),
+                                    ("prohibit", fact),
+                                    ("require", replace(fact, state="explicit_absence",
+                                                        projection={"source_predicate": "explicit-absence"}))):
+                self.assertIsNone(_review_opposing_terms(model(opposing), key, state, "mandatory",
+                                                         (), {"material": "source"}))
+            prompt.assert_not_called()
         self.assertIsNotNone(confirmation)
         self.assertIn("permits", str(display.call_args_list))
         for response in (["00"], ["1", "n"]):

@@ -870,10 +870,8 @@ def _append_evaluated_evidence(lines, evidence, label):
 def _review_opposing_terms(snapshot, key, state, strength, conditions, context):
     if strength != "mandatory":
         return None
-    if state == "explicit_absence":
+    if state in {"explicit_absence", "permit", "require", "prohibit"}:
         return _confirm_scoped_conflict(snapshot, key, state, context=context)
-    if state in {"permit", "require", "prohibit"}:
-        return _confirm_scoped_conflict(snapshot, key, state)
     if state == "conditional" and conditions:
         return _confirm_scoped_conflict(snapshot, key, state, conditions=conditions, context=context)
     return None
@@ -899,8 +897,9 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
                     or not _confirmable_conflict(fact, state)):
                 continue
             context = _required_context(fact)
-            if (overlap or state == "explicit_absence") and any(
-                    context.get(k) != v for k, v in prior_context.items()):
+            # A revision retains scope. Offer only confirmations that can
+            # satisfy the engine's existing context without overriding it.
+            if any(context.get(k) != v for k, v in prior_context.items()):
                 continue
             key = (fact.claim["id"], fact.claim["revision"])
             if key in seen:
