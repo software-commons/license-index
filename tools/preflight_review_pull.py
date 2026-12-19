@@ -49,6 +49,14 @@ def open_pull_capture(github, snapshot, root, expected_merge):
 
 
 @contextmanager
+def open_queue_capture(github, pull, root, expected_merge, observation):
+    """Keep the installed policy and bind the queue identity through staging."""
+    require(observation["merge"] == expected_merge, "unexpected GitHub merge group")
+    with _open_merge_capture(github, pull, root, observation=observation) as captured:
+        yield captured
+
+
+@contextmanager
 def _open_merge_capture(github, pull, root, *, observation=None, proposed_parts=False):
     options = {}
     snapshot = pull

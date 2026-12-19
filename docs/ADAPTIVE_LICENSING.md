@@ -1846,8 +1846,7 @@ change, discard the inspection. An inspection cannot issue an App check,
 add a PR to the queue or substitute for either independent review.
 
 To retain the audit and exercise the gate itself, use an existing private
-audit directory and the PR test merge ID. These rehearsal commands accept
-only the PR test merge.
+audit directory and the PR test merge ID for inspection or rehearsal.
 
 ```text
 python -m tools.review_gate inspect NUMBER --state-dir AUDIT_DIR --stream-selection MERGE_SHA
@@ -1858,8 +1857,21 @@ The second command requires the protected reviewer account and configuration.
 The audit binds `capture.json` by SHA-256 alongside the exact patch, control paths
 and selected evidence. Only the selected evidence gets neutral reviewer names.
 The gate checks nonce-bound inspection proofs before closing the capture.
-This mode cannot issue checks, revoke decisions or review queue candidates.
-It uses the current policy pin and does not accept the multipart proposal.
+For a separate protected rehearsal on a live merge group, supply its
+queue commit and a successful workflow run on that exact commit.
+
+    python -m tools.review_gate review NUMBER --rehearsal-config CONFIG --queue-run RUN_ID --stream-selection QUEUE_SHA
+
+The queue rehearsal checks the pull request, queue ref, commit and CI
+before capture, after capture and before saving the decision. A changed
+observation invalidates the rehearsal. The audit retains the separate
+test merge and queue commit IDs. Use the public queue inspector above
+for a read-only inspection without a protected reviewer.
+
+These streamed rehearsals use the installed policy. They cannot take an
+issuer configuration, use an App token, issue checks, revoke decisions
+or select the multipart proposal. They do not satisfy queue admission or
+final merge requirements.
 
 To test the [multipart proposal](https://github.com/software-commons/.github/pull/6)
 in a disposable repository, use `--check-selection --proposed-parts`. This mode

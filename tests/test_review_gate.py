@@ -1,6 +1,6 @@
 """Synthetic technical-gate fixtures. They never supply production review evidence."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -1360,7 +1360,24 @@ class ReviewGateTests(unittest.TestCase):
     def test_streamed_rehearsal_verifies_proof_before_closing_private_capture(self):
         self._exercise_protected_rehearsal(stream=True)
 
-    def test_streamed_capture_rejects_issuance_queue_and_unprotected_review(self):
+    def test_streamed_queue_rehearsal_binds_group_and_rechecks_ci_without_app(self):
+        self._exercise_protected_rehearsal(stream=True, queue=True)
+
+    def test_streamed_queue_rehearsal_discards_stale_ci(self):
+        self._exercise_protected_rehearsal(stream=True, queue=True, moved=True)
+
+    def test_streamed_queue_cli_rejects_issuer_or_missing_rehearsal_before_config_load(self):
+        base = ["review", "1", "--stream-selection", QUEUE["merge"], "--queue-run"]
+        with patch("tools.review_gate.load_issuer") as load, patch("sys.stderr"):
+            for extra in (["321", "--issuer-config", "issuer.json"], ["321"],
+                          ["0", "--rehearsal-config", "fixture.json"],
+                          ["321", "--rehearsal-config", "fixture.json", "--revoke-only"]):
+                with self.subTest(extra=extra), self.assertRaises(SystemExit) as error:
+                    main(base + extra)
+                self.assertEqual(error.exception.code, 2)
+            load.assert_not_called()
+
+    def test_streamed_capture_rejects_issuance_queue_inspection_and_unprotected_review(self):
         with TemporaryDirectory() as directory:
             for changes in ({"app_id": 123}, {"queue_admission": True}, {"queue_run": 10},
                             {"mode": "review"}, {"revoke_only": True}, {"stream_selection": "short"}):
@@ -1373,7 +1390,7 @@ class ReviewGateTests(unittest.TestCase):
                 self.assertFalse(github.mock_calls)
             self.assertFalse(list(Path(directory).iterdir()))
 
-    def _exercise_protected_rehearsal(self, *, stream):
+    def _exercise_protected_rehearsal(self, *, stream, queue=False, moved=False):
         from contextlib import contextmanager
         from tools.records import encode
         from tools.review_payload import CapturedFile
@@ -1394,17 +1411,24 @@ class ReviewGateTests(unittest.TestCase):
 
             opened = []
             evidence = {"sces-00001.data": b"bound record"}
+            observed = dict(QUEUE, observed_run_id=321)
+            target = observed["merge"] if queue else SNAPSHOT.merge
             path = "sces/records/claim/sample--1.json"
             hashes = {path: sha256(evidence["sces-00001.data"]).hexdigest()}
             evidence_digest = sha256(encode(hashes)).hexdigest()
 
             @contextmanager
-            def mapped(api, snapshot, checkout, pin):
+            def mapped(api, snapshot, checkout, pin, observation=None):
                 self.assertIs(api, github)
-                self.assertEqual(snapshot.merge, pin)
+                self.assertEqual(snapshot, SNAPSHOT)
+                self.assertEqual(pin, target)
+                self.assertEqual(observation, observed if queue else None)
                 raw = evidence["sces-00001.data"]
                 receipt = {"tree": "e" * 40, "protected_paths": ["tools/sample.py"], "authoritative": False,
                            "handoff": {"files": 1, "bytes": len(raw), "sces_evidence_sha256": evidence_digest}}
+                if queue:
+                    receipt.update(pull=asdict(snapshot), snapshot=asdict(replace(snapshot, merge=target)),
+                                   queue=observed)
                 opened.append(True)
                 try:
                     yield (receipt, {path: CapturedFile(b"private" + raw, 7, len(raw), hashes[path])},
@@ -1423,7 +1447,11 @@ class ReviewGateTests(unittest.TestCase):
                 self.assertEqual(raw, policy_files["policy-00001.data"])
                 line = f"policy-00001.data {sha256(token.encode() + raw).hexdigest()}\n"
                 proof = f"policy-proof 0 {sha256(line.encode()).hexdigest()}"
-                verdict = {"review_policy_sha256": policy_digest}
+                verdict = {"review_policy_sha256": policy_digest, "merge_sha": target}
+                if queue:
+                    self.assertEqual(review_input["merge"], target)
+                    self.assertEqual(review_input["test_merge"], SNAPSHOT.merge)
+                    self.assertEqual(review_input["queue_ci"], observed)
                 if stream:
                     self.assertTrue(opened)
                     self.assertEqual(review_input["sces_review_files"], {"sces-00001.data": path})
@@ -1439,7 +1467,9 @@ class ReviewGateTests(unittest.TestCase):
 
             with (patch("tools.review_gate.load_issuer",
                         return_value=(root, root / "codex", "fixture", None, reviewer, None, None, None)) as load,
-                  patch("tools.preflight_review_pull.open_pull_capture", side_effect=mapped),
+                  patch("tools.preflight_review_pull.open_pull_capture", side_effect=mapped) as pull_capture,
+                  patch("tools.preflight_review_pull.open_queue_capture", side_effect=mapped) as queue_capture,
+                  patch("tools.review_gate.capture_queue_observation", return_value=observed) as observe,
                   patch("tools.review_gate.GitHub", return_value=github),
                   patch("tools.review_gate.capture_diff", return_value=("e" * 40, PATCH)) as capture,
                   patch("tools.review_gate.load_review_policy",
@@ -1450,9 +1480,29 @@ class ReviewGateTests(unittest.TestCase):
                   patch("tools.review_gate.create_check") as issuer,
                   patch("tools.review_gate.sys.stdout", SimpleNamespace(buffer=stdout)),
                   patch("tools.review_gate.sys.stdin", stdin)):
-                options = ["--stream-selection", SNAPSHOT.merge] if stream else ["--queue-admission"]
+                options = ["--stream-selection", target] if stream else ["--queue-admission"]
+                if queue:
+                    options.extend(["--queue-run", "321"])
+                if moved:
+                    observe.side_effect = [observed, dict(observed, merge="f" * 40)]
+                    with self.assertRaises(SystemExit) as error, patch("sys.stderr"):
+                        main(["review", "1", "--rehearsal-config", str(config), *options])
+                    self.assertEqual(error.exception.code, 1)
+                    launch.assert_called_once()
+                    self.assertEqual(observe.call_count, 2)
+                    self.assertFalse(opened)
+                    self.assertFalse(list(root.rglob("decision.json")))
+                    issuer.assert_not_called()
+                    stdin.readline.assert_not_called()
+                    return
                 self.assertEqual(main(["review", "1", "--rehearsal-config", str(config), *options]), 0)
 
+            if queue:
+                self.assertEqual(observe.call_count, 2)
+                queue_capture.assert_called_once()
+                pull_capture.assert_not_called()
+            else:
+                queue_capture.assert_not_called()
             load.assert_called_once_with(config, rehearsal=True, revocation=False)
             if stream:
                 capture.assert_not_called()

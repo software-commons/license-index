@@ -567,7 +567,9 @@ def _run(args, github, captures, *, token_input, publisher):
     stream_pin = getattr(args, "stream_selection", None)
     receipt = None
     if stream_pin is not None:
-        require(args.app_id is None and token_input is None and not admission and run_id is None
+        require(args.app_id is None and token_input is None and not admission
+                and (run_id is None or (args.mode == "review" and rehearsal
+                                        and type(run_id) is int and run_id > 0))
                 and not revoke_only and isinstance(stream_pin, str) and re.fullmatch(r"[0-9a-f]{40}", stream_pin)
                 and (args.mode == "inspect" or (args.mode == "review" and rehearsal
                                               and getattr(args, "review_policy_required", False))),
@@ -698,9 +700,18 @@ def _run(args, github, captures, *, token_input, publisher):
             snapshot = replace(pull, merge=observation["merge"])
             capture_options["queue_ref"] = observation["queue_ref"]
         if stream_pin is not None:
-            from .preflight_review_pull import open_pull_capture
-            receipt, evidence, diff = captures.enter_context(
-                open_pull_capture(github, snapshot, checkout, stream_pin))
+            from .preflight_review_pull import open_pull_capture, open_queue_capture
+            if run_id is None:
+                capture = open_pull_capture(github, snapshot, checkout, stream_pin)
+            else:
+                require(observation["observed_run_id"] == run_id and snapshot.merge == stream_pin,
+                        "streamed rehearsal requires the exact queue commit and observed run")
+                capture = open_queue_capture(github, pull, checkout, stream_pin, observation)
+            receipt, evidence, diff = captures.enter_context(capture)
+            if run_id is not None:
+                require(receipt.get("snapshot") == asdict(snapshot) and receipt.get("pull") == asdict(pull)
+                        and receipt.get("queue") == observation,
+                        "streamed capture differs from the observed merge group")
             tree, controls = receipt["tree"], receipt["protected_paths"]
             save(audit / "capture.json", encode(receipt))
         else:
@@ -809,6 +820,10 @@ def _run(args, github, captures, *, token_input, publisher):
         completed_at = datetime.now(timezone.utc).isoformat()
     execution, verdict = review_result(trace, binding, token, diff, evidence_files,
                                        policy_files=policy_files, history_files=history_files)
+    # A rehearsal has no subsequent check issuance. Validate its live
+    # target before retaining a result, including inconclusive verdicts.
+    if rehearsal and stream_pin is not None:
+        verify_fresh()
     decision = {"binding": binding, "execution": execution, "model": args.model,
                 "started_at": started_at, "completed_at": completed_at,
                 "trace_sha256": sha256(trace).hexdigest(), "decision": verdict["decision"],
@@ -824,7 +839,8 @@ def _run(args, github, captures, *, token_input, publisher):
     if verdict["decision"] != "approve":
         return {**result, "status": verdict["decision"], "findings": verdict["findings"], "rationale": verdict["rationale"]}
 
-    verify_fresh()
+    if not (rehearsal and stream_pin is not None):
+        verify_fresh()
     result["status"] = "protected-rehearsal" if rehearsal else "reviewed-locally"
     if args.app_id is not None:
         # A protected caller, not the reviewer, provides a short-lived installation token.
@@ -977,9 +993,10 @@ def main(argv=None):
     config.add_argument("--issuer-config", type=Path, help="protected issuer configuration, installation token read from stdin")
     config.add_argument("--rehearsal-config", type=Path, help="protected reviewer configuration without App access")
     args = parser.parse_args(argv)
-    if args.stream_selection is not None and (args.issuer_config or args.queue_admission or args.queue_run is not None
-            or args.revoke_only or args.mode == "review" and not args.rehearsal_config):
-        parser.error("--stream-selection is only for inspection or protected rehearsal of a test merge")
+    if args.stream_selection is not None and (args.issuer_config or args.queue_admission or args.revoke_only
+            or args.mode == "review" and not args.rehearsal_config
+            or args.queue_run is not None and (not args.rehearsal_config or args.queue_run <= 0)):
+        parser.error("--stream-selection requires test merge inspection or protected rehearsal without App access")
     if (args.revoke_only and args.expected_merge is None and args.expected_head is None
             or any(pin is not None and (not args.issuer_config or not re.fullmatch(r"[0-9a-f]{40}", pin))
                    for pin in (args.expected_merge, args.expected_head))

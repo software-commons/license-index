@@ -121,6 +121,22 @@ class StreamedQueueInspectionTests(unittest.TestCase):
         self.assertEqual(self.github.calls.count(DOMAIN_JOBS), 2)
         self.assertEqual(self.github.calls.count(SCES_JOBS), 2)
 
+    def test_queue_rehearsal_only_uses_observed_commit_and_installed_policy(self):
+        observed = preflight._queue_observation(self.github, PULL, 11)
+        with self.assertRaisesRegex(DataError, "unexpected GitHub merge group"):
+            with preflight.open_queue_capture(self.github, PULL, None, PULL.merge, observed):
+                self.fail("test merge must not substitute for a queue commit")
+        with self.assertRaises(TypeError):
+            with preflight.open_queue_capture(self.github, PULL, None, QUEUE_SHA, observed, proposed_parts=True):
+                self.fail("queue rehearsal must use the installed policy")
+        self.tree.assert_not_called()
+        with preflight.open_queue_capture(self.github, PULL, None, QUEUE_SHA, observed) as (receipt, _, _diff):
+            self.assertEqual(receipt["queue"], observed)
+            self.assertEqual(receipt["snapshot"]["merge"], QUEUE_SHA)
+            self.assertEqual(receipt["pull"]["merge"], PULL.merge)
+        self.capture.assert_called_once_with(None, PULL.base, QUEUE_SHA, check_selection=True)
+        self.assertEqual(self.github.calls.count(SCES_JOBS), 2)
+
     def test_queue_proposal_rechecks_the_observed_group_without_app_access(self):
         receipt = {"authoritative": False, "streams": {"patch": {"sha256": "digest"}},
                    "selection": {"proposed_parts": True, "policy_sha256": preflight.PROPOSED_PARTS_POLICY}}
