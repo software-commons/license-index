@@ -193,9 +193,18 @@ When Choose asks which situation applies, a number answers just the detail
 on screen. A line such as `scope 2  {"activity": "run", "material": "binary"}`
 offers a shortcut. Type `scope 2` only if **every** detail fits. For example,
 if you run source code instead, choose the activity alone and answer the
-material question separately. Choose offers the shortcut only when the
-eligible findings that mention that option agree on the complete set of
-details. You can still choose a different situation or say you are unsure.
+material question separately. Choose offers the unsuffixed shortcut only
+when all eligible findings for that option agree on the same details.
+When an activity has several recorded scopes, each combination has a
+separate number. For example, a menu might show
+
+    1. Copy
+       scope 1.1  {"activity": "copy", "material": "binary"}
+       scope 1.2  {"activity": "copy", "material": "source"}
+
+Enter `scope 1.2` to choose both copying and source material. Enter `1`
+to choose copying alone. Choose rejects `scope 1` here because it is
+ambiguous. You can still choose a different situation or say you are unsure.
 
 For more than ten scope values, Choose shows ten at a time. Use `/next`
 and `/prev` to turn pages. Try `/find AFL-3.0` to look up an identifier,
@@ -206,8 +215,10 @@ hidden pages. If you cannot tell which applies, choose “I'm not sure”.
 Applications can call `session.scope_sources(attribute_id, dimension)` to
 inspect the eligible editions behind each value for the current answer.
 
-JSON clients can display the optional `scope_choices` map on an applicability
-question. After the user confirms an exact combination, send a `revise`
+JSON clients can display the optional `scope_choices` map for single
+combinations and `scope_alternatives` for lists of exact combinations
+under each option. Each combination comes from one eligible finding.
+After the user confirms an exact combination, send a `revise`
 action for that attribute with its existing state and the chosen map entry
 as `context`. The shortcut preserves the requirement strength and conditions.
 It supplies no evidence of permission and applies only to that answer.

@@ -806,6 +806,8 @@ def _read_choose_question(session, question, count, qualification):
             query, offset = response[6:].strip().casefold(), 0
             continue
         number = response if response in options else response.removeprefix("scope ")
+        if response not in options and response.startswith("scope "):
+            number = number.partition(".")[0]
         if number.isascii() and number.isdecimal() and len(number) <= 32:
             if int(number) not in visible:
                 _print_line("Choose a displayed number. Use /find or /next to show more.")
@@ -816,13 +818,22 @@ def _read_choose_question(session, question, count, qualification):
         return response
 
 
+def _choose_scope_shortcuts(question):
+    """Use original option positions even when paged or labels look alike."""
+    shortcuts = {}
+    for index, value in enumerate(question["options"], 1):
+        single = question.get("scope_choices", {}).get(value)
+        entries = [(f"scope {index}", single)] if single else [
+            (f"scope {index}.{part}", scope)
+            for part, scope in enumerate(question.get("scope_alternatives", {}).get(value, ()), 1)]
+        for command, scope in entries:
+            if command not in question["options"]:
+                shortcuts.setdefault(index, {})[command] = scope
+    return shortcuts
+
+
 def _present_question(question, count, qualification, *, visible=None):
-    # Render each exact scope by its original option index. Sanitized option
-    # labels can coincide, so they cannot safely key a choice.
-    scopes = {index: question["scope_choices"][value]
-              for index, value in enumerate(question["options"], 1)
-              if value in question.get("scope_choices", {})
-              and f"scope {index}" not in question["options"]}
+    scopes = _choose_scope_shortcuts(question)
     question = _terminal_safe_data(question)
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
@@ -832,7 +843,7 @@ def _present_question(question, count, qualification, *, visible=None):
                         + ", ".join(question["skippable_dimensions"]))
     _print_line(question["question"])
     if scopes:
-        _print_line("Type a number for one detail, or the displayed 'scope N' for all details together.")
+        _print_line("Type a number for one detail or a displayed scope command for the exact combination.")
     if question.get("scoped_candidates") and question.get("kind") != "applicability":
         source = ("archived observations" if qualification == "archive-observation"
                   else "synthetic fixture facts" if qualification == "synthetic"
@@ -850,8 +861,8 @@ def _present_question(question, count, qualification, *, visible=None):
             rows = visible[number]
             names = ", ".join(row["name"] for row in rows[:2])
             _print_line("     " + names + (f" and {len(rows) - 2} more" if len(rows) > 2 else ""))
-        if number in scopes:
-            _print_line(f"     scope {number}  " + json.dumps(scopes[number], sort_keys=True))
+        for command, scope in scopes.get(number, {}).items():
+            _print_line(f"     {command}  " + json.dumps(scope, sort_keys=True))
 
 
 def _append_evaluated_evidence(lines, evidence, label):
@@ -2502,11 +2513,11 @@ def choose_command(catalog, args):
                     and question.get("skippable_dimensions")):
                 progress = session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
                 continue
-            if (question.get("scope_choices") and response.startswith("scope ")
+            if ((question.get("scope_choices") or question.get("scope_alternatives"))
+                    and response.startswith("scope ")
                     and response not in question["options"]):
-                number = response.removeprefix("scope ")
-                choices = {str(index): value for index, value in enumerate(question["options"], 1)}
-                scope = question["scope_choices"].get(choices.get(number))
+                scope = next((items[response] for items in _choose_scope_shortcuts(question).values()
+                              if response in items), None)
                 require(scope is not None, "choose a displayed scope number")
                 key = question["attribute_id"]
                 progress = session.revise(key, session.answers[key].state, context=scope)

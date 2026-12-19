@@ -1039,11 +1039,11 @@ class SelectionSession:
         return progress
 
     def _scope_choices(self, answer, dimension, options, pending, excluded):
-        """Offer a complete situation only when the displayed value has a single expansion."""
+        """Group exact findings by option without taking a product of their dimensions."""
         if (len(pending) < 2 or answer.context or answer.context_actions
                 or answer.applicability_confirmation or any(
                     key == answer.attribute_id for key, _ in self.context_skips)):
-            return {}
+            return {}, {}
         expansions = {}
         for candidate in self.snapshot.candidates:
             if candidate.kind != "license" or candidate.state != "active" or candidate.id in excluded:
@@ -1055,13 +1055,18 @@ class SelectionSession:
                 value = context.get(dimension)
                 if value not in options or _fact_outcome(fact, answer) == "inapplicable":
                     continue
-                # Even a narrower scope for this value makes the shortcut ambiguous.
-                if value in expansions and expansions[value] != context:
-                    expansions[value] = None
-                else:
-                    expansions[value] = context
-        return {value: dict(sorted(scope.items())) for value, scope in sorted(expansions.items())
-                if scope and len(scope) > 1}
+                expansions.setdefault(value, set()).add(tuple(sorted(context.items())))
+        single, alternatives = {}, {}
+        for value, contexts in sorted(expansions.items()):
+            complete = [dict(items) for items in sorted(contexts) if len(items) > 1]
+            if not complete:
+                continue
+            # Even a narrower scope makes the unsuffixed shortcut ambiguous.
+            if len(contexts) == 1:
+                single[value] = complete[0]
+            else:
+                alternatives[value] = complete
+        return single, alternatives
 
     def _next_applicability_question(self, records=None):
         self._check_progress_snapshot()
@@ -1091,7 +1096,7 @@ class SelectionSession:
                 pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
                                            len(item[1]), item[0]))
             choices = sorted(options)
-            scopes = self._scope_choices(answer, dimension, options, pending, excluded)
+            scopes, alternatives = self._scope_choices(answer, dimension, options, pending, excluded)
             actions = _applicability_actions(
                 self._context_values(attribute_id, ignore_context=True).get(dimension, options))
             labels = {value: _plain_context(value) for value in choices}
@@ -1119,6 +1124,7 @@ class SelectionSession:
                 },
                 "context_for": self.definitions[attribute_id].question,
                 **({"scope_choices": scopes} if scopes else {}),
+                **({"scope_alternatives": alternatives} if alternatives else {}),
             }
         return None
 

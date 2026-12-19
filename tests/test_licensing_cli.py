@@ -1883,8 +1883,8 @@ class LicensingCliTests(unittest.TestCase):
         pending, first = choose()
         self.assertEqual(pending["answers"][0]["context"], {})
         self.assertFalse(any("scope 13 " in line for line in first))
-        matched, lines = choose("scope 13", "/find edition 13", "1", "scope 13")
-        self.assertEqual(sum("Choose a displayed number" in line for line in lines), 2)
+        matched, lines = choose("scope 13", "scope 13.1", "/find edition 13", "1", "scope 13")
+        self.assertEqual(sum("Choose a displayed number" in line for line in lines), 3)
         self.assertTrue(any("Edition 13" in line for line in lines))
         self.assertEqual(matched["answers"][0]["context"], {"activity": "run-13", "material": "code"})
         paged, _ = choose("/find no-match", "/all", "/next", "/prev", "/next", "scope 13")
@@ -1928,6 +1928,16 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(pending["answers"][0]["context"], {})
         self.assertEqual(pending["next_question"]["scope_choices"],
                          {"run": {"activity": "run", "material": "binary"}})
+        self.assertEqual(pending["next_question"]["scope_alternatives"],
+                         {"copy": [{"activity": "copy", "material": "binary"},
+                                   {"activity": "copy", "material": "source"}]})
+        for number, material in enumerate(("binary", "source"), 1):
+            label = f"scope 1.{number}"
+            self.assertTrue(any(label in line and material in line for line in lines))
+            exact, _ = choose("mandatory permit", label, "done")
+            by_detail, _ = choose("mandatory permit", "copy", material, "done")
+            self.assertEqual(exact, by_detail)
+            self.assertEqual(exact["answers"][0]["context"], {"activity": "copy", "material": material})
         self.assertTrue(any('scope 2  {"activity": "run", "material": "binary"}' in line for line in lines))
         combined, _ = choose("permit", "y", "scope 2", "done")
         with patch("tools.licensing_cli._confirm_scoped_conflict", return_value=None) as confirm:
@@ -1941,7 +1951,7 @@ class LicensingCliTests(unittest.TestCase):
         separate, _ = choose("permit", "y", "run", "binary", "done")
         self.assertEqual(combined, separate)
         self.assertEqual(combined["answers"][0]["strength"], "mandatory")
-        for invalid in ("scope 1", "scope 42", "scope run"):
+        for invalid in ("scope 1", "scope 42", "scope run", "scope 1.0", "scope 1.3", "scope 2.1"):
             with self.assertRaisesRegex(DataError, "displayed scope"):
                 choose("permit", "y", invalid)
 
