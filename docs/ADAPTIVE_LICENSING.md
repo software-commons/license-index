@@ -457,6 +457,13 @@ Matching labels alone establish neither legal equivalence nor authorization to c
 
 ### Reviewing changes to a draft
 
+The interview can present categories in a different order from the saved
+specification. The CLI and API serialize them in the same order for the
+same knowledge revision and decisions. This keeps the ZIP digest and the
+existing-license comparison stable when you resume with different prompts.
+If you previewed a draft with an earlier CLI, preview it again before
+installing. A changed digest still prevents installation.
+
 Generate shows a warning when a decision introduces a new risk or changes the meaning of an existing warning. For example, omitting reinstatement and then omitting the entire termination category call for different reviews. Repeating the same choice leaves the current warning in the review without announcing it again. Asking to name a governing jurisdiction prompts a review of its potential effects for the offeror and recipients elsewhere. That prompt records uncertainty and supplies no conclusion about enforceability.
 
 ### Deliberate omissions

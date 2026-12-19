@@ -318,11 +318,15 @@ class GenerationSession:
                and all(isinstance(value, str) and value.strip()
                        for value in self.category_prompts.values()),
                "invalid category question prompts")
-        self.categories = tuple(self.category_prompts) + tuple(sorted(
-            defined_categories - self.category_prompts.keys(),
+        # Preserve the original API order for specifications and exact-match
+        # fingerprints. Presentation overrides affect only the interview.
+        self._spec_categories = tuple(sorted(
+            defined_categories,
             key=lambda category: (
                 min(item.complexity for item in self.definitions
                     if item.category == category), category)))
+        self.categories = tuple(self.category_prompts) + tuple(
+            category for category in self._spec_categories if category not in self.category_prompts)
         self.category_answers: dict[str, str] = {}
         self.answers: dict[str, dict] = {}
         self.variables: dict[str, str] = {}
@@ -1237,10 +1241,10 @@ class GenerationSession:
                 "context": dict(sorted(self.context.items())),
                 "category_decisions": [
                     {"category": category, "decision": self.category_answers[category]}
-                    for category in self.categories if category in self.category_answers],
+                    for category in self._spec_categories if category in self.category_answers],
                 "decisions": decisions,
                 "relationships": relationships,
-                "unanswered_categories": [category for category in self.categories
+                "unanswered_categories": [category for category in self._spec_categories
                                           if category not in self.category_answers]}
         skipped = sorted(key for key, record in records.items()
                          if record["decision"] == "no_preference")
@@ -1465,7 +1469,7 @@ class GenerationSession:
         # the interactive questionnaire. This also stabilizes review.json.
         risks.sort(key=lambda item: item["id"])
         return {"issues": issues, "risks": risks,
-                "unanswered_categories": [category for category in self.categories
+                "unanswered_categories": [category for category in self._spec_categories
                                           if category not in self.category_answers]}
 
     def checkpoint(self):
@@ -1557,7 +1561,7 @@ class GenerationSession:
             for key, value in row["parameters"].items():
                 lines.append(f"  {_summary_inline(key.replace('_', ' ').title())}: "
                              f"{_summary_inline(value)}")
-        for category in self.categories:
+        for category in self._spec_categories:
             if self.category_answers.get(category) == "explicit_absence":
                 lines.append(f"No provision requested for {_summary_inline(category.replace('_', ' '))}.")
         if specification.get("attestations"):

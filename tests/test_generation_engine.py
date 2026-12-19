@@ -3178,6 +3178,26 @@ class PackageTests(unittest.TestCase):
         current.answer("commercial_redistribution", "no_preference")
         return current
 
+    def test_prompt_order_changes_interview_but_not_specification_or_archive(self):
+        original = self.ready()
+        prompts = {key: f"Choose {key}?" for key in reversed(original.categories)}
+        options = dict(knowledge_revision=REVISION, allow_synthetic=True, category_prompts=prompts)
+        fresh = GenerationSession(definitions(), original.library, **options)
+        plain = session()
+        self.assertNotEqual(fresh.next_question()["id"], plain.next_question()["id"])
+        self.assertEqual(fresh.specification(), plain.specification())
+        self.assertEqual(fresh.analyze(), plain.analyze())
+        for key in ("warranty", "commercial"):
+            fresh.answer("category:" + key, "explicit_absence")
+            plain.answer("category:" + key, "explicit_absence")
+        self.assertEqual(fresh.package()["summary.txt"], plain.package()["summary.txt"])
+        restored = GenerationSession.from_checkpoint(
+            definitions(), original.library, original.checkpoint(), **options)
+        self.assertNotEqual(restored.categories, original.categories)
+        self.assertEqual(restored.package(), original.package())
+        self.assertEqual(restored.package_archive(allow_synthetic=True),
+                         original.package_archive(allow_synthetic=True))
+
     def test_ready_package_independent_of_answer_insertion_order(self):
         patent = AttributeDefinition(
             id="patent_grant", category="patent", complexity=1,
@@ -3370,6 +3390,11 @@ class PackageTests(unittest.TestCase):
         }
         current = self.ready(equivalences=[alternative])
         self.assertEqual(current.package()["existing_alternative"], alternative)
+        reordered = GenerationSession.from_checkpoint(
+            definitions(), current.library, current.checkpoint(),
+            knowledge_revision=REVISION, allow_synthetic=True,
+            category_prompts={key: f"Choose {key}?" for key in reversed(current.categories)})
+        self.assertEqual(reordered.package()["existing_alternative"], alternative)
         from tools.licensing_cli import _preview_generation, _generation_sections
         package = current.package()
         with patch("tools.licensing_cli._print_line") as display:
