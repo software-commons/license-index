@@ -6,6 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tools.index import execute, parser
+from tools.benchmark_compare import check_population
 from tools.licensing_cli import _comparison_passages, _legal_view, _pair_summary
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import Catalog, DataError, ROOT, encode
@@ -39,6 +40,16 @@ class CompareTests(TestCase):
             self.assertEqual(x["left"], y["right"])
             self.assertEqual(x["classification"], y["classification"])
         self.assertEqual(session.result(), before)
+
+    def test_population_checks_include_sparse_editions_and_exclude_unresolved_equivalence(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+            {"id": key, "name": key, "facts": {"use": "unresolved"} if key != "a" else {}}
+            for key in ("a", "b", "c")])
+        report = check_population(snapshot)
+        self.assertEqual(report["pairs"], 3)
+        self.assertEqual(report["comparisons"], 21)
+        self.assertEqual(report["classifications"], {"insufficient_evidence": 20, "unresolved": 1})
+        self.assertEqual(check_population(snapshot), report)
 
     def test_standalone_alias_and_unknown(self):
         with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):

@@ -56,6 +56,13 @@ clause IDs and additional effects of the grant alongside the comparison.
 The assessment does not assume that the context for constructing a draft
 also satisfies the conditions of a particular license.
 
+From a development checkout run `python -m tools.benchmark_compare --policy PATH`
+to check every unordered active pair in both orders. For an extracted
+bundle, use `--root BUNDLE` without a policy and treat the result as an
+archive observation. The check counts every attribute, compares both
+directions and rejects equivalence based on unresolved or absent evidence.
+It does not score legal accuracy.
+
 ## Commands
 
 From a source checkout with an active SCES publication, supply the exact pinned policy checkout:

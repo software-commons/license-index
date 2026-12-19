@@ -1,0 +1,71 @@
+"""Check structural Compare invariants over an entire local license inventory."""
+
+from collections import Counter
+from functools import lru_cache
+from itertools import combinations
+from pathlib import Path
+import argparse
+import json
+from time import perf_counter
+
+from .licensing_cli import load_knowledge
+from .records import Catalog, ROOT, require
+from .selection_engine import SelectionSession
+
+
+def check_population(snapshot, *, progress=None):
+    session = SelectionSession(snapshot)
+    ids = sorted(c.id for c in snapshot.candidates if c.state == "active" and c.kind == "license")
+    require(len(ids) == len(set(ids)) and len(ids) >= 2, "need distinct active licenses")
+    keys = [d.id for d in snapshot.definitions]
+    require(keys and len(set(keys)) == len(keys), "expected distinct attributes")
+    # Only this private session shares cell objects. Reports never mutate a cached profile.
+    session.inspect_profile = lru_cache(maxsize=len(ids))(session.inspect_profile)
+    totals = Counter()
+    for count, (left, right) in enumerate(combinations(ids, 2), 1):
+        forward = session.compare_profiles(left, right)
+        reverse = session.compare_profiles(right, left)
+        require(forward["left"] == reverse["right"] and forward["right"] == reverse["left"]
+                and not forward["same_edition"] and not reverse["same_edition"],
+                f"comparison identity mismatch for {left}, {right}")
+        require([r["attribute_id"] for r in forward["rows"]] == keys
+                and len(reverse["rows"]) == len(keys), f"incomplete inventory for {left}, {right}")
+        for row, other in zip(forward["rows"], reverse["rows"], strict=True):
+            require(row["left"] == other["right"] and row["right"] == other["left"]
+                    and row["attribute_id"] == other["attribute_id"]
+                    and row["classification"] == other["classification"]
+                    and row["comparison"] == other["comparison"],
+                    f"asymmetric comparison for {left}, {right}, {row['attribute_id']}")
+            if row["classification"] == "equivalent_findings":
+                for side in ("left", "right"):
+                    facts = row[side]["facts"]
+                    require(facts and all(f["state"] not in {"unresolved", "not_addressed", "inapplicable"}
+                                          for f in facts), "unresolved comparison called equivalent")
+        observed = Counter(row["classification"] for row in forward["rows"])
+        require(forward["classifications"] == reverse["classifications"] == observed,
+                "miscounted comparison classifications")
+        totals.update(observed)
+        if progress and count % 10000 == 0:
+            progress(count)
+    require(count == len(ids) * (len(ids) - 1) // 2 and sum(totals.values()) == count * len(keys),
+            "incomplete comparison population")
+    return {"revision": snapshot.revision, "qualification": snapshot.qualification,
+            "licenses": len(ids), "attributes": len(keys), "pairs": count,
+            "comparisons": sum(totals.values()), "classifications": dict(sorted(totals.items())),
+            "scope": "Structural checks only. No independent accuracy assessment."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--policy", type=Path, help="pinned SCES checkout for a source repository")
+    args = parser.parse_args()
+    snapshot, _ = load_knowledge(Catalog(args.root.resolve()), args.policy)
+    start = perf_counter()
+    report = check_population(snapshot)
+    report["seconds_after_loading"] = round(perf_counter() - start, 3)
+    print(json.dumps(report, sort_keys=True, indent=2))
+
+
+if __name__ == "__main__":
+    main()
