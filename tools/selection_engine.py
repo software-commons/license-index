@@ -1657,6 +1657,34 @@ class SelectionSession:
                                 "reactivated": sorted(revised.keys() - active.keys())})
         return conflicts, options
 
+    def _diagnose_tie(self, left_id, right_id):
+        """Explain one tied pair without granting a score to a missing answer."""
+        pair = self.compare_profiles(left_id, right_id)
+        active = self._active_answers()
+        states = {key: item.state for key, item in active.items()}
+        reasons = {}
+        for row in pair["rows"]:
+            key, kind = row["attribute_id"], row["classification"]
+            if row["relevance"] != "other":
+                if kind == "equivalent_findings":
+                    cause = "matching_evaluated_findings"
+                elif kind in {"insufficient_evidence", "unresolved"}:
+                    cause = "insufficient_evidence"
+                elif kind in {"conditional_difference", "scope_difference", "textual_treatment"}:
+                    cause = "scope_or_detail_review"
+                else:
+                    cause = "ranking_review"
+            elif kind in {"insufficient_evidence", "unresolved", "equivalent_findings"}:
+                continue
+            elif key in active:
+                cause = "no_preference"
+            elif self.definitions[key].applies(states, self.definitions):
+                cause = "unanswered_difference"
+            else:
+                cause = "outside_active_questions"
+            reasons.setdefault(cause, []).append(key)
+        return {"left": left_id, "right": right_id, "reasons": reasons}
+
     def _tie_comparison(self, leaders, active):
         """Pick an evidence contrast for inspection only, after ranking is final."""
         by_id = {item.id: item for item in self.snapshot.candidates}
@@ -1775,9 +1803,12 @@ class SelectionSession:
         # Keep inspection separate from the recommendation and from the
         # shared ranked records to which the CLI must not attach retrieval data.
         inspection = {}
+        if top_count > 1:
+            examples = contrast["examples"] if contrast else eligible[:2]
+            inspection["tie_diagnosis"] = self._diagnose_tie(examples[0]["id"], examples[1]["id"])
         if uncertain and len(front_runners) == 1:
-            inspection = {"leading_match": dict(front_runners[0]),
-                          "uncertainty_review": self._uncertainty_review(uncertain, active)}
+            inspection.update(leading_match=dict(front_runners[0]),
+                              uncertainty_review=self._uncertainty_review(uncertain, active))
         return {
             **self._progress(records),
             **inspection,

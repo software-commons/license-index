@@ -52,6 +52,20 @@ class CompareTests(TestCase):
             with self.assertRaises(DataError):
                 run("a", "unknown")
 
+    def test_tied_pair_distinguishes_missing_questions_from_skipped_differences(self):
+        session = SelectionSession(self.snapshot)
+        session.answer("same", "permit", strength="mandatory")
+        result = session.result()
+        self.assertFalse(result["unique"])
+        causes = result["tie_diagnosis"]["reasons"]
+        self.assertEqual(causes["matching_evaluated_findings"], ["same"])
+        self.assertIn("use", causes["unanswered_difference"])
+        session.answer("use", "no_preference")
+        session.answer("unknown", "permit")
+        causes = session.result()["tie_diagnosis"]["reasons"]
+        self.assertIn("use", causes["no_preference"])
+        self.assertIn("unknown", causes["insufficient_evidence"])
+
     def test_matching_range_required_for_legal_display(self):
         raw = b"prefix Original words suffix"
         package = {"rights": "example", "source": "publisher", "sha256": sha256(raw).hexdigest(),

@@ -39,6 +39,23 @@ Offsets are zero-based with an exclusive end. Use `--legal --json` for
 exact bytes encoded as UTF-8 text, document digests and rights references.
 When no passage can be verified, follow the listed source references.
 
+When several candidates share the highest rank, Choose reports the
+reasons for one example pair under `tie_diagnosis`. It separates missing
+evidence and open questions from topics you skipped, differences outside
+the active interview and matching findings on your answers. Wording or
+scope differences can call for finer questions. Different states at the
+same rank warrant a review of scoring. Neither observation on its own
+establishes a ranking bug. These diagnostics never select a winner.
+
+During Generate, type `compare MIT` or run
+`license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
+The comparison uses Choose's assessment of the existing edition against
+each explicit decision. For incomplete drafts `comparison_basis` is
+`intent_only`. With a rendered draft, inspect the text hash, matching
+clause IDs and additional effects of the grant alongside the comparison.
+The assessment does not assume that the context for constructing a draft
+also satisfies the conditions of a particular license.
+
 ## Commands
 
 From a source checkout with an active SCES publication, supply the exact pinned policy checkout:

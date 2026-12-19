@@ -19,7 +19,8 @@ from .clause_library import ClauseError, ClauseLibrary, _plain
 from .li_install import write_license
 from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, DEFAULT_DECISION_LABELS
 from .records import DataError, encode
-from .selection_engine import SelectionSession, _required_context
+from .selection_engine import (SelectionAnswer, SelectionSession, _evaluate_one,
+                               _question_direction, _required_context)
 
 
 class GenerationError(DataError):
@@ -1223,9 +1224,33 @@ class GenerationSession:
 
     def compare_profile(self, candidate_id):
         """Compare the current specification to one exact edition, even before completion."""
+        return self._compare_package(candidate_id, self.package())
+
+    def _compare_package(self, candidate_id, package):
         snapshot = self._comparison_snapshot()
         profile = SelectionSession(snapshot).inspect_profile(candidate_id)
-        return _compare_generation_profile(self.specification(), profile, snapshot.definitions)
+        candidate = next(item for item in snapshot.candidates if item.id == candidate_id)
+        report = _compare_generation_profile(package["license.json"], profile, snapshot.definitions)
+        rendered = package["LICENSE"] is not None
+        provenance = package["provenance.json"]
+        report.update(draft_status=package["status"], license_sha256=provenance["license_sha256"],
+                      comparison_basis="rendered_specification" if rendered else "intent_only")
+        for row in report["decisions"]:
+            key, state = row["attribute_id"], row["draft_decision"]
+            condition = row["draft_parameters"].get("condition")
+            answer = SelectionAnswer(key, state, "mandatory",
+                                     (condition,) if isinstance(condition, str) and condition else (),
+                                     direction=_question_direction(self.by_id[key]))
+            evaluation = _evaluate_one(candidate, answer, include_evidence=False)
+            row["comparison"] = evaluation["outcome"]
+            row["explanation"] = evaluation["reason"]
+            row["rendered_clauses"] = [
+                clause["id"] for clause in provenance["clauses"]
+                if rendered and (key, state) in self.library.clauses[clause["id"]]["expresses"]]
+        report["inherent_effects"] = [
+            risk for risk in package["review.json"]["risks"]
+            if rendered and risk["id"].startswith("grant-effect:")]
+        return report
 
     def specification(self):
         records = self._active_records()

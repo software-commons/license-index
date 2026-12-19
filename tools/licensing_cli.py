@@ -1174,6 +1174,18 @@ def _format_selection(result):
                     for evidence in evaluation["evidence"]:
                         _append_evaluated_evidence(lines, evidence, evidence_label)
     peers = result.get("best_supported", ())
+    if result.get("tie_diagnosis"):
+        diagnosis = result["tie_diagnosis"]
+        lines.append(f"One tied pair: {diagnosis['left']} and {diagnosis['right']}")
+        labels = {"matching_evaluated_findings": "Matching findings on your answers",
+                  "insufficient_evidence": "Insufficient evidence",
+                  "scope_or_detail_review": "Check conditions, wording and scope before distinguishing",
+                  "unanswered_difference": "Unanswered topics with different findings",
+                  "no_preference": "Different findings where you indicated no preference",
+                  "outside_active_questions": "Differences outside the active questions",
+                  "ranking_review": "Different recorded states at equal rank. Review how your choices were scored"}
+        for cause, keys in diagnosis["reasons"].items():
+            lines.append(labels[cause] + ": " + ", ".join(keys))
     contrast = result.get("tie_comparison")
     if contrast:
         key = contrast["attribute_id"]
@@ -2354,6 +2366,13 @@ def _format_generation_profile(comparison):
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
+    if view.get("license_sha256"):
+        lines.append(f"Rendered draft [{view['draft_status']}] SHA-256 {view['license_sha256']}")
+    else:
+        lines.append("Intent only. No license text was generated.")
+    lines.append("A match compares recorded terms. It does not establish legal equivalence or compliance.")
+    for effect in view.get("inherent_effects", ()):
+        lines.append("Additional effect of the generated grant: " + effect["message"])
     lines.extend(_text_option_lines(view))
     if view.get("question_vocabulary_qualification") == "frozen-source-unselected":
         lines.append("The question wording has no selected SCES claim of its own.")
@@ -2361,6 +2380,10 @@ def _format_generation_profile(comparison):
         lines.append("No explicit draft decisions to compare yet.")
     for row in view["decisions"]:
         lines.append(f"{row['question']} [{row['attribute_id']}]")
+        if "comparison" in row:
+            lines.append(f"  Existing edition [{row['comparison']}]: {row['explanation']}")
+        if row.get("rendered_clauses"):
+            lines.append("  Draft clauses: " + ", ".join(row["rendered_clauses"]))
         if "omitted_category" in row:
             lines.append(f"  You asked to omit the entire {row['omitted_category']} category.")
         parameters = row["draft_parameters"]
@@ -2426,6 +2449,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     from .generation_engine import GenerationError, GenerationSession
     expected = getattr(args, "expect_sha256", None)
     compare_id = getattr(args, "compare_profile", None)
+    if compare_id is not None:
+        compare_id = _edition_id(SelectionSession(snapshot), compare_id)
     if compare_id is not None and args.answers is None and not args.json:
         # Catch an invalid command-line ID before collecting interactive answers.
         SelectionSession(snapshot).inspect_profile(compare_id)
@@ -2578,7 +2603,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 return True
             if response.startswith("compare "):
                 try:
-                    report = session.compare_profile(response.split(maxsplit=1)[1])
+                    report = session.compare_profile(_edition_id(SelectionSession(snapshot),
+                                                                 response.split(maxsplit=1)[1]))
                     _attach_text_options(catalog, report, provenance)
                 except DataError as error:
                     _print_line("Cannot compare: " + str(error))
@@ -2703,7 +2729,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     if getattr(args, "find_terms", None) is not None:
         result["term_search"] = session.find_terms(args.find_terms)
     if compare_id is not None:
-        result["profile_comparison"] = session.compare_profile(compare_id)
+        result["profile_comparison"] = session._compare_package(compare_id, package)
         _attach_text_options(catalog, result["profile_comparison"], provenance)
     if args.write:
         target = args.archive if args.archive is not None else args.output
