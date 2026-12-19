@@ -183,7 +183,13 @@ class CompareTests(TestCase):
         partial["left"]["facts"][0].update(state="unresolved", projection={"source_predicate": "partial-coverage"})
         partial.update(classification="unresolved", attribute_id="network_source_offer")
         pair["rows"] = [rows["scope"], partial]
+        pair["context_comparisons"] = [{"topic": "organizational-scope", "classification": "textual_treatment"}]
+        for side in ("left", "right"):
+            pair[side]["context_terms"] = [{"topic": "organizational-scope", "statement": side,
+                                           "conditions": ["control"], "claim": {"id": side, "revision": 1}}]
         text = _pair_summary(pair)
+        self.assertIn("partial answer, broader effect unresolved", text)
+        self.assertLess(text.index("scope?"), text.index("Which affiliates"))
         self.assertLess(text.index("hosted version"), text.index("scope?"))
         self.assertIn("a (unresolved)", text)
         self.assertIn("different circumstances", text)

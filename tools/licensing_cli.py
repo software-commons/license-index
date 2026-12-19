@@ -1514,7 +1514,7 @@ def _provisional_pair(catalog, identifiers):
 
 _COMPARISON_LABELS = {
     "edition_label_only": "matching recorded terms apart from the edition label",
-    "scope_difference": "different situations assessed",
+    "scope_difference": "scope differs",
     "textual_treatment": "difference in wording or coverage",
     "unresolved": "effect unresolved",
     "insufficient_evidence": "insufficient evidence",
@@ -1579,6 +1579,7 @@ def _pair_summary(pair, *, detailed=False):
     detailed = detailed or focused is not None
     provisional = pair["knowledge_qualification"] == "provisional"
     topics = []
+    activity_notes = []
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
         lines.append("Provisional profile descriptions. Use --policy with the pinned checkout for selected evidence.")
@@ -1594,21 +1595,22 @@ def _pair_summary(pair, *, detailed=False):
             topics = sorted({t["topic"] for s in ("left", "right") for t in pair[s].get("context_terms", ())
                              if classifications.get(t["topic"]) != "equivalent_findings"})
             if topics:
-                lines.append("Additional terms depend on the activity. A missing finding leaves the other "
+                notes = lines if detailed else activity_notes
+                notes.append("Additional terms depend on the activity. A missing finding leaves the other "
                              "license unresolved on that point.")
                 if not detailed:
                     for topic in topics:
                         if topic not in _CONTEXT_QUESTIONS or classifications.get(topic) != "textual_treatment":
                             continue
-                        lines.append(_CONTEXT_QUESTIONS[topic])
+                        notes.append(_CONTEXT_QUESTIONS[topic])
                         for side in ("left", "right"):
                             for term in pair[side]["context_terms"]:
                                 if term["topic"] == topic:
                                     ref = term["claim"]
-                                    lines.append(f"  {pair[side]['name']} — {term['statement']} "
+                                    notes.append(f"  {pair[side]['name']} — {term['statement']} "
                                                  f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
-                        lines.append("The wording alone does not resolve the legal effect of an omission.")
-                    lines.append("Use --detailed for activity-specific terms and their limits.")
+                        notes.append("The wording alone does not resolve the legal effect of an omission.")
+                    notes.append("Use --detailed for activity-specific terms and their limits.")
                 else:
                     for topic in topics:
                         if topic in _CONTEXT_QUESTIONS:
@@ -1617,7 +1619,7 @@ def _pair_summary(pair, *, detailed=False):
                             terms = [t for t in pair[side].get("context_terms", ()) if t["topic"] == topic]
                             lines.extend(_inspection_lines({"name": pair[side]["name"], "context_terms": terms}))
         if not detailed and not pair["same_edition"] and any(pair[s].get("version_elections") for s in ("left", "right")):
-            lines.append("Check --detailed for notice-dependent version choices before switching versions.")
+            activity_notes.append("Check --detailed for notice-dependent version choices before switching versions.")
         if pair["knowledge_qualification"] == "archive-observation":
             lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
     if pair["same_edition"]:
@@ -1718,6 +1720,10 @@ def _pair_summary(pair, *, detailed=False):
             lines.extend(["", *delivery])
             continue
         label = _COMPARISON_LABELS.get(kind, kind.replace("_", " "))
+        if kind == "unresolved" and not provisional and any(
+                (fact.get("projection") or {}).get("source_predicate") == "partial-coverage"
+                for side in ("left", "right") for fact in row[side]["facts"]):
+            label = "partial answer, broader effect unresolved"
         if provisional and kind == "textual_treatment":
             label = "compare recorded descriptions"
         lines.append(f"\n{topic} [{label}{relevance}]")
@@ -1729,7 +1735,7 @@ def _pair_summary(pair, *, detailed=False):
                     lines.append(f"    {key_name}: " + json.dumps(request[key_name], ensure_ascii=False,
                                                                  sort_keys=True))
         if kind == "scope_difference" and not scope_warning:
-            lines.append("  The findings cover different circumstances. Check which apply before acting.")
+            lines.append("  The findings may cover different circumstances. Check where their conditions overlap.")
             scope_warning = True
         for side in ("left", "right"):
             name = pair[side]["name"]
@@ -1819,6 +1825,8 @@ def _pair_summary(pair, *, detailed=False):
                                              if term not in finding["statement"])
     for group in grouped.values():
         lines.extend(group)
+    if activity_notes:
+        lines.extend(["", *activity_notes])
     if not detailed and shown and not provisional:
         lines.append("Check --detailed for exact scope, conditions and limits.")
     if not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
