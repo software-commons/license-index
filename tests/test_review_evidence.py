@@ -693,7 +693,9 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                                "recorded": "2026-10-01T00:00:00Z"})
         base = self.commit({**archive, "sces/advisories/corrupt.json": advisory}, "seed malformed protected archive")
         candidate = self.commit(publication, "try a separate dataset bootstrap without a lineage pointer")
-        with self.assertRaisesRegex(DataError, "archived claims payload does not match the exact qualification artifact"):
+        mismatch = ("SCES claims artifact digest mismatch" if POLICY_DIGEST == PROPOSED_PARTS_POLICY
+                    else "archived claims payload does not match the exact qualification artifact")
+        with self.assertRaisesRegex(DataError, mismatch):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
 
     def test_pairs_reject_changed_claim_digest_shared_traces_and_shared_capture(self):
