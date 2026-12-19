@@ -604,6 +604,23 @@ class GenerationSession:
                 "linked_decisions": [{"attribute": key, "decision": value}
                                      for key, value in sorted(linked)]}
 
+    def _resolution_links(self, identifiers, *, dependent=None):
+        """Offer one shared wording choice for a skipped answer, never override explicit intent."""
+        targets = [self.by_id[key] for key in identifiers if key in self.by_id
+                   and self.answers.get(key, {}).get("decision") == "no_preference"
+                   and self.category_answers.get(self.by_id[key].category) == "specify"]
+        if not targets:
+            return {}
+        links = self._wording_links(targets).get("wording_links", ())
+        if len(links) != 1:
+            return {}
+        link, = links
+        proposed = {**self._effective_decisions(), link["attribute"]: link["decision"]}
+        if (not self.by_id[link["attribute"]].applies(proposed, self.by_id)
+                or (dependent and not self.by_id[dependent].applies(proposed, self.by_id))):
+            return {}
+        return {"linked_decisions": links}
+
     def next_question(self):
         """Select the next applicable question from the shared definitions."""
         self._require_selected_library()
@@ -611,7 +628,12 @@ class GenerationSession:
         structural = self._structural_issues()
         if structural:
             issue = structural[0]
+            links = {}
+            if issue["id"].startswith("inactive-dependent-"):
+                *parents, dependent = issue["question_ids"]
+                links = self._resolution_links(parents, dependent=dependent)
             return {"id": f"resolve:{issue['id']}", "kind": "resolution",
+                    **links,
                     "text": issue["message"], "question_ids": issue["question_ids"],
                     "options": ["revise", "remove"]}
         rules = self.library.matching_rules(self._rule_decisions(), context=self.context)
@@ -648,6 +670,7 @@ class GenerationSession:
                         triggers = [attribute for attribute, _ in rule["when"]]
                         return {"id": f"resolve:{rule['id']}:{identifier}",
                                 "kind": "resolution",
+                                **self._resolution_links([identifier]),
                                 "text": (rule["message"] + " You chose no preference. "
                                          "Set an explicit answer or revise the choice "
                                          "that requires it."),
@@ -1010,7 +1033,7 @@ class GenerationSession:
         """Try the current wording dependencies without committing any answers."""
         question = self.next_question() or {}
         linked = question.get("linked_decisions", ())
-        _check(question.get("kind") == "unsupported" and linked,
+        _check(question.get("kind") in {"unsupported", "resolution"} and linked,
                "The current question has no linked wording choices to preview.")
         required = {}
         categories = set()
@@ -1030,6 +1053,9 @@ class GenerationSession:
                 changes[key] = required[key]
         _check(changes, "The linked choices are already recorded. Review the remaining issues.")
         preview = self.preview_revisions(changes)
+        if question["kind"] == "resolution":
+            _check((preview["next_question"] or {}).get("id") != question["id"],
+                   "The proposed wording leaves this conflict unresolved.")
         _check(not preview["inactive_changes"],
                "Review the prerequisite questions before applying these linked choices.")
         return preview

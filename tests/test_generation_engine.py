@@ -1726,6 +1726,38 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertEqual(decisions["commercial_use"], "prohibit")
         self.assertEqual(decisions["commercial_redistribution"], "permit")
 
+    def test_linked_preview_resolves_skipped_prerequisite_and_required_answer(self):
+        combined = clause("combined", "Commercial use, redistribution and warranty.",
+                          [("commercial_use", "permit"), ("commercial_redistribution", "permit"),
+                           ("warranty", "require")], order=30)
+        rule = {"id": "require-warranty-answer", "version": "1.0.0",
+                "kind": "require_answer", "when": [{"attribute": "commercial_use", "decision": "permit"}],
+                "question_ids": ["warranty"], "message": "Choose the warranty treatment.",
+                "qualification": INTERACTION}
+        current = session(extra_clauses=[combined], rules=[rule])
+        current.answer("category:usage", "no_preference")
+        current.answer("category:commercial", "specify")
+        current.answer("category:warranty", "specify")
+        current.answer("commercial_use", "permit")
+        current.answer("commercial_redistribution", "permit")
+        current.answer("warranty", "require")
+        original = current.package()["LICENSE"]
+        self.assertTrue(original)
+        for key, value in (("commercial_use", "permit"), ("warranty", "require")):
+            current.revise(key, "no_preference")
+            before = current.checkpoint()
+            question = current.next_question()
+            self.assertEqual(question["kind"], "resolution")
+            link, = question["linked_decisions"]
+            self.assertEqual(link["attribute"], key)
+            self.assertTrue(link["linked_to"])
+            preview = current.preview_linked_decisions()
+            self.assertEqual(preview["changes"], {key: value})
+            self.assertEqual(current.checkpoint(), before)
+            self.assertIsNone(current.package()["LICENSE"])
+            current.apply_revisions(preview["changes"])
+            self.assertEqual(current.package()["LICENSE"], original)
+
     def test_required_followup_can_reopen_skipped_category(self):
         rule = {"id": "require-warranty-answer", "version": "1.0.0",
                 "kind": "require_answer", "when": [{"attribute": "usage", "decision": "permit"}],
@@ -1744,6 +1776,7 @@ class QuestionnaireTests(unittest.TestCase):
         resolution = current.next_question()
         self.assertEqual(resolution["kind"], "resolution")
         self.assertEqual(resolution["question_ids"], ["warranty", "usage"])
+        self.assertNotIn("linked_decisions", resolution)
         self.assertIn("no preference", resolution["text"])
         current.revise("usage", "no_preference")
         self.assertFalse(any(issue.get("id") == "require-warranty-answer"

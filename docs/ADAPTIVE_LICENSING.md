@@ -1003,8 +1003,15 @@ editing your draft. You can test several choices together, for example
 tries the choices in order and shows the next question or unresolved
 problem, risk notices and effects on earlier answers. You can also call
 `GenerationSession.preview_revisions` with an ordered mapping of choices.
-When Generate lists terms linked to an unsupported choice, type
+When Generate lists terms linked to an unsupported choice or a
+required decision you skipped, type
 `check linked` or call `GenerationSession.preview_linked_decisions()`.
+For a skipped prerequisite or required answer, Generate offers this
+shortcut only when the applicable wording identifies one shared choice.
+For instance, a decision to share modifications can become inactive
+after you skip the modification question. Check whether the proposed
+permission restores your earlier answer. You can always revise the
+dependent choice instead.
 This previews the listed decisions together. It can reopen a category you
 skipped or deliberately omitted. Review the choices it would replace,
 any answers it would restore, and the next question before accepting.
