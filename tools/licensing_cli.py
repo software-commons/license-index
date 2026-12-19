@@ -504,10 +504,9 @@ def load_knowledge(catalog, policy):
     # the selected-claim, entity, and question-reference gates on every
     # assembled clause/rule before accepting or rebundling observations.
     from .clause_library import ClauseLibrary
-    checked_library = ClauseLibrary(decode(clause_bytes),
-                                    selected_claims=selected_claims,
-                                    eligible_entities=entities)
-    checked_library.validate_rule_references(definitions)
+    ClauseLibrary.validate_archive(decode(clause_bytes), definitions,
+                                   selected_claims=selected_claims,
+                                   eligible_entities=entities)
     catalog_revision = decode(clause_header)["knowledge_revision"]
     require(catalog_revision == decode(bindings_raw).get("knowledge_revision"),
             "offline frozen catalog revision mismatch")

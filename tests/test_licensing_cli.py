@@ -40,6 +40,20 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_archive_validation_checks_inventory_and_vocabulary_without_retaining_library(self):
+        data = {"schema_version": "1.0.0", "knowledge_revision": "archive-test"}
+        options = {"selected_claims": [], "eligible_entities": []}
+        with patch("tools.clause_library._freeze", side_effect=AssertionError):
+            self.assertIsNone(ClauseLibrary.validate_archive(data, (), **options))
+        question = SimpleNamespace(id="usage")
+        with self.assertRaisesRegex(DataError, "duplicate attributes"):
+            ClauseLibrary.validate_archive(data, [question, question], **options)
+        rule = {"kind": "claim", "id": "rule", "revision": 1, "predicate": "rule-composition"}
+        with self.assertRaisesRegex(DataError, "omits or duplicates"):
+            ClauseLibrary.validate_archive(data, (), selected_claims=[rule], eligible_entities=[])
+        with self.assertRaisesRegex(DataError, "duplicate selected inventory"):
+            ClauseLibrary.validate_archive(data, (), selected_claims=[rule, rule], eligible_entities=[])
+
     def test_save_and_resume_draft_without_overwriting_or_trusting_extra_fields(self):
         from tools.li_install import InstallError
         snapshot = KnowledgeSnapshot.from_fixture(

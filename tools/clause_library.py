@@ -176,6 +176,24 @@ class ClauseLibrary:
         object.__setattr__(self, name, value)
 
     def __init__(self, data: Mapping, *, selected_claims=(), eligible_entities=(), synthetic=False):
+        self._load_checked(data, selected_claims, eligible_entities, synthetic)
+        self.selected_claims = _freeze(self.selected_claims)
+        self.eligible_entities = _freeze(self.eligible_entities)
+        self.clauses = _freeze(self.clauses)
+        self.rules = _freeze(self.rules)
+        self.equivalences = _freeze(self.equivalences)
+        self._sealed = True
+
+    @classmethod
+    def validate_archive(cls, data, definitions, *, selected_claims, eligible_entities):
+        """Check a local decode without retaining a second frozen inventory."""
+        # This temporary object never escapes into a composition session.
+        # Every usable library still goes through __init__ and is sealed.
+        temporary = cls.__new__(cls)
+        temporary._load_checked(data, selected_claims, eligible_entities, False)
+        temporary.validate_rule_references(definitions)
+
+    def _load_checked(self, data, selected_claims, eligible_entities, synthetic):
         selected_claims = tuple(selected_claims)
         eligible_entities = tuple(eligible_entities)
         self.selected_claims_digest = selected_inventory_digest(selected_claims, claims=True)
@@ -218,12 +236,6 @@ class ClauseLibrary:
                    "clause library omits or duplicates a selected composition rule")
         self.equivalences = tuple(self._validate_equivalence(row)
                                   for row in data.get("equivalences", ()))
-        self.selected_claims = _freeze(self.selected_claims)
-        self.eligible_entities = _freeze(self.eligible_entities)
-        self.clauses = _freeze(self.clauses)
-        self.rules = _freeze(self.rules)
-        self.equivalences = _freeze(self.equivalences)
-        self._sealed = True
 
     def _selected(self, ref, label, *, role=None, target=None, subject=None):
         key = _claim_ref_key(ref)
