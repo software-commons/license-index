@@ -193,6 +193,39 @@ class InherentPermissionTests(unittest.TestCase):
         current.answer("usage", "permit")
         return current
 
+    def test_choose_review_links_direct_and_inherent_decisions_to_one_rendered_unit(self):
+        from tools.selection_engine import SelectionSession
+        from tools.licensing_cli import _format_selection_review
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [{"id": "a", "name": "A", "facts": {}}],
+                                                   revision=REVISION)
+        session = GenerationSession(snapshot, self.example().library, allow_synthetic=True)
+        choose = SelectionSession(snapshot)
+        choose.answer("usage", "prohibit", strength="mandatory")
+        choose.answer("commercial_use", "permit")
+        session.answer("category:usage", "specify")
+        session.answer("usage", "permit")
+        pending = session.review_selection(choose)
+        self.assertIn("Intent only", _format_selection_review(pending))
+        self.assertNotIn("decision_clauses", pending["decisions"][0])
+        self.assertEqual(pending["draft_evidence"], [])
+        session.answer("category:commercial", "no_preference")
+        session.answer("category:warranty", "no_preference")
+        review = session.review_selection(choose)
+        direct, indirect = review["decisions"]
+        self.assertEqual(direct["decision_clauses"], ["broad"])
+        self.assertNotIn("rendered_permission", direct)
+        self.assertNotIn("decision_clauses", indirect)
+        self.assertEqual(indirect["rendered_clauses"], ["broad"])
+        unit, = review["draft_evidence"]
+        comparison = session.compare_profile("a")
+        self.assertEqual(comparison["draft_evidence"], [unit])
+        self.assertEqual(comparison["decisions"][0]["rendered_clauses"], direct["decision_clauses"])
+        text = _format_selection_review(review)
+        self.assertIn("differs from your Choose answer", text)
+        self.assertEqual(text.count("Wording in LICENSE — broad"), 2)
+        self.assertEqual(text.count(unit["rendered_sha256"]), 1)
+        self.assertNotIn(unit["rendered_text"], text)  # Full LICENSE accompanies the review.
+
     def test_choose_reminder_flags_a_rendered_grant_even_when_the_category_was_skipped(self):
         from tools.selection_engine import SelectionSession
         from tools.licensing_cli import _format_selection_review

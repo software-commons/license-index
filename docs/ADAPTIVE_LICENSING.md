@@ -871,6 +871,13 @@ Inactive answers are listed separately and no-preference responses are skipped.
 The review never supplies draft answers, scope, variables or declarations.
 It stays outside the generated ZIP.
 
+For each explicit draft decision, follow `decision_clauses` to the
+matching entries in `draft_evidence`. These links use the same attribute
+and decision mappings as `--compare-profile`. The terminal identifies
+each linked passage by clause version, digest and byte range in the
+accompanying `LICENSE`.
+When generation withholds the text, the review compares intentions only.
+
 A draft choice can remain `open` even when a broader rendered grant
 includes that use. For example, compare a Choose requirement against
 hosted use with a draft that skips the hosting question. If the selected

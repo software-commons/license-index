@@ -1325,6 +1325,16 @@ class GenerationSession:
             return []
         return [risk for risk in package["review.json"]["risks"] if risk["id"].startswith("grant-effect:")]
 
+    def _rendered_expressions(self, package):
+        """Index emitted clauses by exact attribute and decision in document order."""
+        links = {}
+        if package["LICENSE"] is not None:
+            for item in package["provenance.json"]["clauses"]:
+                identifier = item["id"]
+                for key, state in self.library.clauses[identifier]["expresses"]:
+                    links.setdefault((key, state), []).append(identifier)
+        return links
+
     def _review_selection(self, selection, package):
         snapshot = self._comparison_snapshot()
         _check(isinstance(selection, SelectionSession) and selection.snapshot is snapshot,
@@ -1333,6 +1343,7 @@ class GenerationSession:
         spec = package["license.json"]
         draft = {row["attribute"]: row for row in _draft_comparison_choices(spec, snapshot.definitions)}
         effects = self._rendered_effects(package)
+        expressions = self._rendered_expressions(package)
         linked = set()
         rows = []
         for answer in saved["answers"]:
@@ -1346,17 +1357,22 @@ class GenerationSession:
                       "different_label" if decision != answer["state"] else
                       "same_label")
             wording = {}
+            direct = expressions.get((key, decision), [])
+            if direct:
+                wording["decision_clauses"] = direct
+                linked.update(direct)
             grants = [effect for effect in effects if effect["attribute"] == key]
             if grants:
                 ids = [item["id"] for item in package["provenance.json"]["clauses"]
                        if key in self.library.clauses[item["id"]]["inherent_permissions"]]
                 _check(ids, "rendered permission has no supporting clause")
                 linked.update(ids)
-                wording = {"rendered_permission": "permit", "rendered_clauses": ids,
-                           "grant_effects": deepcopy(grants),
-                           "permission_review": ("same_label" if answer["state"] == "permit" else
-                                                 "review_conditions" if answer["state"] == "conditional" else
-                                                 "different_label")}
+                wording.update({
+                    "rendered_permission": "permit", "rendered_clauses": ids,
+                    "grant_effects": deepcopy(grants),
+                    "permission_review": ("same_label" if answer["state"] == "permit" else
+                                          "review_conditions" if answer["state"] == "conditional" else
+                                          "different_label")})
             rows.append({"attribute_id": key, "category": definition.category,
                          "question": definition.question, "strength": answer["strength"],
                          "requested": answer["state"], "conditions": answer["conditions"],
@@ -1429,6 +1445,7 @@ class GenerationSession:
         report.update(draft_status=package["status"], license_sha256=provenance["license_sha256"],
                       comparison_basis="rendered_specification" if rendered else "intent_only")
         report["draft_evidence"] = self._draft_evidence(package)
+        expressions = self._rendered_expressions(package)
         report["effect_limit"] = (
             "The comparison tests your choices against existing terms. It does not establish "
             "the legal effect of the draft or whether it can replace the existing license.")
@@ -1506,9 +1523,7 @@ class GenerationSession:
                         row["edition_conditional_terms"].append({
                             "claim": option["claim"], "direction": answer.direction,
                             "conditions": action["conditions"], "context": action["context"]})
-            row["rendered_clauses"] = [
-                clause["id"] for clause in provenance["clauses"]
-                if rendered and (key, state) in self.library.clauses[clause["id"]]["expresses"]]
+            row["rendered_clauses"] = expressions.get((key, state), [])
         return report
 
     def specification(self):

@@ -4003,21 +4003,30 @@ def _selection_reminder(row):
 def _format_selection_review(review):
     review = _terminal_safe_data(review)
     lines = [review["note"]]
-    if review.get("draft_evidence"):
+    if not review.get("license_sha256"):
+        lines.append("Intent only. No license text was generated.")
+    if review.get("draft_context") or review.get("draft_evidence"):
         lines.append("Compare the requested scope with the draft scope: "
                      + json.dumps(review["draft_context"], sort_keys=True, ensure_ascii=False))
     for row in review["decisions"]:
         label = row["draft_decision"] or "open"
+        if row["draft_parameters"]:
+            label += " " + json.dumps(row["draft_parameters"], sort_keys=True, ensure_ascii=False)
         if not row.get("rendered_permission"):
             lines.append(f"{_selection_reminder(row)} → draft {label}")
-            continue
-        lines.append(f"{_selection_reminder(row)} → draft choice {label}, rendered grant permits this use.")
-        if row["permission_review"] == "different_label":
-            lines.append("  The permission differs from your Choose request. Review the grant before adopting it.")
-        elif row["permission_review"] == "review_conditions":
-            lines.append("  Check whether the grant includes your requested conditions.")
-        for effect in row["grant_effects"]:
-            lines.append("  " + effect["message"])
+        else:
+            lines.append(f"{_selection_reminder(row)} → draft choice {label}, rendered grant permits this use.")
+            if row["permission_review"] == "different_label":
+                lines.append("  The permission differs from your Choose request. Review the grant before adopting it.")
+            elif row["permission_review"] == "review_conditions":
+                lines.append("  Check whether the grant includes your requested conditions.")
+            for effect in row["grant_effects"]:
+                lines.append("  " + effect["message"])
+        if row["status"] == "different_label":
+            lines.append("  The draft decision differs from your Choose answer.")
+        links = dict.fromkeys([*row.get("decision_clauses", ()), *row.get("rendered_clauses", ())])
+        if links:
+            lines.append("  Wording in LICENSE — " + ", ".join(links))
     for unit in review.get("draft_evidence", ()):
         span = unit["license_utf8_range"]
         lines.append(f"  {unit['id']}@{unit['version']} in LICENSE, UTF-8 bytes "
