@@ -3203,8 +3203,10 @@ def choose_command(catalog, args):
                         details = ", ".join(f"{k} = {v}" for k, v in group["context"].items())
                         keys = ", ".join(a["attribute_id"] for a in group["answers"])
                         _print_line(f"  apply scope {number} · {details} · {keys}")
-                response = _read_line("Type 'review scope' to refine your answers, revise an answer, or type 'done':")
-                if response.startswith("apply scope "):
+                _print_line("Answer the question below to continue individually, or type 'done'.")
+                response = _read_choose_question(session, question, progress["candidate_count"],
+                                                 snapshot.qualification)
+                if response.startswith("apply scope ") and response not in question["options"]:
                     choice = next((g for i, g in enumerate(shared, 1) if response == f"apply scope {i}"), None)
                     if choice is None:
                         _print_line("Choose a displayed scope number. No answers changed.")
@@ -3212,10 +3214,9 @@ def choose_command(catalog, args):
                         progress = session.apply_shared_scope(choice)
                         _print_line(f"{progress['candidate_count']} candidates remain.")
                     continue
-                if response == "unsure listed" and groups:
+                if response == "unsure listed" and groups and response not in question["options"]:
                     progress = session.leave_scope_uncertain(groups)
                     continue
-                question = None
             elif question is not None:
                 response = _read_choose_question(session, question, progress["candidate_count"],
                                                  snapshot.qualification)
@@ -3329,6 +3330,8 @@ def choose_command(catalog, args):
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
             require(question is not None, "type revise, remove, or done")
+            if question.get("kind") == "applicability":
+                session.topics_first = False
             if (response == "skip scope" and response not in question["options"]
                     and question.get("skippable_dimensions")):
                 progress = session.skip_scope(question["attribute_id"], question["skippable_dimensions"])

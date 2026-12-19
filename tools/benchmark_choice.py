@@ -6,7 +6,7 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-from .licensing_cli import load_knowledge
+from .licensing_cli import _choose_scope_shortcuts, load_knowledge
 from .records import Catalog, decode, require
 from .selection_engine import SelectionSession
 
@@ -35,8 +35,9 @@ def _fixed_question(session):
     return session._next_applicability_question() if session.topics_first and topic is None else topic
 
 
-def _run(snapshot, target, *, fixed=False, desired=None):
+def _run(snapshot, target, *, fixed=False, desired=None, shared=False):
     session = SelectionSession(snapshot)
+    session.topics_first = shared
     seen = set()
     trace = []
     progress = session.progress()
@@ -44,6 +45,21 @@ def _run(snapshot, target, *, fixed=False, desired=None):
         question = _fixed_question(session) if fixed else progress["next_question"]
         if question is None:
             break
+        if session.topics_first and question.get("kind") == "applicability":
+            # The checklist may resolve a later topic before the current one.
+            # Only accept whole offers that match every individual answer.
+            group = next((g for g in session.shared_scopes()
+                          if all(desired.get(a["attribute_id"]) == g["context"] for a in g["answers"])), None)
+            if group:
+                before = progress["candidate_count"]
+                progress = session.apply_shared_scope(group)
+                trace.append({"question": "apply_shared_scope", "before": before,
+                              "after": progress["candidate_count"], "combined_scope": True,
+                              "attributes": [a["attribute_id"] for a in group["answers"]], "followups": []})
+                continue
+            # The checklist displays this question directly. Entering an
+            # individual answer returns the interview to immediate scope.
+            session.topics_first = False
         key = question["id"]
         require(key not in seen, f"repeated question without a revision: {key}")
         seen.add(key)
@@ -54,7 +70,8 @@ def _run(snapshot, target, *, fixed=False, desired=None):
             attribute = question["attribute_id"]
             dimension = question["dimension"]
             context = desired.get(attribute) if desired else None
-            if context and context in question.get("scope_choices", {}).values():
+            if context and any(context in commands.values()
+                               for commands in _choose_scope_shortcuts(question).values()):
                 progress = session.revise(attribute, session.answers[attribute].state, context=context)
                 combined = True
             else:
@@ -85,10 +102,11 @@ def _run(snapshot, target, *, fixed=False, desired=None):
                "top_tie": result["top_evidence_tie_count"],
                "no_reduction": sum(row["before"] == row["after"] for row in trace),
                "trace": trace}
+    summary["shared_groups"] = sum(t["question"] == "apply_shared_scope" for t in trace)
     return session, result, summary
 
 
-def measure(snapshot, identifiers):
+def measure(snapshot, identifiers, *, topics_first=False):
     targets = {row.id: row for row in snapshot.candidates if row.kind == "license" and row.state == "active"}
     require(identifiers and len(set(identifiers)) == len(identifiers) and set(identifiers) <= targets.keys(),
             "supply distinct active license candidate IDs")
@@ -104,11 +122,18 @@ def measure(snapshot, identifiers):
             replay, result, run[paired] = _run(snapshot, target, fixed=fixed, desired=desired)
             require(result == baseline and replay.inspect_candidates() == original.inspect_candidates(),
                     f"{mode} scope shortcut changed the outcome for {identifier}")
+            if topics_first:
+                label = "fixed_shared" if fixed else "shared"
+                grouped, outcome, run[label] = _run(snapshot, target, fixed=fixed, desired=desired, shared=True)
+                require(outcome == baseline and grouped.checkpoint() == original.checkpoint()
+                        and grouped.inspect_candidates() == original.inspect_candidates(),
+                        f"{mode} shared scope changed the outcome for {identifier}")
         runs.append(run)
 
     def metrics(field):
         totals = {}
-        for mode in ("fixed", "fixed_combined", "adaptive", "combined"):
+        modes = ("fixed", "fixed_combined", "adaptive", "combined")
+        for mode in modes + (("fixed_shared", "shared") if topics_first else ()):
             counts = [run[mode][field] for run in runs]
             totals[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts)}
         return totals
@@ -116,9 +141,11 @@ def measure(snapshot, identifiers):
             "method": "Scripted preferences from target facts. No mandatory exclusions. "
                       "Combined replay accepts only identical complete contexts. "
                       "Answer prompts include conditions and strength, excluding navigation and edits. "
+                      "The checklist accepts an individual answer directly. No final exit prompt. "
                       "An unchanged count can conceal ranking changes. No accuracy inference.",
             "population": len(targets), "metrics": metrics("questions"),
             "answer_prompts": metrics("answer_prompts"), "runs": runs,
+            "shared_groups": metrics("shared_groups"),
             "seconds_after_loading": round(perf_counter() - started, 3)}
 
 
@@ -288,8 +315,6 @@ def main():
     parser.add_argument("--references", type=Path, help="Verdicts by scenario name and canonical ID")
     parser.add_argument("identifiers", nargs="*")
     args = parser.parse_args()
-    if args.topics_first and not args.scenarios:
-        parser.error("--topics-first requires --scenarios")
     if args.group_unsure and not args.scenarios:
         parser.error("--group-unsure requires --scenarios")
     if args.group_topics and not args.scenarios:
@@ -303,7 +328,7 @@ def main():
     snapshot, _ = load_knowledge(Catalog(args.root.resolve()), args.policy.resolve())
     report = (measure_scenarios(snapshot, decode(args.scenarios.read_bytes()), group_unsure=args.group_unsure,
                                 group_topics=args.group_topics, references=references, topics_first=args.topics_first)
-              if args.scenarios else measure(snapshot, args.identifiers))
+              if args.scenarios else measure(snapshot, args.identifiers, topics_first=args.topics_first))
     print(json.dumps(report, sort_keys=True, indent=2))
 
 

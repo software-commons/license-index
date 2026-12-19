@@ -1170,6 +1170,21 @@ are test inputs. You can substitute any distinct active license IDs.
 
     python -m tools.benchmark_choice --policy PATH 6d40c30920c5434180c57b6427650087 54669bcd564c48e2a4dbabb63ab115c5 1714ff59fbf8472db36867fe95786a84 ed95cce572984c37890bb865b3293f2c 776a6840a9d64289bc4b401c9f312d5f 06d8684d0aea42dc8c2e8cb2a5596a91 b5637aa8d18240e887bd6455580309b6
 
+Add `--topics-first` to the candidate-ID benchmark to include
+`fixed_shared` and `shared` alongside the ordinary and combined runs.
+The benchmark replays each interview's exact contexts. It uses an
+offered group only when every listed answer has that recorded context.
+It checks the final saved inputs, candidate assessments and recommendation
+against individual entry in the same question order.
+
+`answer_prompts` counts answer entries, including separate strength and
+condition prompts. `shared_groups` counts accepted group offers.
+These scripted counts assume
+the desired menu entry is known. They exclude paging, search, edits and
+the final exit command. Compare `shared` with `combined` for the incremental
+effect of grouping. Both can use numbered scope alternatives. A shorter
+checklist alone does not demonstrate a shorter interview.
+
 When no question separates the remaining editions, Choose lists optional
 requirements. Use `ask ATTRIBUTE` to check one or `done` to finish. For
 example, a prohibition can rule out every edition even when they all grant
@@ -1226,7 +1241,8 @@ requirement and strength. If every listed detail is unknown, type
 `unsure listed` to record just those skips. This preserves your selected
 values and any earlier rejection of specific options. The affected
 findings remain uncertain. If you can answer even one of these questions,
-use `review scope` instead.
+answer the first displayed question directly. This resumes individual
+questions without a separate command. You can still type `review scope`.
 
 When two or more open answers share a complete recorded scope, the
 checklist offers `apply scope N`. Read the dimensions and the list of

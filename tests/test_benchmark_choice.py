@@ -8,6 +8,36 @@ from tools.selection_engine import SelectionSession
 
 
 class ChoiceBenchmarkTests(TestCase):
+    def test_shared_scope_replay_returns_directly_to_individual_interview(self):
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1, ("permit", "prohibit", "no_preference"))
+                            for k in ("first", "second", "third"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "target", "name": "Target", "facts": {
+                k: {"state": "permit", "applicability": {"activity": "run" if k == "first" else "copy"}}
+                for k in ("first", "second", "third")}}])
+        report = measure(snapshot, ["target"], topics_first=True)
+        for mode in ("shared", "fixed_shared"):
+            run = report["runs"][0][mode]
+            self.assertEqual(run["shared_groups"], 1)
+            self.assertEqual(run["answer_prompts"], 8)
+            self.assertEqual(run["trace"][-2]["attributes"], ["second", "third"])
+            self.assertEqual(run["trace"][-1]["question"], "first.context.activity")
+            self.assertEqual(report["answer_prompts"][mode]["median"], 8)
+
+    def test_alternative_scope_shortcut_counts_only_exact_displayed_context(self):
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1, ("permit", "prohibit", "no_preference"))
+                            for k in ("first", "second"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": name, "name": name, "facts": {
+                k: {"state": "permit", "applicability": {"activity": "copy", "material": name}}
+                for k in ("first", "second")}} for name in ("source", "binary")])
+        report = measure(snapshot, ["binary"], topics_first=True)
+        for mode in ("combined", "fixed_combined"):
+            self.assertEqual(report["answer_prompts"][mode]["total"], 6)
+        for mode in ("shared", "fixed_shared"):
+            self.assertEqual(report["answer_prompts"][mode]["total"], 5)
+            self.assertEqual(report["runs"][0][mode]["shared_groups"], 1)
+
     def test_topics_first_keeps_scope_pending_and_rechecks_surviving_candidates(self):
         definitions = tuple(AttributeDefinition(k, "sample", k, 1,
                             ("permit", "prohibit", "no_preference")) for k in ("a", "b"))
