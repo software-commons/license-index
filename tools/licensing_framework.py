@@ -7,6 +7,7 @@ explicitly tagged, selected claims; it never infers normative meaning from prose
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from collections import deque
 from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
@@ -730,6 +731,14 @@ class KnowledgeSnapshot:
     _validated_export: bool = field(default=False, init=False, repr=False, compare=False)
     _validated_claims_digest: str | None = field(default=None, init=False, repr=False, compare=False)
     _validated_entities_digest: str | None = field(default=None, init=False, repr=False, compare=False)
+    _selected_deadline: datetime | None = field(default=None, init=False, repr=False, compare=False)
+
+    def require_current_selection(self):
+        """A pinned export can outlive the selected claims in an interactive session."""
+        if self._selected_deadline is not None:
+            require(datetime.now(timezone.utc) <= self._selected_deadline,
+                    "Selected evidence has passed its revalidation deadline. "
+                    "Reload a current, validated selection before continuing.")
 
     def __post_init__(self):
         object.__setattr__(self, "definitions", tuple(self.definitions))
@@ -1271,6 +1280,24 @@ class KnowledgeSnapshot:
                        qualification, report.get("source_commit"),
                        question_vocabulary_qualification)
         if qualification == "selected-sces":
+            # The pinned validator checks the full registry at load time.
+            # Only the selected claims travel with this projection. Never
+            # take a deadline from an archive manifest or saved answers.
+            earliest = None
+            for item in export["claims"]:
+                claim = item.get("claim", item)
+                if "revalidation" in claim:
+                    review = claim["revalidation"]
+                    due = review.get("due") if isinstance(review, Mapping) else None
+                    require(isinstance(due, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", due),
+                            "invalid selected evidence revalidation deadline")
+                    try:
+                        deadline = datetime.fromisoformat(due.replace("Z", "+00:00"))
+                    except ValueError as exc:
+                        raise DataError("invalid selected evidence revalidation deadline") from exc
+                    if earliest is None or deadline < earliest:
+                        earliest = deadline
+            object.__setattr__(snapshot, "_selected_deadline", earliest)
             object.__setattr__(snapshot, "_validated_export", True)
             object.__setattr__(snapshot, "_validated_claims_digest",
                                selected_inventory_digest(export["claims"], claims=True))

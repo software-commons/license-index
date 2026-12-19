@@ -402,6 +402,8 @@ class GenerationSession:
         self.focus_category: str | None = None
 
     def _require_selected_library(self):
+        if self._snapshot is not None:
+            self._snapshot.require_current_selection()
         if self.knowledge_qualification == "selected-sces":
             _check(self._validated_inventory is not None
                    and self._validated_inventory == (
@@ -2353,6 +2355,7 @@ class GenerationSession:
         from .records import ROOT
         validate_generated_package(
             package, ROOT, library=self.library, expected_composition=composition)
+        self._require_selected_library()
         # The lock excludes concurrent withdrawal through the final output
         # check. If a deadline passed while rendering, recompute without it.
         if license_text is not None and not all(
@@ -2407,6 +2410,7 @@ class GenerationSession:
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, content, compress_type=ZIP_STORED)
+        self._require_selected_library()
         _check(all(self.library._reuse_current(self.library.clauses[identifier])
                    for identifier in clause_ids),
                "bounded wording-risk decision expired during package construction")
@@ -2436,6 +2440,7 @@ class GenerationSession:
         _check(output.suffix.lower() == ".zip", "package archive needs a .zip target")
         validate_build_destination(Path(source_root) if source_root is not None else ROOT,
                                    output)
+        self._require_selected_library()
         _check(all(self.library._reuse_current(self.library.clauses[identifier])
                    for identifier in clause_ids),
                "bounded wording-risk decision expired before package installation")

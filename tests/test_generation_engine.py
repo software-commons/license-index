@@ -3606,6 +3606,56 @@ class ClauseTests(unittest.TestCase):
             definitions())
         self.assertEqual([row.id for row in snapshot.candidates], [license_entity["id"]])
 
+    def test_live_consumers_expire_together_at_earliest_selected_deadline(self):
+        from datetime import datetime, timedelta, timezone
+        from tools.selection_engine import SelectionSession
+
+        dates = ["2099-04-01T00:00:00Z", "2099-01-01T00:00:00Z"]
+        claims = [{"claim": dict(ref, revalidation={"due": due}), "dependencies": []}
+                  for ref, due in zip((MEANING, REUSE), dates)]
+        entities = [dict(id=letter * 12 + "4" + letter * 19, name=letter, kind="license", state="active",
+                         identity_scope={}, crosswalks=[]) for letter in "ab"]
+        export = dict(release=dict(repository="software-commons/license-index", synthetic=False,
+                                   outcome="structure-and-recorded-review-qualified",
+                                   release=REVISION, source_commit="a" * 40),
+                      entities=entities, claims=claims)
+        snapshot = KnowledgeSnapshot._from_pinned_export(export, definitions())
+        library = ClauseLibrary(dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                                     clauses=[], rules=[]), selected_claims=claims, eligible_entities=entities)
+        choose = SelectionSession(snapshot)
+        draft = GenerationSession(snapshot, library)
+        left, right = (item["id"] for item in entities)
+        deadline = datetime(2099, 1, 1, tzinfo=timezone.utc)
+        with patch("tools.licensing_framework.datetime", wraps=datetime) as clock:
+            clock.now.return_value = deadline
+            self.assertEqual(choose.result()["candidate_count"], 2)
+            choose.compare_profiles(left, right)
+            draft.package()
+            expired = deadline + timedelta(microseconds=1)
+
+            def expire(*args, **kwargs):
+                clock.now.return_value = expired
+
+            with patch("tools.generated_schema.validate_generated_package", side_effect=expire):
+                with self.assertRaisesRegex(DataError, "revalidation deadline"):
+                    draft.package()
+            clock.now.return_value = deadline
+            with (patch.object(draft, "_package_archive_locked", return_value=(b"fixture", [])),
+                  patch("tools.distribution.validate_build_destination", side_effect=expire),
+                  patch("tools.generation_engine.write_license") as write):
+                with self.assertRaisesRegex(DataError, "revalidation deadline"):
+                    draft.install_archive(Path("fixture.zip"))
+                write.assert_not_called()
+            for operation in (choose.result, lambda: choose.inspect_profile(left),
+                              lambda: choose.compare_profiles(left, right), draft.package,
+                              lambda: draft.compare_profile(left), lambda: SelectionSession(snapshot)):
+                with self.assertRaisesRegex(DataError, "revalidation deadline"):
+                    operation()
+        self.assertNotIn("_selected_deadline", snapshot.to_dict())
+        claims[0]["claim"]["revalidation"]["due"] = "2099-02-30T00:00:00Z"
+        with self.assertRaisesRegex(DataError, "invalid selected evidence"):
+            KnowledgeSnapshot._from_pinned_export(export, definitions())
+
     def test_clause_rejects_extra_unchecked_qualification_in_populated_catalog(self):
         record = clause("bounded-grant", "Recipients may run this synthetic work.",
                         [("usage", "permit")])

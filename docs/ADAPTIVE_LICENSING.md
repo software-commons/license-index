@@ -2,6 +2,13 @@
 
 `license-index choose` and `license-index generate` share a versioned licensing vocabulary and the same pinned, qualified knowledge revision. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
 
+A live session using pinned evidence checks the earliest revalidation deadline
+among the selected claims. After that deadline, reload a current validated
+selection before requesting a recommendation, comparison or draft. Generate
+also checks again after rendering and before installing an archive. A saved
+session cannot extend the deadline. Supporting premises outside the selected
+export still depend on full registry validation.
+
 ## Compare two editions
 
 The full JSON report groups notice-dependent version options by topic

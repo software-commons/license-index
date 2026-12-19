@@ -625,6 +625,7 @@ class SelectionSession:
                      or (snapshot.qualification == "selected-sces"
                          and snapshot._validated_export)),
                 "selected recommendations or question wording require a validated qualified export snapshot")
+        snapshot.require_current_selection()
         self.snapshot = snapshot
         # Prompt order is local to the interview, never a saved scope decision.
         self.topics_first = False
@@ -751,6 +752,7 @@ class SelectionSession:
         return session
 
     def _active_answers(self, answers=None) -> dict[str, SelectionAnswer]:
+        self.snapshot.require_current_selection()
         active: dict[str, SelectionAnswer] = {}
         pending = dict(self.answers if answers is None else answers)
         while pending:
@@ -1349,6 +1351,7 @@ class SelectionSession:
         question. In particular, a scoped or missing fact is not a general
         permission, prohibition, or work-adoption finding.
         """
+        self.snapshot.require_current_selection()
         candidate = next((item for item in self.snapshot.candidates
                           if item.id == candidate_id and item.kind == "license"
                           and item.state == "active"), None)
