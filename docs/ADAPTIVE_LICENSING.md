@@ -95,6 +95,11 @@ locators. The legal view shows permitted excerpts when the exact text
 and range can be verified. The command rejects a topic absent from both
 profiles. A one-sided assessment leaves the other side open. A version
 choice still depends on the notice applicable to the actual project.
+The overview groups links by notice question and names the edition assessed
+for each link. Two separate links under one question do not establish that
+the options correspond. An exact `-only` selection stays fixed. For example,
+when listed, use `--attribute unnumbered-version-choice` to check the terms
+that apply if a project notice specifies no version number.
 
 For these unscored topics, JSON identifies the requested ID in
 `focused_context`, the classification and claim references in

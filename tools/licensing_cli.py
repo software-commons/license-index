@@ -1099,12 +1099,45 @@ def _revision_lines(options):
     return lines
 
 
+def _exact_version_label(row):
+    identifier = row.get("compared_as", "")
+    if identifier.endswith("-only") and identifier in row.get("identifiers", ()):
+        return identifier
+    return None
+
+
+def _version_links(pair, versions):
+    """Index notice questions without treating similar topics as corresponding rights."""
+    questions = {}
+    for key in sorted(versions):
+        if versions[key] == "equivalent_findings":
+            continue
+        covered = [pair[side] for side in ("left", "right")
+                   if any(t["topic"] == key for t in pair[side].get("version_elections", ()))]
+        if not covered:
+            continue
+        who = "Both editions" if len(covered) == 2 else covered[0].get("compared_as") or covered[0]["name"]
+        question = _VERSION_QUESTIONS.get(key, "Which notice applies?")
+        questions.setdefault(question, []).append(f"{who} [--attribute {key}]")
+    if not questions:
+        return []
+    lines = []
+    exact = [label for side in ("left", "right") if (label := _exact_version_label(pair[side]))]
+    if exact:
+        lines.append("This comparison keeps " + " and ".join(exact) + " fixed.")
+    if "insufficient_evidence" in versions.values():
+        lines.append("Each link covers only the named editions. Unpaired terms remain unresolved.")
+    for question, links in questions.items():
+        lines.append(f"  {question} " + " · ".join(links))
+    return lines
+
+
 def _inspection_lines(row, *, terms=True):
     lines = []
     if row.get("version_elections"):
-        identifier = row.get("compared_as", "")
+        identifier = _exact_version_label(row)
         lines.append(f"Version choice for {row['name']} under the stated notice only")
-        if identifier.endswith("-only") and identifier in row.get("identifiers", ()):
+        if identifier:
             lines.append(f"  You selected {identifier}. This comparison keeps that exact version. "
                          "An option requiring a different notice does not override this selection.")
         lines.append("  Check the actual notice and terms. Do not assume that selecting one "
@@ -1718,6 +1751,18 @@ _COMPARISON_LABELS = {
 }
 
 
+_VERSION_QUESTIONS = {
+    "proxy-version-acceptance": "Can a proxy approve a future version?",
+    "unnumbered-version-choice": "What if the notice gives no version number?",
+    "choose-gplv2-or-fsf-published-later-version": "Does the notice allow later versions?",
+    "stated-later-edition-election": "Does the notice allow later versions?",
+    "elect-agplv3-or-a-later-fsf-published-agpl-version": "Does the notice allow later versions?",
+    "stated-later-library-edition-election": "Does the library notice allow later versions?",
+    "software-later-revision-election": "Can you choose a later revision?",
+    "version-election": "Which versions does the notice allow?",
+}
+
+
 _CONTEXT_QUESTIONS = {
     "organizational-scope": "Which affiliates count when your organization exercises rights?",
     "copyright-duration": "Does the copyright grant expressly address duration and revocability?",
@@ -2106,7 +2151,7 @@ def _focused_context_summary(pair):
     classification = comparison["classification"]
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}",
              f"Evidence: {pair['knowledge_revision']} [{pair['knowledge_qualification']}]",
-             _CONTEXT_QUESTIONS.get(topic, topic.replace("-", " ").capitalize()),
+             _VERSION_QUESTIONS.get(topic) or _CONTEXT_QUESTIONS.get(topic, topic.replace("-", " ").capitalize()),
              f"{topic} [{classification}] · This topic does not affect Choose scores."]
     if pair["knowledge_qualification"] == "archive-observation":
         lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
@@ -2577,6 +2622,9 @@ def _comparison_body(pair, *, detailed=False):
         lines.extend(["", *followups])
     if activity_notes:
         lines.extend(["", *activity_notes])
+    # Keep navigation outside the budget for complete paired evidence.
+    if not detailed and not pair["same_edition"] and not focused and not provisional and versions:
+        lines.extend(_version_links(pair, versions))
     if conditional_topics:
         lines.append("Conditions differ for " + ", ".join(conditional_topics) + ".")
     if not detailed and shown and not provisional and folded_scope:

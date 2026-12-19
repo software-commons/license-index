@@ -45,6 +45,34 @@ class CompareTests(TestCase):
             pair["focused_attribute"] = "use"
             self.assertIn("Unresolved or missing findings (0 attributes)", _pair_summary(pair))
 
+    def test_version_navigation_keeps_separate_notices_and_exact_editions(self):
+        from tools.licensing_cli import _version_links
+
+        a, b = "choose-gplv2-or-fsf-published-later-version", "stated-later-edition-election"
+        common, proxy = "unnumbered-version-choice", "proxy-version-acceptance"
+        versions = {a: "insufficient_evidence", b: "insufficient_evidence",
+                    proxy: "insufficient_evidence", common: "textual_treatment",
+                    "version-election": "equivalent_findings"}
+
+        def profile(label, keys):
+            return dict(name=label, compared_as=label, identifiers=[label],
+                        version_elections=[dict(topic=key) for key in keys])
+
+        first = profile("A-only", (a, common, "version-election"))
+        second = profile("B-only", (b, proxy, common, "version-election"))
+        for x, y in ((first, second), (second, first)):
+            lines = _version_links(dict(left=x, right=y), versions)
+            text = " ".join(lines)
+            self.assertIn(f"keeps {x['name']} and {y['name']} fixed", text)
+            self.assertEqual(text.count("Does the notice allow later versions?"), 1)
+            self.assertIn(f"A-only [--attribute {a}]", text)
+            self.assertIn(f"B-only [--attribute {b}]", text)
+            self.assertIn(f"B-only [--attribute {proxy}]", text)
+            self.assertIn(f"Both editions [--attribute {common}]", text)
+            self.assertIn("Unpaired terms remain unresolved", text)
+            self.assertEqual(text.count("--attribute"), 4)
+            self.assertFalse(_version_links(dict(left=x, right=y), {"version-election": "equivalent_findings"}))
+
     def test_context_sweep_checks_missing_sides_and_reference_ownership(self):
         from tools.benchmark_compare import _check_context
         ref = {"id": "network", "revision": 1}
