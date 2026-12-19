@@ -1802,13 +1802,14 @@ each fetch and requires the source to be an ancestor. A changed PR or missing an
 invalidates the inspection. The receipt confers no authority to approve,
 publish or merge. The protected issuer retains its own capture limits.
 
-Read `issuer_size_checks` before requesting protected review. The receipt
-compares the candidate SCES inventory and Git patch with the issuer's
-byte limits. When the selection was checked it also reports the largest
-selected blob and the full evidence handoff. Each entry includes measured
-`bytes`, the current `limit` and the `excess` in bytes. A positive excess
-identifies a capture blocker. Zero excess does not establish eligibility
-or prove that the issuer can complete the review.
+Read `issuer_size_check_basis` and `issuer_size_checks` together. The
+preflight uses the constants in the local copies of `review_evidence`
+and `review_snapshot`. The deployed issuer can use a different revision
+with different limits. Compare the measured `bytes` for the inventory,
+patch and, when available, largest selected blob and complete evidence
+handoff against the verified installation. Each `limit` and `excess`
+describes only the local code. Passing size checks alone cannot establish
+review eligibility or successful capture.
 
 For an exact test merge that proposes adopting the pinned multipart
 policy, run a separate read-only rehearsal.
@@ -1980,8 +1981,8 @@ a new withdrawal or the latest withdrawn report on reactivation. The proposed
 reader accepts the earlier policy digest only for an inherited single-file
 report. An active successor must use the exact installed policy. The synthetic
 transition test in `tests/test_review_evidence.py` exercises both layouts
-with a reduced part size. The protected capture limits still apply, including
-4 MiB per blob and 16 MiB for staged evidence. A successful local stream
+with a reduced part size. The repository copy uses 4 MiB per blob and
+16 MiB for staged evidence. Verify deployed limits separately. A successful local stream
 check cannot substitute for that capture or its independent review.
 
 ## Check the active selection and an extracted archive

@@ -781,6 +781,9 @@ def _run(args, github, captures, *, token_input, publisher):
         if observation is not None:
             current = capture_queue_observation(github, pull, run_id, actions_app_id=ACTIONS_APP_ID)
             require(current == observation, "merge queue candidate or CI evidence changed after review")
+            if rehearsal and stream_pin is not None:
+                require(github.get_pull(pull.number) == pull,
+                        "pull request changed during final queue evidence collection")
         if args.app_id is not None:
             phase = "merge queue" if observation is not None else "test merge"
             with TemporaryDirectory(prefix="fresh-git-", dir=state) as directory:

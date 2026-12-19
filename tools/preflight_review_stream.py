@@ -210,6 +210,7 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
     scope = "local byte transport and active selection" if check_selection else "local byte transport only"
     return {"authoritative": False, "scope": scope,
             "base": base, "candidate": candidate, "distinct_blobs": len(ordered), "streams": streams,
+            "issuer_size_check_basis": "local review_evidence and review_snapshot constants only",
             "issuer_size_checks": _issuer_size_checks(streams, evidence),
             **extra}, evidence, patch
 

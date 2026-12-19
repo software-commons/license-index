@@ -220,6 +220,8 @@ class ReviewStreamTests(TestCase):
             self.assertEqual(result["distinct_blobs"], 2)
             self.assertEqual(result["streams"]["candidate"]["paths"], 2)
             self.assertEqual(result["streams"]["patch"]["sha256"], sha256(expected).hexdigest())
+            self.assertEqual(result["issuer_size_check_basis"],
+                             "local review_evidence and review_snapshot constants only")
             self.assertEqual(set(result["issuer_size_checks"]), {"candidate_inventory", "patch"})
             self.assertEqual(result["issuer_size_checks"]["patch"]["excess"], len(expected) - 11)
             for receipt in result["streams"].values():

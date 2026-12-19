@@ -1363,8 +1363,10 @@ class ReviewGateTests(unittest.TestCase):
     def test_streamed_queue_rehearsal_binds_group_and_rechecks_ci_without_app(self):
         self._exercise_protected_rehearsal(stream=True, queue=True)
 
-    def test_streamed_queue_rehearsal_discards_stale_ci(self):
-        self._exercise_protected_rehearsal(stream=True, queue=True, moved=True)
+    def test_streamed_queue_rehearsal_discards_changed_commit_ci_or_pull(self):
+        for change in ("commit", "workflow", "pull"):
+            with self.subTest(change=change):
+                self._exercise_protected_rehearsal(stream=True, queue=True, moved=change)
 
     def test_streamed_queue_cli_rejects_issuer_or_missing_rehearsal_before_config_load(self):
         base = ["review", "1", "--stream-selection", QUEUE["merge"], "--queue-run"]
@@ -1484,10 +1486,20 @@ class ReviewGateTests(unittest.TestCase):
                 if queue:
                     options.extend(["--queue-run", "321"])
                 if moved:
-                    observe.side_effect = [observed, dict(observed, merge="f" * 40)]
-                    with self.assertRaises(SystemExit) as error, patch("sys.stderr"):
+                    final = dict(observed)
+                    if moved == "commit":
+                        final["merge"] = "f" * 40
+                    elif moved == "workflow":
+                        final["workflows"] = {DOMAIN: dict(observed["workflows"][DOMAIN], id=322)}
+                    else:
+                        github.get_pull.side_effect = [SNAPSHOT, SNAPSHOT, replace(SNAPSHOT, merge="f" * 40)]
+                    observe.side_effect = [observed, final]
+                    with self.assertRaises(SystemExit) as error, patch("sys.stderr") as stderr:
                         main(["review", "1", "--rehearsal-config", str(config), *options])
                     self.assertEqual(error.exception.code, 1)
+                    message = ("pull request changed during final queue" if moved == "pull"
+                               else "merge queue candidate or CI evidence changed")
+                    self.assertIn(message, "".join(c.args[0] for c in stderr.write.call_args_list))
                     launch.assert_called_once()
                     self.assertEqual(observe.call_count, 2)
                     self.assertFalse(opened)
@@ -1514,7 +1526,7 @@ class ReviewGateTests(unittest.TestCase):
                 self.assertTrue(capture.call_args.kwargs["linear_head"])
             self.assertEqual(share.call_args.args[1], reviewer.gid)
             self.assertEqual(launch.call_args.kwargs["reviewer"], reviewer)
-            self.assertEqual(len(github.method_calls), 2)
+            self.assertEqual(len(github.method_calls), 3 if queue else 2)
             self.assertTrue(all(method[0] == "get_pull" for method in github.method_calls))
             stdin.readline.assert_not_called()
             issuer.assert_not_called()
