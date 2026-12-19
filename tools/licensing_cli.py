@@ -1562,6 +1562,11 @@ _CONTEXT_QUESTIONS = {
     "noncompliance-reinstatement": "When can rights resume after you correct a violation?",
     "derivative-boundary": "Which modifications fall within the definition of a derivative work?",
     "notice-additions": "What can you add to a NOTICE file?",
+    "notice-content": "Which notices must you preserve or add when shipping copies?",
+    "patent-acts": "Which uses and patent claims does the express grant cover?",
+    "contributor-identity": "Who counts as a contributor?",
+    "default-warranty": "Which warranties are disclaimed and who bears the risk?",
+    "damages-coverage": "Whose liability for damages is limited and what exceptions apply?",
 }
 
 # Display links only. These claims are not additional scored answers.
@@ -1699,15 +1704,16 @@ def _activity_summary(pair, topics, classifications):
     """Prioritize actionable paired evidence and point to narrower findings."""
     paired = [key for key in topics if key in _CONTEXT_QUESTIONS
               and classifications.get(key) == "textual_treatment"]
-    priority = ("patent-litigation-termination", "contribution-terms")
+    priority = ("patent-litigation-termination", "notice-content", "patent-acts", "contribution-terms")
     paired.sort(key=lambda key: priority.index(key) if key in priority else len(priority))
+    count = 3 if paired[:3] == list(priority[:3]) else 2
     notes = []
     scoped_limits = [set(term.get("limitations", ())) for side in ("left", "right")
-                     for term in pair[side].get("context_terms", ()) if term["topic"] in paired[:2]]
+                     for term in pair[side].get("context_terms", ()) if term["topic"] in paired[:count]]
     common = set.intersection(*scoped_limits) if scoped_limits else set()
     shared = []
     omission = False
-    for topic in paired[:2]:
+    for topic in paired[:count]:
         notes.append(_CONTEXT_QUESTIONS[topic])
         for side in ("left", "right"):
             for term in pair[side]["context_terms"]:
@@ -1717,7 +1723,7 @@ def _activity_summary(pair, topics, classifications):
                 omission |= term.get("predicate") == "explicit-absence"
                 notes.append(f"  {pair[side]['name']} — {term['statement']} "
                              f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
-                if topic in (*priority, "voluntary-support"):
+                if term.get("limitations"):
                     limits = [text for text in term["limitations"] if text not in common]
                     shared.extend(text for text in term["limitations"] if text in common and text not in shared)
                     if limits:
@@ -1726,9 +1732,9 @@ def _activity_summary(pair, topics, classifications):
         notes.append("Both editions: " + " ".join(shared))
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
-    if paired[2:]:
+    if paired[count:]:
         notes.append("Also compared in --detailed: " + " ".join(
-            f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in paired[2:]))
+            f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in paired[count:]))
     for side in ("left", "right"):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
@@ -1863,6 +1869,19 @@ def _pair_summary(pair, *, detailed=False):
 
     rows = sorted(pair["rows"], key=order)
     by_topic = {r["attribute_id"]: r for r in rows}
+    grouped_notices = (not detailed and classifications.get("notice-content") == "textual_treatment"
+                       and all("requirement" not in by_topic.get(k, {}) for k in (
+                           "mark_changes", "preserve_copyright_notice", "carry_notice_attributions",
+                           "provide_license_text_with_copies")))
+    if grouped_notices:
+        attribution = by_topic.get("carry_notice_attributions")
+        if attribution:
+            unclear = [pair[s]["name"] for s in ("left", "right")
+                       if not attribution[s]["facts"] or any(f["state"] in {"unresolved", "not_addressed"}
+                                                           for f in attribution[s]["facts"])]
+            if unclear:
+                activity_notes.append("Separate attribution requirements remain open for "
+                                      + ", ".join(unclear) + ". Check --attribute carry_notice_attributions.")
     # Keep short, topic-specific scope limits next to the findings they
     # qualify. Repeated profile-wide caveats remain in the detailed view.
     limit_counts = {}
@@ -1905,7 +1924,7 @@ def _pair_summary(pair, *, detailed=False):
                              or (not outcome_differs(row) and (
                                  row.get("comparison") == "candidate_name_only_in_wording"
                                  or _contrast_priority(row) == 5))):
-            if delivery_end is not None and (links := _distribution_followup(pair, row, summarize)):
+            if not grouped_notices and delivery_end is not None and (links := _distribution_followup(pair, row, summarize)):
                 notice_links.extend(links)
             else:
                 omitted += 1
@@ -2015,6 +2034,8 @@ def _pair_summary(pair, *, detailed=False):
                                 classifications.get("patent-litigation-termination") != "textual_treatment")):
                             lines.extend(_patent_termination_lines(by_topic, side))
                 if not detailed and not provisional and len(cell["facts"]) == 1:
+                    if grouped_notices and key in {"provide_license_text_with_copies", "preserve_copyright_notice"}:
+                        continue
                     links = _related_context_lines(pair, side, key) if not focused else []
                     lines.extend(links)
                     related = {"provide_license_text_with_copies": "carry_notice_attributions",

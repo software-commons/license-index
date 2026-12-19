@@ -187,6 +187,17 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(recompute(), "insufficient_evidence")
         self.assertIn("end-user", " ".join(_related_context_lines(
             comparison, "right", "provide_license_text_with_copies")))
+        for topic, predicate in (("default-warranty", "warranty-disclaimer"),
+                                 ("damages-coverage", "liability-limitation"),
+                                 ("patent-acts", "patent-grant"),
+                                 ("notice-content", "notice-obligation"),
+                                 ("contributor-identity", "condition")):
+            claim.update(value=topic, predicate=predicate)
+            selected = load().candidates[0]
+            self.assertEqual(selected.context_terms[0]["topic"], topic)
+            self.assertFalse(selected.facts)
+            claim.update(predicate="permission")
+            self.assertFalse(load().candidates[0].context_terms)
         claim.update(value="proxy-version-acceptance")
         self.assertTrue(load().candidates[0].version_elections)
         scope["revision"] = "sha256:" + "b" * 64

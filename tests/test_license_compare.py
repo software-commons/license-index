@@ -261,6 +261,17 @@ class CompareTests(TestCase):
         self.assertIn("Also compared in --detailed", text)
         self.assertIn("support or warranties", text)
         self.assertNotIn("voluntary-support@1", text)
+        for topic in ("patent-acts", "notice-content"):
+            topics.append(topic)
+            classes[topic] = "textual_treatment"
+            for side in ("left", "right"):
+                pair[side]["context_terms"].append(dict(
+                    pair[side]["context_terms"][0], topic=topic, statement=side + " " + topic,
+                    claim={"id": topic, "revision": 1}))
+        text = "\n".join(_activity_summary(pair, topics, classes))
+        for topic in ("patent-acts", "notice-content", "patent-litigation-termination"):
+            self.assertEqual(text.count(topic + "@1"), 2)
+        self.assertIn("--attribute contribution-terms", text)
 
     def test_population_checks_include_sparse_editions_and_exclude_unresolved_equivalence(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
@@ -499,6 +510,15 @@ class CompareTests(TestCase):
             self.assertEqual(text.count("Separate credits remain unclear."), 1)
             self.assertEqual(text.count("Check --attribute carry_notice_attributions"), 2)
             self.assertNotIn("Separate credits", _pair_summary(_identified_pair(session, ids, attribute=keys[0])))
+            pair = session.compare_profiles(*ids)
+            pair["context_comparisons"] = [{"topic": "notice-content", "classification": "textual_treatment"}]
+            for side in ("left", "right"):
+                pair[side]["context_terms"] = [{"topic": "notice-content", "statement": "Notice terms " + side,
+                                               "conditions": ["Distribution"], "claim": {"id": side, "revision": 1}}]
+            grouped = _pair_summary(pair)
+            self.assertIn("Separate attribution requirements remain open for b.", grouped)
+            self.assertEqual(grouped.count("Notice terms"), 2)
+            self.assertEqual(grouped.count("Check --attribute carry_notice_attributions"), 1)
 
     def test_patent_links_only_quote_a_bound_same_side_breach_limitation(self):
         from tools.licensing_cli import _patent_termination_lines

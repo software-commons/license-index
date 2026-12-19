@@ -60,7 +60,13 @@ The concise view omits matching findings and shows up to three main topics.
 When license delivery is shown, it can include related findings about
 marking changed files and keeping upstream notices. Follow the displayed
 `--attribute` references before applying those findings to a release.
-For patent grants, check separate termination limits in the breach evidence.
+When both editions have a notice summary, Compare groups the distribution
+instructions and keeps individual notice questions available in the
+detailed view. Explicit Choose requirements keep their own evidence.
+For patents, check the acts covered and the litigation triggers separately.
+For warranty and damages questions, distinguish the default protections
+from extra obligations a distributor can accept. Where an activity is
+available, follow its `--attribute` link for exact conditions and limits.
 An assessment that gives more detail for one edition does not establish
 that the other lacks that limitation. For downloads, Compare distinguishes
 sending object code to peers from incidental receipt when the supporting
