@@ -1128,6 +1128,20 @@ def _tie_preview_lines(diagnosis):
                          + ", ".join(f"{n} {state}" for state, n in counts.items()) + ".")
             if not counts.get("supported"):
                 lines.append("    No tied edition has demonstrated support for this answer.")
+            projection = item["projected_result"]
+            count = projection["top_evidence_tie_count"]
+            if projection["recommended_id"]:
+                outcome = f"Unique supported recommendation — {projection['recommended_id']}."
+            elif count == 1:
+                outcome = "One evidence leader. No unique supported recommendation."
+            elif count:
+                outcome = f"{count} editions tied for the lead."
+            else:
+                outcome = "No evidence leader."
+            lines.append(f"    With this preference, {projection['candidate_count']} editions would remain "
+                         f"across the full inventory. {outcome}")
+            if projection["uncertain_alternatives_count"]:
+                lines.append(f"    Editions with open questions: {projection['uncertain_alternatives_count']}.")
         lines.append("Conditional findings still need review. A conflict on one side cannot establish "
                      "support on the other. A preference can change rank without excluding an edition.")
     if diagnosis.get("unscored_context"):
@@ -2616,7 +2630,7 @@ def _compare_remaining(session, values, *, attribute=None):
     require(ids <= remaining, "choose two remaining candidates")
     if len(ids) == 2 and ids <= {row["id"] for row in leaders}:
         diagnosis = session._diagnose_tie(pair["left"]["candidate_id"], pair["right"]["candidate_id"],
-                                          leaders, pair=pair if attribute is None else None)
+                                          leaders, pair=pair if attribute is None else None, remaining=remaining)
         preview = {side: diagnosis[side] for side in ("left", "right")}
         reasons = {cause: [key for key in keys if attribute is None or attribute == key]
                    for cause, keys in diagnosis["reasons"].items()}

@@ -257,6 +257,14 @@ Counts describe a hypothetical preference before reranking. A conflict
 can leave every other edition conditional, unknown or outside scope.
 None of those outcomes demonstrates that the provision is absent.
 
+Each scoped question also includes a `projected_result`. Choose applies
+that preference and its displayed context in a temporary session and
+reranks the full inventory, including editions outside the original tie.
+The preview shows how many editions would remain and whether one would
+lead. A single leader can still have unresolved competitors. Only a
+supported recommendation sets `recommended_id`. Viewing the preview
+leaves your interview unchanged.
+
 If a specific set of conditions distinguishes the two evaluations,
 `conditional_questions` offers an additional preference. Use the
 displayed `consider CANONICAL_ID add-N` command to inspect both findings

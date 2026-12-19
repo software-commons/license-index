@@ -1798,7 +1798,10 @@ class SelectionTests(unittest.TestCase):
         actual = {r["id"]: r["evaluations"]["notice"]["outcome"] for r in session.inspect_candidates()}
         for side in ("left", "right"):
             self.assertEqual(actual[diagnosis[side]], item[side])
-        self.assertIsNone(session.result()["recommended"])
+        applied = session.result()
+        self.assertIsNone(applied["recommended"])
+        for key in ("top_evidence_tie_count", "status", "candidate_count", "uncertain_alternatives_count"):
+            self.assertEqual(item["projected_result"][key], applied[key])
         session.revise("notice", "no_preference")
         self.assertNotIn("scoped_questions", session.result()["tie_diagnosis"])
 
@@ -1820,6 +1823,34 @@ class SelectionTests(unittest.TestCase):
             item, = result["tie_diagnosis"]["scoped_questions"]
             self.assertEqual(item["tied_outcomes"], {"supported": 1, "conflict": 1, "unknown": 1})
             self.assertFalse(result["unique"])
+
+    def test_scoped_preference_distinguishes_a_lone_leader_from_a_supported_recommendation(self):
+        from tools.licensing_cli import _tie_preview_lines
+        definitions = (definition("use"), definition("notice", options=(
+            "require", "explicit_absence", "no_preference")))
+        rows = [{"id": key, "name": key, "facts": {"use": "permit",
+                 "notice": {"state": state, "applicability": {"activity": "ship"}}}}
+                for key, state in (("a", "require"), ("b", "explicit_absence"), ("c", "unresolved"))]
+        for size, winner in ((2, "a"), (3, None)):
+            session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, rows[:size]))
+            session.answer("use", "permit")
+            before = session.checkpoint()
+            diagnosis = session.result()["tie_diagnosis"]
+            question, = diagnosis["scoped_questions"]
+            self.assertEqual(question["state"], "require")
+            preview = question["projected_result"]
+            self.assertEqual(preview["top_evidence_tie_count"], 1)
+            self.assertEqual(preview["recommended_id"], winner)
+            self.assertEqual(preview["candidate_count"], size)
+            message = "Unique supported recommendation" if winner else "No unique supported recommendation"
+            rendered = "\n".join(_tie_preview_lines(diagnosis))
+            self.assertIn(message, rendered)
+            self.assertEqual("Editions with open questions: 1." in rendered, not winner)
+            self.assertEqual(before, session.checkpoint())
+            session.answer("notice", question["state"], context=question["context"])
+            applied = session.result()
+            self.assertEqual(applied["unique"], bool(winner))
+            self.assertEqual(preview["status"], applied["status"])
 
     def test_new_conditional_tie_preference_requires_explicit_confirmation(self):
         from tools.licensing_cli import _consider_revision, _compare_remaining, _pair_summary

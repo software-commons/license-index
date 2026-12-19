@@ -2038,7 +2038,7 @@ class SelectionSession:
                 best = priority, probe, [alternative, groups["conflict"]]
         return best
 
-    def _diagnose_tie(self, left_id, right_id, leaders, *, pair=None):
+    def _diagnose_tie(self, left_id, right_id, leaders, *, pair=None, remaining=None):
         """Explain one tied pair without granting a score to a missing answer."""
         if pair is None:
             pair = self.compare_profiles(left_id, right_id)
@@ -2107,13 +2107,24 @@ class SelectionSession:
                                 and self._scoped_contrast(definition, scope, entries))
                     if contrast:
                         _, probe, _ = contrast
-                        results = {r["id"]: _evaluate_one(candidates[r["id"]], probe,
-                                                          include_evidence=False)["outcome"] for r in leaders}
+                        # The lead can move outside the inspected group. Use the
+                        # normal interview transition and rank the entire snapshot.
+                        branch = SelectionSession(self.snapshot)
+                        branch.answers = deepcopy(self.answers)
+                        branch.context_skips = self.context_skips.copy()
+                        branch.answer(key, probe.state, strength="preference", context=probe.context)
+                        records = branch._candidate_records(include_evidence=False, summary=True)
+                        original = {r["id"] for r in leaders}
+                        results = {r["id"]: r["evaluations"][key]["outcome"]
+                                   for r in records if r["id"] in original}
+                        if remaining is None:
+                            remaining = self.remaining_ids()
                         diagnosis.setdefault("scoped_questions", []).append({
                             "attribute_id": key, "question": definition.question,
                             "state": probe.state, "label": question["option_labels"].get(probe.state, probe.state),
                             "context": dict(sorted(scope.items())),
                             "tied_outcomes": dict(sorted(Counter(results.values()).items())),
+                            "projected_result": self._projected_ranking(branch, records, remaining),
                             **{side: results[c.id] for side, c in sides.items()}})
                 if key in self.answers or "conditional" not in definition.options:
                     continue
@@ -2348,7 +2359,7 @@ class SelectionSession:
         if top_count > 1:
             examples = contrast["examples"] if contrast else eligible[:2]
             inspection["tie_diagnosis"] = self._diagnose_tie(examples[0]["id"], examples[1]["id"],
-                                                             eligible[:top_count])
+                                                             eligible[:top_count], remaining={r["id"] for r in eligible})
         elif top_count == 1 and len(eligible) > 1:
             inspection["ranking_comparisons"] = [
                 self._rank_comparison(eligible[0], other) for other in eligible[1:4]]
