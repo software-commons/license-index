@@ -1512,11 +1512,19 @@ class SelectionSession:
         projected = next(item for item in records if item["id"] == candidate_id)
         outcomes = {k: v["outcome"] for k, v in projected["evaluations"].items()}
         require(all(outcomes[k] == "supported" for k in keys), "combined terms no longer match this edition")
+        remaining = self.remaining_ids()
+        joint = Counter()
+        for item in records:
+            if item["id"] in remaining:
+                states = {item["evaluations"][k]["outcome"] for k in keys}
+                joint["conflict" if "conflict" in states else
+                      "supported" if states == {"supported"} else "open"] += 1
         return {"candidate_id": candidate_id, "proposals": proposals,
+                "joint_outcomes": {k: joint[k] for k in ("supported", "conflict", "open")},
                 "knowledge_revision": self.snapshot.revision, "knowledge_qualification": self.snapshot.qualification,
                 "assumes_no_further_confirmations": True, "prior_tier": view["candidate"]["tier"],
                 "projected_tier": projected["tier"], "projected_outcomes": outcomes,
-                "projected_result": self._projected_ranking(branch, records, self.remaining_ids())}
+                "projected_result": self._projected_ranking(branch, records, remaining)}
 
     def _revision_menu(self, candidate, active, evaluations):
         """Keep the proposal numbers in tie previews and 'consider' identical."""
@@ -2160,6 +2168,21 @@ class SelectionSession:
             evaluations = {r["attribute_id"]: r[side + "_evaluation"] for r in pair["rows"]
                            if "requirement" in r}
             menu = self._revision_menu(candidate, active, evaluations)
+            # Link to a read-only combined preview only when there is no
+            # choice between alternatives and no prerequisite changes.
+            keys = [item["action"]["attribute_id"] for item in menu]
+            if len(keys) > 1 and len(set(keys)) == len(keys):
+                trial_answers = self.answers.copy()
+                for key in keys:
+                    trial_answers[key] = dataclass_replace(active[key], state="conditional")
+                    if self._active_answers(trial_answers).keys() != active.keys():
+                        break
+                else:
+                    diagnosis.setdefault("combined_previews", []).append({
+                        "side": side, "numbers": list(range(1, len(keys) + 1)),
+                        "attributes": keys,
+                        "other_open_answers": [k for k, v in evaluations.items() if k not in keys
+                                               and v["outcome"] in {"unknown", "inapplicable", "conditional"}]})
             for number, option in enumerate(menu, 1):
                 action = option["action"]
                 key = action["attribute_id"]

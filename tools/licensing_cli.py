@@ -1185,6 +1185,13 @@ def _tie_preview_lines(diagnosis):
                     lines.append("  The other edition's evidence falls outside this scope. "
                                  "That leaves its answer open.")
         lines.append("Review the scope and wording before accepting a change for all editions.")
+    for group in diagnosis.get("combined_previews", ()):
+        identifier = diagnosis[group["side"]]
+        numbers = ",".join(map(str, group["numbers"]))
+        lines.append(f"Preview {len(group['numbers'])} conditional changes together without accepting them "
+                     f"with 'consider {identifier} {numbers}'.")
+        if group["other_open_answers"]:
+            lines.append("  Other open answers for this edition: " + ", ".join(group["other_open_answers"]) + ".")
     return lines
 
 
@@ -2640,7 +2647,7 @@ def _compare_remaining(session, values, *, attribute=None):
             if items:
                 preview[field] = items
         if attribute is None:
-            for field in ("question_limits", "unscored_context"):
+            for field in ("question_limits", "unscored_context", "combined_previews"):
                 if field in diagnosis:
                     preview[field] = diagnosis[field]
         if attribute is None or len(preview) > 2:
@@ -2782,6 +2789,10 @@ def _combined_preview(session, identifier, numbers):
         if proposal.get("claim"):
             lines.append("    Evidence: " + json.dumps(proposal["claim"], sort_keys=True))
     lines.append(f"Edition assessment: {report['prior_tier']} to {report['projected_tier']}.")
+    joint = report["joint_outcomes"]
+    lines.append(f"Across {sum(joint.values())} currently remaining editions — "
+                 f"support for every revised answer: {joint['supported']}, "
+                 f"at least one conflict: {joint['conflict']}, still open: {joint['open']}.")
     for key, outcome in report["projected_outcomes"].items():
         if outcome not in {"skipped", "supported"}:
             lines.append(f"  {key}: {outcome}")

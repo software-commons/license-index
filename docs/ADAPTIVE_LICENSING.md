@@ -311,6 +311,18 @@ To make a change, review one revision at a time and check the current
 numbers again after each change. The session API provides the same preview
 through `preview_conditional_revisions(candidate_id, [1, 3])`.
 
+When comparing tied leaders, Choose supplies the combined command for
+each edition with several revisions if each affected answer has only one
+proposal and the active questions stay unchanged. Inspect the terms and
+scope separately for each edition. JSON lists these commands' revision
+numbers under `tie_diagnosis.combined_previews`.
+
+The preview's `joint_outcomes` counts each currently eligible edition once.
+An edition can support all revised answers, conflict with at least one,
+or have open findings without a conflict. These counts cover only the
+proposed changes. The overall ranking also considers unchanged answers
+and any editions that return to consideration.
+
 During Generate, type `compare MIT` or run
 `license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
 To inspect one active decision, type `compare MIT redistribute_binary` or

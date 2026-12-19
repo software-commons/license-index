@@ -2203,6 +2203,7 @@ class LicensingCliTests(unittest.TestCase):
                 patch("tools.licensing_cli._print_line") as output:
             self.assertIsNone(_consider_revision(session, "consider a 2,1"))
             self.assertIn("Your answers are unchanged", str(output.call_args_list))
+            self.assertIn("support for every revised answer: 1", str(output.call_args_list))
             for bad in ("1,1", "add-1,2", "1,", "1,3", "0,1"):
                 with self.assertRaises(DataError):
                     _consider_revision(session, "consider a " + bad)
@@ -2212,10 +2213,38 @@ class LicensingCliTests(unittest.TestCase):
             report, human = choose_command(SimpleNamespace(root=ROOT), args)
         self.assertIsNone(human)
         self.assertEqual(report, session.preview_conditional_revisions("a", [2, 1]))
+        self.assertEqual(report["joint_outcomes"], {"supported": 1, "conflict": 0, "open": 1})
         self.assertEqual(report["projected_tier"], "demonstrated")
         self.assertEqual(report["projected_result"]["status"], "supported_with_uncertainty")
         self.assertIsNone(report["projected_result"]["recommended_id"])
         self.assertEqual([p["action"]["strength"] for p in report["proposals"]], ["mandatory", "preference"])
+        self.assertEqual(before, session.checkpoint())
+
+    def test_tied_pair_links_complete_revision_menus_only_in_unfocused_view(self):
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("permit", "conditional", "no_preference")) for k in ("use", "copy", "other"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": name, "name": name, "facts": {
+                key: {"state": "permit", "conditions": [name + " terms for " + key]}
+                for key in ("use", "copy")}} for name in ("a", "b")])
+        session = SelectionSession(snapshot)
+        for key in ("use", "copy", "other"):
+            session.answer(key, "permit")
+        before = session.checkpoint()
+        pair = _compare_remaining(session, ["tied"])
+        diagnosis = pair["tie_diagnosis"]
+        self.assertEqual(diagnosis, session.result()["tie_diagnosis"])
+        self.assertEqual(len(diagnosis["combined_previews"]), 2)
+        for group in diagnosis["combined_previews"]:
+            identifier = diagnosis[group["side"]]
+            self.assertIn(f"consider {identifier} 1,2", _pair_summary(pair))
+            self.assertEqual(group["other_open_answers"], ["other"])
+            report = session.preview_conditional_revisions(identifier, group["numbers"])
+            self.assertEqual(report["joint_outcomes"], {"supported": 1, "open": 1, "conflict": 0})
+            self.assertIsNone(report["projected_result"]["recommended_id"])
+        focused = _compare_remaining(session, ["a", "b"], attribute="use")
+        self.assertNotIn("combined_previews", focused["tie_diagnosis"])
         self.assertEqual(before, session.checkpoint())
 
     def test_consider_requires_explicit_revision_and_preserves_strength(self):
