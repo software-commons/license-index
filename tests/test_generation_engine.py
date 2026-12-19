@@ -1431,6 +1431,52 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("warranty", "require")
         self.assertEqual(current.package()["LICENSE"], "Commercial use and warranty.\n")
 
+    def test_omission_conflicts_follow_shared_wording_and_keep_explicit_intent(self):
+        combined = clause("combined", "Commercial use and warranty.",
+                          [("commercial_use", "permit"), ("warranty", "require")], order=30)
+        separate = clause("separate", "Commercial use.", [("commercial_use", "permit")], order=31)
+        for alternatives in ([combined], [combined, separate]):
+            current = session(extra_clauses=alternatives)
+            current.answer("category:usage", "no_preference")
+            current.answer("category:commercial", "specify")
+            current.answer("commercial_use", "permit")
+            current.answer("commercial_redistribution", "no_preference")
+            update = current.answer("category:warranty", "explicit_absence")
+            notices = [n for n in update["new_notifications"] if n["id"].startswith("omitted-wording:")]
+            question = current.next_question()
+            self.assertEqual(current.category_answers["warranty"], "explicit_absence")
+            self.assertNotIn("warranty", current.answers)
+            if len(alternatives) > 1:
+                self.assertEqual(notices, [])
+                self.assertNotIn("omission_conflicts", question or {})
+                continue
+            self.assertEqual(notices[0]["question_ids"], ["category:warranty", "commercial_use"])
+            conflict, = question["omission_conflicts"]
+            self.assertEqual(conflict["linked_to"], [{"attribute": "commercial_use", "decision": "permit"}])
+            self.assertEqual(conflict["attribute"], "warranty")
+            self.assertIsNone(current.package()["LICENSE"])
+            current.revise("commercial_use", "no_preference")
+            self.assertNotIn("omission_conflicts", current.next_question() or {})
+            self.assertNotIn(notices[0], current.analyze()["risks"])
+
+    def test_omission_warning_repeats_only_after_the_conflict_clears(self):
+        combined = clause("combined", "Commercial use, redistribution and warranty.",
+                          [("commercial_use", "permit"), ("commercial_redistribution", "permit"),
+                           ("warranty", "require")], order=30)
+        current = session(extra_clauses=[combined])
+        current.answer("category:warranty", "explicit_absence")
+        current.answer("category:commercial", "specify")
+        def warnings(update):
+            return [n for n in update["new_notifications"] if n["id"].startswith("omitted-wording:")]
+        self.assertEqual(len(warnings(current.answer("commercial_use", "permit"))), 1)
+        update = current.answer("commercial_redistribution", "permit")
+        self.assertFalse(warnings(update))
+        risk, = [n for n in current.analyze()["risks"] if n["id"].startswith("omitted-wording:")]
+        self.assertEqual(set(risk["question_ids"]), {"category:warranty", "commercial_use",
+                                                     "commercial_redistribution"})
+        current.revise("category:warranty", "specify")
+        self.assertEqual(len(warnings(current.revise("category:warranty", "explicit_absence"))), 1)
+
     def test_linked_terms_appear_before_skipping_a_category_and_follow_revisions(self):
         from tools.licensing_cli import _show_generation_question
         combined = clause("combined", "Commercial use and warranty.",

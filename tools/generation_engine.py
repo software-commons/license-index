@@ -539,6 +539,16 @@ class GenerationSession:
                 if value in self.by_id[key].options]
         return {"wording_links": rows} if rows else {}
 
+    def _omission_conflicts(self):
+        """Find terms shared by every available wording for an active choice."""
+        omitted = [item for item in self.definitions
+                   if self.category_answers.get(item.category) == "explicit_absence"]
+        if not omitted:
+            return []
+        return [{**row, "category": self.by_id[row["attribute"]].category}
+                for row in self._wording_links(omitted).get("wording_links", ())
+                if row["decision"] not in {"explicit_absence", "no_preference"}]
+
     def _question(self, definition, *, kind="attribute"):
         return {"id": definition.id, "kind": kind, "category": definition.category,
                 **self._wording_links([definition]),
@@ -746,6 +756,10 @@ class GenerationSession:
                     details.append({"attribute": key, "decision": value,
                                     "question": definition.question,
                                     "label": self._option_labels(definition)[value]})
+            omissions = self._omission_conflicts()
+            for row in omissions:
+                targets.append("category:" + row["category"])
+                targets.extend(source["attribute"] for source in row["linked_to"])
             missing, different = self.library.scope_gaps(
                 unsupported, self._composition_constraints(self._rule_decisions()), self.context)
             missing.update(key for item in unsupported for key in item.get("missing_context", ()))
@@ -756,6 +770,7 @@ class GenerationSession:
                     **({"mismatched_context": sorted(different)} if different else {}),
                     **({"unassessed_context": unassessed} if unassessed else {}),
                     **({"linked_decisions": details} if details else {}),
+                    **({"omission_conflicts": omissions} if omissions else {}),
                     "options": ["revise", "stop"]}
         for rule in rules:
             if rule["kind"] != "require_attestation":
@@ -832,6 +847,13 @@ class GenerationSession:
         return {"revision": self.revision, "next_question": self.next_question(),
                 "cleared_answers": cleared, "state": state,
                 "new_notifications": [risk for risk in state["analysis"]["risks"] if risk not in before]}
+
+    @staticmethod
+    def _new_notifications(before, after):
+        # More choices can depend on the same omitted term. Keep the complete
+        # dependency list in the analysis without repeating the same warning.
+        ongoing = {risk["id"] for risk in before if risk["id"].startswith("omitted-wording:")}
+        return [risk for risk in after if risk["id"] not in ongoing and risk not in before]
 
     def answer(self, question_id: str, decision, *, parameters: Mapping | None = None,
                basis_sha256: str | None = None):
@@ -959,7 +981,7 @@ class GenerationSession:
         self.history.append({"revision": self.revision, **stored})
         after = self.analyze()["risks"]
         return {"revision": self.revision, "next_question": self.next_question(),
-                "new_notifications": [risk for risk in after if risk not in before],
+                "new_notifications": self._new_notifications(before, after),
                 "state": self.state()}
 
     def revise(self, question_id, decision, *, parameters=None, basis_sha256=None):
@@ -977,8 +999,7 @@ class GenerationSession:
             _check(isinstance(key, str) and (key in self.by_id or key.startswith("category:"))
                    and isinstance(value, str), "check accepts only attribute and category choices")
             update = self._answer_impl(key, value)
-        update["new_notifications"] = [risk for risk in update["state"]["analysis"]["risks"]
-                                       if risk not in before]
+        update["new_notifications"] = self._new_notifications(before, update["state"]["analysis"]["risks"])
         return update
 
     def preview_revisions(self, changes):
@@ -1060,7 +1081,7 @@ class GenerationSession:
                              "action": "remove"})
         after = self.analyze()["risks"]
         return {"revision": self.revision, "next_question": self.next_question(),
-                "new_notifications": [risk for risk in after if risk not in before],
+                "new_notifications": self._new_notifications(before, after),
                 "state": self.state()}
 
     def _all_variables(self):
@@ -1431,6 +1452,18 @@ class GenerationSession:
                 "message": (f"{effect} The available wording in this scope cannot also express "
                             "your narrower choice. You can keep recording your intentions or "
                             "revise either choice. No answers have changed."),
+            })
+        for row in self._omission_conflicts():
+            category, key = row["category"], row["attribute"]
+            triggers = [source["attribute"] for source in row["linked_to"]]
+            risks.append({
+                "id": f"omitted-wording:{category}:{key}:{row['decision']}",
+                "kind": "risk", "qualification": "procedural-uncertainty",
+                "question_ids": [f"category:{category}", *triggers],
+                "message": (f"You chose to omit {category.replace('_', ' ')} provisions. "
+                            f"The available wording for {', '.join(triggers)} includes "
+                            f"{key.replace('_', ' ')} ({row['label']}). "
+                            "Review either choice or retain the specification without drafting text."),
             })
         # A skipped category can contain a required part of an otherwise
         # selected clause. Only shared, non-optional terms need attention.

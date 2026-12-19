@@ -1007,6 +1007,11 @@ ID. For example, if the package needs a warranty decision and you want to
 consider one, enter `revise category:warranty specify` and review the question.
 The `linked_decisions` entries describe the choices associated with the
 missing wording. Generate keeps your answers unchanged until you revise them.
+If you deliberately omit a category, `omission_conflicts` identifies terms
+that every available wording for another choice includes in this scope.
+The `linked_to` entries identify those choices. Review the omission and
+the linked choices together. A conflict here describes the available
+clause library and does not establish a legal prohibition.
 If a combination of optional clauses lacks review, revisit those choices.
 You can keep the specification without issuing a draft.
 

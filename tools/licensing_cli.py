@@ -2600,6 +2600,11 @@ def _show_generation_question(question, session):
             _print_line("The wording does not cover these requested details: "
                         + ", ".join(question["unassessed_context"]))
             _print_line("Use 'scope' to correct mistakes. Keep any requirements that still apply.")
+        for row in question.get("omission_conflicts", ()):
+            choices = ", ".join(item["attribute"] for item in row["linked_to"])
+            _print_line(f"You chose to omit {row['category'].replace('_', ' ')} provisions. "
+                        f"The available wording for {choices} includes this term:")
+            _print_line(f"  {row['question']}  {row['label']} ({row['decision']})")
         if question.get("linked_decisions"):
             _print_line("The wording for this choice also includes these terms. "
                         "Review them only if they fit your intent. No answers have changed.")
