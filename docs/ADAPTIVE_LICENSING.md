@@ -748,6 +748,20 @@ match, `unmatched_combination` identifies one group where removing any
 single label restores at least one result for that group. This describes
 the inventory only. Your choices and generated files remain unchanged.
 
+When a search is empty, Generate suggests groups of labels you can check
+together. Run a displayed `terms` command in the interview or use
+`--find-terms` with the same attribute names on a saved draft. Each group
+contains as many of the requested labels as can occur together without
+losing every result. Several different groups may exist, including smaller
+ones that cover a choice missing from a larger group.
+
+The terminal shows up to three searches. JSON lists all of them under
+`inspection_subsets` in the gap report. Each entry gives the `attributes`
+to inspect, the number of active `editions` returned and the choices
+`outside_subset` within this search. Review any draft choices already
+outside the search too. The order reflects group size and attribute names.
+It does not rank licenses or indicate which requirements to drop.
+
 The separate `term_search` report lists only active editions with a single
 matching finding for each requested label. Read `outside_search` before
 comparing an edition. In this example the commercial condition remains in

@@ -6,6 +6,7 @@ facts. The separate clause library is the sole authority for emitted legal text.
 
 from __future__ import annotations
 
+from collections import Counter
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
@@ -149,9 +150,30 @@ def _draft_search_gaps(snapshot, choices):
                 joint.remove(key)
     else:
         joint = []
+    # Every searchable subset occurs inside at least one edition's label
+    # set. Keep only maximal observed sets, avoiding a powerset search.
+    # For these sets the frequency is also the exact find_terms row count:
+    # no edition matches a strict superset to add to that count.
+    observed = Counter(tuple(key for key, ids in matching.items() if candidate.id in ids)
+                       for candidate in population)
+    requested = set(matching) | set(manual)
+    subsets = []
+    covered = []
+    for keys in sorted(observed, key=lambda group: (-len(group), group)):
+        if not keys:
+            continue
+        group = set(keys)
+        if group == requested:
+            break
+        if any(group <= existing for existing in covered):
+            continue
+        covered.append(group)
+        subsets.append({"attributes": list(keys), "editions": observed[keys],
+                        "outside_subset": sorted(requested - group)})
     return {"knowledge_revision": snapshot.revision,
             "knowledge_qualification": snapshot.qualification,
             "active_editions": len(population), "manual_review": manual,
+            "inspection_subsets": subsets,
             "label_counts": counts, "unmatched_combination": joint,
             "note": "Counts compare individual labels only. Scope and conditions can differ. "
                     "An empty search does not prove incompatibility or rule out an edition."}

@@ -3066,6 +3066,10 @@ class LicensingCliTests(unittest.TestCase):
         gaps = report["search_gaps"]
         self.assertEqual(gaps["active_editions"], 7)
         self.assertEqual(gaps["unmatched_combination"], sorted(keys))
+        expected = [{"attributes": sorted(set(keys) - {excluded}), "editions": 1,
+                     "outside_subset": [excluded]} for excluded in sorted(keys, reverse=True)]
+        self.assertEqual(gaps["inspection_subsets"], expected)
+        self.assertIn("--find-terms commercial_use share_modifications", _format_draft_candidates(report))
         self.assertEqual(gaps["label_counts"][keys[0]], dict(
             decision="permit", matching=2, missing=1, multiple=1, unresolved=1,
             not_addressed=1, other_label=1))
@@ -3080,6 +3084,24 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(gaps["manual_review"], ["extra"])
         self.assertNotIn("extra", gaps["label_counts"])
         self.assertIn("terms commercial_use", _format_search_gaps(gaps, interactive=True))
+        self.assertTrue(all("extra" in row["outside_subset"] for row in gaps["inspection_subsets"]))
+        self.assertEqual(gaps, _draft_search_gaps(snapshot, [*choices, manual]))
+
+    def test_search_suggests_incomparable_sets_even_if_one_is_smaller(self):
+        from tools.generation_engine import _draft_search_gaps
+        keys = ["commercial_use", "share_modifications", "use_software"]
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        choices = [dict(attribute=k, decision="permit", parameters={}) for k in keys]
+        rows = [{"id": str(i), "name": str(i), "facts": dict.fromkeys(group, "permit")}
+                for i, group in enumerate((keys[:2], keys[:2], keys[:1], keys[2:]))]
+        for order in (rows, rows[::-1]):
+            snap = KnowledgeSnapshot.from_fixture(definitions, order, revision=REVISION)
+            self.assertEqual(_draft_search_gaps(snap, choices)["inspection_subsets"], [
+                {"attributes": keys[:2], "editions": 2, "outside_subset": keys[2:]},
+                {"attributes": keys[2:], "editions": 1, "outside_subset": keys[:2]}])
+            self.assertEqual(_draft_search_gaps(snap, choices[:2])["inspection_subsets"], [])
+            self.assertEqual(_draft_search_gaps(snap, [dict(c, decision="conditional")
+                                                       for c in choices])["inspection_subsets"], [])
 
     def test_bare_conditional_label_does_not_suggest_an_existing_license(self):
         from tools.generation_engine import _draft_comparison_candidates

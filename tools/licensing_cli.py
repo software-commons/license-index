@@ -3665,8 +3665,18 @@ def _format_search_gaps(report, *, interactive=False):
             ("other_label", "different label")) if row[field]]
         lines.append(f"  {key} = {row['decision']} — {row['matching']} matching"
                      + (" · " + ", ".join(details) if details else ""))
-    if example:
-        command = "terms " if interactive else "--find-terms "
+    command = "terms " if interactive else "--find-terms "
+    subsets = view.get("inspection_subsets", [])
+    if subsets:
+        lines.append("Inspect matching labels together. These searches leave your draft unchanged. "
+                     "Unchecked choices may conflict. Check conditions and scope separately.")
+        for subset in subsets[:3]:
+            query = command + " ".join(subset["attributes"])
+            lines.append(f"  {query}  ({subset['editions']} found)")
+            lines.append("    Outside this subset: " + ", ".join(subset["outside_subset"]))
+        if len(subsets) > 3:
+            lines.append(f"{len(subsets) - 3} more searches in inspection_subsets with --json.")
+    elif example:
         lines.append(f"Inspect one label with '{command}{example}'. Other choices stay in your draft.")
     return "\n".join(lines)
 
