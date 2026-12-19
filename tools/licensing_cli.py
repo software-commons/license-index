@@ -1918,6 +1918,32 @@ def _show_generation_question(question, session):
             _print_line("     " + consequence)
 
 
+def _format_search_gaps(report, *, interactive=False):
+    view = _terminal_safe_data(report)
+    lines = [f"Search coverage across {view['active_editions']} active editions "
+             f"[{view['knowledge_qualification']}]", view["note"]]
+    if view["manual_review"]:
+        lines.append("Compare conditions or parameters directly for "
+                     + ", ".join(view["manual_review"]) + ".")
+    if view["unmatched_combination"]:
+        lines.append("These labels occur individually but never together as single findings "
+                     "in this inventory — " + ", ".join(view["unmatched_combination"]) + ".")
+    example = None
+    for key, row in view["label_counts"].items():
+        if row["matching"] and example is None:
+            example = key
+        details = [f"{row[field]} {label}" for field, label in (
+            ("missing", "missing"), ("multiple", "multiple findings"),
+            ("unresolved", "unresolved"), ("not_addressed", "silent"),
+            ("other_label", "different label")) if row[field]]
+        lines.append(f"  {key} = {row['decision']} — {row['matching']} matching"
+                     + (" · " + ", ".join(details) if details else ""))
+    if example:
+        command = "terms " if interactive else "--find-terms "
+        lines.append(f"Inspect one label with '{command}{example}'. Other choices stay in your draft.")
+    return "\n".join(lines)
+
+
 def _format_draft_candidates(report, *, interactive=False, page=1):
     view = _terminal_safe_data(report)
     rows = view["profiles"]
@@ -1932,6 +1958,8 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
             lines.append("Not checked against these editions: " + ", ".join(view["outside_search"]))
         if not rows:
             lines.append("No edition has one matching finding for every requested label.")
+            if "search_gaps" in view:
+                lines.append(_format_search_gaps(view["search_gaps"], interactive=interactive))
             return "\n".join(lines)
     start = 5 * (page - 1)
     if interactive and len(rows) > 5:
@@ -2170,9 +2198,13 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     for line in _format_draft_candidates(matches, interactive=True, page=page).split("\n"):
                         _print_line(line)
                 else:
-                    _print_line("No suggestions for these choices. The search needs explicit decisions "
-                                "without pending conditions or parameters and one matching finding per choice. "
-                                "You can still type 'compare CANONICAL_ID'.")
+                    gaps = session.comparison_gaps()
+                    if gaps:
+                        for line in _format_search_gaps(gaps, interactive=True).split("\n"):
+                            _print_line(line)
+                    else:
+                        _print_line("No suggestions yet. Choose a term or an explicit omission to search for editions.")
+                    _print_line("You can still type 'compare CANONICAL_ID'.")
                 return True
             if response.startswith("compare "):
                 try:
@@ -2273,6 +2305,10 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     candidates = session.comparison_candidates()
     if candidates:
         result["comparison_candidates"] = candidates
+    elif getattr(args, "find_terms", None) is None:
+        gaps = session.comparison_gaps()
+        if gaps:
+            result["comparison_gaps"] = gaps
     if getattr(args, "find_terms", None) is not None:
         result["term_search"] = session.find_terms(args.find_terms)
     if compare_id is not None:
@@ -2307,6 +2343,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         sections.append(_format_selection_review(result["selection_review"]))
     if candidates:
         sections.append(_format_draft_candidates(candidates))
+    if "comparison_gaps" in result:
+        sections.append(_format_search_gaps(result["comparison_gaps"]))
     if "term_search" in result:
         sections.append(_format_draft_candidates(result["term_search"]))
     sections.extend(_generation_sections(package))

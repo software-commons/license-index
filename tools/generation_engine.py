@@ -109,6 +109,52 @@ def _draft_comparison_choices(spec, definitions):
                       for item in affected]
 
 
+def _label_bucket(facts, decision):
+    if not facts:
+        return "missing"
+    if len(facts) > 1:
+        return "multiple"
+    if facts[0].state in {"unresolved", "not_addressed"}:
+        return facts[0].state
+    return "matching" if facts[0].state == decision else "other_label"
+
+
+def _draft_search_gaps(snapshot, choices):
+    """Explain an empty search without treating missing evidence as disagreement."""
+    population = [c for c in snapshot.candidates if c.kind == "license" and c.state == "active"]
+    matching, counts, manual = {}, {}, []
+    for row in sorted(choices, key=lambda r: r["attribute"]):
+        key, decision = row["attribute"], row["decision"]
+        if row["parameters"] or decision == "conditional":
+            manual.append(key)
+            continue
+        totals = dict(matching=0, missing=0, multiple=0, unresolved=0,
+                      not_addressed=0, other_label=0)
+        matching[key] = set()
+        for candidate in population:
+            bucket = _label_bucket(candidate.facts.get(key, ()), decision)
+            if bucket == "matching":
+                matching[key].add(candidate.id)
+            totals[bucket] += 1
+        counts[key] = {"decision": decision, **totals}
+
+    # Deletion yields one inclusion-minimal empty intersection, not necessarily
+    # the smallest. Keep individually unmatched labels separate from joint gaps.
+    joint = [key for key in matching if matching[key]]
+    if joint and not set.intersection(*(matching[key] for key in joint)):
+        for key in tuple(joint):
+            if not set.intersection(*(matching[k] for k in joint if k != key)):
+                joint.remove(key)
+    else:
+        joint = []
+    return {"knowledge_revision": snapshot.revision,
+            "knowledge_qualification": snapshot.qualification,
+            "active_editions": len(population), "manual_review": manual,
+            "label_counts": counts, "unmatched_combination": joint,
+            "note": "Counts compare individual labels only. Scope and conditions can differ. "
+                    "An empty search does not prove incompatibility or rule out an edition."}
+
+
 def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
     """Find editions worth inspecting, without creating an equivalence record."""
     _check(snapshot.revision == spec["knowledge_revision"],
@@ -138,9 +184,7 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
         if candidate.kind != "license" or candidate.state != "active":
             continue
         # Missing, mixed-scope and incomplete evidence must not receive credit.
-        if not all(len(candidate.facts.get(key, ())) == 1
-                   and candidate.facts[key][0].state == choice
-                   and choice not in {"unresolved", "not_addressed"}
+        if not all(_label_bucket(candidate.facts.get(key, ()), choice) == "matching"
                    for key, choice in decisions.items()):
             continue
         rows.append({"id": candidate.id, "name": candidate.name,
@@ -150,6 +194,7 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
                                                 if candidate.facts[key][0].conditions)})
     if attributes is not None:
         return {"attributes": sorted(decisions), "outside_search": omitted,
+                **({"search_gaps": _draft_search_gaps(snapshot, choices)} if not rows else {}),
                 "knowledge_revision": snapshot.revision,
                 "knowledge_qualification": snapshot.qualification,
                 "profiles": sorted(rows, key=lambda r: (r["name"].casefold(), r["id"])),
@@ -1132,6 +1177,12 @@ class GenerationSession:
     def comparison_candidates(self):
         """Find editions for inspection without changing answers or claiming equivalence."""
         return _draft_comparison_candidates(self._comparison_snapshot(), self.specification())
+
+    def comparison_gaps(self):
+        """Report label coverage and any combination that needs separate inspection."""
+        snapshot = self._comparison_snapshot()
+        choices = _draft_comparison_choices(self.specification(), snapshot.definitions)
+        return _draft_search_gaps(snapshot, choices) if choices else None
 
     def find_terms(self, attributes):
         """Limit inspection to named choices without relaxing the draft itself."""

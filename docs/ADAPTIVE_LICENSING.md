@@ -279,6 +279,17 @@ the second page. You can supply several attribute IDs to check them together.
 
     license-index generate --policy PATH --resume draft-1.json --find-terms use_software --json
 
+When no profile matches, use `profiles` to inspect coverage. The JSON
+`comparison_gaps` report separates conditions requiring direct review
+from labels that can be counted. An empty focused search includes the
+same breakdown in `term_search.search_gaps` for the requested terms.
+Each active edition counts once per label. Multiple findings, missing
+evidence, unresolved findings and textual silence are separate from a
+different recorded label. If individually observed labels have no joint
+match, `unmatched_combination` identifies one group where removing any
+single label restores at least one result for that group. This describes
+the inventory only. Your choices and generated files remain unchanged.
+
 The separate `term_search` report lists only active editions with a single
 matching finding for each requested label. Read `outside_search` before
 comparing an edition. In this example the commercial condition remains in

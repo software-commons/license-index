@@ -2590,6 +2590,42 @@ class LicensingCliTests(unittest.TestCase):
         with self.assertRaises(DataError):
             search()
 
+    def test_empty_search_explains_joint_gaps_without_relaxing_the_draft(self):
+        from tools.generation_engine import _draft_comparison_candidates, _draft_search_gaps
+        from tools.licensing_cli import _format_draft_candidates, _format_search_gaps
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        keys = ["use_software", "commercial_use", "share_modifications"]
+        rows = [{"id": str(i), "name": str(i), "facts": {
+            key: "permit" for key in keys if key != excluded}}
+            for i, excluded in enumerate(keys)]
+        for state in ("unresolved", "not_addressed", "prohibit", ["permit", "permit"]):
+            rows.append({"id": str(len(rows)), "name": "Other", "facts": {keys[0]: state}})
+        rows.append({"id": "old", "name": "Old", "state": "historical",
+                     "facts": dict.fromkeys(keys, "permit")})
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, rows, revision=REVISION)
+        choices = [dict(attribute=k, decision="permit", parameters={}) for k in keys]
+        spec = dict(knowledge_revision=REVISION, category_decisions=[], decisions=choices)
+        before = json.dumps(spec)
+        report = _draft_comparison_candidates(snapshot, spec, attributes=keys)
+        self.assertEqual(report["profiles"], [])
+        gaps = report["search_gaps"]
+        self.assertEqual(gaps["active_editions"], 7)
+        self.assertEqual(gaps["unmatched_combination"], sorted(keys))
+        self.assertEqual(gaps["label_counts"][keys[0]], dict(
+            decision="permit", matching=2, missing=1, multiple=1, unresolved=1,
+            not_addressed=1, other_label=1))
+        for key in keys:
+            subset = [k for k in keys if k != key]
+            self.assertEqual(len(_draft_comparison_candidates(
+                snapshot, spec, attributes=subset)["profiles"]), 1)
+        self.assertIn("never together", _format_draft_candidates(report))
+        self.assertEqual(json.dumps(spec), before)
+        manual = dict(attribute="extra", decision="conditional", parameters={"limit": 2})
+        gaps = _draft_search_gaps(snapshot, [manual, *reversed(choices)])
+        self.assertEqual(gaps["manual_review"], ["extra"])
+        self.assertNotIn("extra", gaps["label_counts"])
+        self.assertIn("terms commercial_use", _format_search_gaps(gaps, interactive=True))
+
     def test_bare_conditional_label_does_not_suggest_an_existing_license(self):
         from tools.generation_engine import _draft_comparison_candidates
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
