@@ -395,7 +395,17 @@ With selected evidence the opening summary separates your choice from
 the edition's findings. Check the conditions below before relying on a
 particular delivery method or notice placement. Where present,
 `related_edition_topics` lists other supported filters for the existing
-edition only. These links make no finding about the draft.
+edition only. For copyright notices, `related_notice_attributes` points
+to separate distribution questions with recorded findings. These links
+make no finding about the draft.
+
+A focused Compare, Choose or Generate result can list
+`other_source_records` when another active license record has selected
+evidence for the same attribute with the same source digest. Inspect the
+linked canonical ID separately. One source can contain multiple notices
+or support different scopes. A shared digest establishes neither alias
+identity nor matching terms. Links never change scores or supply missing
+evidence for the selected record.
 
 The same filter accepts a recorded activity or version choice from the
 existing edition. For example, when the selected evidence includes that

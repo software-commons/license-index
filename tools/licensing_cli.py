@@ -1582,6 +1582,43 @@ def _edition_id(session, identifier):
     return matches[0]
 
 
+def _link_source_records(view, snapshot, attribute, *, compared=()):
+    """Offer separate inspection by provenance without joining scoped evidence."""
+    if snapshot is None or snapshot.qualification != "selected-sces":
+        return
+    def digests(candidate):
+        return {value for fact in candidate.facts.get(attribute, ())
+                if fact.qualification == "selected-sces"
+                and isinstance(value := fact.scope.get("provenance"), str)
+                and re.fullmatch(r"sha256:[0-9a-f]{64}", value)}
+    active = [c for c in snapshot.candidates if c.state == "active" and c.kind == "license"]
+    current = next(c for c in active if c.id == view["candidate_id"])
+    provenance = digests(current)
+    if not provenance:
+        return
+    links = [{"candidate_id": c.id, "edition": c.edition, "provenance": digest,
+              "attribute_id": attribute}
+             for c in sorted(active, key=lambda item: item.id) if c.id != current.id and c.id not in compared
+             for digest in sorted(provenance & digests(c))]
+    if links:
+        view["other_source_records"] = links
+
+
+def _source_record_lines(view, *, draft=False):
+    links = view.get("other_source_records")
+    if not links:
+        return []
+    name = view.get("compared_as") or view["name"]
+    lines = [f"Other records sharing a source digest with {name}. Scopes may differ. "
+             "Their findings are excluded from this comparison."]
+    for link in links:
+        other, key = link["candidate_id"], link["attribute_id"]
+        action = (f"--compare-profile {other} --compare-attribute {key}" if draft else
+                  f"license-index compare {view['candidate_id']} {other} --attribute {key}")
+        lines.append(f"  {link['edition']} · {action}")
+    return lines
+
+
 def _identified_pair(session, values, *, attribute=None):
     ids = [_edition_id(session, value) for value in values]
     pair = session.compare_profiles(*ids, attribute_id=attribute)
@@ -1589,6 +1626,8 @@ def _identified_pair(session, values, *, attribute=None):
         pair["focused_attribute"] = attribute
     for side, value in zip(("left", "right"), values, strict=True):
         view = pair[side]
+        if pair.get("focused_attribute"):
+            _link_source_records(view, session.snapshot, attribute, compared=ids)
         view["compared_as"] = next((label for label in view["identifiers"]
                                     if label.casefold() == value.casefold()), view["candidate_id"])
     return pair
@@ -2157,6 +2196,9 @@ def _comparison_body(pair, *, detailed=False):
             return "\n".join(lines)
     if focused:
         lines.append(f"Showing only {focused}.")
+        lines.extend(_source_record_lines(pair["left"]))
+        if not pair["same_edition"]:
+            lines.extend(_source_record_lines(pair["right"]))
     if "tie_diagnosis" in pair:
         lines.append("These candidates are tied on the current evidence.")
         lines.extend(_tie_preview_lines(_terminal_safe_data(pair["tie_diagnosis"])))
@@ -3999,7 +4041,7 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
     return "\n".join(lines)
 
 
-def _focus_generation_profile(report, attribute):
+def _focus_generation_profile(report, attribute, snapshot=None):
     if attribute is None:
         return report
     rows = [row for row in report["decisions"] if row["attribute_id"] == attribute]
@@ -4032,6 +4074,15 @@ def _focus_generation_profile(report, attribute):
         links = [topic for topic in related if topic in available]
         if links:
             focused["related_edition_topics"] = links
+    if attribute == "preserve_copyright_notice" and report.get("knowledge_qualification") == "selected-sces":
+        available = {row["attribute_id"] for field in ("decisions", "additional_permissions",
+                                                      "other_edition_terms", "other_edition_observations")
+                     for row in report.get(field, ()) if row["facts"]}
+        filters = [key for key in ("share_modifications", "redistribute_binary",
+                                   "provide_license_text_with_copies") if key in available]
+        if filters:
+            focused["related_notice_attributes"] = filters
+    _link_source_records(focused, snapshot, attribute)
     return {**focused, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
             "draft_confirmations": [item for item in report.get("draft_confirmations", ())
                                     if attribute in item["question_ids"]],
@@ -4097,6 +4148,10 @@ def _draft_distribution_summary(view):
         lines.append("Check which notices to keep and where to put them in source and binary distributions.")
     lines.append(f"Comparison in draft scope [{row['draft_scope_comparison']}]. "
                  "The comparison does not verify your choices or establish the draft's legal effect.")
+    if view.get("related_notice_attributes"):
+        lines.append("Check separate conditions for modified copies, binaries or license delivery "
+                     "with --compare-attribute " + ", ".join(view["related_notice_attributes"])
+                     + " (one at a time).")
     for topic in view.get("related_edition_topics", ()):
         lines.append(f"  Existing edition only: {_CONTEXT_QUESTIONS[topic]} [--compare-attribute {topic}]")
     return lines
@@ -4107,6 +4162,7 @@ def _format_generation_profile(comparison):
     summary = _draft_distribution_summary(view)
     lines = [f"Draft comparison with {view['name']} [{view['candidate_id']}]",
              *summary,
+             *(_source_record_lines(view, draft=True) if "legal" not in view else []),
              f"Edition: {view.get('edition') or 'unspecified'}",
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
@@ -4427,7 +4483,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                                  for key, value in changes.items()]
             if compare_id is not None:
                 result["profile_comparison"] = _focus_generation_profile(
-                    session.compare_revisions(changes, compare_id), compare_attribute)
+                    session.compare_revisions(changes, compare_id), compare_attribute, snapshot)
         return result, None
     if args.answers is None and not args.json:
         if resume is not None:
@@ -4541,7 +4597,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     report = (session.compare_revisions(checked[1], edition) if hypothetical
                               else session.compare_profile(edition))
                     if len(args_compare) == 3:
-                        report = _focus_generation_profile(report, args_compare[2])
+                        report = _focus_generation_profile(report, args_compare[2], snapshot)
                     if passages:
                         _attach_generation_passages(catalog, report, args_compare[1])
                     _attach_text_options(catalog, report, provenance)
@@ -4735,7 +4791,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         result["term_search"] = session.find_terms(args.find_terms)
     if compare_id is not None:
         result["profile_comparison"] = _focus_generation_profile(
-            session._compare_package(compare_id, package), compare_attribute)
+            session._compare_package(compare_id, package), compare_attribute, snapshot)
         if legal:
             _attach_generation_passages(catalog, result["profile_comparison"], args.compare_profile)
         _attach_text_options(catalog, result["profile_comparison"], provenance)

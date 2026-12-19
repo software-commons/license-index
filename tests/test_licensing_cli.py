@@ -3554,6 +3554,32 @@ class LicensingCliTests(unittest.TestCase):
                           "context_comparisons"} & focused.keys())
         self.assertEqual(encode(report), original)
 
+    def test_shared_source_links_never_merge_findings(self):
+        from types import SimpleNamespace as Record
+        from tools.licensing_cli import _link_source_records, _source_record_lines
+        digest = "sha256:" + "5" * 64
+        def record(key, value=digest, *, state="active", qualification="selected-sces", topic="use"):
+            fact = Record(scope={"provenance": value}, qualification=qualification)
+            return Record(id=key, edition=key, kind="license", state=state, facts={topic: [fact]})
+        snapshot = Record(qualification="selected-sces", candidates=[
+            record("first"), record("second"), record("third"), record("obsolete", state="inactive"),
+            record("archive", qualification="archive-observation"), record("different", digest[:-1]+"4"),
+            record("different-topic", topic="modify")])
+        view = dict(candidate_id="first", name="First")
+        _link_source_records(view, snapshot, "use", compared=["first", "second"])
+        self.assertEqual(view["other_source_records"], [
+            dict(candidate_id="third", edition="third", attribute_id="use", provenance=digest)])
+        self.assertIn("compare first third --attribute use", _source_record_lines(view)[1])
+        self.assertIn("--compare-profile third", _source_record_lines(view, draft=True)[1])
+        view.pop("other_source_records")
+        snapshot.qualification = "archive-observation"
+        _link_source_records(view, snapshot, "use")
+        self.assertNotIn("other_source_records", view)
+        snapshot.qualification = "selected-sces"
+        snapshot.candidates = [record("first", "same"), record("second", "same")]
+        _link_source_records(view, snapshot, "use")
+        self.assertNotIn("other_source_records", view)
+
     def test_distribution_summary_limits_and_related_filters(self):
         from tools.licensing_cli import _draft_distribution_summary, _focus_generation_profile
         row = dict(attribute_id="source_disclosure", draft_decision="require", rendered_clauses=["unit"],
