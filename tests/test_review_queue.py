@@ -1,11 +1,16 @@
 """Queue evidence fixtures using the GitHub Actions and Git refs REST shapes."""
 
 from copy import deepcopy
+from contextlib import nullcontext
+from dataclasses import replace
 from json import dumps
 import unittest
+from unittest.mock import Mock, patch
 from urllib.parse import quote
 
 from tools.review_queue import capture_queue_observation, capture_queue_target
+from tools import preflight_review_pull as preflight
+from tools.records import DataError
 from tools.review_snapshot import REPOSITORY, REPOSITORY_ID, PullSnapshot, QueuePull, SnapshotError
 
 
@@ -84,6 +89,58 @@ class FixtureGitHub:
             result = self.later[path]
         self.calls.append(path)
         return deepcopy(result)
+
+
+class StreamedQueueInspectionTests(unittest.TestCase):
+    def setUp(self):
+        self.github = FixtureGitHub()
+        self.github.get_pull = Mock(return_value=PULL)
+        self.tree = self.enterContext(patch.object(preflight, "capture_candidate_tree", return_value="5"*40))
+        self.controls = self.enterContext(patch.object(preflight, "capture_control_paths", return_value=[]))
+        self.git = self.enterContext(patch.object(preflight, "_git", return_value=QUEUE_SHA.encode()))
+        self.capture = self.enterContext(patch.object(preflight, "open_capture"))
+        receipt = {"authoritative": False, "streams": {"patch": {"sha256": "digest"}}}
+        diff = Mock()
+        diff.transfer.return_value = "digest"
+        self.capture.return_value = nullcontext((receipt, {}, diff))
+
+    def test_queue_receipt_uses_verified_ref_twice_and_preserves_both_commits(self):
+        result = preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11)
+        queued = replace(PULL, merge=QUEUE_SHA)
+        directory = self.tree.call_args.args[1]
+        self.tree.assert_called_once_with(queued, directory, queue_ref=REF)
+        self.controls.assert_called_once_with(directory, queued)
+        self.assertEqual(self.git.call_args_list[0].args[-1], REF)
+        self.capture.assert_called_once_with(directory, PULL.base, QUEUE_SHA, check_selection=True)
+        self.assertFalse(directory.exists())
+        self.assertFalse(result["authoritative"])
+        self.assertEqual(result["pull"]["merge"], PULL.merge)
+        self.assertEqual(result["snapshot"]["merge"], QUEUE_SHA)
+        self.assertEqual(result["queue"]["queue_ref"], REF)
+        self.assertEqual(self.github.calls.count(DOMAIN_JOBS), 2)
+        self.assertEqual(self.github.calls.count(SCES_JOBS), 2)
+
+    def test_wrong_commit_or_failed_ci_stops_before_fetch(self):
+        with self.assertRaisesRegex(DataError, "unexpected GitHub merge group"):
+            preflight.inspect_queue(self.github, PULL.number, PULL.merge, 11)
+        self.github.responses[SCES_JOBS]["jobs"][0]["conclusion"] = "failure"
+        with self.assertRaises(SnapshotError):
+            preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11)
+        self.tree.assert_not_called()
+
+    def test_ref_movement_never_falls_back_to_pull_merge(self):
+        self.git.return_value = PULL.merge.encode()
+        with self.assertRaisesRegex(DataError, "merge moved"):
+            preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11)
+        self.capture.assert_not_called()
+
+    def test_changed_ci_after_capture_invalidates_queue_receipt(self):
+        def change_check(*args, **kwargs):
+            self.github.responses[_check_path(203)]["conclusion"] = "failure"
+            return self.capture.return_value
+        self.capture.side_effect = change_check
+        with self.assertRaises(SnapshotError):
+            preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11)
 
 
 class QueueObservationTests(unittest.TestCase):

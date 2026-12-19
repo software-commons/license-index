@@ -1017,8 +1017,23 @@ be reachable within the 16-level fetch. A changed PR or missing ancestry
 invalidates the inspection. The receipt confers no authority to approve,
 publish or merge. The protected issuer retains its own capture limits.
 
+For a live singleton merge group, supply the full queue commit ID and
+a successful Domain or SCES Actions run for that group.
+
+    python -m tools.preflight_review_pull --pull NUMBER --expected-merge QUEUE_SHA --queue-run RUN_ID
+
+The inspector checks both workflows, their platform jobs and the associated
+Actions checks before and after capture. It fetches the observed queue ref,
+checks its ordered parents against the PR base and head, then reads the
+selection and patch from that queue commit. The receipt keeps the PR test
+merge under `pull`, the inspected queue commit under `snapshot` and the CI
+observation under `queue`. If the group has left the queue or the checks
+change, discard the inspection. An inspection cannot issue an App check,
+add a PR to the queue or substitute for either independent review.
+
 To retain the audit and exercise the gate itself, use an existing private
-audit directory and the same test merge ID.
+audit directory and the PR test merge ID. These rehearsal commands accept
+only the PR test merge.
 
 ```text
 python -m tools.review_gate inspect NUMBER --state-dir AUDIT_DIR --stream-selection MERGE_SHA
