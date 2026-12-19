@@ -7,6 +7,7 @@ facts. The separate clause library is the sole authority for emitted legal text.
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 import math
@@ -1244,6 +1245,24 @@ class GenerationSession:
             evaluation = _evaluate_one(candidate, answer, include_evidence=False)
             row["comparison"] = evaluation["outcome"]
             row["explanation"] = evaluation["reason"]
+            # Retain the general label comparison for discovery. Evaluate
+            # the exact draft separately, without confirming any prerequisites.
+            context = report["draft_context"]
+            # Generation context accepts free text, unlike the exact scope
+            # choices in Choose. Unequal labels need not be disjoint.
+            unmatched = sorted({name for fact in candidate.facts.get(key, ())
+                                for name, value in context.items()
+                                if fact.applicability.get(name, fact.scope.get(name)) != value})
+            row["unmatched_draft_dimensions"] = unmatched
+            if unmatched:
+                scoped = {"outcome": "unknown",
+                          "reason": "Check the recorded scope against the draft for "
+                                    + ", ".join(unmatched) + ". Different labels may overlap."}
+            else:
+                scoped = (_evaluate_one(candidate, replace(answer, context=context), include_evidence=False)
+                          if context else evaluation)
+            row["draft_scope_comparison"] = scoped["outcome"]
+            row["draft_scope_explanation"] = scoped["reason"]
             row["rendered_clauses"] = [
                 clause["id"] for clause in provenance["clauses"]
                 if rendered and (key, state) in self.library.clauses[clause["id"]]["expresses"]]

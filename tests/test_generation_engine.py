@@ -373,6 +373,26 @@ class InherentPermissionTests(unittest.TestCase):
             validate_generated_package(pkg, ROOT, library=current.library)
 
 class GenerationCoverageTests(unittest.TestCase):
+    def test_comparison_rechecks_exact_draft_scope_on_revision(self):
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "one", "name": "One", "facts": {
+                "usage": {"state": "permit", "applicability": {"material": "software"}}}},
+        ], revision=REVISION)
+        current = GenerationSession(snapshot, library(), allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        for context, expected in (({"material": "software"}, "supported"),
+                                  ({"material": "documentation"}, "unknown"),
+                                  ({"material": "software", "jurisdiction": "AU"}, "unknown"),
+                                  ({}, "conditional")):
+            current.revise_context(context)
+            row, = current.compare_profile("one")["decisions"]
+            self.assertEqual(row["comparison"], "conditional")
+            self.assertEqual(row["draft_scope_comparison"], expected)
+            self.assertEqual(row["unmatched_draft_dimensions"],
+                             (["jurisdiction"] if "jurisdiction" in context else ["material"])
+                             if expected == "unknown" else [])
+
     def test_comparisons_follow_revisions_and_require_a_snapshot(self):
         with self.assertRaisesRegex(GenerationError, "knowledge snapshot"):
             session().comparison_candidates()

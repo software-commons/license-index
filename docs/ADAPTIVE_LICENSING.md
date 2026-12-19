@@ -53,8 +53,11 @@ The comparison uses Choose's assessment of the existing edition against
 each explicit decision. For incomplete drafts `comparison_basis` is
 `intent_only`. With a rendered draft, inspect the text hash, matching
 clause IDs and additional effects of the grant alongside the comparison.
-The assessment does not assume that the context for constructing a draft
-also satisfies the conditions of a particular license.
+Each decision includes a general `comparison` and a `draft_scope_comparison`
+using the exact context of the draft. For example, a general match may
+remain unknown for a specified jurisdiction. Inspect `unmatched_draft_dimensions`
+for labels that differ or lack evidence. Draft scope accepts free text, so
+different labels may overlap. Supplying context does not confirm prerequisites.
 
 From a development checkout run `python -m tools.benchmark_compare --policy PATH`
 to check every unordered active pair in both orders. For an extracted

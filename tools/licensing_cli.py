@@ -2531,7 +2531,10 @@ def _format_generation_profile(comparison):
     for row in view["decisions"]:
         lines.append(f"{row['question']} [{row['attribute_id']}]")
         if "comparison" in row:
-            lines.append(f"  Existing edition [{row['comparison']}]: {row['explanation']}")
+            lines.append(f"  Existing edition in draft scope [{row['draft_scope_comparison']}]: "
+                         f"{row['draft_scope_explanation']}")
+            if row["comparison"] != row["draft_scope_comparison"]:
+                lines.append(f"  Without draft scope [{row['comparison']}]: {row['explanation']}")
         if row.get("rendered_clauses"):
             lines.append("  Draft clauses: " + ", ".join(row["rendered_clauses"]))
         if "omitted_category" in row:
