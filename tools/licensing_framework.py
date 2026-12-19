@@ -637,6 +637,7 @@ _CONTEXT_TERMS = {
     "whole-work-and-aggregation": ("condition", "conditional"),
     "patent-arrangement-scope": ("condition", "conditional"),
     "supplementary-terms": ("condition", "conditional"),
+    "offer-modified-version-corresponding-source-to-interacting-remote-users": ("source-disclosure", "required"),
     "geographical-distribution-limit": ("permission", "conditional"),
     "incorporation-permission-request": ("condition", "conditional"),
     "discriminatory-patent-arrangement": ("restriction", "prohibited"),

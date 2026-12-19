@@ -118,6 +118,15 @@ class FrameworkTests(unittest.TestCase):
                     self.assertEqual(view["context_comparisons"][0]["classification"], "unresolved")
                 else:
                     self.assertFalse(missing.candidates[0].context_terms)
+        offer = "offer-modified-version-corresponding-source-to-interacting-remote-users"
+        claim.update(predicate="source-disclosure", value=offer, modality="required",
+                     statement="Offer source to remote users.")
+        network = load()
+        self.assertEqual(network.to_dict(), snapshot.to_dict())
+        view = _identified_pair(SelectionSession(network), [identifier, identifier], attribute=offer)
+        self.assertIn(claim["statement"], _pair_summary(view))
+        claim.update(modality="conditional")
+        self.assertFalse(load().candidates[0].context_terms)
         claim.update(predicate="condition", value="designated-place-source-access",
                      statement="Offer source at the designated place.")
         context = load()

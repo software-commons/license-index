@@ -1587,6 +1587,8 @@ _CONTEXT_QUESTIONS = {
     "geographical-distribution-limit": "Who can limit distribution to particular countries and when?",
     "patent-arrangement-scope": "Which patent agreements can affect distribution?",
     "supplementary-terms": "When can you add or remove terms or combine differently licensed material?",
+    "offer-modified-version-corresponding-source-to-interacting-remote-users":
+        "How should you offer source to remote users of a modified version?",
     "knowing-patent-reliance": "What if you rely on a patent license to distribute the software?",
     "selective-patent-extension": "Who else can benefit from a patent license granted to some recipients?",
     "discriminatory-patent-arrangement": "Which patent arrangements can prevent distribution?",
@@ -1751,10 +1753,13 @@ def _activity_order(topics, classifications):
     return paired[:count], paired[count:]
 
 
-def _activity_summary(pair, topics, classifications):
+def _activity_summary(pair, topics, classifications, *, index_only=False):
     """Prioritize actionable paired evidence and point to narrower findings."""
     expanded, deferred = _activity_order(topics, classifications)
     notes = []
+    if index_only:
+        notes.extend(f"{_CONTEXT_QUESTIONS[key]} [--attribute {key}]" for key in expanded)
+        expanded = []
     scoped_limits = [set(term.get("limitations", ())) for side in ("left", "right")
                      for term in pair[side].get("context_terms", ()) if term["topic"] in expanded]
     common = set.intersection(*scoped_limits) if scoped_limits else set()
@@ -1810,6 +1815,17 @@ def _focused_term_lines(profile):
     return lines
 
 
+def _related_evidence_lines(pair):
+    lines = []
+    for item in pair.get("related_evidence", ()):
+        lines.append(f"Separate evidence for {item['name']} · {item['attribute_id']}. "
+                     "Check its own trigger before applying this to a combination.")
+        for fact in item["facts"]:
+            _append_evaluated_evidence(lines, {**fact, "evaluation_outcome": fact["state"]}, "Evidence")
+        lines.extend(_inspection_lines(item))
+    return lines
+
+
 def _focused_context_summary(pair):
     comparison, = pair["context_comparisons"]
     topic = comparison["topic"]
@@ -1827,6 +1843,7 @@ def _focused_context_summary(pair):
             lines.append("Both identifiers resolve to the same edition. Check any notice-specific choices.")
             break
         lines.extend(_focused_term_lines(profile))
+    lines.extend(_related_evidence_lines(pair))
     lines.append({
         "insufficient_evidence": "One-sided evidence cannot establish a difference.",
         "unresolved": "The evidence leaves the comparison unresolved.",
@@ -1845,6 +1862,7 @@ def _pair_summary(pair, *, detailed=False):
     provisional = pair["knowledge_qualification"] == "provisional"
     topics = []
     activity_notes = []
+    activity_count = 0
     classifications = {}
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
@@ -1865,6 +1883,7 @@ def _pair_summary(pair, *, detailed=False):
             if topics:
                 if not detailed:
                     activity_notes.extend(_activity_summary(pair, topics, classifications))
+                    activity_count = len(activity_notes)
                 else:
                     lines.append("Additional terms depend on the activity. A missing finding leaves the other "
                                  "license unresolved on that point.")
@@ -2128,10 +2147,17 @@ def _pair_summary(pair, *, detailed=False):
                                              if term not in finding["statement"])
         if key == "provide_license_text_with_copies" and not detailed and not provisional and paired:
             delivery_end = len(lines)
+    if detailed:
+        lines.extend(_related_evidence_lines(pair))
     if notice_links:
         lines[delivery_end:delivery_end] = notice_links
     for group in grouped.values():
         lines.extend(group)
+    if (activity_count and not detailed and not provisional
+            and shown and sum(len(line.split()) for line in (*lines, *activity_notes)) > 600):
+        # Move whole findings together with their conditions, never cut a sentence
+        # or leave one side of an activity in the overview without its counterpart.
+        activity_notes[:activity_count] = _activity_summary(pair, topics, classifications, index_only=True)
     if activity_notes:
         lines.extend(["", *activity_notes])
     if not detailed and shown and not provisional:

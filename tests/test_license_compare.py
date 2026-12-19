@@ -297,6 +297,40 @@ class CompareTests(TestCase):
         for topic in ("patent-acts", "notice-content", "patent-litigation-termination"):
             self.assertEqual(text.count(topic + "@1"), 2)
         self.assertIn("--attribute contribution-terms", text)
+        compact = "\n".join(_activity_summary(pair, topics, classes, index_only=True))
+        for topic in topics:
+            self.assertIn(topic, compact)
+            self.assertNotIn(topic + "@1", compact)
+
+    def test_related_offer_requires_selected_origin_and_unique_active_target(self):
+        from tools.licensing_cli import _related_evidence_lines
+        origin = {"id": "gnu-gpl3-context-supplementary-terms-permissions", "revision": 1}
+        left = {"candidate_id": "first", "context_terms": [
+            {"claim": origin, "scope": {"edition": "gnu-gpl-3.0"}, "topic": "supplementary-terms"}]}
+        right = {"candidate_id": "second"}
+        fact = {"statement": "Separate term.", "conditions": ["Trigger."], "limitations": ["Limit."],
+                "state": "conditional", "claim": {"id": "linked", "revision": 1}}
+        target = SimpleNamespace(id="third", name="Third", identifiers=["AGPL-3.0-only"],
+                                 kind="license", state="active",
+                                 inspection_fields=lambda: {},
+                                 facts={"network_source_offer": [SimpleNamespace(to_dict=lambda: fact)]})
+        snapshot = SimpleNamespace(qualification="selected-sces", candidates=[target])
+
+        def evidence():
+            return SelectionSession._related_network_offer(SimpleNamespace(snapshot=snapshot), left, right)
+
+        self.assertEqual(evidence()["related_evidence"][0]["referenced_by"], [origin])
+        rendered = "\n".join(_related_evidence_lines(evidence()))
+        for item in ("Third", "Trigger.", "Limit.", "linked@1", "Separate term."):
+            self.assertIn(item, rendered)
+        snapshot.candidates.append(target)
+        self.assertEqual(evidence(), {})
+        snapshot.candidates.pop()
+        snapshot.qualification = "archive-observation"
+        self.assertEqual(evidence(), {})
+        snapshot.qualification = "selected-sces"
+        origin["revision"] = 2
+        self.assertEqual(evidence(), {})
 
     def test_deadlines_stay_visible_when_patent_detail_is_available(self):
         from tools.licensing_cli import _activity_order

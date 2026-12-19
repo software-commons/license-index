@@ -112,6 +112,14 @@ with `compare --attribute`, during Choose, or with Generate's
 Each topic describes a specific activity. A finding about the text of a
 license does not determine which edition applies to your project.
 
+Long overviews direct you to complete activity findings with `--attribute`.
+For example, run `license-index compare GPL-2.0-only GPL-3.0-only --attribute supplementary-terms`
+with the selected evidence available. When a verified GPL combination term
+references AGPLv3 and its network offer is available, the focused and detailed
+views show that evidence under its own edition. JSON keeps it in
+`related_evidence` outside the two profiles. It does not change the comparison
+classification or Choose scores.
+
 When both editions have a notice summary, Compare groups the distribution
 instructions and keeps individual notice questions available in the
 detailed view. Explicit Choose requirements keep their own evidence.

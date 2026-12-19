@@ -1248,6 +1248,32 @@ class SelectionSession:
         self._comparison_observations[cache_key] = observations
         return observations
 
+    def _related_network_offer(self, left, right):
+        """Keep the referenced edition's own evidence outside the pair and its scores."""
+        if self.snapshot.qualification != "selected-sces" or left["candidate_id"] == right["candidate_id"]:
+            return {}
+        links = [term["claim"] for profile in (left, right) for term in profile.get("context_terms", ())
+                 if term["topic"] == "supplementary-terms"
+                 and term["scope"]["edition"] == "gnu-gpl-3.0"
+                 and term["claim"]["id"] in {"gnu-gpl3-context-supplementary-terms",
+                                             "gnu-gpl3-context-supplementary-terms-permissions"}
+                 and term["claim"]["revision"] == 1]
+        if not links:
+            return {}
+        matches = [c for c in self.snapshot.candidates if c.kind == "license" and c.state == "active"
+                   and "AGPL-3.0-only" in c.identifiers]
+        if len(matches) != 1:
+            return {}
+        candidate, = matches
+        facts = [fact.to_dict() for fact in candidate.facts.get("network_source_offer", ())]
+        if not facts:
+            return {}
+        offers = [t for t in candidate.inspection_fields().get("context_terms", ())
+                  if t["topic"] == "offer-modified-version-corresponding-source-to-interacting-remote-users"]
+        return {"related_evidence": [{"candidate_id": candidate.id, "name": candidate.name,
+                                      "attribute_id": "network_source_offer", "facts": facts,
+                                      "context_terms": offers, "referenced_by": links}]}
+
     def compare_profiles(self, left_id: str, right_id: str, *, attribute_id=None):
         """Compare recorded observations without inferring equivalence or compatibility."""
         self._check_progress_snapshot()
@@ -1307,6 +1333,7 @@ class SelectionSession:
         contexts = _context_comparisons(left, right, field=field) if attribute_id is None or context_only else []
         return {
             **({"focused_context": attribute_id} if context_only else {}),
+            **(self._related_network_offer(left, right) if attribute_id in (None, "supplementary-terms") else {}),
             **({"context_comparisons": contexts} if contexts else {}),
             "knowledge_revision": left["knowledge_revision"],
             "knowledge_qualification": left["knowledge_qualification"],
