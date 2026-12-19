@@ -1297,6 +1297,9 @@ def _format_selection(result):
     else:
         lines.append("No unique qualified recommendation is justified by the available evidence.")
         leaders = result.get("top_evidence_tie_count", 0)
+        if result["candidate_count"] and result["tiers"]["preference_conflict"] == result["candidate_count"]:
+            lines.append("Every remaining edition conflicts with all your stated preferences. "
+                         "You can still compare editions or revise a preference.")
         if leaders and result.get("best_supported"):
             first = result["best_supported"][0]
             if not first["mandatory_matches"] and not first["preference_matches"]:

@@ -3390,6 +3390,23 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result["tiers"]["preference_conflict"], 1)
         self.assertIsNone(result["recommended"])
         self.assertFalse(result["unique"])
+        self.assertEqual(result["best_supported"], [])
+
+    def test_conflicts_alone_do_not_create_a_recommendation_tie(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": key, "name": key.upper(), "facts": {"use": "prohibit"}}
+            for key in ("a", "b")
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="preference")
+        result = session.result()
+        self.assertEqual(result["top_evidence_tie_count"], 0)
+        self.assertNotIn("tie_diagnosis", result)
+        self.assertEqual(len(result["alternatives"]), 2)
+        self.assertIn("conflicts with all", _format_selection(result))
+        self.assertEqual([row["rank"] for row in session.browse_candidates()["candidates"]],
+                         [None, None])
+        self.assertTrue(session.compare_profiles("a", "b")["rows"])
 
     def test_simple_question_wins_comparable_information(self):
         snapshot = KnowledgeSnapshot.from_fixture((

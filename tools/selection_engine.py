@@ -1416,7 +1416,7 @@ class SelectionSession:
         text = query.strip().casefold()
         records = self._candidate_records(include_evidence=False, summary=True)
         progress = self._progress(records)
-        ranked = any(row["state"] != "no_preference" for row in progress["answers"])
+        ranked = any(progress["tiers"][tier] for tier in ("demonstrated", "conditional", "unresolved"))
         previous = rank = None
         matches = []
         for index, row in enumerate(records, 1):
@@ -2373,7 +2373,9 @@ class SelectionSession:
                   and self.snapshot.qualification != "archive-observation")
         recommended = front_runners[0] if unique else None
         top_count = 0
-        if substantive and eligible:
+        # A group consisting only of known preference conflicts has no
+        # supported leader to break a tie between. Keep it available to Compare.
+        if substantive and (demonstrated or uncertain):
             best = _evidence_score(eligible[0])
             top_count = sum(_evidence_score(item) == best for item in eligible)
         status = ("no_substantive_answers" if not substantive
