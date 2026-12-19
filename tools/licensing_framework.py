@@ -581,6 +581,13 @@ def choice_notices(entities, claims):
     return notes
 
 
+_VERSION_ELECTIONS = {
+    "version-election", "elect-agplv3-or-a-later-fsf-published-agpl-version",
+    "stated-later-edition-election", "choose-gplv2-or-fsf-published-later-version",
+    "stated-later-library-edition-election", "software-later-revision-election",
+}
+
+
 @dataclass(frozen=True)
 class LicenseCandidate:
     id: str
@@ -591,11 +598,18 @@ class LicenseCandidate:
     state: str = "active"
     kind: str = "license"
     choice_notice: Mapping | None = None
+    # Rebuilt only from the separate claims and entities during full replay.
+    # A serialized v1 snapshot cannot supply or authorize a version election.
+    version_elections: tuple[Mapping, ...] = field(default=(), repr=False, compare=False)
 
     def __post_init__(self):
         object.__setattr__(self, "identifiers", tuple(self.identifiers))
         object.__setattr__(self, "facts", _freeze(self.facts))
         object.__setattr__(self, "choice_notice", _freeze(self.choice_notice))
+        object.__setattr__(self, "version_elections", _freeze(self.version_elections))
+
+    def version_fields(self):
+        return {"version_elections": _plain(self.version_elections)} if self.version_elections else {}
 
     def documentary_fields(self):
         return {"choice_notice": _plain(self.choice_notice)} if self.choice_notice else {}
@@ -870,6 +884,7 @@ class KnowledgeSnapshot:
             return tuple(result)
 
         facts: dict[str, dict[str, list[AttributeFact]]] = {entity["id"]: {} for entity in entities}
+        elections = {}
         selected_claims = {}
         for item in export["claims"]:
             claim = item.get("claim", item)
@@ -883,6 +898,31 @@ class KnowledgeSnapshot:
                             f"unknown selected licensing attribute: {claim.get('id')}")
                 continue
             if "licensing-attribute" not in scope:
+                subject = claim.get("subject", "")
+                if (claim.get("predicate") == "permission" and isinstance(claim.get("value"), str)
+                        and claim["value"] in _VERSION_ELECTIONS
+                        and isinstance(subject, str) and subject.startswith("e-") and subject[2:] in facts
+                        and claim.get("category") == "normative" and claim.get("polarity") == "affirmative"
+                        and claim.get("modality") in {"permitted", "conditional"}
+                        and all(scope.get(k) for k in ("edition", "authority", "revision", "activity", "material"))
+                        and entity_by_id[subject[2:]].get("identity_scope", {}).get("revision")
+                        and check_subject_identity(subject, scope, claim["id"])):
+                    require(claim.get("kind") == "claim", "invalid version election claim")
+                    owner = {k: claim[k] for k in ("kind", "id", "revision")}
+                    edges = source_edges(item, owner)
+                    require(edges and all(edge.get("relation") == "support"
+                                          and edge["basis"].get("kind") == "source"
+                                          and edge["basis"].get("id") and edge["basis"].get("revision")
+                                          and isinstance(edge.get("citation"), dict)
+                                          and edge["citation"].get("locator") for edge in edges)
+                            and isinstance(claim.get("statement"), str) and claim["statement"].strip()
+                            and all(isinstance(claim.get(k), list) and claim[k]
+                                    and all(isinstance(t, str) and t.strip() for t in claim[k])
+                                    for k in ("conditions", "limitations")),
+                            "version election lacks scoped source support")
+                    elections.setdefault(subject[2:], []).append({
+                        "claim": owner, "sources": edges, "scope": scope, "statement": claim["statement"],
+                        "conditions": claim["conditions"], "limitations": claim["limitations"]})
                 continue
             attribute_id = scope["licensing-attribute"]
             require(attribute_id in by_id,
@@ -1111,6 +1151,7 @@ class KnowledgeSnapshot:
                 identifiers=tuple(identifiers),
                 facts={key: tuple(values) for key, values in facts[entity["id"]].items()},
                 choice_notice=notices.get(entity["id"]),
+                version_elections=tuple(elections.get(entity["id"], ())),
             ))
         rows.sort(key=lambda item: (item.name.casefold(), item.edition, item.id))
         snapshot = cls(report["release"], tuple(definitions), tuple(rows),

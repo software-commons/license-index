@@ -1097,6 +1097,7 @@ class SelectionSession:
         return {
             "candidate_id": candidate.id,
             **candidate.documentary_fields(),
+            **candidate.version_fields(),
             "name": candidate.name,
             "edition": candidate.edition,
             "identifiers": list(candidate.identifiers),
@@ -1184,7 +1185,7 @@ class SelectionSession:
                          "classification": classification,
                          "relevance": answer.strength if answer and answer.state != "no_preference" else "other",
                          "left": a, "right": b, **assessment})
-        identity = ("candidate_id", "name", "edition", "identifiers")
+        identity = ("candidate_id", "name", "edition", "identifiers", "version_elections")
         return {
             "knowledge_revision": left["knowledge_revision"],
             "knowledge_qualification": left["knowledge_qualification"],

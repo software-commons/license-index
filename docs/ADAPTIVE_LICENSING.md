@@ -48,6 +48,22 @@ not prove opposite terms in the same situation. An omission describes
 the text searched and leaves other rights open. Equivalence of recorded
 findings does not establish legal equivalence of the instruments.
 
+Use `compare GPL-2.0-only GPL-3.0-only --detailed` to inspect the
+notice conditions for choosing later editions. The examples describe
+separate grants with a later-version option. Check the notice on the
+actual work before applying them. Missing or unnumbered notices, proxy
+authorization and cross-version compatibility can require separate evidence.
+Use `--legal` to inspect available source passages alongside each other.
+
+Compare, Choose profile inspection and Generate's existing-license comparison
+share `version_elections` on each applicable edition. The optional
+`version_election_legal` section carries legal references outside the
+attribute rows. Full export or archive replay rebuilds this context from
+the claims, their support edges and matching entity revisions. A standalone
+v1 snapshot cannot supply it. Archive observations remain unverified.
+These records never contribute a score, exclude a candidate, change the
+attribute count or select a clause. Focused text views omit this context.
+
 The legal view reads locally packaged publisher text through the existing
 registry checks. Selected citations must match the source byte range
 and digest. For provisional profiles, a numbered section locator can

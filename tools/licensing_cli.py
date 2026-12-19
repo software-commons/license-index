@@ -1040,6 +1040,27 @@ def _revision_lines(options):
     return lines
 
 
+def _version_lines(row):
+    lines = []
+    for option in row.get("version_elections", ()):
+        ref = option["claim"]
+        identifier = row.get("compared_as", "")
+        lines.append(f"Version choice for {row['name']} under the stated notice only")
+        if identifier.endswith("-only") and identifier in row.get("identifiers", ()):
+            lines.append(f"  You selected {identifier}. This comparison keeps that exact version. "
+                         "The later-version example below concerns a different notice.")
+        lines.append("  Check the actual notice and terms. Do not assume that selecting one "
+                     "edition automatically authorizes a switch.")
+        lines.append("  " + option["statement"])
+        lines.extend("  Condition: " + value for value in option["conditions"])
+        lines.extend("  Limit: " + value for value in option["limitations"])
+        lines.append(f"  Evidence: {ref['id']}@{ref['revision']}")
+        for edge in option["sources"]:
+            source = edge["basis"]
+            lines.append(f"    {source['id']}@{source['revision']} · {edge['citation']['locator']}")
+    return lines
+
+
 def _choice_notice_lines(row):
     note = row.get("choice_notice")
     if not note:
@@ -1448,6 +1469,10 @@ def _pair_summary(pair, *, detailed=False):
         lines.append(f"Evidence: {pair['knowledge_revision']} [{pair['knowledge_qualification']}]")
         for side in ("left", "right"):
             lines.extend(_choice_notice_lines(pair[side]))
+            if not focused and (detailed or pair["same_edition"]) and (side == "left" or not pair["same_edition"]):
+                lines.extend(_version_lines(pair[side]))
+        if not detailed and not pair["same_edition"] and any(pair[s].get("version_elections") for s in ("left", "right")):
+            lines.append("Check --detailed for notice-dependent version choices before switching versions.")
         if pair["knowledge_qualification"] == "archive-observation":
             lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
     if pair["same_edition"]:
@@ -1663,7 +1688,13 @@ def _comparison_passages(catalog, pair):
                     texts[side] = raw, package
                     break
                 unavailable[side] = "unsupported_representation"
-    for row in pair["rows"]:
+    rows = list(pair["rows"])
+    context = None
+    pair.pop("version_election_legal", None)
+    if not pair.get("focused_attribute") and any(pair[s].get("version_elections") for s in ("left", "right")):
+        context = {s: {"facts": pair[s].get("version_elections", [])} for s in ("left", "right")}
+        rows.append(context)
+    for row in rows:
         row["legal"] = {}
         for side in ("left", "right"):
             cell = row[side]
@@ -1704,6 +1735,8 @@ def _comparison_passages(catalog, pair):
             status = ("verified" if passages else "no_reference" if not sources else
                       unavailable[side] if side not in texts else "no_verified_subrange")
             row["legal"][side] = {"references": sources, "passages": passages, "excerpt_status": status}
+    if context is not None:
+        pair["version_election_legal"] = context["legal"]
 
 
 def _legal_view(pair):
@@ -1715,7 +1748,12 @@ def _legal_view(pair):
              "Only locally verified publisher passages are shown. See the full text for surrounding terms."]
     excerpts = {}
     citations = {}
-    for row in pair["rows"]:
+    if "version_election_legal" in pair:
+        lines.append("Version choices depend on the applicable terms and notice. "
+                     "No automatic switch is inferred.")
+    context = ([{"attribute_id": "Version choices", "classification": "notice-dependent context",
+                 "legal": pair["version_election_legal"]}] if "version_election_legal" in pair else [])
+    for row in [*context, *pair["rows"]]:
         if not pair.get("focused_attribute") and row["classification"] in {
                 "equivalent_findings", "same_provisional_description"}:
             continue
@@ -1824,6 +1862,8 @@ def _format_profile_comparison(result, *, detailed):
         item = data[side]
         lines.append(f"{label}  {item['name']}  {item['edition'] or ''} ({item['candidate_id']})")
         lines.extend(_choice_notice_lines(item))
+        if detailed:
+            lines.extend(_version_lines(item))
     for row in data["rows"]:
         lines.append(f"{row['attribute_id']}  [{row['comparison'].replace('_', ' ')}]  {row['question']}")
         for label, side in (("A", "left"), ("B", "right")):
@@ -2098,6 +2138,7 @@ def choose_command(catalog, args):
                  f"textual omission: {profile['textual_omission_attribute_count']}; "
                  f"scoped: {profile['scoped_fact_count']}; no fact: {profile['missing_fact_count']}"]
         lines.extend(_choice_notice_lines(profile))
+        lines.extend(_version_lines(profile))
         for cell in profile["cells"]:
             scope = ("; context: " + ", ".join(cell["required_context_dimensions"])
                      if cell["required_context_dimensions"] else "")
@@ -2763,6 +2804,8 @@ def _format_generation_profile(comparison):
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
+    if not view.get("focused_attribute"):
+        lines.extend(_version_lines(view))
     if view.get("license_sha256"):
         lines.append(f"Rendered draft [{view['draft_status']}] SHA-256 {view['license_sha256']}")
     else:

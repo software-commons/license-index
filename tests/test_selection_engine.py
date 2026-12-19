@@ -56,6 +56,45 @@ def fixture():
 
 
 class FrameworkTests(unittest.TestCase):
+    def test_version_election_needs_the_matching_edition_and_support_and_never_scores(self):
+        from tools.licensing_cli import _pair_summary
+        identifier = uuid4().hex
+        identity = dict(edition="1", authority="fixture", revision="sha256:" + "a" * 64)
+        entity = dict(id=identifier, name="Example", kind="license", state="active",
+                      identity_scope=identity, crosswalks=[{"origin": "spdx", "key": "Example-1.0-only"}])
+        ref = dict(kind="claim", id="election", revision=1)
+        scope = dict(**identity, activity="select-version", material="covered-work")
+        claim = dict(**ref, category="normative", modality="conditional",
+                     predicate="permission", value="version-election",
+                     subject="e-" + identifier, polarity="affirmative", scope=scope,
+                     statement="Later editions are available under the stated notice.",
+                     conditions=["Only with an express option."], limitations=["Check project notices."])
+        edge = dict(claim=ref, relation="support", basis=dict(kind="source", id="s", revision=1),
+                    citation=dict(locator="Section 1", modality="conditional"))
+        export = dict(entities=[entity], claims=[dict(claim=claim, dependencies=[edge])],
+                      release=dict(repository="software-commons/license-index", synthetic=False,
+                                   outcome="structure-and-recorded-review-qualified",
+                                   release="fixture", source_commit="a" * 40))
+        def load():
+            return KnowledgeSnapshot.from_qualified_export(export, (definition("use_software"),))
+
+        snapshot = load()
+        session = SelectionSession(snapshot)
+        pair = session.compare_profiles(identifier, identifier)
+        pair["left"]["compared_as"] = "Example-1.0-only"
+        self.assertIn("a different notice", _pair_summary(pair))
+        self.assertEqual(pair["classifications"], {"insufficient_evidence": 1})
+        self.assertEqual(_pair_summary(pair).count(claim["statement"]), 1)
+        self.assertEqual(pair["left"]["version_elections"][0]["sources"][0]["basis"], edge["basis"])
+        self.assertNotIn("version_elections", snapshot.to_dict()["candidates"][0])
+        self.assertFalse(snapshot.candidates[0].facts)
+        scope["revision"] = "sha256:" + "b" * 64
+        self.assertFalse(load().candidates[0].version_elections)
+        scope.update(identity)
+        edge["claim"] = dict(ref, revision=2)
+        with self.assertRaisesRegex(DataError, "exact owner"):
+            load()
+
     def test_documentary_choice_never_adds_a_term_or_removes_an_edition(self):
         from tools.licensing_cli import _candidate_lines
         identifier = uuid4().hex
