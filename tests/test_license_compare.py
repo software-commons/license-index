@@ -82,6 +82,19 @@ class CompareTests(TestCase):
         _comparison_passages(catalog, pair)
         self.assertFalse(row["legal"]["left"]["passages"])
 
+    def test_shared_edition_does_not_substitute_a_different_application_variant(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [{
+            "id": "edition", "name": "Example", "identifiers": ["old", "new"]}])
+        catalog = SimpleNamespace(root=Path("."), packaged={"old"}, text=None)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})):
+            pair, text = execute(catalog, parser().parse_args(
+                ["compare", "old", "new", "--policy", "fixture"]))
+        self.assertIn("Distinct identifiers", text)
+        self.assertEqual(pair["right"]["compared_as"], "new")
+        pair["left"]["compared_as"] = "edition"
+        _comparison_passages(catalog, pair)
+        self.assertTrue(all(not r["legal"]["right"]["passages"] for r in pair["rows"]))
+
     def test_remaining_pair_reflects_preferences_and_exclusions(self):
         with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):
             args = parser().parse_args(["choose", "--answers", "input.json", "--compare", "a", "b", "--json"])
@@ -107,3 +120,13 @@ class CompareTests(TestCase):
         passage, = row["legal"]["right"]["passages"]
         self.assertIn("Grant of Patent License", legal)
         self.assertEqual(passage["text"].encode(), (ROOT / "LICENSE").read_bytes()[passage["start"]:passage["end"]])
+
+    def test_one_sided_evidence_is_visible_without_inferring_an_opposite_term(self):
+        catalog = Catalog(ROOT)
+        for left, right, topic in (("BSD-2-Clause", "BSD-3-Clause", "endorsement"),
+                                   ("GPL-3.0-only", "LGPL-3.0-only", "linked_works")):
+            pair, text = execute(catalog, parser().parse_args(["compare", left, right]))
+            row = next(r for r in pair["rows"] if r["attribute_id"] == topic)
+            self.assertEqual(row["classification"], "insufficient_evidence")
+            self.assertIn(row["right"]["text"], text)
+            self.assertIn("No assessment recorded", text)

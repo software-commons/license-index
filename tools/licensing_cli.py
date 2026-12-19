@@ -1247,6 +1247,12 @@ def _format_selection(result):
 
 
 _COMPARISON_TOPICS = {
+    "endorsement": "Check whose names you may use to promote a derived product.",
+    "linked_works": "Check how linking affects your application's distribution terms.",
+    "network_interaction": "Check what users of a hosted service can request.",
+    "larger_work": "Check the terms for distributing this software as part of a larger work.",
+    "secondary_licenses": "Check whether another license can apply when combining code.",
+    "license_combination": "Check how the terms apply when combining separately licensed components.",
     "patent_grant": "Check the patent rights you need before distributing or relying on the software.",
     "promotional_name_use": "Check whether you can use the authors' names to promote a derived product.",
     "trademark_use": "Check which names and marks you can use in your product.",
@@ -1272,14 +1278,16 @@ def _contrast_priority(row):
     """Prefer a specific provision opposite a gap over two superficially different labels."""
     def signals(cell):
         if "facts" not in cell:
-            return {cell["state"]}, set()
+            return ({cell["state"]} if cell["sources"] else set()), set()
         return ({f["state"] for f in cell["facts"]},
                 {f.get("projection", {}).get("source_predicate") for f in cell["facts"]})
     a, pa = signals(row["left"])
     b, pb = signals(row["right"])
     missing = {"unresolved", "not_addressed", "explicit_absence", "inapplicable"}
-    if not a or not b or not (a | b) - missing:
+    if not (a | b) - missing:
         return 5
+    if not a or not b:
+        return 2 if row["attribute_id"] in _COMPARISON_TOPICS else 4
     if bool(a - missing) != bool(b - missing):
         if (a | b) & {"not_addressed", "explicit_absence"}:
             return 0
@@ -1302,6 +1310,16 @@ def _edition_id(session, identifier):
     return matches[0]
 
 
+def _identified_pair(session, values):
+    ids = [_edition_id(session, value) for value in values]
+    pair = session.compare_profiles(*ids)
+    for side, value in zip(("left", "right"), values, strict=True):
+        view = pair[side]
+        view["compared_as"] = next((label for label in view["identifiers"]
+                                    if label.casefold() == value.casefold()), view["candidate_id"])
+    return pair
+
+
 def _provisional_pair(catalog, identifiers):
     from .index import comparison
     legacy = comparison(catalog, identifiers, allow_same=True)
@@ -1321,7 +1339,8 @@ def _provisional_pair(catalog, identifiers):
                      "left": a, "right": b})
     return {**legacy, "knowledge_qualification": "provisional",
             "same_edition": left["identifier"] == right["identifier"],
-            "left": {"name": left["identifier"]}, "right": {"name": right["identifier"]},
+            "left": {"name": left["identifier"], "compared_as": left["identifier"]},
+            "right": {"name": right["identifier"], "compared_as": right["identifier"]},
             "classifications": dict(sorted(Counter(r["classification"] for r in rows).items())),
             "rows": rows}
 
@@ -1338,8 +1357,15 @@ def _pair_summary(pair, *, detailed=False):
         if pair["knowledge_qualification"] == "archive-observation":
             lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
     if pair["same_edition"]:
-        return "\n".join(lines + ["Both identifiers resolve to the same edition. Unknown findings remain unknown.",
-                                  "Check version and exception choices separately for distinct identifiers."])
+        lines.append("Both identifiers resolve to the same edition. Unknown findings remain unknown.")
+        left, right = pair["left"], pair["right"]
+        if (left.get("compared_as") != right.get("compared_as")
+                and all(side.get("compared_as") in side.get("identifiers", ()) for side in (left, right))):
+            lines.append("Distinct identifiers share this edition. Their version or exception choices "
+                         "may differ. Check the identifier actually offered by the project.")
+            for side in (left, right):
+                lines.append(f"  {side['compared_as']} — {side.get('registry_name', side['name'])}")
+        return "\n".join(lines)
     priority = list(_COMPARISON_TOPICS)
     rows = sorted(pair["rows"], key=lambda r: (
         {"mandatory": 0, "preference": 1, "other": 2}[r["relevance"]],
@@ -1355,7 +1381,7 @@ def _pair_summary(pair, *, detailed=False):
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
             gaps += 1
-        if not detailed and (shown >= 3 or kind == "insufficient_evidence"
+        if not detailed and (shown >= 3
                              or row.get("comparison") == "candidate_name_only_in_wording"
                              or _contrast_priority(row) == 5):
             omitted += 1
@@ -1387,6 +1413,9 @@ def _pair_summary(pair, *, detailed=False):
         lines.append("No clear difference established. " + (
             "Assessment coverage or evidence is insufficient." if gaps else
             "The recorded findings match or differ only in presentation."))
+    elif not any(r["classification"] not in {"equivalent_findings", "same_provisional_description",
+                                              "insufficient_evidence", "unresolved"} for r in rows):
+        lines.append("These findings identify gaps. The available evidence cannot establish a difference.")
     if omitted:
         lines.append(f"Use --detailed to inspect {omitted} additional comparisons.")
     lines.append(f"{gaps} unresolved or missing comparisons. Silence does not establish rights or legal equivalence.")
@@ -1416,6 +1445,11 @@ def _comparison_passages(catalog, pair):
     for side in ("left", "right"):
         view = pair[side]
         labels = view.get("identifiers", [view["name"]])
+        if view.get("compared_as") in labels:
+            labels = [view["compared_as"]]
+        elif len(labels) > 1:
+            # An edition ID alone cannot select one of several application variants.
+            labels = []
         for identifier in labels:
             if identifier in catalog.packaged:
                 raw, package = catalog.text(catalog.resolve(identifier))
@@ -1493,9 +1527,13 @@ def compare_command(catalog, args):
     if args.policy is not None or (catalog.root / ARCHIVED_SNAPSHOT).exists():
         snapshot, provenance = load_knowledge(catalog, args.policy)
         session = SelectionSession(snapshot)
-        pair = session.compare_profiles(*(_edition_id(session, value) for value in identifiers))
+        pair = _identified_pair(session, identifiers)
         for side in ("left", "right"):
             _attach_text_options(catalog, pair[side], provenance)
+            if hasattr(catalog, "spdx_exact"):
+                record = catalog.spdx_exact(pair[side]["compared_as"])
+                if record:
+                    pair[side]["registry_name"] = record["origin"]["name"]
     else:
         pair = _provisional_pair(catalog, identifiers)
     pair["format"] = "license-comparison-v1"
@@ -1506,10 +1544,11 @@ def compare_command(catalog, args):
 
 
 def _compare_remaining(session, values):
-    ids = [_edition_id(session, value) for value in values]
+    pair = _identified_pair(session, values)
+    ids = {pair[side]["candidate_id"] for side in ("left", "right")}
     remaining = {r["id"] for r in session.inspect_candidates() if r["tier"] != "excluded"}
-    require(set(ids) <= remaining, "choose two remaining candidates")
-    return session.compare_profiles(*ids)
+    require(ids <= remaining, "choose two remaining candidates")
+    return pair
 
 
 def _format_profile_comparison(result, *, detailed):
