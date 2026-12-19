@@ -62,6 +62,14 @@ scope differences can call for finer questions. Different states at the
 same rank warrant a review of scoring. Neither observation on its own
 establishes a ranking bug. These diagnostics never select a winner.
 
+When an exact conditional answer would give the two editions different
+outcomes on one question, `tie_diagnosis.conditional_previews` lists the
+proposed answer, its evidence reference and both hypothetical evaluations.
+Choose and `compare tied` show up to one example per side. Type `consider CANONICAL_ID NUMBER`
+in the same interview to review its full scope and terms. Decline to
+keep your current answer. An accepted change applies to every candidate.
+An unresolved result for another edition leaves that question open.
+
 During Generate, type `compare MIT` or run
 `license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
 To inspect one active decision, type `compare MIT redistribute_binary` or

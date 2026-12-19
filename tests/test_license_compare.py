@@ -137,6 +137,22 @@ class CompareTests(TestCase):
             with self.assertRaises(DataError):
                 run("a", "unknown")
 
+    def test_compare_tied_previews_respect_focused_question(self):
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("permit", "conditional", "prohibit", "no_preference"))
+                            for k in ("use", "copy"))
+        session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {"use": "permit", "copy": {
+                "state": "permit", "conditions": [condition], "applicability": {"activity": key}}}}
+            for key, condition in (("a", "Keep notice"), ("b", "Include instructions"))]))
+        session.answer("use", "permit")
+        session.answer("copy", "permit")
+        for attribute in (None, "copy", "use"):
+            pair = _compare_remaining(session, ["tied"], attribute=attribute)
+            self.assertEqual("tie_diagnosis" in pair, attribute != "use")
+            self.assertEqual("consider a 1" in _pair_summary(pair), attribute != "use")
+            self.assertEqual("falls outside this scope" in _pair_summary(pair), attribute != "use")
+
     def test_tied_pair_distinguishes_missing_questions_from_skipped_differences(self):
         session = SelectionSession(self.snapshot)
         session.answer("same", "permit", strength="mandatory")

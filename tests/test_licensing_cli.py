@@ -2105,6 +2105,37 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("use revise for an existing answer: binary", shown)
         self.assertIn("Open question after binary", shown)
 
+    def test_tie_previews_use_actual_menu_numbers_and_predict_each_answer(self):
+        definitions = tuple(AttributeDefinition(k, "sample", "Allow " + k + "?", 1,
+                            ("permit", "conditional", "prohibit", "no_preference"))
+                            for k in ("skip", "use", "copy"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                "use": {"state": "permit", "conditions": ["Keep notice"]},
+                "copy": {"state": "permit", "conditions": [term], "applicability": {"activity": "copy"}}}}
+            for key, term in (("a", "Include notice"), ("b", "Credit author"))])
+        session = SelectionSession(snapshot)
+        session.answer("skip", "no_preference")
+        session.answer("use", "permit")
+        session.answer("copy", "permit", strength="mandatory")
+        result = session.result()
+        diagnosis = result["tie_diagnosis"]
+        previews = diagnosis["conditional_previews"]
+        self.assertEqual([p["side"] for p in previews], ["left", "right"])
+        for preview in previews:
+            identifier = diagnosis[preview["side"]]
+            self.assertEqual(preview["number"], 2)
+            self.assertIn(f"consider {identifier} 2", _format_selection(result))
+            proposal = session.assess_candidate(identifier)["conditional_revisions"][1]
+            self.assertEqual(proposal["action"], preview["action"])
+            trial = SelectionSession.from_saved(snapshot, result)
+            action = proposal["action"]
+            trial.revise("copy", "conditional", context=action["context"], conditions=action["conditions"])
+            for side in ("left", "right"):
+                actual = trial.assess_candidate(diagnosis[side])["candidate"]["evaluations"]["copy"]
+                self.assertEqual(preview["evaluations"][side]["outcome"], actual["outcome"])
+        self.assertEqual(session.result(), result)
+
     def test_consider_requires_explicit_revision_and_preserves_strength(self):
         definition = AttributeDefinition("use", "sample", "Allow use?", 1,
                                          ("permit", "conditional", "prohibit", "no_preference"))

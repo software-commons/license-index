@@ -1050,6 +1050,28 @@ def _choice_notice_lines(row):
             f"{note['source']['id']} r{note['source']['revision']} · {note['locator']}"]
 
 
+def _tie_preview_lines(diagnosis):
+    lines = []
+    previews = diagnosis.get("conditional_previews", [])
+    if previews:
+        lines.append("If you changed one answer to accept exact conditions, these two editions "
+                     "would differ on that answer. Your answers and ranking are unchanged.")
+        for side in ("left", "right"):
+            preview = next((p for p in previews if p["side"] == side), None)
+            if preview:
+                key = preview["action"]["attribute_id"]
+                other = "right" if side == "left" else "left"
+                outcome = preview["evaluations"][other]["outcome"]
+                lines.append(f"  Inspect 'consider {diagnosis[side]} {preview['number']}' in Choose. "
+                             f"For {key}, {diagnosis[side]} would be supported and "
+                             f"{diagnosis[other]} would be {outcome}.")
+                if outcome == "inapplicable":
+                    lines.append("  The other edition's evidence falls outside this scope. "
+                                 "That leaves its answer open.")
+        lines.append("Review the scope and wording before accepting a change for all editions.")
+    return lines
+
+
 def _format_selection(result):
     result = _terminal_safe_data(result)
     lines = [f"Knowledge release: {result['knowledge_revision']}",
@@ -1194,6 +1216,7 @@ def _format_selection(result):
                   "ranking_review": "Different recorded states at equal rank. Review how your choices were scored"}
         for cause, keys in diagnosis["reasons"].items():
             lines.append(labels[cause] + ": " + ", ".join(keys))
+        lines.extend(_tie_preview_lines(diagnosis))
     contrast = result.get("tie_comparison")
     if contrast:
         key = contrast["attribute_id"]
@@ -1454,6 +1477,8 @@ def _pair_summary(pair, *, detailed=False):
             return "\n".join(lines)
     if focused:
         lines.append(f"Showing only {focused}.")
+    if "tie_diagnosis" in pair:
+        lines.extend(_tie_preview_lines(_terminal_safe_data(pair["tie_diagnosis"])))
     field = "sources" if provisional else "facts"
     coverage = {side: {row["attribute_id"] for row in pair["rows"] if row[side][field]}
                 for side in ("left", "right")}
@@ -1732,6 +1757,7 @@ def compare_command(catalog, args):
 
 
 def _compare_remaining(session, values, *, attribute=None):
+    diagnosis = None
     if tuple(values) == ("tied",):
         diagnosis = session.result().get("tie_diagnosis")
         require(diagnosis, "No tied leaders to inspect. Use compare FIRST SECOND for a specific pair.")
@@ -1740,6 +1766,12 @@ def _compare_remaining(session, values, *, attribute=None):
     pair = _identified_pair(session, values, attribute=attribute)
     ids = {pair[side]["candidate_id"] for side in ("left", "right")}
     require(ids <= session.remaining_ids(), "choose two remaining candidates")
+    if diagnosis and diagnosis.get("conditional_previews"):
+        previews = [p for p in diagnosis["conditional_previews"]
+                    if attribute is None or p["action"]["attribute_id"] == attribute]
+        if previews:
+            pair["tie_diagnosis"] = {"left": diagnosis["left"], "right": diagnosis["right"],
+                                     "conditional_previews": previews}
     return pair
 
 

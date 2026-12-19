@@ -1290,6 +1290,12 @@ class SelectionSession:
             revisions.append({"claim": dict(fact.claim) if fact.claim else None, "action": action})
         return revisions
 
+    def _revision_menu(self, candidate, active, evaluations):
+        """Keep the proposal numbers in tie previews and 'consider' identical."""
+        return [option for key, answer in active.items()
+                if answer.state != "no_preference" and evaluations[key]["outcome"] in {"conditional", "unknown"}
+                for option in self._conditional_revisions(candidate, answer, active)]
+
     def assess_candidate(self, candidate_id: str):
         """Inspect one edition without changing the population or inferring missing answers."""
         profile = self.inspect_profile(candidate_id)
@@ -1312,9 +1318,9 @@ class SelectionSession:
         revisions = []
         if record["tier"] != "excluded":
             candidate = next(item for item in self.snapshot.candidates if item.id == candidate_id)
+            revisions = self._revision_menu(candidate, active, record["evaluations"])
             for key, answer in active.items():
                 if record["evaluations"][key]["outcome"] in {"conditional", "unknown"}:
-                    revisions.extend(self._conditional_revisions(candidate, answer, active))
                     options = self._scope_previews(candidate, answer)
                     if options:
                         scope_previews.append({"attribute_id": key, "options": options})
@@ -1780,7 +1786,24 @@ class SelectionSession:
             else:
                 cause = "outside_active_questions"
             reasons.setdefault(cause, []).append(key)
-        return {"left": left_id, "right": right_id, "reasons": reasons}
+        diagnosis = {"left": left_id, "right": right_id, "reasons": reasons}
+        candidates = {c.id: c for c in self.snapshot.candidates if c.id in (left_id, right_id)}
+        for side in ("left", "right"):
+            candidate = candidates[diagnosis[side]]
+            evaluations = {r["attribute_id"]: r[side + "_evaluation"] for r in pair["rows"]
+                           if "requirement" in r}
+            menu = self._revision_menu(candidate, active, evaluations)
+            for number, option in enumerate(menu, 1):
+                action = option["action"]
+                key = action["attribute_id"]
+                trial = dataclass_replace(active[key], state=action["state"], context=action["context"],
+                                          conditions=tuple(action["conditions"]))
+                outcomes = {s: _evaluate_one(candidates[diagnosis[s]], trial, include_evidence=False)
+                            for s in ("left", "right")}
+                if outcomes["left"]["outcome"] != outcomes["right"]["outcome"]:
+                    diagnosis.setdefault("conditional_previews", []).append({
+                        "side": side, "number": number, **option, "evaluations": outcomes})
+        return diagnosis
 
     def _tie_comparison(self, leaders, active):
         """Pick an evidence contrast for inspection only, after ranking is final."""
