@@ -17,7 +17,7 @@ from tools.distribution import COVERAGE, _checked_historical_claims, validate, v
 from tools.index import execute, parser
 from tools.qualification import (
     POLICY_COMMIT, POLICY_DIGEST, PROPOSED_PARTS_POLICY, _bind_payload, _canonical, _claim_value,
-    _run, _validate_policy, check_history, qualified,
+    POLICY_REVISION_TAG, _pinned_validator, _run, _validate_policy, check_history, qualified,
 )
 from tools.records import COVERAGE_VERSION_V3, ROOT, Catalog, DataError, encode
 
@@ -52,6 +52,64 @@ def claim(ref, identifier, predicate, value, scope=None):
 def identity_claim(row):
     value = _claim_value({key: row[key] for key in ("kind", "name", "state")})
     return claim(row["identity_claim"], row["id"], "instrument-identity", value, row.get("identity_scope"))
+
+class PolicyAlignmentTests(unittest.TestCase):
+    """Catch partial pin migrations before running the large history jobs."""
+
+    def test_adoption_and_research_instructions_match_reader(self):
+        adoption = json.loads((ROOT / "sces/adoption.json").read_bytes())
+        self.assertEqual(adoption["policy"], "SCES-1.0")
+        self.assertEqual(adoption["policy_sha256"], POLICY_DIGEST)
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(f"**SCES-1.0** at `{POLICY_COMMIT}` with bundle SHA-256 `{POLICY_DIGEST}`",
+                      instructions)
+
+    def test_both_workflows_checkout_the_reader_policy(self):
+        # Check the repository's literal pin conventions, without a YAML dependency.
+        workflows = ROOT / ".github/workflows"
+        caller = (workflows / "sces-ci.yml").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([line.strip() for line in caller if line.strip().startswith(("uses:", "policy-ref:"))],
+                         ["uses: software-commons/.github/.github/workflows/sces-validate.yml@" + POLICY_COMMIT,
+                          "policy-ref: " + POLICY_COMMIT])
+        domain = (workflows / "domain.yml").read_text(encoding="utf-8")
+        for job in ("platform", "staging"):
+            with self.subTest(job=job):
+                section = domain.split(f"\n  {job}:\n", 1)[1]
+                steps = []
+                for line in section.splitlines():
+                    if line.strip() and not line.startswith("    "):
+                        break
+                    if line.strip().startswith(("repository:", "ref:")) or line.strip() == "path: policy":
+                        steps.append(line.strip())
+                self.assertEqual(steps, ["repository: software-commons/.github", "path: policy",
+                                         "ref: " + POLICY_COMMIT])
+
+    def test_bundle_digest_alone_cannot_authorize_a_different_revision_tag(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            script = root / "tools/sces/validate.py"
+            script.parent.mkdir(parents=True)
+            script.write_bytes(b"# inert fixture")
+            files = {"tools/sces/validate.py": sha256(script.read_bytes()).hexdigest()}
+            digest = sha256(_canonical(files)).hexdigest()
+            manifest = root / "evidence/v1/policy.json"
+            manifest.parent.mkdir(parents=True)
+            def write(tag):
+                manifest.write_bytes(encode(dict(policy="SCES-1.0", revision_tag=tag, sha256=digest, files=files)))
+            with patch("tools.qualification.POLICY_DIGEST", digest):
+                write(POLICY_REVISION_TAG)
+                self.assertEqual(_pinned_validator(root), script)
+                write(POLICY_REVISION_TAG + "-other")
+                with self.assertRaisesRegex(DataError, "revision tag"):
+                    _pinned_validator(root)
+                write(POLICY_REVISION_TAG)
+                with patch("tools.qualification.POLICY_DIGEST", "0" * 64):
+                    with self.assertRaisesRegex(DataError, "bundle digest"):
+                        _pinned_validator(root)
+                manifest.write_bytes(b"[]")
+                with self.assertRaisesRegex(DataError, "must identify SCES"):
+                    _pinned_validator(root)
+
 
 class BindingsTests(unittest.TestCase):
     def test_frozen_discovery_checks_batch_payload_before_decoding_and_closes_reader(self):

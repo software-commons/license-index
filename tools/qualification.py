@@ -13,6 +13,7 @@ from time import time
 from .records import DATA_COMMIT, OPAQUE_ID, DataError, decode, require
 
 
+POLICY_REVISION_TAG = "sces-v1.0"
 POLICY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
 POLICY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
 PROPOSED_PARTS_POLICY = "2a4572c033c4179e5e68b8bdac5c5a4639b024c2598a69b556f88d00937debcc"
@@ -154,10 +155,13 @@ def _pinned_validator(policy):
     # a clean policy archive without Git metadata.
     manifest_path = root / "evidence/v1/policy.json"
     manifest = decode(_exact_file(manifest_path))
+    require(isinstance(manifest, dict) and manifest.get("policy") == "SCES-1.0",
+            "SCES policy manifest must identify SCES-1.0")
+    require(manifest.get("revision_tag") == POLICY_REVISION_TAG,
+            f"SCES policy manifest does not match the required revision tag {POLICY_REVISION_TAG}")
     files = manifest.get("files")
     require(
-        manifest.get("policy") == "SCES-1.0" and manifest.get("revision_tag") == "sces-v1.0"
-        and manifest.get("sha256") == POLICY_DIGEST and isinstance(files, dict)
+        manifest.get("sha256") == POLICY_DIGEST and isinstance(files, dict)
         and sha256(_canonical(files)).hexdigest() == POLICY_DIGEST,
         "SCES policy manifest does not match the adopted bundle digest",
     )
