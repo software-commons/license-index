@@ -915,7 +915,11 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
 def _confirm_packages(packages, state, overlap, *, requested_conditions=None):
     if not packages:
         return None
-    if requested_conditions:
+    if requested_conditions == []:
+        _print_line("Does this offer cover the use you need? Check its purpose, duration and other terms. "
+                    "Reject only if you find the recorded offer insufficient. This does not establish "
+                    "a prohibition or confirm applicability. Leave uncertain offers open.")
+    elif requested_conditions:
         _print_line("You want permission under these conditions: "
                     + json.dumps(requested_conditions, ensure_ascii=False))
         _print_line("Compare the recorded permission with your limits. Different wording alone does not "
@@ -981,7 +985,7 @@ def _confirm_packages(packages, state, overlap, *, requested_conditions=None):
         package = packages[number - 1]
         if len(packages) > 1:
             show_term(number, package)
-        if requested_conditions:
+        if requested_conditions is not None:
             reply = _read_line("Type 'reject grant' to rule out this exact permission for your requirement "
                                "without confirming applicability. Press Enter to keep it open:")
             if reply.strip().casefold() == "reject grant":
@@ -3133,7 +3137,7 @@ def _review_edition(session, response):
     view = session.assess_candidate(identifier)
     if len(pieces) == 4:
         review = next((row for row in view.get("grant_reviews", ()) if row["attribute_id"] == key), None)
-        require(review is not None, "No conditional permission to review for this edition and answer.")
+        require(review is not None, "No recorded permission to review for this edition and answer.")
         confirmation = _confirm_packages(review["terms"], "permit", None,
                                          requested_conditions=review["requested_conditions"])
     else:

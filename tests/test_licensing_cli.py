@@ -3067,6 +3067,50 @@ class LicensingCliTests(unittest.TestCase):
         self.assertNotIn("confirmed applicability", reason())
         self.assertEqual(session.revise(key, "no_preference")["candidate_count"], 2)
 
+    def test_required_permission_can_reject_an_insufficient_offer_without_asserting_prohibition(self):
+        from tools.licensing_cli import _review_edition, _format_assessment, _compare_remaining
+
+        key = "use_software"
+        definition = AttributeDefinition(key, "synthetic", "Allow use?", 1,
+                                         ("permit", "prohibit", "conditional", "no_preference"))
+        grant = AttributeFact("conditional", conditions=("Evaluation for one week.",),
+                              applicability={"activity": "evaluation"},
+                              claim={"kind": "claim", "id": "evaluation", "revision": 1},
+                              projection={"source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            LicenseCandidate("a", "Limited", "1", (), {key: (grant,)}),
+            LicenseCandidate("b", "Other", "1", (), {}),
+            LicenseCandidate("c", "Multiple", "1", (), {key: (grant, AttributeFact("unresolved"))})), "synthetic")
+        session = SelectionSession(snapshot)
+        session.answer(key, "permit", strength="mandatory")
+        command = "review a use_software grant"
+        self.assertIn(command, _format_assessment(session.assess_candidate("a")))
+        self.assertNotIn("grant_reviews", session.assess_candidate("b"))
+        before = session.checkpoint()
+        for choice in ("", "yes", "reject grant"):
+            with patch("tools.licensing_cli._read_line", side_effect=["1", choice]), patch(
+                    "tools.licensing_cli._print_line") as lines:
+                _review_edition(session, command)
+            self.assertIn("Evaluation for one week.", str(lines.call_args_list))
+            self.assertIn("purpose, duration", str(lines.call_args_list))
+            if choice != "reject grant":
+                self.assertEqual(before, session.checkpoint())
+        self.assertEqual(session.remaining_ids(), {"b", "c"})
+        restored = SelectionSession.from_saved(snapshot, session.result())
+        pair = _compare_remaining(restored, ["a", "b"], include_excluded=True)
+        self.assertIn("does not establish a prohibition", str(pair["eligibility"]))
+        decision, = restored.answers[key].applicability_confirmation
+        self.assertEqual(decision["requested_conditions"], [])
+        for change in ({"context": {}}, {"requested_conditions": ["Trial."]}, {"confirmed": True},
+                       {"conditions": ["Something else."]}, {"claim": dict(grant.claim, revision=2)}):
+            with self.assertRaises(DataError):
+                restored.revise(key, "permit", applicability_confirmation={**decision, **change})
+        with self.assertRaises(DataError):
+            restored.revise(key, "prohibit", applicability_confirmation=decision)
+        restored.revise(key, "permit", strength="preference")
+        self.assertNotIn("grant_reviews", restored.assess_candidate("a"))
+        self.assertEqual(len(restored.remaining_ids()), 3)
+
     def test_conditional_grant_review_requires_exact_explicit_rejection_and_preserves_limits(self):
         from tools.licensing_cli import _review_edition, _format_assessment
         from tools.selection_engine import _confirmed_scope

@@ -733,6 +733,17 @@ and asks which terms apply. Enter `0` to leave them open. Confirming a
 term preserves earlier confirmations for other editions on this answer.
 Revising the answer itself clears those confirmations.
 
+If you chose mandatory `permit`, check whether the recorded offer covers
+the use you need. For example, a short evaluation offer may be insufficient
+for ongoing production. Use `assess CANONICAL_ID` and, when offered,
+`review CANONICAL_ID use_software grant`. Check the purpose, duration,
+scope and evidence. Type the term number and `reject grant` to record
+that you find this particular offer insufficient. Leave it open if unsure.
+Choose does not infer a prohibition or decide whether the terms apply.
+Another potentially applicable finding can keep the result unresolved.
+For this plain permission request the JSON review has
+`"requested_conditions": []`. Include that empty list in the rejection.
+
 If you require a conditional permission, you may also care about what the
 license allows outside your intended use. For example, you might want a
 trial but reject an offer that also permits routine production. A conditional
@@ -752,7 +763,7 @@ In JSON, `grant_reviews` is separate from applicability checks. To reject a
 grant, use the exact `claim`, `context` and `conditions` from its term, add
 `"reject_grant": true`, and copy `requested_conditions` from the review.
 Supply that object in `applicability_confirmation` on the same mandatory
-conditional answer. Keep any earlier decisions in the array. Do not add
+permission answer. Keep any earlier decisions in the array. Do not add
 `confirmed` or `overlap`. Revising the answer clears these decisions unless
 you explicitly resubmit valid records. When you pass the saved result to
 Generate with `--from-choose`, its selection review lists `rejected_grants`

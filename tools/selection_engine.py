@@ -208,8 +208,9 @@ def _rejected_grant(fact, answer):
             or not _confirmable_conflict(fact, "prohibit")):
         return False
     decision = _term_decision(fact, answer)
-    if answer.state == "conditional":
-        if (answer.direction != "grant" or not answer.conditions or not decision
+    if answer.state in {"permit", "conditional"}:
+        if (answer.direction != "grant" or (answer.state == "conditional" and not answer.conditions)
+                or not decision
                 or decision.get("requested_conditions") != list(answer.conditions)):
             return False
     elif answer.state != "prohibit":
@@ -370,7 +371,10 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
     elif "conflict" in outcomes:
         outcome = "conflict"
-        reason = ("You rejected the recorded grant itself. Whether its conditions apply remains open."
+        reason = ("You judged the recorded offer insufficient for your required permission. "
+                  "This does not establish a prohibition."
+                  if answer.state == "permit" and any(_rejected_grant(fact, answer) for fact in facts) else
+                  "You rejected the recorded grant itself. Whether its conditions apply remains open."
                   if any(_rejected_grant(fact, answer) for fact in facts) else
                   "The confirmed scope lacks the express grant you requested. Legal permission remains open."
                   if _express_grant(answer.attribute_id, answer.state) and any(
@@ -805,12 +809,12 @@ class SelectionSession:
                 for fact in candidate.facts.get(attribute_id, ())
                 if fact.qualification in {"selected-sces", "synthetic"}
                 and (_confirmable_conflict(fact, requested, express=express)
-                     or (state == "conditional" and requested == "permit"
+                     or (requested == "permit" and _question_direction(definition) == "grant"
                          and _confirmable_conflict(fact, "prohibit")))]
             eligible_claims = {(fact.claim["id"], fact.claim["revision"]) for fact in eligible_facts
                                if _confirmable_conflict(fact, requested, express=express)}
         for confirmation in confirmations:
-            limited_grant = state == "conditional" and requested == "permit"
+            limited_grant = requested == "permit" and _question_direction(definition) == "grant"
             reject = ((state == "prohibit" or limited_grant) and isinstance(confirmation, dict)
                       and confirmation.get("reject_grant") is True)
             rejected_fields = (fields - {"confirmed", "overlap"}) | {"reject_grant"}
@@ -1707,7 +1711,7 @@ class SelectionSession:
                 requested = _requested_term(answer.state, answer.direction)
                 prior = answer.applicability_confirmation
                 previous = prior if isinstance(prior, list) else [prior] if prior else []
-                if answer.state == "conditional" and requested == "permit" and answer.strength == "mandatory":
+                if requested == "permit" and answer.direction == "grant" and answer.strength == "mandatory":
                     grants = _opposing_terms((candidate,), key, "prohibit", answer.context, previous)
                     if grants:
                         grant_reviews.append({"attribute_id": key, "terms": grants,
