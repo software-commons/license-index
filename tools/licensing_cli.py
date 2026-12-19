@@ -1065,7 +1065,9 @@ def _inspection_lines(row, *, terms=True):
     for option in [*row.get("version_elections", ()), *(row.get("context_terms", ()) if terms else ())]:
         ref = option["claim"]
         if option in row.get("context_terms", ()):
-            lines.append(f"{row['name']} · {option['topic'].replace('-', ' ')} [{option['modality']}]")
+            label = ("no express provision in scope" if option.get("predicate") == "explicit-absence"
+                     else option["modality"])
+            lines.append(f"{row['name']} · {option['topic'].replace('-', ' ')} [{label}]")
         lines.append("  " + option["statement"])
         lines.extend("  Condition: " + value for value in option["conditions"])
         lines.extend("  Limit: " + value for value in option["limitations"])

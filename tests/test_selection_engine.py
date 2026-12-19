@@ -127,6 +127,8 @@ class FrameworkTests(unittest.TestCase):
                              "library-input-dependency", "side-by-side-libraries"}:
                     view = _identified_pair(SelectionSession(missing), [identifier, identifier], attribute=topic)
                     self.assertEqual(view["context_comparisons"][0]["classification"], "unresolved")
+                    self.assertIn("[no express provision in scope]", _pair_summary(view))
+                    self.assertNotIn("[conditional]", _pair_summary(view))
                 else:
                     self.assertFalse(missing.candidates[0].context_terms)
         offer = "offer-modified-version-corresponding-source-to-interacting-remote-users"
