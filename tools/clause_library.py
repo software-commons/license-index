@@ -1136,7 +1136,11 @@ class ClauseLibrary:
 
     def _unavailable_reuse(self):
         """Propagate a failed reuse check to every clause that requires it."""
-        unavailable = {key for key, row in self.clauses.items() if not self._reuse_current(row)}
+        return self._with_dependents(key for key, row in self.clauses.items()
+                                     if not self._reuse_current(row))
+
+    def _with_dependents(self, blocked):
+        unavailable = set(blocked)
         if unavailable:
             parents = {}
             for key, row in self.clauses.items():
@@ -1150,16 +1154,36 @@ class ClauseLibrary:
                         pending.append(parent)
         return unavailable
 
-    def _applicable_wordings(self, context):
-        unavailable = self._unavailable_reuse()
+    def _required_units(self, row):
+        pending = [row["id"]]
+        seen = set()
+        while pending:
+            identifier = pending.pop()
+            if identifier not in seen:
+                seen.add(identifier)
+                unit = self.clauses[identifier]
+                pending.extend(unit["requires"])
+                yield unit
+
+    def _scope_failures(self, context):
+        """Keep missing or mismatched scope separate from unassessed dimensions."""
         dimensions = set(context)
         if context.get("material") == "software":
             dimensions.discard("material")
+        outside = self._with_dependents(
+            key for key, row in self.clauses.items()
+            if any(context.get(k) != v for k, v in row["applicability"].items())
+            or not _selected_scope_applies(row["selected_scope"], context))
+        unassessed = self._with_dependents(
+            key for key, row in self.clauses.items()
+            if dimensions - row["applicability"].keys() - row["selected_scope"].keys())
+        return outside, unassessed
+
+    def _applicable_wordings(self, context):
+        outside, unassessed = self._scope_failures(context)
+        unavailable = self._unavailable_reuse() | outside | unassessed
         for row in self.clauses.values():
-            if (all(context.get(k) == v for k, v in row["applicability"].items())
-                    and _selected_scope_applies(row["selected_scope"], context)
-                    and not (dimensions - row["applicability"].keys() - row["selected_scope"].keys())
-                    and row["id"] not in unavailable):
+            if row["id"] not in unavailable:
                 yield row
 
     def available_expressions(self, context):
@@ -1181,10 +1205,12 @@ class ClauseLibrary:
             matched = pairs.intersection(row["expresses"])
             if not matched or row["id"] in unavailable or not self._answers_cover_clause(row, decisions):
                 continue
-            required = set(row["applicability"]) | (_REQUIRED_CONTEXT_SCOPE & row["selected_scope"].keys())
-            absent = required - context.keys()
-            mismatch = {key for scope in (row["applicability"], row["selected_scope"])
-                        for key, value in scope.items() if key in context and context[key] != value}
+            absent, mismatch = set(), set()
+            for unit in self._required_units(row):
+                required = set(unit["applicability"]) | (_REQUIRED_CONTEXT_SCOPE & unit["selected_scope"].keys())
+                absent.update(required - context.keys())
+                mismatch.update(key for scope in (unit["applicability"], unit["selected_scope"])
+                                for key, value in scope.items() if key in context and context[key] != value)
             for pair in matched:
                 if pair in by_pair:
                     prior = by_pair[pair]
@@ -1243,8 +1269,9 @@ class ClauseLibrary:
             for row in self._applicable_wordings(context):
                 if pair not in row["expresses"]:
                     continue
-                missing = {(key, value) for key, value in row["expresses"]
-                           if decisions.get(key) != value and key not in row["inherent_permissions"]}
+                missing = {(key, value) for unit in self._required_units(row)
+                           for key, value in unit["expresses"]
+                           if decisions.get(key) != value and key not in unit["inherent_permissions"]}
                 common = missing if common is None else common & missing
                 if not common:
                     break
@@ -1332,21 +1359,18 @@ class ClauseLibrary:
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "No operative licensing provision was selected."}],
                     "conflicts": []}
-        applicable = [row for row in self.clauses.values()
-                      if self._answers_cover_clause(row, decisions)
-                      and all(context.get(key) == value
-                              for key, value in row["applicability"].items())
-                      and _selected_scope_applies(row["selected_scope"], context)]
+        outside, unchecked = self._scope_failures(context)
+        unanswered = self._with_dependents(key for key, row in self.clauses.items()
+                                            if not self._answers_cover_clause(row, decisions))
+        applicable = [row for key, row in self.clauses.items()
+                      if key not in unanswered and key not in outside]
         requested_scope = set(context)
         if context.get("material") == "software":
             requested_scope.discard("material")
         # Every selected clause must assess each caller-supplied dimension.
         # Filter before search so a generic earlier clause cannot conceal a
         # qualified scoped alternative for the same decision.
-        potential = [row for row in applicable
-                     if all(dimension in row["applicability"]
-                            or dimension in row["selected_scope"]
-                            for dimension in requested_scope)]
+        potential = [row for row in applicable if row["id"] not in unchecked]
         # Validate each variable only against a composition that uses it.
         # A revised answer can leave an old value in session state while a
         # different qualified alternative no longer needs that variable.
@@ -1367,9 +1391,10 @@ class ClauseLibrary:
                 continue
             unassessed = sorted({dimension
                                  for row in applicable if pair in row["expresses"]
+                                 for unit in self._required_units(row)
                                  for dimension in requested_scope
-                                 if dimension not in row["applicability"]
-                                 and dimension not in row["selected_scope"]}) if not any(
+                                 if dimension not in unit["applicability"]
+                                 and dimension not in unit["selected_scope"]}) if not any(
                                      pair in row["expresses"] for row in potential) else []
             if unassessed:
                 reason = ("No qualified clause assesses every requested context dimension: "

@@ -647,6 +647,13 @@ risk provisions belong to the same package. After choosing a permission
 in that grant, you can see the linked warranty and liability terms before
 deciding whether to skip their category.
 
+Generate checks the scope of every required clause before listing wording
+as available. If a required clause needs a detail you skipped, review the
+linked question. If the clause does not cover your circumstances, keep
+your scope and save the specification for review. A different wording can
+still be available if its own requirements fit. Generate never adds a
+missing decision just because another clause requires it.
+
 The optional `next_question.wording_links` entries identify each term and
 the earlier choices in `linked_to`. Generate checks the wordings available
 for each earlier choice in the current scope, including required clauses

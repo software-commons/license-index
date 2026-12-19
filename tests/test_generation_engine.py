@@ -549,6 +549,48 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertIn(record["text"], selected["LICENSE"])
         self.assertNotIn(generic["text"], selected["LICENSE"])
 
+    def test_nested_dependency_scope_controls_wording_and_recovery(self):
+        grant = clause("grant", "Use.", [("usage", "permit")], requires=["middle"])
+        middle = clause("middle", "Detail.", [("usage", "permit")], requires=["support"])
+        support = clause("support", "Scope.", [])
+        support["supporting"] = True
+        support["applicability"] = {"jurisdiction": "zone-a"}
+        catalog = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                   "clauses": [grant, middle, support], "rules": []}
+        checked = ClauseLibrary(catalog, selected_claims=SELECTED, synthetic=True)
+        self.assertEqual(checked.available_expressions({}), set())
+        active = GenerationSession((definitions()[0],), checked,
+                                   knowledge_revision=REVISION, allow_synthetic=True)
+        active.answer("category:usage", "specify")
+        active.answer("usage", "permit")
+        self.assertEqual(active.next_question()["missing_context"], ["jurisdiction"])
+        self.assertIsNone(active.package()["LICENSE"])
+        active.revise_context({"jurisdiction": "zone-b"})
+        self.assertEqual(active.next_question()["mismatched_context"], ["jurisdiction"])
+        active.revise_context({"jurisdiction": "zone-a"})
+        self.assertEqual(active.next_question()["unassessed_context"], ["jurisdiction"])
+        self.assertIsNone(active.package()["LICENSE"])
+
+    def test_required_clause_explains_skipped_decision_without_imposing_it(self):
+        grant = clause("linked-grant", "Commercial use.", [("commercial_use", "permit")],
+                       requires=["warranty-term"])
+        warranty = clause("warranty-term", "Warranty.", [("warranty", "require")])
+        current = session(extra_clauses=[grant, warranty])
+        current.answer("category:usage", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "permit")
+        current.answer("commercial_redistribution", "no_preference")
+        question = current.next_question()
+        self.assertEqual(question["kind"], "unsupported")
+        self.assertIn("category:warranty", question["question_ids"])
+        self.assertEqual(question["linked_decisions"][0]["attribute"], "warranty")
+        self.assertNotIn("warranty", current.answers)
+        self.assertIsNone(current.package()["LICENSE"])
+        current.revise("category:warranty", "specify")
+        current.answer("warranty", "require")
+        self.assertIn("Warranty.", current.package()["LICENSE"])
+
     def test_scoped_dependency_retries_qualified_alternative(self):
         dependent = clause("dependent-first", "Dependent synthetic permission.",
                            [("usage", "permit")],
@@ -561,10 +603,17 @@ class QuestionnaireTests(unittest.TestCase):
                           [("usage", "permit")], order=99)
         data = {"schema_version": "1.0.0", "knowledge_revision": REVISION,
                 "clauses": [dependent, independent, required], "rules": []}
+        scope = {"material": "software", "jurisdiction": "zone-a"}
+        blocked = ClauseLibrary({**data, "clauses": [dependent, required]},
+                                selected_claims=SELECTED, synthetic=True)
+        self.assertEqual(blocked.available_expressions(scope), set())
+        issue, = blocked.compose({"usage": "permit"}, context=scope)["unsupported"]
+        self.assertEqual(issue["context_dimensions"], ["jurisdiction"])
         current = GenerationSession((definitions()[0],), ClauseLibrary(
             data, selected_claims=SELECTED, synthetic=True),
             knowledge_revision=REVISION, allow_synthetic=True,
-            context={"material": "software", "jurisdiction": "zone-a"})
+            context=scope)
+        self.assertEqual(current.library.available_expressions(scope), {("usage", "permit")})
         current.answer("category:usage", "specify")
         current.answer("usage", "permit")
         package = current.package()
