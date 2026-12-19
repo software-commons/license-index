@@ -234,6 +234,26 @@ two candidates. `question_limits` identifies questions where basic
 answers match or more evidence or scope is needed. `unscored_context`
 identifies differences outside the scored catalog.
 
+When the basic answers do not distinguish a pair, Choose also checks
+whether the editions have findings about the same activity and material.
+The example pair favors different evaluations on existing answers, then
+an unanswered question that exposes a conflict in a shared scope.
+This changes which pair you see without changing any scores.
+
+Use `compare tied` to inspect the example. If an `ask ATTRIBUTE` suggestion
+appears, read the scope and both findings before opening the question.
+For example, if the terms of a modified work matter to you, type
+`ask reciprocity_work`. Choose `preference explicit_absence` only if you
+want the provision left out. Answer the applicability questions for your
+actual work. You can also use `context ATTRIBUTE DIMENSION VALUE` for
+each applicable dimension shown. Skip a scope you cannot confirm.
+
+In JSON, `tie_diagnosis.scoped_questions` gives the answer, context,
+both evaluations and `tied_outcomes` across the original tied group.
+Counts describe a hypothetical preference before reranking. A conflict
+can leave every other edition conditional, unknown or outside scope.
+None of those outcomes demonstrates that the provision is absent.
+
 If a specific set of conditions distinguishes the two evaluations,
 `conditional_questions` offers an additional preference. Use the
 displayed `consider CANONICAL_ID add-N` command to inspect both findings

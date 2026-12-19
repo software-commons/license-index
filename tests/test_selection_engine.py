@@ -1762,6 +1762,65 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("Across 3 tied editions", _pair_summary(pair))
         self.assertEqual(session.checkpoint(), before)
 
+    def test_scoped_tie_question_matches_real_answers_without_applying_them(self):
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        scope = {"activity": "ship"}
+        definitions = (definition("use"), definition("notice", options=(
+            "require", "explicit_absence", "no_preference")))
+        rows = [{"id": key, "name": key, "facts": {"use": "permit", "notice": {
+            "state": state, "conditions": ["Check the release."], "applicability": {"activity": activity}}}}
+                for key, state, activity in (("a", "require", "ship"), ("b", "explicit_absence", "ship"),
+                                             ("c", "unresolved", "ship"), ("d", "require", "host"))]
+        snap = KnowledgeSnapshot.from_fixture(definitions, rows)
+        session = SelectionSession(snap)
+        session.answer("use", "permit")
+        before = session.checkpoint()
+        pair = _compare_remaining(session, ["tied"])
+        diagnosis = pair["tie_diagnosis"]
+        self.assertEqual(diagnosis, session.result()["tie_diagnosis"])
+        item, = diagnosis["scoped_questions"]
+        self.assertEqual(item["context"], scope)
+        self.assertEqual(item["state"], "explicit_absence")
+        self.assertEqual(item["tied_outcomes"], {"conflict": 1, "conditional": 1,
+                                                 "unknown": 1, "inapplicable": 1})
+        self.assertIn("ask notice", _pair_summary(pair))
+        self.assertIn("Conditional findings still need review", _pair_summary(pair))
+        self.assertIn("No tied edition has demonstrated support", _pair_summary(pair))
+        reverse = _compare_remaining(session, [diagnosis["right"], diagnosis["left"]], attribute="notice")
+        self.assertEqual(reverse["tie_diagnosis"]["scoped_questions"][0]["right"], item["left"])
+        for other in ("c", "d"):
+            view = _compare_remaining(session, ["b", other])
+            self.assertNotIn("scoped_questions", view["tie_diagnosis"])
+        self.assertEqual(session.checkpoint(), before)
+        session.answer("notice", item["state"])
+        for dimension, value in item["context"].items():
+            session.answer_applicability("notice", dimension, value)
+        actual = {r["id"]: r["evaluations"]["notice"]["outcome"] for r in session.inspect_candidates()}
+        for side in ("left", "right"):
+            self.assertEqual(actual[diagnosis[side]], item[side])
+        self.assertIsNone(session.result()["recommended"])
+        session.revise("notice", "no_preference")
+        self.assertNotIn("scoped_questions", session.result()["tie_diagnosis"])
+
+    def test_tie_prefers_actionable_scope_over_an_answer_with_identical_outcomes(self):
+        definitions = (definition("use"), definition("notice", options=(
+            "require", "explicit_absence", "no_preference")))
+        rows = [{"id": key, "name": key, "facts": {
+            "use": {"state": "conditional" if key == "a" else "permit",
+                    "conditions": ["Check applicability."]},
+            "notice": {"state": state, "applicability": {"activity": "ship"}}}}
+                for key, state in (("a", "unresolved"), ("b", "require"), ("c", "explicit_absence"))]
+        for order in (rows, rows[::-1]):
+            session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, order))
+            session.answer("use", "permit", strength="mandatory")
+            result = session.result()
+            self.assertEqual(result["top_evidence_tie_count"], 3)
+            self.assertEqual(result["tie_comparison"]["attribute_id"], "notice")
+            self.assertEqual({e["id"] for e in result["tie_comparison"]["examples"]}, {"b", "c"})
+            item, = result["tie_diagnosis"]["scoped_questions"]
+            self.assertEqual(item["tied_outcomes"], {"supported": 1, "conflict": 1, "unknown": 1})
+            self.assertFalse(result["unique"])
+
     def test_new_conditional_tie_preference_requires_explicit_confirmation(self):
         from tools.licensing_cli import _consider_revision, _compare_remaining, _pair_summary
         snapshot = KnowledgeSnapshot.from_fixture(

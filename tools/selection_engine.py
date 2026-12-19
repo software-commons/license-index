@@ -2014,6 +2014,30 @@ class SelectionSession:
         examples = contrast["examples"] if contrast else leaders[:2]
         return [row["id"] for row in examples]
 
+    @staticmethod
+    def _scoped_contrast(definition, scope, entries):
+        """Find a conflict on a shared scope without assuming it applies to the user."""
+        if not scope:
+            return None
+        best = None
+        for state in definition.options:
+            if state in {"conditional", "no_preference"}:
+                continue
+            probe = SelectionAnswer(definition.id, state, context=dict(scope),
+                                    direction=_question_direction(definition))
+            groups = {}
+            for candidate, fact in entries:
+                groups.setdefault(_fact_outcome(fact, probe), []).append((candidate, fact))
+            if not groups.get("conflict"):
+                continue
+            alternative = groups.get("supported") or groups.get("conditional")
+            if not alternative:
+                continue
+            priority = ("supported" not in groups, -len(groups["conflict"]) * len(alternative))
+            if best is None or priority < best[0]:
+                best = priority, probe, [alternative, groups["conflict"]]
+        return best
+
     def _diagnose_tie(self, left_id, right_id, leaders, *, pair=None):
         """Explain one tied pair without granting a score to a missing answer."""
         if pair is None:
@@ -2072,6 +2096,25 @@ class SelectionSession:
             else:
                 reason = "needs_scope_or_evidence" if uncertain else "same_basic_outcomes"
                 diagnosis.setdefault("question_limits", {}).setdefault(reason, []).append(key)
+                # Compare single observations only under the same complete
+                # context. Count all other leaders via the ordinary evaluator,
+                # including candidates with multiple or missing observations.
+                sides = {side: candidates[diagnosis[side]] for side in ("left", "right")}
+                entries = [(c, c.facts[key][0]) for c in sides.values() if len(c.facts.get(key, ())) == 1]
+                if key not in self.answers and len(entries) == 2:
+                    scope = _required_context(entries[0][1])
+                    contrast = (scope == _required_context(entries[1][1])
+                                and self._scoped_contrast(definition, scope, entries))
+                    if contrast:
+                        _, probe, _ = contrast
+                        results = {r["id"]: _evaluate_one(candidates[r["id"]], probe,
+                                                          include_evidence=False)["outcome"] for r in leaders}
+                        diagnosis.setdefault("scoped_questions", []).append({
+                            "attribute_id": key, "question": definition.question,
+                            "state": probe.state, "label": question["option_labels"].get(probe.state, probe.state),
+                            "context": dict(sorted(scope.items())),
+                            "tied_outcomes": dict(sorted(Counter(results.values()).items())),
+                            **{side: results[c.id] for side, c in sides.items()}})
                 if key in self.answers or "conditional" not in definition.options:
                     continue
                 proposal = SelectionAnswer(key, "conditional", direction=_question_direction(definition))
@@ -2121,6 +2164,7 @@ class SelectionSession:
     def _tie_comparison(self, leaders, active):
         """Pick an evidence contrast for inspection only, after ranking is final."""
         by_id = {item.id: item for item in self.snapshot.candidates}
+        evaluations = {row["id"]: row["evaluations"] for row in leaders}
         states = {key: answer.state for key, answer in active.items()}
         best = None
         for definition in self.snapshot.definitions:
@@ -2157,13 +2201,18 @@ class SelectionSession:
                     buckets.setdefault(signature, []).append((candidate, fact))
                 if len(buckets) < 2:
                     continue
-                # Prefer a recorded state difference, then a requirement
-                # already raised by the user and the broadest comparison.
-                priority = (len(labels) == 1, 2 if answer is None else int(answer.strength != "mandatory"),
-                            -len(entries), definition.complexity, key, scope)
+                # A different predicate can still produce the same evaluation
+                # for everyone. Prefer an actual difference on an answer, then
+                # an unanswered question with a demonstrated scoped conflict.
+                contrast = (self._scoped_contrast(definition, scope, entries)
+                            if key not in self.answers and len(labels) > 1 else None)
+                different = answer and len({evaluations[c.id][key]["outcome"] for c, _ in entries}) > 1
+                priority = (0 if different else 1 if contrast else 2,
+                            len(labels) == 1, 2 if answer is None else int(answer.strength != "mandatory"),
+                            contrast[0] if contrast else (2, 0), -len(entries), definition.complexity, key, scope)
                 if best is not None and priority >= best[0]:
                     continue
-                largest = sorted(buckets.values(), key=lambda group: -len(group))[:2]
+                largest = contrast[2] if contrast else sorted(buckets.values(), key=lambda group: -len(group))[:2]
                 if len(labels) == 1 and (sorted(largest[0][0][1].conditions)
                                          == sorted(largest[1][0][1].conditions)):
                     continue

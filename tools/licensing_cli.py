@@ -1114,6 +1114,22 @@ def _tie_preview_lines(diagnosis):
                           ("needs_scope_or_evidence", "Check scope or evidence before distinguishing")):
         if limits.get(reason):
             lines.append(label + ": " + ", ".join(limits[reason]))
+    scoped = diagnosis.get("scoped_questions", ())
+    if scoped:
+        lines.append("These questions expose a conflict only within the scope shown. No answer has been applied.")
+        for item in scoped[:2]:
+            key = item["attribute_id"]
+            scope = ", ".join(f"{k}={v}" for k, v in item["context"].items())
+            counts = item["tied_outcomes"]
+            lines.append(f"  ask {key} · {item['question']}")
+            lines.append(f"    If you choose {item['label']} ({item['state']}) for {scope}, "
+                         f"{diagnosis['left']} is {item['left']} and {diagnosis['right']} is {item['right']}.")
+            lines.append(f"    Across {sum(counts.values())} tied editions: "
+                         + ", ".join(f"{n} {state}" for state, n in counts.items()) + ".")
+            if not counts.get("supported"):
+                lines.append("    No tied edition has demonstrated support for this answer.")
+        lines.append("Conditional findings still need review. A conflict on one side cannot establish "
+                     "support on the other. A preference can change rank without excluding an edition.")
     if diagnosis.get("unscored_context"):
         lines.append("Additional wording or scope differences have no separate scoring question. "
                      + ", ".join(diagnosis["unscored_context"]))
@@ -2582,7 +2598,7 @@ def _compare_remaining(session, values, *, attribute=None):
         preview = {side: diagnosis[side] for side in ("left", "right")}
         reasons = {cause: [key for key in keys if attribute is None or attribute == key]
                    for cause, keys in diagnosis["reasons"].items()}
-        for field in ("conditional_previews", "question_previews", "conditional_questions"):
+        for field in ("conditional_previews", "question_previews", "conditional_questions", "scoped_questions"):
             items = [p for p in diagnosis.get(field, ())
                      if attribute is None or p.get("action", p)["attribute_id"] == attribute]
             if items:
