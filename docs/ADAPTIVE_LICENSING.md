@@ -1821,6 +1821,16 @@ qualification. The normal inspection uses the installed policy. Neither
 mode retries under another policy. The proposal option is unavailable to
 the protected review gate.
 
+Before reading the full evidence inventory, selection preflight checks
+the Git entry for `sces/adoption.json` against the selection's frozen
+source. A clean merge can retain the policy digest while dropping a
+predicate. If this check fails, inspect the difference before retrying.
+
+    git diff SOURCE_COMMIT MERGE_COMMIT -- sces/adoption.json
+
+Resolve any discrepancy through the reviewed evidence process. The
+subsequent graph check still verifies the captured inputs and report.
+
 For a live singleton merge group, supply the full queue commit ID and
 a successful Domain or SCES Actions run for that group.
 

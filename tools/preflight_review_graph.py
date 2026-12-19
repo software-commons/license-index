@@ -27,6 +27,13 @@ def frozen_source_id(root, candidate):
 def frozen_source(root, candidate):
     commit = frozen_source_id(root, candidate)
     review._git(root, "merge-base", "--is-ancestor", commit, candidate)
+    # A clean Git merge can drop a predicate even when the policy digest
+    # survives. Reject that before spooling the registry. The full graph
+    # still checks both inventories and the bytes of the adoption record.
+    entry = review._git(root, "ls-tree", "-z", commit, "--", review._ADOPTION)
+    require(entry.startswith(b"100644 blob ") and entry ==
+            review._git(root, "ls-tree", "-z", candidate, "--", review._ADOPTION),
+            "SCES adoption manifest differs from frozen source")
     return commit
 
 

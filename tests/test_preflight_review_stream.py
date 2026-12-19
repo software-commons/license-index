@@ -161,6 +161,36 @@ class ReviewStreamTests(TestCase):
         self.assertEqual(checks["largest_selected_blob"]["excess"], 10)
         self.assertEqual(checks["selected_evidence"]["excess"], stream._MAX_BLOB + 10)
 
+    def test_changed_adoption_stops_before_registry_capture(self):
+        from tools.preflight_review_graph import frozen_source
+        with TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(root), *args]).decode().strip()
+            def commit():
+                git("add", "--", "sces")
+                git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Fixture")
+                return git("rev-parse", "HEAD")
+            git("init", "--quiet")
+            git("config", "core.autocrlf", "false")
+            files = root / "sces"
+            files.mkdir()
+            manifest = files / "adoption.json"
+            manifest.write_bytes(_canonical({"policy_sha256": "a" * 64, "predicates": {"textual-omission": {}}}))
+            source = commit()
+            (files / "publication.json").write_bytes(_canonical({"source_commit": source}))
+            self.assertEqual(frozen_source(root, commit()), source)
+            manifest.write_bytes(_canonical({"policy_sha256": "a" * 64, "predicates": {}}))
+            changed = commit()
+            manifest.unlink()
+            missing = commit()
+            with patch.object(stream, "_git_stream") as capture:
+                for candidate in (changed, missing):
+                    with self.assertRaisesRegex(DataError, "adoption manifest differs"):
+                        stream.inspect(root, source, candidate, check_selection=True)
+                capture.assert_not_called()
+
     def test_exact_patch_and_shared_objects(self):
         with TemporaryDirectory() as work:
             root = Path(work).resolve()
