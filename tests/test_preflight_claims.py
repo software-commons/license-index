@@ -6,9 +6,63 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tools.preflight_claims import read_release
+from tools.preflight_claim_history import _check_rows, inspect_history
 from tools.preflight_release_inputs import clause_reference_issues, inspect
 from tools.qualification import PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError
+
+
+class HistoricalPayloadTests(TestCase):
+    def test_history_checks_the_complete_frozen_edge_set_even_with_a_matching_digest(self):
+        claim = {"kind": "claim", "id": "a", "revision": 1}
+        first, second = [{"kind": "dependency", "id": name, "revision": 1, "claim": claim}
+                         for name in ("first", "second")]
+        records = {"sces/records/claim/a--1.json": claim,
+                   "sces/records/dependency/second--1.json": second,
+                   "sces/records/dependency/first--1.json": first}
+        self.assertEqual(_check_rows([{"claim": claim, "dependencies": [first, second]}], records), 2)
+        for edges in ([second], [second, first], [first, first], [first, dict(second, revision=True)]):
+            with self.assertRaisesRegex(DataError, "historical dependencies"):
+                _check_rows([{"claim": claim, "dependencies": edges}], records)
+        with self.assertRaisesRegex(DataError, "historical claim"):
+            _check_rows([{"claim": dict(claim, value="changed"), "dependencies": [first, second]}], records)
+
+    def test_history_does_not_trust_a_rehashed_archive_or_skip_an_inactive_release(self):
+        claim = {"kind": "claim", "id": "a", "revision": 1}
+        raw = _canonical(claim)
+        oid = _blob_hash(raw, "sha1")
+        sources = {"sces/records/claim/a--1.json": oid}
+        archive = {}
+        data = {}
+        for name in ("active", "retired"):
+            prefix = f"sces/releases/{name}/"
+            content = claim if name == "active" else dict(claim, value="substitution")
+            payload = _canonical([{"claim": content, "dependencies": []}])
+            report = _canonical({"release": name, "source_commit": "a" * 40, "claims": [claim],
+                                 "artifacts": [{"path": prefix + "claims.json", "sha256": sha256(payload).hexdigest()}]})
+            for path, blob in (("claims.json", payload), ("qualification.json", report)):
+                key = _blob_hash(blob, "sha1")
+                archive[prefix + path] = key
+                data[key] = blob
+
+        def git(root, operation, *args):
+            return b"" if operation == "merge-base" else data[args[-1]]
+
+        def missing_ancestor(root, operation, *args):
+            if operation == "merge-base":
+                raise DataError("not an ancestor")
+            return git(root, operation, *args)
+
+        with (patch("tools.preflight_claim_history._git", side_effect=missing_ancestor),
+              patch("tools.preflight_claim_history._git_blobs", side_effect=[archive, sources])):
+            with self.assertRaisesRegex(DataError, "active: cannot establish frozen source"):
+                inspect_history(Path.cwd(), "b" * 40)
+
+        with (patch("tools.preflight_claim_history._git", side_effect=git),
+              patch("tools.preflight_claim_history._git_blobs", side_effect=[archive, sources, sources]),
+              patch("tools.preflight_claim_history._read_git_blobs", side_effect=[{next(iter(sources)): raw}, {}])):
+            with self.assertRaisesRegex(DataError, "historical claim"):
+                inspect_history(Path.cwd(), "b" * 40)
 
 
 class ClaimInputsTests(TestCase):

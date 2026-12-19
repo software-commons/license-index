@@ -1831,7 +1831,45 @@ numbered claim files for local experiments. Neither authorizes that layout.
 Profile projections remain synthetic. Run the pinned SCES checks and required
 independent review before treating any change as qualified.
 
+### Historical claim integrity before migration
+
+Run `python -m tools.preflight_claim_history FULL_COMMIT_ID` from a repository
+with complete local Git history. This read-only diagnostic visits every
+retained release directory, including withdrawn releases. It verifies the
+ordered claim references, canonical arrays, part boundaries and digests
+against the report. It also checks whether the report's source commit
+is reachable from the inspected tip. A source available only through a
+different branch can disappear when that branch is retired.
+
+For each selected claim, the diagnostic compares the complete claim and
+ordered dependency list to the records at that release's frozen source.
+It uses the proposed 96 MiB part limit even for earlier single files to
+identify migration risks. A failure calls for inspection of the exact
+history and original records. Preserve the archived bytes. A pass does
+not establish historical ancestry at the original publication date,
+review quality, current eligibility or approval to change the policy pin.
+
 ### Multipart consumer rehearsal
+
+The local migration check for policy commit
+`bbb4e6292688390afcd4acf6e0e634244d327dc6` used the unchanged selection
+from License Index commit `b40bf0013c802d49380c9fb2dd66bc58091d7363`.
+The proposed policy digest was
+`2a4572c033c4179e5e68b8bdac5c5a4639b024c2598a69b556f88d00937debcc`.
+In a disposable repository, the validator checked history and built the
+linked successor twice using Git object bytes for file access. The 27,562
+claims reproduced the original payload SHA-256
+`3e9687edce0fa571001150333d2bcbfbffedbd0f5e6196969cb393cefb97d69a`.
+All 55,148 verification summaries matched. Only the release name,
+predecessor, source commit, selection digest, inputs digest, policy digest
+and artifact descriptors changed. The test did not exercise working-tree
+path checks or hosted CI.
+
+At working commit `b2e0b2a3683f1604ec7582971e6ea1b4adfd056f`, the
+historical diagnostic above checked 85 releases, 192,301 claim rows and
+353,458 direct dependency entries. Counts include repeated appearances
+across releases. That commit retains the original 0.2.92 source as a
+parent and leaves the previous tree unchanged.
 
 The isolated trial used License Index inputs at
 `d0026e9ac1176a86b11926f748d5d99de9709c24` and proposed policy digest
