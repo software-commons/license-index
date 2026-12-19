@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from tools.index import execute, parser
 from tools.benchmark_compare import check_population
-from tools.licensing_cli import _comparison_passages, _identified_pair, _legal_view, _pair_summary
+from tools.licensing_cli import _compare_remaining, _comparison_passages, _identified_pair, _legal_view, _pair_summary
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import Catalog, DataError, ROOT, encode
 from tools.selection_engine import SelectionSession
@@ -36,6 +36,11 @@ class CompareTests(TestCase):
         empty = session({}, {}).compare_profiles("R", "B")
         self.assertEqual(empty["classifications"], {"insufficient_evidence": 1})
         self.assertIn("insufficient", _pair_summary(empty))
+        for left, right in (("R", "B"), ("B", "R")):
+            sparse = session({}, grant).compare_profiles(left, right)
+            summary = _pair_summary(sparse)
+            self.assertLess(summary.index("No assessment recorded for Red"), summary.index("You may use"))
+            self.assertIn("No topic has evidence for both editions", summary)
         def unresolved(condition):
             return {"use": {"state": "unresolved", "conditions": [condition],
                             "statement": "You may use the paper if " + condition + " holds."}}
@@ -115,6 +120,12 @@ class CompareTests(TestCase):
         session.answer("same", "permit", strength="mandatory")
         result = session.result()
         self.assertFalse(result["unique"])
+        tied = _compare_remaining(session, ["tied"])
+        for side in ("left", "right"):
+            self.assertEqual(tied[side]["candidate_id"], result["tie_diagnosis"][side])
+        self.assertEqual(session.result(), result)
+        with self.assertRaisesRegex(DataError, "No tied leaders"):
+            _compare_remaining(SelectionSession(self.snapshot), ["tied"])
         causes = result["tie_diagnosis"]["reasons"]
         self.assertEqual(causes["matching_evaluated_findings"], ["same"])
         self.assertIn("use", causes["unanswered_difference"])

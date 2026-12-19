@@ -1435,6 +1435,14 @@ def _pair_summary(pair, *, detailed=False):
             for side in (left, right):
                 lines.append(f"  {side['compared_as']} — {side.get('registry_name', side['name'])}")
         return "\n".join(lines)
+    field = "sources" if provisional else "facts"
+    coverage = {side: {row["attribute_id"] for row in pair["rows"] if row[side][field]}
+                for side in ("left", "right")}
+    for side, observed in coverage.items():
+        if not observed:
+            lines.append(f"No assessment recorded for {pair[side]['name']} in this inventory.")
+    if not coverage["left"] & coverage["right"]:
+        lines.append("No topic has evidence for both editions. One-sided findings cannot establish a difference.")
     priority = list(_COMPARISON_TOPICS)
     rows = sorted(pair["rows"], key=lambda r: (
         {"mandatory": 0, "preference": 1, "other": 2}[r["relevance"]],
@@ -1651,6 +1659,11 @@ def compare_command(catalog, args):
 
 
 def _compare_remaining(session, values):
+    if tuple(values) == ("tied",):
+        diagnosis = session.result().get("tie_diagnosis")
+        require(diagnosis, "No tied leaders to inspect. Use compare FIRST SECOND for a specific pair.")
+        values = [diagnosis["left"], diagnosis["right"]]
+    require(len(values) == 2, "use: compare FIRST SECOND or compare tied")
     pair = _identified_pair(session, values)
     ids = {pair[side]["candidate_id"] for side in ("left", "right")}
     remaining = {r["id"] for r in session.inspect_candidates() if r["tier"] != "excluded"}
@@ -1959,7 +1972,8 @@ def choose_command(catalog, args):
                     "such as 'mandatory 1' or 'preference permit'.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
                     "Use 'assess CANONICAL_ID' to inspect one license.")
-        _print_line("Type 'compare FIRST SECOND' to compare two remaining licenses.")
+        _print_line("Type 'compare FIRST SECOND' to compare two remaining licenses or 'compare tied' "
+                    "to inspect an example pair of tied leaders.")
         _print_line("Type 'generate' to start a draft with these choices as reminders. "
                     + ("Choose inputs will be saved before switching." if save is not None
                        else "No files will be written."))
@@ -2009,7 +2023,6 @@ def choose_command(catalog, args):
             if response.startswith("compare ") and response not in (question or {}).get("options", ()):
                 try:
                     pieces = response.split()
-                    require(len(pieces) == 3, "use: compare FIRST SECOND")
                     for line in _pair_summary(_compare_remaining(session, pieces[1:])).splitlines():
                         _print_line(_terminal_safe_text(line))
                 except DataError as error:
