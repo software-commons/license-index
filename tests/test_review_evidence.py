@@ -261,7 +261,12 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         candidate = self.commit(publish(source, previous_report=previous, release="successor"), "advance")
         receipt = inspect(self.root, base, candidate, check_selection=True)
         self.assertEqual(receipt["selection"]["retained_files"], 2)
-        expected = capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        budget = _RecordBudget()
+        initial = budget.remaining
+        with patch("tools.review_evidence._RecordBudget", return_value=budget):
+            expected = capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        self.assertEqual(receipt["issuer_size_checks"]["registry_processing"]["bytes"],
+                         initial - budget.remaining)
         hashes = {path: digest(data) for path, data in expected.items()}
         self.assertEqual(receipt["handoff"]["sces_evidence_sha256"], digest(encode(hashes)))
         unlinked = self.commit(publish(source, release="successor"), "omit predecessor")

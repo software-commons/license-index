@@ -13,7 +13,7 @@ from threading import Timer
 
 from .records import DATA_COMMIT, encode, require
 from .review_payload import CapturedFile, check_patch_capacity, payload_digest
-from .review_evidence import _MAX_BLOB, _MAX_EVIDENCE, _MAX_INVENTORY, _TREE_PATH
+from .review_evidence import _MAX_BLOB, _MAX_EVIDENCE, _MAX_INVENTORY, _MAX_REGISTRY_BYTES, _TREE_PATH
 from .review_snapshot import MAX_DIFF_BYTES, _isolated_git_environment
 
 
@@ -125,12 +125,30 @@ def _check_objects(stream, ordered):
     return index
 
 
-def _issuer_size_checks(streams, evidence):
+def _registry_charges(trees, index, evidence):
+    """Mirror issuer record accounting using already verified object sizes."""
+    # _registry computes uncached paths before each scan. Repeated objects
+    # within one tree count per path, while the second scan reuses the first.
+    current = trees["candidate"]
+    scanned = {oid for path, oid in current.items() if path.startswith("sces/records/")}
+    candidate = sum(index[oid][1] for path, oid in current.items() if path.startswith("sces/records/"))
+    frozen = sum(index[oid][1] for path, oid in trees["frozen"].items()
+                 if path.startswith("sces/records/") and oid not in scanned)
+    # _SelectedRecords.load charges both closures, including cached frozen
+    # bytes. Selection preflight has checked identical membership and blobs.
+    selected = sum(file.size for path, file in evidence.items() if path.startswith("sces/records/"))
+    return {"candidate_scan": candidate, "frozen_scan": frozen,
+            "candidate_closure": selected, "frozen_closure": selected}
+
+
+def _issuer_size_checks(streams, evidence, registry_charges=None):
     """Report necessary size checks only. This never grants review authority."""
     measurements = [
         ("candidate_inventory", streams["candidate"]["bytes"], _MAX_INVENTORY),
         ("patch", streams["patch"]["bytes"], MAX_DIFF_BYTES),
     ]
+    if registry_charges is not None:
+        measurements.append(("registry_processing", sum(registry_charges.values()), _MAX_REGISTRY_BYTES))
     if evidence:
         sizes = [file.size for file in evidence.values()]
         measurements.extend([
@@ -191,6 +209,7 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
             objects_map = stack.enter_context(mmap(spool.fileno(), 0, access=ACCESS_READ))
             extra["selection"], evidence = inspect_selection(objects_map, index, trees, revisions[-1][1],
                                                              proposed_parts=proposed_parts)
+            extra["registry_charges"] = _registry_charges(trees, index, evidence)
             hashes = {path: payload_digest(blob) for path, blob in evidence.items()}
             extra["handoff"] = {"files": len(evidence), "bytes": sum(blob.size for blob in evidence.values()),
                                 "sces_evidence_sha256": sha256(encode(hashes)).hexdigest()}
@@ -211,7 +230,7 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
     return {"authoritative": False, "scope": scope,
             "base": base, "candidate": candidate, "distinct_blobs": len(ordered), "streams": streams,
             "issuer_size_check_basis": "local review_evidence and review_snapshot constants only",
-            "issuer_size_checks": _issuer_size_checks(streams, evidence),
+            "issuer_size_checks": _issuer_size_checks(streams, evidence, extra.get("registry_charges")),
             **extra}, evidence, patch
 
 

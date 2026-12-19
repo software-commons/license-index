@@ -161,6 +161,22 @@ class ReviewStreamTests(TestCase):
         self.assertEqual(checks["largest_selected_blob"]["excess"], 10)
         self.assertEqual(checks["selected_evidence"]["excess"], stream._MAX_BLOB + 10)
 
+    def test_registry_budget_counts_cached_closures_and_only_new_frozen_scan_paths(self):
+        trees = {"candidate": {"sces/records/a": b"a", "sces/records/b": b"b",
+                               "sces/records/c": b"b", "sces/artifacts/file": b"d"},
+                 "frozen": {"sces/records/a": b"a", "sces/records/b": b"c",
+                            "sces/records/c": b"c", "sces/records/d": b"d"}}
+        index = {oid: (0, n, "") for n, oid in enumerate((b"a", b"b", b"c", b"d"), 1)}
+        evidence = {"sces/records/a": SimpleNamespace(size=1), "sces/artifacts/file": SimpleNamespace(size=4)}
+        charges = stream._registry_charges(trees, index, evidence)
+        self.assertEqual(charges, {"candidate_scan": 5, "frozen_scan": 10,
+                                   "candidate_closure": 1, "frozen_closure": 1})
+        streams = {"candidate": {"bytes": 0}, "patch": {"bytes": 0}}
+        self.assertNotIn("registry_processing", stream._issuer_size_checks(streams, evidence))
+        charges["candidate_scan"] += stream._MAX_REGISTRY_BYTES - 16
+        check = stream._issuer_size_checks(streams, evidence, charges)["registry_processing"]
+        self.assertEqual(check["excess"], 1)
+
     def test_changed_adoption_stops_before_registry_capture(self):
         from tools.preflight_review_graph import frozen_source
         with TemporaryDirectory() as work:

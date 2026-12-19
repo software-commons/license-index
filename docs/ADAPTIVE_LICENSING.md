@@ -2047,6 +2047,14 @@ handoff against the verified installation. Each `limit` and `excess`
 describes only the local code. Passing size checks alone cannot establish
 review eligibility or successful capture.
 
+With selection inspection enabled, `registry_processing` compares the
+cumulative record bytes against the local issuer budget. The four
+`registry_charges` components count every candidate record path, frozen
+record paths whose objects the candidate scan did not index, and the
+selected record closure in each tree. The issuer charges the frozen
+closure even for reused bytes. This measures processing, not disk usage
+or network transfer. Remote fetch counts and timing remain untested.
+
 For an exact test merge that proposes adopting the pinned multipart
 policy, run a separate read-only rehearsal.
 
