@@ -30,7 +30,7 @@ def parser():
         "text": "retrieve verified text bytes",
         "add": "preview or install a supported LICENSE file",
         "explain": "read a scoped provisional explanation",
-        "compare": "compare documented dimensions and uncertainties",
+        "compare": "compare two license editions, their practical differences and evidence",
         "sources": "inspect exact source locators and provisional evidence",
         "coverage": "show population, text, research and qualification counts",
         "expression": "parse an SPDX 3.0.1 expression",
@@ -64,6 +64,9 @@ def parser():
             sub.add_argument("--force", action="store_true", help="explicitly replace an existing regular file")
         if command == "compare":
             sub.add_argument("identifiers", nargs="+")
+            sub.add_argument("--policy", type=Path, help="verify the active release with its pinned SCES checkout")
+            sub.add_argument("--detailed", action="store_true", help="show all differences, conditions and limits")
+            sub.add_argument("--legal", action="store_true", help="inspect source references and available original passages")
         if command == "expression":
             sub.add_argument("expression")
         if command in {"validate", "export", "coverage", "show", "bundle"}:
@@ -92,6 +95,8 @@ def parser():
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
         if command == "choose":
+            sub.add_argument("--compare", nargs=2, metavar=("FIRST", "SECOND"),
+                             help="compare remaining editions after applying answers or resuming a session")
             sub.add_argument("--save-session", type=Path, metavar="NEW.json",
                              help="save answers and scope choices to a new JSON file")
             sub.add_argument("--resume", type=Path, metavar="SESSION.json",
@@ -201,9 +206,9 @@ def text_or_add(catalog, args):
     return result, message
 
 
-def comparison(catalog, identifiers):
+def comparison(catalog, identifiers, *, allow_same=False):
     rows = [catalog.resolve(identifier) for identifier in identifiers]
-    require(len(rows) >= 2 and len({row["id"] for row in rows}) == len(rows),
+    require(len(rows) >= 2 and (allow_same or len({row["id"] for row in rows}) == len(rows)),
             "compare requires at least two distinct catalog entries")
     dimensions = {"copyright_grant", "patent_grant", "trademark", "notices", "modification",
                   "source_availability", "reciprocity", "warranty", "termination", "exceptions"}
@@ -241,6 +246,10 @@ def execute(catalog, args):
     if command in {"text", "add"}:
         return text_or_add(catalog, args)
     if command == "compare":
+        if len(args.identifiers) == 2:
+            from .licensing_cli import compare_command
+            return compare_command(catalog, args)
+        require(not (args.policy or args.detailed or args.legal), "comparison options require exactly two licenses")
         result = comparison(catalog, args.identifiers)
         sections = ["Provisional comparison"]
         for item in result["records"]:
@@ -336,7 +345,7 @@ def main(argv=None):
         elif isinstance(human, bytes):
             sys.stdout.buffer.write(human)
         elif human:
-            if args.command in {"choose", "generate"}:
+            if args.command in {"choose", "generate", "compare"}:
                 from .licensing_cli import _terminal_safe_text
                 human = _terminal_safe_text(human, preserve_newlines=True)
             sys.stdout.buffer.write((human + "\n").encode("utf-8"))
@@ -347,7 +356,7 @@ def main(argv=None):
             sys.stderr.buffer.write(encode({"error": str(error)}))
         else:
             message = f"license-index: {error}"
-            if args.command in {"choose", "generate"}:
+            if args.command in {"choose", "generate", "compare"}:
                 from .licensing_cli import _terminal_safe_text
                 message = _terminal_safe_text(message)
             sys.stderr.buffer.write((message + "\n").encode("utf-8"))

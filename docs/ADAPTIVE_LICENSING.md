@@ -1,6 +1,43 @@
-# Adaptive license selection and draft generation
+# Compare, Choose and Generate licenses
 
 `license-index choose` and `license-index generate` share a versioned licensing vocabulary and the same pinned, qualified knowledge revision. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
+
+## Compare two editions
+
+    license-index compare MIT Apache-2.0
+    license-index compare MIT Apache-2.0 --detailed --policy PATH
+    license-index compare MIT Apache-2.0 --legal
+    license-index compare MIT Apache-2.0 --json
+    license-index choose --policy PATH --resume session.json --compare MIT Apache-2.0
+
+You can also type `compare FIRST SECOND` during Choose. The interview
+keeps your answers and checks that neither edition was excluded.
+Comparisons identify active mandatory answers and preferences separately.
+Comparing two names for the same edition does not decide which version
+options a project offers.
+
+With `--policy`, Compare uses the same selected terms and applicability
+rules as Choose. An offline snapshot supplies unverified observations.
+Without either input the command preserves provisional registry profiles
+and their source locators. The original multi-entry comparison remains
+available for three or more identifiers.
+
+The concise view omits matching findings and shows up to five topics.
+The detailed view includes evidence gaps and conditions. The JSON
+`license-comparison-v1` rows preserve both sides, including matching
+findings, so a consumer can audit what was suppressed. Each attribute
+has a classification and a relevance label. A difference in scope does
+not prove opposite terms in the same situation. An omission describes
+the text searched and leaves other rights open. Equivalence of recorded
+findings does not establish legal equivalence of the instruments.
+
+The legal view reads locally packaged publisher text through the existing
+registry checks. Selected citations must match the source byte range
+and digest. For provisional profiles, a numbered section locator can
+display the containing section when its boundaries are identifiable.
+Offsets are zero-based with an exclusive end. Use `--legal --json` for
+exact bytes encoded as UTF-8 text, document digests and rights references.
+When no passage can be verified, follow the listed source references.
 
 ## Commands
 

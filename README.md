@@ -16,6 +16,9 @@ Use Python 3.11 or newer. Clone the repository at the revision you want or unpac
 .\license-index.cmd add MIT --artifact-root "D:\Inputs\license-list-data-31ba1a50" --holder "Example Software Inc." --year 2026
 .\license-index.cmd explain GPL-3.0-only
 .\license-index.cmd compare MIT Apache-2.0
+.\license-index.cmd compare MIT Apache-2.0 --detailed
+.\license-index.cmd compare MIT Apache-2.0 --legal
+.\license-index.cmd compare MIT Apache-2.0 --json
 .\license-index.cmd expression "GPL-2.0-only WITH Classpath-exception-2.0"
 .\license-index.cmd sources MIT --json
 .\license-index.cmd coverage --json
@@ -27,4 +30,13 @@ MIT requires a verified pinned SPDX text input and explicit holder and year when
 
 See [CLI and offline data](docs/CLI.md), [scope and identity](docs/SCOPE.md), [maintenance](docs/MAINTENANCE.md), [source assessment](research/sources/predecessor-assessment.md), [research status](docs/RESEARCH_STATUS.md), and [publication controls](docs/PUBLICATION.md). The repository adopts [SCES-1.0](https://github.com/software-commons/.github/blob/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md) and [SCIRS-1.0](https://github.com/software-commons/.github/blob/f23ffb93c5ad8d6b96d8652186ba20befee3bca8/docs/standards/INDEX_REPOSITORY_STANDARD.md).
 
-The adaptive `choose` and `generate` engines share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.
+## Compare licenses
+
+Run `compare FIRST SECOND` without starting an interview. Use `--policy PATH`
+in a source checkout to verify the selected evidence. Without a policy,
+Compare reads offline observations when available or labels the registry
+descriptions provisional. Use `--detailed` for differences and limitations,
+`--legal` for available passages and source references, or `--json` for
+structured evidence. Missing evidence leaves a question open.
+
+Compare, Choose and Generate share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.

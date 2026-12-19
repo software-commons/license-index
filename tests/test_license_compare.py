@@ -1,0 +1,95 @@
+"""Pair comparison invariants on synthetic examples and local registry descriptions."""
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+from tools.index import execute, parser
+from tools.licensing_cli import _comparison_passages, _legal_view
+from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
+from tools.records import Catalog, DataError, ROOT, encode
+from tools.selection_engine import SelectionSession
+
+
+class CompareTests(TestCase):
+    def setUp(self):
+        definitions = tuple(AttributeDefinition(k, "example", k + "?", 1,
+                            ("permit", "prohibit", "no_preference"))
+                            for k in ("use", "same", "gap", "silent", "unknown", "scope", "terms"))
+        self.snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "identifiers": [key + "-alias"], "facts": {
+                "use": state, "same": "permit", "unknown": "unresolved",
+                "silent": "not_addressed" if key == "a" else "permit",
+                "scope": {"state": "permit", "applicability": {"activity": key}},
+                "terms": {"state": "permit", "conditions": ["notice" if key == "a" else "payment"]}}}
+            for key, state in (("a", "permit"), ("b", "prohibit"))])
+
+    def test_pair_classification_and_symmetry(self):
+        session = SelectionSession(self.snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        before = session.result()
+        pair = session.compare_profiles("a", "b")
+        reverse = session.compare_profiles("b", "a")
+        self.assertEqual([r["classification"] for r in pair["rows"]], [
+            "restriction_difference", "equivalent_findings", "insufficient_evidence",
+            "textual_treatment", "unresolved", "scope_difference", "conditional_difference"])
+        self.assertEqual(pair["rows"][0]["relevance"], "mandatory")
+        for x, y in zip(pair["rows"], reverse["rows"], strict=True):
+            self.assertEqual(x["left"], y["right"])
+            self.assertEqual(x["classification"], y["classification"])
+        self.assertEqual(session.result(), before)
+
+    def test_standalone_alias_and_unknown(self):
+        with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):
+            def run(*args):
+                return execute(SimpleNamespace(root=Path(".")), parser().parse_args(
+                    ["compare", *args, "--policy", "fixture"]))
+            pair, text = run("a", "b-alias")
+            self.assertNotIn("same?", text)
+            self.assertEqual(encode(pair), encode(run("a", "b-alias", "--json")[0]))
+            self.assertTrue(run("A-alias", "a")[0]["same_edition"])
+            with self.assertRaises(DataError):
+                run("a", "unknown")
+
+    def test_matching_range_required_for_legal_display(self):
+        raw = b"prefix Original words suffix"
+        package = {"rights": "example", "source": "publisher", "sha256": sha256(raw).hexdigest(),
+                   "representation": "publisher plain text"}
+        catalog = SimpleNamespace(packaged={"a"}, resolve=lambda key: key, text=lambda key: (raw, package))
+        pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
+        pair["left"]["identifiers"] = ["a"]
+        row = pair["rows"][0]
+        citation = {"start": 7, "end": 21, "sha256": sha256(raw[7:21]).hexdigest(), "locator": "grant"}
+        row["left"]["facts"][0]["sources"] = [{"basis": {"kind": "source"}, "citation": citation}]
+        _comparison_passages(catalog, pair)
+        self.assertIn("Original words", _legal_view(pair))
+        citation["end"] += 1
+        _comparison_passages(catalog, pair)
+        self.assertFalse(row["legal"]["left"]["passages"])
+
+    def test_remaining_pair_reflects_preferences_and_exclusions(self):
+        with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):
+            args = parser().parse_args(["choose", "--answers", "input.json", "--compare", "a", "b", "--json"])
+            answer = {"attribute_id": "use", "state": "permit", "strength": "preference"}
+            with patch("tools.licensing_cli._answer_actions", return_value=[answer]):
+                pair, human = execute(SimpleNamespace(root=Path(".")), args)
+                self.assertIsNone(human)
+                self.assertEqual(pair["rows"][0]["relevance"], "preference")
+                answer["strength"] = "mandatory"
+                with self.assertRaisesRegex(DataError, "remaining"):
+                    execute(SimpleNamespace(root=Path(".")), args)
+
+    def test_provisional_preserves_existing_records(self):
+        catalog = Catalog(ROOT)
+        pair, text = execute(catalog, parser().parse_args(["compare", "MIT", "Apache-2.0"]))
+        self.assertEqual(pair["status"], "provisional")
+        self.assertEqual(len(pair["records"]), 2)
+        self.assertIn("Provisional", text)
+        self.assertIn("patent", text)
+        result, legal = execute(catalog, parser().parse_args(["compare", "MIT", "Apache-2.0", "--legal"]))
+        row = next(r for r in result["rows"] if r["attribute_id"] == "patent_grant")
+        self.assertFalse(row["legal"]["left"]["passages"])
+        passage, = row["legal"]["right"]["passages"]
+        self.assertIn("Grant of Patent License", legal)
+        self.assertEqual(passage["text"].encode(), (ROOT / "LICENSE").read_bytes()[passage["start"]:passage["end"]])

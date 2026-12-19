@@ -1234,6 +1234,239 @@ def _format_selection(result):
     return "\n".join(lines)
 
 
+_COMPARISON_TOPICS = {
+    "patent_grant": "Check the patent rights you need before distributing or relying on the software.",
+    "source_availability": "Plan how recipients will obtain source when you ship binaries.",
+    "source_disclosure": "Plan how recipients will obtain source when you ship binaries.",
+    "network_source_offer": "Check what you must offer users who interact with a hosted version.",
+    "reciprocity": "Check which terms you can use for your changes.",
+    "reciprocity_work": "Check which terms you can use for a combined work.",
+    "reciprocity_file": "Check which terms you can use for modified files.",
+    "notices": "Check the notices to include with your release.",
+    "mark_changes": "Check whether your release must identify modified files.",
+    "modification": "Check the steps required before sharing your changes.",
+    "termination": "Check when you or your recipients could lose rights.",
+    "trademark": "Review the names and marks you plan to use.",
+    "warranty": "Check what assurances recipients can rely on.",
+}
+
+
+def _edition_id(session, identifier):
+    matches = [c.id for c in session.snapshot.candidates if c.kind == "license" and c.state == "active"
+               and identifier.casefold() in {s.casefold() for s in (c.id, *c.identifiers)}]
+    require(len(matches) == 1, f"unknown or ambiguous active license: {identifier}. Use its canonical ID.")
+    return matches[0]
+
+
+def _provisional_pair(catalog, identifiers):
+    from .index import comparison
+    legacy = comparison(catalog, identifiers, allow_same=True)
+    left, right = legacy["records"]
+    rows = []
+    for key, a in left["dimensions"].items():
+        b = right["dimensions"][key]
+        if not a["sources"] or not b["sources"]:
+            kind = "insufficient_evidence"
+        elif "unresolved" in (a["state"], b["state"]):
+            kind = "unresolved"
+        elif (a["state"], a["text"]) == (b["state"], b["text"]):
+            kind = "same_provisional_description"
+        else:
+            kind = "textual_treatment"
+        rows.append({"attribute_id": key, "classification": kind, "relevance": "other",
+                     "left": a, "right": b})
+    return {**legacy, "knowledge_qualification": "provisional",
+            "same_edition": left["identifier"] == right["identifier"],
+            "left": {"name": left["identifier"]}, "right": {"name": right["identifier"]},
+            "classifications": dict(sorted(Counter(r["classification"] for r in rows).items())),
+            "rows": rows}
+
+
+def _pair_summary(pair, *, detailed=False):
+    provisional = pair["knowledge_qualification"] == "provisional"
+    lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
+    if provisional:
+        lines.append("Provisional profile descriptions. Use --policy with the pinned checkout for selected evidence.")
+    else:
+        lines.append(f"Evidence: {pair['knowledge_revision']} [{pair['knowledge_qualification']}]")
+        for side in ("left", "right"):
+            lines.extend(_choice_notice_lines(pair[side]))
+        if pair["knowledge_qualification"] == "archive-observation":
+            lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
+    if pair["same_edition"]:
+        return "\n".join(lines + ["Both identifiers resolve to the same edition. Unknown findings remain unknown.",
+                                  "Check version and exception choices separately for distinct identifiers."])
+    priority = list(_COMPARISON_TOPICS)
+    rows = sorted(pair["rows"], key=lambda r: (
+        {"mandatory": 0, "preference": 1, "other": 2}[r["relevance"]],
+        r["classification"] in {"unresolved", "insufficient_evidence"},
+        priority.index(r["attribute_id"]) if r["attribute_id"] in priority else len(priority)))
+    shown = 0
+    gaps = 0
+    omitted = 0
+    for row in rows:
+        key, kind = row["attribute_id"], row["classification"]
+        if kind in {"equivalent_findings", "same_provisional_description"}:
+            continue
+        gap = kind in {"unresolved", "insufficient_evidence"}
+        if gap:
+            gaps += 1
+        if not detailed and (shown >= 5 or kind == "insufficient_evidence"
+                             or row.get("comparison") == "candidate_name_only_in_wording"
+                             or (gap and not provisional)):
+            omitted += 1
+            continue
+        shown += 1
+        topic = _COMPARISON_TOPICS.get(key, row.get("question", key.replace("_", " ")))
+        lines.append(f"\n{topic} [{kind.replace('_', ' ')} · {row['relevance']}]")
+        for side in ("left", "right"):
+            name = pair[side]["name"]
+            cell = row[side]
+            if provisional:
+                refs = ", ".join(s["locator"] + (" " + s["url"] if detailed else "") for s in cell["sources"])
+                lines.append(f"  {name} [{cell['state']}] {cell['text']}" + (f" ({refs})" if refs else ""))
+                continue
+            if not cell["facts"]:
+                lines.append(f"  {name} — no assessment")
+            for fact in cell["facts"]:
+                claim = fact.get("claim") or {}
+                if detailed:
+                    lines.append(f"  {name}")
+                    _append_evaluated_evidence(lines, {**fact, "evaluation_outcome": fact["state"]}, "Evidence")
+                else:
+                    lines.append(f"  {name} [{fact['state']}] {fact['statement']} "
+                                 f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
+                    if fact["conditions"]:
+                        lines.append("    Applies conditionally. See --detailed for the exact conditions.")
+    if not shown:
+        lines.append("No clear difference established. " + (
+            "Assessment coverage or evidence is insufficient." if gaps else
+            "The recorded findings match or differ only in presentation."))
+    if omitted:
+        lines.append(f"Use --detailed to inspect {omitted} additional comparisons.")
+    lines.append(f"{gaps} unresolved or missing comparisons. Silence does not establish rights or legal equivalence.")
+    return "\n".join(lines)
+
+
+def _numbered_passage(raw, locator):
+    """Find an unambiguous numbered section, preserving the exact original bytes."""
+    match = re.match(r"^§(\d+)(?=$|[, (])", locator)
+    if not match:
+        return None
+    headings = list(re.finditer(rb"(?m)^[ \t]*(\d+)\. [A-Z]", raw))
+    numbered = [i for i, heading in enumerate(headings)
+                if heading.group(1).decode("ascii") == match[1]]
+    if len(numbered) != 1:
+        return None
+    i = numbered[0]
+    if i + 1 >= len(headings) or int(headings[i + 1][1]) != int(match[1]) + 1:
+        return None
+    start, end = headings[i].start(), headings[i + 1].start()
+    return {"start": start, "end": end, "sha256": sha256(raw[start:end]).hexdigest()}
+
+
+def _comparison_passages(catalog, pair):
+    """Match exact citation ranges against admitted, locally packaged publisher bytes."""
+    texts = {}
+    for side in ("left", "right"):
+        view = pair[side]
+        labels = view.get("identifiers", [view["name"]])
+        for identifier in labels:
+            if identifier in catalog.packaged:
+                raw, package = catalog.text(catalog.resolve(identifier))
+                if package["representation"] == "publisher plain text":
+                    texts[side] = raw, package
+                    break
+    for row in pair["rows"]:
+        row["legal"] = {}
+        for side in ("left", "right"):
+            cell = row[side]
+            sources = [dict(s) for s in cell.get("sources", [])]
+            for fact in cell.get("facts", []):
+                for edge in fact["sources"]:
+                    citation = edge.get("citation")
+                    if not citation or edge.get("basis", {}).get("kind") != "source":
+                        continue
+                    sources.append({**citation, "basis": edge["basis"]})
+            passages = []
+            seen = set()
+            if side in texts:
+                raw, package = texts[side]
+                for ref in sources:
+                    if "sources" in cell and pair["knowledge_qualification"] == "provisional":
+                        section = _numbered_passage(raw, ref["locator"])
+                        if section is None:
+                            continue
+                        ref = {**ref, **section}
+                    start, end = ref.get("start"), ref.get("end")
+                    if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(raw)
+                            or end - start == len(raw) or (start, end) in seen
+                            or sha256(raw[start:end]).hexdigest() != ref.get("sha256")):
+                        continue
+                    seen.add((start, end))
+                    passages.append({"start": start, "end": end, "sha256": ref["sha256"],
+                                     "locator": ref.get("locator", ""),
+                                     "source": package["source"], "rights": package["rights"],
+                                     "document_sha256": package["sha256"],
+                                     "text": raw[start:end].decode("utf-8")})
+            row["legal"][side] = {"references": sources, "passages": passages}
+
+
+def _legal_view(pair):
+    from itertools import zip_longest
+    from textwrap import wrap
+    if pair["same_edition"]:
+        return _pair_summary(pair)
+    lines = [f"Original passages · {pair['knowledge_qualification']}",
+             "Only locally verified publisher passages are shown. See the full text for surrounding terms."]
+    for row in pair["rows"]:
+        if row["classification"] in {"equivalent_findings", "same_provisional_description"}:
+            continue
+        if not any(cell["references"] for cell in row["legal"].values()):
+            continue
+        lines.append(f"\n{row['attribute_id']} [{row['classification']}]")
+        columns = []
+        for side in ("left", "right"):
+            cell = row["legal"][side]
+            column = [pair[side]["name"]]
+            for entry in cell["passages"]:
+                column.extend(f"{entry['source']} [{entry['start']},{entry['end']})".splitlines())
+                column.extend(entry["text"].splitlines())
+            if not cell["passages"]:
+                column.append("No verified excerpt available.")
+                for ref in cell["references"]:
+                    column.append(ref.get("locator", "") + " " + ref.get("url", ""))
+            columns.append([piece for line in column for piece in wrap(line, 52) or [""]])
+        lines.extend(f"{a:<52} | {b}" for a, b in zip_longest(*columns, fillvalue=""))
+    if len(lines) == 2:
+        lines.append("No differing passages with source references available.")
+    return "\n".join(lines)
+
+
+def compare_command(catalog, args):
+    identifiers = args.identifiers
+    if args.policy is not None or (catalog.root / ARCHIVED_SNAPSHOT).exists():
+        snapshot, provenance = load_knowledge(catalog, args.policy)
+        session = SelectionSession(snapshot)
+        pair = session.compare_profiles(*(_edition_id(session, value) for value in identifiers))
+        for side in ("left", "right"):
+            _attach_text_options(catalog, pair[side], provenance)
+    else:
+        pair = _provisional_pair(catalog, identifiers)
+    pair["format"] = "license-comparison-v1"
+    if args.legal:
+        _comparison_passages(catalog, pair)
+        return pair, None if args.json else _legal_view(pair)
+    return pair, None if args.json else _pair_summary(pair, detailed=args.detailed or args.legal)
+
+
+def _compare_remaining(session, values):
+    ids = [_edition_id(session, value) for value in values]
+    remaining = {r["id"] for r in session.inspect_candidates() if r["tier"] != "excluded"}
+    require(set(ids) <= remaining, "choose two remaining candidates")
+    return session.compare_profiles(*ids)
+
+
 def _format_profile_comparison(result, *, detailed):
     data = _terminal_safe_data(result)
     lines = [f"Knowledge: {data['knowledge_revision']} [{data['knowledge_qualification']}]"]
@@ -1433,10 +1666,14 @@ def _save_session(session, save):
 
 
 def choose_command(catalog, args):
+    compare = getattr(args, "compare", None)
     assess = getattr(args, "assess", None)
     search = getattr(args, "candidates", None)
     save = getattr(args, "save_session", None)
     resume = getattr(args, "resume", None)
+    require(compare is None or (save is None and search is None and assess is None
+                                and getattr(args, "profile", None) is None),
+            "--compare cannot be combined with saving, searching or inspecting one edition")
     if save is not None:
         require(search is None and assess is None and getattr(args, "profile", None) is None,
                 "save a Choose session separately from inspecting candidates")
@@ -1464,6 +1701,7 @@ def choose_command(catalog, args):
         session = SelectionSession(snapshot)
     if getattr(args, "profile", None) is not None:
         if against is not None:
+            require(args.profile != against, "choose two distinct canonical licenses")
             comparison = session.compare_profiles(args.profile, against, attribute_id=attribute)
             return comparison, None if args.json else _format_profile_comparison(
                 comparison, detailed=attribute is not None)
@@ -1516,6 +1754,9 @@ def choose_command(catalog, args):
                                context=action.get("context"),
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
+    if compare is not None:
+        pair = _compare_remaining(session, compare)
+        return pair, None if args.json else _pair_summary(pair)
     if search is not None:
         report = session.browse_candidates(search)
         return report, None if args.json else "\n".join(_candidate_lines(_terminal_safe_data(report)))
@@ -1527,6 +1768,7 @@ def choose_command(catalog, args):
                     "such as 'mandatory 1' or 'preference permit'.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
                     "Use 'assess CANONICAL_ID' to inspect one license.")
+        _print_line("Type 'compare FIRST SECOND' to compare two remaining licenses.")
         _print_line("Type 'generate' to start a draft with these choices as reminders. "
                     + ("Choose inputs will be saved before switching." if save is not None
                        else "No files will be written."))
@@ -1573,6 +1815,15 @@ def choose_command(catalog, args):
                     _save_session(session, save)
                     _print_line("Choose inputs saved to " + _terminal_safe_text(str(save)))
                 return _generate_with_knowledge(catalog, preview, snapshot, provenance, session)
+            if response.startswith("compare ") and response not in (question or {}).get("options", ()):
+                try:
+                    pieces = response.split()
+                    require(len(pieces) == 3, "use: compare FIRST SECOND")
+                    for line in _pair_summary(_compare_remaining(session, pieces[1:])).splitlines():
+                        _print_line(_terminal_safe_text(line))
+                except DataError as error:
+                    _print_line(_terminal_safe_text(str(error)))
+                continue
             if response.startswith("consider ") and response not in (question or {}).get("options", ()):
                 try:
                     _consider_revision(session, response)

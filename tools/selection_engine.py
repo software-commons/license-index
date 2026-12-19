@@ -340,6 +340,41 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
             **({"possible_conflict": True} if possible_conflict else {})}
 
 
+def comparison_class(key, left, right, pattern, *, verified):
+    """Classify findings, never the legal equivalence of whole instruments."""
+    if not left or not right:
+        return "insufficient_evidence"
+    states = {fact.state for fact in (*left, *right)}
+    if states & {"unresolved", "inapplicable"}:
+        return "unresolved"
+    if "not_addressed" in states:
+        if all(f.state == "not_addressed" for f in (*left, *right)):
+            return "unresolved"
+        return "textual_treatment"
+    if not verified:
+        return "unresolved" if pattern == "same_recorded_pattern" else "textual_treatment"
+    if pattern == "same_recorded_pattern":
+        def predicates(facts):
+            return Counter((f.state, tuple(sorted(_required_context(f).items())), tuple(f.conditions),
+                            f.statement, tuple(f.limitations), f.projection.get("source_predicate"))
+                           for f in facts)
+        return "equivalent_findings" if predicates(left) == predicates(right) else "unresolved"
+    if pattern in {"candidate_name_only_in_wording", "different_statements_or_limits"}:
+        return "textual_treatment"
+    if len(left) != 1 or len(right) != 1 or _required_context(left[0]) != _required_context(right[0]):
+        return "scope_difference"
+    if "conditional" in states or left[0].conditions or right[0].conditions:
+        return "conditional_difference"
+    if key in {"warranty_disclaimer", "liability_limit", "patent_grant", "termination_for_breach",
+               "reinstatement_after_cure"}:
+        return "protection_difference"
+    if "prohibit" in states:
+        return "restriction_difference"
+    if "require" in states:
+        return "obligation_difference"
+    return "permission_difference"
+
+
 def _match_score(item):
     # Compare warnings only when every substantive choice has applicable
     # or conditional evidence. A missing finding cannot earn an advantage.
@@ -1006,11 +1041,11 @@ class SelectionSession:
 
     def compare_profiles(self, left_id: str, right_id: str, *, attribute_id=None):
         """Compare recorded observations without inferring equivalence or compatibility."""
-        require(left_id != right_id, "choose two distinct canonical licenses")
         left, right = self.inspect_profile(left_id), self.inspect_profile(right_id)
         if attribute_id is not None:
             require(attribute_id in self.definitions, "unknown comparison attribute")
         candidates = {item.id: item for item in self.snapshot.candidates}
+        active = self._active_answers()
         rows = []
         for a, b in zip(left["cells"], right["cells"], strict=True):
             key = a["attribute_id"]
@@ -1046,7 +1081,13 @@ class SelectionSession:
                 status = "different_conditions"
             else:
                 status = "different_statements_or_limits"
+            classification = comparison_class(
+                key, candidates[left_id].facts.get(key, ()), candidates[right_id].facts.get(key, ()),
+                status, verified=self.snapshot.qualification in {"synthetic", "selected-sces"})
+            answer = active.get(key)
             rows.append({"attribute_id": key, "question": a["question"], "comparison": status,
+                         "classification": classification,
+                         "relevance": answer.strength if answer and answer.state != "no_preference" else "other",
                          "left": a, "right": b})
         identity = ("candidate_id", "name", "edition", "identifiers")
         return {
@@ -1056,6 +1097,8 @@ class SelectionSession:
             "left": {k: left[k] for k in (*identity, "choice_notice") if k in left},
             "right": {k: right[k] for k in (*identity, "choice_notice") if k in right},
             "counts": dict(Counter(row["comparison"] for row in rows)),
+            "same_edition": left_id == right_id,
+            "classifications": dict(sorted(Counter(row["classification"] for row in rows).items())),
             "rows": rows,
             "coverage_note": (
                 "Comparison uses recorded states, required contexts, conditions, statements and limits. "
