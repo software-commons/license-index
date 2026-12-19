@@ -233,12 +233,26 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         session.answer_applicability("patent_grant", "expression", "GPL-3.0-only")
         evaluation = next(item for item in session.inspect_candidates()
                           if item["id"] == patent.id)["evaluations"]["patent_grant"]
-        self.assertEqual(evaluation["outcome"], "conditional")
-        self.assertEqual(session.next_question()["dimension"], "representation")
-        session.answer_applicability("patent_grant", "representation", "publisher-plain-text")
-        evaluation = next(item for item in session.inspect_candidates()
-                          if item["id"] == patent.id)["evaluations"]["patent_grant"]
+        if self.legacy:
+            self.assertEqual(evaluation["outcome"], "conditional")
+            self.assertEqual(session.next_question()["dimension"], "representation")
+            session.answer_applicability("patent_grant", "representation", "publisher-plain-text")
+            evaluation = next(item for item in session.inspect_candidates()
+                              if item["id"] == patent.id)["evaluations"]["patent_grant"]
+        else:
+            # The successor binds publisher format to the retained text,
+            # not to the developer's use of the covered work.
+            self.assertEqual(fact.scope["representation"], "publisher-plain-text")
+            self.assertNotIn("representation", fact.applicability)
+            self.assertIn("provenance", fact.scope)
         self.assertEqual(evaluation["outcome"], "supported")
+        session.revise("patent_grant", "conditional", strength="mandatory",
+                       conditions=fact.conditions,
+                       context={**fact.applicability, "expression": "GPL-3.0-only",
+                                "representation": "publisher-legal-code-html"})
+        assessment = session.assess_candidate(patent.id)
+        self.assertEqual(assessment["candidate"]["evaluations"]["patent_grant"]["outcome"],
+                         "inapplicable")
         session.revise("patent_grant", "conditional", strength="mandatory",
                        conditions=fact.conditions,
                        context={**fact.applicability, "expression": "GPL-3.0-or-later",

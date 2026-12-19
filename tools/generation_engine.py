@@ -1140,10 +1140,11 @@ class GenerationSession:
             for key in ready:
                 states[key] = changes[key] = pending.pop(key)
         _check(changes, "The required package choices are already recorded.")
-        preview = self.preview_revisions(changes)
+        sequence = [unit["id"] for unit in units]
+        preview = self._preview_revisions(changes, expected_sequence=sequence, inherent=inherent)
         _check(not preview["inactive_changes"] and not preview["suspended"],
                "Review the dependent choices individually before using this package.")
-        return {**preview, "package_rule": rule_id, "member_clauses": [unit["id"] for unit in units],
+        return {**preview, "package_rule": rule_id, "member_clauses": sequence,
                 **({"extension_templates": {unit["id"]: unit["text"] for unit in units
                                             if unit["id"] in extensions}} if extensions else {}),
                 "included_permissions": sorted(inherent)}
@@ -1198,8 +1199,28 @@ class GenerationSession:
 
     def preview_revisions(self, changes):
         """Report the effects of proposed choices on a separate session."""
+        return self._preview_revisions(changes)
+
+    def _preview_revisions(self, changes, *, expected_sequence=None, inherent=()):
         before = set(self._active_records())
         trial, update = self._revision_trial(changes)
+        if expected_sequence is not None:
+            decisions = {row["attribute"]: row["decision"] for row in trial.specification()["decisions"]}
+            inputs = trial._composition_inputs(decisions)
+            # A linked grant can cover a still-unanswered use. Test the skip
+            # path only in the planner, leaving the actual question open.
+            for key in inherent:
+                inputs["decisions"].setdefault(key, "no_preference")
+            # Required parameters will be collected after the preview. Their
+            # slots must be present, but never supply speculative values.
+            pending = {f"{key}_{name}".upper() for key, name, _ in trial._pending_parameters()}
+            inputs["required_variables"].update(pending)
+            inputs["unavailable_variables"] -= pending
+            with trial.library.composition_guard():
+                plan = trial.library._compose_locked(**inputs, plan_only=True)
+            _check(plan.get("planned_ids") == expected_sequence,
+                   "The proposed answers do not select this exact package sequence. "
+                   "Review existing choices or select a matching combination from extensions.")
         after = set(trial._active_records())
         retained = self.answers.keys() & trial.answers.keys()
         analysis = update["state"]["analysis"]
@@ -1293,18 +1314,21 @@ class GenerationSession:
                 constraints[definition.id] = "no_preference"
         return constraints
 
-    def _compose(self, decisions):
+    def _composition_inputs(self, decisions):
         required_variables = {
             f"{identifier}_{name}".upper()
             for identifier, record in self._active_records().items()
             if record["decision"] not in {"no_preference", "explicit_absence"}
             for name in record["parameters"]}
         variables = self._all_variables()
-        constraints = self._composition_constraints(decisions)
-        composition = self.library._compose_unchecked(
-            constraints, variables=variables, context=self.context,
-            required_variables=required_variables,
-            unavailable_variables=self._parameter_variables - variables.keys())
+        return dict(decisions=self._composition_constraints(decisions), variables=variables,
+                    context=self.context, required_variables=required_variables,
+                    unavailable_variables=self._parameter_variables - variables.keys())
+
+    def _compose(self, decisions):
+        inputs = self._composition_inputs(decisions)
+        constraints = inputs["decisions"]
+        composition = self.library._compose_unchecked(**inputs)
         unresolved_rules = []
         for rule in self.library.unresolved_rules(self._rule_decisions(), context=self.context):
             unresolved_rules.append({

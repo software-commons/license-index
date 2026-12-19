@@ -2307,6 +2307,58 @@ class PackageProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(GenerationError, "already recorded"):
             session.preview_package_decisions()
 
+    def test_package_planning_leaves_included_permissions_unanswered(self):
+        class LinkedFixture(ClauseLibrary):
+            def _validate_clause(self, raw):
+                row = super()._validate_clause(raw)
+                if row["id"] == "grant":
+                    row["inherent_permissions"] = {
+                        "commercial_redistribution": {"attribute": "commercial_redistribution",
+                                                      "requires": ["usage", "commercial_use"],
+                                                      "message": "Included in this grant."}}
+                return row
+
+        units = [clause("grant", "Grant.", [("usage", "permit"), ("commercial_use", "permit"),
+                                           ("commercial_redistribution", "permit")], order=1),
+                 clause("risk", "Risk.", [("warranty", "require")], order=2)]
+        rule = dict(id="profile", version="1.0.0", kind="package_profile", when=[],
+                    member_clause_ids=["grant", "risk"], message="Use the reviewed sequence.",
+                    question_ids=["usage", "warranty"], qualification=COMPOSITION)
+        catalog = LinkedFixture(dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                                     clauses=units, rules=[rule]), selected_claims=SELECTED, synthetic=True)
+        session = GenerationSession(definitions(), catalog, knowledge_revision=REVISION, allow_synthetic=True)
+        preview = session.preview_package_decisions()
+        self.assertEqual(preview["included_permissions"], ["commercial_redistribution"])
+        self.assertNotIn("commercial_redistribution", preview["changes"])
+        session.apply_revisions(preview["changes"])
+        self.assertEqual(session.next_question()["id"], "commercial_redistribution")
+        self.assertFalse(session.package().get("LICENSE"))
+
+    def test_package_preview_can_plan_before_required_text_fields(self):
+        units = [clause("grant", "Grant.", [("usage", "permit")], order=1),
+                 dict(clause("limit", "{{OFFEROR_NAME}} permits commercial use.",
+                             [("commercial_use", "permit")], order=2), variables=["OFFEROR_NAME"])]
+        rule = dict(id="profile", version="1.0.0", kind="package_profile", when=[],
+                    member_clause_ids=["grant", "limit"], message="Use the reviewed sequence.",
+                    question_ids=["usage", "commercial_use"], qualification=COMPOSITION)
+        catalog = ClauseLibrary(dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                                     clauses=units, rules=[rule]), selected_claims=SELECTED, synthetic=True)
+        session = GenerationSession(definitions(), catalog, knowledge_revision=REVISION, allow_synthetic=True)
+        preview = session.preview_package_decisions()
+        self.assertEqual(preview["member_clauses"], ["grant", "limit"])
+        session.apply_revisions(preview["changes"])
+        self.assertFalse(session.package().get("LICENSE"))
+
+        units[1] = clause("limit", "Up to {{COMMERCIAL_USE_THRESHOLD}} units.",
+                          [("commercial_use", "conditional")], order=2)
+        catalog = ClauseLibrary(dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                                     clauses=units, rules=[rule]), selected_claims=SELECTED, synthetic=True)
+        session = GenerationSession(definitions(), catalog, knowledge_revision=REVISION, allow_synthetic=True)
+        preview = session.preview_package_decisions()
+        self.assertEqual(preview["next_question"]["id"], "parameter:commercial_use:threshold")
+        session.apply_revisions(preview["changes"])
+        self.assertFalse(session.package().get("LICENSE"))
+
     def test_extension_previews_use_only_exact_available_sequences(self):
         units = [clause("grant", "Grant.", [("usage", "permit")], order=1),
                  clause("business", "Business.", [("commercial_use", "permit")], order=2),
@@ -2346,6 +2398,16 @@ class PackageProfileTests(unittest.TestCase):
             session.apply_revisions(session.preview_package_decisions()["changes"])
             proposal = session.preview_package_decisions("profile", extensions=["share"])
             self.assertEqual(proposal["changes"], {"commercial_redistribution": "permit"})
+            # An existing choice may force a different reviewed combination
+            # or one that has never been approved. Neither is this preview.
+            session.apply_revisions({"category:warranty": "specify", "warranty": "require"})
+            saved = session.checkpoint()
+            with self.assertRaisesRegex(GenerationError, "exact package sequence"):
+                session.preview_package_decisions("profile", extensions=["share"])
+            self.assertEqual(session.checkpoint(), saved)
+            if joint:
+                combined = session.preview_package_decisions("profile", extensions=["share", "risk"])
+                self.assertEqual(combined["changes"], {"commercial_redistribution": "permit"})
             session.apply_revisions({"commercial_redistribution": "prohibit"})
             with self.assertRaisesRegex(GenerationError, "existing answer"):
                 session.preview_package_decisions("profile", extensions=["share"])

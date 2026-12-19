@@ -1349,7 +1349,7 @@ class ClauseLibrary:
 
     def _compose_locked(self, decisions: Mapping[str, str], *, variables=None,
                         context=None, required_variables=(),
-                        unavailable_variables=()):
+                        unavailable_variables=(), plan_only=False):
         """Internal renderer; GenerationSession applies the production gates."""
         variables = {} if variables is None else dict(variables)
         context = {} if context is None else dict(context)
@@ -1364,7 +1364,7 @@ class ClauseLibrary:
                and all(isinstance(name, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", name)
                        for name in unavailable_variables),
                "invalid unavailable license text variables")
-        _check(all(isinstance(name, str) and name in variables
+        _check(all(isinstance(name, str) and (name in variables or plan_only)
                    for name in required_variables),
                "required decision parameters must have explicit values")
         requested = {(key, value) for key, value in decisions.items()
@@ -1495,7 +1495,7 @@ class ClauseLibrary:
             # Prefer retaining supplied values, then asking fewer questions.
             cost = (len(invalid), len(missing))
             if field_errors is None or cost < field_errors[0]:
-                field_errors = cost, missing, invalid
+                field_errors = cost, missing, invalid, expanded
             return False
 
         failed = set()
@@ -1504,8 +1504,11 @@ class ClauseLibrary:
 
         rejected_sequence = None
 
+        def ordered_ids(members):
+            return sorted(members, key=lambda key: (self.clauses[key]["order"], key))
+
         def accepts_sequence(matched, members):
-            order = sorted(members, key=lambda key: (self.clauses[key]["order"], key))
+            order = ordered_ids(members)
             return all(any(order == list(sequence) for sequence in
                            (rule["member_clause_ids"], *rule.get("package_extensions", ())))
                        for rule in matched)
@@ -1588,14 +1591,16 @@ class ClauseLibrary:
                         "unsupported": [{"reason": "Qualified clause search limit reached; narrow the specification."}],
                         "conflicts": []}
             if field_errors is not None:
-                _, missing, invalid = field_errors
+                _, missing, invalid, candidate = field_errors
+                if plan_only and not invalid:
+                    return {"planned_ids": ordered_ids(candidate)}
                 return {"text": None, "clauses": [],
                         "unsupported": [{"variables": sorted(invalid or missing),
                                          "reason": ("No compatible qualified clause accepts the supplied value in this scope."
                                                     if invalid else "Required license text fields have not been supplied.")}],
                         "conflicts": []}
             if rejected_sequence is not None:
-                order = sorted(rejected_sequence, key=lambda key: (self.clauses[key]["order"], key))
+                order = ordered_ids(rejected_sequence)
                 return {"text": None, "clauses": [], "conflicts": [],
                         "unsupported": [{"kind": "rejected-sequence", "clause_ids": order,
                                          "reason": "The selected clauses lack a matching package profile."}]}
@@ -1607,8 +1612,9 @@ class ClauseLibrary:
             return {"text": None, "clauses": [], "unsupported": [],
                     "conflicts": [{"attributes": sorted(attribute for attribute, _ in requested),
                                    "reason": "No compatible qualified clause composition expresses all decisions."}]}
-        ordered = sorted((self.clauses[identifier] for identifier in expanded),
-                         key=lambda row: (row["order"], row["id"]))
+        if plan_only:
+            return {"planned_ids": ordered_ids(expanded)}
+        ordered = [self.clauses[key] for key in ordered_ids(expanded)]
         missing_variables = sorted({variable for clause in ordered
                                     for variable in clause["variables"] if variable not in variables})
         if missing_variables:

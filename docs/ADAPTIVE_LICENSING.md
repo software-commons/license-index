@@ -1438,7 +1438,10 @@ are available. Copy one listed command, `check extension RULE_ID EXTRA_ID
 [EXTRA_ID ...]`, to preview that sequence including its core. The API
 accepts the ordered extra IDs as `extensions=` in `preview_package_decisions`.
 Two separate entries do not authorize their combination. The list checks
-scope and reuse eligibility. Your answers can still conflict with a choice.
+scope and reuse eligibility. Before showing the proposal, Generate checks
+that the proposed and existing answers together select the exact sequence
+requested. It can identify that sequence while required text fields are
+still blank. A different combination requires its own preview.
 Use `compare-checked MIT` before applying. Applying records answers only.
 The final wording still goes through all composition and declaration checks.
 
