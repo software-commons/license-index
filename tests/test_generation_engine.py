@@ -4285,18 +4285,49 @@ class PackageTests(unittest.TestCase):
                        "text_route": {"identifier": "Synthetic-1.0",
                                       "sha256": sha256(initial["LICENSE"].encode()).hexdigest()}}
         data["equivalences"] = [alternative]
-        current = GenerationSession(definitions(),
-                                    ClauseLibrary(data, selected_claims=SELECTED, synthetic=True),
-                                    knowledge_revision=REVISION, allow_synthetic=True)
+        from tools.licensing_cli import _format_generation_profile, _focus_generation_profile
+        existing = alternative["entity_id"]
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": key, "name": key, "facts": {"usage": "permit"}} for key in (existing, "other")],
+            revision=REVISION)
+        current = GenerationSession(snapshot, ClauseLibrary(data, selected_claims=SELECTED, synthetic=True),
+                                    allow_synthetic=True)
+        self.assertEqual(current.compare_profile(existing)["existing_license_check"]["status"], "intent_only")
         for category in current.categories:
             current.answer(f"category:{category}",
                            "specify" if category == "usage" else "no_preference")
         current.answer("usage", "permit")
         current.answer("variable:PROJECT_NAME", "First")
         self.assertEqual(current.package()["existing_alternative"], alternative)
+        report = current.compare_profile(existing)
+        check = report["existing_license_check"]
+        self.assertEqual(check["status"], "exact_match")
+        self.assertTrue(check["synthetic"])
+        self.assertEqual(check["checks"][0]["qualification"], INTERACTION)
+        self.assertEqual(_focus_generation_profile(report, "usage")["existing_license_check"], check)
+        text = _format_generation_profile(report)
+        self.assertIn("Synthetic test only.", text)
+        self.assertIn("Synthetic-1.0 [synthetic-interaction@1] Exact match", text)
+        self.assertEqual(current.compare_profile("other")["existing_license_check"]["status"], "no_mapping")
+        with patch.object(ClauseLibrary, "equivalence_applies", return_value=False):
+            self.assertEqual(current.package()["existing_alternatives"], [])
+            scope = current.compare_profile(existing)["existing_license_check"]
+            self.assertEqual(scope["checks"][0]["differences"], ["scope"])
+        data["equivalences"] = [dict(alternative, spec_sha256="0" * 64)]
+        other = GenerationSession.from_checkpoint(
+            snapshot, ClauseLibrary(data, selected_claims=SELECTED, synthetic=True),
+            current.checkpoint(), allow_synthetic=True)
+        self.assertEqual(other.package()["LICENSE"], current.package()["LICENSE"])
+        self.assertEqual(other.package()["existing_alternatives"], [])
+        self.assertEqual(other.compare_profile(existing)["existing_license_check"]["checks"][0]["differences"],
+                         ["specification"])
         current.revise("variable:PROJECT_NAME", "Second")
         self.assertEqual(current.specification(), spec)
         self.assertEqual(current.package()["existing_alternatives"], [])
+        changed = current.compare_profile(existing)
+        self.assertEqual(changed["existing_license_check"]["status"], "no_exact_match")
+        self.assertEqual(changed["existing_license_check"]["checks"][0]["differences"], ["rendered_text"])
+        self.assertIn("Unmatched checks — rendered text", _format_generation_profile(changed))
 
     def test_variable_cannot_append_an_unqualified_operative_sentence(self):
         record = clause("named-use", "Recipients may run {{PROJECT_NAME}}.",

@@ -1673,6 +1673,28 @@ class GenerationSession:
         _check(start == len(raw), "draft contains unbound text")
         return evidence
 
+    def _alternative_checks(self, spec, digest, candidate_id=None):
+        """Apply the same whole-draft test to package offers and edition comparisons."""
+        if digest is None:
+            return
+        intent = {k: spec[k] for k in ("decisions", "category_decisions", "context")}
+        if "attestations" in spec:
+            # Rendering adds the basis digest after the intent is recorded.
+            intent["attestations"] = [{k: v for k, v in item.items() if k != "basis_sha256"}
+                                      for item in spec["attestations"]]
+        fingerprint = sha256(encode(intent)).hexdigest()
+        for row in self.library.equivalences:
+            if candidate_id is not None and row["entity_id"] != candidate_id:
+                continue
+            differences = []
+            if row["spec_sha256"] != fingerprint:
+                differences.append("specification")
+            if row["text_route"]["sha256"] != digest:
+                differences.append("rendered_text")
+            if not self.library.equivalence_applies(row, spec["context"]):
+                differences.append("scope")
+            yield row, differences
+
     def _compare_package(self, candidate_id, package):
         snapshot = self._comparison_snapshot()
         chooser = SelectionSession(snapshot)
@@ -1684,6 +1706,14 @@ class GenerationSession:
         report.update(draft_status=package["status"], license_sha256=provenance["license_sha256"],
                       comparison_basis="rendered_specification" if rendered else "intent_only")
         report["draft_evidence"] = self._draft_evidence(package)
+        checks = [{"identifier": row["identifier"], "qualification": _plain(row["qualification"]),
+                   "differences": differences}
+                  for row, differences in self._alternative_checks(
+                      package["license.json"], provenance["license_sha256"], candidate_id)]
+        report["existing_license_check"] = {
+            "status": ("intent_only" if not rendered else "no_mapping" if not checks else
+                       "exact_match" if any(not item["differences"] for item in checks) else "no_exact_match"),
+            "synthetic": self.library.synthetic, "checks": checks}
         # A broad decision can require a narrower delivery or scope choice.
         # Keep author confirmations separate from the edition's evidence.
         report["draft_confirmations"] = []
@@ -2233,20 +2263,11 @@ class GenerationSession:
         effects = self.library.permission_disclosures(
             (row["id"] for row in composition["clauses"]), spec)
         summary += self.library.permission_summary(effects)
-        fingerprint_input = {
-            "decisions": spec["decisions"], "category_decisions": spec["category_decisions"],
-            "context": spec["context"]}
-        if "attestations" in spec:
-            fingerprint_input["attestations"] = spec["attestations"]
-        semantic_fingerprint = sha256(encode(fingerprint_input)).hexdigest()
         license_text = composition["text"] if status in {"ready", "synthetic-test-only"} else None
         rendered_sha256 = (sha256(license_text.encode("utf-8")).hexdigest()
                            if license_text is not None else None)
-        equivalents = sorted((_plain(row) for row in self.library.equivalences
-                              if status in {"ready", "synthetic-test-only"}
-                              and row["spec_sha256"] == semantic_fingerprint
-                              and row["text_route"]["sha256"] == rendered_sha256
-                              and self.library.equivalence_applies(row, self.context)),
+        equivalents = sorted((_plain(row) for row, differences in self._alternative_checks(spec, rendered_sha256)
+                              if not differences),
                              key=lambda row: (row["identifier"], row["entity_id"]))
         provenance = {
             "schema_version": "1.0.0", "knowledge_revision": self.knowledge_revision,

@@ -4228,6 +4228,20 @@ def _format_generation_profile(comparison):
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
+    check = view.get("existing_license_check")
+    if check:
+        prefix = "Synthetic test only. " if check["synthetic"] else ""
+        lines.append(prefix + {
+            "intent_only": "No rendered text is available for an exact license check.",
+            "no_mapping": "No equivalence mapping covers this edition. Similar answers cannot establish a match.",
+            "no_exact_match": "No mapping matches the whole draft. Legal equivalence remains unassessed.",
+            "exact_match": "The complete LICENSE matches an existing alternative in the mapped scope.",
+        }[check["status"]])
+        for item in check["checks"]:
+            ref = item["qualification"]
+            differences = ", ".join(key.replace("_", " ") for key in item["differences"])
+            result = "Unmatched checks — " + differences if differences else "Exact match"
+            lines.append(f"  {item['identifier']} [{ref['id']}@{ref['revision']}] {result}")
     if view.get("draft_confirmations") and not summary:
         lines.append("You confirmed these points for the draft. The comparison does not verify them "
                      "or establish that the existing license has the same terms.")

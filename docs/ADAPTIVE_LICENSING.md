@@ -1024,6 +1024,16 @@ each linked passage by clause version, digest and byte range in the
 accompanying `LICENSE`.
 When generation withholds the text, the review compares intentions only.
 
+In a generated profile comparison, `existing_license_check` tests the
+whole draft even when you focus on one attribute. An `exact_match`
+requires one mapping for the compared edition to match the specification,
+rendered LICENSE bytes and scope together. Each check names its evidence
+and any mismatches. `no_exact_match` means every mapping failed at least
+one check. `no_mapping` means the library has no equivalence record for
+that edition. `intent_only` means there is no rendered text to test.
+None of these outcomes establishes broader legal equivalence. Synthetic
+test results are explicitly marked.
+
 A draft choice can remain `open` even when a broader rendered grant
 includes that use. For example, compare a Choose requirement against
 hosted use with a draft that skips the hosting question. If the selected
