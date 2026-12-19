@@ -1892,6 +1892,54 @@ class LicensingCliTests(unittest.TestCase):
         unsure, _ = choose("/find no-match", "15", "code")
         self.assertEqual(unsure["answers"][0]["context"], {"material": "code"})
 
+    def test_shared_scope_matches_individual_answers_and_rejects_stale_choices(self):
+        from tools.selection_engine import SelectionSession
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1,
+                            ("permit", "prohibit", "no_preference")) for k in ("use", "share", "copy"))
+        scope = {"material": "source", "activity": "distribute"}
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": state, "name": state, "facts": {
+                k: {"state": state, "applicability": scope if k != "copy" else dict(scope, activity="run")}
+                for k in ("use", "share", "copy")}} for state in ("permit", "prohibit")])
+        actions = [dict(attribute_id=k, state="permit", strength="mandatory" if k == "use" else "preference")
+                   for k in ("use", "share", "copy")]
+        with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+              patch("tools.licensing_cli._answer_actions", return_value=actions)):
+            def choose(*flags):
+                args = parser().parse_args(["choose", "--topics-first", *flags])
+                return choose_command(SimpleNamespace(root=ROOT), args)[0]
+
+            group, = choose("--json")["shared_scopes"]
+            self.assertEqual(group["context"], scope)
+            self.assertEqual([a["attribute_id"] for a in group["answers"]], ["use", "share"])
+            with (patch("tools.licensing_cli._read_line", side_effect=["apply scope 0", "apply scope 1", "done"]),
+                  patch("tools.licensing_cli._print_line") as printed):
+                interactive = choose()
+            self.assertTrue(any("No answers changed" in c.args[0] for c in printed.call_args_list if c.args))
+            actions.append({"action": "apply_shared_scope", "group": group})
+            applied = choose("--json")
+            self.assertEqual(applied["answers"], interactive["answers"])
+            actions.pop()
+            actions.extend(dict(action="revise", attribute_id=k, state="permit", context=scope)
+                           for k in ("use", "share"))
+            self.assertEqual(choose("--json"), applied)
+        session = SelectionSession(snapshot)
+        for item in actions[:3]:
+            session.answer(**item)
+        for stale in (dict(group, context={"material": "source"}), dict(group, answers=group["answers"][:1])):
+            before = session.checkpoint()
+            with self.assertRaises(DataError):
+                session.apply_shared_scope(stale)
+            self.assertEqual(session.checkpoint(), before)
+        session.revise("use", "permit", strength="preference")
+        with self.assertRaises(DataError):
+            session.apply_shared_scope(group)
+        session.context_skips.add(("use", "activity"))
+        self.assertFalse(session.shared_scopes())
+        session.context_skips.clear()
+        session.revise("use", "permit", context_actions={"material": ["binary"]})
+        self.assertFalse(session.shared_scopes())
+
     def test_topics_first_json_offers_next_topic_without_skipping_pending_scope(self):
         definitions = tuple(AttributeDefinition(k, "sample", k, 1,
                             ("permit", "prohibit", "no_preference")) for k in ("use", "share"))

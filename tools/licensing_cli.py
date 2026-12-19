@@ -3103,6 +3103,9 @@ def choose_command(catalog, args):
         elif operation == "skip_scope":
             require(set(action) == {"action", "attribute_id", "dimensions"}, "invalid skip_scope fields")
             session.skip_scope(attribute_id, action["dimensions"])
+        elif operation == "apply_shared_scope":
+            require(set(action) == {"action", "group"}, "invalid shared scope fields")
+            session.apply_shared_scope(action["group"])
         elif operation == "leave_scope_uncertain":
             require(set(action) == {"action", "groups"}, "invalid scope checklist fields")
             session.leave_scope_uncertain(action["groups"])
@@ -3192,7 +3195,23 @@ def choose_command(catalog, args):
                         _print_line(f"  {prompt} [{key}] ({group['strength']} {group['state']}) — "
                                     + ", ".join(group["dimensions"]))
                     _print_line("Type 'unsure listed' to skip just these details. Their effect stays uncertain.")
+                shared = session.shared_scopes() if len(groups) > 1 else []
+                if shared:
+                    _print_line("Use 'apply scope N' only if the entire scope fits every answer listed beside it. "
+                                "This does not confirm any conditions.")
+                    for number, group in enumerate(_terminal_safe_data(shared), 1):
+                        details = ", ".join(f"{k} = {v}" for k, v in group["context"].items())
+                        keys = ", ".join(a["attribute_id"] for a in group["answers"])
+                        _print_line(f"  apply scope {number} · {details} · {keys}")
                 response = _read_line("Type 'review scope' to refine your answers, revise an answer, or type 'done':")
+                if response.startswith("apply scope "):
+                    choice = next((g for i, g in enumerate(shared, 1) if response == f"apply scope {i}"), None)
+                    if choice is None:
+                        _print_line("Choose a displayed scope number. No answers changed.")
+                    else:
+                        progress = session.apply_shared_scope(choice)
+                        _print_line(f"{progress['candidate_count']} candidates remain.")
+                    continue
                 if response == "unsure listed" and groups:
                     progress = session.leave_scope_uncertain(groups)
                     continue
@@ -3359,6 +3378,8 @@ def choose_command(catalog, args):
     result = session.result()
     if args.json and topics_first and (result["next_question"] or {}).get("kind") == "applicability":
         result["scope_checklist"] = session.scope_checklist()
+        if len(result["scope_checklist"]) > 1 and (shared := session.shared_scopes()):
+            result["shared_scopes"] = shared
     if result["recommended"]:
         _attach_text_options(catalog, result["recommended"], provenance)
     elif result.get("leading_match"):

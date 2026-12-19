@@ -850,7 +850,8 @@ class SelectionSession:
         return progress
 
     def _context_values(self, attribute_id: str, *, ignore_context=False,
-                        revising_dimension=None, excluded_ids=None, collect_sources=None) -> dict[str, set[str]]:
+                        revising_dimension=None, excluded_ids=None, collect_sources=None,
+                        collect_scopes=None) -> dict[str, set[str]]:
         """Qualified scope values in candidates not excluded by other answers."""
         active = self._active_answers()
         require(not (ignore_context and revising_dimension is not None),
@@ -912,6 +913,8 @@ class SelectionSession:
                         key in answer.context_actions and value in answer.context_actions[key]
                         for key, value in required.items()):
                     continue
+                if collect_scopes is not None and required:
+                    collect_scopes.add(tuple(sorted(required.items())))
                 for dimension, value in required.items():
                     if (not ignore_context and dimension != revising_dimension
                             and (attribute_id, dimension) in self.context_skips):
@@ -1140,6 +1143,34 @@ class SelectionSession:
                 groups.append({"attribute_id": key, "state": answer.state, "strength": answer.strength,
                                "dimensions": dimensions})
         return groups
+
+    def shared_scopes(self):
+        """Offer whole recorded contexts for explicit reuse across untouched answers."""
+        groups = {}
+        for key, answer, _, excluded in self._pending_scopes():
+            if (answer.context or answer.context_actions or answer.applicability_confirmation
+                    or any(attr == key for attr, _ in self.context_skips)):
+                continue
+            scopes = set()
+            self._context_values(key, excluded_ids=excluded, collect_scopes=scopes)
+            for scope in scopes:
+                groups.setdefault(scope, []).append(answer)
+        return [{"context": dict(scope), "answers": [a.to_dict() for a in answers]}
+                for scope, answers in sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+                if len(answers) > 1]
+
+    def apply_shared_scope(self, group):
+        """Require an exact current offer before applying the user's joint choice."""
+        require(group in self.shared_scopes(), "choose a current shared scope and its exact answers")
+        # Scope does not change activation. No skips, rejections or confirmations
+        # exist on these answers. Re-evaluate the entire population once.
+        for item in group["answers"]:
+            key = item["attribute_id"]
+            self.answers[key] = dataclass_replace(self.answers[key], context=dict(group["context"]))
+        progress = self.progress()
+        self.history.append({"action": "apply_shared_scope", "group": deepcopy(group),
+                             "candidate_count": progress["candidate_count"]})
+        return progress
 
     def leave_scope_uncertain(self, groups):
         current = self.scope_checklist()

@@ -1228,6 +1228,19 @@ values and any earlier rejection of specific options. The affected
 findings remain uncertain. If you can answer even one of these questions,
 use `review scope` instead.
 
+When two or more open answers share a complete recorded scope, the
+checklist offers `apply scope N`. Read the dimensions and the list of
+answer IDs beside that number. Use the shortcut only when the scope
+describes your situation for **all** of them. Choose preserves each
+answer's strength and conditions. This does not confirm any legal
+prerequisite. Topics with existing scope choices, skips, rejected values
+or confirmations stay separate. Other details can still need an answer.
+
+In JSON mode, pass an entire current `shared_scopes` entry as `group`
+in an `apply_shared_scope` action alongside the preceding answers.
+Changing the listed answers or editing the dimensions invalidates the
+offer. Use individual applicability actions for a different situation.
+
 With `--topics-first --json`, `next_question` returns the first pending
 scope question when the main questions run out. At that point
 `complete` remains false. The scenario benchmark accepts the same flag
