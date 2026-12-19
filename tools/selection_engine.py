@@ -798,6 +798,19 @@ class SelectionSession:
         """Return complete evidence condition tuples still relevant to this answer."""
         return tuple(item["conditions"] for item in self.condition_set_details(attribute_id))
 
+    def skip_scope(self, attribute_id, dimensions):
+        """Leave the displayed open dimensions of one requirement uncertain."""
+        current = self._next_applicability_question()
+        require(current is not None and current["attribute_id"] == attribute_id
+                and bool(current.get("skippable_dimensions"))
+                and current["skippable_dimensions"] == dimensions,
+                "skip scope requires the current list of open dimensions")
+        self.context_skips.update((attribute_id, key) for key in dimensions)
+        progress = self.progress()
+        self.history.append({"action": "skip_scope", "attribute_id": attribute_id,
+                             "dimensions": list(dimensions), "candidate_count": progress["candidate_count"]})
+        return progress
+
     def answer_applicability(self, attribute_id: str, dimension: str, value: str):
         """Answer or revise a scope followup without asserting an unknown fact."""
         active = self._active_answers()
@@ -919,8 +932,11 @@ class SelectionSession:
             labels = {value: (f"{label} [exact: {value}]"
                               if label_counts[label] > 1 else label)
                       for value, label in labels.items()}
+            # Do not withdraw an earlier rejection of particular values.
+            batch = sorted(key for key, _ in pending if key not in answer.context_actions)
             return {
                 "id": f"{attribute_id}.context.{dimension}",
+                **({"skippable_dimensions": batch} if dimension in batch and len(batch) > 1 else {}),
                 "kind": "applicability", "attribute_id": attribute_id,
                 "dimension": dimension,
                 "question": _CONTEXT_QUESTIONS.get(

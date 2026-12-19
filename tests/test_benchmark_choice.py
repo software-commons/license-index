@@ -4,6 +4,7 @@ from unittest import TestCase
 from tools.benchmark_choice import measure, measure_scenarios
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import DataError
+from tools.selection_engine import SelectionSession
 
 
 class ChoiceBenchmarkTests(TestCase):
@@ -76,6 +77,30 @@ class ChoiceBenchmarkTests(TestCase):
             self.assertEqual([q["state"] for q in second["trace"]], ["permit", "unsure", "unsure"])
             self.assertEqual(report["metrics"][mode]["eliminated_per_question"], 0.25)
         self.assertTrue(all(row["same_ranking_and_outcomes"] for row in report["runs"]))
+
+    def test_explicit_grouped_uncertainty_is_replayable_and_bound_to_current_menu(self):
+        session = SelectionSession(self.snapshot)
+        original = session.answer("share", "permit", strength="mandatory")
+        dimensions = original["next_question"]["skippable_dimensions"]
+        for key, values in (("absent", dimensions), ("share", dimensions[:1]), ("share", None)):
+            with self.assertRaises(DataError):
+                session.skip_scope(key, values)
+            self.assertEqual(session.progress(), original)
+        session.skip_scope("share", dimensions)
+        saved = session.result()
+        self.assertEqual(SelectionSession.from_saved(self.snapshot, saved).result(), saved)
+        self.assertEqual(saved["candidate_count"], 2)
+        with self.assertRaises(DataError):
+            session.skip_scope("share", dimensions)
+        self.assertEqual(session.answer_applicability("share", "activity", "copy")["candidate_count"], 2)
+        self.assertEqual(session.answers["share"].context, {"activity": "copy"})
+        script = {"case": [{"attribute_id": "share", "state": "permit", "strength": "mandatory"}]}
+        report = measure_scenarios(self.snapshot, script, group_unsure=True)
+        for mode in ("fixed", "adaptive"):
+            run = report["runs"][0][mode]
+            self.assertEqual(run["questions"], 2)
+            self.assertEqual(run["trace"][1]["dimensions"], dimensions)
+            self.assertEqual(run["remaining"], 2)
 
     def test_missing_requirement_is_visible_even_if_no_question_separates_candidates(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [

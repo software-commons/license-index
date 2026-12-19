@@ -827,6 +827,9 @@ def _present_question(question, count, qualification, *, visible=None):
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
         _print_line("For your earlier answer: " + question["context_for"])
+        if question.get("skippable_dimensions") and "skip scope" not in question["options"]:
+            _print_line("Type 'skip scope' to leave these details uncertain for this answer only: "
+                        + ", ".join(question["skippable_dimensions"]))
     _print_line(question["question"])
     if scopes:
         _print_line("Type a number for one detail, or the displayed 'scope N' for all details together.")
@@ -1450,6 +1453,9 @@ def choose_command(catalog, args):
             session = SelectionSession.from_saved(snapshot, action.get("state"))
         elif operation == "remove":
             session.remove(attribute_id)
+        elif operation == "skip_scope":
+            require(set(action) == {"action", "attribute_id", "dimensions"}, "invalid skip_scope fields")
+            session.skip_scope(attribute_id, action["dimensions"])
         elif operation == "applicability":
             session.answer_applicability(attribute_id, action.get("dimension"),
                                          action.get("value"))
@@ -1580,6 +1586,10 @@ def choose_command(catalog, args):
                 _print_line(f"{progress['candidate_count']} candidates remain.")
                 continue
             require(question is not None, "type revise, remove, or done")
+            if (response == "skip scope" and response not in question["options"]
+                    and question.get("skippable_dimensions")):
+                session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
+                continue
             if (question.get("scope_choices") and response.startswith("scope ")
                     and response not in question["options"]):
                 number = response.removeprefix("scope ")

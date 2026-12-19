@@ -120,7 +120,7 @@ def measure(snapshot, identifiers):
             "seconds_after_loading": round(perf_counter() - started, 3)}
 
 
-def _scenario_run(snapshot, script, *, fixed):
+def _scenario_run(snapshot, script, *, fixed, group_unsure):
     session = SelectionSession(snapshot)
     progress = session.progress()
     trace = []
@@ -133,7 +133,10 @@ def _scenario_run(snapshot, script, *, fixed):
         require(key not in seen, f"repeated question without a revision: {key}")
         seen.add(key)
         before = progress["candidate_count"]
-        if question.get("kind") == "applicability":
+        if group_unsure and question.get("skippable_dimensions"):
+            progress = session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
+            state = "skip_scope"
+        elif question.get("kind") == "applicability":
             progress = session.answer_applicability(question["attribute_id"], question["dimension"], None)
             state = "unsure"
         else:
@@ -141,6 +144,7 @@ def _scenario_run(snapshot, script, *, fixed):
             state = answer["state"]
             progress = session.answer(key, **answer)
         trace.append({"question": key, "state": state, "before": before,
+                      **({"dimensions": question["skippable_dimensions"]} if state == "skip_scope" else {}),
                       "after": progress["candidate_count"]})
     result = session.result()
     missing = sorted(key for key, answer in script.items()
@@ -155,7 +159,7 @@ def _scenario_run(snapshot, script, *, fixed):
                     "eliminated": result["population_count"] - result["candidate_count"], "trace": trace}
 
 
-def measure_scenarios(snapshot, scenarios):
+def measure_scenarios(snapshot, scenarios, *, group_unsure=False):
     """Keep missing requirements visible even when a shortened interview gives the same ranking."""
     require(isinstance(scenarios, dict) and scenarios, "supply named answer lists")
     started = perf_counter()
@@ -173,8 +177,8 @@ def measure_scenarios(snapshot, scenarios):
             require(isinstance(key, str) and key in definitions and key not in script
                     and row["state"] in definitions[key].options, f"unknown, duplicate or invalid answer: {key}")
             script[key] = {k: v for k, v in row.items() if k != "attribute_id"}
-        fixed, baseline = _scenario_run(snapshot, script, fixed=True)
-        adaptive, observed = _scenario_run(snapshot, script, fixed=False)
+        fixed, baseline = _scenario_run(snapshot, script, fixed=True, group_unsure=group_unsure)
+        adaptive, observed = _scenario_run(snapshot, script, fixed=False, group_unsure=group_unsure)
         runs.append({"id": name, "fixed": baseline, "adaptive": observed,
                      "same_ranking_and_outcomes": fixed == adaptive and all(
                          baseline[k] == observed[k] for k in ("status", "recommended", "top_tie"))})
@@ -186,6 +190,7 @@ def measure_scenarios(snapshot, scenarios):
                          "eliminated": removed,
                          "eliminated_per_question": removed / sum(counts) if sum(counts) else None}
     return {"revision": snapshot.revision, "qualification": snapshot.qualification,
+            "group_unsure": group_unsure,
             "method": "Unspecified choices use no preference. Unspecified scope prompts use unsure. "
                       "Counts include scope prompts. Scripted details and confirmations accompany answers. "
                       "Equal rankings do not establish legal accuracy.",
@@ -197,12 +202,15 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--scenarios", type=Path, help="JSON object mapping scenario names to answer lists")
+    parser.add_argument("--group-unsure", action="store_true", help="Use skip scope in both scenario orders")
     parser.add_argument("identifiers", nargs="*")
     args = parser.parse_args()
+    if args.group_unsure and not args.scenarios:
+        parser.error("--group-unsure requires --scenarios")
     if bool(args.identifiers) == bool(args.scenarios):
         parser.error("supply either candidate IDs or --scenarios FILE")
     snapshot, _ = load_knowledge(Catalog(args.root.resolve()), args.policy.resolve())
-    report = (measure_scenarios(snapshot, decode(args.scenarios.read_bytes()))
+    report = (measure_scenarios(snapshot, decode(args.scenarios.read_bytes()), group_unsure=args.group_unsure)
               if args.scenarios else measure(snapshot, args.identifiers))
     print(json.dumps(report, sort_keys=True, indent=2))
 

@@ -643,6 +643,15 @@ does not manually open optional questions. Check `unasked_requirements`
 even when rankings match. Each trace reports candidate counts before and
 after each answer. Matching rankings alone cannot establish accuracy.
 
+If several scope details are unknown, type `skip scope` when offered.
+Choose leaves only the listed dimensions for the current answer uncertain.
+You can still supply a value later with `context ATTRIBUTE DIMENSION VALUE`.
+Machine clients can copy the exact `skippable_dimensions` array from the
+current prompt into an action such as
+`{"action":"skip_scope","attribute_id":"use_software","dimensions":["activity","material"]}`.
+Choose rejects stale or partial lists. To measure this explicit shortcut
+in both interview orders, add `--group-unsure` to the scenario benchmark.
+
 The table records a local replay of the frozen 0.2.106 selection after its
 qualification. The tool scripts preferences from each target's own facts.
 It chooses the first usable claim by ID and leaves unknowns open. The fixed

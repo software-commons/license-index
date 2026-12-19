@@ -1850,6 +1850,19 @@ class LicensingCliTests(unittest.TestCase):
                 return result, [call.args[0] for call in output.call_args_list if call.args]
 
         pending, lines = choose("permit", "y", "done")
+        self.assertTrue(any("skip scope" in line and "activity, material" in line for line in lines))
+        grouped, _ = choose("mandatory permit", "skip scope", "done")
+        individual, _ = choose("mandatory permit", ":unsure", ":unsure", "done")
+        self.assertEqual(grouped, individual)
+        self.assertEqual(len(grouped["applicability_skips"]), 2)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "use_software", "state": "permit", "strength": "mandatory"},
+                    {"action": "skip_scope", "attribute_id": "use_software",
+                     "dimensions": pending["next_question"]["skippable_dimensions"]}]):
+            replay, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=Path("synthetic.json"), json=True))
+            self.assertEqual(replay, grouped)
         self.assertEqual(pending["answers"][0]["context"], {})
         self.assertEqual(pending["next_question"]["scope_choices"],
                          {"run": {"activity": "run", "material": "binary"}})
