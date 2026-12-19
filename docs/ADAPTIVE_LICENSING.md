@@ -340,6 +340,17 @@ revision and include its own conditions, context and explicit confirmation.
 Choose checks each against the corresponding finding. A confirmation for
 one edition cannot resolve another edition's conditions.
 
+For a mandatory prohibition, you may object to a license containing a
+particular grant even if you have no plans to exercise it. For example,
+you may want to rule out a license that allows redistribution with notice
+even when you have no current distribution plans. Select the exact grant
+and type `reject grant` at the applicability prompt. This records a
+selection criterion without asserting that anyone meets the conditions.
+For machine input use `"reject_grant": true` in place of `"confirmed": true`
+in that entry, retaining the exact claim revision, ordered conditions and
+scope. The two choices are mutually exclusive. Revising the answer clears
+this decision. Missing evidence cannot establish that a grant is absent.
+
 For a mandatory conditional choice, first describe when you need the
 permission or duty. Suppose you need to supply copies to customers and a
 term prohibits distribution during an evaluation period. Confirm the

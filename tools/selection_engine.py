@@ -158,14 +158,32 @@ def _opposing_terms(candidates, attribute_id, state, context, previous=()):
     return packages
 
 
-def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
+def _term_decision(fact, answer):
     confirmation = answer.applicability_confirmation
     if isinstance(confirmation, list):
         confirmation = next((row for row in confirmation if row["claim"] == fact.claim), None)
+    return confirmation if confirmation and confirmation["claim"] == fact.claim else None
+
+
+def _rejected_grant(fact, answer):
+    """Reject the recorded term itself, without assuming any actual use."""
+    if (answer.state != "prohibit" or answer.strength != "mandatory"
+            or answer.context_actions or not _confirmable_conflict(fact, "prohibit")):
+        return False
+    decision = _term_decision(fact, answer)
+    return (decision is not None and decision.get("reject_grant") is True
+            and decision["conditions"] == list(fact.conditions)
+            and decision["context"] == _required_context(fact)
+            and all(decision["context"].get(k) == v for k, v in answer.context.items()))
+
+
+def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
+    confirmation = _term_decision(fact, answer)
+    if not confirmation or confirmation.get("confirmed") is not True:
+        return None
     requested = _requested_term(answer.state, answer.direction)
     confirmed = (_confirmable_conflict(fact, requested)
                  and answer.strength == "mandatory"
-                 and confirmation is not None and confirmation["claim"] == fact.claim
                  and (answer.state != "conditional" or (
                      bool(answer.conditions) and confirmation.get("overlap") == {
                          "state": requested, "conditions": list(answer.conditions)}))
@@ -181,6 +199,8 @@ def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
 
 
 def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
+    if answer.applicability_confirmation and _rejected_grant(fact, answer):
+        return "conflict"
     scope = _confirmed_scope(fact, answer)
     confirmed = scope is not None
     comparison_context = scope if confirmed else answer.context
@@ -305,7 +325,9 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         outcome, reason = "conditional", "Satisfaction depends on the stated conditions or scope."
     elif "conflict" in outcomes:
         outcome = "conflict"
-        reason = ("Under your confirmed applicability and conditions, a selected term conflicts with this choice."
+        reason = ("You rejected the recorded grant itself. Whether its conditions apply remains open."
+                  if any(_rejected_grant(fact, answer) for fact in facts) else
+                  "Under your confirmed applicability and conditions, a selected term conflicts with this choice."
                   if any(_confirmed_scope(fact, answer) is not None
                          for fact, result in zip(facts, outcomes) if result == "conflict")
                   else f"{evidence_article} {evidence_label} conflicts with this choice.")
@@ -640,18 +662,21 @@ class SelectionSession:
                 require(requested is not None and conditions,
                         "conditional confirmation needs a directed question and explicit conditions")
                 fields.add("overlap")
-            eligible_claims = {
-                (fact.claim["id"], fact.claim["revision"])
+            eligible_facts = [
+                fact
                 for candidate in self.snapshot.candidates
                 if candidate.kind == "license" and candidate.state == "active"
                 for fact in candidate.facts.get(attribute_id, ())
                 if fact.qualification in {"selected-sces", "synthetic"}
-                and _confirmable_conflict(fact, requested)}
+                and _confirmable_conflict(fact, requested)]
+            eligible_claims = {(fact.claim["id"], fact.claim["revision"]) for fact in eligible_facts}
         for confirmation in confirmations:
+            reject = (state == "prohibit" and isinstance(confirmation, dict)
+                      and confirmation.get("reject_grant") is True)
             require(requested in {"permit", "require", "prohibit", "explicit_absence"} and strength == "mandatory"
                     and isinstance(confirmation, dict)
-                    and confirmation.keys() == fields
-                    and confirmation["confirmed"] is True,
+                    and ((reject and confirmation.keys() == ((fields - {"confirmed"}) | {"reject_grant"}))
+                         or (confirmation.keys() == fields and confirmation["confirmed"] is True)),
                     "applicability confirmation requires a mandatory permission, duty, prohibition or omission")
             if state == "conditional":
                 require(confirmation["overlap"] == {"state": requested, "conditions": list(conditions)},
@@ -672,10 +697,16 @@ class SelectionSession:
             identity = (claim["id"], claim["revision"])
             require(identity in eligible_claims,
                     "applicability confirmation does not identify a confirmable conflict")
+            if reject:
+                trial = SelectionAnswer(attribute_id, state, strength, context=context,
+                                        context_actions=normalized_actions,
+                                        applicability_confirmation=confirmation)
+                require(any(_rejected_grant(fact, trial) for fact in eligible_facts),
+                        "rejected grant must match the recorded scope, conditions and answer context")
             require(identity not in seen_claims, "duplicate applicability confirmation")
             seen_claims.add(identity)
             checked.append({"claim": dict(claim), "conditions": list(checked_conditions),
-                            "context": dict(checked_context), "confirmed": True})
+                            "context": dict(checked_context), ("reject_grant" if reject else "confirmed"): True})
             if state == "conditional":
                 checked[-1]["overlap"] = deepcopy(confirmation["overlap"])
         applicability_confirmation = checked if multiple else (checked[0] if checked else None)

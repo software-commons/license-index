@@ -961,7 +961,15 @@ def _confirm_packages(packages, state, overlap):
                       f"in a situation where you need that {term}? [y/N]")
         else:
             prompt = "Do the exact scope and every condition above apply here? [y/N]"
+        allow_rejection = state == "prohibit" and not overlap
+        if allow_rejection:
+            prompt += (" Or type 'reject grant' to rule out the license for containing this exact permission "
+                       "even if its conditions never apply to your project.")
         answer = _read_line(prompt).casefold()
+        if allow_rejection and answer == "reject grant":
+            confirmed.append({key: package[key] for key in ("claim", "conditions", "context")}
+                             | {"reject_grant": True})
+            continue
         require(answer in {"", "y", "yes", "n", "no"}, "answer yes or no")
         if answer in {"y", "yes"}:
             confirmed.append({key: package[key] for key in ("claim", "conditions", "context")}

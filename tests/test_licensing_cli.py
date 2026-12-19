@@ -2648,6 +2648,50 @@ class LicensingCliTests(unittest.TestCase):
         self.assertNotIn("confirmed applicability", reason())
         self.assertEqual(session.revise(key, "no_preference")["candidate_count"], 2)
 
+    def test_reject_exact_grant_does_not_confirm_applicability(self):
+        from tools.licensing_cli import _confirm_scoped_conflict
+        from tools.selection_engine import _confirmed_scope
+
+        key = "redistribute_source"
+        definition = AttributeDefinition(key, "synthetic", "Share source?", 1,
+                                         ("permit", "prohibit", "conditional", "no_preference"))
+        fact = AttributeFact("conditional", conditions=("Include the notice.",),
+                             applicability={"material": "source"},
+                             claim={"kind": "claim", "id": "source-grant", "revision": 1},
+                             projection={"source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            LicenseCandidate("a", "A", "1", (), {key: (fact,)}),
+            LicenseCandidate("b", "B", "1", (), {key: (replace(fact, claim=dict(fact.claim, id="other")),)}),
+            LicenseCandidate("c", "C", "1", (), {})), "synthetic")
+        with (patch("tools.licensing_cli._read_line", side_effect=["1", "reject grant"]),
+              patch("tools.licensing_cli._print_line")):
+            rejection = _confirm_scoped_conflict(snapshot, key, "prohibit")
+        self.assertNotIn("confirmed", rejection)
+        self.assertTrue(rejection["reject_grant"])
+        session = SelectionSession(snapshot)
+        self.assertEqual(session.answer(key, "prohibit", strength="mandatory")["candidate_count"], 3)
+        result = session.revise(key, "prohibit", applicability_confirmation=rejection)
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertIsNone(_confirmed_scope(fact, session.answers[key]))
+        restored = SelectionSession.from_saved(snapshot, session.result())
+        outcome = restored.assess_candidate("a")["candidate"]["evaluations"][key]
+        self.assertEqual(outcome["outcome"], "conflict")
+        self.assertIn("rejected the recorded grant", outcome["reason"])
+        self.assertEqual(restored.revise(key, "prohibit")["candidate_count"], 3)
+        before = session.result()
+        for change in ({"conditions": ["Different term."]}, {"context": {"material": "binary"}}):
+            with self.assertRaisesRegex(DataError, "rejected grant must match"):
+                session.revise(key, "prohibit", applicability_confirmation={**rejection, **change})
+        with self.assertRaisesRegex(DataError, "rejected grant must match"):
+            session.revise(key, "prohibit", context={"material": "binary"},
+                           applicability_confirmation=rejection)
+        self.assertEqual(session.result(), before)
+        for invalid in (dict(rejection, confirmed=True), dict(rejection, reject_grant=False)):
+            with self.assertRaises(DataError):
+                session.revise(key, "prohibit", applicability_confirmation=invalid)
+        with self.assertRaises(DataError):
+            session.revise(key, "prohibit", strength="preference", applicability_confirmation=rejection)
+
     def test_confirmed_permission_can_conflict_with_a_mandatory_ban(self):
         from tools.licensing_cli import _confirm_scoped_conflict, _review_opposing_terms
 
