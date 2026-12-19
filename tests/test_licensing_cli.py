@@ -2895,6 +2895,24 @@ class LicensingCliTests(unittest.TestCase):
             self.assertEqual(cell["draft_decision"], "explicit_absence")
         self.assertIn("omit the entire termination category", human)
         self.assertIn("No recorded finding", human)
+        focused = parser().parse_args(["generate", "--answers", "choices.json",
+                                      "--compare-profile", "partial",
+                                      "--compare-attribute", "reinstatement_after_cure"])
+        with patch("tools.licensing_cli.load_knowledge",
+                   return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli._answer_actions", return_value=actions):
+            filtered, text = generate_command(SimpleNamespace(root=ROOT), focused)
+            view = filtered.pop("profile_comparison")
+            self.assertEqual(filtered, plain)
+            self.assertEqual(view["decisions"], [cells["reinstatement_after_cure"]])
+            self.assertEqual(view["total_decisions"], len(complete))
+            self.assertIn("Showing reinstatement_after_cure only", text)
+            focused.compare_attribute = "unknown"
+            with self.assertRaisesRegex(DataError, "no explicit active"):
+                generate_command(SimpleNamespace(root=ROOT), focused)
+            focused.compare_profile = None
+            with self.assertRaisesRegex(DataError, "requires --compare-profile"):
+                generate_command(SimpleNamespace(root=ROOT), focused)
 
     def test_generate_compares_active_decisions_without_changing_package(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")

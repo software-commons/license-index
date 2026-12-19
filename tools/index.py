@@ -120,6 +120,8 @@ def parser():
                              help="review a saved Choose JSON result alongside the draft without applying it")
             sub.add_argument("--compare-profile", metavar="LICENSE",
                              help="compare intent and available rendered clauses with an active edition by ID or alias")
+            sub.add_argument("--compare-attribute", metavar="ID",
+                             help="focus --compare-profile on one active draft decision")
             sub.add_argument("--find-terms", nargs="+", metavar="ATTRIBUTE",
                              help="inspect licenses sharing only the specified draft decision labels")
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")

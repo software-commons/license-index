@@ -52,6 +52,10 @@ establishes a ranking bug. These diagnostics never select a winner.
 
 During Generate, type `compare MIT` or run
 `license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
+To inspect one active decision, type `compare MIT redistribute_binary` or
+add `--compare-attribute redistribute_binary` to the command. The filter
+affects the comparison rows only. The full draft, its hash, grant effects
+and evidence stay intact.
 The comparison uses Choose's assessment of the existing edition against
 each explicit decision. For incomplete drafts `comparison_basis` is
 `intent_only`. With a rendered draft, inspect the text hash, matching
@@ -61,6 +65,19 @@ using the exact context of the draft. For example, a general match may
 remain unknown for a specified jurisdiction. Inspect `unmatched_draft_dimensions`
 for labels that differ or lack evidence. Draft scope accepts free text, so
 different labels may overlap. Supplying context does not confirm prerequisites.
+
+For open questions, `edition_scope_previews` tests your requested term in
+each recorded scope of the existing edition. Each preview evaluates all
+findings for the question and lists conditions still to check. For example,
+a permission supported for teaching may leave a research draft unresolved.
+The preview does not change the draft, confirm that teaching covers research,
+or establish the effect of the proposed wording.
+
+`edition_conditional_terms` shows when the existing license could satisfy
+a narrower choice under its stated conditions. Compare tests the same
+direction of permission or duty against the entire edition using Choose's
+conditional revision checks. A listed alternative does not confirm that
+you meet its conditions or authorize a change to the generated license.
 
 From a development checkout run `python -m tools.benchmark_compare --policy PATH`
 to check every unordered active pair in both orders. For an extracted

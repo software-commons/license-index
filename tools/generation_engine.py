@@ -1229,7 +1229,8 @@ class GenerationSession:
 
     def _compare_package(self, candidate_id, package):
         snapshot = self._comparison_snapshot()
-        profile = SelectionSession(snapshot).inspect_profile(candidate_id)
+        chooser = SelectionSession(snapshot)
+        profile = chooser.inspect_profile(candidate_id)
         candidate = next(item for item in snapshot.candidates if item.id == candidate_id)
         report = _compare_generation_profile(package["license.json"], profile, snapshot.definitions)
         rendered = package["LICENSE"] is not None
@@ -1242,12 +1243,17 @@ class GenerationSession:
         report["effect_limit"] = (
             "The comparison tests your choices against existing terms. It does not establish "
             "the legal effect of the draft or whether it can replace the existing license.")
+        choices = {}
         for row in report["decisions"]:
             key, state = row["attribute_id"], row["draft_decision"]
             condition = row["draft_parameters"].get("condition")
-            answer = SelectionAnswer(key, state, "mandatory",
-                                     (condition,) if isinstance(condition, str) and condition else (),
-                                     direction=_question_direction(self.by_id[key]))
+            choices[key] = SelectionAnswer(key, state, "mandatory",
+                                           (condition,) if isinstance(condition, str) and condition else (),
+                                           direction=_question_direction(self.by_id[key]))
+        active = chooser._active_answers(choices)
+        for row in report["decisions"]:
+            key, state = row["attribute_id"], row["draft_decision"]
+            answer = choices[key]
             evaluation = _evaluate_one(candidate, answer, include_evidence=False)
             row["comparison"] = evaluation["outcome"]
             row["explanation"] = evaluation["reason"]
@@ -1269,6 +1275,21 @@ class GenerationSession:
                           if context else evaluation)
             row["draft_scope_comparison"] = scoped["outcome"]
             row["draft_scope_explanation"] = scoped["reason"]
+            # Start from the requested decision alone. This answers a
+            # separate question about the existing license, never a
+            # translation or confirmation of free-form draft scope.
+            row["edition_scope_previews"] = []
+            row["edition_conditional_terms"] = []
+            if scoped["outcome"] in {"unknown", "conditional"}:
+                row["edition_scope_previews"] = [
+                    option for option in chooser._scope_previews(candidate, answer)
+                    if option["details"] != context]
+                if key in active and not row["draft_parameters"]:
+                    for option in chooser._conditional_revisions(candidate, answer, active, answers=choices):
+                        action = option["action"]
+                        row["edition_conditional_terms"].append({
+                            "claim": option["claim"], "direction": answer.direction,
+                            "conditions": action["conditions"], "context": action["context"]})
             row["rendered_clauses"] = [
                 clause["id"] for clause in provenance["clauses"]
                 if rendered and (key, state) in self.library.clauses[clause["id"]]["expresses"]]

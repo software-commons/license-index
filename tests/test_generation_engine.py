@@ -373,6 +373,26 @@ class InherentPermissionTests(unittest.TestCase):
             validate_generated_package(pkg, ROOT, library=current.library)
 
 class GenerationCoverageTests(unittest.TestCase):
+    def test_existing_conditional_term_is_an_alternative_only_for_matching_direction(self):
+        definition = AttributeDefinition("usage", "usage", "Use the paper?", 1,
+                                         ("permit", "conditional", "prohibit", "no_preference"))
+        for predicate in ("permission", "restriction"):
+            snapshot = KnowledgeSnapshot.from_fixture((definition,), [{
+                "id": "one", "name": "One", "facts": {"usage": {
+                    "state": "conditional", "conditions": ["Keep the notice."],
+                    "applicability": {"material": "paper"},
+                    "projection": {"source_predicate": predicate}}}}], revision=REVISION)
+            current = GenerationSession(snapshot, library(), allow_synthetic=True)
+            current.answer("category:usage", "specify")
+            current.answer("usage", "permit")
+            before = current.checkpoint()
+            row, = current.compare_profile("one")["decisions"]
+            self.assertEqual(row["draft_scope_comparison"], "unknown")
+            self.assertEqual(row["edition_conditional_terms"], [
+                {"claim": None, "direction": "grant", "conditions": ["Keep the notice."],
+                 "context": {"material": "paper"}}] if predicate == "permission" else [])
+            self.assertEqual(before, current.checkpoint())
+
     def test_reference_rendered_permission_incomplete_intent_and_overlapping_labels(self):
         definition = AttributeDefinition("usage", "usage", "Use the paper?", 1,
                                          ("permit", "conditional", "prohibit", "no_preference"))
@@ -414,6 +434,34 @@ class GenerationCoverageTests(unittest.TestCase):
         overlap = compare("permit", "You may use the paper for teaching.", "permit", activity="teaching")
         self.assertEqual(overlap["draft_scope_comparison"], "unknown")
         self.assertEqual(overlap["unmatched_draft_dimensions"], ["activity"])
+        preview, = overlap["edition_scope_previews"]
+        self.assertEqual(preview["details"], {"material": "paper", "activity": "teaching"})
+        self.assertEqual(preview["outcome"], "supported")
+        self.assertFalse(preview["remaining_terms"])
+
+    def test_edition_preview_evaluates_competing_findings_without_revising_draft(self):
+        scope = {"activity": "teaching"}
+        for second, expected in (("prohibit", "unknown"), ("unresolved", "unknown"),
+                                 ("permit", "conditional")):
+            snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+                {"id": "one", "name": "One", "facts": {"usage": [
+                    {"state": "permit", "applicability": scope, "conditions": ["Keep notice."]},
+                    {"state": second, "applicability": scope,
+                     "conditions": ["Include instructions."] if second == "permit" else []}]}}
+            ], revision=REVISION)
+            current = GenerationSession(snapshot, library(), allow_synthetic=True)
+            current.answer("category:usage", "specify")
+            current.answer("usage", "permit")
+            before = current.checkpoint()
+            row, = current.compare_profile("one")["decisions"]
+            self.assertEqual(row["draft_scope_comparison"], "unknown")
+            option, = row["edition_scope_previews"]
+            self.assertEqual(option["outcome"], expected)
+            self.assertEqual(option["details"], scope)
+            if second == "permit":
+                self.assertEqual([t["conditions"] for t in option["remaining_terms"]],
+                                 [["Keep notice."], ["Include instructions."]])
+            self.assertEqual(current.checkpoint(), before)
 
     def test_comparison_rechecks_exact_draft_scope_on_revision(self):
         snapshot = KnowledgeSnapshot.from_fixture(definitions(), [

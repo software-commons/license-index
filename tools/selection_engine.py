@@ -1190,8 +1190,9 @@ class SelectionSession:
                              "reason": evaluation["reason"], "remaining_terms": remaining})
         return previews
 
-    def _conditional_revisions(self, candidate, answer, active):
+    def _conditional_revisions(self, candidate, answer, active, *, answers=None):
         """Offer only same-direction choices supported by this edition as a whole."""
+        answers = self.answers if answers is None else answers
         key = answer.attribute_id
         if ("conditional" not in self.definitions[key].options
                 or answer.applicability_confirmation or answer.context_actions
@@ -1210,7 +1211,7 @@ class SelectionSession:
                                       context=context)
             if (_fact_outcome(fact, trial) != "supported"
                     or _evaluate_one(candidate, trial, include_evidence=False)["outcome"] != "supported"
-                    or self._active_answers({**self.answers, key: trial}).keys() != active.keys()):
+                    or self._active_answers({**answers, key: trial}).keys() != active.keys()):
                 continue
             action = {"action": "revise", "attribute_id": key, "state": "conditional",
                       "strength": answer.strength, "conditions": list(trial.conditions), "context": context}

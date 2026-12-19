@@ -2565,6 +2565,15 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
     return "\n".join(lines)
 
 
+def _focus_generation_profile(report, attribute):
+    if attribute is None:
+        return report
+    rows = [row for row in report["decisions"] if row["attribute_id"] == attribute]
+    require(len(rows) == 1, f"no explicit active draft decision for {attribute}")
+    return {**report, "decisions": rows, "focused_attribute": attribute,
+            "total_decisions": len(report["decisions"])}
+
+
 def _format_generation_profile(comparison):
     view = _terminal_safe_data(comparison)
     lines = [f"Draft comparison with {view['name']} [{view['candidate_id']}]",
@@ -2579,6 +2588,15 @@ def _format_generation_profile(comparison):
     lines.append("A match compares recorded terms. It does not establish legal equivalence or compliance.")
     if view.get("effect_limit"):
         lines.append(view["effect_limit"])
+    if "focused_attribute" in view:
+        lines.append(f"Showing {view['focused_attribute']} only, one of {view['total_decisions']} decisions. "
+                     "The draft evidence and grant effects cover the whole package.")
+    elif view["decisions"] and "draft_scope_comparison" in view["decisions"][0]:
+        counts = Counter(row["draft_scope_comparison"] for row in view["decisions"])
+        lines.append("In the draft scope: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+        alternatives = [row["attribute_id"] for row in view["decisions"] if row.get("edition_conditional_terms")]
+        if alternatives:
+            lines.append("Existing terms to consider under their own conditions: " + ", ".join(alternatives))
     for unit in view.get("draft_evidence", ()):
         lines.append(f"  Rendered clause {unit['id']}@{unit['version']} SHA-256 {unit['rendered_sha256']}")
     for effect in view.get("inherent_effects", ()):
@@ -2595,6 +2613,18 @@ def _format_generation_profile(comparison):
                          f"{row['draft_scope_explanation']}")
             if row["comparison"] != row["draft_scope_comparison"]:
                 lines.append(f"  Without draft scope [{row['comparison']}]: {row['explanation']}")
+            for preview in row.get("edition_scope_previews", ()):
+                details = json.dumps(preview["details"], ensure_ascii=False, sort_keys=True)
+                lines.append(f"  If assessed in the existing edition's scope {details} "
+                             f"[{preview['outcome']}]: {preview['reason']}")
+                if preview["remaining_terms"]:
+                    lines.append("  That scope alone leaves conditions to check in the findings below.")
+            for option in row.get("edition_conditional_terms", ()):
+                term = "permission" if option["direction"] == "grant" else "obligation"
+                ref = option["claim"]
+                source = f" ({ref['id']}@{ref['revision']})" if ref else ""
+                lines.append(f"  Review the conditional {term}{source} in the findings below. "
+                             "Draft unchanged. Applicability remains open.")
         if row.get("rendered_clauses"):
             lines.append("  Draft clauses: " + ", ".join(row["rendered_clauses"]))
         if "omitted_category" in row:
@@ -2662,6 +2692,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     from .generation_engine import GenerationError, GenerationSession
     expected = getattr(args, "expect_sha256", None)
     compare_id = getattr(args, "compare_profile", None)
+    compare_attribute = getattr(args, "compare_attribute", None)
+    require(compare_attribute is None or compare_id is not None, "--compare-attribute requires --compare-profile")
     if compare_id is not None:
         compare_id = _edition_id(SelectionSession(snapshot), compare_id)
     if compare_id is not None and args.answers is None and not args.json:
@@ -2731,8 +2763,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 _print_line(_generation_notice(risk))
         _print_line("Answer with a number or state. Type 'revise QUESTION STATE', "
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
-        _print_line("Use 'profiles' to find editions to inspect or 'compare CANONICAL_ID' "
-                    "to review one against your current decisions.")
+        _print_line("Use 'profiles' to find editions or 'compare ID [ATTRIBUTE]' "
+                    "to review all decisions or one topic.")
         _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
@@ -2816,8 +2848,11 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 return True
             if response.startswith("compare "):
                 try:
-                    report = session.compare_profile(_edition_id(SelectionSession(snapshot),
-                                                                 response.split(maxsplit=1)[1]))
+                    args_compare = response.split()
+                    require(len(args_compare) in (2, 3), "use: compare ID [ATTRIBUTE]")
+                    report = session.compare_profile(_edition_id(SelectionSession(snapshot), args_compare[1]))
+                    if len(args_compare) == 3:
+                        report = _focus_generation_profile(report, args_compare[2])
                     _attach_text_options(catalog, report, provenance)
                 except DataError as error:
                     _print_line("Cannot compare: " + str(error))
@@ -2942,7 +2977,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     if getattr(args, "find_terms", None) is not None:
         result["term_search"] = session.find_terms(args.find_terms)
     if compare_id is not None:
-        result["profile_comparison"] = session._compare_package(compare_id, package)
+        result["profile_comparison"] = _focus_generation_profile(
+            session._compare_package(compare_id, package), compare_attribute)
         _attach_text_options(catalog, result["profile_comparison"], provenance)
     if args.write:
         target = args.archive if args.archive is not None else args.output
