@@ -1561,6 +1561,25 @@ class GenerationSession:
         report.update(draft_status=package["status"], license_sha256=provenance["license_sha256"],
                       comparison_basis="rendered_specification" if rendered else "intent_only")
         report["draft_evidence"] = self._draft_evidence(package)
+        # A broad decision can require a narrower delivery or scope choice.
+        # Keep author confirmations separate from the edition's evidence.
+        report["draft_confirmations"] = []
+        if rendered:
+            rules = {rule["id"]: rule for rule in self.library.matching_rules(
+                self._rule_decisions(), context=self.context) if rule["kind"] == "require_attestation"}
+            answers = package["license.json"].get("attestations", ())
+            _check([item["rule_id"] for item in answers] == sorted(rules),
+                   "The draft confirmations differ from the active rules.")
+            for answer in answers:
+                key = answer["rule_id"]
+                rule = rules.get(key)
+                _check(answer["answer"] == self._attestation_answer(key) == "confirm"
+                       and answer.get("basis_sha256") == self.attestation_basis[key],
+                       "The draft confirmation does not match the current answers.")
+                report["draft_confirmations"].append({
+                    "rule_id": key, "question_ids": list(rule["question_ids"]),
+                    "message": rule["message"], "basis_sha256": answer["basis_sha256"],
+                    "rule_sha256": rule["rule_sha256"], "qualification": _plain(rule["qualification"])})
         expressions = self._rendered_expressions(package)
         report["effect_limit"] = (
             "The comparison tests your choices against existing terms. It does not establish "

@@ -680,6 +680,41 @@ class GenerationCoverageTests(unittest.TestCase):
             _focus_generation_profile(report, "unknown_attribute")
         self.assertEqual(before, current.package())
 
+    def test_compare_keeps_confirmed_terms_separate_from_edition_evidence(self):
+        from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
+        rule = dict(id="authority", version="1.0.0", kind="require_attestation",
+                    when=[dict(attribute="usage", decision="permit")],
+                    message="Confirm authority for the listed files.", question_ids=["usage"],
+                    qualification=COMPOSITION)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "one", "name": "One", "facts": {"usage": "permit"}}], revision=REVISION)
+        current = GenerationSession(snapshot, library(rules=[rule]), allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional", parameters={"threshold": 350})
+        current.answer("commercial_redistribution", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        question = current.next_question()
+        self.assertFalse(current.compare_profile("one")["draft_confirmations"])
+        current.answer(question["id"], "confirm", basis_sha256=question["basis_sha256"])
+        report = current.compare_profile("one")
+        confirmation, = report["draft_confirmations"]
+        self.assertEqual(confirmation["qualification"], COMPOSITION)
+        self.assertEqual(confirmation["basis_sha256"], question["basis_sha256"])
+        focused = _focus_generation_profile(report, "usage")
+        self.assertIn(rule["message"], _format_generation_profile(focused))
+        other = _focus_generation_profile(report, "commercial_use")
+        self.assertFalse(other["draft_confirmations"])
+        self.assertNotIn(rule["message"], _format_generation_profile(other))
+        package = current.package()
+        package["license.json"]["attestations"][0]["basis_sha256"] = "0" * 64
+        with self.assertRaisesRegex(GenerationError, "draft confirmation"):
+            current._compare_package("one", package)
+        package["license.json"]["attestations"].clear()
+        with self.assertRaisesRegex(GenerationError, "draft confirmations"):
+            current._compare_package("one", package)
+
     def test_comparison_ranges_use_exact_utf8_with_internal_paragraphs_and_substitutions(self):
         from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
         first = "Café.\n\nUse the sample."

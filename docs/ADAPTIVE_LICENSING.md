@@ -371,6 +371,12 @@ The comparison uses Choose's assessment of the existing edition against
 each explicit decision. For incomplete drafts `comparison_basis` is
 `intent_only`. With a rendered draft, inspect the text hash, matching
 clause IDs and additional effects of the grant alongside the comparison.
+For a rendered draft, `draft_confirmations` preserves the questions you
+confirmed, the hashes of their rules and answer basis, and the rule evidence
+references. For example, a general source sharing requirement may have
+a specific delivery method. Confirmations record your choices and assertions.
+They do not establish that the existing license imposes identical conditions.
+A focused view includes only confirmations linked to the requested topic.
 A focused comparison shows the wording of each linked clause, including
 any fields you supplied. A clause may express more than one decision.
 In JSON, each `draft_evidence` entry includes `rendered_text` and

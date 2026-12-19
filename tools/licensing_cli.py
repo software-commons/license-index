@@ -3887,7 +3887,8 @@ def _focus_generation_profile(report, attribute):
             for term in report.get(key, ())):
         draft, edition, field = _focus_context({}, report, attribute)
         edition.pop("version_comparisons", None)
-        return {**edition, "decisions": [], "additional_permissions": [], "other_edition_terms": [],
+        return {**edition, "decisions": [], "additional_permissions": [], "draft_confirmations": [],
+                "other_edition_terms": [],
                 "other_edition_observations": [], "total_decisions": len(report["decisions"]),
                 "focused_context": attribute, "draft_topic_status": "unassessed",
                 "context_comparisons": _context_comparisons(draft, edition, field=field)}
@@ -3896,6 +3897,8 @@ def _focus_generation_profile(report, attribute):
     focused = {k: v for k, v in report.items() if k not in (
         "context_comparisons", "version_comparisons", "context_terms", "version_elections")}
     return {**focused, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
+            "draft_confirmations": [item for item in report.get("draft_confirmations", ())
+                                    if attribute in item["question_ids"]],
             "other_edition_observations": observations,
             "focused_attribute": attribute,
             "total_decisions": len(report["decisions"])}
@@ -3936,6 +3939,11 @@ def _format_generation_profile(comparison):
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
+    if view.get("draft_confirmations"):
+        lines.append("You confirmed these points for the draft. The comparison does not verify them "
+                     "or establish that the existing license has the same terms.")
+        for confirmation in view["draft_confirmations"]:
+            lines.append(f"  [{confirmation['rule_id']}] {confirmation['message']}")
     if "legal" in view:
         topic = view.get("focused_attribute") or view["focused_context"]
         for side, cell in view["legal"].items():
