@@ -310,6 +310,21 @@ scope. A blank response keeps any earlier conditions. If a scope would
 replace an existing detail or a rejected option, first use
 `context ATTRIBUTE DIMENSION VALUE` to correct that detail.
 
+### Review restrictions alongside related duties
+
+If you prohibit hosted use and request a network source offer, Generate
+asks which operators could host the software and when they should provide
+source. Check both answers. For example, enter
+`revise hosted_service_use conditional` if some operators should be allowed
+to host, then specify the intended condition. Keep both answers if they
+describe different people and seek review of that distinction.
+
+Similar questions cover commercial distribution, access to source for
+binary recipients, and duties concerning changed files. The draft review
+lists the affected question IDs under `procedural-uncertainty`. These prompts
+leave your answers intact and grant no approval to combine clauses. A
+warning disappears when its triggering choices no longer apply.
+
 ### Reconsider conflicting requirements
 
 If no candidate remains, Choose previews each single change to

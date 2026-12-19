@@ -1257,11 +1257,53 @@ class GenerationSession:
                 active_attestations, key=lambda row: row["rule_id"])
         return specification
 
+    @staticmethod
+    def _scope_reviews(decisions):
+        """Ask about overlapping actors and activities without inferring a conflict."""
+        duties = {"require", "conditional"}
+        allowed = {"permit", "conditional"}
+        # A ban on either making or sharing changes affects downstream duties.
+        # Distribution in general is barred here only if both forms are barred.
+        changed = ("modify_software", "share_modifications")
+        sharing = ("redistribute_source", "redistribute_binary")
+        checks = (
+            ("hosting", ("hosted_service_use",), 1, "network_source_offer", duties,
+             "You barred hosted use but requested a network source offer. Which operators "
+             "may host the software, and when should they offer source to users?"),
+            ("commercial", ("commercial_use",), 1, "commercial_redistribution", allowed,
+             "You barred commercial use but allowed some commercial distribution. "
+             "May a distributor sell copies even when customers cannot use them commercially?"),
+            ("source", ("redistribute_source",), 1, "source_disclosure", duties,
+             "You barred source sharing but requested source access for recipients of binaries. "
+             "Who can provide the source, and how may recipients obtain it?"),
+            ("changes", changed, 1, "mark_changes", duties,
+             "You restricted making or sharing changes but requested a change notice. "
+             "Who may share a changed version and when should the notice accompany it?"),
+            ("changed-files", changed, 1, "reciprocity_file", duties,
+             "You restricted making or sharing changes but requested same-license terms for "
+             "changed files. Which distributions should trigger that duty?"),
+            ("commercial-copies", sharing, 2, "commercial_redistribution", allowed,
+             "You barred both source and binary sharing. What form of the software should "
+             "recipients be able to distribute in a commercial product?"),
+            ("modified-copies", sharing, 2, "share_modifications", allowed,
+             "You barred both source and binary sharing. How should recipients be able "
+             "to share a changed version?"),
+        )
+        for key, restrictions, minimum_bans, target, states, message in checks:
+            if decisions.get(target) not in states:
+                continue
+            barred = [k for k in restrictions if decisions.get(k) == "prohibit"]
+            if len(barred) < minimum_bans:
+                continue
+            yield {"id": "scope-review-" + key, "kind": "risk",
+                   "qualification": "procedural-uncertainty",
+                   "question_ids": [*barred, target], "message": message}
+
     def analyze(self):
         self._require_selected_library()
         decisions = self._effective_decisions()
         issues = self._structural_issues()
-        risks = []
+        risks = list(self._scope_reviews(decisions))
         for identifier, name, rule in self._pending_parameters():
             issues.append({"kind": "missing-prerequisite", "attribute": identifier,
                            "parameter": name, "message": rule.get("reason", rule["prompt"]),

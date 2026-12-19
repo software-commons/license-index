@@ -1697,7 +1697,10 @@ def _generation_notice(item):
     claim = item.get("claim")
     if isinstance(claim, dict) and "id" in claim and "revision" in claim:
         label += f" [{claim['id']}@{claim['revision']}]"
-    return label + ": " + item["message"]
+    text = label + ": " + item["message"]
+    if item.get("qualification") == "procedural-uncertainty" and item.get("question_ids"):
+        text += " Review answers " + ", ".join(item["question_ids"]) + "."
+    return text
 
 
 def _show_generation_update(session, update):

@@ -853,6 +853,46 @@ class QuestionnaireTests(unittest.TestCase):
         session.revise("governing_law", "no_preference")
         self.assertNotIn(notice, session.analyze()["risks"])
 
+    def test_cross_category_scope_questions_follow_only_active_decisions(self):
+        from tools.licensing_cli import _generation_notice
+        terms = load_definitions(Path(__file__).resolve().parents[1] / "licensing/attributes/v1.json")
+        sharing = ("redistribute_source", "redistribute_binary")
+        cases = (
+            ("hosting", ("hosted_service_use",), "network_source_offer", "require"),
+            ("commercial", ("commercial_use",), "commercial_redistribution", "permit"),
+            ("source", ("redistribute_source",), "source_disclosure", "require"),
+            ("changes", ("modify_software",), "mark_changes", "require"),
+            ("changed-files", ("share_modifications",), "reciprocity_file", "require"),
+            ("commercial-copies", sharing, "commercial_redistribution", "permit"),
+            ("modified-copies", sharing, "share_modifications", "permit"),
+        )
+        for key, restrictions, target, choice in cases:
+            for state in (choice, "conditional"):
+                with self.subTest(key=key, state=state):
+                    draft = GenerationSession(terms, library(), knowledge_revision=REVISION,
+                                              allow_synthetic=True)
+                    decisions = dict.fromkeys(restrictions, "prohibit")
+                    if "share_modifications" in (*restrictions, target):
+                        decisions = {"modify_software": "permit", **decisions}
+                    if target == "source_disclosure":
+                        decisions["redistribute_binary"] = "permit"
+                    for category in sorted({draft.by_id[k].category for k in (*decisions, target)}):
+                        draft.answer("category:" + category, "specify")
+                    for name, value in decisions.items():
+                        draft.answer(name, value)
+                    update = draft.answer(target, state)
+                    notice, = [r for r in update["new_notifications"]
+                               if r["id"] == "scope-review-" + key]
+                    self.assertEqual(notice["question_ids"], [*restrictions, target])
+                    self.assertEqual(notice["qualification"], "procedural-uncertainty")
+                    self.assertIn(target, _generation_notice(notice))
+                    self.assertIn(notice, draft.package()["review.json"]["risks"])
+                    self.assertNotIn(notice, draft.revise(target, state)["new_notifications"])
+                    draft.revise(restrictions[0], "no_preference")
+                    self.assertNotIn(notice, draft.analyze()["risks"])
+                    self.assertEqual(draft.answer_status()["active"][target], state)
+                    self.assertIn(notice, draft.revise(restrictions[0], "prohibit")["new_notifications"])
+
     def test_conditional_scope_reviews_follow_active_choices_and_revisions(self):
         terms = load_definitions(Path(__file__).resolve().parents[1] / "licensing/attributes/v1.json")
         for key in ("commercial_use", "patent_grant", "trademark_use", "ai_training",
