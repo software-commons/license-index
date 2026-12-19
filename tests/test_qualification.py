@@ -1413,6 +1413,16 @@ class GitHistoryTests(unittest.TestCase):
         self.assertEqual((counters["recorded_claim_revisions"], counters["recorded_independently_reviewed_claims"],
                           counters["recorded_invalidated_claim_revisions"], counters["selected_claims"]), (1, 1, 0, 0))
 
+        catalog = Catalog(self.root)
+        records = {kind: list(catalog._sces_rows(kind))
+                   for kind in ("claim", "verification", "disposition")}
+        for duplicate in records:
+            with self.subTest(duplicate=duplicate), patch.object(
+                catalog, "_sces_rows",
+                side_effect=lambda kind: iter(records[kind] + (records[kind][:1] if kind == duplicate else [])),
+            ), self.assertRaisesRegex(DataError, "invalid SCES coverage record identity"):
+                catalog._recorded_qualification()
+
         first_run, second_run = (fixtures[field]["run"] for field in ("research", "review"))
         for label, change in (
             ("capture", {"acquisitions": fixtures["research"]["acquisitions"]}),
@@ -1451,6 +1461,23 @@ class GitHistoryTests(unittest.TestCase):
         later_review["run"]["completed"] = review_completed
         self.write(later_path, later_review)
         self.assertEqual(Catalog(self.root).coverage()["qualification"]["recorded_independently_reviewed_claims"], 0)
+        # A tie stays ambiguous in reverse input order too. A later unique
+        # completion may supersede the tie only with a matching disposition.
+        newest = {**fixtures["review"], "revision": 3,
+                  "run": {**second_run, "completed": "2026-01-03T00:00:00Z"}}
+        def reversed_count():
+            reader = Catalog(self.root)
+            source = reader._sces_rows
+            with patch.object(reader, "_sces_rows", side_effect=lambda kind: reversed(list(source(kind)))):
+                return reader._recorded_qualification()["recorded_independently_reviewed_claims"]
+
+        self.assertEqual(reversed_count(), 0)
+        self.write("sces/records/verification/fixture-review--3.json", newest)
+        self.assertEqual(reversed_count(), 0)
+        self.write("sces/records/disposition/fixture-status--1.json", {
+            **disposition, "review": {**review_refs["review"], "revision": 3}})
+        self.assertEqual(reversed_count(), 1)
+        self.assertEqual(catalog._recorded_qualification()["recorded_independently_reviewed_claims"], 1)
 
         self.write("sces/records/disposition/fixture-status--2.json", {
             **disposition, "revision": 2, "evidence": "insufficient", "verification": "invalidated",

@@ -91,17 +91,16 @@ def _sces_reference(value):
     return None
 
 
-def _supported_independent_review(target, disposition, claim_bytes, verifications, latest_verifications):
+def _supported_independent_review(target, disposition, claim_digest, latest_verifications):
     if disposition.get("evidence") != "supported" or disposition.get("verification") != "independently-reviewed":
         return False
-    claim_digest = sha256(claim_bytes).hexdigest()
     pair = []
     for field, phase in (("research", "research"), ("review", "independent-review")):
         ref = _sces_reference(disposition.get(field))
         current = latest_verifications.get((target, phase))
         if current is None or ref is None or ref != current[1]:
             return False
-        review, _ = verifications[ref]
+        review = current[2]
         run = review.get("run")
         execution = run.get("execution") if isinstance(run, dict) else None
         if (review.get("phase") != phase or _sces_reference(review.get("claim")) != target
@@ -381,22 +380,22 @@ class Catalog:
             yield path.relative_to(self.root).as_posix(), path.read_bytes()
 
     def _sces_records(self, kind):
-        records = {}
+        seen = set()
         for path, raw in self._sces_rows(kind):
             row = decode(raw)
             reference = _sces_reference(row)
             require(reference is not None and reference[0] == kind
                     and path == f"sces/records/{kind}/{reference[1]}--{reference[2]}.json"
-                    and reference not in records, f"{path}: invalid SCES coverage record identity")
-            records[reference] = row, raw
-        return records
+                    and reference not in seen, f"{path}: invalid SCES coverage record identity")
+            seen.add(reference)
+            yield reference, row, raw
 
     def _recorded_qualification(self):
-        claims = self._sces_records("claim")
-        dispositions = self._sces_records("disposition")
-        verifications = self._sces_records("verification")
+        # Decode and identity-check every record. Only the exact claim digest
+        # and the latest review and disposition fields survive the scan.
+        claims = {ref: sha256(raw).hexdigest() for ref, _, raw in self._sces_records("claim")}
         latest_verifications = {}
-        for reference, (row, _) in verifications.items():
+        for reference, row, _ in self._sces_records("verification"):
             target = _sces_reference(row.get("claim"))
             phase = row.get("phase")
             run = row.get("run")
@@ -407,12 +406,14 @@ class Catalog:
             slot = target, phase
             previous = latest_verifications.get(slot)
             if previous is None or completed > previous[0]:
-                latest_verifications[slot] = completed, reference
+                review = {key: row[key] for key in ("phase", "claim", "claim_sha256", "conclusion",
+                                                     "run", "acquisitions") if key in row}
+                latest_verifications[slot] = completed, reference, review
             elif completed == previous[0]:
                 # SCES does not select a review when multiple executions tie at the latest completion.
-                latest_verifications[slot] = completed, None
+                latest_verifications[slot] = completed, None, None
         latest = {}
-        for row, _ in dispositions.values():
+        for _, row, _ in self._sces_records("disposition"):
             target = _sces_reference(row.get("target"))
             require(target is not None and target[0] in {"claim", "source"},
                     f"{row['id']}: invalid SCES coverage disposition target")
@@ -423,12 +424,13 @@ class Catalog:
             require(previous is None or previous["id"] == row["id"],
                     f"{row['id']}: ambiguous SCES coverage disposition")
             if previous is None or row["revision"] > previous["revision"]:
-                latest[target] = row
+                latest[target] = {key: row[key] for key in ("id", "revision", "verification", "evidence",
+                                                             "research", "review") if key in row}
         # Report the retained evidence state. SCES eligibility still requires the pinned validator.
         return {
             "recorded_claim_revisions": len(claims),
             "recorded_independently_reviewed_claims": sum(
-                _supported_independent_review(target, disposition, claims[target][1], verifications, latest_verifications)
+                _supported_independent_review(target, disposition, claims[target], latest_verifications)
                 for target, disposition in latest.items()
             ),
             "recorded_invalidated_claim_revisions": sum(
