@@ -1066,6 +1066,9 @@ def _format_selection(result):
         lines.append("No licensing requirement or preference has been recorded.")
     if result.get("next_question") is None and result["candidate_count"] > 1:
         lines.append("No further question can distinguish these candidates using available evidence.")
+    if result.get("optional_requirements"):
+        lines.append("Additional requirements you can check with ask ATTRIBUTE during Choose:")
+        lines.extend(f"  {item['id']}  {item['question']}" for item in result["optional_requirements"])
     if result["status"] == "no_candidate":
         lines.append("No candidate satisfies every mandatory requirement on available evidence.")
         if result["conflicting_requirements"]:
@@ -1491,16 +1494,22 @@ def choose_command(catalog, args):
             if question is not None:
                 response = _read_choose_question(session, question, session.progress()["candidate_count"],
                                                  snapshot.qualification)
-            elif session.answers:
-                count = session.progress()["candidate_count"]
+            else:
+                progress = session.progress()
+                optional = progress["optional_requirements"]
+                if not session.answers and not optional:
+                    break
+                count = progress["candidate_count"]
                 _print_line(f"{count} candidates remain. "
                             "No further selected question separates them.")
+                if optional:
+                    _print_line("A mandatory requirement may still rule out all remaining candidates.")
+                    for item in _terminal_safe_data(optional):
+                        _print_line(f"  ask {item['id']}  {item['question']}")
                 if count == 0:
                     for line in _revision_lines(_terminal_safe_data(session.result()["revision_options"])):
                         _print_line(line)
-                response = _read_line("Revise an answer, remove it, type generate, or type done:")
-            else:
-                break
+                response = _read_line("Ask a question, revise an answer, remove it, type generate, or type done:")
             if response == "done":
                 break
             if ((response == "candidates" or response.startswith("candidates "))

@@ -1,4 +1,4 @@
-"""Compare scripted profile preferences. Results measure effort, never legal accuracy."""
+"""Compare fixed and adaptive interviews using profile preferences or scripted requirements."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ from statistics import median
 from time import perf_counter
 
 from .licensing_cli import load_knowledge
-from .records import Catalog, require
+from .records import Catalog, decode, require
 from .selection_engine import SelectionSession
 
 
@@ -24,22 +24,22 @@ def _preference(target, definition):
     return "no_preference", ()
 
 
+def _fixed_question(session):
+    scope = session._next_applicability_question()
+    if scope is not None:
+        return scope
+    states = {key: answer.state for key, answer in session._active_answers().items()}
+    return next(({"id": item.id} for item in session.snapshot.definitions
+                 if item.id not in session.answers and item.applies(states, session.definitions)), None)
+
+
 def _run(snapshot, target, *, fixed=False, desired=None):
     session = SelectionSession(snapshot)
     seen = set()
     trace = []
     progress = session.progress()
     while True:
-        question = progress["next_question"]
-        if fixed:
-            question = session._next_applicability_question()
-            if question is None:
-                states = {k: answer.state for k, answer in session._active_answers().items()}
-                definition = next((item for item in snapshot.definitions
-                                   if item.id not in seen and item.applies(states, session.definitions)), None)
-                if definition is None:
-                    break
-                question = {"id": definition.id}
+        question = _fixed_question(session) if fixed else progress["next_question"]
         if question is None:
             break
         key = question["id"]
@@ -120,14 +120,91 @@ def measure(snapshot, identifiers):
             "seconds_after_loading": round(perf_counter() - started, 3)}
 
 
+def _scenario_run(snapshot, script, *, fixed):
+    session = SelectionSession(snapshot)
+    progress = session.progress()
+    trace = []
+    seen = set()
+    while True:
+        question = _fixed_question(session) if fixed else progress["next_question"]
+        if question is None:
+            break
+        key = question["id"]
+        require(key not in seen, f"repeated question without a revision: {key}")
+        seen.add(key)
+        before = progress["candidate_count"]
+        if question.get("kind") == "applicability":
+            progress = session.answer_applicability(question["attribute_id"], question["dimension"], None)
+            state = "unsure"
+        else:
+            answer = script.get(key, {"state": "no_preference"})
+            state = answer["state"]
+            progress = session.answer(key, **answer)
+        trace.append({"question": key, "state": state, "before": before,
+                      "after": progress["candidate_count"]})
+    result = session.result()
+    missing = sorted(key for key, answer in script.items()
+                     if answer["state"] != "no_preference" and key not in session._active_answers())
+    ranked = [(item["id"], item["tier"], item["mandatory_matches"],
+               item["preference_matches"], item["preference_conflicts"],
+               {k: v["outcome"] for k, v in item["evaluations"].items() if v["outcome"] != "skipped"})
+              for item in session.inspect_candidates()]
+    return ranked, {"questions": len(trace), "remaining": result["candidate_count"],
+                    "status": result["status"], "recommended": (result["recommended"] or {}).get("id"),
+                    "top_tie": result["top_evidence_tie_count"], "unasked_requirements": missing,
+                    "eliminated": result["population_count"] - result["candidate_count"], "trace": trace}
+
+
+def measure_scenarios(snapshot, scenarios):
+    """Keep missing requirements visible even when a shortened interview gives the same ranking."""
+    require(isinstance(scenarios, dict) and scenarios, "supply named answer lists")
+    started = perf_counter()
+    runs = []
+    definitions = {item.id: item for item in snapshot.definitions}
+    for name, answers in scenarios.items():
+        require(isinstance(name, str) and name.strip() and isinstance(answers, list) and answers,
+                "each scenario needs a name and answers")
+        script = {}
+        for row in answers:
+            require(isinstance(row, dict) and {"attribute_id", "state"} <= row.keys()
+                    <= {"attribute_id", "state", "strength", "conditions", "context",
+                        "applicability_confirmation"}, "invalid scenario answer fields")
+            key = row["attribute_id"]
+            require(isinstance(key, str) and key in definitions and key not in script
+                    and row["state"] in definitions[key].options, f"unknown, duplicate or invalid answer: {key}")
+            script[key] = {k: v for k, v in row.items() if k != "attribute_id"}
+        fixed, baseline = _scenario_run(snapshot, script, fixed=True)
+        adaptive, observed = _scenario_run(snapshot, script, fixed=False)
+        runs.append({"id": name, "fixed": baseline, "adaptive": observed,
+                     "same_ranking_and_outcomes": fixed == adaptive and all(
+                         baseline[k] == observed[k] for k in ("status", "recommended", "top_tie"))})
+    metrics = {}
+    for mode in ("fixed", "adaptive"):
+        counts = [run[mode]["questions"] for run in runs]
+        removed = sum(run[mode]["eliminated"] for run in runs)
+        metrics[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts),
+                         "eliminated": removed,
+                         "eliminated_per_question": removed / sum(counts) if sum(counts) else None}
+    return {"revision": snapshot.revision, "qualification": snapshot.qualification,
+            "method": "Unspecified choices use no preference. Unspecified scope prompts use unsure. "
+                      "Counts include scope prompts. Scripted details and confirmations accompany answers. "
+                      "Equal rankings do not establish legal accuracy.",
+            "metrics": metrics, "runs": runs, "seconds_after_loading": round(perf_counter() - started, 3)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--policy", type=Path, required=True)
-    parser.add_argument("identifiers", nargs="+")
+    parser.add_argument("--scenarios", type=Path, help="JSON object mapping scenario names to answer lists")
+    parser.add_argument("identifiers", nargs="*")
     args = parser.parse_args()
+    if bool(args.identifiers) == bool(args.scenarios):
+        parser.error("supply either candidate IDs or --scenarios FILE")
     snapshot, _ = load_knowledge(Catalog(args.root.resolve()), args.policy.resolve())
-    print(json.dumps(measure(snapshot, args.identifiers), sort_keys=True, indent=2))
+    report = (measure_scenarios(snapshot, decode(args.scenarios.read_bytes()))
+              if args.scenarios else measure(snapshot, args.identifiers))
+    print(json.dumps(report, sort_keys=True, indent=2))
 
 
 if __name__ == "__main__":

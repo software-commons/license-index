@@ -1,7 +1,7 @@
 """Scripted comparisons use synthetic candidates only."""
 from unittest import TestCase
 
-from tools.benchmark_choice import measure
+from tools.benchmark_choice import measure, measure_scenarios
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import DataError
 
@@ -61,3 +61,32 @@ class ChoiceBenchmarkTests(TestCase):
         for ids in ([], ["copy", "copy"], ["absent"]):
             with self.assertRaises(DataError):
                 measure(self.snapshot, ids)
+
+    def test_mandatory_filter_and_conditional_scope_are_measured_separately(self):
+        script = {"require": [{"attribute_id": "share", "state": "permit",
+                               "strength": "mandatory", "context": {"activity": "publish", "material": "software"}}],
+                  "unknown": [{"attribute_id": "share", "state": "permit", "strength": "mandatory"}]}
+        report = measure_scenarios(self.snapshot, script)
+        for mode in ("fixed", "adaptive"):
+            first, second = [row[mode] for row in report["runs"]]
+            self.assertEqual(first["eliminated"], 1)
+            self.assertEqual(first["trace"][0]["before"], 2)
+            self.assertEqual(first["trace"][0]["after"], 1)
+            self.assertEqual(second["eliminated"], 0)
+            self.assertEqual([q["state"] for q in second["trace"]], ["permit", "unsure", "unsure"])
+            self.assertEqual(report["metrics"][mode]["eliminated_per_question"], 0.25)
+        self.assertTrue(all(row["same_ranking_and_outcomes"] for row in report["runs"]))
+
+    def test_missing_requirement_is_visible_even_if_no_question_separates_candidates(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+            {"id": key, "name": key, "facts": {"share": "permit"}} for key in ("a", "b")])
+        answer = {"attribute_id": "share", "state": "prohibit", "strength": "mandatory"}
+        report = measure_scenarios(snapshot, {"both": [answer]})
+        run, = report["runs"]
+        self.assertEqual(run["adaptive"]["unasked_requirements"], ["share"])
+        self.assertEqual(run["fixed"]["status"], "no_candidate")
+        self.assertFalse(run["same_ranking_and_outcomes"])
+        self.assertIsNone(report["metrics"]["adaptive"]["eliminated_per_question"])
+        for answers in ([], [answer, answer], [dict(answer, attribute_id="typo")], [dict(answer, action="remove")]):
+            with self.assertRaises(DataError):
+                measure_scenarios(snapshot, {"invalid": answers})

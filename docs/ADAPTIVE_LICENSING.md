@@ -624,6 +624,25 @@ are test inputs. You can substitute any distinct active license IDs.
 
     python -m tools.benchmark_choice --policy PATH 6d40c30920c5434180c57b6427650087 54669bcd564c48e2a4dbabb63ab115c5 1714ff59fbf8472db36867fe95786a84 ed95cce572984c37890bb865b3293f2c 776a6840a9d64289bc4b401c9f312d5f 06d8684d0aea42dc8c2e8cb2a5596a91 b5637aa8d18240e887bd6455580309b6
 
+When no question separates the remaining editions, Choose lists optional
+requirements. Use `ask ATTRIBUTE` to check one or `done` to finish. For
+example, a prohibition can rule out every edition even when they all grant
+the same permission. JSON clients can read `optional_requirements` when
+`complete` is true. Skipping an unanswered scope dimension preserves
+existing confirmations. Withdrawing a selected scope requires fresh confirmation.
+
+To compare interviews using your own scenarios, run
+`python -m tools.benchmark_choice --policy PATH --scenarios cases.json`.
+The file maps scenario names to lists of Choose answers, for example
+
+    {"binary": [{"attribute_id": "redistribute_binary", "state": "permit", "strength": "mandatory"}]}
+
+Both orders use no preference for unspecified choices and unsure for
+unanswered scope prompts. Counts include scope prompts. The benchmark
+does not manually open optional questions. Check `unasked_requirements`
+even when rankings match. Each trace reports candidate counts before and
+after each answer. Matching rankings alone cannot establish accuracy.
+
 The table records a local replay of the frozen 0.2.106 selection after its
 qualification. The tool scripts preferences from each target's own facts.
 It chooses the first usable claim by ID and leaves unknowns open. The fixed

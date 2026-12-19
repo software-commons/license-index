@@ -841,9 +841,13 @@ class SelectionSession:
             context[dimension] = value
             context_actions.pop(dimension, None)
             self.context_skips.discard((attribute_id, dimension))
+        # Skipping a previously unanswered dimension changes only the menu.
+        # A revision of the actual scope still requires fresh confirmation.
+        unchanged_skip = (value == actions["unsure"] and context == prior.context
+                          and context_actions == prior.context_actions)
         self.answers[attribute_id] = SelectionAnswer(
             attribute_id, prior.state, prior.strength, prior.conditions, context,
-            context_actions, prior.direction, None)
+            context_actions, prior.direction, prior.applicability_confirmation if unchanged_skip else None)
         progress = self.progress()
         self.history.append({
             "action": "answer_applicability", "attribute_id": attribute_id,
@@ -1465,6 +1469,18 @@ class SelectionSession:
     def _progress(self, records):
         eligible = [item for item in records if item["tier"] != "excluded"]
         next_question = self._next_question(records)
+        optional = []
+        if next_question is None and eligible:
+            # Identical facts cannot separate editions, but a mandatory
+            # requirement may still conflict with every remaining edition.
+            ids = {item["id"] for item in eligible}
+            supported = {key for candidate in self.snapshot.candidates if candidate.id in ids
+                         for key, facts in candidate.facts.items()
+                         if any(f.state not in {"unresolved", "inapplicable"} for f in facts)}
+            states = {key: answer.state for key, answer in self._active_answers().items()}
+            optional = [{"id": d.id, "question": d.question} for d in self.snapshot.definitions
+                        if d.id in supported and d.id not in self.answers
+                        and d.applies(states, self.definitions)]
         return {
             "knowledge_revision": self.snapshot.revision,
             "knowledge_qualification": self.snapshot.qualification,
@@ -1480,6 +1496,7 @@ class SelectionSession:
                                    "preference_conflict", "unassessed", "excluded")},
             **self._saved_inputs(),
             "next_question": next_question,
+            "optional_requirements": optional,
             "complete": next_question is None,
         }
 

@@ -2273,6 +2273,24 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(replayed["status"], result["status"])
         self.assertEqual(replayed["alternatives"], result["alternatives"])
 
+    def test_choose_offers_uniform_requirement_before_any_answer(self):
+        definition = AttributeDefinition("share", "sample", "Allow sharing?", 1,
+                                         ("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": key, "name": key, "facts": {"share": "permit"}} for key in ("a", "b")])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._print_line") as output, \
+                patch("tools.licensing_cli._read_line", side_effect=[
+                    "done", "ask share", "mandatory prohibit", "done"]):
+            args = parser().parse_args(["choose"])
+            skipped, _ = choose_command(SimpleNamespace(root=ROOT), args)
+            self.assertEqual(skipped["status"], "no_substantive_answers")
+            self.assertEqual(skipped["optional_requirements"], [{"id": "share", "question": "Allow sharing?"}])
+            self.assertIn("ask share", str(output.call_args_list))
+            result, _ = choose_command(SimpleNamespace(root=ROOT), args)
+            self.assertEqual(result["status"], "no_candidate")
+            self.assertEqual(result["optional_requirements"], [])
+
     def test_choose_explains_when_selected_evidence_cannot_ask_more(self):
         snapshot = KnowledgeSnapshot.from_fixture((AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
