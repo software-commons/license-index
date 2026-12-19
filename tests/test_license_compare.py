@@ -273,6 +273,30 @@ class CompareTests(TestCase):
             self.assertEqual(text.count(topic + "@1"), 2)
         self.assertIn("--attribute contribution-terms", text)
 
+    def test_dense_activity_view_keeps_change_marking_separate_from_notice_content(self):
+        pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
+        topics = ("notice-content", "patent-litigation-termination", "patent-acts",
+                  "contribution-terms", "derivative-boundary", "voluntary-support")
+        pair["context_comparisons"] = [{"topic": k, "classification": "textual_treatment"} for k in topics]
+        for side in ("left", "right"):
+            pair[side]["context_terms"] = [
+                {"topic": k, "statement": side, "conditions": ["when applicable"],
+                 "modality": "conditional", "limitations": [], "sources": [],
+                 "claim": {"id": k, "revision": 1}} for k in topics]
+        rows = {r["attribute_id"]: r for r in pair["rows"]}
+        notice = rows["silent"]
+        notice["left"]["facts"][0]["state"] = "require"
+        notice["right"]["facts"][0]["state"] = "conditional"
+        notice.update(attribute_id="mark_changes", classification="textual_treatment")
+        pair["rows"] = [rows["use"], notice]
+        rows["use"]["attribute_id"] = "patent_grant"
+        summary = _pair_summary(pair)
+        self.assertIn("identify changes", summary)
+        self.assertIn("contribution-terms, derivative-boundary, voluntary-support", summary)
+        self.assertIn("identify changes", _pair_summary(pair, detailed=True))
+        notice["classification"] = "restriction_difference"
+        self.assertIn("identify changes", _pair_summary(pair))
+
     def test_population_checks_include_sparse_editions_and_exclude_unresolved_equivalence(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": key, "facts": {"use": "unresolved"} if key != "a" else {}}
@@ -516,7 +540,7 @@ class CompareTests(TestCase):
                 pair[side]["context_terms"] = [{"topic": "notice-content", "statement": "Notice terms " + side,
                                                "conditions": ["Distribution"], "claim": {"id": side, "revision": 1}}]
             grouped = _pair_summary(pair)
-            self.assertIn("Separate attribution requirements remain open for b.", grouped)
+            self.assertIn("broader attribution question remains open for b.", grouped)
             self.assertEqual(grouped.count("Notice terms"), 2)
             self.assertEqual(grouped.count("Check --attribute carry_notice_attributions"), 1)
 

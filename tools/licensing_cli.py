@@ -1700,13 +1700,16 @@ def _distribution_followup(pair, row, summarize):
     return lines
 
 
+_LEADING_ACTIVITIES = ("patent-litigation-termination", "notice-content", "patent-acts")
+
+
 def _activity_summary(pair, topics, classifications):
     """Prioritize actionable paired evidence and point to narrower findings."""
     paired = [key for key in topics if key in _CONTEXT_QUESTIONS
               and classifications.get(key) == "textual_treatment"]
-    priority = ("patent-litigation-termination", "notice-content", "patent-acts", "contribution-terms")
+    priority = (*_LEADING_ACTIVITIES, "contribution-terms")
     paired.sort(key=lambda key: priority.index(key) if key in priority else len(priority))
-    count = 3 if paired[:3] == list(priority[:3]) else 2
+    count = 3 if tuple(paired[:3]) == _LEADING_ACTIVITIES else 2
     notes = []
     scoped_limits = [set(term.get("limitations", ())) for side in ("left", "right")
                      for term in pair[side].get("context_terms", ()) if term["topic"] in paired[:count]]
@@ -1732,15 +1735,19 @@ def _activity_summary(pair, topics, classifications):
         notes.append("Both editions: " + " ".join(shared))
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
+
+    def topic_index(keys):
+        if len(keys) > 2:
+            return "use --attribute with one of " + ", ".join(keys) + "."
+        return " ".join(f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in keys)
+
     if paired[count:]:
-        notes.append("Also compared in --detailed: " + " ".join(
-            f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in paired[count:]))
+        notes.append("Also compared in --detailed: " + topic_index(paired[count:]))
     for side in ("left", "right"):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
         if single:
-            notes.append(f"Only {pair[side]['name']} assessed here (--detailed): "
-                         + " ".join(f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in single))
+            notes.append(f"Only {pair[side]['name']} assessed here (--detailed): " + topic_index(single))
     if any(k not in _CONTEXT_QUESTIONS or classifications.get(k) == "unresolved" for k in topics):
         notes.append("Use --detailed for other activity-specific terms and gaps.")
     return notes
@@ -1880,8 +1887,9 @@ def _pair_summary(pair, *, detailed=False):
                        if not attribution[s]["facts"] or any(f["state"] in {"unresolved", "not_addressed"}
                                                            for f in attribution[s]["facts"])]
             if unclear:
-                activity_notes.append("Separate attribution requirements remain open for "
-                                      + ", ".join(unclear) + ". Check --attribute carry_notice_attributions.")
+                activity_notes.append("The notice findings above cover specific cases. The broader attribution "
+                                      "question remains open for " + ", ".join(unclear)
+                                      + ". Check --attribute carry_notice_attributions.")
     # Keep short, topic-specific scope limits next to the findings they
     # qualify. Repeated profile-wide caveats remain in the detailed view.
     limit_counts = {}
@@ -2100,7 +2108,8 @@ def _pair_summary(pair, *, detailed=False):
             *_COMPARISON_LABELS, "equivalent_findings"} for r in rows):
         lines.append("This comparison leaves differences in legal effect under matching conditions open.")
     if omitted:
-        lines.append(f"Use --detailed to inspect {omitted} additional comparisons.")
+        noun = "comparison" if omitted == 1 else "comparisons"
+        lines.append(f"Use --detailed to inspect {omitted} additional {noun}.")
     lines.append(f"{gaps} unresolved or missing comparisons. Silence does not establish rights or legal equivalence.")
     return "\n".join(lines)
 
