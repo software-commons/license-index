@@ -107,7 +107,7 @@ def parser():
             sub.add_argument("--assess", metavar="CANONICAL_ID",
                              help="review one edition against your answers, including related open questions")
             sub.add_argument("--consider", nargs=2, metavar=("CANONICAL_ID", "NUMBER"),
-                             help="preview a conditional revision or add-N tie preference without applying it")
+                             help="preview a revision, comma-separated revisions or an add-N tie preference without applying it")
             sub.add_argument("--profile", metavar="CANONICAL_ID",
                              help="inspect attribute evidence cells for one exact active license")
             sub.add_argument("--against", metavar="CANONICAL_ID",

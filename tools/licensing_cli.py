@@ -2279,6 +2279,9 @@ def _format_assessment(report):
         key = action["attribute_id"]
         lines.append(f"To inspect a conditional alternative for {key}, type "
                      f"'consider {candidate['id']} {number}'. It would revise your requirement for all editions.")
+    if len({p["action"]["attribute_id"] for p in view["conditional_revisions"]}) > 1:
+        lines.append(f"To preview several different answers together, type consider {candidate['id']} "
+                     "followed by comma-separated revision numbers. This never accepts the revisions.")
     for preview in view["scope_previews"]:
         key = preview["attribute_id"]
         lines.append(f"Possible scope for {key} on this edition only. No answers changed.")
@@ -2322,7 +2325,11 @@ def _proposal_lines(preview):
     if counts["supported"] == 1 and preview["remaining"] > 1 and not counts["conflict"]:
         lines.append("Only one edition has exact support. The others remain open. "
                     "This answer alone cannot establish a unique recommendation.")
-    projected = preview["projected_result"]
+    return lines + _projected_lines(preview["projected_result"])
+
+
+def _projected_lines(projected):
+    lines = []
     lines.append(f"With your other answers and no further confirmations, "
                 f"{projected['candidate_count']} editions would remain "
                 f"({projected['restored']} restored, {projected['newly_excluded']} newly excluded).")
@@ -2336,6 +2343,30 @@ def _proposal_lines(preview):
         lines.append("One edition would rank first, but the evidence would not support a unique recommendation.")
     lines.append("Your answers are unchanged.")
     return lines
+
+
+def _combined_preview(session, identifier, numbers):
+    parts = numbers.split(",")
+    require(all(p.isascii() and p.isdecimal() and not p.startswith("0") and len(p) <= 9 for p in parts),
+            "use comma-separated displayed revision numbers, for example 1,3")
+    report = session.preview_conditional_revisions(identifier, [int(p) for p in parts])
+    lines = [f"Preview for {identifier} ({report['knowledge_qualification']}). "
+             "Each change would apply to all editions. Review and accept changes individually."]
+    for proposal in report["proposals"]:
+        action = proposal["action"]
+        lines.append(f"  {proposal['number']}. {action['attribute_id']} ({action['strength']})")
+        lines.extend("    " + term for term in action["conditions"])
+        if action["context"]:
+            lines.append("    Scope: " + json.dumps(action["context"], sort_keys=True))
+        if proposal.get("claim"):
+            lines.append("    Evidence: " + json.dumps(proposal["claim"], sort_keys=True))
+    lines.append(f"Edition assessment: {report['prior_tier']} to {report['projected_tier']}.")
+    for key, outcome in report["projected_outcomes"].items():
+        if outcome not in {"skipped", "supported"}:
+            lines.append(f"  {key}: {outcome}")
+    lines.append("A match does not confirm that your work meets the conditions.")
+    lines.extend(_projected_lines(report["projected_result"]))
+    return report, [_terminal_safe_text(line) for line in lines]
 
 
 def _conditional_proposal(session, identifier, number):
@@ -2356,6 +2387,11 @@ def _consider_revision(session, response):
     pieces = response.split()
     require(len(pieces) == 3, "use: consider CANONICAL_ID NUMBER")
     _, identifier, number = pieces
+    if "," in number:
+        _, lines = _combined_preview(session, identifier, number)
+        for line in lines:
+            _print_line(line)
+        return None
     proposal, tied = _conditional_proposal(session, identifier, number)
     action = proposal["action"]
     key = action["attribute_id"]
@@ -2621,6 +2657,9 @@ def choose_command(catalog, args):
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
     if consider is not None:
+        if "," in consider[1]:
+            report, lines = _combined_preview(session, *consider)
+            return report, None if args.json else "\n".join(lines)
         proposal, tied = _conditional_proposal(session, *consider)
         preview = session.preview_conditional_action(proposal["action"])
         report = {"knowledge_revision": snapshot.revision, "knowledge_qualification": snapshot.qualification,

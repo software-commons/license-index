@@ -1384,16 +1384,49 @@ class SelectionSession:
         remaining = self.remaining_ids()
         records = branch._candidate_records(include_evidence=False, summary=True)
         outcomes = Counter(item["evaluations"][key]["outcome"] for item in records if item["id"] in remaining)
+        return {"attribute_id": key, "remaining": len(remaining),
+                "projected_result": self._projected_ranking(branch, records, remaining),
+                "outcomes": {kind: outcomes[kind] for kind in sorted(_OUTCOMES)}}
+
+    @staticmethod
+    def _projected_ranking(branch, records, remaining):
         eligible, uncertain, _, recommended, top_count, status = branch._ranking(records, branch._active_answers())
         after = {item["id"] for item in eligible}
-        return {"attribute_id": key, "remaining": len(remaining),
-                "projected_result": {
-                    "status": status, "candidate_count": len(after),
-                    "restored": len(after - remaining), "newly_excluded": len(remaining - after),
-                    "top_evidence_tie_count": top_count, "uncertain_alternatives_count": len(uncertain),
-                    "recommended_id": recommended["id"] if recommended else None,
-                },
-                "outcomes": {kind: outcomes[kind] for kind in sorted(_OUTCOMES)}}
+        return {"status": status, "candidate_count": len(after),
+                "restored": len(after - remaining), "newly_excluded": len(remaining - after),
+                "top_evidence_tie_count": top_count, "uncertain_alternatives_count": len(uncertain),
+                "recommended_id": recommended["id"] if recommended else None}
+
+    def preview_conditional_revisions(self, candidate_id, numbers):
+        """Preview an explicit set of displayed alternatives. Never accept them as a group."""
+        view = self.assess_candidate(candidate_id)
+        menu = view["conditional_revisions"]
+        require(isinstance(numbers, (list, tuple)) and len(numbers) >= 2
+                and all(type(n) is int and 1 <= n <= len(menu) for n in numbers),
+                "choose two or more displayed revision numbers")
+        proposals = [{"number": n, **menu[n - 1]} for n in sorted(numbers)]
+        keys = {p["action"]["attribute_id"] for p in proposals}
+        require(len(keys) == len(proposals), "choose only one alternative per answer")
+        branch = SelectionSession(self.snapshot)
+        branch.answers = deepcopy(self.answers)
+        branch.context_skips = self.context_skips.copy()
+        active = self._active_answers()
+        for proposal in proposals:
+            action = proposal["action"]
+            key = action["attribute_id"]
+            branch.revise(key, "conditional", strength=action["strength"],
+                          conditions=action["conditions"], context=action["context"])
+            require(branch._active_answers().keys() == active.keys(),
+                    "these revisions change the active questions; inspect them separately")
+        records = branch._candidate_records(include_evidence=False, summary=True)
+        projected = next(item for item in records if item["id"] == candidate_id)
+        outcomes = {k: v["outcome"] for k, v in projected["evaluations"].items()}
+        require(all(outcomes[k] == "supported" for k in keys), "combined terms no longer match this edition")
+        return {"candidate_id": candidate_id, "proposals": proposals,
+                "knowledge_revision": self.snapshot.revision, "knowledge_qualification": self.snapshot.qualification,
+                "assumes_no_further_confirmations": True, "prior_tier": view["candidate"]["tier"],
+                "projected_tier": projected["tier"], "projected_outcomes": outcomes,
+                "projected_result": self._projected_ranking(branch, records, self.remaining_ids())}
 
     def _revision_menu(self, candidate, active, evaluations):
         """Keep the proposal numbers in tie previews and 'consider' identical."""

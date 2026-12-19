@@ -156,6 +156,19 @@ Use the current revision number from `--assess` or the `add-N` shown for a tied 
 Numbers can change after a revision. Omit `--json` for a readable summary.
 The command exits without prompting or writing a session.
 
+To see how several revisions interact, select their current numbers from
+one assessment. For example, if options 1 and 3 concern different answers,
+type `consider CANONICAL_ID 1,3` or use
+`choose --policy PATH --resume saved.json --consider CANONICAL_ID 1,3 --json`.
+The preview shows the exact terms, scope and evidence for each proposal,
+the edition's projected assessment and the overall ranking. Each proposed
+revision keeps its original strength and applies across all editions.
+The preview rejects competing alternatives for one answer, changes to the
+active questions and `add-N` preferences. It cannot accept a group of terms.
+To make a change, review one revision at a time and check the current
+numbers again after each change. The session API provides the same preview
+through `preview_conditional_revisions(candidate_id, [1, 3])`.
+
 During Generate, type `compare MIT` or run
 `license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
 To inspect one active decision, type `compare MIT redistribute_binary` or

@@ -2146,6 +2146,37 @@ class LicensingCliTests(unittest.TestCase):
                 self.assertEqual(preview["evaluations"][side]["outcome"], actual["outcome"])
         self.assertEqual(session.result(), result)
 
+    def test_combined_consider_is_read_only_and_preserves_individual_strengths(self):
+        from tools.licensing_cli import _consider_revision
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("permit", "conditional", "no_preference")) for k in ("use", "copy"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "a", "name": "A", "facts": {
+                key: {"state": "permit", "conditions": ["Notice for " + key]} for key in ("use", "copy")}},
+            {"id": "b", "name": "B", "facts": {}}])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        session.answer("copy", "permit", strength="preference")
+        before = session.checkpoint()
+        with patch("tools.licensing_cli._read_line", side_effect=AssertionError("unexpected confirmation")), \
+                patch("tools.licensing_cli._print_line") as output:
+            self.assertIsNone(_consider_revision(session, "consider a 2,1"))
+            self.assertIn("Your answers are unchanged", str(output.call_args_list))
+            for bad in ("1,1", "add-1,2", "1,", "1,3", "0,1"):
+                with self.assertRaises(DataError):
+                    _consider_revision(session, "consider a " + bad)
+        args = parser().parse_args(["choose", "--resume", "saved.json", "--consider", "a", "1,2", "--json"])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._licensing_json", return_value=before):
+            report, human = choose_command(SimpleNamespace(root=ROOT), args)
+        self.assertIsNone(human)
+        self.assertEqual(report, session.preview_conditional_revisions("a", [2, 1]))
+        self.assertEqual(report["projected_tier"], "demonstrated")
+        self.assertEqual(report["projected_result"]["status"], "supported_with_uncertainty")
+        self.assertIsNone(report["projected_result"]["recommended_id"])
+        self.assertEqual([p["action"]["strength"] for p in report["proposals"]], ["mandatory", "preference"])
+        self.assertEqual(before, session.checkpoint())
+
     def test_consider_requires_explicit_revision_and_preserves_strength(self):
         definition = AttributeDefinition("use", "sample", "Allow use?", 1,
                                          ("permit", "conditional", "prohibit", "no_preference"))

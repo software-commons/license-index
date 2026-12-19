@@ -55,6 +55,8 @@ partial assessment or no recorded finding.
 In a saved Choose interview, preview how a conditional answer would change
 the ranking with `choose --policy PATH --resume saved.json --consider ID NUMBER`.
 Use the number from the current assessment or `add-N` from a tie comparison.
+To preview multiple revisions for different answers, use a comma-separated
+list such as `--consider ID 1,3`. Accept each change separately in the interview.
 The preview leaves the interview unchanged.
 
 Compare, Choose and Generate share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.
