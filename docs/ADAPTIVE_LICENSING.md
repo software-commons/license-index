@@ -157,6 +157,14 @@ covered by a broader grant. The comparison leaves skipped answers intact.
 An explicit permission appears once in `decisions`. An intent-only draft
 has no additional rendered permissions.
 
+When a draft has been rendered, `other_edition_terms` lists topics with a
+recorded permission, duty, prohibition or conditional term in the existing
+edition outside those comparison rows. For example, if you skipped source
+delivery, try `compare GPL-3.0-only source_disclosure` to inspect the
+existing edition's findings, conditions, limits and references. Each such
+topic is marked `unassessed_draft_effect`. This does not mean the draft
+removes the duty or that the existing term applies to your project.
+
 Each decision includes a general `comparison` and a `draft_scope_comparison`
 using the exact context of the draft. For example, a general match may
 remain unknown for a specified jurisdiction. Inspect `unmatched_draft_dimensions`

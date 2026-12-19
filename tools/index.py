@@ -122,7 +122,7 @@ def parser():
             sub.add_argument("--compare-profile", metavar="LICENSE",
                              help="compare intent and available rendered clauses with an active edition by ID or alias")
             sub.add_argument("--compare-attribute", metavar="ID",
-                             help="focus --compare-profile on one active decision or additional rendered permission")
+                             help="focus --compare-profile on one decision, rendered permission or other edition term")
             sub.add_argument("--find-terms", nargs="+", metavar="ATTRIBUTE",
                              help="inspect licenses sharing only the specified draft decision labels")
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")

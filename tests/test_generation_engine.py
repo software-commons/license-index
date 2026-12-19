@@ -530,6 +530,39 @@ class GenerationCoverageTests(unittest.TestCase):
                              (["jurisdiction"] if "jurisdiction" in context else ["material"])
                              if expected == "unknown" else [])
 
+    def test_existing_terms_outside_draft_choices_never_become_omissions_or_answers(self):
+        from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "one", "name": "One", "facts": {
+                "usage": "permit", "commercial_use": "not_addressed", "warranty": [
+                    {"state": "require", "statement": "Use this notice.", "conditions": ["If shared."]},
+                    {"state": "unresolved", "statement": "Other circumstances remain open."}]}}
+        ], revision=REVISION)
+        current = GenerationSession(snapshot, library(), allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        self.assertFalse(current.compare_profile("one")["other_edition_terms"])
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        before = current.package()
+        report = current.compare_profile("one")
+        other, = report["other_edition_terms"]
+        self.assertEqual(other["attribute_id"], "warranty")
+        self.assertEqual(other["comparison"], "unassessed_draft_effect")
+        self.assertNotIn("draft_decision", other)
+        self.assertEqual(len(other["facts"]), 2)
+        self.assertIn("--compare-attribute ID: warranty", _format_generation_profile(report))
+        focus = _focus_generation_profile(report, "warranty")
+        self.assertFalse(focus["decisions"] or focus["additional_permissions"])
+        text = _format_generation_profile(focus)
+        for expected in ("unassessed", "If shared.", "Use this notice.", "Other circumstances remain open."):
+            self.assertIn(expected, text)
+        self.assertNotIn("Draft wording from LICENSE", text)
+        self.assertFalse(_focus_generation_profile(report, "usage")["other_edition_terms"])
+        with self.assertRaises(DataError):
+            _focus_generation_profile(report, "commercial_use")
+        self.assertEqual(before, current.package())
+
     def test_comparison_ranges_use_exact_utf8_with_internal_paragraphs_and_substitutions(self):
         from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
         first = "Café.\n\nUse the sample."
