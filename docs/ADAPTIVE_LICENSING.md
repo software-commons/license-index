@@ -4,6 +4,17 @@
 
 ## Compare two editions
 
+For a generated draft, inspect one topic at a time with
+`generate --resume draft.json --policy PATH --compare-profile Apache-2.0 --compare-attribute commercial_use --legal`
+or type `compare-legal Apache-2.0 commercial_use` during generation.
+Append `--json` to the command for `profile_comparison.legal.draft` and
+`profile_comparison.legal.edition`. Passage ranges use UTF-8 byte offsets
+with the end excluded. The terminal wraps text to fit the columns.
+The draft column uses the actual rendered clauses and stays empty for
+intent-only decisions and topics without a linked clause. The edition
+column uses the same local rights and source checks as standalone Compare.
+Neither a missing passage nor similar wording establishes equivalent rights.
+
 When Choose suggests an unanswered conditional preference in `compare tied`,
 the counts describe that one answer across all current leaders, before
 reranking. A single matching edition can reflect the exact wording of its

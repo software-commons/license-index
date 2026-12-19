@@ -3156,6 +3156,18 @@ class LicensingCliTests(unittest.TestCase):
             self.assertIn("Showing reinstatement_after_cure only", text)
             self.assertIn("Intent only. No license text was generated.", text)
             self.assertNotIn("cover the whole package", text)
+            legal = parser().parse_args(["generate", "--answers", "choices.json", "--legal",
+                                         "--compare-profile", "partial",
+                                         "--compare-attribute", "reinstatement_after_cure"])
+            checked, display = generate_command(SimpleNamespace(root=ROOT, packaged={}), legal)
+            comparison = checked.pop("profile_comparison")
+            self.assertEqual(checked, plain)
+            self.assertEqual(comparison["legal"]["draft"]["excerpt_status"], "intent_only")
+            self.assertIn("No license text was generated", display)
+            self.assertIn("legal effect unassessed", display)
+            legal.compare_attribute = None
+            with self.assertRaisesRegex(DataError, "--legal requires"):
+                generate_command(SimpleNamespace(root=ROOT), legal)
             focused.compare_attribute = "unknown"
             with self.assertRaisesRegex(DataError, "no explicit active"):
                 generate_command(SimpleNamespace(root=ROOT), focused)

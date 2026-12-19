@@ -2154,11 +2154,11 @@ def _cell_references(cell):
     return sources
 
 
-def _comparison_passages(catalog, pair):
+def _publisher_passages(catalog, pair, rows, sides):
     """Match exact citation ranges against admitted, locally packaged publisher bytes."""
     texts = {}
     unavailable = {}
-    for side in ("left", "right"):
+    for side in sides:
         view = pair[side]
         labels = view.get("identifiers", [view["name"]])
         if view.get("compared_as") in labels:
@@ -2178,16 +2178,9 @@ def _comparison_passages(catalog, pair):
                     texts[side] = raw, package
                     break
                 unavailable[side] = "unsupported_representation"
-    rows = list(pair["rows"])
-    contexts = {}
-    for field, key in (("version_elections", "version_election_legal"), ("context_terms", "context_legal")):
-        pair.pop(key, None)
-        if not pair.get("focused_attribute") and any(pair[s].get(field) for s in ("left", "right")):
-            contexts[key] = {s: {"facts": pair[s].get(field, [])} for s in ("left", "right")}
-            rows.append(contexts[key])
     for row in rows:
         row["legal"] = {}
-        for side in ("left", "right"):
+        for side in sides:
             cell = row[side]
             sources = _cell_references(cell)
             passages = []
@@ -2221,6 +2214,17 @@ def _comparison_passages(catalog, pair):
                       "verified" if passages else "no_reference" if not sources else
                       unavailable[side] if side not in texts else "no_verified_subrange")
             row["legal"][side] = {"references": sources, "passages": passages, "excerpt_status": status}
+
+
+def _comparison_passages(catalog, pair):
+    rows = list(pair["rows"])
+    contexts = {}
+    for field, key in (("version_elections", "version_election_legal"), ("context_terms", "context_legal")):
+        pair.pop(key, None)
+        if not pair.get("focused_attribute") and any(pair[s].get(field) for s in ("left", "right")):
+            contexts[key] = {s: {"facts": pair[s].get(field, [])} for s in ("left", "right")}
+            rows.append(contexts[key])
+    _publisher_passages(catalog, pair, rows, ("left", "right"))
     for key, context in contexts.items():
         pair[key] = context["legal"]
 
@@ -2258,7 +2262,9 @@ def _legal_view(pair):
     if pair["same_edition"] and not focused:
         return _pair_summary(pair)
     lines = [f"Original passages · {pair['knowledge_qualification']}",
-             "Only locally verified publisher passages are shown. See the full text for surrounding terms."]
+             ("Draft excerpts show linked clauses. Publisher excerpts require verified local text."
+              if pair.get("draft_comparison") else "Only locally verified publisher passages are shown.")
+             + " See the full text for surrounding terms."]
     excerpts = {}
     citations = {}
     if "version_election_legal" in pair:
@@ -2294,6 +2300,8 @@ def _legal_view(pair):
                 column.extend(entry["text"].splitlines())
             if not cell["passages"]:
                 column.append({
+                    "intent_only": "Intent only. No license text was generated.",
+                    "no_linked_clause": "No clause linked to this topic. The draft's effect remains open.",
                     "unassessed": "No assessment for this topic. Its effect remains unknown.",
                     "no_reference": "No source reference for this topic.",
                     "no_packaged_text": "No publisher text packaged for this identifier.",
@@ -2321,7 +2329,7 @@ def _legal_view(pair):
                 column.append("See references " + ", ".join(repeated) + ".")
             columns.append([piece for line in column for piece in wrap(line, 52) or [""]])
         lines.extend(f"{a:<52} | {b}" for a, b in zip_longest(*columns, fillvalue=""))
-    if not excerpts and not citations:
+    if not excerpts and not citations and not pair.get("draft_comparison"):
         lines.append("No differing passages with source references available.")
         kinds = {row["classification"] for row in pair["rows"]}
         kinds.update(item["classification"] for item in pair.get("context_comparisons", ()))
@@ -3505,6 +3513,34 @@ def _focus_generation_profile(report, attribute):
             "total_decisions": len(report["decisions"])}
 
 
+def _attach_generation_passages(catalog, report, identifier):
+    """Align one focused edition cell with clauses bound to the rendered LICENSE."""
+    topic = report.get("focused_context") or report.get("focused_attribute")
+    require(topic, "draft passages require a focused comparison")
+    if report.get("focused_context"):
+        cell = {"facts": [t for field in ("context_terms", "version_elections")
+                          for t in report.get(field, ()) if t["topic"] == topic]}
+    else:
+        cell, = [r for field in ("decisions", "additional_permissions", "other_edition_terms",
+                                 "other_edition_observations") for r in report.get(field, ())]
+    alias = next((v for v in report["identifiers"] if v.casefold() == identifier.casefold()), None)
+    row = {"right": cell}
+    _publisher_passages(catalog, {"right": {**report, "compared_as": alias},
+                                  "knowledge_qualification": report["knowledge_qualification"]},
+                        [row], ("right",))
+    linked = set(cell.get("rendered_clauses", ()))
+    excerpts = []
+    for unit in report["draft_evidence"]:
+        if unit["id"] in linked:
+            excerpts.append({**unit["license_utf8_range"], "document_sha256": report["license_sha256"],
+                             "source": f"LICENSE {unit['id']}@{unit['version']}",
+                             "text": unit["rendered_text"], "sha256": unit["rendered_sha256"]})
+    require(len(excerpts) == len(linked), "missing linked draft evidence")
+    status = "verified" if excerpts else "no_linked_clause" if report["license_sha256"] else "intent_only"
+    report["legal"] = {"draft": {"excerpt_status": status, "passages": excerpts, "references": []},
+                       "edition": row["legal"]["right"]}
+
+
 def _format_generation_profile(comparison):
     view = _terminal_safe_data(comparison)
     lines = [f"Draft comparison with {view['name']} [{view['candidate_id']}]",
@@ -3512,6 +3548,23 @@ def _format_generation_profile(comparison):
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
+    if "legal" in view:
+        topic = view.get("focused_attribute") or view["focused_context"]
+        for side, cell in view["legal"].items():
+            for safe, original in zip(cell["passages"], comparison["legal"][side]["passages"], strict=True):
+                safe["text"] = _terminal_safe_text(original["text"], preserve_newlines=True)
+        if view.get("license_sha256"):
+            lines.append(f"Rendered LICENSE SHA-256 {view['license_sha256']}")
+        if view.get("additional_permissions"):
+            lines.append("The grant includes this permission even though you did not request it separately.")
+        lines.append(view["effect_limit"])
+        lines.append(_legal_view({
+            "draft_comparison": True, "same_edition": False, "focused_attribute": topic,
+            "knowledge_qualification": view["knowledge_qualification"],
+            "left": {"name": "Generated draft"}, "right": {"name": view["name"]},
+            "rows": [{"attribute_id": topic, "classification": "legal effect unassessed",
+                      "legal": {"left": view["legal"]["draft"], "right": view["legal"]["edition"]}}]}))
+        return "\n".join(lines)
     if view.get("focused_context"):
         topic = view["focused_context"]
         classification = view["context_comparisons"][0]["classification"]
@@ -3689,6 +3742,9 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     expected = getattr(args, "expect_sha256", None)
     compare_id = getattr(args, "compare_profile", None)
     compare_attribute = getattr(args, "compare_attribute", None)
+    legal = getattr(args, "legal", False)
+    require(not legal or (compare_id and compare_attribute),
+            "--legal requires --compare-profile and --compare-attribute")
     require(compare_attribute is None or compare_id is not None, "--compare-attribute requires --compare-profile")
     if compare_id is not None:
         compare_id = _edition_id(SelectionSession(snapshot), compare_id)
@@ -3761,6 +3817,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
         _print_line("Use 'profiles' to find editions or 'compare ID [ATTRIBUTE]' "
                     "to review all decisions or one topic.")
+        _print_line("Use 'compare-legal ID ATTRIBUTE' to inspect available passages.")
         _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
@@ -3846,13 +3903,17 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                         _print_line("No suggestions yet. Choose a term or an explicit omission to search for editions.")
                     _print_line("You can still type 'compare CANONICAL_ID'.")
                 return True
-            if response.startswith("compare "):
+            if response.startswith(("compare ", "compare-legal ")):
                 try:
                     args_compare = response.split()
+                    passages = args_compare[0] == "compare-legal"
+                    require(not passages or len(args_compare) == 3, "use: compare-legal ID ATTRIBUTE")
                     require(len(args_compare) in (2, 3), "use: compare ID [ATTRIBUTE]")
                     report = session.compare_profile(_edition_id(SelectionSession(snapshot), args_compare[1]))
                     if len(args_compare) == 3:
                         report = _focus_generation_profile(report, args_compare[2])
+                    if passages:
+                        _attach_generation_passages(catalog, report, args_compare[1])
                     _attach_text_options(catalog, report, provenance)
                 except DataError as error:
                     _print_line("Cannot compare: " + str(error))
@@ -4002,6 +4063,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     if compare_id is not None:
         result["profile_comparison"] = _focus_generation_profile(
             session._compare_package(compare_id, package), compare_attribute)
+        if legal:
+            _attach_generation_passages(catalog, result["profile_comparison"], args.compare_profile)
         _attach_text_options(catalog, result["profile_comparison"], provenance)
     if args.write:
         target = args.archive if args.archive is not None else args.output

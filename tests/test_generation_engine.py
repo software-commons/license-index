@@ -262,6 +262,14 @@ class InherentPermissionTests(unittest.TestCase):
             self.assertNotIn("Draft wording from LICENSE", _format_generation_profile(report))
             self.assertIn(f"in draft scope [{expected}]", text)
             self.assertNotIn("Draft: permit", text)
+            from tools.licensing_cli import _attach_generation_passages
+            from types import SimpleNamespace
+            _attach_generation_passages(SimpleNamespace(packaged={}), focus, identifier)
+            excerpt, = focus["legal"]["draft"]["passages"]
+            self.assertEqual(excerpt["text"].encode(),
+                             before["LICENSE"].encode()[excerpt["start"]:excerpt["end"]])
+            self.assertIn("legal effect unassessed", _format_generation_profile(focus))
+            self.assertNotIn("legal", report)
         self.assertEqual(before, current.package())
         current.revise("category:commercial", "specify")
         current.answer("commercial_use", "permit")

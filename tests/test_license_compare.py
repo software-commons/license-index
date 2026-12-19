@@ -209,6 +209,31 @@ class CompareTests(TestCase):
             with self.assertRaisesRegex(DataError, "rights"):
                 _comparison_passages(catalog, pair)
 
+    def test_generate_passages_resolve_the_requested_variant_and_preserve_gaps(self):
+        from tools.licensing_cli import _attach_generation_passages
+        catalog = Catalog(ROOT)
+        identifier = "PolyForm-Noncommercial-1.0.0"
+        raw, package = catalog.text(catalog.resolve(identifier))
+        ref = {"start": 992, "end": 1347, "sha256": sha256(raw[992:1347]).hexdigest()}
+        report = {"focused_attribute": "use", "name": "example", "knowledge_qualification": "synthetic",
+                  "identifiers": [identifier, "other"], "draft_evidence": [], "license_sha256": None,
+                  "decisions": [{"attribute_id": "use", "facts": [{"sources": [
+                      {"basis": {"kind": "source"}, "citation": ref}]}]}]}
+        _attach_generation_passages(catalog, report, "canonical")
+        self.assertEqual(report["legal"]["edition"]["excerpt_status"], "ambiguous_identifier")
+        _attach_generation_passages(catalog, report, identifier.lower())
+        self.assertEqual(report["legal"]["draft"]["excerpt_status"], "intent_only")
+        passage, = report["legal"]["edition"]["passages"]
+        self.assertEqual(passage["text"].encode(), raw[992:1347])
+        self.assertEqual(passage["rights"], package["rights"])
+        ref["sha256"] = "0" * 64
+        _attach_generation_passages(catalog, report, identifier)
+        self.assertEqual(report["legal"]["edition"]["excerpt_status"], "no_verified_subrange")
+        self.assertFalse(report["legal"]["edition"]["passages"])
+        with patch.dict(catalog.packaged[identifier], rights_sha256="0" * 64):
+            with self.assertRaisesRegex(DataError, "rights"):
+                _attach_generation_passages(catalog, report, identifier)
+
     def test_pair_classification_and_symmetry(self):
         session = SelectionSession(self.snapshot)
         session.answer("use", "permit", strength="mandatory")

@@ -49,6 +49,10 @@ ID, then pass it to `--attribute` to inspect just that activity. A topic
 can appear for only one edition. The other edition remains unresolved.
 
 During Generate, use `compare MIT` to check your draft against MIT.
+Type `compare-legal MIT commercial_use` to read any linked draft clause
+beside available publisher wording. For a saved draft, use
+`generate --resume draft.json --policy PATH --compare-profile MIT --compare-attribute commercial_use --legal`.
+An empty column explains which evidence is unavailable.
 If the rendered grant includes a permission you skipped, Compare shows
 it separately from your answers. Use `compare MIT hosted_service_use`
 to inspect that permission when the grant includes it.
