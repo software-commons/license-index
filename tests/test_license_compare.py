@@ -202,6 +202,25 @@ class CompareTests(TestCase):
         self.assertIn("different circumstances", text)
         self.assertIn("legal effect under matching conditions open", text)
 
+    def test_activity_summary_preserves_limits_and_labels_deferred_and_single_topics(self):
+        from tools.licensing_cli import _activity_summary
+        topics = ["contribution-terms", "derivative-boundary", "patent-litigation-termination", "voluntary-support"]
+        classes = dict.fromkeys(topics, "textual_treatment")
+        classes["derivative-boundary"] = "insufficient_evidence"
+        pair = {side: {"name": side, "context_terms": [
+            {"topic": key, "claim": {"id": key, "revision": 1}, "statement": key,
+             "conditions": ["trigger"], "limitations": ["Shared caveat", side + " " + key]}
+            for key in topics if side == "left" or key != "derivative-boundary"]}
+            for side in ("left", "right")}
+        text = "\n".join(_activity_summary(pair, topics, classes))
+        self.assertTrue(text.startswith("Before filing"))
+        self.assertIn("right patent-litigation-termination", text)
+        self.assertEqual(text.count("Shared caveat"), 1)
+        self.assertIn("Only left assessed here", text)
+        self.assertIn("Also compared in --detailed", text)
+        self.assertIn("support or warranties", text)
+        self.assertNotIn("voluntary-support@1", text)
+
     def test_population_checks_include_sparse_editions_and_exclude_unresolved_equivalence(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": key, "facts": {"use": "unresolved"} if key != "a" else {}}

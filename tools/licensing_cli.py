@@ -1690,6 +1690,50 @@ def _distribution_followup(pair, row, summarize):
     return lines
 
 
+def _activity_summary(pair, topics, classifications):
+    """Prioritize actionable paired evidence and point to narrower findings."""
+    paired = [key for key in topics if key in _CONTEXT_QUESTIONS
+              and classifications.get(key) == "textual_treatment"]
+    priority = ("patent-litigation-termination", "contribution-terms")
+    paired.sort(key=lambda key: priority.index(key) if key in priority else len(priority))
+    notes = []
+    scoped_limits = [set(term.get("limitations", ())) for side in ("left", "right")
+                     for term in pair[side].get("context_terms", ()) if term["topic"] in paired[:2]]
+    common = set.intersection(*scoped_limits) if scoped_limits else set()
+    shared = []
+    omission = False
+    for topic in paired[:2]:
+        notes.append(_CONTEXT_QUESTIONS[topic])
+        for side in ("left", "right"):
+            for term in pair[side]["context_terms"]:
+                if term["topic"] != topic:
+                    continue
+                ref = term["claim"]
+                omission |= term.get("predicate") == "explicit-absence"
+                notes.append(f"  {pair[side]['name']} — {term['statement']} "
+                             f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
+                if topic in (*priority, "voluntary-support"):
+                    limits = [text for text in term["limitations"] if text not in common]
+                    shared.extend(text for text in term["limitations"] if text in common and text not in shared)
+                    if limits:
+                        notes.append("    " + " ".join(limits))
+    if shared:
+        notes.append("Both editions: " + " ".join(shared))
+    if omission:
+        notes.append("The wording alone does not resolve the legal effect of an omission.")
+    if paired[2:]:
+        notes.append("Also compared in --detailed: " + " ".join(_CONTEXT_QUESTIONS[k] for k in paired[2:]))
+    for side in ("left", "right"):
+        single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
+                  and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
+        if single:
+            notes.append(f"Only {pair[side]['name']} assessed here (--detailed): "
+                         + " ".join(_CONTEXT_QUESTIONS[k] for k in single))
+    if any(k not in _CONTEXT_QUESTIONS or classifications.get(k) == "unresolved" for k in topics):
+        notes.append("Use --detailed for other activity-specific terms and gaps.")
+    return notes
+
+
 def _pair_summary(pair, *, detailed=False):
     focused = pair.get("focused_attribute")
     detailed = detailed or focused is not None
@@ -1712,27 +1756,11 @@ def _pair_summary(pair, *, detailed=False):
             topics = sorted({t["topic"] for s in ("left", "right") for t in pair[s].get("context_terms", ())
                              if classifications.get(t["topic"]) != "equivalent_findings"})
             if topics:
-                notes = lines if detailed else activity_notes
-                notes.append("Additional terms depend on the activity. A missing finding leaves the other "
-                             "license unresolved on that point.")
                 if not detailed:
-                    for topic in topics:
-                        if topic not in _CONTEXT_QUESTIONS or classifications.get(topic) != "textual_treatment":
-                            continue
-                        notes.append(_CONTEXT_QUESTIONS[topic])
-                        for side in ("left", "right"):
-                            for term in pair[side]["context_terms"]:
-                                if term["topic"] == topic:
-                                    ref = term["claim"]
-                                    notes.append(f"  {pair[side]['name']} — {term['statement']} "
-                                                 f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
-                                    if topic in {"patent-litigation-termination", "contribution-terms", "voluntary-support"}:
-                                        notes.append("    " + " ".join(term["limitations"]))
-                        if any(t.get("predicate") == "explicit-absence" for side in ("left", "right")
-                               for t in pair[side]["context_terms"] if t["topic"] == topic):
-                            notes.append("The wording alone does not resolve the legal effect of an omission.")
-                    notes.append("Use --detailed for activity-specific terms and their limits.")
+                    activity_notes.extend(_activity_summary(pair, topics, classifications))
                 else:
+                    lines.append("Additional terms depend on the activity. A missing finding leaves the other "
+                                 "license unresolved on that point.")
                     for topic in topics:
                         if topic in _CONTEXT_QUESTIONS:
                             lines.append(_CONTEXT_QUESTIONS[topic])
