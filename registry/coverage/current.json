@@ -83,10 +83,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 721,
-      "recorded_independently_reviewed_claims": 513,
-      "recorded_invalidated_claim_revisions": 205,
-      "selected_claims": 412,
+      "recorded_claim_revisions": 742,
+      "recorded_independently_reviewed_claims": 528,
+      "recorded_invalidated_claim_revisions": 211,
+      "selected_claims": 427,
       "status": "qualified-selection"
     },
     "research": {
@@ -107,11 +107,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-28T08:32:11Z (UTC). The retained SPDX manifest pins the census population.",
+  "method": "Reconcile the exact upstream inventory and artifacts. Count discovery dispositions, text, installation, recorded reviews, and selection separately. Record provisional dimension states, scenarios, and an exact digest of the dimension assessments. The discovery census cutoff is 2026-11-25. The separate SCES qualification research cutoff is 2026-11-28T11:19:22Z (UTC). The retained SPDX manifest pins the census population.",
   "predecessor": {
-    "commit": "992332b89a303363a30fe161543b8d68e7e925f4",
-    "sha256": "20e9e121d7fda2c0a884df20b598392d097284d7801474c3ff86bd8343880379",
-    "snapshot": "registry/coverage/snapshots/2026-11-28-historical-reference-provisions.json"
+    "commit": "271578957d321eb310b0ec1f7bc00a00486ff5ac",
+    "sha256": "bfbe18badf99e0ca41eebe80d6ee0637fc93f2bcfbf557bee0a75222d69b3d79",
+    "snapshot": "registry/coverage/snapshots/2026-11-29-aswf-man-pages-issuer-trial-agent-1.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -189,10 +189,11 @@
       "Admit the four Linux man-pages notice references and their exact SPDX licenseText correspondences.",
       "Admit MPL and NPL 1.0 and 1.1 as separate historical references and select their scoped SPDX edition correspondences.",
       "Select eleven audited provisions for the four historical Mozilla and Netscape publisher references.",
-      "Record the ASWF project-reported approval dates and three revision-specific man-pages notice comparisons."
+      "Record the ASWF project-reported approval dates and three revision-specific man-pages notice comparisons.",
+      "Retain the separately reviewed LPPL publisher texts, document-copy provisions and application notices for five editions in the isolated trial."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-11-29-aswf-man-pages-issuer-trial-agent-1.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-19-lppl-editions-queue-trial.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
