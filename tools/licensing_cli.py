@@ -1318,16 +1318,28 @@ def _contrast_priority(row):
     return 4
 
 
+def _comparison_premise(fact, labels):
+    return (fact["state"], fact.get("projection", {}).get("source_predicate"),
+            _edition_words(labels, fact["statement"]),
+            [_edition_words(labels, value) for value in fact["limitations"]])
+
+
 def _extra_conditions(pair, row):
     """Find a strict superset of documented conditions for a single aligned observation."""
     if row.get("comparison") != "different_conditions":
         return None
     conditions = {}
+    premises = []
     for side in ("left", "right"):
         facts = row[side]["facts"]
         if len(facts) != 1:
             return None
-        conditions[side] = {_edition_words(pair[side]["identifiers"], value): value for value in facts[0]["conditions"]}
+        fact, labels = facts[0], pair[side]["identifiers"]
+        premises.append(_comparison_premise(fact, labels))
+        conditions[side] = {_edition_words(labels, value): value for value in fact["conditions"]}
+    # A longer list of conditions does not explain a change in the underlying finding.
+    if premises[0] != premises[1]:
+        return None
     for more, less in (("left", "right"), ("right", "left")):
         if conditions[less] and conditions[more].keys() > conditions[less].keys():
             return more, [value for words, value in conditions[more].items() if words not in conditions[less]]
@@ -1345,9 +1357,7 @@ def _only_edition_labels(pair, row):
         if len(labels) != 1 or not labels[0] or len(facts) != 1:
             return False
         fact = facts[0]
-        values.append((fact["state"], fact.get("projection", {}).get("source_predicate"),
-                       _edition_words(labels, fact["statement"]),
-                       [_edition_words(labels, value) for value in fact["limitations"]],
+        values.append((_comparison_premise(fact, labels),
                        [_edition_words(labels, value) for value in fact["conditions"]]))
     return values[0] == values[1]
 
@@ -1545,8 +1555,16 @@ def _pair_summary(pair, *, detailed=False):
                                "inapplicable": " (outside scope)"}.get(fact["state"], "")
                     lines.append(f"  {name}{caution} — {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
-                    if key in {"copyright_grant", "redistribute_binary"}:
+                    if (key in {"copyright_grant", "redistribute_binary"}
+                            or row.get("comparison") == "different_conditions"):
                         terms = tuple(term for term in fact["conditions"] if term not in fact["statement"])
+                        if (row.get("comparison") == "different_conditions"
+                                and len(row["left"]["facts"]) == len(row["right"]["facts"]) == 1):
+                            other = "right" if side == "left" else "left"
+                            common = {_edition_words(pair[other]["identifiers"], term)
+                                      for term in row[other]["facts"][0]["conditions"]}
+                            terms = tuple(term for term in terms
+                                          if _edition_words(pair[side]["identifiers"], term) not in common)
                         if terms and sum(map(len, terms)) <= 440:
                             if (side, terms) in shown_terms:
                                 lines.append(f"    Same recorded conditions as for {shown_terms[side, terms]}.")

@@ -240,6 +240,21 @@ class CompareTests(TestCase):
             self.assertNotIn("with notice", text)
             self.assertIn("with notice", _pair_summary(pair, detailed=True))
 
+    def test_extra_condition_does_not_hide_a_different_grant(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+            {"id": key, "name": key, "facts": {"terms": {
+                "state": "conditional", "statement": grant, "conditions": ["Keep notice.", *extra]}}}
+            for key, grant, extra in (("a", "Copy the source.", []),
+                                      ("b", "Copy the binary.", ["Include instructions."]))])
+        session = SelectionSession(snapshot)
+        for ids in (("a", "b"), ("b", "a")):
+            text = _pair_summary(session.compare_profiles(*ids))
+            for value in ("Copy the source.", "Copy the binary.", "Include instructions."):
+                self.assertIn(value, text)
+            self.assertNotIn("Additional recorded condition", text)
+            self.assertNotIn("Keep notice.", text)
+            self.assertIn("Keep notice.", _pair_summary(session.compare_profiles(*ids), detailed=True))
+
     def test_remaining_pair_reflects_preferences_and_exclusions(self):
         with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):
             args = parser().parse_args(["choose", "--answers", "input.json", "--compare", "a", "b", "--json"])
