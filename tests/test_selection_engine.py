@@ -875,6 +875,42 @@ class FrameworkTests(unittest.TestCase):
         scoped_session.answer("use_software", "permit", strength="mandatory")
         self.assertEqual(scoped_session.next_question()["dimension"], "representation")
 
+        digest = "sha256:" + "a" * 64
+        scope = export["claims"][0]["claim"]["scope"]
+        del scope["source-revision"]
+        scope.update(revision=digest, provenance=digest)
+        export["entities"][0]["identity_scope"]["revision"] = digest
+
+        def revised_session():
+            return SelectionSession(KnowledgeSnapshot._from_pinned_export(
+                export, (definition("use_software"),)))
+
+        for label in ("exact-project-file", "bounded-notice-10-300", "publisher-legal-code-html"):
+            scope["representation"] = label
+            revised = revised_session()
+            revised.answer("use_software", "permit", strength="mandatory")
+            self.assertIsNone(revised.next_question())
+            self.assertEqual(revised.inspect_candidates()[0]["evaluations"]["use_software"]["outcome"],
+                             "supported")
+            saved = revised.checkpoint()
+            saved["applicability_skips"] = [{"attribute_id": "use_software", "dimension": "representation"}]
+            resumed = SelectionSession.from_checkpoint(revised.snapshot, saved)
+            self.assertEqual(resumed.checkpoint(), saved)
+            resumed.answer_applicability("use_software", "representation", label)
+            self.assertEqual(resumed.answers["use_software"].context["representation"], label)
+            revised.revise("use_software", "permit", context={"representation": "different"})
+            self.assertEqual(revised.inspect_candidates()[0]["evaluations"]["use_software"]["outcome"],
+                             "inapplicable")
+            revised.revise("use_software", "permit", context={}, context_actions={"representation": [label]})
+            self.assertEqual(revised.inspect_candidates()[0]["evaluations"]["use_software"]["outcome"],
+                             "inapplicable")
+        for label, provenance in (("source-form", digest), ("bounded-notice-100-10", digest),
+                                  ("exact-project-file", "unbound")):
+            scope.update(representation=label, provenance=provenance)
+            revised = revised_session()
+            revised.answer("use_software", "permit")
+            self.assertEqual(revised.next_question()["dimension"], "representation")
+
     def test_conditional_only_revenue_question_uses_explicit_grant_direction(self):
         catalog = load_definitions(Path(__file__).resolve().parent.parent /
                                    "licensing/attributes/v1.json")

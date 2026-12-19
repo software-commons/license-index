@@ -947,6 +947,20 @@ software used to operate the database do not establish a notice exemption
 for sharing that software. Choose keeps the answer unknown for both permission
 and prohibition requests. A missing assessment has no finding at all.
 
+Choose, Compare and Generate distinguish the document inspected from
+the activity being assessed. For example, a publisher HTML page and a
+bounded notice in a project file can both describe commercial use.
+When the source revision and provenance carry the same SHA-256 digest,
+recognized publisher formats, exact project files and bounded notice
+ranges identify the evidence. They remain in the claim scope without
+requiring the developer to choose a document format. This also covers
+records that use `revision` in place of `source-revision` for that digest.
+An explicit applicability requirement still controls. For example,
+source-form distribution can never be assumed to cover a binary.
+Explicit representation answers and rejections from saved interviews
+are retained. Conditions, attribution and edition-specific limits still
+require separate review.
+
 A selected `partial-coverage` fact maps to `unresolved` when the governing text addresses only part of a compound question. The ISC profile uses this for six questions, including notice delivery and AI training. Selection retains the candidate and displays the uncovered scope instead of inferring a grant from narrower license text.
 
 The selected BSD-2-Clause and BSD-3-Clause documentary profiles each cover all 33 questions. Their license-text-with-copies cells remain unresolved because the notices require specific components on source and binary redistribution without expressly requiring the entire grant text with every copy. The BSD-3-Clause profile also preserves its separate restriction on using holder or contributor names for endorsement or promotion.

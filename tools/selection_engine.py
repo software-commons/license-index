@@ -37,10 +37,23 @@ _SCOPE_METADATA_FIELDS = frozenset({
 
 
 def _documentary_representation(fact: AttributeFact) -> bool:
-    return ("representation" in fact.scope
-            and "representation" not in fact.applicability
-            and "provenance" in fact.scope
-            and "source-revision" in fact.scope)
+    scope = fact.scope
+    if ("representation" not in scope or "representation" in fact.applicability
+            or "provenance" not in scope):
+        return False
+    if "source-revision" in scope:
+        return True
+    # Some selected records bind the inspected document through revision
+    # itself. A matching digest alone cannot identify a documentary format.
+    digest = scope["provenance"]
+    if digest != scope.get("revision") or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        return False
+    label = scope["representation"]
+    if label in {"exact-project-file", "publisher-legal-code-html", "publisher-source-text",
+                 "publisher-source-markdown", "publisher-bilingual-html", "publisher-wordpress-json"}:
+        return True
+    bounds = re.fullmatch(r"bounded-notice-([0-9]{1,18})-([0-9]{1,18})", label)
+    return bool(bounds and int(bounds[1]) < int(bounds[2]))
 
 
 def _scope_fields(fact: AttributeFact):
@@ -55,7 +68,7 @@ def _scope_fields(fact: AttributeFact):
     return fields
 
 
-def _required_context(fact: AttributeFact) -> dict[str, str]:
+def _required_context(fact: AttributeFact, supplied=()) -> dict[str, str]:
     """Return the qualified applicability dimensions a user must answer."""
     # Edition is already bound to the exact canonical candidate. Asking a
     # chooser to name it before discovery cannot add decision information.
@@ -64,6 +77,10 @@ def _required_context(fact: AttributeFact) -> dict[str, str]:
                 if key != "edition"}
     for key in _scope_fields(fact) - fact.applicability.keys():
         required[key] = fact.scope[key]
+    # Preserve exact constraints and confirmations from earlier interviews.
+    if ("representation" in supplied and "source-revision" not in fact.scope
+            and _documentary_representation(fact)):
+        required["representation"] = fact.scope["representation"]
     return required
 
 
@@ -141,7 +158,7 @@ def _opposing_terms(candidates, attribute_id, state, context, previous=()):
             if (fact.qualification not in {"selected-sces", "synthetic"}
                     or not _confirmable_conflict(fact, state)):
                 continue
-            context = _required_context(fact)
+            context = _required_context(fact, prior_context)
             # A revision retains scope. Offer only confirmations that can
             # satisfy the engine's existing context without overriding it.
             if any(context.get(k) != v for k, v in prior_context.items()):
@@ -173,7 +190,7 @@ def _rejected_grant(fact, answer):
     decision = _term_decision(fact, answer)
     return (decision is not None and decision.get("reject_grant") is True
             and decision["conditions"] == list(fact.conditions)
-            and decision["context"] == _required_context(fact)
+            and decision["context"] == _required_context(fact, decision["context"])
             and all(decision["context"].get(k) == v for k, v in answer.context.items()))
 
 
@@ -194,7 +211,7 @@ def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
         confirmed = (not answer.context_actions
                      and all(confirmation["context"].get(k) == v for k, v in answer.context.items())
                      and (answer.state == "permit"
-                          or dict(confirmation["context"]) == dict(_required_context(fact))))
+                          or dict(confirmation["context"]) == _required_context(fact, confirmation["context"])))
     return confirmation["context"] if confirmed else None
 
 
@@ -218,7 +235,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             return "inapplicable"
     # The selected claim binds edition metadata to the candidate. An exact
     # activity or material in SCES scope still requires the user's context.
-    required = _required_context(fact)
+    required = _required_context(fact, answer.context_actions)
     # A different situation rejects only the exact values offered at the
     # time. Newly eligible values remain unresolved after another answer changes.
     for key, rejected in answer.context_actions.items():
@@ -615,7 +632,7 @@ class SelectionSession:
                     and isinstance(dimension, str) and dimension
                     and dimension not in session.answers[identifier].context
                     and dimension not in session.answers[identifier].context_actions
-                    and any(dimension in _required_context(fact)
+                    and any(dimension in _required_context(fact, (dimension,))
                             for candidate in snapshot.candidates
                             for fact in candidate.facts.get(identifier, ())),
                     "saved applicability skip does not match an answered scope")
@@ -804,6 +821,11 @@ class SelectionSession:
                          if answer.strength == "mandatory"
                          and answer.state != "no_preference"]
         answer = active[attribute_id]
+        legacy_dimensions = ()
+        if ((ignore_context or revising_dimension == "representation")
+                and ("representation" in answer.context or "representation" in answer.context_actions
+                     or (attribute_id, "representation") in self.context_skips)):
+            legacy_dimensions = ("representation",)
         if revising_dimension is not None:
             # Withdraw only this dimension for the revision probe. Other
             # selected material/activity scopes continue to bound the menu.
@@ -833,7 +855,7 @@ class SelectionSession:
                 # dimension needed to resolve a competing grant.
                 if not ignore_context and _fact_outcome(fact, answer) == "inapplicable":
                     continue
-                required = _required_context(fact)
+                required = _required_context(fact, legacy_dimensions)
                 if not ignore_context and any(
                         key in current and current[key] != value
                         for key, value in required.items()):
