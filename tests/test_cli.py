@@ -1,5 +1,6 @@
 """Exercise the installed entry point and development data from the command line."""
 
+from functools import cache
 import hashlib
 from io import BytesIO
 from types import SimpleNamespace
@@ -32,6 +33,15 @@ def command(*args, root=ROOT):
 
 
 class ToolTests(unittest.TestCase):
+    def catalog_for_coverage_edits(self):
+        # These tests edit only in-memory discovery rows or profiles. Read the
+        # unchanged on-disk SCES inventory once per test, never across catalogs.
+        catalog = Catalog(ROOT)
+        recorded = patch.object(catalog, "_recorded_qualification", cache(catalog._recorded_qualification))
+        recorded.start()
+        self.addCleanup(recorded.stop)
+        return catalog
+
     def json_output(self, *args):
         process = command("--json", *args)
         self.assertEqual(process.returncode, 0, process.stderr.decode())
@@ -97,7 +107,7 @@ class ToolTests(unittest.TestCase):
                     self.assertFalse(output.exists())
 
     def test_installation_coverage_respects_spdx_lifecycle(self):
-        catalog = Catalog(ROOT)
+        catalog = self.catalog_for_coverage_edits()
         for identifier, coverage_field in (
             ("MIT", "requires_verified_spdx_input"),
             ("Apache-2.0", "offline"),
@@ -167,7 +177,7 @@ class ToolTests(unittest.TestCase):
         validate_texts(catalog)
 
     def test_coverage_binds_individual_dimension_assessments(self):
-        catalog = Catalog(ROOT)
+        catalog = self.catalog_for_coverage_edits()
         permissions = {"state": "unresolved", "text": "Fixture permission", "sources": []}
         restrictions = {"state": "inapplicable", "text": "Fixture restriction", "sources": []}
         catalog.profiles = {
