@@ -40,6 +40,68 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_choose_topic_menu_is_explicit_atomic_and_replayable(self):
+        from tools.licensing_cli import _skip_topics
+        options = ("permit", "prohibit", "no_preference")
+        definitions = tuple(AttributeDefinition(key, "sample", key + "?", 1, options,
+                            activate_when={"use": ("permit",)} if key == "detail" else {})
+                            for key in ("use", "detail", "share", "modify"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": name, "name": name, "facts": {d.id: name for d in definitions}}
+            for name in ("permit", "prohibit")])
+        session = SelectionSession(snapshot)
+        before = session.checkpoint()
+        self.assertEqual([t["id"] for t in session.open_topics()], ["use", "share", "modify"])
+        for bad in ([], ["use", "detail"], ["share", "share"], ["use", "unknown"]):
+            with self.assertRaises(DataError):
+                session.skip_topics(bad)
+        with patch("tools.licensing_cli._print_line"), patch(
+                "tools.licensing_cli._read_line", side_effect=["", "2 9", "2, 3", "all"]):
+            _skip_topics(session)
+            with self.assertRaises(DataError):
+                _skip_topics(session)
+            self.assertEqual(session.checkpoint(), before)
+            _skip_topics(session)
+            self.assertEqual(set(session.answers), {"share", "modify"})
+            _skip_topics(session)
+        self.assertEqual(session.remaining_ids(), {"permit", "prohibit"})
+        self.assertTrue(all(a.state == "no_preference" for a in session.answers.values()))
+        keep = SelectionSession(snapshot)
+        with patch("tools.licensing_cli._print_line"), patch(
+                "tools.licensing_cli._read_line", side_effect=["except", "except 9", "except 1 1",
+                                                             "except 1 2 3", "except 1"]):
+            for _ in range(3):
+                with self.assertRaises(DataError):
+                    _skip_topics(keep)
+            _skip_topics(keep)
+            self.assertEqual(keep.checkpoint(), before)
+            _skip_topics(keep)
+        self.assertEqual(set(keep.answers), {"share", "modify"})
+        keep.answer("use", "permit")
+        self.assertEqual([t["id"] for t in keep.open_topics()], ["detail"])
+        restored = SelectionSession.from_checkpoint(snapshot, session.checkpoint())
+        restored.revise("use", "permit", strength="mandatory")
+        self.assertEqual(restored.remaining_ids(), {"permit"})
+        self.assertEqual([t["id"] for t in restored.open_topics()], ["detail"])
+        with self.assertRaises(DataError):
+            restored.skip_topics(["detail", "use"])
+        self.assertNotIn("detail", restored.answers)
+        with TemporaryDirectory() as tmp, patch("tools.licensing_cli.load_knowledge",
+                                                return_value=(snapshot, {})):
+            def run(*args):
+                return choose_command(SimpleNamespace(root=ROOT), parser().parse_args(["choose", *args]))[0]
+
+            saved = Path(tmp) / "saved.json"
+            actions = Path(tmp) / "actions.json"
+            actions.write_bytes(encode([{"action": "skip_topics", "attributes": ["share", "modify"]}]))
+            with patch("tools.licensing_cli._read_line", side_effect=["skip topics", "2 3", "done"]), \
+                    patch("tools.licensing_cli._print_line"):
+                interactive = run("--save-session", str(saved))
+            interactive.pop("saved_session")
+            self.assertEqual(interactive, run("--json", "--answers", str(actions)))
+            self.assertEqual(json.loads(saved.read_bytes())["answers"], interactive["answers"])
+            self.assertEqual(run("--json", "--resume", str(saved))["answers"], interactive["answers"])
+
     def test_choose_resumes_inputs_and_recomputes_candidates_without_overwriting(self):
         from tools.li_install import InstallError
         definition = AttributeDefinition(

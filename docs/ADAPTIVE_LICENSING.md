@@ -774,6 +774,22 @@ does not manually open optional questions. Check `unasked_requirements`
 even when rankings match. Each trace reports candidate counts before and
 after each answer. Matching rankings alone cannot establish accuracy.
 
+To mark several questions as **no preference**, type `skip topics` during
+Choose. Read the numbered questions and enter numbers such as `2 4 5`.
+Enter `except 2 4` to keep questions 2 and 4 open and mark no preference
+for the rest of the displayed list. Enter `all` for every question on
+that list or press Enter to cancel. Newly activated follow-ups stay open.
+Only open questions that accept no preference appear. Your earlier answers
+stay in place. You can revise each choice separately. For machine input use
+
+    {"action":"skip_topics","attributes":["patent_grant","trademark_use"]}
+
+The action fails as a unit if any topic is unavailable or already answered.
+Use the scenario benchmark's `--group-topics` option to model selecting
+three or more unspecified topics together. The benchmark charges two inputs
+per menu in `answer_prompts` and counts each selected question in `questions`.
+It does not measure reading time or assume fewer questions were considered.
+
 If several scope details are unknown, type `skip scope` when offered.
 Choose leaves only the listed dimensions for the current answer uncertain.
 You can still supply a value later with `context ATTRIBUTE DIMENSION VALUE`.

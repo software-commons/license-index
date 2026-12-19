@@ -8,6 +8,24 @@ from tools.selection_engine import SelectionSession
 
 
 class ChoiceBenchmarkTests(TestCase):
+    def test_topic_batches_preserve_substantive_choices_and_count_menu_inputs(self):
+        keys = ("a", "b", "c", "d", "e")
+        definitions = tuple(AttributeDefinition(key, "sample", key, 1,
+                            ("permit", "prohibit", "no_preference")) for key in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": name, "name": name, "facts": dict.fromkeys(keys, name)}
+            for name in ("permit", "prohibit")])
+        script = {"use": [{"attribute_id": "e", "strength": "mandatory", "state": "permit"}]}
+        report = measure_scenarios(snapshot, script, group_topics=True)
+        self.assertTrue(report["runs"][0]["same_ranking_and_outcomes"])
+        for mode in ("fixed", "adaptive"):
+            run = report["runs"][0][mode]
+            self.assertEqual(run["questions"], 5)
+            self.assertEqual(run["answer_prompts"], 3)
+            self.assertEqual(run["trace"][0]["attributes"], list(keys[:4]))
+            self.assertEqual(run["trace"][0]["after"], 2)
+            self.assertEqual(run["recommended"], "permit")
+
     def setUp(self):
         definition = AttributeDefinition("share", "sample", "Share copies?", 1,
                                          ("permit", "prohibit", "no_preference"))

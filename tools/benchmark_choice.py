@@ -120,7 +120,7 @@ def measure(snapshot, identifiers):
             "seconds_after_loading": round(perf_counter() - started, 3)}
 
 
-def _scenario_run(snapshot, script, *, fixed, group_unsure):
+def _scenario_run(snapshot, script, *, fixed, group_unsure, group_topics=False):
     session = SelectionSession(snapshot)
     progress = session.progress()
     trace = []
@@ -133,6 +133,15 @@ def _scenario_run(snapshot, script, *, fixed, group_unsure):
         require(key not in seen, f"repeated question without a revision: {key}")
         seen.add(key)
         before = progress["candidate_count"]
+        if group_topics and key not in script and question.get("kind") != "applicability":
+            menu = session.open_topics()
+            keys = [item["id"] for item in menu if item["id"] not in script]
+            if key in keys and len(keys) > 2:
+                progress = session.skip_topics(keys)
+                require(progress["candidate_count"] == before, "no preference changed eligibility")
+                trace.append({"question": key, "state": "skip_topics", "attributes": keys,
+                              "menu_size": len(menu), "before": before, "after": before})
+                continue
         if group_unsure and question.get("skippable_dimensions"):
             progress = session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
             state = "skip_scope"
@@ -153,7 +162,9 @@ def _scenario_run(snapshot, script, *, fixed, group_unsure):
                item["preference_matches"], item["preference_conflicts"],
                {k: v["outcome"] for k, v in item["evaluations"].items() if v["outcome"] != "skipped"})
               for item in session.inspect_candidates()]
-    return ranked, {"questions": len(trace), "remaining": result["candidate_count"],
+    return ranked, {"questions": sum(len(t.get("attributes", [t["question"]])) for t in trace),
+                    "answer_prompts": len(trace) + sum(t["state"] == "skip_topics" for t in trace),
+                    "remaining": result["candidate_count"],
                     "status": result["status"], "recommended": (result["recommended"] or {}).get("id"),
                     "top_tie": result["top_evidence_tie_count"], "unasked_requirements": missing,
                     "eliminated": result["population_count"] - result["candidate_count"], "trace": trace}
@@ -173,7 +184,7 @@ def _compare_editions(ranked, expected, recommended):
     return comparisons
 
 
-def measure_scenarios(snapshot, scenarios, *, group_unsure=False, references=None):
+def measure_scenarios(snapshot, scenarios, *, group_unsure=False, group_topics=False, references=None):
     """Keep missing requirements visible even when a shortened interview gives the same ranking."""
     require(isinstance(scenarios, dict) and scenarios, "supply named answer lists")
     require(references is None or isinstance(references, dict) and references.keys() == scenarios.keys(),
@@ -193,8 +204,10 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, references=Non
             require(isinstance(key, str) and key in definitions and key not in script
                     and row["state"] in definitions[key].options, f"unknown, duplicate or invalid answer: {key}")
             script[key] = {k: v for k, v in row.items() if k != "attribute_id"}
-        fixed, baseline = _scenario_run(snapshot, script, fixed=True, group_unsure=group_unsure)
-        adaptive, observed = _scenario_run(snapshot, script, fixed=False, group_unsure=group_unsure)
+        fixed, baseline = _scenario_run(snapshot, script, fixed=True, group_unsure=group_unsure,
+                                        group_topics=group_topics)
+        adaptive, observed = _scenario_run(snapshot, script, fixed=False, group_unsure=group_unsure,
+                                           group_topics=group_topics)
         if references is not None:
             for ranking, result in ((fixed, baseline), (adaptive, observed)):
                 result["comparisons"] = _compare_editions(ranking, references[name], result["recommended"])
@@ -206,6 +219,7 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, references=Non
         counts = [run[mode]["questions"] for run in runs]
         removed = sum(run[mode]["eliminated"] for run in runs)
         metrics[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts),
+                         "answer_prompts": sum(run[mode]["answer_prompts"] for run in runs),
                          "eliminated": removed,
                          "eliminated_per_question": removed / sum(counts) if sum(counts) else None}
         if references is not None:
@@ -217,9 +231,10 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, references=Non
                     counts_by_tier[tier] = counts_by_tier.get(tier, 0) + 1
             metrics[mode]["tiers_by_reference_verdict"] = table
     return {"revision": snapshot.revision, "qualification": snapshot.qualification,
-            "group_unsure": group_unsure,
+            "group_unsure": group_unsure, "group_topics": group_topics,
             "method": "Unspecified choices use no preference. Unspecified scope prompts use unsure. "
-                      "Counts include scope prompts. Scripted details and confirmations accompany answers. "
+                      "Counts include scope prompts. Topic menus cost two answer prompts and count every "
+                      "selected question. Scripted details and confirmations accompany answers. "
                       "Equal rankings do not establish legal accuracy.",
             "metrics": metrics, "runs": runs, "seconds_after_loading": round(perf_counter() - started, 3)}
 
@@ -230,11 +245,14 @@ def main():
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--scenarios", type=Path, help="JSON object mapping scenario names to answer lists")
     parser.add_argument("--group-unsure", action="store_true", help="Use skip scope in both scenario orders")
+    parser.add_argument("--group-topics", action="store_true", help="Batch three or more unspecified topics")
     parser.add_argument("--references", type=Path, help="Verdicts by scenario name and canonical ID")
     parser.add_argument("identifiers", nargs="*")
     args = parser.parse_args()
     if args.group_unsure and not args.scenarios:
         parser.error("--group-unsure requires --scenarios")
+    if args.group_topics and not args.scenarios:
+        parser.error("--group-topics requires --scenarios")
     if args.references and not args.scenarios:
         parser.error("--references requires --scenarios")
     references = decode(args.references.read_bytes()) if args.references else None
@@ -243,7 +261,7 @@ def main():
         parser.error("supply either candidate IDs or --scenarios FILE")
     snapshot, _ = load_knowledge(Catalog(args.root.resolve()), args.policy.resolve())
     report = (measure_scenarios(snapshot, decode(args.scenarios.read_bytes()), group_unsure=args.group_unsure,
-                                references=references)
+                                group_topics=args.group_topics, references=references)
               if args.scenarios else measure(snapshot, args.identifiers))
     print(json.dumps(report, sort_keys=True, indent=2))
 

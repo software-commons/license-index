@@ -878,6 +878,34 @@ class SelectionSession:
         """Return complete evidence condition tuples still relevant to this answer."""
         return tuple(item["conditions"] for item in self.condition_set_details(attribute_id))
 
+    def open_topics(self):
+        """Unanswered questions that currently accept an explicit no preference."""
+        states = {k: v.state for k, v in self._active_answers().items()}
+        return [{"id": d.id, "question": d.question} for d in self.snapshot.definitions
+                if d.id not in self.answers and "no_preference" in d.options
+                and d.applies(states, self.definitions)]
+
+    def skip_topics(self, attributes):
+        """Record only the selected no-preference answers, with one rescore."""
+        require(isinstance(attributes, list) and attributes
+                and all(isinstance(key, str) for key in attributes)
+                and len(set(attributes)) == len(attributes),
+                "select distinct unanswered topics")
+        available = {item["id"] for item in self.open_topics()}
+        require(set(attributes) <= available, "select only currently available unanswered topics")
+        additions = {key: SelectionAnswer(key, "no_preference",
+                                          direction=_question_direction(self.definitions[key]))
+                     for key in attributes}
+        # Never silently restore a suspended mandatory answer.
+        proposed = {**self.answers, **additions}
+        require(self._active_answers(proposed).keys() == self._active_answers().keys() | additions.keys(),
+                "topic selection changes an existing answer's activation, answer individually")
+        self.answers.update(additions)
+        progress = self.progress()
+        self.history.extend({"action": "answer", "attribute_id": key,
+                             "candidate_count": progress["candidate_count"]} for key in attributes)
+        return progress
+
     def skip_scope(self, attribute_id, dimensions):
         """Leave the displayed open dimensions of one requirement uncertain."""
         current = self._next_applicability_question()

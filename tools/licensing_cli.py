@@ -1828,6 +1828,7 @@ def _consider_revision(session, response):
     progress = session.revise(key, "conditional", conditions=action["conditions"], context=action["context"],
                               applicability_confirmation=confirmation)
     _print_line(f"{progress['candidate_count']} candidates remain.")
+    return progress
 
 
 def _review_edition(session, response):
@@ -1847,6 +1848,7 @@ def _review_edition(session, response):
     added = confirmation if isinstance(confirmation, list) else [confirmation]
     progress = session.revise(key, answer.state, applicability_confirmation=previous + added)
     _print_line(f"{progress['candidate_count']} candidates remain.")
+    return progress
 
 
 def _candidate_lines(report, start=0, size=None):
@@ -1875,6 +1877,39 @@ def _candidate_lines(report, start=0, size=None):
             if keys:
                 lines.append(f"   {label}: " + ", ".join(keys))
     return lines
+
+
+def _skip_topics(session):
+    topics = session.open_topics()
+    if not topics:
+        _print_line("No open topics accept no preference.")
+        return
+    _print_line("Mark no preference for selected questions. Unselected questions remain open.")
+    for i, topic in enumerate(_terminal_safe_data(topics), 1):
+        _print_line(f"  {i}. {topic['question']} [{topic['id']}]")
+    reply = _read_line("Numbers to skip, 'except 2 4' to keep only 2 and 4 open from this list, "
+                       "'all' to skip every displayed topic, or Enter to cancel:").strip()
+    if not reply:
+        return
+    if reply == "all":
+        keys = [topic["id"] for topic in topics]
+    else:
+        choices = {str(i): topic["id"] for i, topic in enumerate(topics, 1)}
+        numbers = reply.replace(",", " ").split()
+        keep = numbers[:1] == ["except"]
+        if keep:
+            numbers = numbers[1:]
+        require(numbers and len(numbers) == len(set(numbers)) and all(n in choices for n in numbers),
+                "select distinct displayed topic numbers")
+        keys = ([value for n, value in choices.items() if n not in numbers] if keep
+                else [choices[n] for n in numbers])
+        if not keys:
+            _print_line("All displayed topics remain open.")
+            return
+    progress = session.skip_topics(keys)
+    _print_line(f"No preference recorded for {len(keys)} topics. "
+                f"{progress['candidate_count']} candidates remain.")
+    return progress
 
 
 def _browse_candidates(session, query, catalog, provenance):
@@ -1993,6 +2028,9 @@ def choose_command(catalog, args):
             session = SelectionSession.from_saved(snapshot, action.get("state"))
         elif operation == "remove":
             session.remove(attribute_id)
+        elif operation == "skip_topics":
+            require(set(action) == {"action", "attributes"}, "invalid skip_topics fields")
+            session.skip_topics(action["attributes"])
         elif operation == "skip_scope":
             require(set(action) == {"action", "attribute_id", "dimensions"}, "invalid skip_scope fields")
             session.skip_scope(attribute_id, action["dimensions"])
@@ -2025,6 +2063,7 @@ def choose_command(catalog, args):
                     "'context ATTRIBUTE DIMENSION VALUE', 'remove ATTRIBUTE', or 'done'.")
         _print_line("For a substantive answer, you can include its strength in one line, "
                     "such as 'mandatory 1' or 'preference permit'.")
+        _print_line("Type 'skip topics' to mark no preference for several open questions at once.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
                     "Use 'assess CANONICAL_ID' to inspect one license.")
         _print_line("Type 'compare FIRST SECOND [ATTRIBUTE]' to compare two remaining licenses or 'compare tied' "
@@ -2039,14 +2078,16 @@ def choose_command(catalog, args):
                 "This release cannot give a unique recommendation; type done at any time "
                 "to inspect the evidence gathered so far.")
         requested = None
+        progress = session.progress()
         while True:
-            question = requested or session.next_question()
+            # Every edit returns the next adaptive question with the count.
+            # Browsing and comparison leave this session state unchanged.
+            question = requested or progress["next_question"]
             requested = None
             if question is not None:
-                response = _read_choose_question(session, question, session.progress()["candidate_count"],
+                response = _read_choose_question(session, question, progress["candidate_count"],
                                                  snapshot.qualification)
             else:
-                progress = session.progress()
                 optional = progress["optional_requirements"]
                 if not session.answers and not optional:
                     break
@@ -2063,6 +2104,12 @@ def choose_command(catalog, args):
                 response = _read_line("Ask a question, revise an answer, remove it, type generate, or type done:")
             if response == "done":
                 break
+            if response == "skip topics" and response not in (question or {}).get("options", ()):
+                try:
+                    progress = _skip_topics(session) or progress
+                except DataError as error:
+                    _print_line(_terminal_safe_text(str(error)))
+                continue
             if ((response == "candidates" or response.startswith("candidates "))
                     and response not in (question or {}).get("options", ())):
                 _browse_candidates(session, response.partition(" ")[2], catalog, provenance)
@@ -2086,13 +2133,13 @@ def choose_command(catalog, args):
                 continue
             if response.startswith("consider ") and response not in (question or {}).get("options", ()):
                 try:
-                    _consider_revision(session, response)
+                    progress = _consider_revision(session, response) or progress
                 except DataError as error:
                     _print_line(str(error))
                 continue
             if response.startswith("review ") and response not in (question or {}).get("options", ()):
                 try:
-                    _review_edition(session, response)
+                    progress = _review_edition(session, response) or progress
                 except DataError as error:
                     _print_line(str(error))
                 continue
@@ -2148,7 +2195,7 @@ def choose_command(catalog, args):
             require(question is not None, "type revise, remove, or done")
             if (response == "skip scope" and response not in question["options"]
                     and question.get("skippable_dimensions")):
-                session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
+                progress = session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
                 continue
             if (question.get("scope_choices") and response.startswith("scope ")
                     and response not in question["options"]):
