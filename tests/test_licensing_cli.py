@@ -3554,6 +3554,30 @@ class LicensingCliTests(unittest.TestCase):
                           "context_comparisons"} & focused.keys())
         self.assertEqual(encode(report), original)
 
+    def test_distribution_summary_limits_and_related_filters(self):
+        from tools.licensing_cli import _draft_distribution_summary, _focus_generation_profile
+        row = dict(attribute_id="source_disclosure", draft_decision="require", rendered_clauses=["unit"],
+                   facts=[dict(state="explicit_absence", statement="No express source duty here.")],
+                   draft_scope_comparison="unknown")
+        report = dict(decisions=[row], license_sha256="a" * 64, knowledge_qualification="selected-sces",
+                      context_terms=[dict(topic=t) for t in ("source-format", "contribution-terms", "source-format")])
+        focused = _focus_generation_profile(report, "source_disclosure")
+        self.assertEqual(focused["related_edition_topics"], ["source-format"])
+        text = "\n".join(_draft_distribution_summary(focused))
+        for phrase in ("adds an express requirement", "neither permission nor a waiver",
+                       "No express source duty here.", "scope [unknown]",
+                       "one route", "--compare-attribute source-format", "does not verify"):
+            self.assertIn(phrase, text)
+        for change in (dict(legal={}), dict(knowledge_qualification="unverified"), dict(license_sha256=None),
+                       dict(decisions=[dict(row, rendered_clauses=[])])):
+            self.assertEqual(_draft_distribution_summary({**focused, **change}), [])
+        row.update(attribute_id="preserve_copyright_notice", facts=[])
+        focused = _focus_generation_profile(report, "preserve_copyright_notice")
+        text = "\n".join(_draft_distribution_summary(focused))
+        self.assertIn("which notices to keep", text)
+        self.assertIn("No recorded finding", text)
+        self.assertNotIn("--compare-attribute", text)
+
     def test_draft_profile_preserves_ambiguity_parameters_and_gaps(self):
         from tools.generation_engine import _compare_generation_profile
         from tools.licensing_cli import _format_generation_profile

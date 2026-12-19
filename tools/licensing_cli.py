@@ -4020,6 +4020,18 @@ def _focus_generation_profile(report, attribute):
             f"no explicit active draft decision, rendered permission or other edition finding for {attribute}")
     focused = {k: v for k, v in report.items() if k not in (
         "context_comparisons", "version_comparisons", "context_terms", "version_elections")}
+    related = {
+        "source_disclosure": ("source-contents", "written-source-offer", "forward-source-offer",
+                              "source-format", "installation-information",
+                              "offer-modified-version-corresponding-source-to-interacting-remote-users"),
+        "preserve_copyright_notice": ("verbatim-copy-notices", "modified-interface-notices",
+                                      "supplementary-terms"),
+    }.get(attribute, ())
+    if related:
+        available = {term["topic"] for term in report.get("context_terms", ())}
+        links = [topic for topic in related if topic in available]
+        if links:
+            focused["related_edition_topics"] = links
     return {**focused, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
             "draft_confirmations": [item for item in report.get("draft_confirmations", ())
                                     if attribute in item["question_ids"]],
@@ -4056,14 +4068,50 @@ def _attach_generation_passages(catalog, report, identifier):
                        "edition": row["legal"]["right"]}
 
 
+def _draft_distribution_summary(view):
+    key = view.get("focused_attribute")
+    if (key not in ("source_disclosure", "preserve_copyright_notice") or "legal" in view
+            or not view.get("license_sha256") or not view["decisions"]
+            or view.get("knowledge_qualification") != "selected-sces"):
+        return []
+    row, = view["decisions"]
+    if row["draft_decision"] != "require" or not row.get("rendered_clauses"):
+        return []
+    action = ("make source available" if key == "source_disclosure" else "preserve copyright notices")
+    lines = [_PRIORITY_TOPICS[key], f"Your draft choice is to require distributors to {action} when "
+             "redistributing under the conditions below."]
+    for confirmation in view.get("draft_confirmations", ()):
+        lines.append(f"  Your confirmed choice [{confirmation['rule_id']}] {confirmation['message']}")
+    for fact in row["facts"]:
+        if fact.get("statement"):
+            lines.append(f"Existing edition [{fact['state']}] {fact['statement']}")
+    if not row["facts"]:
+        lines.append("No recorded finding for this question.")
+    if row["facts"] and all(f["state"] == "explicit_absence" for f in row["facts"]):
+        lines.append("Your choice adds an express requirement compared with the recorded text on this point.")
+    if any(f["state"] == "explicit_absence" for f in row["facts"]):
+        lines.append("Silence on this point establishes neither permission nor a waiver.")
+    if key == "source_disclosure":
+        lines.append("Check the delivery method and timing. A finding about one route cannot settle other routes.")
+    else:
+        lines.append("Check which notices to keep and where to put them in source and binary distributions.")
+    lines.append(f"Comparison in draft scope [{row['draft_scope_comparison']}]. "
+                 "The comparison does not verify your choices or establish the draft's legal effect.")
+    for topic in view.get("related_edition_topics", ()):
+        lines.append(f"  Existing edition only: {_CONTEXT_QUESTIONS[topic]} [--compare-attribute {topic}]")
+    return lines
+
+
 def _format_generation_profile(comparison):
     view = _terminal_safe_data(comparison)
+    summary = _draft_distribution_summary(view)
     lines = [f"Draft comparison with {view['name']} [{view['candidate_id']}]",
+             *summary,
              f"Edition: {view.get('edition') or 'unspecified'}",
              f"Knowledge: {view['knowledge_revision']} ({view.get('knowledge_qualification', 'unverified')})",
              "Draft scope: " + json.dumps(view["draft_context"], sort_keys=True, ensure_ascii=False),
              view["note"]]
-    if view.get("draft_confirmations"):
+    if view.get("draft_confirmations") and not summary:
         lines.append("You confirmed these points for the draft. The comparison does not verify them "
                      "or establish that the existing license has the same terms.")
         for confirmation in view["draft_confirmations"]:

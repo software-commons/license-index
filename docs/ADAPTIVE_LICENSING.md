@@ -389,6 +389,14 @@ add `--compare-attribute redistribute_binary` to the command. The filter
 affects the comparison rows only. The full draft, its hash, grant effects
 and evidence stay intact.
 
+For a rendered draft requiring source delivery or copyright notice
+preservation, focus on `source_disclosure` or `preserve_copyright_notice`.
+With selected evidence the opening summary separates your choice from
+the edition's findings. Check the conditions below before relying on a
+particular delivery method or notice placement. Where present,
+`related_edition_topics` lists other supported filters for the existing
+edition only. These links make no finding about the draft.
+
 The same filter accepts a recorded activity or version choice from the
 existing edition. For example, when the selected evidence includes that
 topic, type `compare Apache-2.0 contribution-terms`. The draft has no
