@@ -11,6 +11,14 @@ topic ID to inspect that same finding in isolation. A one-sided record
 leaves the other edition unresolved. Version options never change a
 Choose score or override the notice on a particular copy.
 
+When comparing a draft with an edition, Generate lists activity and
+version topics that have evidence only for the edition. Inspect any
+listed ID with `--compare-attribute ID` for the exact finding, conditions,
+limits and references. In the full JSON comparison, `context_comparisons`
+and `version_comparisons` use the same classifications as Compare. An
+empty left side means the draft has no assessed finding for that topic.
+It says nothing about whether the draft adds or removes a right.
+
 For a generated draft, inspect one topic at a time with
 `generate --resume draft.json --policy PATH --compare-profile Apache-2.0 --compare-attribute commercial_use --legal`
 or type `compare-legal Apache-2.0 commercial_use` during generation.

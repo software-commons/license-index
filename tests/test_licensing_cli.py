@@ -3319,6 +3319,43 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(row["facts"][0]["state"], "permit")
         self.assertIsNone(compared["package"]["LICENSE"])
 
+    def test_draft_context_and_version_evidence_match_focused_views(self):
+        from tools.generation_engine import _compare_generation_profile
+        from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
+
+        def term(topic):
+            return dict(topic=topic, claim=dict(id=topic, revision=1), sources=[],
+                        predicate="permission", modality="conditional", statement="Finding for " + topic,
+                        conditions=["Check the notice."], limitations=["This edition only."],
+                        scope=dict(edition="1", authority="fixture", revision="1",
+                                   activity="distribution", material="source"))
+
+        spec = dict(knowledge_revision=REVISION, context={}, decisions=[
+            dict(attribute="use", decision="permit", parameters={})])
+        profile = dict(knowledge_revision=REVISION, name="Example", candidate_id="example",
+                       cells=[dict(attribute_id="use", question="Use?", facts=[])],
+                       version_elections=[term("version-election")], context_terms=[term("source-format")])
+        report = _compare_generation_profile(spec, profile)
+        original = encode(report)
+        summary = _format_generation_profile(report)
+        self.assertIn("No gain or loss", summary)
+        self.assertIn("before switching versions", summary)
+        for key, topic in (("version_comparisons", "version-election"), ("context_comparisons", "source-format")):
+            self.assertIn(topic, summary)
+            row, = report[key]
+            self.assertEqual(row, dict(topic=topic, classification="insufficient_evidence",
+                                       left=[], right=[term(topic)["claim"]]))
+            focused = _focus_generation_profile(report, topic)
+            self.assertEqual(focused["context_comparisons"], [row])
+            self.assertNotIn("version_comparisons", focused)
+            text = _format_generation_profile(focused)
+            for expected in ("Finding for " + topic, "Check the notice.", "This edition only.", topic + "@1"):
+                self.assertIn(expected, text)
+        focused = _focus_generation_profile(report, "use")
+        self.assertFalse({"context_terms", "version_elections", "version_comparisons",
+                          "context_comparisons"} & focused.keys())
+        self.assertEqual(encode(report), original)
+
     def test_draft_profile_preserves_ambiguity_parameters_and_gaps(self):
         from tools.generation_engine import _compare_generation_profile
         from tools.licensing_cli import _format_generation_profile

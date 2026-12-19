@@ -3818,13 +3818,16 @@ def _focus_generation_profile(report, attribute):
             term["topic"] == attribute for key in ("context_terms", "version_elections")
             for term in report.get(key, ())):
         draft, edition, field = _focus_context({}, report, attribute)
+        edition.pop("version_comparisons", None)
         return {**edition, "decisions": [], "additional_permissions": [], "other_edition_terms": [],
                 "other_edition_observations": [], "total_decisions": len(report["decisions"]),
                 "focused_context": attribute, "draft_topic_status": "unassessed",
                 "context_comparisons": _context_comparisons(draft, edition, field=field)}
     require(len(rows) + len(extra) + len(other) + len(observations) == 1,
             f"no explicit active draft decision, rendered permission or other edition finding for {attribute}")
-    return {**report, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
+    focused = {k: v for k, v in report.items() if k not in (
+        "context_comparisons", "version_comparisons", "context_terms", "version_elections")}
+    return {**focused, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
             "other_edition_observations": observations,
             "focused_attribute": attribute,
             "total_decisions": len(report["decisions"])}
@@ -3890,7 +3893,16 @@ def _format_generation_profile(comparison):
                      "The draft's effect is unassessed. No gain or loss is established.")
         lines.extend(_focused_term_lines(view))
     elif not view.get("focused_attribute"):
-        lines.extend(_inspection_lines(view))
+        topics = [row["topic"] for key in ("version_comparisons", "context_comparisons")
+                  for row in view.get(key, ())]
+        if topics:
+            lines.append("Only the existing edition has findings for the following topics. "
+                         "The draft's effect is unassessed. No gain or loss is established.")
+            if view.get("version_comparisons"):
+                lines.append("Check the applicable notice before switching versions.")
+            lines.append("Inspect the evidence with --compare-attribute ID: " + ", ".join(topics))
+        else:
+            lines.extend(_inspection_lines(view))
     if view.get("license_sha256"):
         lines.append(f"Rendered draft [{view['draft_status']}] SHA-256 {view['license_sha256']}")
     else:

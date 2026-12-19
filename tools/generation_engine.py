@@ -21,7 +21,7 @@ from .clause_library import ClauseError, ClauseLibrary, _plain, _render_clause_t
 from .li_install import write_license
 from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, DEFAULT_DECISION_LABELS
 from .records import DataError, encode
-from .selection_engine import (SelectionAnswer, SelectionSession, _evaluate_one,
+from .selection_engine import (SelectionAnswer, SelectionSession, _context_comparisons, _evaluate_one,
                                _question_direction, _required_context)
 
 
@@ -258,7 +258,14 @@ def _compare_generation_profile(spec, profile, definitions=()):
         if "omitted_category" in decision:
             row["omitted_category"] = decision["omitted_category"]
         rows.append(row)
+    # Draft decisions and clauses do not establish the effect of a separate
+    # activity or notice provision. Keep the draft side empty for those topics.
+    comparisons = {key: _context_comparisons({}, profile, field=field)
+                   for key, field in (("context_comparisons", "context_terms"),
+                                      ("version_comparisons", "version_elections"))
+                   if profile.get(field)}
     return {**{k: v for k, v in profile.items() if k not in {"cells", "coverage_note"}},
+            **comparisons,
             "draft_context": spec["context"], "decisions": rows,
             "note": "Explicit choices include every attribute in a deliberately omitted category. "
                     "Check each scope, condition "
