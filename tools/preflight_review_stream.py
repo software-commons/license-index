@@ -125,6 +125,22 @@ def _check_objects(stream, ordered):
     return index
 
 
+def _issuer_size_checks(streams, evidence):
+    """Report necessary size checks only. This never grants review authority."""
+    measurements = [
+        ("candidate_inventory", streams["candidate"]["bytes"], _MAX_INVENTORY),
+        ("patch", streams["patch"]["bytes"], MAX_DIFF_BYTES),
+    ]
+    if evidence:
+        sizes = [file.size for file in evidence.values()]
+        measurements.extend([
+            ("largest_selected_blob", max(sizes), _MAX_BLOB),
+            ("selected_evidence", sum(sizes), _MAX_EVIDENCE),
+        ])
+    return {name: {"bytes": size, "limit": limit, "excess": max(0, size - limit)}
+            for name, size, limit in measurements}
+
+
 @contextmanager
 def open_capture(root, base, candidate, *, check_selection=False, proposed_parts=False):
     """Keep private mappings live only while an offline consumer reads the verified inputs."""
@@ -194,6 +210,7 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
     scope = "local byte transport and active selection" if check_selection else "local byte transport only"
     return {"authoritative": False, "scope": scope,
             "base": base, "candidate": candidate, "distinct_blobs": len(ordered), "streams": streams,
+            "issuer_size_checks": _issuer_size_checks(streams, evidence),
             **extra}, evidence, patch
 
 

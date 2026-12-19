@@ -145,6 +145,22 @@ class ReviewStreamTests(TestCase):
             with self.assertRaises(DataError):
                 stream._check_objects(BytesIO(bad), [first, second])
 
+    def test_size_checks_count_each_handoff_path_and_preserve_limit_boundaries(self):
+        streams = {"candidate": {"bytes": stream._MAX_INVENTORY + 1},
+                   "patch": {"bytes": stream.MAX_DIFF_BYTES}}
+        blob = SimpleNamespace(size=stream._MAX_BLOB)
+        evidence = {str(i): blob for i in range(stream._MAX_EVIDENCE // stream._MAX_BLOB)}
+        checks = stream._issuer_size_checks(streams, evidence)
+        self.assertEqual(checks["candidate_inventory"]["excess"], 1)
+        self.assertEqual(checks["patch"]["excess"], 0)
+        self.assertEqual(checks["largest_selected_blob"]["excess"], 0)
+        self.assertEqual(checks["selected_evidence"]["bytes"], stream._MAX_EVIDENCE)
+        self.assertEqual(checks["selected_evidence"]["excess"], 0)
+        evidence["new"] = SimpleNamespace(size=stream._MAX_BLOB + 10)
+        checks = stream._issuer_size_checks(streams, evidence)
+        self.assertEqual(checks["largest_selected_blob"]["excess"], 10)
+        self.assertEqual(checks["selected_evidence"]["excess"], stream._MAX_BLOB + 10)
+
     def test_exact_patch_and_shared_objects(self):
         with TemporaryDirectory() as work:
             root = Path(work).resolve()
@@ -174,6 +190,8 @@ class ReviewStreamTests(TestCase):
             self.assertEqual(result["distinct_blobs"], 2)
             self.assertEqual(result["streams"]["candidate"]["paths"], 2)
             self.assertEqual(result["streams"]["patch"]["sha256"], sha256(expected).hexdigest())
+            self.assertEqual(set(result["issuer_size_checks"]), {"candidate_inventory", "patch"})
+            self.assertEqual(result["issuer_size_checks"]["patch"]["excess"], len(expected) - 11)
             for receipt in result["streams"].values():
                 self.assertGreater(len(receipt["chunks"]), 1)
             with self.assertRaises(DataError):

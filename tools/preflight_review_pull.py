@@ -1,6 +1,6 @@
 """Check an exact GitHub test merge or merge group against the active SCES selection.
 
-This diagnostic has no issuer credentials, policy overrides or publication path.
+This diagnostic has no issuer credentials or publication path.
 """
 
 import argparse
@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 from .preflight_review_graph import frozen_source_id
 from .preflight_review_stream import open_capture
+from .qualification import PROPOSED_PARTS_POLICY
 from .records import require
 from .review_queue import capture_queue_observation
 from .review_snapshot import (
@@ -48,7 +49,7 @@ def open_pull_capture(github, snapshot, root, expected_merge):
 
 
 @contextmanager
-def _open_merge_capture(github, pull, root, *, observation=None):
+def _open_merge_capture(github, pull, root, *, observation=None, proposed_parts=False):
     options = {}
     snapshot = pull
     if observation is not None:
@@ -57,7 +58,10 @@ def _open_merge_capture(github, pull, root, *, observation=None):
     tree = capture_candidate_tree(snapshot, root, **options)
     controls = capture_control_paths(root, snapshot)
     _extend_history(root, snapshot, **options)
-    with open_capture(root, snapshot.base, snapshot.merge, check_selection=True) as (receipt, files, diff):
+    selection = {"check_selection": True}
+    if proposed_parts:
+        selection["proposed_parts"] = True
+    with open_capture(root, snapshot.base, snapshot.merge, **selection) as (receipt, files, diff):
         require(diff.transfer() == receipt["streams"]["patch"]["sha256"], "captured patch changed")
         require(github.get_pull(pull.number) == pull, "pull request changed during inspection")
         result = {**receipt, "snapshot": asdict(snapshot), "tree": tree, "protected_paths": controls,
@@ -67,6 +71,12 @@ def _open_merge_capture(github, pull, root, *, observation=None):
             require(current == observation, "queue identity or CI changed during inspection")
             result.update(scope="public merge group inspection only", pull=asdict(pull),
                           queue=observation)
+        if proposed_parts:
+            checked = receipt["selection"]
+            require(receipt["authoritative"] is False and checked["proposed_parts"] is True
+                    and checked["policy_sha256"] == PROPOSED_PARTS_POLICY,
+                    "inspection did not verify the pinned multipart proposal")
+            result["scope"] += " (unadopted multipart proposal)"
         yield result, files, diff
 
 
@@ -75,20 +85,23 @@ def _queue_observation(github, pull, run_id):
     return capture_queue_observation(github, pull, run_id, actions_app_id=ACTIONS_APP_ID)
 
 
-def inspect_queue(github, number, expected_merge, run_id):
+def inspect_queue(github, number, expected_merge, run_id, *, proposed_parts=False):
     """Inspect the observed queue ref only. Never fall back to the PR merge."""
     pull = github.get_pull(number)
     observation = _queue_observation(github, pull, run_id)
     require(observation["merge"] == expected_merge, "unexpected GitHub merge group")
     with TemporaryDirectory() as directory:
-        with _open_merge_capture(github, pull, Path(directory), observation=observation) as captured:
+        with _open_merge_capture(github, pull, Path(directory), observation=observation,
+                                 proposed_parts=proposed_parts) as captured:
             return captured[0]
 
 
-def inspect_pull(github, number, expected_merge):
+def inspect_pull(github, number, expected_merge, *, proposed_parts=False):
     snapshot = github.get_pull(number)
+    require(snapshot.merge == expected_merge, "unexpected GitHub test merge")
     with TemporaryDirectory() as directory:
-        with open_pull_capture(github, snapshot, Path(directory), expected_merge) as (receipt, _, _patch):
+        with _open_merge_capture(github, snapshot, Path(directory),
+                                 proposed_parts=proposed_parts) as (receipt, _, _patch):
             return receipt
 
 
@@ -96,14 +109,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pull", required=True, type=int)
     parser.add_argument("--expected-merge", required=True)
+    parser.add_argument("--proposed-parts", action="store_true",
+                        help="inspect only the pinned multipart proposal without approving it")
     parser.add_argument("--queue-run", type=int,
                         help="inspect this successful merge_group Actions run and its queue commit")
     args = parser.parse_args()
     try:
         if args.queue_run is None:
-            receipt = inspect_pull(GitHub(), args.pull, args.expected_merge)
+            receipt = inspect_pull(GitHub(), args.pull, args.expected_merge, proposed_parts=args.proposed_parts)
         else:
-            receipt = inspect_queue(GitHub(), args.pull, args.expected_merge, args.queue_run)
+            receipt = inspect_queue(GitHub(), args.pull, args.expected_merge, args.queue_run,
+                                    proposed_parts=args.proposed_parts)
         print(json.dumps(receipt, sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError) as error:
         parser.error(str(error))

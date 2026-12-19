@@ -1701,6 +1701,25 @@ each fetch and requires the source to be an ancestor. A changed PR or missing an
 invalidates the inspection. The receipt confers no authority to approve,
 publish or merge. The protected issuer retains its own capture limits.
 
+Read `issuer_size_checks` before requesting protected review. The receipt
+compares the candidate SCES inventory and Git patch with the issuer's
+byte limits. When the selection was checked it also reports the largest
+selected blob and the full evidence handoff. Each entry includes measured
+`bytes`, the current `limit` and the `excess` in bytes. A positive excess
+identifies a capture blocker. Zero excess does not establish eligibility
+or prove that the issuer can complete the review.
+
+For an exact test merge that proposes adopting the pinned multipart
+policy, run a separate read-only rehearsal.
+
+    python -m tools.preflight_review_pull --pull NUMBER --expected-merge MERGE_SHA --proposed-parts
+
+The same option works with the queue inspection below. It requires the
+specific proposal digest in both the frozen adoption and the active
+qualification. The normal inspection uses the installed policy. Neither
+mode retries under another policy. The proposal option is unavailable to
+the protected review gate.
+
 For a live singleton merge group, supply the full queue commit ID and
 a successful Domain or SCES Actions run for that group.
 

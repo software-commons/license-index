@@ -44,6 +44,30 @@ class PullPreflightTests(TestCase):
             pull.inspect_pull(self.github, 144, self.snapshot.head)
         self.tree.assert_not_called()
 
+    def test_proposed_parts_requires_explicit_diagnostic_and_exact_receipt(self):
+        receipt = {"authoritative": False, "streams": {"patch": {"sha256": "hash"}},
+                   "selection": {"proposed_parts": True, "policy_sha256": pull.PROPOSED_PARTS_POLICY}}
+        self.capture.return_value = nullcontext((receipt, {}, self.diff))
+        result = pull.inspect_pull(self.github, 144, self.snapshot.merge, proposed_parts=True)
+        self.assertIn("unadopted multipart proposal", result["scope"])
+        self.assertFalse(result["authoritative"])
+        self.assertEqual(self.capture.call_args.kwargs, {"check_selection": True, "proposed_parts": True})
+        for invalid in ({"authoritative": True},
+                        {"selection": dict(receipt["selection"], policy_sha256="0" * 64)},
+                        {"selection": dict(receipt["selection"], proposed_parts=False)}):
+            self.capture.return_value = nullcontext(({**receipt, **invalid}, {}, self.diff))
+            with self.assertRaisesRegex(DataError, "multipart proposal"):
+                pull.inspect_pull(self.github, 144, self.snapshot.merge, proposed_parts=True)
+        with self.assertRaisesRegex(DataError, "unexpected GitHub"):
+            pull.inspect_pull(self.github, 144, self.snapshot.head, proposed_parts=True)
+
+    def test_review_capture_does_not_expose_a_policy_switch(self):
+        with self.assertRaises(TypeError):
+            with pull.open_pull_capture(self.github, self.snapshot, None, self.snapshot.merge,
+                                        proposed_parts=True):
+                self.fail("review capture must use the installed policy")
+        self.capture.assert_not_called()
+
     def test_history_fetch_may_not_switch_target(self):
         self.git.return_value = self.snapshot.head.encode()
         with self.assertRaisesRegex(DataError, "merge moved"):

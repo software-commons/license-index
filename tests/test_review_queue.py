@@ -121,6 +121,19 @@ class StreamedQueueInspectionTests(unittest.TestCase):
         self.assertEqual(self.github.calls.count(DOMAIN_JOBS), 2)
         self.assertEqual(self.github.calls.count(SCES_JOBS), 2)
 
+    def test_queue_proposal_rechecks_the_observed_group_without_app_access(self):
+        receipt = {"authoritative": False, "streams": {"patch": {"sha256": "digest"}},
+                   "selection": {"proposed_parts": True, "policy_sha256": preflight.PROPOSED_PARTS_POLICY}}
+        diff = Mock()
+        diff.transfer.return_value = "digest"
+        self.capture.return_value = nullcontext((receipt, {}, diff))
+        result = preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11, proposed_parts=True)
+        self.assertEqual(self.capture.call_args.args[2], QUEUE_SHA)
+        self.assertTrue(self.capture.call_args.kwargs["proposed_parts"])
+        self.assertIn("unadopted multipart proposal", result["scope"])
+        self.assertEqual(self.github.calls.count(SCES_JOBS), 2)
+        self.assertFalse(result["authoritative"])
+
     def test_wrong_commit_or_failed_ci_stops_before_fetch(self):
         with self.assertRaisesRegex(DataError, "unexpected GitHub merge group"):
             preflight.inspect_queue(self.github, PULL.number, PULL.merge, 11)
@@ -131,8 +144,9 @@ class StreamedQueueInspectionTests(unittest.TestCase):
 
     def test_ref_movement_never_falls_back_to_pull_merge(self):
         self.git.return_value = PULL.merge.encode()
-        with self.assertRaisesRegex(DataError, "merge moved"):
-            preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11)
+        for proposal in (False, True):
+            with self.assertRaisesRegex(DataError, "merge moved"):
+                preflight.inspect_queue(self.github, PULL.number, QUEUE_SHA, 11, proposed_parts=proposal)
         self.capture.assert_not_called()
 
     def test_changed_ci_after_capture_invalidates_queue_receipt(self):
