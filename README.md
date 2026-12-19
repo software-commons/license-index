@@ -52,6 +52,10 @@ the comparison leaves its effect on your draft open. For a rendered draft
 you can focus on any topic, even when the existing license has only a
 partial assessment or no recorded finding.
 
+When one edition ranks first, Choose uses Compare to show which answers
+separate it from the next alternatives. A ranking can still leave evidence
+gaps that prevent a recommendation.
+
 In a saved Choose interview, preview how a conditional answer would change
 the ranking with `choose --policy PATH --resume saved.json --consider ID NUMBER`.
 Use the number from the current assessment or `add-N` from a tie comparison.

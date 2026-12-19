@@ -1217,11 +1217,6 @@ def _format_selection(result):
         if qualification != "synthetic":
             lines.append(f"Inspect: license-index show --qualified --policy PATH {recommended['id']}")
         lines.extend(_text_option_lines(recommended))
-        alternative = next((item for item in result.get("alternatives", ())
-                            if item.get("identifiers")), None)
-        if alternative and recommended["identifiers"]:
-            lines.append("Compare provisional profiles: license-index compare "
-                         + recommended["identifiers"][0] + " " + alternative["identifiers"][0])
     else:
         lines.append("No unique qualified recommendation is justified by the available evidence.")
         leaders = result.get("top_evidence_tie_count", 0)
@@ -1334,13 +1329,36 @@ def _format_selection(result):
     if others:
         lines.append("Other candidates: " + ", ".join(
             f"{item['name']} [{item['tier']}]" for item in others[:10]))
-        if recommended:
-            for item in result["alternatives"][:3]:
-                differences = [f"{key}: {value['outcome']} — {value['reason']}"
-                               for key, value in item["evaluations"].items()
-                               if value["outcome"] != recommended["evaluations"].get(key, {}).get("outcome")]
-                if differences:
-                    lines.append(f"Alternative {item['name']}: " + ", ".join(differences))
+    if result.get("ranking_comparisons"):
+        names = {c["id"]: c["name"] for c in result["best_supported"]}
+        basis = {"tier": "different levels of support for your answers",
+                 "preference_matches": "more supported preferences",
+                 "preference_conflicts": "fewer conflicts with preferences",
+                 "mandatory_matches": "more supported mandatory requirements",
+                 "unknown_count": "fewer unknown or out-of-scope answers",
+                 "possible_conflicts": "fewer potential conflicts with mandatory requirements"}
+        lines.append("How the leading edition compares on your answers. "
+                     "An open question about an alternative does not disqualify it.")
+        for pair in result["ranking_comparisons"]:
+            first, second = pair["left"], pair["right"]
+            labels = {key: names[key] if names[first] != names[second] else f"{names[key]} ({key})"
+                      for key in (first, second)}
+            lines.append(f"  {labels[first]} [{pair['left_tier']}] versus {labels[second]} [{pair['right_tier']}]")
+            lines.append(f"    First ranking difference: {basis[pair['ranking_basis']]}.")
+            for row in pair["differences"][:3]:
+                label = _COMPARISON_LABELS.get(row["classification"], row["classification"].replace("_", " "))
+                lines.append(f"    {row['question']} ({row['relevance']}: {row['requested']}, {label})")
+                for side, identifier in (("left", first), ("right", second)):
+                    assessment = row[side + "_evaluation"]
+                    refs = ", ".join(f"{c['id']}@{c['revision']}" for c in row[side + "_claims"])
+                    caution = " Possible conflict." if assessment.get("possible_conflict") else ""
+                    lines.append(f"      {labels[identifier]}: {assessment['outcome']}.{caution}"
+                                 + (f" Evidence: {refs}" if refs else ""))
+            if len(pair["differences"]) > 3:
+                lines.append("    See --json for all differences on your answers.")
+            if qualification != "synthetic":
+                policy = "" if archived else " --policy PATH"
+                lines.append(f"    Inspect the evidence: license-index compare {first} {second}{policy} --detailed")
     if result.get("answers"):
         lines.append("A matched term does not verify which license governs a particular work "
                      "or compliance with all its conditions.")

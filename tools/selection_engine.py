@@ -468,6 +468,10 @@ def comparison_class(key, left, right, pattern, *, verified):
     return "permission_difference"
 
 
+_MATCH_FIELDS = ("preference_matches", "preference_conflicts", "mandatory_matches",
+                 "unknown_count", "possible_conflicts")
+
+
 def _match_score(item):
     # Compare warnings only when every substantive choice has applicable
     # or conditional evidence. A missing finding cannot earn an advantage.
@@ -2135,6 +2139,33 @@ class SelectionSession:
                   else "unresolved_or_tied")
         return eligible, uncertain, front_runners, recommended, top_count, status
 
+    def _rank_comparison(self, first, alternative):
+        """Explain an existing ranking with the same observations as standalone Compare."""
+        pair = self.compare_profiles(first["id"], alternative["id"])
+        differences = []
+        for row in pair["rows"]:
+            if "requirement" not in row:
+                continue
+            left, right = row["left_evaluation"], row["right_evaluation"]
+            if (left["outcome"] == right["outcome"]
+                    and left.get("possible_conflict") == right.get("possible_conflict")):
+                continue
+            # Each candidate's evaluations already carry the complete evidence.
+            # Link to those records without duplicating the full profiles.
+            difference = {field: row[field] for field in (
+                "attribute_id", "question", "relevance", "classification", "comparison",
+                "left_evaluation", "right_evaluation")}
+            difference["requested"] = row["requirement"]["state"]
+            for side in ("left", "right"):
+                difference[side + "_claims"] = [fact["claim"] for fact in row[side]["facts"]
+                                               if fact.get("claim")]
+            differences.append(difference)
+        basis = next(field for field, a, b in zip(("tier", *_MATCH_FIELDS),
+                     _evidence_score(first), _evidence_score(alternative), strict=True) if a != b)
+        return {"left": first["id"], "right": alternative["id"], "ranking_basis": basis,
+                "left_tier": first["tier"], "right_tier": alternative["tier"],
+                "differences": differences}
+
     def result(self):
         records = self.inspect_candidates()
         active = self._active_answers()
@@ -2156,6 +2187,9 @@ class SelectionSession:
         if top_count > 1:
             examples = contrast["examples"] if contrast else eligible[:2]
             inspection["tie_diagnosis"] = self._diagnose_tie(examples[0]["id"], examples[1]["id"])
+        elif top_count == 1 and len(eligible) > 1:
+            inspection["ranking_comparisons"] = [
+                self._rank_comparison(eligible[0], other) for other in eligible[1:4]]
         if uncertain and top_count:
             review, inspection["open_findings"] = self._uncertainty_review(uncertain, active)
             if len(front_runners) == 1:

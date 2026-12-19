@@ -311,6 +311,18 @@ These options come from the local catalog. Inspect the edition, notices
 and source before adopting any text. An SPDX identifier alone cannot
 establish that a file matches the evaluated edition or a custom draft.
 
+When one edition ranks first, Choose compares it with up to three remaining
+alternatives. The first ranking difference is the first score component
+that separates the editions. The short explanation shows up to three
+answers with different outcomes or potential conflict warnings per pair.
+The JSON field `ranking_comparisons` includes all such answers, their
+classification, strength, evaluations and claim references. Find the
+corresponding scopes, conditions and limitations under each candidate's
+`evaluations` in `best_supported`, or run the displayed detailed comparison.
+The ranking uses the interview answers. Standalone Compare shows the
+underlying terms without assuming those answers. A single highest rank can
+still leave the recommendation open.
+
 Whenever substantive answers leave uncertain candidates, including a tie,
 `open_findings` groups open comparisons by attribute and strength. Within
 each attribute, `reasons` counts each uncertain edition with that answer

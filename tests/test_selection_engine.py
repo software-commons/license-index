@@ -2328,6 +2328,40 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(result["unique"])
         self.assertEqual([item["id"] for item in result["alternatives"]], ["b"])
         self.assertEqual(result["recommended"]["known_terms"]["use"][0]["state"], "permit")
+        contrast, = result["ranking_comparisons"]
+        self.assertEqual((contrast["left"], contrast["right"], contrast["ranking_basis"]), ("a", "b", "tier"))
+        difference, = contrast["differences"]
+        row, = session.compare_profiles("a", "b")["rows"]
+        for key in ("classification", "comparison", "relevance", "left_evaluation", "right_evaluation"):
+            self.assertEqual(difference[key], row[key])
+        self.assertEqual(difference["relevance"], "preference")
+        self.assertEqual(difference["requested"], "permit")
+        self.assertIn("preference: permit", _format_selection(result))
+        self.assertIn("restriction difference", _format_selection(result))
+
+    def test_ranking_contrasts_only_use_active_differences_and_cannot_force_a_recommendation(self):
+        session = SelectionSession(KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("modify"), definition("copy")), [
+                {"id": "a", "name": "Same", "facts": {"use": "permit", "modify": "permit", "copy": "prohibit"}},
+                {"id": "b", "name": "Same", "facts": {"use": "permit", "modify": "prohibit", "copy": "permit"}},
+                {"id": "gap", "name": "Gap", "facts": {"use": "permit"}},
+                {"id": "out", "name": "Out", "facts": {"use": "prohibit"}},
+            ]))
+        session.answer("use", "permit", strength="mandatory")
+        self.assertNotIn("ranking_comparisons", session.result())
+        session.answer("modify", "permit", strength="preference")
+        session.answer("copy", "no_preference")
+        before = session.checkpoint()
+        result = session.result()
+        self.assertIsNone(result["recommended"])
+        first, second = result["ranking_comparisons"]
+        self.assertEqual(first["ranking_basis"], "preference_matches")
+        self.assertEqual([first["right"], second["right"]], ["b", "gap"])
+        self.assertEqual([d["attribute_id"] for d in first["differences"]], ["modify"])
+        self.assertEqual(second["differences"][0]["classification"], "insufficient_evidence")
+        self.assertEqual(second["differences"][0]["right_claims"], [])
+        self.assertIn("Same (a)", _format_selection(result))
+        self.assertEqual(before, session.checkpoint())
 
     def test_question_distinguishes_conditioned_from_unconditional_permission(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
