@@ -260,6 +260,42 @@ class SelectionTests(unittest.TestCase):
         session.revise("use", "permit", context={"material": "software", "edition": "v2"})
         self.assertEqual(session.result()["recommended"]["id"], "edition-two")
 
+    def test_contradictions_precede_missing_context_across_scope_and_applicability(self):
+        dimensions = {"activity": "copy", "material": "source"}
+        for keys in ((), ("activity",), ("material",), tuple(dimensions)):
+            fact = {"state": "permit",
+                    "applicability": {k: v for k, v in dimensions.items() if k in keys},
+                    "scope": {k: v for k, v in dimensions.items() if k not in keys}}
+            snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+                {"id": "a", "name": "A", "facts": {"use": fact}},
+            ])
+            for context, expected in (({"material": "binary"}, "inapplicable"),
+                                      ({"activity": "modify"}, "inapplicable"),
+                                      ({"activity": "copy"}, "conditional"),
+                                      (dimensions, "supported")):
+                with self.subTest(keys=keys, context=context):
+                    session = SelectionSession(snapshot)
+                    session.answer("use", "permit", strength="mandatory", context=context)
+                    row = session.inspect_candidates()[0]
+                    self.assertEqual(row["evaluations"]["use"]["outcome"], expected)
+                    self.assertNotEqual(row["tier"], "excluded")
+
+    def test_conflict_only_preference_is_an_alternative_without_support(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="preference")
+        result = session.result()
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["tiers"]["preference_conflict"], 1)
+        self.assertEqual(result["alternatives"][0]["preference_conflicts"], 1)
+        self.assertFalse(result["unique"])
+        self.assertIsNone(result["recommended"])
+        self.assertEqual(result["front_runners"], [])
+        self.assertEqual(result["best_supported"], [])
+        self.assertEqual(result["uncertain_alternatives_count"], 0)
+
     def test_wrong_edition_is_inapplicable_before_missing_activity(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "edition-two", "name": "Edition Two", "edition": "v2",
@@ -353,7 +389,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(progress["candidate_count"], 3)
         self.assertEqual(progress["tiers"], {
             "demonstrated": 1, "conditional": 1, "unresolved": 1,
-            "unassessed": 0, "excluded": 1
+            "unassessed": 0, "preference_conflict": 0, "excluded": 1
         })
         by_name = {row["name"]: row for row in session.inspect_candidates()}
         self.assertEqual(by_name["d"]["tier"] if "d" in by_name else by_name["D"]["tier"],
@@ -447,7 +483,10 @@ class SelectionTests(unittest.TestCase):
         question = session.next_question()
         self.assertEqual(question["id"], "use")
         self.assertEqual(question["scoped_candidates"], 1)
-        progress = session.answer("use", "permit", strength="mandatory")
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")  # Default material is software.
+        progress = session.revise("use", "permit", strength="mandatory", context={})
         self.assertEqual(progress["candidate_count"], 2)
         self.assertEqual({item["tier"] for item in session.inspect_candidates()},
                          {"conditional", "unresolved"})

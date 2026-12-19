@@ -58,21 +58,15 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
     for key in _SCOPE_METADATA_FIELDS & answer.context.keys():
         if key in fact.scope and answer.context[key] != fact.scope[key]:
             return "inapplicable"
-    for key, expected in fact.applicability.items():
-        actual = answer.context.get(key)
-        if actual is None:
-            return "conditional"
-        if actual != expected:
-            return "inapplicable"
-    # SCES scope can be narrower than a normalized attribute tag. A selected
-    # mapping must explicitly review any translation of these dimensions into
-    # applicability; otherwise require an exact context before matching.
-    for key in _scope_fields(fact) - fact.applicability.keys():
-        actual = answer.context.get(key)
-        if actual is None:
-            return "conditional"
-        if actual != fact.scope[key]:
-            return "inapplicable"
+    # A known contradiction rules out the claim even if another dimension
+    # is missing. Keep reviewed applicability translations ahead of raw scope.
+    required = dict(fact.applicability)
+    required.update({key: fact.scope[key] for key in _scope_fields(fact) - required.keys()})
+    if any(key in answer.context and answer.context[key] != value
+           for key, value in required.items()):
+        return "inapplicable"
+    if any(key not in answer.context for key in required):
+        return "conditional"
     if fact.state == "conditional":
         # An explicitly requested condition is only a demonstrated match when
         # it is the exact condition assessed by the selected claim.
@@ -228,6 +222,8 @@ class SelectionSession:
                 tier = "unresolved"
             elif has_conditional:
                 tier = "conditional"
+            elif not any(evaluations[key]["outcome"] == "supported" for key in substantive):
+                tier = "preference_conflict"
             else:
                 tier = "demonstrated"
             record = {
@@ -317,7 +313,7 @@ class SelectionSession:
             "population_count": len(records), "candidate_count": len(eligible),
             "tiers": {tier: sum(item["tier"] == tier for item in records)
                       for tier in ("demonstrated", "conditional", "unresolved",
-                                   "unassessed", "excluded")},
+                                   "unassessed", "preference_conflict", "excluded")},
             "answers": [answer.to_dict() for answer in active.values()],
             "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
                                  if key not in active],
@@ -330,7 +326,7 @@ class SelectionSession:
         eligible = [item for item in records if item["tier"] != "excluded"]
         demonstrated = sorted((item for item in eligible if item["tier"] == "demonstrated"),
                               key=_rank_key)
-        uncertain = [item for item in eligible if item["tier"] != "demonstrated"]
+        uncertain = [item for item in eligible if item["tier"] in {"conditional", "unresolved"}]
         active = self._active_answers()
         substantive = any(answer.state != "no_preference" for answer in active.values())
         front_runners = []
@@ -369,7 +365,7 @@ class SelectionSession:
             "recommended": recommended,
             "unique": unique,
             "front_runners": front_runners,
-            "best_supported": sorted(eligible, key=_rank_key)[:10] if substantive else [],
+            "best_supported": sorted(demonstrated + uncertain, key=_rank_key)[:10] if substantive else [],
             "uncertain_alternatives_count": len(uncertain),
             "alternatives": sorted((item for item in eligible
                                     if recommended is None or item["id"] != recommended["id"]),
