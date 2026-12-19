@@ -1702,6 +1702,8 @@ def _legal_view(pair):
         return _pair_summary(pair)
     lines = [f"Original passages · {pair['knowledge_qualification']}",
              "Only locally verified publisher passages are shown. See the full text for surrounding terms."]
+    excerpts = {}
+    citations = {}
     for row in pair["rows"]:
         if not pair.get("focused_attribute") and row["classification"] in {
                 "equivalent_findings", "same_provisional_description"}:
@@ -1714,14 +1716,33 @@ def _legal_view(pair):
             cell = row["legal"][side]
             column = [pair[side]["name"]]
             for entry in cell["passages"]:
-                column.extend(f"{entry['source']} [{entry['start']},{entry['end']})".splitlines())
+                key = (side, entry["document_sha256"], entry["start"], entry["end"], entry["sha256"])
+                if key in excerpts:
+                    column.append(f"See passage {excerpts[key]}.")
+                    continue
+                excerpts[key] = f"P{len(excerpts) + 1}"
+                column.append(f"{excerpts[key]} {entry['source']} [{entry['start']},{entry['end']})")
                 column.extend(entry["text"].splitlines())
             if not cell["passages"]:
                 column.append("No verified excerpt available.")
-            references = dict.fromkeys(
-                " ".join(filter(None, (ref.get("locator"), ref.get("url"))))
-                for ref in cell["references"])
-            column.extend(ref for ref in references if ref)
+            repeated = []
+            seen = set()
+            for ref in cell["references"]:
+                key = (side, json.dumps(ref, sort_keys=True))
+                if key in seen:
+                    continue
+                seen.add(key)
+                if key in citations:
+                    repeated.append(citations[key])
+                    continue
+                basis = ref.get("basis", {})
+                source = f"{basis['id']}@{basis['revision']}" if "id" in basis and "revision" in basis else ""
+                label = " ".join(filter(None, (source, ref.get("locator"), ref.get("url"))))
+                if label:
+                    citations[key] = f"R{len(citations) + 1}"
+                    column.append(f"{citations[key]} {label}")
+            if repeated:
+                column.append("See references " + ", ".join(repeated) + ".")
             columns.append([piece for line in column for piece in wrap(line, 52) or [""]])
         lines.extend(f"{a:<52} | {b}" for a, b in zip_longest(*columns, fillvalue=""))
     if len(lines) == 2:

@@ -191,6 +191,17 @@ class CompareTests(TestCase):
         self.assertIn("Original words", _legal_view(pair))
         self.assertIn("second reference", _legal_view(pair))
         self.assertEqual(len(row["legal"]["left"]["passages"]), 1)
+        repeated = {**row, "attribute_id": "other"}
+        view = {**pair, "rows": [row, repeated]}
+        before = encode(view)
+        text = _legal_view(view)
+        self.assertEqual(text.count("Original words"), 1)
+        self.assertIn("See passage P1.", text)
+        self.assertIn("See references R1, R2.", text)
+        self.assertEqual(encode(view), before)
+        self.assertIn("Original words", _legal_view({**pair, "rows": [repeated]}))
+        mirrored = {**row, "legal": dict.fromkeys(("left", "right"), row["legal"]["left"])}
+        self.assertEqual(_legal_view({**pair, "rows": [mirrored]}).count("Original words"), 2)
         citation["end"] += 1
         _comparison_passages(catalog, pair)
         self.assertFalse(row["legal"]["left"]["passages"])

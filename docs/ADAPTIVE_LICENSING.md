@@ -53,6 +53,10 @@ display the containing section when its boundaries are identifiable.
 Offsets are zero-based with an exclusive end. Use `--legal --json` for
 exact bytes encoded as UTF-8 text, document digests and rights references.
 When no passage can be verified, follow the listed source references.
+The legal view labels passages with `P` and references with `R`. A later
+topic may point to an earlier label on the same side. Labels are local to
+one comparison. Use `--attribute` to read a topic in isolation or
+`--legal --json` to retain the complete evidence for every topic.
 
 When several candidates share the highest rank, Choose reports the
 reasons for one example pair under `tie_diagnosis`. It separates missing
