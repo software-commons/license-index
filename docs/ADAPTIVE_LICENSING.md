@@ -1483,6 +1483,35 @@ combination that includes both. Review each replacement before using
 `apply checked`. Applying the changes clears prior declarations. Check the
 revised wording and answer the new confirmation questions before export.
 
+### Inspect optional provisions from a saved draft
+
+```text
+license-index generate --policy PATH --resume draft.json --extensions --json
+license-index generate --policy PATH --resume draft.json --check-extension RULE_ID EXTRA_ID --json
+```
+
+Use `--context` with an exact scope instead of `--resume` to explore a new
+draft. The list shows the questions, decisions and included permissions
+of each addition under `extensions`. It also reports the qualification of
+the question vocabulary. A missing consequence means the catalog has no
+eligible explanation for that choice. Listing checks availability within
+the scope. It does not promise compatibility with your existing answers.
+
+Pass the listed `package_rule` followed by every ID from that entry's
+`extensions` array in order. The second command checks the exact sequence
+against your answers. Add `--revisit-skips` to consider reopening skipped
+choices. Use `--compare-profile MIT` to compare the hypothetical decisions
+with an edition, optionally focusing with `--compare-attribute ATTRIBUTE`.
+Check the comparison basis before drawing conclusions about draft wording.
+
+Both queries are read-only. The preview includes the proposed wording
+templates, unresolved checks and the next question where applicable. If
+you accept the proposed changes, extract the `actions` array in its original
+order and supply it as `--answers` against the same starting draft. If you
+provided additional actions for the preview, replay those first. Review
+the result and complete the declarations before writing any package.
+Neither command supplies confirmations, issues approval or installs files.
+
 Use `check QUESTION STATE` to try an attribute or category change without
 editing your draft. You can test several choices together, for example
 `check redistribute_binary permit source_disclosure require`. Generate

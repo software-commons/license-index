@@ -4237,6 +4237,20 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     context_option = getattr(args, "context", None)
     resume = getattr(args, "resume", None)
     save = getattr(args, "save_session", None)
+    listing = getattr(args, "extensions", False)
+    extension = getattr(args, "check_extension", None)
+    revisit_skips = getattr(args, "revisit_skips", False)
+    require(not revisit_skips or extension, "--revisit-skips requires --check-extension")
+    if listing or extension:
+        require(args.json and args.policy is not None, "extension queries require --json and --policy")
+        require(not args.write and not args.force and args.archive is None and save is None
+                and expected is None, "extension queries are read-only")
+        require(selection is None and not getattr(args, "find_terms", None) and not legal
+                and (not listing or compare_id is None),
+                "review other searches, Choose results or legal passages separately from extension queries")
+        require(not extension or len(extension) >= 2, "supply a package rule and at least one extension ID")
+        require(resume is not None or context_option is not None,
+                "supply --context or --resume to identify the draft scope")
     if save is not None:
         require(not args.write and not args.force and args.archive is None,
                 "save a session separately from writing a package")
@@ -4284,6 +4298,24 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         method = session.revise if operation == "revise" else session.answer
         method(question_id, action.get("decision", action.get("state", action.get("value"))),
                parameters=action.get("parameters"), **binding)
+    if listing or extension:
+        result = {"knowledge_revision": snapshot.revision, "knowledge_qualification": snapshot.qualification,
+                  "question_vocabulary_qualification": session.question_vocabulary_qualification,
+                  "context": dict(session.context), "hypothetical": True}
+        if listing:
+            result["extensions"] = session.extension_choices()
+        else:
+            preview = session.preview_package_decisions(
+                extension[0], extensions=extension[1:], revisit_skips=revisit_skips)
+            changes = preview.pop("changes")
+            result["preview"] = preview
+            # A JSON object can lose prerequisite order during serialization.
+            result["actions"] = [{"action": "revise", "question_id": key, "decision": value}
+                                 for key, value in changes.items()]
+            if compare_id is not None:
+                result["profile_comparison"] = _focus_generation_profile(
+                    session.compare_revisions(changes, compare_id), compare_attribute)
+        return result, None
     if args.answers is None and not args.json:
         if resume is not None:
             _print_line("Draft inputs restored. Review the draft and confirm any declarations again.")
@@ -4420,11 +4452,18 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 return True
             try:
                 if response == "extensions":
-                    options = session.package_extensions()
+                    options = session.extension_choices()
                     if not options:
                         _print_line("No package extensions are available in this scope.")
-                    for rule, extras in options:
+                    for option in options:
+                        rule, extras = option["package_rule"], option["extensions"]
                         _print_line(_terminal_safe_text("check extension " + " ".join((rule, *extras))))
+                        for item in option["decisions"]:
+                            suffix = " (included in the wording)" if item["inherent"] else ""
+                            _print_line(_terminal_safe_text(
+                                f"  {item['question']} {item['label']} [{item['attribute']}]{suffix}"))
+                            if item["consequence"]:
+                                _print_line(_terminal_safe_text("    " + item["consequence"]))
                     if options:
                         _print_line("Append --revisit-skips to preview changing no-preference answers "
                                     "needed for an addition. Explicit omissions stay in place.")

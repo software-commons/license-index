@@ -2764,6 +2764,34 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("Applied the checked choices", shown)
         self.assertEqual(result["package"]["license.json"]["decisions"][0]["decision"], "permit")
 
+    def test_extension_queries_require_scope_and_keep_prerequisite_order_without_writes(self):
+        snapshot = KnowledgeSnapshot.from_fixture((
+            AttributeDefinition("use", "synthetic", "Allow use?", 1, ("permit", "no_preference")),),
+            [{"id": "a", "name": "A"}], revision=REVISION)
+        catalog = SimpleNamespace(root=ROOT)
+        def query(*flags):
+            args = parser().parse_args(["generate", "--policy", "fixture", "--json", *flags])
+            return generate_command(catalog, args)[0]
+        scope = ["--context", '{"material":"software"}']
+        check = ["--check-extension", "profile", "extra"]
+        with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, TEST_GENERATION_PROVENANCE)),
+              patch("tools.licensing_cli.load_category_prompts", return_value={"synthetic": "Set terms?"}),
+              patch.object(GenerationSession, "preview_package_decisions", return_value={
+                  "changes": {"category:synthetic": "specify", "attribute": "permit"}}) as preview,
+              patch.object(GenerationSession, "install_archive") as install):
+            for flags in (["--extensions"], [*scope, "--revisit-skips"],
+                          [*scope, "--check-extension", "profile"], [*scope, *check, "--write"],
+                          [*scope, "--extensions", "--save-session", "unused.json"]):
+                with self.assertRaises(DataError):
+                    query(*flags)
+            self.assertEqual(query(*scope, "--extensions")["extensions"], [])
+            result = json.loads(encode(query(*scope, *check, "--revisit-skips")))
+            preview.assert_called_once_with("profile", extensions=["extra"], revisit_skips=True)
+            self.assertTrue(result["hypothetical"])
+            self.assertEqual([a["question_id"] for a in result["actions"]], ["category:synthetic", "attribute"])
+            self.assertNotIn("package", result)
+            install.assert_not_called()
+
     def test_generate_can_revise_after_skipping_last_category(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

@@ -1095,6 +1095,29 @@ class GenerationSession:
             return [(rule, extras) for rule, choices in sorted(self._package_options().items())
                     for extras in sorted(choices) if extras]
 
+    def extension_choices(self):
+        """Describe only the optional wording in each eligible sequence."""
+        self._require_selected_library()
+        choices = []
+        with self.library.composition_guard():
+            for rule, sequences in sorted(self._package_options().items()):
+                for extras, units in sorted(sequences.items()):
+                    if not extras:
+                        continue
+                    decisions = []
+                    for unit in units:
+                        if unit["id"] not in extras:
+                            continue
+                        for key, state in unit["expresses"]:
+                            definition = self.by_id[key]
+                            decisions.append({
+                                "clause_id": unit["id"], "attribute": key, "decision": state,
+                                "question": definition.question, "label": self._option_labels(definition)[state],
+                                "inherent": key in unit["inherent_permissions"],
+                                "consequence": self._consequences(definition).get(state)})
+                    choices.append({"package_rule": rule, "extensions": list(extras), "decisions": decisions})
+        return choices
+
     def preview_package_decisions(self, rule_id=None, *, extensions=(), revisit_skips=False):
         """Preview an exact sequence, optionally reopening skips for its additions only."""
         _check(type(revisit_skips) is bool and (not revisit_skips or extensions),

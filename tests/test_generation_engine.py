@@ -2413,8 +2413,18 @@ class PackageProfileTests(unittest.TestCase):
             session = GenerationSession(definitions(), catalog, knowledge_revision=REVISION, allow_synthetic=True)
             before = session.checkpoint()
             self.assertEqual(session.package_extensions(), [("profile", keys) for keys in sorted(extras)])
+            listed = session.extension_choices()
+            self.assertEqual([(r["package_rule"], tuple(r["extensions"])) for r in listed],
+                             session.package_extensions())
+            for row in listed:
+                self.assertEqual([item["clause_id"] for item in row["decisions"]], row["extensions"])
+                for item in row["decisions"]:
+                    self.assertEqual(item["question"], session.by_id[item["attribute"]].question)
+                    self.assertFalse(item["inherent"])
+                    self.assertTrue(item["label"])
             with patch.object(catalog, "_reuse_current", side_effect=lambda row: row["id"] != "share"):
                 self.assertEqual(session.package_extensions(), [("profile", ("risk",))])
+                self.assertEqual([r["extensions"] for r in session.extension_choices()], [["risk"]])
                 with self.assertRaisesRegex(GenerationError, "exact"):
                     session.preview_package_decisions("profile", extensions=["share"])
             for keys in (["risk", "share"], ["share", "share"], ["grant"], "share", ["unknown"]):

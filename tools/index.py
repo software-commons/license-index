@@ -126,6 +126,13 @@ def parser():
                              help="save current inputs without confirmations to a new JSON file")
             sub.add_argument("--resume", type=Path, metavar="SESSION.json",
                              help="resume a saved draft against the same knowledge revision")
+            extension = sub.add_mutually_exclusive_group()
+            extension.add_argument("--extensions", action="store_true",
+                                   help="list available additions and their choices with --policy and --json")
+            extension.add_argument("--check-extension", nargs="+", metavar="ID",
+                                   help="preview RULE_ID EXTRA_ID [EXTRA_ID ...] with --policy and --json")
+            sub.add_argument("--revisit-skips", action="store_true",
+                             help="let --check-extension propose reopening skipped choices for additions")
             sub.add_argument("--from-choose", type=Path, metavar="RESULT",
                              help="review a saved Choose JSON result alongside the draft without applying it")
             sub.add_argument("--compare-profile", metavar="LICENSE",

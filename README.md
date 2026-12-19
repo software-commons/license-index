@@ -60,6 +60,14 @@ skipped a choice needed for an addition, append `--revisit-skips` to that
 command. Review the proposed answers and any declarations you will need
 to confirm again. You can still answer each question individually.
 
+For a saved draft, list additions and preview one without changing the file.
+Replace the IDs with a listed rule and its exact ordered extension IDs.
+
+```text
+license-index generate --policy PATH --resume draft.json --extensions --json
+license-index generate --policy PATH --resume draft.json --check-extension RULE_ID EXTRA_ID --revisit-skips --compare-profile MIT --json
+```
+
 Use `compare MIT` to check your draft against MIT.
 After `check package`, type `compare-checked MIT` or
 `compare-checked MIT commercial_use` to compare the proposed choices
