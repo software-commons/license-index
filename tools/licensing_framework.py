@@ -110,7 +110,22 @@ def selected_inventory_digest(rows, *, claims):
         return item["id"]
     keys = [identity(row) for row in values]
     require(len(set(keys)) == len(keys), "duplicate selected inventory identity")
-    return sha256(encode([row for _, row in sorted(zip(keys, values), key=lambda pair: pair[0])])).hexdigest()
+    ordered = [row for _, row in sorted(zip(keys, values), key=lambda pair: pair[0])]
+    # Preserve records.encode's exact array bytes without materializing a second
+    # copy of the whole inventory as indented Unicode and then UTF-8.
+    batch_size = 256
+    if len(ordered) <= batch_size:
+        return sha256(encode(ordered)).hexdigest()
+    digest = sha256(b"[\n")
+    for offset in range(0, len(ordered), batch_size):
+        batch = encode(ordered[offset:offset + batch_size])
+        require(batch.startswith(b"[\n") and batch.endswith(b"\n]\n"),
+                "unexpected selected inventory encoding")
+        if offset:
+            digest.update(b",\n")
+        digest.update(memoryview(batch)[2:-3])
+    digest.update(b"\n]\n")
+    return digest.hexdigest()
 
 
 def _nonempty(value, label):

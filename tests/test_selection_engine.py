@@ -676,6 +676,25 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(session.result()["top_evidence_tie_count"], 3)
         self.assertFalse(any(x["possible_conflicts"] for x in session.browse_candidates()["candidates"]))
 
+    def test_inventory_digest_preserves_complete_ordered_encoding_across_batches(self):
+        from hashlib import sha256
+        from tools.licensing_framework import selected_inventory_digest
+
+        for claims in (False, True):
+            rows = []
+            for i in range(513):
+                item = {"id": f"record-{i:04}", "text": "Résumé 漢字 \n]"}
+                if claims:
+                    item.update(id=f"record-{i // 2:04}", revision=i % 2 + 1)
+                    item = {"claim": item, "dependencies": [{"id": "source", "revision": i}]}
+                rows.append(item)
+            for size in (0, 1, 255, 256, 257, 512, 513):
+                with self.subTest(claims=claims, size=size):
+                    self.assertEqual(selected_inventory_digest(reversed(rows[:size]), claims=claims),
+                                     sha256(encode(rows[:size])).hexdigest())
+            with self.assertRaisesRegex(DataError, "duplicate selected inventory"):
+                selected_inventory_digest(rows + [rows[0]], claims=claims)
+
     def test_review_absence_only_for_mandatory_express_grants(self):
         from tools.licensing_framework import AttributeFact, LicenseCandidate
         from tools.selection_engine import SelectionAnswer, _evaluate_one, _opposing_terms
