@@ -43,14 +43,26 @@ def _documentary_representation(fact: AttributeFact) -> bool:
         return False
     if "source-revision" in scope:
         return True
-    # Some selected records bind the inspected document through revision
-    # itself. A matching digest alone cannot identify a documentary format.
+    # The snapshot loader binds a publisher revision token to its canonical
+    # entity and separately checks content digests. Never equate two digests
+    # that disagree, or drop unknown representation types.
     digest = scope["provenance"]
-    if digest != scope.get("revision") or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+    revision = scope.get("revision", "")
+    if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
         return False
+    if revision != digest:
+        if (not all(isinstance(scope.get(k), str) and scope[k].strip()
+                    for k in ("revision", "edition", "authority"))
+                or not re.fullmatch(r"[a-zA-Z0-9._+-]+(?::[0-9]{2}:[0-9]{2}Z?)?", revision)
+                or re.fullmatch(r"[0-9a-fA-F]{64}", revision)):
+            return False
     label = scope["representation"]
+    if not isinstance(label, str):
+        return False
     if label in {"exact-project-file", "publisher-legal-code-html", "publisher-source-text",
-                 "publisher-source-markdown", "publisher-bilingual-html", "publisher-wordpress-json"}:
+                 "publisher-source-markdown", "publisher-bilingual-html", "publisher-wordpress-json",
+                 "publisher-plain-text", "publisher-english-plaintext", "osi-cms-content-rendered",
+                 "publisher-api-content-rendered"}:
         return True
     bounds = re.fullmatch(r"bounded-notice-([0-9]{1,18})-([0-9]{1,18})", label)
     return bool(bounds and int(bounds[1]) < int(bounds[2]))
@@ -811,17 +823,18 @@ class SelectionSession:
             # an answer and must recompute eligibility with that change.
             require(not ignore_context and revising_dimension is None,
                     "revision requires a fresh eligibility check")
-        if ignore_context or revising_dimension is not None:
-            # Revision choices must remain available when this very answer
-            # excluded the only candidate carrying the scoped fact. Keep
-            # all other mandatory exclusions in force.
-            mandatory = [answer for key, answer in active.items()
-                         if key != attribute_id and answer.strength == "mandatory"
-                         and answer.state != "no_preference"]
-        else:
-            mandatory = [answer for answer in active.values()
-                         if answer.strength == "mandatory"
-                         and answer.state != "no_preference"]
+        if excluded_ids is None:
+            # Withdraw only this question for revision. Other mandatory
+            # outcomes are already keyed by the exact answer and snapshot.
+            revising = ignore_context or revising_dimension is not None
+            mandatory = {key: answer for key, answer in active.items()
+                         if not (revising and key == attribute_id)
+                         and answer.strength == "mandatory" and answer.state != "no_preference"}
+            population = (c for c in self.snapshot.candidates
+                          if c.kind == "license" and c.state == "active")
+            columns = self._progress_outcomes(mandatory, tuple(population)) if mandatory else {}
+            excluded_ids = {identifier for column in columns.values()
+                            for identifier, result in column.items() if result["outcome"] == "conflict"}
         answer = active[attribute_id]
         legacy_dimensions = ()
         if ((ignore_context or revising_dimension == "representation")
@@ -844,11 +857,7 @@ class SelectionSession:
             facts = candidate.facts.get(attribute_id)
             if not facts or candidate.kind != "license" or candidate.state != "active":
                 continue
-            if excluded_ids is not None:
-                if candidate.id in excluded_ids:
-                    continue
-            elif any(_evaluate_one(candidate, requirement, include_evidence=False)["outcome"]
-                     == "conflict" for requirement in mandatory):
+            if candidate.id in excluded_ids:
                 continue
             for fact in facts:
                 if fact.state in {"unresolved", "not_addressed"}:

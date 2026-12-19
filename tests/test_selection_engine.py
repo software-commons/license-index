@@ -911,6 +911,47 @@ class FrameworkTests(unittest.TestCase):
             revised.answer("use_software", "permit")
             self.assertEqual(revised.next_question()["dimension"], "representation")
 
+    def test_publisher_documents_preserve_explicit_constraints_and_saved_interviews(self):
+        from tools.selection_engine import _required_context
+        from tools.licensing_framework import AttributeFact
+        digest = "sha256:" + "a" * 64
+        scope = {"authority": "publisher", "edition": "edition-1", "revision": "2024-01",
+                 "representation": "publisher-english-plaintext", "provenance": digest}
+        for label, revision in (("publisher-english-plaintext", "2024-01"),
+                                ("publisher-plain-text", "edition-v2"),
+                                ("bounded-notice-20-300", "1001"),
+                                ("osi-cms-content-rendered", "record-2024-01-01T13:00:00"),
+                                ("publisher-api-content-rendered", "record-2024-01-01T13:00:00Z")):
+            documentary = dict(scope, representation=label, revision=revision)
+            fact = AttributeFact("permit", scope=documentary)
+            self.assertEqual(_required_context(fact), {})
+            self.assertEqual(_required_context(fact, ("representation",)), {"representation": label})
+            restricted = AttributeFact("permit", scope=documentary,
+                                       applicability={"representation": label})
+            self.assertEqual(_required_context(restricted), {"representation": label})
+        for change in ({"authority": ""}, {"edition": " "}, {"revision": ""},
+                       {"revision": "sha256:" + "b" * 64}, {"revision": "B" * 64},
+                       {"revision": "SHA256:" + "b" * 64}, {"revision": "unbound:token"},
+                       {"provenance": "not-a-digest"}, {"representation": "binary-form"}):
+            fact = AttributeFact("permit", scope={**scope, **change})
+            self.assertIn("representation", _required_context(fact))
+
+        snapshot = KnowledgeSnapshot.from_fixture((definition("copy"),), [
+            {"id": "a", "name": "One", "facts": {"copy": {"state": "permit", "scope": scope}}}])
+        session = SelectionSession(snapshot)
+        session.answer("copy", "permit", strength="mandatory")
+        saved = session.checkpoint()
+        saved["applicability_skips"] = [{"attribute_id": "copy", "dimension": "representation"}]
+        resumed = SelectionSession.from_checkpoint(snapshot, saved)
+        self.assertEqual(resumed.checkpoint(), saved)
+        resumed.answer_applicability("copy", "representation", scope["representation"])
+        for context, actions, outcome in (({"representation": "other"}, {}, "inapplicable"),
+                                          ({}, {"representation": [scope["representation"]]}, "inapplicable"),
+                                          ({"representation": scope["representation"]}, {}, "supported")):
+            resumed.revise("copy", "permit", context=context, context_actions=actions)
+            restored = SelectionSession.from_checkpoint(snapshot, resumed.checkpoint())
+            self.assertEqual(restored.inspect_candidates()[0]["evaluations"]["copy"]["outcome"], outcome)
+
     def test_conditional_only_revenue_question_uses_explicit_grant_direction(self):
         catalog = load_definitions(Path(__file__).resolve().parent.parent /
                                    "licensing/attributes/v1.json")
@@ -1678,13 +1719,14 @@ class SelectionTests(unittest.TestCase):
         for choice in ("permit", "prohibit", "permit"):
             session.revise("copy", choice, strength="mandatory")
             records = session._candidate_records(include_evidence=False)
-            # The separate action menu can withdraw the use answer. Only
-            # the current menu can reuse the existing exclusion decisions.
+            # The revision menu withdraws use while preserving the current
+            # copy constraint. Both menus can reuse unchanged outcomes.
             with patch.object(selection_engine, "_evaluate_one",
                               wraps=selection_engine._evaluate_one) as evaluate:
                 question = session._next_question(records)
-                self.assertTrue(all(call.args[1].attribute_id != "use"
-                                    for call in evaluate.call_args_list))
+                menu = session._context_values("use", revising_dimension="activity")
+                self.assertEqual(menu["activity"], {"internal" if choice == "permit" else "external"})
+                evaluate.assert_not_called()
             self.assertEqual(question, session.next_question())
             self.assertIn("internal" if choice == "permit" else "external",
                           question["options"])

@@ -964,6 +964,11 @@ recognized publisher formats, exact project files and bounded notice
 ranges identify the evidence. They remain in the claim scope without
 requiring the developer to choose a document format. This also covers
 records that use `revision` in place of `source-revision` for that digest.
+Some publishers identify a release with an edition number, date or
+record identifier. For these records the loader checks the canonical
+identity, and Choose recognizes the document format only with a named
+authority and edition, a revision token and a SHA-256 provenance digest.
+Different content digests cannot substitute for a publisher token.
 An explicit applicability requirement still controls. For example,
 source-form distribution can never be assumed to cover a binary.
 Explicit representation answers and rejections from saved interviews
