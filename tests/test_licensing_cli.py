@@ -423,6 +423,29 @@ class LicensingCliTests(unittest.TestCase):
                 self.assertFalse(catalog.publisher_sources({**entity, "crosswalks": [{**link, **fields}]}))
             opener.assert_not_called()
 
+    def test_inspection_offers_the_leaders_text_without_promoting_it(self):
+        snapshot = KnowledgeSnapshot.from_fixture(
+            load_definitions(ROOT / "licensing/attributes/v1.json"),
+            [{"id": "edition", "name": "Example", "identifiers": ["MIT"],
+              "facts": {"use_software": "permit"}},
+             {"id": "open", "name": "Unknown", "facts": {}}], revision=REVISION)
+        with TemporaryDirectory() as directory, patch(
+                "tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), patch(
+                "tools.licensing_cli._answer_actions", return_value=[
+                    {"attribute_id": "use_software", "state": "permit", "strength": "mandatory"}]):
+            catalog = Catalog(Path(directory))
+            catalog.spdx["mit"] = {"origin": {
+                "kind": "spdx", "identifier": "MIT", "list_kind": "license",
+                "deprecated": False, "source": "a" * 40,
+                "artifacts": {"text": {"path": "text/MIT.txt", "bytes": 1, "sha256": "a" * 64}}}}
+            result, human = choose_command(catalog, parser().parse_args(["choose", "--json"]))
+            self.assertIsNone(result["recommended"])
+            self.assertEqual(result["leading_match"]["text_options"], catalog.text_options(["MIT"]))
+            self.assertNotIn("text_options", result["front_runners"][0])
+            self.assertIn("license-index text MIT", human)
+            self.assertIn("No unique qualified recommendation", human)
+            self.assertNotIn("Recommended:", human)
+
     def test_generation_comparison_and_choose_inspection_share_text_options(self):
         snapshot = KnowledgeSnapshot.from_fixture(
             load_definitions(ROOT / "licensing/attributes/v1.json"),
@@ -2084,6 +2107,9 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["answers"][0]["context"], {"activity": "covered-use"})
         self.assertEqual(result["status"], "supported_with_uncertainty")
         self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["leading_match"]["id"], "a")
+        self.assertEqual(result["uncertainty_review"][0]["example_id"], "b")
+        self.assertIsNone(result["recommended"])
         self.assertIn("material uncertainty", human)
 
     def test_choose_replays_saved_applicability_skip(self):

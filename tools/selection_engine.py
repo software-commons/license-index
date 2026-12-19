@@ -1529,6 +1529,30 @@ class SelectionSession:
                                   "state_counts": dict(sorted(labels.items())), "examples": examples}
         return best[1] if best else None
 
+    @staticmethod
+    def _uncertainty_review(uncertain, active):
+        """Count open comparisons across the population, before display truncation."""
+        rows = {}
+        for item in uncertain:
+            pending = [(key, evaluation["outcome"])
+                       for key, evaluation in item["evaluations"].items()
+                       if evaluation["outcome"] in {"unknown", "conditional", "inapplicable"}]
+            for key, outcome in pending:
+                row = rows.setdefault(key, {
+                    "attribute": key, "strength": active[key].strength,
+                    "unknown": 0, "conditional": 0, "inapplicable": 0,
+                    "edition_count": 0, "only_open_answer": 0, "example_id": item["id"],
+                })
+                row[outcome] += 1
+                row["edition_count"] += 1
+                if len(pending) == 1:
+                    if not row["only_open_answer"]:
+                        row["example_id"] = item["id"]
+                    row["only_open_answer"] += 1
+        return sorted(rows.values(), key=lambda row: (
+            row["strength"] != "mandatory", -row["only_open_answer"],
+            -row["edition_count"], row["attribute"]))
+
     def result(self):
         records = self.inspect_candidates()
         eligible = [item for item in records if item["tier"] != "excluded"]
@@ -1562,8 +1586,15 @@ class SelectionSession:
             best = _evidence_score(eligible[0])
             top_count = sum(_evidence_score(item) == best for item in eligible)
         contrast = self._tie_comparison(eligible[:top_count], active) if top_count > 1 else None
+        # Keep inspection separate from the recommendation and from the
+        # shared ranked records to which the CLI must not attach retrieval data.
+        inspection = {}
+        if uncertain and len(front_runners) == 1:
+            inspection = {"leading_match": dict(front_runners[0]),
+                          "uncertainty_review": self._uncertainty_review(uncertain, active)}
         return {
             **self._progress(records),
+            **inspection,
             **({"tie_comparison": contrast} if contrast else {}),
             "status": ("no_substantive_answers" if not substantive
                        else "unverified_archive" if self.snapshot.qualification == "archive-observation"

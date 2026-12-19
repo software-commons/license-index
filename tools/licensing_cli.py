@@ -1194,11 +1194,30 @@ def _format_selection(result):
                      f"--profile {peers[0]['id']} --against {peers[1]['id']}")
     if result["uncertain_alternatives_count"]:
         lines.append(f"{result['uncertain_alternatives_count']} candidates still have material uncertainty.")
+    lead = result.get("leading_match")
+    if lead:
+        lines.append(f"Leading edition for inspection only — {lead['name']} [{lead['id']}]")
+        lines.extend(_choice_notice_lines(lead))
+        if qualification != "synthetic":
+            lines.append(f"Inspect all recorded terms: license-index choose --policy PATH --profile {lead['id']}")
+        lines.extend(_text_option_lines(lead))
+        lines.append("Open comparisons across all uncertain editions. An edition can appear under several answers.")
+        for row in result["uncertainty_review"][:3]:
+            lines.append(f"  {row['attribute']} ({row['strength']}) — {row['conditional']} conditional, "
+                         f"{row['unknown']} unknown, {row['inapplicable']} outside scope. "
+                         f"Only open answer for {row['only_open_answer']} editions.")
+        if len(result["uncertainty_review"]) > 3:
+            lines.append("Use --json for the remaining open comparisons.")
+        if qualification != "synthetic":
+            first = result["uncertainty_review"][0]
+            lines.append(f"Check one example: license-index choose --policy PATH --profile {lead['id']} "
+                         f"--against {first['example_id']} --attribute {first['attribute']}")
     if result["front_runners"] and len(result["front_runners"]) > 1:
         lines.append("Equally ranked leaders: " + ", ".join(item["name"] for item in result["front_runners"][:10]))
-    if result["alternatives"]:
+    others = [item for item in result["alternatives"] if not lead or item["id"] != lead["id"]]
+    if others:
         lines.append("Other candidates: " + ", ".join(
-            f"{item['name']} [{item['tier']}]" for item in result["alternatives"][:10]))
+            f"{item['name']} [{item['tier']}]" for item in others[:10]))
         if recommended:
             for item in result["alternatives"][:3]:
                 differences = [f"{key}: {value['outcome']} — {value['reason']}"
@@ -1571,6 +1590,8 @@ def choose_command(catalog, args):
     result = session.result()
     if result["recommended"]:
         _attach_text_options(catalog, result["recommended"], provenance)
+    elif result.get("leading_match"):
+        _attach_text_options(catalog, result["leading_match"], provenance)
     human = _format_selection(result)
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"

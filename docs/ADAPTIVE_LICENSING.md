@@ -62,12 +62,28 @@ Add --json to retrieve the complete observations, including both sets of claim r
 ### Retrieve a candidate's text
 
 Choose includes `text_options` in a single profile, the candidate examined
-with `--assess`, and a unique recommendation. Generate includes the same
+with `--assess`, a unique recommendation and the `leading_match` described
+below. Generate includes the same
 information in `profile_comparison` when you use `--compare-profile`.
 Applications can call `catalog.text_options(profile["identifiers"])`.
 These options come from the local catalog. Inspect the edition, notices
 and source before adopting any text. An SPDX identifier alone cannot
 establish that a file matches the evaluated edition or a custom draft.
+
+When one edition leads on demonstrated matches but other candidates still
+have open questions, inspect `leading_match` in the JSON result.
+`recommended` stays empty and `unique` stays false. `uncertainty_review`
+counts conditional, unknown and out-of-scope outcomes across every
+uncertain alternative, including editions beyond the displayed list.
+One edition can have several open answers. `only_open_answer` counts
+editions with just that one comparison outstanding. Other answers can
+still include preference conflicts. Counts describe evidence gaps and
+do not predict what resolving them would establish.
+
+The CLI shows up to three questions, prioritizing mandatory answers, then
+questions that are the only open comparison for the most editions. Use the
+displayed comparison command to inspect the leading edition alongside an
+example. This review leaves rankings, answers and candidate counts unchanged.
 
 Each option gives the representation, source, expected SHA-256 and
 whether the bytes are bundled. Bundled text passes the publisher and

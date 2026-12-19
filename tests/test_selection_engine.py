@@ -1951,6 +1951,39 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result["best_supported"][0]["id"], "a")
         self.assertEqual(result["tiers"]["unresolved"], 1)
 
+    def test_inspection_counts_open_answers_beyond_display_without_breaking_ties(self):
+        candidates = [
+            {"id": "lead", "name": "Lead", "facts": {"use": "permit", "modify": "permit"}},
+            {"id": "partial", "name": "Partial", "facts": {"modify": "permit",
+             "use": {"state": "conditional", "conditions": ["Include notice."]}}},
+            {"id": "excluded", "name": "Excluded", "facts": {"use": "prohibit"}},
+            {"id": "second", "name": "Second", "facts": {"use": "permit", "modify": "prohibit"}},
+            *({"id": str(i), "name": f"Unknown {i}"} for i in range(15)),
+        ]
+        session = SelectionSession(KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("modify")), candidates))
+        session.answer("use", "permit", strength="mandatory")
+        self.assertNotIn("leading_match", session.result())
+        session.answer("modify", "permit", strength="preference")
+        before = session.to_dict()
+        result = session.result()
+        self.assertEqual(result["leading_match"]["id"], "lead")
+        self.assertIsNone(result["recommended"])
+        self.assertFalse(result["unique"])
+        self.assertEqual(result["uncertain_alternatives_count"], 16)
+        required, preferred = result["uncertainty_review"]
+        self.assertEqual(required, dict(attribute="use", strength="mandatory", conditional=1,
+                                        unknown=15, inapplicable=0, edition_count=16,
+                                        only_open_answer=1, example_id="partial"))
+        self.assertEqual(preferred["edition_count"], 15)
+        self.assertEqual(preferred["only_open_answer"], 0)
+        text = _format_selection(result)
+        self.assertIn("Leading edition for inspection only", text)
+        self.assertNotIn("Other candidates: Lead", text)
+        self.assertEqual(session.to_dict(), before)
+        session.revise("modify", "no_preference")
+        self.assertNotIn("uncertainty_review", session.result())
+
     def test_known_preference_can_establish_unique_superiority(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
             {"id": "a", "name": "A", "facts": {"use": "permit"}},
