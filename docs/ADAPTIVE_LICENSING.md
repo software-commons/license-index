@@ -94,6 +94,24 @@ and any deadlines. Compare `peer-source-directions` with
 These findings do not change the score of a license. A missing assessment
 leaves the question open.
 
+For example, if `--detailed` lists the following topics, use the same ID
+with `compare --attribute`, during Choose, or with Generate's
+`--compare-attribute`.
+
+| Decision | Topic to inspect |
+| --- | --- |
+| Give a copy to a service provider | `running-and-contractors` |
+| Package independent components together | `whole-work-and-aggregation` |
+| Set a price for copies or paid services | `copy-fees-and-recipients` |
+| Ship unchanged source | `verbatim-copy-notices` |
+| Modify files or ship an interactive interface | `modified-interface-notices` |
+| Evaluate country-specific terms | `geographical-distribution-limit` |
+| Check an express patent grant or a separate commitment | `patent-acts`, `patent-arrangement-scope` |
+| Add conditions to your contributions | `supplementary-terms` |
+
+Each topic describes a specific activity. A finding about the text of a
+license does not determine which edition applies to your project.
+
 When both editions have a notice summary, Compare groups the distribution
 instructions and keeps individual notice questions available in the
 detailed view. Explicit Choose requirements keep their own evidence.

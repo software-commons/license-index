@@ -96,9 +96,13 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn("context_terms", election["left"])
         for topic in ("source-contents", "written-source-offer", "forward-source-offer",
                       "source-format", "installation-information", "noncompliance-reinstatement",
-                      "peer-source-directions", "technological-measures", "acceptance-and-sublicensing"):
+                      "peer-source-directions", "technological-measures", "acceptance-and-sublicensing",
+                      "copy-fees-and-recipients", "modified-interface-notices", "running-and-contractors",
+                      "verbatim-copy-notices", "whole-work-and-aggregation", "geographical-distribution-limit",
+                      "patent-arrangement-scope", "supplementary-terms"):
             with self.subTest(topic=topic):
-                claim.update(value=topic, predicate="condition", statement="Applies to the stated route.")
+                predicate = "permission" if topic == "geographical-distribution-limit" else "condition"
+                claim.update(value=topic, predicate=predicate, statement="Applies to the stated route.")
                 delivery = load()
                 self.assertEqual(delivery.to_dict(), snapshot.to_dict())
                 self.assertFalse(delivery.candidates[0].facts)
@@ -108,7 +112,8 @@ class FrameworkTests(unittest.TestCase):
                 claim.update(predicate="explicit-absence", statement="No express provision found.")
                 missing = load()
                 if topic in {"source-format", "installation-information", "noncompliance-reinstatement",
-                             "peer-source-directions", "technological-measures"}:
+                             "peer-source-directions", "technological-measures", "running-and-contractors",
+                             "geographical-distribution-limit", "patent-arrangement-scope", "supplementary-terms"}:
                     view = _identified_pair(SelectionSession(missing), [identifier, identifier], attribute=topic)
                     self.assertEqual(view["context_comparisons"][0]["classification"], "unresolved")
                 else:

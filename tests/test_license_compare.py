@@ -298,6 +298,16 @@ class CompareTests(TestCase):
             self.assertEqual(text.count(topic + "@1"), 2)
         self.assertIn("--attribute contribution-terms", text)
 
+    def test_deadlines_stay_visible_when_patent_detail_is_available(self):
+        from tools.licensing_cli import _activity_order
+        keys = ("patent-acts", "written-source-offer", "noncompliance-reinstatement", "supplementary-terms")
+        classes = dict.fromkeys(keys, "textual_treatment")
+        shown, deferred = _activity_order(keys, classes)
+        self.assertEqual(shown, ["written-source-offer", "noncompliance-reinstatement"])
+        self.assertEqual(deferred, ["patent-acts", "supplementary-terms"])
+        classes["written-source-offer"] = "insufficient_evidence"
+        self.assertEqual(_activity_order(keys, classes)[0], ["noncompliance-reinstatement", "patent-acts"])
+
     def test_dense_activity_view_keeps_change_marking_separate_from_notice_content(self):
         pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
         topics = ("notice-content", "patent-litigation-termination", "patent-acts",

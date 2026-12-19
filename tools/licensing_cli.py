@@ -1579,6 +1579,17 @@ _CONTEXT_QUESTIONS = {
     "source-format": "How must recipients be able to open and copy the source?",
     "installation-information": "When must you help recipients install a modified version?",
     "acceptance-and-sublicensing": "Which actions signal acceptance and who licenses downstream recipients?",
+    "running-and-contractors": "Can you run the software privately or give a copy to a contractor?",
+    "whole-work-and-aggregation": "When do the terms cover the whole product or leave separate works outside?",
+    "copy-fees-and-recipients": "What can you charge for copies and what rights pass to recipients?",
+    "verbatim-copy-notices": "Which notices and license copies travel with unchanged source?",
+    "modified-interface-notices": "How must you mark changes and display notices in interactive software?",
+    "geographical-distribution-limit": "Who can limit distribution to particular countries and when?",
+    "patent-arrangement-scope": "Which patent agreements can affect distribution?",
+    "supplementary-terms": "When can you add or remove terms or combine differently licensed material?",
+    "knowing-patent-reliance": "What if you rely on a patent license to distribute the software?",
+    "selective-patent-extension": "Who else can benefit from a patent license granted to some recipients?",
+    "discriminatory-patent-arrangement": "Which patent arrangements can prevent distribution?",
     "technological-measures": "What limits apply to enforcing technical protection measures?",
     "derivative-boundary": "Which modifications fall within the definition of a derivative work?",
     "notice-additions": "What can you add to a NOTICE file?",
@@ -1728,8 +1739,13 @@ _LEADING_ACTIVITIES = ("patent-litigation-termination", "notice-content", "paten
 def _activity_order(topics, classifications):
     paired = [key for key in topics if key in _CONTEXT_QUESTIONS
               and classifications.get(key) == "textual_treatment"]
+    # Keep patent acts with a paired litigation trigger. Otherwise prefer
+    # the time-sensitive delivery and cure steps over further grant detail.
     priority = (*_LEADING_ACTIVITIES, "contribution-terms", "written-source-offer",
                 "noncompliance-reinstatement")
+    if "patent-litigation-termination" not in paired:
+        priority = ("notice-content", "written-source-offer", "noncompliance-reinstatement",
+                    "patent-acts", "contribution-terms")
     paired.sort(key=lambda key: priority.index(key) if key in priority else len(priority))
     count = 3 if tuple(paired[:3]) == _LEADING_ACTIVITIES else 2
     return paired[:count], paired[count:]
