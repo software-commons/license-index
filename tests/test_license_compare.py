@@ -188,6 +188,21 @@ class CompareTests(TestCase):
         self.assertIn("Under b-1.0 with notice", _pair_summary(pair, detailed=True))
         self.assertIn("terms?", _pair_summary(compare(" and attribution")))
 
+    def test_distribution_summary_keeps_conditions_without_repeating_them(self):
+        keys = ("copyright_grant", "redistribute_binary")
+        definitions = tuple(AttributeDefinition(key, "example", key, 1,
+                            ("permit", "prohibit", "no_preference")) for key in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {attr: {"state": "permit",
+             "conditions": [condition]} for attr in keys}}
+            for key, condition in (("R", "Retain notice."), ("B", "Include instructions."))])
+        pair = SelectionSession(snapshot).compare_profiles("R", "B")
+        text = _pair_summary(pair)
+        self.assertEqual(text.count("Retain notice."), 1)
+        self.assertEqual(text.count("Include instructions."), 1)
+        self.assertEqual(text.count("Same recorded conditions as for copyright grant."), 2)
+        self.assertEqual(_pair_summary(pair, detailed=True).count("Retain notice."), 2)
+
     def test_summary_groups_repeated_extra_conditions_and_preserves_direction(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": "Edition " + key, "identifiers": [key + "-1.0"],

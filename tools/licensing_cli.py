@@ -1269,6 +1269,8 @@ _COMPARISON_TOPICS = {
     "modification": "Check the steps required before sharing your changes.",
     "termination": "Check when you or your recipients could lose rights.",
     "termination_for_breach": "Check what happens to your rights after a breach.",
+    "copyright_grant": "Check which rights cover copying, changing and sharing the work.",
+    "redistribute_binary": "Check what must accompany a compiled release.",
     "trademark": "Review the names and marks you plan to use.",
     "warranty": "Check what assurances recipients can rely on.",
     "version_choice": "Check which versions the project's licensing notice allows.",
@@ -1295,7 +1297,7 @@ def _contrast_priority(row):
         if "partial-coverage" in pa | pb:
             # A bounded answer opposite an explicit term can be more useful
             # than two descriptions with different assessment labels.
-            return 0 if row["attribute_id"] in _COMPARISON_TOPICS else 3
+            return 0 if row["attribute_id"] in _COMPARISON_TOPICS and row["attribute_id"] != "copyright_grant" else 3
         if "documented" in (a | b):
             return 4
         return 2
@@ -1433,13 +1435,22 @@ def _pair_summary(pair, *, detailed=False):
     for side, observed in coverage.items():
         if not observed:
             lines.append(f"No assessment recorded for {pair[side]['name']} in this inventory.")
-    if not coverage["left"] & coverage["right"]:
+    paired = coverage["left"] & coverage["right"]
+    if not paired:
         lines.append("No topic has evidence for both editions. One-sided findings cannot establish a difference.")
-    priority = list(_COMPARISON_TOPICS)
-    rows = sorted(pair["rows"], key=lambda r: (
-        {"mandatory": 0, "preference": 1, "other": 2}[r["relevance"]],
-        _contrast_priority(r),
-        priority.index(r["attribute_id"]) if r["attribute_id"] in priority else len(priority)))
+    priority = {key: i for i, key in enumerate(_COMPARISON_TOPICS)}
+
+    def order(row):
+        key = row["attribute_id"]
+        relevance = {"mandatory": 0, "preference": 1, "other": 2}[row["relevance"]]
+        # Prioritize concrete distribution decisions over incidental changes
+        # in how otherwise unrelated questions were assessed.
+        contrast = _contrast_priority(row)
+        return relevance, key not in priority and contrast > 0, contrast, priority.get(key, len(priority))
+
+    rows = sorted(pair["rows"], key=order)
+    shown_terms = {}
+    scope_warning = False
     shown = 0
     gaps = 0
     omitted = 0
@@ -1451,7 +1462,7 @@ def _pair_summary(pair, *, detailed=False):
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
             gaps += 1
-        if not detailed and (shown >= 3
+        if not detailed and (shown >= (3 if paired else 1)
                              or (provisional and kind == "textual_treatment"
                                  and row["left"]["state"] == row["right"]["state"] == "documented")
                              or row.get("comparison") == "candidate_name_only_in_wording"
@@ -1478,10 +1489,13 @@ def _pair_summary(pair, *, detailed=False):
         if provisional and kind == "textual_treatment":
             label = "compare recorded descriptions"
         lines.append(f"\n{topic} [{label}{relevance}]")
-        if kind == "scope_difference":
+        if kind == "scope_difference" and not scope_warning:
             lines.append("  The findings cover different circumstances. Check which apply before acting.")
+            scope_warning = True
         for side in ("left", "right"):
             name = pair[side]["name"]
+            if not detailed and len(pair[side].get("identifiers", ())) == 1:
+                name = min(name, pair[side]["identifiers"][0] or name, key=len)
             cell = row[side]
             if provisional:
                 refs = ", ".join(s["locator"] + (" " + s["url"] if detailed else "") for s in cell["sources"])
@@ -1499,6 +1513,14 @@ def _pair_summary(pair, *, detailed=False):
                                "inapplicable": " (outside scope)"}.get(fact["state"], "")
                     lines.append(f"  {name}{caution} — {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
+                    if key in {"copyright_grant", "redistribute_binary"}:
+                        terms = tuple(term for term in fact["conditions"] if term not in fact["statement"])
+                        if terms and sum(map(len, terms)) <= 440:
+                            if (side, terms) in shown_terms:
+                                lines.append(f"    Same recorded conditions as for {shown_terms[side, terms]}.")
+                            else:
+                                lines.append("    Conditions: " + " ".join(terms))
+                                shown_terms[side, terms] = key.replace("_", " ")
     for group in grouped.values():
         lines.extend(group)
     if not detailed and shown and not provisional:
