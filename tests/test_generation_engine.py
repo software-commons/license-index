@@ -324,13 +324,21 @@ class InherentPermissionTests(unittest.TestCase):
         changes = {"commercial_use": "permit", "commercial_redistribution": "no_preference"}
         preview = current.preview_revisions(changes)
         self.assertEqual(current.state(), before)
+        original = current.checkpoint()
+        history = list(current.history)
         for invalid in ({}, {"attestation:authority": "confirm"},
                         {"commercial_use": "permit", "commercial_redistribution": "invalid"}):
             with self.assertRaises(GenerationError):
                 current.preview_revisions(invalid)
             self.assertEqual(current.state(), before)
-        for key, value in changes.items():
-            current.revise(key, value)
+            with self.assertRaises(GenerationError):
+                current.apply_revisions(invalid)
+            self.assertEqual(current.state(), before)
+            self.assertEqual(current.history, history)
+            self.assertEqual(current.checkpoint(), original)
+        update = current.apply_revisions(changes)
+        self.assertEqual([r["question"] for r in current.history[len(history):]], list(changes))
+        self.assertEqual(update["state"], current.state())
         self.assertEqual(preview["next_question"], current.next_question())
         self.assertEqual(preview["risks"], current.analyze()["risks"])
 

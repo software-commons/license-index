@@ -965,9 +965,24 @@ class GenerationSession:
     def revise(self, question_id, decision, *, parameters=None, basis_sha256=None):
         return self.answer(question_id, decision, parameters=parameters, basis_sha256=basis_sha256)
 
+    def apply_revisions(self, changes):
+        """Apply an ordered set of category and attribute choices as one rollback unit."""
+        _check(isinstance(changes, dict) and changes, "provide at least one proposed choice")
+        self._require_selected_library()
+        return self._atomic_transition(self._apply_revisions_impl, dict(changes))
+
+    def _apply_revisions_impl(self, changes):
+        before = self.analyze()["risks"]
+        for key, value in changes.items():
+            _check(isinstance(key, str) and (key in self.by_id or key.startswith("category:"))
+                   and isinstance(value, str), "check accepts only attribute and category choices")
+            update = self._answer_impl(key, value)
+        update["new_notifications"] = [risk for risk in update["state"]["analysis"]["risks"]
+                                       if risk not in before]
+        return update
+
     def preview_revisions(self, changes):
         """Replay proposed choices in order without transferring declarations or writing a draft."""
-        _check(isinstance(changes, dict) and changes, "provide at least one proposed choice")
         self._require_selected_library()
         trial = GenerationSession.from_checkpoint(
             self._snapshot or self.definitions, self.library, self.checkpoint(),
@@ -976,10 +991,7 @@ class GenerationSession:
                                                else self.question_vocabulary_qualification),
             category_prompts=self.category_prompts)
         before = set(self._active_records())
-        for key, value in changes.items():
-            _check(isinstance(key, str) and (key in self.by_id or key.startswith("category:"))
-                   and isinstance(value, str), "check accepts only attribute and category choices")
-            update = trial.revise(key, value)
+        update = trial.apply_revisions(changes)
         after = set(trial._active_records())
         retained = self.answers.keys() & trial.answers.keys()
         analysis = update["state"]["analysis"]

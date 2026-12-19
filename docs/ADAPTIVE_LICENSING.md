@@ -919,8 +919,13 @@ editing your draft. You can test several choices together, for example
 tries the choices in order and shows the next question or unresolved
 problem, risk notices and effects on earlier answers. You can also call
 `GenerationSession.preview_revisions` with an ordered mapping of choices.
-The trial cannot supply declarations or write files. To adopt a change,
-use `revise` separately for each intended choice and review the result.
+The trial cannot supply declarations or write files. Review the listed
+changes, then type `apply checked` to adopt the whole set in order.
+Any intervening edit or failed check requires a fresh preview. Use
+`revise` for a single edit. The Python method `GenerationSession.apply_revisions`
+accepts the same ordered mapping and rolls back every choice if one fails.
+Changes clear prior declarations. Review the draft and answer any new
+declaration prompts before installation.
 
 During the interactive questionnaire, type `preview` to read the current choices, missing decisions, and risk notices without installing anything. When the draft is ready, the preview includes the complete license. Read all the terms, including details within a clause that were not separate questions. Use `revise QUESTION STATE` or `remove QUESTION` to change an answer. An interactive `--write` session shows the draft and disclosures before the final `done` prompt. Incomplete drafts cannot be installed.
 

@@ -2568,11 +2568,15 @@ class LicensingCliTests(unittest.TestCase):
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"synthetic": "Set use terms?"}), \
                 patch("tools.licensing_cli._read_line", side_effect=[
-                    "2", "check category:synthetic specify", "revise category:synthetic specify", "permit", "done"]), \
+                    "2", "check category:synthetic specify", "revise category:synthetic specify",
+                    "apply checked", "check use_software permit", "check bad invalid", "apply checked",
+                    "check category:synthetic specify use_software permit", "apply checked", "done"]), \
                 patch("tools.licensing_cli._print_line") as output:
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=None, json=False, write=False, archive=None))
         self.assertIn("Your draft is unchanged", str(output.call_args_list))
+        self.assertEqual(str(output.call_args_list).count("Run check again"), 2)
+        self.assertEqual(str(output.call_args_list).count("Applied the checked choices"), 1)
         self.assertIn("Next [use_software]", str(output.call_args_list))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 

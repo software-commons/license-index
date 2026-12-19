@@ -2907,6 +2907,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
+        _print_line("Use 'apply checked' to adopt the last previewed choices together.")
         reminders = {}
         if selection is not None:
             review = session.review_selection(selection)
@@ -2947,7 +2948,10 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     f"Answer the declaration when shown. If already answered, use remove {question_id}.")
             return {"basis_sha256": displayed["basis_sha256"]}
 
+        checked = None
+
         def apply_revision_command(response):
+            nonlocal checked
             if response == "terms" or response.startswith("terms "):
                 fields = response.split()[1:]
                 page = 1
@@ -3007,11 +3011,14 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 return True
             try:
                 if response == "check" or response.startswith("check "):
+                    checked = None
                     parts = response.split()[1:]
                     require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
                             "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")
                     preview = session.preview_revisions(dict(zip(parts[::2], parts[1::2])))
                     _print_line("Hypothetical choices only. Your draft is unchanged.")
+                    for key, value in preview["changes"].items():
+                        _print_line(_terminal_safe_text(f"  {key} -> {value}"))
                     for field, label in (("suspended", "Answers set aside"), ("restored", "Answers restored"),
                                          ("inactive_changes", "Proposed answers that would be inactive"),
                                          ("cleared_parameters", "Answers losing entered details"),
@@ -3025,9 +3032,17 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                         _print_line(f"Next [{pending['id']}]: " + _terminal_safe_text(
                             pending.get("text") or pending.get("question") or pending["kind"]))
                     else:
-                        _print_line("No further question. Apply any intended revisions and review the package.")
+                        _print_line("No further question. Review the package after making any changes.")
+                    checked = (session.revision, preview["changes"])
+                    _print_line("Type 'apply checked' to adopt these choices together.")
                     return True
-                if response == "scope" or response.startswith("scope "):
+                if response == "apply checked":
+                    require(checked and checked[0] == session.revision,
+                            "Run check again on the current draft before applying changes.")
+                    update = session.apply_revisions(checked[1])
+                    checked = None
+                    _print_line("Applied the checked choices. Review the updated draft.")
+                elif response == "scope" or response.startswith("scope "):
                     _print_line("Current scope: " + json.dumps(session.context, sort_keys=True))
                     replacement = (_select_generation_scope(library, revising=True)
                                    if response == "scope" else _generation_context(response[6:]))
