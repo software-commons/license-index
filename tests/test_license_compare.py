@@ -366,6 +366,26 @@ class CompareTests(TestCase):
                     self.assertEqual(row["classification"], "unresolved")
             self.assertNotIn("difference in wording or coverage", _pair_summary(pair, detailed=True))
 
+    def test_distribution_links_keep_unresolved_attributions_separate_from_license_delivery(self):
+        keys = ("provide_license_text_with_copies", "preserve_copyright_notice", "carry_notice_attributions")
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("require", "explicit_absence", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                keys[0]: state, keys[1]: state,
+                keys[2]: {"state": scope, "statement": statement}}}
+            for key, state, scope, statement in (
+                ("a", "require", "conditional", "Include applicable credits when supplied."),
+                ("b", "explicit_absence", "unresolved", "Separate credits remain unclear."))])
+        session = SelectionSession(snapshot)
+        for ids in (("a", "b"), ("b", "a")):
+            text = _pair_summary(session.compare_profiles(*ids))
+            self.assertIn("(unresolved) Separate credits remain unclear.", text)
+            self.assertEqual(text.count("Include applicable credits when supplied."), 1)
+            self.assertEqual(text.count("Separate credits remain unclear."), 1)
+            self.assertEqual(text.count("Check --attribute carry_notice_attributions"), 2)
+            self.assertNotIn("Separate credits", _pair_summary(_identified_pair(session, ids, attribute=keys[0])))
+
     def test_summary_keeps_related_limits_without_expanding_a_focused_query(self):
         keys = ("reciprocity_file", "reciprocity_work", "reinstatement_after_cure", "termination_for_breach")
         definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
@@ -374,7 +394,8 @@ class CompareTests(TestCase):
             {"id": key, "name": key, "facts": {
                 "reciprocity_file": {"state": state, "statement": "Modified files.",
                                      "conditions": ["See the exception for linking."]},
-                "reciprocity_work": {"state": "conditional", "statement": "Separate terms for combinations."},
+                "reciprocity_work": {"state": "conditional", "statement": "Separate terms for combinations.",
+                                     "conditions": ["Preserve the ability to relink."]},
                 "reinstatement_after_cure": state,
                 "termination_for_breach": {"state": "conditional", "statement": "Rights terminate.",
                                            "conditions": ["Downstream protection requires compliance."]}}}
@@ -383,6 +404,7 @@ class CompareTests(TestCase):
         text = _pair_summary(session.compare_profiles("a", "b"))
         self.assertIn("See the exception for linking.", text)
         self.assertIn("Separate terms for combinations.", text)
+        self.assertIn("Preserve the ability to relink.", text)
         self.assertIn("Downstream protection requires compliance.", text)
         focused = _identified_pair(session, ["a", "b"], attribute="reciprocity_file")
         self.assertNotIn("Separate terms for combinations.", _pair_summary(focused))

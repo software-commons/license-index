@@ -1357,7 +1357,7 @@ _PRIORITY_TOPICS = {
     "notices": "Check the notices to include with your release.",
     "preserve_copyright_notice": "Check which copyright notices must travel with a copy.",
     "provide_license_text_with_copies": "Check what license text to include in your distribution.",
-    "mark_changes": "Check whether your release must identify modified files.",
+    "mark_changes": "Check how your release must identify changes, if required.",
     "modification": "Check the steps required before sharing your changes.",
     "termination": "Check when you or your recipients could lose rights.",
     "termination_for_breach": "Check what happens to your rights after a breach.",
@@ -1633,6 +1633,7 @@ def _pair_summary(pair, *, detailed=False):
     rows = sorted(pair["rows"], key=order)
     by_topic = {r["attribute_id"]: r for r in rows}
     shown_terms = {}
+    related_shown = set()
     scope_warning = False
     shown = 0
     gaps = 0
@@ -1646,6 +1647,9 @@ def _pair_summary(pair, *, detailed=False):
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
             gaps += 1
+        if not detailed and key == "carry_notice_attributions" and "requirement" not in row and all(
+                (side, key) in related_shown for side in ("left", "right")):
+            continue
         if not detailed and (shown >= (3 if paired else 1)
                              or (provisional and kind == "textual_treatment"
                                  and row["left"]["state"] == row["right"]["state"] == "documented")
@@ -1669,6 +1673,8 @@ def _pair_summary(pair, *, detailed=False):
             grouped[signature].append(f"  {key.replace('_', ' ')}" + (f" ({refs})" if refs else ""))
             continue
         shown += 1
+        if key == "carry_notice_attributions":
+            related_shown.update((side, key) for side in ("left", "right"))
         if (key == "source_disclosure" and not detailed and not provisional
                 and not pair["same_edition"] and "requirement" not in row
                 and (delivery := _download_context(pair))):
@@ -1730,18 +1736,29 @@ def _pair_summary(pair, *, detailed=False):
                                 lines.append("    Conditions: " + " ".join(terms))
                                 shown_terms[side, terms] = key.replace("_", " ")
                 if not detailed and not provisional and len(cell["facts"]) == 1:
-                    related = {"reinstatement_after_cure": "termination_for_breach",
+                    related = {"provide_license_text_with_copies": "carry_notice_attributions",
+                               "preserve_copyright_notice": "carry_notice_attributions",
+                               "reinstatement_after_cure": "termination_for_breach",
                                "reciprocity_file": "reciprocity_work"}.get(key)
-                    if related in by_topic:
+                    if related in by_topic and (side, related) not in related_shown:
                         context = by_topic[related][side]["facts"]
-                        if (len(context) == 1 and context[0]["state"] in {"require", "permit", "conditional"}
+                        eligible = {"require", "permit", "conditional"}
+                        if related == "carry_notice_attributions":
+                            if by_topic[related]["classification"] in {"equivalent_findings", "edition_label_only"}:
+                                continue
+                            eligible.update(("unresolved", "not_addressed"))
+                        if (len(context) == 1 and context[0]["state"] in eligible
                                 and context[0]["statement"] != fact["statement"]):
+                            related_shown.add((side, related))
                             finding = context[0]
                             ref = finding.get("claim") or {}
+                            caution = {"unresolved": "(unresolved) ", "not_addressed": "(text silent) "}.get(
+                                finding["state"], "")
                             lines.append(f"    Check --attribute {related} for the applicable conditions. "
-                                         f"{finding['statement']} ({ref.get('id', 'unbound')}@"
+                                         f"{caution}{finding['statement']} ({ref.get('id', 'unbound')}@"
                                          f"{ref.get('revision', '?')})")
-                            if related == "termination_for_breach" and sum(map(len, finding["conditions"])) <= 440:
+                            limit = {"termination_for_breach": 440, "reciprocity_work": 900}.get(related, 0)
+                            if sum(map(len, finding["conditions"])) <= limit:
                                 lines.extend("    " + term for term in finding["conditions"]
                                              if term not in finding["statement"])
     for group in grouped.values():
