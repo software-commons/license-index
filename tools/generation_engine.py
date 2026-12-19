@@ -185,7 +185,17 @@ def _unmatched_draft_dimensions(facts, context):
                    if fact.applicability.get(name, fact.scope.get(name)) != value})
 
 
-def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
+def _additional_permissions(effects, choices):
+    """Keep rendered permissions separate from the author's decisions."""
+    extra = {}
+    for effect in effects:
+        key = effect["attribute"]
+        if key not in choices:
+            extra.setdefault(key, []).append(effect["id"])
+    return extra
+
+
+def _draft_comparison_candidates(snapshot, spec, *, attributes=None, effects=()):
     """Find editions worth inspecting, without creating an equivalence record."""
     _check(snapshot.revision == spec["knowledge_revision"],
             "draft and search use different knowledge releases")
@@ -196,10 +206,13 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
                and len(set(attributes)) == len(attributes),
                "choose one or more distinct draft attributes")
         selected = set(attributes)
+        extra = _additional_permissions(effects, {r["attribute"] for r in choices})
         omitted = sorted(r["attribute"] for r in choices if r["attribute"] not in selected)
         choices = [r for r in choices if r["attribute"] in selected]
+        choices.extend({"attribute": key, "decision": "permit", "parameters": {}}
+                       for key in sorted(selected.intersection(extra)))
         missing = selected.difference(r["attribute"] for r in choices)
-        _check(not missing, "no explicit active decision for " + ", ".join(sorted(missing)))
+        _check(not missing, "no explicit active decision or rendered permission for " + ", ".join(sorted(missing)))
         complex_choices = sorted(r["attribute"] for r in choices
                                  if r["parameters"] or r["decision"] == "conditional")
         _check(not complex_choices, "compare conditions or parameters directly for "
@@ -227,6 +240,9 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
                                                 if candidate.facts[key][0].conditions)})
     if attributes is not None:
         return {"attributes": sorted(decisions), "outside_search": omitted,
+                **({"additional_permissions": [
+                    {"attribute_id": key, "rendered_permission": "permit", "effect_ids": extra[key],
+                     "searched": key in selected} for key in sorted(extra)]} if extra else {}),
                 **({"search_gaps": _draft_search_gaps(snapshot, choices)} if not rows else {}),
                 "knowledge_revision": snapshot.revision,
                 "knowledge_qualification": snapshot.qualification,
@@ -1560,8 +1576,11 @@ class GenerationSession:
 
     def find_terms(self, attributes):
         """Limit inspection to named choices without relaxing the draft itself."""
-        return _draft_comparison_candidates(self._comparison_snapshot(), self.specification(),
-                                            attributes=attributes)
+        return self._find_terms(attributes, self.package())
+
+    def _find_terms(self, attributes, package):
+        return _draft_comparison_candidates(self._comparison_snapshot(), package["license.json"],
+                                            attributes=attributes, effects=self._rendered_effects(package))
 
     def compare_profile(self, candidate_id):
         """Compare the current specification to one exact edition, even before completion."""
@@ -1638,11 +1657,7 @@ class GenerationSession:
         report["inherent_effects"] = self._rendered_effects(package)
         # A grant can cover a use even when the author skipped its question.
         # Keep these evaluations out of user intent and question activation.
-        extra = {}
-        for effect in report["inherent_effects"]:
-            key = effect["attribute"]
-            if key not in choices:
-                extra.setdefault(key, []).append(effect["id"])
+        extra = _additional_permissions(report["inherent_effects"], choices)
         report["additional_permissions"] = [
             {**cell, "rendered_permission": "permit", "effect_ids": extra[cell["attribute_id"]]}
             for cell in profile["cells"] if cell["attribute_id"] in extra]

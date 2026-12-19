@@ -283,6 +283,37 @@ class InherentPermissionTests(unittest.TestCase):
             self.assertEqual(choose.checkpoint(), saved)
             self.assertEqual(session.package(), before)
 
+    def test_search_included_permission_only_after_rendering(self):
+        from tools.licensing_cli import _format_draft_candidates
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "a", "name": "First", "facts": {"commercial_use": "permit", "usage": "permit"}},
+            {"id": "b", "name": "Second", "facts": {"commercial_use": "prohibit", "usage": "permit"}},
+            {"id": "c", "name": "Third", "facts": {"commercial_use": "unresolved"}},
+        ], revision=REVISION)
+        current = GenerationSession(snapshot, self.example().library, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        with self.assertRaisesRegex(GenerationError, "rendered permission"):
+            current.find_terms(["commercial_use"])
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        before = current.package()
+        for labels in (["commercial_use"], ["usage", "commercial_use"], ["usage"]):
+            result = current.find_terms(labels)
+            searched = "commercial_use" in labels
+            self.assertEqual([r["id"] for r in result["profiles"]], ["a"] if searched else ["a", "b"])
+            effect, = result["additional_permissions"]
+            self.assertEqual(effect, dict(attribute_id="commercial_use", rendered_permission="permit",
+                                          effect_ids=["grant-effect:broad:commercial_use"], searched=searched))
+            self.assertNotIn("commercial_use", result["outside_search"])
+            text = _format_draft_candidates(result)
+            self.assertIn("Included in search" if searched else "Outside search", text)
+            self.assertIn("did not request it separately", text)
+        self.assertEqual(before, current.package())
+        current.revise("category:commercial", "specify")
+        current.answer("commercial_use", "permit")
+        self.assertNotIn("additional_permissions", current.find_terms(["commercial_use"]))
+
     def test_compare_rendered_permission_without_inventing_an_answer(self):
         from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
         snapshot = KnowledgeSnapshot.from_fixture(definitions(), [

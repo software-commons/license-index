@@ -877,6 +877,14 @@ the second page. You can supply several attribute IDs to check them together.
 
     license-index generate --policy PATH --resume draft-1.json --find-terms use_software --json
 
+Once a draft renders, `terms` and `--find-terms` also accept permissions
+included by the grant even if you skipped their questions. For example,
+if the grant includes commercial use, try `terms commercial_use`.
+The search checks the `permit` label only. In `term_search.additional_permissions`,
+`searched` tells you which included permissions were checked and `effect_ids`
+links each to its disclosure in `review.json`. These permissions remain
+separate from your answers. An unfinished draft supplies no such labels.
+
 When no profile matches, use `profiles` to inspect coverage. The JSON
 `comparison_gaps` report separates conditions requiring direct review
 from labels that can be counted. An empty focused search includes the

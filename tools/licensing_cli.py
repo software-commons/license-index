@@ -4006,6 +4006,10 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
         command = "terms"
         lines.append("Checked only " + ", ".join(view["attributes"])
                      + " [" + view["knowledge_qualification"] + "]")
+        for effect in view.get("additional_permissions", ()):
+            status = "Included in search" if effect["searched"] else "Outside search"
+            lines.append(f"{status} — {effect['attribute_id']} is permitted by the rendered grant. "
+                         "You did not request it separately.")
         if view["outside_search"]:
             lines.append("Not checked against these editions: " + ", ".join(view["outside_search"]))
         if not rows:
@@ -4793,7 +4797,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         if gaps:
             result["comparison_gaps"] = gaps
     if getattr(args, "find_terms", None) is not None:
-        result["term_search"] = session.find_terms(args.find_terms)
+        result["term_search"] = session._find_terms(args.find_terms, package)
     if compare_id is not None:
         result["profile_comparison"] = _focus_generation_profile(
             session._compare_package(compare_id, package), compare_attribute, snapshot)

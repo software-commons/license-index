@@ -87,7 +87,10 @@ beside available publisher wording. For a saved draft, use
 An empty column explains which evidence is unavailable.
 If the rendered grant includes a permission you skipped, Compare shows
 it separately from your answers. Use `compare MIT hosted_service_use`
-to inspect that permission when the grant includes it.
+to inspect that permission when the grant includes it. Type
+`terms hosted_service_use competing_product_use` to find editions
+with both permission labels when the draft grants both. Check each
+edition's conditions before treating it as an alternative.
 Focused comparisons show the linked wording and its UTF-8 byte range
 in the generated `LICENSE`. For a rendered draft, you can also inspect
 other terms of the existing license, for example with

@@ -144,7 +144,7 @@ def parser():
             sub.add_argument("--legal", action="store_true",
                              help="show linked draft wording and available publisher passages for --compare-profile and --compare-attribute")
             sub.add_argument("--find-terms", nargs="+", metavar="ATTRIBUTE",
-                             help="inspect licenses sharing only the specified draft decision labels")
+                             help="inspect licenses sharing selected draft labels, including permissions in a rendered grant")
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),
                              help="complete deterministic ZIP package path")
