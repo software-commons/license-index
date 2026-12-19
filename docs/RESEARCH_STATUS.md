@@ -1,5 +1,20 @@
 # Research status
 
+**Publication hold for 0.2.72.** The [candidate report](../sces/releases/adaptive-attribute-reference-0-2-72/qualification.json)
+has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
+The selection counts below describe the historical validator output. They do not establish release approval.
+
+In the [0.2.71 predecessor](../sces/releases/bulk-protected-integration-0-2-71/qualification.json),
+the scope contains 13,936 Unicode characters. Encoding that scope as UTF-8 and decoding it as Windows-1252
+exactly reproduces the damaged prefix of the candidate scope. The same transformation reproduces the
+change in the second exclusion and the 29th limitation. For example, the spelling of Stanford Protégé
+changed. The earlier ngrep limitation already contains damaged punctuation and needs separate review.
+
+Preserve both reports and their claim artifacts. A linked successor should restore the predecessor scope
+prefix and both list entries, retain the added scope and limitation, and verify the resulting text against
+its sources. Check downstream selections that copied these fields, rerun pinned qualification and obtain
+independent review before treating a correction as accepted. This notice does not change any claim disposition.
+
 The frozen discovery census covers all 840 candidates. Their current dispositions are 830 accepted, six historical, two excluded and two non-license, with no unresolved candidate. The [stage 1 completion record](../research/campaigns/stage1/README.md) retains the original ledger, independent audit and custody; later reviewed source cohorts and corrections are reflected in the [current coverage checkpoint](../registry/coverage/current.json).
 
 The discovery census cutoff is 2026-11-25. The inherited SCES research cutoff of 2026-12-04T06:44:53Z applies to its historical checkpoint. The prepared inventory originated at Git commit dac8d384404d11464ed26dd2959e7aa26b974022 and frozen source commit 67e12653ef71835d9c977b66eb3e7c6ce61dbfa2; their exact preparation ancestry and 21 coverage checkpoints are preserved in the [integration history archive](../research/qualification/retained-pr127-integration-history-20261207/manifest.json). One interim 0.2.70 checkpoint is [invalidated](../research/qualification/retained-pr127-integration-history-20261207/INVALIDATED_CUTOFF.md): its original commit lacks the release files named by its publication. Its bytes and predecessor link remain preserved, while its qualification counts are not credited. The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the upstream data and archive. The [coverage cutoff correction](DOCUMENTARY_EXCEPTION_CUTOFF_CORRECTION.md) retains the exact cutoffs for four older documentary exception archives.
