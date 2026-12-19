@@ -1848,12 +1848,10 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
                 ref = term["claim"]
                 omission |= term.get("predicate") == "explicit-absence"
                 name = (reuse and pair[side].get("compared_as")) or pair[side]["name"]
-                if compact and term["predicate"] != "explicit-absence":
-                    conditions = " ".join(term["conditions"])
-                    notes.append(f"  {name} — {term['statement']} ({conditions}) [{ref['id']}@{ref['revision']}]")
-                    continue
                 notes.append(f"  {name} — {term['statement']} "
                              f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
+                if compact and term["predicate"] != "explicit-absence":
+                    continue
                 if term.get("limitations"):
                     limits = [text for text in term["limitations"] if text not in common]
                     shared.extend(text for text in term["limitations"] if text in common and text not in shared)
@@ -1862,8 +1860,7 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
     if shared:
         notes.append("Both editions: " + " ".join(shared))
     if reuse and any(k in expanded for k in ("notice-content", "default-warranty", "damages-coverage")):
-        notes.append("These are excerpts from assessments. Check the linked topics for conditions and exceptions "
-                     "before relying on a disclaimer or changing a notice. Enforceability remains open.")
+        notes.append("Check linked topics for exceptions before relying on these terms. Enforceability remains open.")
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
 
@@ -1873,7 +1870,11 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
         if single:
-            notes.append(f"Only {pair[side]['name']} assessed here (--detailed): " + _activity_index(single))
+            if reuse:
+                name = pair[side].get("compared_as") or pair[side]["name"]
+                notes.append(f"Only {name} assessed (--detailed): " + ", ".join(single))
+            else:
+                notes.append(f"Only {pair[side]['name']} assessed here (--detailed): " + _activity_index(single))
     if any(k not in _CONTEXT_QUESTIONS or classifications.get(k) == "unresolved" for k in topics):
         notes.append("Use --detailed for other activity-specific terms and gaps.")
     return notes
@@ -2077,7 +2078,9 @@ def _pair_summary(pair, *, detailed=False):
             retain = not grouped_notices and key == "preserve_copyright_notice"
             if kind == "conditional_difference":
                 conditional_topics.append(key)
+            notice = grouped_notices and key == "preserve_copyright_notice"
             if not retain and (gap or kind in {"scope_difference", "edition_label_only", "conditional_difference"}
+                               or (kind == "textual_treatment" and notice)
                                or (kind == "textual_treatment" and key == "promotional_name_use"
                                    and classifications.get("promotional-names") == "textual_treatment")):
                 omitted += 1

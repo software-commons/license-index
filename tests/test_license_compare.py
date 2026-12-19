@@ -314,6 +314,25 @@ class CompareTests(TestCase):
         self.assertIn("on receipt", text)
         for key in topics[1:]:
             self.assertEqual(text.count("Record " + key), 2)
+        # A scoped notice comparison supersedes a narrower textual lead only
+        # in the overview. Keep the scored question when the user answered it.
+        view = SelectionSession(self.snapshot).compare_profiles("a", "b")
+        row = next(r for r in view["rows"] if r["attribute_id"] == "silent")
+        row.update(attribute_id="preserve_copyright_notice", classification="textual_treatment")
+        view["rows"] = [row]
+        for side in ("left", "right"):
+            view[side]["context_terms"] = [*pair[side]["context_terms"], dict(
+                pair[side]["context_terms"][1], topic="notice-content", statement=side + " notice scope")]
+        view["context_comparisons"] = [dict(topic=k, classification="textual_treatment")
+                                       for k in (*topics, "notice-content")]
+        overview = _pair_summary(view)
+        self.assertIn("left notice scope", overview)
+        self.assertNotIn("Check which copyright notices", overview)
+        answered = SelectionSession(self.snapshot)
+        answered.answer("silent", "permit", strength="mandatory")
+        row.update(next(r for r in answered.compare_profiles("a", "b")["rows"] if r["attribute_id"] == "silent"))
+        row.update(attribute_id="preserve_copyright_notice", classification="textual_treatment")
+        self.assertIn("Check which copyright notices", _pair_summary(view))
         pair["rows"] = [{"requirement": "prefer", "relevance": "preference"}]
         self.assertFalse(_reuse_overview(pair, classes))
         pair["rows"] = []
