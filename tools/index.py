@@ -96,6 +96,8 @@ def parser():
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
         if command == "choose":
+            sub.add_argument("--topics-first", action="store_true",
+                             help="ask distinguishing licensing questions before scope details")
             sub.add_argument("--compare", nargs=2, metavar=("FIRST", "SECOND"),
                              help="compare remaining editions after applying answers or resuming a session")
             sub.add_argument("--save-session", type=Path, metavar="NEW.json",

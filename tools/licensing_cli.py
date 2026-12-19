@@ -1159,6 +1159,10 @@ def _format_selection(result):
         lines.append("No licensing requirement or preference has been recorded.")
     if result.get("next_question") is None and result["candidate_count"] > 1:
         lines.append("No further question can distinguish these candidates using available evidence.")
+    elif (result.get("next_question") or {}).get("kind") == "applicability":
+        pending = result["next_question"]
+        lines.append(f"Scope still open for {pending['attribute_id']} ({pending['dimension']}). "
+                     "The interview is incomplete.")
     if result.get("optional_requirements"):
         lines.append("Additional requirements you can check with ask ATTRIBUTE during Choose:")
         lines.extend(f"  {item['id']}  {item['question']}" for item in result["optional_requirements"])
@@ -2622,6 +2626,7 @@ def _save_session(session, save):
 
 
 def choose_command(catalog, args):
+    topics_first = getattr(args, "topics_first", False)
     consider = getattr(args, "consider", None)
     compare = getattr(args, "compare", None)
     assess = getattr(args, "assess", None)
@@ -2642,6 +2647,9 @@ def choose_command(catalog, args):
     require(assess is None or getattr(args, "profile", None) is None,
             "--assess cannot be combined with --profile")
     against = getattr(args, "against", None)
+    require(not topics_first or all(v is None for v in (
+        compare, assess, consider, search, getattr(args, "profile", None))),
+        "--topics-first is for Choose interviews and progress, not inspection")
     attribute = getattr(args, "attribute", None)
     require(against is None or getattr(args, "profile", None) is not None,
             "--against requires --profile")
@@ -2747,6 +2755,7 @@ def choose_command(catalog, args):
     if search is not None:
         report = session.browse_candidates(search)
         return report, None if args.json else "\n".join(_candidate_lines(_terminal_safe_data(report)))
+    session.topics_first = topics_first
     if args.answers is None and not args.json:
         condition_browser = {}
         _print_line("Answer with a number or state. Type 'revise ATTRIBUTE STATE [mandatory|preference]', "
@@ -2754,6 +2763,7 @@ def choose_command(catalog, args):
         _print_line("For a substantive answer, you can include its strength in one line, "
                     "such as 'mandatory 1' or 'preference permit'.")
         _print_line("Type 'skip topics' to mark no preference for several open questions at once.")
+        _print_line("Type 'defer scope' to answer licensing questions first, or 'review scope' to return to details.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
                     "Use 'assess CANONICAL_ID' to inspect one license.")
         _print_line("Type 'compare FIRST SECOND [ATTRIBUTE]' to compare two remaining licenses or 'compare tied' "
@@ -2774,7 +2784,11 @@ def choose_command(catalog, args):
             # Browsing and comparison leave this session state unchanged.
             question = requested or progress["next_question"]
             requested = None
-            if question is not None:
+            if session.topics_first and question and question.get("kind") == "applicability":
+                _print_line("Scope details remain unresolved. No further distinguishing topic is pending.")
+                response = _read_line("Type 'review scope' to refine your answers, revise an answer, or type 'done':")
+                question = None
+            elif question is not None:
                 response = _read_choose_question(session, question, progress["candidate_count"],
                                                  snapshot.qualification)
             else:
@@ -2794,6 +2808,10 @@ def choose_command(catalog, args):
                 response = _read_line("Ask a question, revise an answer, remove it, type generate, or type done:")
             if response == "done":
                 break
+            if response in {"defer scope", "review scope"} and response not in (question or {}).get("options", ()):
+                session.topics_first = response == "defer scope"
+                progress = session.progress()
+                continue
             if response == "skip topics" and response not in (question or {}).get("options", ()):
                 try:
                     progress = _skip_topics(session) or progress

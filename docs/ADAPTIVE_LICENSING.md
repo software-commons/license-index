@@ -987,6 +987,25 @@ three or more unspecified topics together. The benchmark charges two inputs
 per menu in `answer_prompts` and counts each selected question in `questions`.
 It does not measure reading time or assume fewer questions were considered.
 
+If you know the licensing terms you need but are still deciding how to
+deploy the software, start with `choose --topics-first` or type
+`defer scope` during Choose. Answer the distinguishing licensing
+questions first. Type `review scope` to return to the outstanding
+details at any point. Choose rebuilds the scope options from the
+remaining candidates. Typing `done` leaves pending details unanswered.
+The prompt order lasts for this interview only. Saved sessions preserve
+your answers and any explicit skips.
+
+With `--topics-first --json`, `next_question` returns the first pending
+scope question when the main questions run out. At that point
+`complete` remains false. The scenario benchmark accepts the same flag
+and follows through the scope questions in both orders.
+`last_requirement_prompt` counts input prompts through the last stated
+requirement or preference. It is null if a substantive choice was missed
+or none was requested. Check `cases_with_all_requirements` alongside
+`median_last_requirement_prompt`. This measures how early the interview
+captures the stated choices. Scope follow-ups still count in the total.
+
 If several scope details are unknown, type `skip scope` when offered.
 Choose leaves only the listed dimensions for the current answer uncertain.
 You can still supply a value later with `context ATTRIBUTE DIMENSION VALUE`.

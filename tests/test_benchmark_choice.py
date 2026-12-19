@@ -8,6 +8,34 @@ from tools.selection_engine import SelectionSession
 
 
 class ChoiceBenchmarkTests(TestCase):
+    def test_topics_first_keeps_scope_pending_and_rechecks_surviving_candidates(self):
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1,
+                            ("permit", "prohibit", "no_preference")) for k in ("a", "b"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": str(i), "name": str(i), "facts": {
+                "a": {"state": "permit" if i == 0 else "prohibit",
+                      "applicability": {"activity": "copy" if i < 2 else "run"}},
+                "b": "permit" if i < 2 else "prohibit"}} for i in range(3)])
+        session = SelectionSession(snapshot)
+        session.answer("a", "permit")
+        self.assertEqual(session.next_question()["kind"], "applicability")
+        before = session.inspect_candidates()
+        session.topics_first = True
+        self.assertEqual(session.next_question()["id"], "b")
+        self.assertEqual(session.inspect_candidates(), before)
+        progress = session.answer("b", "permit", strength="mandatory")
+        self.assertFalse(progress["complete"])
+        self.assertIn("copy", progress["next_question"]["options"])
+        self.assertNotIn("run", progress["next_question"]["options"])
+        self.assertFalse(session.context_skips)
+        script = {"both": [{"attribute_id": k, "state": "permit", "strength": "mandatory"}
+                           for k in ("a", "b")]}
+        run = measure_scenarios(snapshot, script, topics_first=True)["runs"][0]
+        for mode in ("adaptive", "fixed"):
+            self.assertEqual(run[mode]["trace"][-1]["state"], "unsure")
+            self.assertEqual(run[mode]["last_requirement_prompt"], 2)
+        self.assertTrue(run["same_ranking_and_outcomes"])
+
     def test_topic_batches_preserve_substantive_choices_and_count_menu_inputs(self):
         keys = ("a", "b", "c", "d", "e")
         definitions = tuple(AttributeDefinition(key, "sample", key, 1,
@@ -24,6 +52,8 @@ class ChoiceBenchmarkTests(TestCase):
             self.assertEqual(run["answer_prompts"], 3)
             self.assertEqual(report["metrics"][mode]["mean_exclusion_prompt"], 3)
             self.assertEqual(report["metrics"][mode]["last_exclusion_prompt"], 3)
+            self.assertEqual(report["metrics"][mode]["median_last_requirement_prompt"], 3)
+            self.assertEqual(report["metrics"][mode]["cases_with_all_requirements"], 1)
             self.assertEqual(run["trace"][0]["attributes"], list(keys[:4]))
             self.assertEqual(run["trace"][0]["after"], 2)
             self.assertEqual(run["recommended"], "permit")

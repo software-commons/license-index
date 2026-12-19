@@ -24,6 +24,7 @@ Use Python 3.11 or newer. Clone the repository at the revision you want or unpac
 .\license-index.cmd sources MIT --json
 .\license-index.cmd coverage --json
 .\license-index.cmd choose --policy "D:\Path\To\Pinned\SCES"
+.\license-index.cmd choose --topics-first --policy "D:\Path\To\Pinned\SCES"
 .\license-index.cmd generate --policy "D:\Path\To\Pinned\SCES" --json
 ```
 

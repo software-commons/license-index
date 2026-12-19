@@ -548,6 +548,8 @@ class SelectionSession:
                          and snapshot._validated_export)),
                 "selected recommendations or question wording require a validated qualified export snapshot")
         self.snapshot = snapshot
+        # Prompt order is local to the interview, never a saved scope decision.
+        self.topics_first = False
         self.definitions = {item.id: item for item in snapshot.definitions}
         self.answers: dict[str, SelectionAnswer] = {}
         self.context_skips: set[tuple[str, str]] = set()
@@ -1765,9 +1767,10 @@ class SelectionSession:
         return self._next_question(None)
 
     def _next_question(self, records):
-        applicability = self._next_applicability_question(records)
-        if applicability is not None:
-            return applicability
+        if not self.topics_first:
+            applicability = self._next_applicability_question(records)
+            if applicability is not None:
+                return applicability
         active = self._active_answers()
         states = {key: answer.state for key, answer in active.items()}
         if records is None:
@@ -1812,7 +1815,7 @@ class SelectionSession:
             if item is not None:
                 scores.append(item)
         if not scores:
-            return None
+            return self._next_applicability_question(records) if self.topics_first else None
         best = max(item["score"] for item in scores)
         # Comparable information values favor shorter, simpler questions.
         near = [item for item in scores if item["score"] >= 0.95 * best]

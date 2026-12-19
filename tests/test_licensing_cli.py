@@ -1892,6 +1892,25 @@ class LicensingCliTests(unittest.TestCase):
         unsure, _ = choose("/find no-match", "15", "code")
         self.assertEqual(unsure["answers"][0]["context"], {"material": "code"})
 
+    def test_topics_first_json_offers_next_topic_without_skipping_pending_scope(self):
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1,
+                            ("permit", "prohibit", "no_preference")) for k in ("use", "share"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": state, "name": state, "facts": {
+                "use": {"state": state, "applicability": {"activity": "run"}}, "share": state}}
+            for state in ("permit", "prohibit")])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                patch("tools.licensing_cli._answer_actions", return_value=[{"attribute_id": "use", "state": "permit"}]):
+            def choose(*flags):
+                args = parser().parse_args(["choose", "--json", *flags])
+                return choose_command(SimpleNamespace(root=ROOT), args)[0]
+
+            immediate = choose()
+            deferred = choose("--topics-first")
+            self.assertEqual(immediate.pop("next_question")["kind"], "applicability")
+            self.assertEqual(deferred.pop("next_question")["id"], "share")
+            self.assertEqual(immediate, deferred)
+
     def test_choose_scope_number_needs_an_explicit_unambiguous_choice(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",
@@ -1912,6 +1931,13 @@ class LicensingCliTests(unittest.TestCase):
                 return result, [call.args[0] for call in output.call_args_list if call.args]
 
         pending, lines = choose("permit", "y", "done")
+        deferred, messages = choose("permit", "y", "defer scope", "done")
+        self.assertEqual(deferred, pending)
+        self.assertFalse(deferred["complete"])
+        self.assertTrue(any("Scope details remain unresolved" in line for line in messages))
+        resumed, _ = choose("permit", "y", "defer scope", "review scope", "copy", "source", "done")
+        direct, _ = choose("permit", "y", "copy", "source", "done")
+        self.assertEqual(resumed, direct)
         self.assertTrue(any("skip scope" in line and "activity, material" in line for line in lines))
         grouped, _ = choose("mandatory permit", "skip scope", "done")
         individual, _ = choose("mandatory permit", ":unsure", ":unsure", "done")
