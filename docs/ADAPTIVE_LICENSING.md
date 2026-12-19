@@ -2104,6 +2104,13 @@ the frozen graph separately to catch missing reverse links. In both cases
 it checks every selected input against the frozen tree and reports the
 full issuer processing budget, including both closure charges.
 
+During local preflight the active verification pass keeps the phase, execution
+ID and conclusion for up to 100,000 verification records with execution IDs
+of at most 256 characters. Summary validation reads other records from the
+verified spool. Both paths check the ordered canonical summaries, including
+each exact revision and record digest. The temporary fields are discarded
+before the closure walk. They never carry over to another tree or run.
+
 For an exact test merge that proposes adopting the pinned multipart
 policy, run a separate read-only rehearsal.
 

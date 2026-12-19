@@ -33,6 +33,41 @@ class ReviewStreamTests(TestCase):
         with self.assertRaisesRegex(DataError, "oversized"):
             _payload_digests(graph, "abc", len(_canonical(claims[:1])) - 1)
 
+    def test_review_summary_cache_and_long_execution_fallback_check_the_same_fields(self):
+        from tools.preflight_review_graph import _Rows, _check_reviews
+        from tools.review_evidence import _record_path
+
+        class Files(dict):
+            def digest(self, path):
+                return sha256(self[path]).hexdigest()
+
+        files = Files()
+        rows = _Rows(files)
+        rows.review_fields = {}
+        keys, summaries = [], []
+        for phase, execution in (("research", "short"), ("independent-review", "y" * 257)):
+            key = ("verification", phase, 1)
+            record = dict(kind="verification", id=phase, revision=1)
+            path = _record_path(key)
+            files[path] = _canonical(dict(record, phase=phase, conclusion="supported",
+                                          run={"execution": execution}))
+            keys.append(key)
+            summaries.append(dict(record=record, phase=phase, execution=execution,
+                                  result="supported", record_sha256=files.digest(path)))
+            self.assertEqual(rows[key]["phase"], phase)
+        fields, rows.review_fields = rows.review_fields, None
+        self.assertEqual(list(fields), keys[:1])
+        graph = SimpleNamespace(raw=files, active={"claim": keys}, rows=rows)
+        with patch.object(_Rows, "__getitem__", autospec=True, side_effect=_Rows.__getitem__) as read:
+            _check_reviews(graph, summaries, fields)
+            read.assert_called_once_with(rows, keys[1])
+        for cached in (fields, {}):
+            for invalid in (summaries[::-1], summaries[:1], summaries * 2,
+                            [dict(summaries[0], execution="other"), summaries[1]],
+                            [summaries[0], dict(summaries[1], record_sha256="0" * 64)]):
+                with self.assertRaises(DataError):
+                    _check_reviews(graph, invalid, cached)
+
     def test_stop_before_decoding_surplus_dependencies(self):
         rows = {"a": {}, "b": {"text": "x" * 100}}
         # Accessing missing c would raise KeyError if reconstruction ran ahead.

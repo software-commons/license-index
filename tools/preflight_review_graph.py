@@ -59,10 +59,19 @@ class _Files:
 class _Rows:
     def __init__(self, raw):
         self.raw = raw
+        self.review_fields = None
 
     def __getitem__(self, key):
         row = decode(self.raw[review._record_path(key)])
         require(review._key(row) == key, "evidence record identity mismatch")
+        if self.review_fields is not None and key[0] == "verification":
+            execution = row["run"]["execution"]
+            # Only retain bounded fields from the active pair pass. Long
+            # execution IDs and surplus entries use the ordinary spool read.
+            if (len(self.review_fields) < 100_000 and isinstance(execution, str)
+                    and len(execution) <= 256 and row["phase"] in review._PHASES
+                    and row["conclusion"] == "supported"):
+                self.review_fields[key] = row["phase"], execution, row["conclusion"]
         return row
 
 
@@ -78,7 +87,7 @@ def _same_registry(current, frozen):
 
 
 class _Graph:
-    def __init__(self, files, reverse, selected, now):
+    def __init__(self, files, reverse, selected, now, *, summaries=None):
         self.raw = files
         self.rows = _Rows(files)
         registry = sorted(path for path in files.paths if path.startswith("sces/records/"))
@@ -87,7 +96,13 @@ class _Graph:
             if oid not in reverse:
                 reverse[oid] = review._reverse_record(files[path])
         edges, reviews, dispositions, conflicts = review._registry_links(registry, files.paths, reverse)
+        if summaries is not None:
+            self.rows.review_fields = {}
         self.active = review._active_reviews(selected, self, edges, reviews, dispositions, now)
+        if summaries is not None:
+            fields, self.rows.review_fields = self.rows.review_fields, None
+            _check_reviews(self, summaries, fields)
+            del fields
         self.used, self.artifacts = review._closure(selected, self, edges, self.active, dispositions, conflicts)
         self.edges = edges
 
@@ -151,14 +166,18 @@ def _check_payload(current, slug, artifacts, digests):
             "inconsistent selected payload")
 
 
-def _check_reviews(graph, summaries):
+def _check_reviews(graph, summaries, fields):
     count = 0
     for identity in sorted(graph.active):
         for key in graph.active[identity]:
-            row = graph.rows[key]
+            if key in fields:
+                phase, execution, result = fields[key]
+            else:
+                row = graph.rows[key]
+                phase, execution, result = row["phase"], row["run"]["execution"], row["conclusion"]
             expected = {"record": dict(zip(("kind", "id", "revision"), key, strict=True)),
-                        "phase": row["phase"], "execution": row["run"]["execution"],
-                        "result": row["conclusion"], "record_sha256": graph.raw.digest(review._record_path(key))}
+                        "phase": phase, "execution": execution,
+                        "result": result, "record_sha256": graph.raw.digest(review._record_path(key))}
             require(count < len(summaries) and _canonical(summaries[count]) == _canonical(expected),
                     "review summary differs from the evidence")
             count += 1
@@ -281,8 +300,8 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     _handoff(current, fixed)
     reverse = {}
     now = datetime.now(timezone.utc)
-    graph = _Graph(current, reverse, selected, now)
-    _check_reviews(graph, report["verifications"])
+    require(isinstance(report["verifications"], list), "invalid review summary list")
+    graph = _Graph(current, reverse, selected, now, summaries=report["verifications"])
     inputs = {review._record_path(key) for key in graph.used} | set(graph.artifacts) | {review._ADOPTION}
     evidence = _handoff(current, inputs | fixed)
     budget = sum(evidence[path].size for path in claims)
