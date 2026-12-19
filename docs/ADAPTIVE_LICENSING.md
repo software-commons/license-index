@@ -127,9 +127,12 @@ Each topic describes a specific activity. A finding about the text of a
 license does not determine which edition applies to your project.
 
 Long overviews direct you to complete activity findings with `--attribute`.
-When the leading findings already fill the overview, secondary questions
-appear with the exact option to inspect both sides. A question alone
-does not establish a difference. Explicit Choose answers retain priority.
+Compare considers the length of both statements before expanding a
+secondary question. A shorter entry gives the comparison classification
+and the exact option to inspect both sides. When the evidence statuses
+differ, it also identifies which edition has each status. Open that topic
+to check the conditions and scope before applying a finding. A question
+alone does not establish a difference. Explicit Choose answers retain priority.
 
 For example, use `license-index compare MIT BSD-2-Clause --attribute reuse-and-sale`
 to inspect the language about sale and downstream rights when those findings

@@ -882,6 +882,26 @@ class CompareTests(TestCase):
                 row["relevance"] = "preference"
             self.assertEqual(_pair_summary(pair).count(" end."), 6)
 
+    def test_overview_accounts_for_both_upcoming_statements_and_keeps_silence_distinct(self):
+        keys = ("patent_grant", "mark_changes")
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("permit", "prohibit", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": name, "name": name, "facts": {
+                "patent_grant": {"state": grant, "statement": name + " patent" * 40},
+                "mark_changes": {"state": marking, "statement": name + " modification" * 80}}}
+            for name, grant, marking in (("A", "not_addressed", "not_addressed"), ("B", "permit", "require"))])
+        session = SelectionSession(snapshot)
+        for ids in (("A", "B"), ("B", "A")):
+            pair = session.compare_profiles(*ids)
+            brief = _pair_summary(pair)
+            self.assertIn("[--attribute mark_changes]", brief)
+            self.assertIn("A — text silent", brief)
+            self.assertIn("B — requirement", brief)
+            self.assertEqual(brief.count(" patent" * 40), 2)
+            self.assertNotIn(" modification" * 80, brief)
+            self.assertEqual(_pair_summary(pair, detailed=True).count(" modification" * 80), 2)
+
     def test_distribution_summary_keeps_conditions_without_repeating_them(self):
         keys = ("copyright_grant", "redistribute_binary")
         definitions = tuple(AttributeDefinition(key, "example", key, 1,

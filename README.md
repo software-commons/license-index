@@ -40,6 +40,8 @@ Compare reads offline observations when available or labels the registry
 descriptions provisional. Use `--detailed` for differences and limitations,
 `--legal` for available passages and source references, or `--json` for
 structured evidence. Missing evidence leaves a question open.
+In a long comparison, follow a topic link such as `--attribute mark_changes`
+to read both findings, the circumstances they cover and their sources.
 
 When both profiles have evidence on the same activity, Compare can show
 how the wording differs for patent litigation, contributions and support

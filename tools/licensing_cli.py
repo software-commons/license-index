@@ -1950,6 +1950,27 @@ def _focused_context_summary(pair):
     return "\n".join(lines)
 
 
+def _comparison_link(pair, row, topic):
+    """Keep the comparison class and each side's evidence status with the drill-down."""
+    kind = row["classification"]
+    label = _COMPARISON_LABELS.get(kind, kind.replace("_", " "))
+    states = {"not_addressed": "text silent", "explicit_absence": "no express provision",
+              "unresolved": "unresolved", "inapplicable": "outside scope",
+              "permit": "permission", "require": "requirement", "prohibit": "prohibition",
+              "conditional": "conditional term"}
+    findings = []
+    for side in ("left", "right"):
+        facts = row[side]["facts"]
+        name = pair[side].get("compared_as") or pair[side]["name"]
+        status = "multiple findings" if facts else "no assessment"
+        if len(facts) == 1:
+            status = states.get(facts[0]["state"], "see finding")
+        findings.append((name, status))
+    if findings[0][1] != findings[1][1]:
+        label += " · " + ", ".join(f"{name} — {status}" for name, status in findings)
+    return f"{topic} [{label}] [--attribute {row['attribute_id']}]"
+
+
 def _pair_summary(pair, *, detailed=False):
     if pair.get("focused_context"):
         return _focused_context_summary(pair)
@@ -2122,11 +2143,12 @@ def _pair_summary(pair, *, detailed=False):
         # Once it fills the overview, defer secondary questions as a unit.
         # Keep the usual priority slots, including any explicit Choose answers.
         if (shown and not detailed and not provisional and paired
-                and key not in {"mark_changes", "source_disclosure", "provide_license_text_with_copies"}
                 and row["relevance"] == "other" and "requirement" not in row
-                and sum(len(line.split()) for line in lines) >= 300):
-            status = "Evidence incomplete. " if gap else ""
-            followups.append(f"{status}{topic} [--attribute {key}]")
+                and not outcome_differs(row)
+                and (followups or sum(len(line.split()) for line in lines) +
+                     sum(len(fact["statement"].split()) for side in ("left", "right")
+                         for fact in row[side]["facts"]) > 220)):
+            followups.append(_comparison_link(pair, row, topic))
             omitted += 1
             continue
         relevance = "" if row["relevance"] == "other" else " · " + row["relevance"]
@@ -2296,7 +2318,7 @@ def _pair_summary(pair, *, detailed=False):
     for group in grouped.values():
         lines.extend(group)
     if (activity_count and not detailed and not provisional and shown and not reuse
-            and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 600)):
+            and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 340)):
         # Move whole findings together with their conditions, never cut a sentence
         # or leave one side of an activity in the overview without its counterpart.
         activity_notes[:activity_count] = _activity_summary(pair, topics, classifications, index_only=True)
