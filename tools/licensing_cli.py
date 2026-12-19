@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import InvalidOperation
 from datetime import datetime
 from collections import Counter
@@ -261,8 +262,8 @@ def _checked_archived_claim_graph(dependencies_by_claim):
                 stack.append((child, iter(graph[child])))
 
 
-def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
-    """Check the exact archive contract and claim graph before restoring it."""
+def _check_archived_evidence(raw_snapshot, raw_claims, raw_entities):
+    """Validate the archive graph and release its temporary indexes before replay."""
     require(isinstance(raw_snapshot, dict) and raw_snapshot.keys() == {
                 "revision", "qualification", "source_commit",
                 "question_vocabulary_qualification", "definitions", "candidates"}
@@ -402,26 +403,59 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
                     key = reference["id"], reference["revision"]
                     require(selected[key].get("subject") == "e-" + candidate["id"],
                             "offline projection claim subject differs from candidate")
-    snapshot = KnowledgeSnapshot.from_dict(raw_snapshot, verified_manifest=True)
+
+
+def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities, *, binding_catalog=None):
+    """Check the exact archive contract and claim graph before restoring it."""
+    _check_archived_evidence(raw_snapshot, raw_claims, raw_entities)
+    # The independent replay below can supply the immutable candidates directly.
+    # Restore the vocabulary and metadata through the ordinary archive reader.
+    header = {**raw_snapshot, "candidates": []}
+    snapshot = KnowledgeSnapshot.from_dict(header, verified_manifest=True)
     # The producer's serializer is the offline schema contract. Its only
     # permitted normalization here is lowering selected evidence to archive
     # observations; missing or extra serialized fields cannot be concealed.
     # Copy only the containers whose qualification changes. Source edges and
     # reviewed mappings can be compared in place without rewriting the input.
-    lowered = dict(raw_snapshot)
+    lowered = dict(header)
     lowered["qualification"] = "archive-observation"
     if lowered["question_vocabulary_qualification"] == "selected-sces":
         lowered["question_vocabulary_qualification"] = "archive-observation"
     elif lowered["question_vocabulary_qualification"] == "frozen-source-unselected":
         lowered["question_vocabulary_qualification"] = "unverified"
-    lowered["candidates"] = [
-        {**candidate, "facts": {
-            key: [{**fact, "qualification": "archive-observation"} for fact in facts]
-            for key, facts in candidate["facts"].items()
-        }} for candidate in raw_snapshot["candidates"]
-    ]
     require(lowered == snapshot.to_dict(),
             "offline snapshot differs from the published serialization contract")
+    if binding_catalog is None:
+        # Standalone contract checks have no mapping catalog to replay.
+        snapshot = KnowledgeSnapshot.from_dict(raw_snapshot, verified_manifest=True)
+    else:
+        bindings_raw, catalog_revision = binding_catalog
+        require(catalog_revision == decode(bindings_raw).get("knowledge_revision"),
+                "offline frozen catalog revision mismatch")
+        bindings = load_attribute_bindings(bindings_raw, catalog_revision,
+                                           selected_claims=raw_claims)
+        replay_report = {"repository": "software-commons/license-index",
+                         "synthetic": False,
+                         "outcome": "structure-and-recorded-review-qualified",
+                         "release": snapshot.revision,
+                         "source_commit": snapshot.source_commit}
+        replayed = KnowledgeSnapshot.from_qualified_export(
+            {"release": replay_report, "entities": raw_entities,
+             "claims": raw_claims}, snapshot.definitions,
+            bindings=bindings, bindings_reviewed=True)
+        snapshot = replace(snapshot, candidates=replayed.candidates)
+    # Compare every field, including source order, one edition at a time.
+    # A whole second frozen inventory and its serialization need not coexist.
+    require(len(snapshot.candidates) == len(raw_snapshot["candidates"]),
+            "offline projected candidate count differs from archived claim evidence")
+    for raw, candidate in zip(raw_snapshot["candidates"], snapshot.candidates, strict=True):
+        expected = {**raw, "facts": {
+            key: [{**fact, "qualification": "archive-observation"} for fact in facts]
+            for key, facts in raw["facts"].items()
+        }}
+        require(expected == candidate.to_dict(),
+                "offline projected facts differ from archived claim evidence"
+                if binding_catalog is not None else "offline snapshot differs from the published serialization contract")
     return snapshot
 
 
@@ -500,7 +534,10 @@ def load_knowledge(catalog, policy):
     from .distribution import check_archive_selection
     selected_claims = decode(claims_raw)
     check_archive_selection(catalog, selected_claims, entities)
-    snapshot = _checked_archived_projection(_licensing_json(raw), selected_claims, entities)
+    catalog_revision = decode(clause_header)["knowledge_revision"]
+    snapshot = _checked_archived_projection(
+        _licensing_json(raw), selected_claims, entities,
+        binding_catalog=(bindings_raw, catalog_revision))
     definitions = load_definitions(definitions_raw, compile_patterns=False)
     load_category_prompts(definitions_raw, compile_patterns=False)
     # Rehashed sibling manifests are only archive integrity checks. Re-run
@@ -510,26 +547,6 @@ def load_knowledge(catalog, policy):
     ClauseLibrary.validate_archive(decode(clause_bytes), definitions,
                                    selected_claims=selected_claims,
                                    eligible_entities=entities)
-    catalog_revision = decode(clause_header)["knowledge_revision"]
-    require(catalog_revision == decode(bindings_raw).get("knowledge_revision"),
-            "offline frozen catalog revision mismatch")
-    bindings = load_attribute_bindings(bindings_raw, catalog_revision,
-                                       selected_claims=selected_claims)
-    # A self-consistent digest is not enough: reproduce every fact from its
-    # archived term, reviewed mapping, dependencies and canonical entity.
-    replay_report = {"repository": "software-commons/license-index",
-                     "synthetic": False,
-                     "outcome": "structure-and-recorded-review-qualified",
-                     "release": snapshot.revision,
-                     "source_commit": snapshot.source_commit}
-    replayed = KnowledgeSnapshot.from_qualified_export(
-        {"release": replay_report, "entities": entities,
-         "claims": selected_claims}, definitions,
-        bindings=bindings, bindings_reviewed=True)
-    # Both sides are the same frozen candidate and fact dataclasses. Compare
-    # every field, including ordered sources, without serializing both again.
-    require(replayed.candidates == snapshot.candidates,
-            "offline projected facts differ from archived claim evidence")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions,

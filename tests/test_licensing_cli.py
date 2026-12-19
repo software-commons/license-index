@@ -1325,13 +1325,25 @@ class LicensingCliTests(unittest.TestCase):
                      patch("tools.distribution.BUNDLE_SUPPORT", {
                          "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
                          "licensing/clauses/v1.json"}):
-                    with self.assertRaisesRegex(DataError, "lacks qualification"):
+                    with patch("tools.licensing_cli.load_attribute_bindings") as bind, \
+                            self.assertRaisesRegex(DataError, "lacks qualification"):
                         bundle(offline_catalog, root / "invalid-schema.zip")
+                    bind.assert_not_called()
             # Rehashing an altered state cannot hide disagreement with the
             # archived selected term claim, even in observation-only mode.
             changed_state = json.loads(payload)
             changed_state["candidates"][0]["facts"]["use_software"][0]["state"] = "permit"
             changed_payload = encode(changed_state)
+            (licensing / "qualified-snapshot-v1.json").write_bytes(changed_payload)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode({**manifest, "sha256": sha256(changed_payload).hexdigest()}))
+            with self.assertRaisesRegex(DataError, "projected facts differ"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            # Valid labels and claim references cannot conceal changed evidence text.
+            changed_limits = json.loads(payload)
+            changed_limits["candidates"][0]["facts"]["use_software"][0]["limitations"] = [
+                "Substituted scope restriction."]
+            changed_payload = encode(changed_limits)
             (licensing / "qualified-snapshot-v1.json").write_bytes(changed_payload)
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
                 encode({**manifest, "sha256": sha256(changed_payload).hexdigest()}))
