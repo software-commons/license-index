@@ -28,6 +28,13 @@ class CompareTests(TestCase):
                            [dict(reverse, classification="equivalent_findings")])
         with self.assertRaises(DataError):
             _check_context(left, {}, [], [])
+        left["context_terms"][0]["predicate"] = "explicit-absence"
+        both = dict(row, right=[ref], classification="unresolved")
+        _check_context(left, left, [both], [both])
+        for classification in ("equivalent_findings", "textual_treatment"):
+            incorrect = dict(both, classification=classification)
+            with self.assertRaisesRegex(DataError, "unresolved contextual"):
+                _check_context(left, left, [incorrect], [incorrect])
 
     def test_comparison_headings_cover_the_shared_questions_without_changing_priority(self):
         import json
@@ -204,6 +211,19 @@ class CompareTests(TestCase):
         self.assertEqual(report["comparisons"], 21)
         self.assertEqual(report["classifications"], {"insufficient_evidence": 20, "unresolved": 1})
         self.assertEqual(check_population(snapshot), report)
+
+    def test_population_rejects_symmetric_context_injection(self):
+        original = SelectionSession.compare_profiles
+
+        def inject(session, *args):
+            pair = original(session, *args)
+            for side in ("left", "right"):
+                pair[side]["version_elections"] = [{"statement": "Unsupported election"}]
+            return pair
+
+        with patch.object(SelectionSession, "compare_profiles", inject):
+            with self.assertRaisesRegex(DataError, "context differs from source"):
+                check_population(self.snapshot)
 
     def test_population_rejects_symmetric_evidence_substitution(self):
         original = SelectionSession.compare_profiles

@@ -32,6 +32,13 @@ def _check_context(left, right, forward, reverse):
                 "context topic or evidence differs by direction")
         require(bool(a["left"] and a["right"]) == (a["classification"] != "insufficient_evidence"),
                 "one-sided contextual evidence misclassified")
+        if a["left"] and a["right"]:
+            ambiguous = len(a["left"]) != 1 or len(a["right"]) != 1
+            omissions = all(term["predicate"] == "explicit-absence"
+                            for profile in (left, right) for term in profile["context_terms"]
+                            if term["topic"] == topic)
+            require(not (ambiguous or omissions) or a["classification"] == "unresolved",
+                    "unresolved contextual evidence treated as conclusive")
 
 
 def check_population(snapshot, *, progress=None):
@@ -46,6 +53,7 @@ def check_population(snapshot, *, progress=None):
     # Bind cached cells to the source once, then check each pair against those
     # cells. Repeat the source check at the end to detect cache mutation.
     candidates = {c.id: c for c in snapshot.candidates if c.kind == "license" and c.state == "active"}
+    inspections = {key: candidate.inspection_fields() for key, candidate in candidates.items()}
 
     def check_profile(identifier):
         profile = session.inspect_profile(identifier)
@@ -65,9 +73,12 @@ def check_population(snapshot, *, progress=None):
     for count, (left, right) in enumerate(combinations(ids, 2), 1):
         forward = session.compare_profiles(left, right)
         reverse = session.compare_profiles(right, left)
-        if "context_terms" in forward["left"] or "context_terms" in forward["right"]:
-            _check_context(forward["left"], forward["right"], forward.get("context_comparisons", ()),
-                           reverse.get("context_comparisons", ()))
+        for identifier, side in ((left, "left"), (right, "right")):
+            require(all(forward[side].get(k) == inspections[identifier].get(k)
+                        for k in ("context_terms", "version_elections")),
+                    f"comparison context differs from source for {identifier}")
+        _check_context(forward["left"], forward["right"], forward.get("context_comparisons", ()),
+                       reverse.get("context_comparisons", ()))
         require(forward["left"]["candidate_id"] == left and forward["right"]["candidate_id"] == right
                 and forward["left"] == reverse["right"] and forward["right"] == reverse["left"]
                 and not forward["same_edition"] and not reverse["same_edition"],
