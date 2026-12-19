@@ -36,6 +36,12 @@ class CompareTests(TestCase):
         empty = session({}, {}).compare_profiles("R", "B")
         self.assertEqual(empty["classifications"], {"insufficient_evidence": 1})
         self.assertIn("insufficient", _pair_summary(empty))
+        for pair, expected in ((empty, "Evidence is insufficient"),
+                               (session(grant, grant).compare_profiles("R", "B"), "assessed findings match")):
+            _comparison_passages(SimpleNamespace(packaged={}), pair)
+            self.assertIn(expected, _legal_view(pair))
+        empty["focused_attribute"] = "use"
+        self.assertEqual(_legal_view(empty).count("No source reference for this topic."), 2)
         for left, right in (("R", "B"), ("B", "R")):
             sparse = session({}, grant).compare_profiles(left, right)
             summary = _pair_summary(sparse)
@@ -194,6 +200,40 @@ class CompareTests(TestCase):
         causes = session.result()["tie_diagnosis"]["reasons"]
         self.assertIn("use", causes["no_preference"])
         self.assertIn("unknown", causes["insufficient_evidence"])
+
+    def test_legal_terms_align_by_topic_and_keep_export_intact(self):
+        raw = b"First Second Shared"
+        package = {"rights": "example", "source": "publisher", "sha256": sha256(raw).hexdigest(),
+                   "representation": "publisher plain text"}
+        catalog = SimpleNamespace(packaged={"a", "b"}, resolve=lambda k: k, text=lambda k: (raw, package))
+
+        def term(topic, start, end, digest=None):
+            citation = {"start": start, "end": end, "locator": topic,
+                        "sha256": digest or sha256(raw[start:end]).hexdigest()}
+            return {"topic": topic, "sources": [{"basis": {"kind": "source"}, "citation": citation}]}
+
+        shared = term("shared", 13, 19)
+        pair = {"knowledge_qualification": "selected-sces", "same_edition": False, "rows": [],
+                "left": {"name": "a", "context_terms": [shared, term("delivery", 0, 5)]},
+                "right": {"name": "b", "context_terms": [term("scope", 6, 12), shared,
+                                                         term("delivery", 6, 12, "0" * 64)]},
+                "context_comparisons": [{"topic": "delivery", "classification": "textual_treatment"},
+                                        {"topic": "shared", "classification": "equivalent_findings"},
+                                        {"topic": "scope", "classification": "insufficient_evidence"}]}
+        for _ in range(2):
+            _comparison_passages(catalog, pair)
+            before = encode(pair)
+            view = _legal_view(pair)
+            self.assertEqual(before, encode(pair))
+            self.assertNotIn("Shared", view)
+            delivery, scope = view.split("Scope [insufficient_evidence]")
+            self.assertIn("First", delivery)
+            self.assertNotIn("Second", delivery)
+            self.assertIn("No verified excerpt range", delivery)
+            self.assertIn("Second", scope)
+            self.assertIn("No assessment for this topic", scope)
+            self.assertNotIn("First", scope)
+            pair["left"], pair["right"] = pair["right"], pair["left"]
 
     def test_matching_range_required_for_legal_display(self):
         raw = "prefix Original words suffix§".encode()

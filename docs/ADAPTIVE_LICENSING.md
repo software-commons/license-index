@@ -69,7 +69,10 @@ the definition of control includes exactly half the outstanding shares
 and whether other control tests apply. A missing definition does not
 decide how the license applies to a particular organization.
 The optional `version_election_legal` and `context_legal` sections carry
-legal references outside the attribute rows. Full export or archive replay rebuilds this context from
+legal references outside the attribute rows. The side-by-side legal view
+aligns additional terms by topic, skips supported equivalent findings and
+marks an unassessed side as unknown. Only citations for the same topic
+can supply its excerpts. Full export or archive replay rebuilds this context from
 the claims, their support edges and matching entity revisions. A standalone
 v1 snapshot cannot supply it. Archive observations remain unverified.
 These records never contribute a score, exclude a candidate, change the

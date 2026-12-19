@@ -1748,6 +1748,16 @@ def _numbered_passage(raw, locator):
     return {"start": start, "end": end, "sha256": sha256(raw[start:end]).hexdigest()}
 
 
+def _cell_references(cell):
+    sources = [dict(s) for s in cell.get("sources", [])]
+    for fact in cell.get("facts", []):
+        for edge in fact["sources"]:
+            citation = edge.get("citation")
+            if citation and edge.get("basis", {}).get("kind") == "source":
+                sources.append({**citation, "basis": edge["basis"]})
+    return sources
+
+
 def _comparison_passages(catalog, pair):
     """Match exact citation ranges against admitted, locally packaged publisher bytes."""
     texts = {}
@@ -1783,13 +1793,7 @@ def _comparison_passages(catalog, pair):
         row["legal"] = {}
         for side in ("left", "right"):
             cell = row[side]
-            sources = [dict(s) for s in cell.get("sources", [])]
-            for fact in cell.get("facts", []):
-                for edge in fact["sources"]:
-                    citation = edge.get("citation")
-                    if not citation or edge.get("basis", {}).get("kind") != "source":
-                        continue
-                    sources.append({**citation, "basis": edge["basis"]})
+            sources = _cell_references(cell)
             passages = []
             seen = set()
             if side in texts:
@@ -1824,6 +1828,32 @@ def _comparison_passages(catalog, pair):
         pair[key] = context["legal"]
 
 
+def _legal_topics(pair):
+    """Align already verified excerpts by topic without changing the JSON export."""
+    for comparison in pair.get("context_comparisons", ()):
+        if comparison["classification"] == "equivalent_findings":
+            continue
+        topic = comparison["topic"]
+        cells = {}
+        for side in ("left", "right"):
+            pool = pair["context_legal"][side]
+            terms = [t for t in pair[side].get("context_terms", ()) if t["topic"] == topic]
+            refs = _cell_references({"facts": terms})
+            passages = [p for p in pool["passages"] if any(
+                type(r.get("start")) is int and type(r.get("end")) is int
+                and all(r.get(k) == p[k] for k in ("start", "end", "sha256")) for r in refs)]
+            status = pool["excerpt_status"]
+            if not terms:
+                status = "unassessed"
+            elif not refs:
+                status = "no_reference"
+            elif not passages and status == "verified":
+                status = "no_verified_subrange"
+            cells[side] = {"references": refs, "passages": passages, "excerpt_status": status}
+        yield {"attribute_id": _CONTEXT_QUESTIONS.get(topic, topic.replace("-", " ").capitalize()),
+               "classification": comparison["classification"], "legal": cells}
+
+
 def _legal_view(pair):
     from itertools import zip_longest
     from textwrap import wrap
@@ -1838,14 +1868,16 @@ def _legal_view(pair):
                      "No automatic switch is inferred.")
     context = ([{"attribute_id": "Version choices", "classification": "notice-dependent context",
                  "legal": pair["version_election_legal"]}] if "version_election_legal" in pair else [])
-    if "context_legal" in pair:
+    if "context_legal" in pair and pair.get("context_comparisons"):
+        context.extend(_legal_topics(pair))
+    elif "context_legal" in pair:
         context.append({"attribute_id": "Additional terms", "classification": "activity-dependent context",
                         "legal": pair["context_legal"]})
     for row in [*context, *pair["rows"]]:
         if not pair.get("focused_attribute") and row["classification"] in {
                 "equivalent_findings", "same_provisional_description"}:
             continue
-        if not any(cell["references"] for cell in row["legal"].values()):
+        if not pair.get("focused_attribute") and not any(cell["references"] for cell in row["legal"].values()):
             continue
         lines.append(f"\n{row['attribute_id']} [{row['classification']}]")
         columns = []
@@ -1862,6 +1894,7 @@ def _legal_view(pair):
                 column.extend(entry["text"].splitlines())
             if not cell["passages"]:
                 column.append({
+                    "unassessed": "No assessment for this topic. Its effect remains unknown.",
                     "no_reference": "No source reference for this topic.",
                     "no_packaged_text": "No publisher text packaged for this identifier.",
                     "ambiguous_identifier": "Choose an exact identifier for this edition.",
@@ -1888,8 +1921,19 @@ def _legal_view(pair):
                 column.append("See references " + ", ".join(repeated) + ".")
             columns.append([piece for line in column for piece in wrap(line, 52) or [""]])
         lines.extend(f"{a:<52} | {b}" for a, b in zip_longest(*columns, fillvalue=""))
-    if len(lines) == 2:
+    if not excerpts and not citations:
         lines.append("No differing passages with source references available.")
+        kinds = {row["classification"] for row in pair["rows"]}
+        kinds.update(item["classification"] for item in pair.get("context_comparisons", ()))
+        if kinds == {"equivalent_findings"}:
+            lines.append("The assessed findings match within their recorded scope. "
+                         "This does not establish legal equivalence.")
+        elif kinds & {"insufficient_evidence", "unresolved"}:
+            lines.append("Evidence is insufficient or unresolved for some topics. "
+                         "Missing passages cannot establish equivalence.")
+        else:
+            lines.append("Excerpt availability alone cannot establish equivalence. "
+                         "Use --detailed to inspect the recorded findings.")
     return "\n".join(lines)
 
 
