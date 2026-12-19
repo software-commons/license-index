@@ -1248,6 +1248,8 @@ def _format_selection(result):
 
 _COMPARISON_TOPICS = {
     "patent_grant": "Check the patent rights you need before distributing or relying on the software.",
+    "promotional_name_use": "Check whether you can use the authors' names to promote a derived product.",
+    "trademark_use": "Check which names and marks you can use in your product.",
     "source_availability": "Plan how recipients will obtain source when you ship binaries.",
     "source_disclosure": "Plan how recipients will obtain source when you ship binaries.",
     "network_source_offer": "Check what you must offer users who interact with a hosted version.",
@@ -1255,12 +1257,42 @@ _COMPARISON_TOPICS = {
     "reciprocity_work": "Check which terms you can use for a combined work.",
     "reciprocity_file": "Check which terms you can use for modified files.",
     "notices": "Check the notices to include with your release.",
+    "preserve_copyright_notice": "Check which copyright notices must travel with a copy.",
+    "provide_license_text_with_copies": "Check what license text to include in your distribution.",
     "mark_changes": "Check whether your release must identify modified files.",
     "modification": "Check the steps required before sharing your changes.",
     "termination": "Check when you or your recipients could lose rights.",
+    "termination_for_breach": "Check what happens to your rights after a breach.",
     "trademark": "Review the names and marks you plan to use.",
     "warranty": "Check what assurances recipients can rely on.",
 }
+
+
+def _contrast_priority(row):
+    """Prefer a specific provision opposite a gap over two superficially different labels."""
+    def signals(cell):
+        if "facts" not in cell:
+            return {cell["state"]}, set()
+        return ({f["state"] for f in cell["facts"]},
+                {f.get("projection", {}).get("source_predicate") for f in cell["facts"]})
+    a, pa = signals(row["left"])
+    b, pb = signals(row["right"])
+    missing = {"unresolved", "not_addressed", "explicit_absence", "inapplicable"}
+    if not a or not b or not (a | b) - missing:
+        return 5
+    if bool(a - missing) != bool(b - missing):
+        if (a | b) & {"not_addressed", "explicit_absence"}:
+            return 0
+        if "documented" in (a | b):
+            return 4
+        return 2
+    if "facts" not in row["left"] and (a | b) & {"condition", "restriction"}:
+        return 1
+    if a != b:
+        return 1
+    if pa != pb:
+        return 3
+    return 4
 
 
 def _edition_id(session, identifier):
@@ -1311,7 +1343,7 @@ def _pair_summary(pair, *, detailed=False):
     priority = list(_COMPARISON_TOPICS)
     rows = sorted(pair["rows"], key=lambda r: (
         {"mandatory": 0, "preference": 1, "other": 2}[r["relevance"]],
-        r["classification"] in {"unresolved", "insufficient_evidence"},
+        _contrast_priority(r),
         priority.index(r["attribute_id"]) if r["attribute_id"] in priority else len(priority)))
     shown = 0
     gaps = 0
@@ -1323,14 +1355,15 @@ def _pair_summary(pair, *, detailed=False):
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
             gaps += 1
-        if not detailed and (shown >= 5 or kind == "insufficient_evidence"
+        if not detailed and (shown >= 3 or kind == "insufficient_evidence"
                              or row.get("comparison") == "candidate_name_only_in_wording"
-                             or (gap and not provisional)):
+                             or _contrast_priority(row) == 5):
             omitted += 1
             continue
         shown += 1
         topic = _COMPARISON_TOPICS.get(key, row.get("question", key.replace("_", " ")))
-        lines.append(f"\n{topic} [{kind.replace('_', ' ')} · {row['relevance']}]")
+        relevance = "" if row["relevance"] == "other" else " · " + row["relevance"]
+        lines.append(f"\n{topic} [{kind.replace('_', ' ')}{relevance}]")
         for side in ("left", "right"):
             name = pair[side]["name"]
             cell = row[side]
@@ -1348,8 +1381,8 @@ def _pair_summary(pair, *, detailed=False):
                 else:
                     lines.append(f"  {name} [{fact['state']}] {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
-                    if fact["conditions"]:
-                        lines.append("    Applies conditionally. See --detailed for the exact conditions.")
+    if not detailed and shown and not provisional:
+        lines.append("Check --detailed for exact scope, conditions and limits.")
     if not shown:
         lines.append("No clear difference established. " + (
             "Assessment coverage or evidence is insufficient." if gaps else

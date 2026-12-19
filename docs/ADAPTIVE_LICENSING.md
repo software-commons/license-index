@@ -22,7 +22,7 @@ Without either input the command preserves provisional registry profiles
 and their source locators. The original multi-entry comparison remains
 available for three or more identifiers.
 
-The concise view omits matching findings and shows up to five topics.
+The concise view omits matching findings and shows up to three topics.
 The detailed view includes evidence gaps and conditions. The JSON
 `license-comparison-v1` rows preserve both sides, including matching
 findings, so a consumer can audit what was suppressed. Each attribute
