@@ -1088,6 +1088,15 @@ def _choice_notice_lines(row):
             f"{note['source']['id']} r{note['source']['revision']} · {note['locator']}"]
 
 
+def _confirmation_notice(proposal):
+    claims = proposal.get("clears_confirmations", ())
+    if not claims:
+        return []
+    refs = ", ".join(f"{row['id']}@{row['revision']}" for row in claims)
+    return [f"Replacing this answer would clear prior confirmations for {refs}. "
+            "The preview assumes no fresh confirmations. Previously excluded editions may return."]
+
+
 def _tie_preview_lines(diagnosis):
     lines = []
     labels = {"edition_label_only": "Only the edition label differs in the recorded wording",
@@ -1181,6 +1190,7 @@ def _tie_preview_lines(diagnosis):
                 lines.append(f"  Inspect 'consider {diagnosis[side]} {preview['number']}' in Choose. "
                              f"For {key}, {diagnosis[side]} would be supported and "
                              f"{diagnosis[other]} would be {outcome}.")
+                lines.extend(_confirmation_notice(preview))
                 if outcome == "inapplicable":
                     lines.append("  The other edition's evidence falls outside this scope. "
                                  "That leaves its answer open.")
@@ -2707,6 +2717,7 @@ def _format_assessment(report):
         key = action["attribute_id"]
         lines.append(f"To inspect a conditional alternative for {key}, type "
                      f"'consider {candidate['id']} {number}'. It would revise your requirement for all editions.")
+        lines.extend(_confirmation_notice(proposal))
     if len({p["action"]["attribute_id"] for p in view["conditional_revisions"]}) > 1:
         lines.append(f"To preview several different answers together, type consider {candidate['id']} "
                      "followed by comma-separated revision numbers. This never accepts the revisions.")
@@ -2783,6 +2794,7 @@ def _combined_preview(session, identifier, numbers):
     for proposal in report["proposals"]:
         action = proposal["action"]
         lines.append(f"  {proposal['number']}. {action['attribute_id']} ({action['strength']})")
+        lines.extend(_confirmation_notice(proposal))
         lines.extend("    " + term for term in action["conditions"])
         if action["context"]:
             lines.append("    Scope: " + json.dumps(action["context"], sort_keys=True))
@@ -2853,7 +2865,15 @@ def _consider_revision(session, response):
     _print_line("This changes your requirement for all editions. A matching term does not establish compliance.")
     for line in preview:
         _print_line(line)
-    if _read_line("Replace this answer with the exact conditional requirement? [y/N]").casefold() not in {"y", "yes"}:
+    if prior.applicability_confirmation:
+        for line in _confirmation_notice(proposal):
+            _print_line(_terminal_safe_text(line))
+        prompt = "Type replace to adopt the new requirement and clear these confirmations: "
+        accepted = _read_line(prompt).strip().casefold() == "replace"
+    else:
+        prompt = "Replace this answer with the exact conditional requirement? [y/N]"
+        accepted = _read_line(prompt).casefold() in {"y", "yes"}
+    if not accepted:
         _print_line("Your answers are unchanged.")
         return
     confirmation = _review_opposing_terms(session.snapshot, key, "conditional", prior.strength,
@@ -3114,6 +3134,7 @@ def choose_command(catalog, args):
             lines.append("Scope: " + json.dumps(action["context"], sort_keys=True))
         if proposal.get("claim"):
             lines.append("Evidence: " + json.dumps(proposal["claim"], sort_keys=True))
+        lines.extend(_confirmation_notice(proposal))
         if tied:
             lines.append(_pair_summary(_identified_pair(session, tied, attribute=action["attribute_id"]), detailed=True))
         lines.extend(_proposal_lines(preview))

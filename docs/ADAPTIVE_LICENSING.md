@@ -292,6 +292,19 @@ too much uncertainty for a recommendation. The machine method
 recommendation ID in `projected_result`. The interview stays unchanged
 until you accept.
 
+An earlier confirmation that a conflicting term applies covers the answer
+you gave at the time. You can still inspect a different conditional
+requirement. The preview names the claim revisions whose confirmations
+would be cleared and shows how many excluded editions would return
+without fresh confirmations. The JSON proposal lists those references
+in `clears_confirmations`. Previewing leaves all confirmations in place.
+
+For these replacements, type `replace` to adopt the proposed answer
+and review opposing terms again. A blank reply or `yes` at the replacement
+prompt keeps the original answer. Only confirm a conflict again if it
+applies to the new conditions. The resulting ranking can differ from the
+preview when you do so.
+
 For a read-only preview from a saved interview, run
 `license-index choose --policy PATH --resume saved.json --consider CANONICAL_ID NUMBER --json`.
 Use the current revision number from `--assess` or the `add-N` shown for a tied pair.

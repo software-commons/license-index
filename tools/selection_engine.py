@@ -1436,7 +1436,7 @@ class SelectionSession:
         answers = self.answers if answers is None else answers
         key = answer.attribute_id
         if ("conditional" not in self.definitions[key].options
-                or answer.applicability_confirmation or answer.context_actions
+                or answer.context_actions
                 or answer.direction not in {"grant", "duty"}
                 or answer.state not in {"conditional", _requested_term("conditional", answer.direction)}):
             return []
@@ -1448,15 +1448,25 @@ class SelectionSession:
                     or (fact.state == "require" and answer.direction != "duty")):
                 continue
             context = {**_required_context(fact), **answer.context}
+            # A different requirement needs fresh claim-specific review. Never
+            # reuse confirmations or offer clearing them as the only change.
             trial = dataclass_replace(answer, state="conditional", conditions=tuple(fact.conditions),
-                                      context=context)
+                                      context=context, applicability_confirmation=None)
+            if (answer.state == trial.state and answer.context == context
+                    and set(answer.conditions) == set(trial.conditions)):
+                continue
             if (_fact_outcome(fact, trial) != "supported"
                     or _evaluate_one(candidate, trial, include_evidence=False)["outcome"] != "supported"
                     or self._active_answers({**answers, key: trial}).keys() != active.keys()):
                 continue
             action = {"action": "revise", "attribute_id": key, "state": "conditional",
                       "strength": answer.strength, "conditions": list(trial.conditions), "context": context}
-            revisions.append({"claim": dict(fact.claim) if fact.claim else None, "action": action})
+            option = {"claim": dict(fact.claim) if fact.claim else None, "action": action}
+            prior = answer.applicability_confirmation
+            if prior:
+                option["clears_confirmations"] = [dict(item["claim"])
+                                                  for item in (prior if isinstance(prior, list) else [prior])]
+            revisions.append(option)
         return revisions
 
     def preview_conditional_action(self, action):
@@ -1528,9 +1538,11 @@ class SelectionSession:
 
     def _revision_menu(self, candidate, active, evaluations):
         """Keep the proposal numbers in tie previews and 'consider' identical."""
-        return [option for key, answer in active.items()
+        menu = [option for key, answer in active.items()
                 if answer.state != "no_preference" and evaluations[key]["outcome"] in {"conditional", "unknown"}
                 for option in self._conditional_revisions(candidate, answer, active)]
+        # Extend the menu without renumbering existing proposals.
+        return sorted(menu, key=lambda option: "clears_confirmations" in option)
 
     def assess_candidate(self, candidate_id: str):
         """Inspect one edition without changing the population or inferring missing answers."""
@@ -2187,7 +2199,7 @@ class SelectionSession:
                 action = option["action"]
                 key = action["attribute_id"]
                 trial = dataclass_replace(active[key], state=action["state"], context=action["context"],
-                                          conditions=tuple(action["conditions"]))
+                                          conditions=tuple(action["conditions"]), applicability_confirmation=None)
                 outcomes = {s: _evaluate_one(candidates[diagnosis[s]], trial, include_evidence=False)
                             for s in ("left", "right")}
                 if outcomes["left"]["outcome"] != outcomes["right"]["outcome"]:

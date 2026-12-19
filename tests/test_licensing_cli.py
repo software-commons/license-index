@@ -2715,6 +2715,51 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("Next [use_software]", str(output.call_args_list))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
+    def test_conditional_replacement_requires_fresh_consent_for_confirmed_answers(self):
+        from tools.licensing_cli import _consider_revision
+        definition = AttributeDefinition("copy", "sample", "Allow copies?", 1,
+                                         ("permit", "conditional", "no_preference"))
+        claim = {"kind": "claim", "id": "limit", "revision": 1}
+        grant = AttributeFact("permit", conditions=("Keep credit",))
+        limit = AttributeFact("prohibit", conditions=("During trial",), claim=claim)
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            LicenseCandidate("a", "Grant", "1", ("A",), {"copy": (grant,)}),
+            LicenseCandidate("b", "Limit", "1", ("B",), {"copy": (limit,)})), "synthetic")
+        prior = {"claim": claim, "conditions": ["During trial"], "context": {}, "confirmed": True}
+        for confirmation in (prior, [prior]):
+            session = SelectionSession(snapshot)
+            session.answer("copy", "permit", strength="mandatory", applicability_confirmation=confirmation)
+            before = session.checkpoint()
+            self.assertEqual(session.remaining_ids(), {"a"})
+            option, = session.assess_candidate("a")["conditional_revisions"]
+            self.assertEqual(option["clears_confirmations"], [claim])
+            report = session.preview_conditional_action(option["action"])
+            self.assertEqual(report["projected_result"]["restored"], 1)
+            args = parser().parse_args(["choose", "--resume", "saved.json", "--consider", "a", "1"])
+            with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                    patch("tools.licensing_cli._licensing_json", return_value=before), \
+                    patch("tools.licensing_cli._read_line", side_effect=AssertionError("unexpected prompt")):
+                inspection, text = choose_command(SimpleNamespace(root=ROOT), args)
+            self.assertIn("clear prior confirmations for limit@1", text)
+            self.assertEqual(inspection["proposal"], option)
+            fresh = SelectionSession.from_saved(snapshot, before)
+            with patch("tools.licensing_cli._print_line"), patch(
+                    "tools.licensing_cli._read_line", side_effect=["replace", "1", "yes"]):
+                _consider_revision(fresh, "consider a 1")
+            self.assertEqual(fresh.remaining_ids(), {"a"})
+            self.assertEqual(fresh.answers["copy"].applicability_confirmation["overlap"],
+                             {"state": "permit", "conditions": ["Keep credit"]})
+            with patch("tools.licensing_cli._print_line") as output, patch(
+                    "tools.licensing_cli._read_line", side_effect=["yes", "replace", "0"]):
+                self.assertIsNone(_consider_revision(session, "consider a 1"))
+                self.assertIn("clear prior confirmations for limit@1", str(output.call_args_list))
+                self.assertEqual(session.checkpoint(), before)
+                _consider_revision(session, "consider a 1")
+            self.assertEqual(session.remaining_ids(), {"a", "b"})
+            self.assertIsNone(session.answers["copy"].applicability_confirmation)
+            self.assertEqual(session.answers["copy"].conditions, ("Keep credit",))
+            self.assertEqual(session.answers["copy"].strength, "mandatory")
+
     def test_confirmation_filter_shows_exact_edition_finding_and_limits(self):
         from tools.licensing_cli import _confirm_scoped_conflict
 
