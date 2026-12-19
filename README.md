@@ -46,7 +46,9 @@ to read both findings, the circumstances they cover and their sources.
 When both profiles have evidence on the same activity, Compare can show
 how the wording differs for patent litigation, contributions and support
 agreements. Check the conditions and exceptions before acting. These
-details do not change Choose scores. Use `--detailed` to find the topic
+details do not change Choose scores. The overview can defer secondary
+questions to show both editions’ conditions and exceptions together,
+for example when rights can resume after a violation. Use `--detailed` to find the topic
 ID, then pass it to `--attribute` to inspect just that activity. A topic
 can appear for only one edition. The other edition remains unresolved.
 

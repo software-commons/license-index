@@ -1871,7 +1871,8 @@ def _reuse_overview(pair, classifications):
             and all("requirement" not in r and r["relevance"] == "other" for r in pair["rows"]))
 
 
-def _activity_summary(pair, topics, classifications, *, index_only=False, overview_words=None):
+def _activity_summary(pair, topics, classifications, *, index_only=False, overview_words=None,
+                      followups=()):
     """Prioritize actionable paired evidence and point to narrower findings."""
     expanded, deferred = _activity_order(topics, classifications)
     notes = []
@@ -1891,15 +1892,26 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
         # Fit a complete pair, including conditions, exceptions and citations.
         # Never shorten a term to fit or present only the shorter side.
         order = sorted(expanded, key=lambda key: key != "notice-content")
+        link_words = sum(len(line.split()) for line in followups)
+        examples = []
         for key in order:
             if _matching_descriptions(pair, key):
                 continue
             example = _activity_summary(pair, [key], classifications)
-            if sum(len(line.split()) for line in example) <= overview_words:
-                example[0] += f" [--attribute {key}]"
-                notes.extend(example)
-                expanded.remove(key)
-                break
+            example[0] += f" [--attribute {key}]"
+            size = sum(len(line.split()) for line in example)
+            if size <= overview_words:
+                defer = size + link_words > overview_words
+                examples.append((defer, size if defer else 0, key, example))
+        if examples:
+            # Prefer retaining the links. If none fit, spend their space on
+            # a complete paired finding before offering more navigation.
+            # When replacing links, use the shortest complete comparison.
+            defer_links, _, key, example = min(examples, key=lambda item: item[:2])
+            if defer_links:
+                followups = ()
+            notes.extend(example)
+            expanded.remove(key)
         index_only = True
     if index_only:
         notes.extend(f"{_CONTEXT_QUESTIONS[key]} [--attribute {key}]" for key in expanded)
@@ -1937,6 +1949,8 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
         notes.append("The wording alone does not resolve the legal effect of an omission.")
 
     if overview_words is not None:
+        if followups:
+            notes[:0] = [*followups, ""]
         # Keep the exhaustive topic index in detailed mode. Label gaps by side.
         if deferred:
             notes.append(f"See --detailed for {len(deferred)} other paired activity topics.")
@@ -2084,8 +2098,11 @@ def _pair_summary(pair, *, detailed=False):
                             lines.extend(_inspection_lines({"name": pair[side]["name"], "context_terms": terms}))
         if not detailed and not pair["same_edition"] and any(v != "equivalent_findings" for v in versions.values()):
             if "insufficient_evidence" in versions.values():
-                activity_notes.append("A version option is documented on only one side. The other side remains open.")
-            activity_notes.append("Check --detailed for notice-dependent version choices before switching versions.")
+                if all(pair[s].get("version_elections") for s in ("left", "right")):
+                    activity_notes.append("Both editions address version choices. Some questions lack paired evidence.")
+                else:
+                    activity_notes.append("Only one edition has version findings here. The other remains unresolved.")
+            activity_notes.append("Check --detailed and the governing notice before assuming you can switch versions.")
         if pair["knowledge_qualification"] == "archive-observation":
             lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
     if pair["same_edition"]:
@@ -2394,9 +2411,10 @@ def _pair_summary(pair, *, detailed=False):
             and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 340)):
         # Move whole findings together with their conditions, never cut a sentence
         # or leave one side of an activity in the overview without its counterpart.
-        available = 470 - sum(len(line.split()) for line in (*lines, *followups, *activity_notes[activity_count:]))
+        available = 490 - sum(len(line.split()) for line in (*lines, *activity_notes[activity_count:]))
         activity_notes[:activity_count] = _activity_summary(
-            pair, topics, classifications, overview_words=max(0, available))
+            pair, topics, classifications, overview_words=available, followups=followups)
+        followups = []
     if followups:
         lines.extend(["", *followups])
     if activity_notes:

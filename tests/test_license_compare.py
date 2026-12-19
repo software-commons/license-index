@@ -33,6 +33,15 @@ class CompareTests(TestCase):
                     self.assertIn("1 version choice", text)
                     self.assertNotIn("findings match or differ only in presentation", text)
             self.assertIn("0 attributes, 1 activity topic, 1 version choice", text)
+            self.assertIn("Only one edition has version findings", _pair_summary(pair))
+            other = pair["right" if first == "A" else "left"]
+            other["version_elections"] = [dict(term, topic="different-choice")]
+            pair["version_comparisons"] = _context_comparisons(
+                pair["left"], pair["right"], field="version_elections")
+            overview = _pair_summary(pair)
+            self.assertIn("Both editions address version choices", overview)
+            self.assertIn("Some questions lack paired evidence", overview)
+            self.assertIn("2 version choices", overview)
             pair["focused_attribute"] = "use"
             self.assertIn("Unresolved or missing findings (0 attributes)", _pair_summary(pair))
 
@@ -412,7 +421,18 @@ class CompareTests(TestCase):
             for name in ("left", "right"):
                 for suffix in (" finding", " trigger", " exception", "@1"):
                     self.assertIn(name + suffix, text)
-            short = "\n".join(_activity_summary(order, list(classes), classes, overview_words=1))
+            links = ["Inspect another question " * 40]
+            before = encode(order)
+            compact = "\n".join(_activity_summary(
+                order, list(classes), classes, overview_words=120, followups=links))
+            self.assertEqual(compact, text)
+            self.assertEqual(encode(order), before)
+            roomy = _activity_summary(order, list(classes), classes, overview_words=300, followups=links)
+            self.assertIn(links[0], roomy)
+            self.assertIn(text, "\n".join(roomy))
+            short = "\n".join(_activity_summary(
+                order, list(classes), classes, overview_words=1, followups=links))
+            self.assertIn(links[0], short)
             self.assertIn("--attribute notice-content", short)
             self.assertNotIn(" finding", short)
             self.assertNotIn("@1", short)
