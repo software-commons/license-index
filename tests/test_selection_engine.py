@@ -740,6 +740,34 @@ class FrameworkTests(unittest.TestCase):
                 if conflict:
                     self.assertIn("Legal permission remains open", result["reason"])
 
+    def test_review_filter_resolves_canonical_id_before_similar_labels(self):
+        from unittest.mock import patch
+        from tools.licensing_framework import AttributeFact, LicenseCandidate
+        from tools.selection_engine import _opposing_terms
+        from tools.licensing_cli import _confirm_packages
+
+        target = "ab" * 16
+        candidates = []
+        for number in range(6):
+            fact = AttributeFact("require", conditions=("Exact edition adopted",),
+                                 claim=dict(kind="claim", id=f"duty-{number}", revision=1))
+            candidates.append(LicenseCandidate(
+                target if number == 5 else f"{number:032x}",
+                target if number == 0 else "Common name", f"edition-{number}", (),
+                {"source_disclosure": (fact,)}))
+        packages = _opposing_terms(candidates, "source_disclosure", "explicit_absence", {})
+        for query in (target.upper(), "TION-5"):
+            with patch("tools.licensing_cli._read_line", side_effect=[query, "1", "yes"]), \
+                    patch("tools.licensing_cli._print_line") as output:
+                decision = _confirm_packages(packages, "explicit_absence", None)
+            self.assertEqual(decision["claim"]["id"], "duty-5")
+            self.assertTrue(decision["confirmed"])
+            self.assertNotIn("candidate_id", decision)
+            output.assert_any_call("     Canonical ID: " + target)
+        with patch("tools.licensing_cli._read_line", side_effect=[target, "1", ""]), \
+                patch("tools.licensing_cli._print_line"):
+            self.assertIsNone(_confirm_packages(packages, "explicit_absence", None))
+
     def test_possible_opposing_terms_are_explained_without_exclusion(self):
         from tools.licensing_framework import AttributeFact, LicenseCandidate
         from tools.selection_engine import SelectionAnswer, _evaluate_one

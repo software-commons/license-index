@@ -34,7 +34,9 @@ See [CLI and offline data](docs/CLI.md), [scope and identity](docs/SCOPE.md), [m
 
 In Choose, type `review CANONICAL_ID` to see possible conflicts and
 grants for one edition. Select the topics you want to check. Each
-decision requires a separate review of the exact terms.
+decision requires a separate review of the exact terms. When Choose asks you
+to filter a long list of terms, paste a canonical ID to see only that edition.
+You can also search by part of a name, edition label or crosswalk identifier.
 
 When a mandatory permission has limits, use `assess CANONICAL_ID` in
 Choose to inspect the recorded grants. If offered, use

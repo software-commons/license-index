@@ -944,12 +944,14 @@ def _confirm_packages(packages, state, overlap, *, requested_conditions=None, gu
         _print_line("A selected license term may prohibit this activity. Confirm applicability only "
                     "if you know every listed fact holds for the software and planned activity.")
     if len(packages) > 5:
-        query = _read_line(f"{len(packages)} possible terms. Filter by license name or identifier "
+        query = _read_line(f"{len(packages)} possible terms. Filter by canonical ID, edition, license name or identifier "
                            "or leave blank to skip confirmation:").strip().casefold()
         if not query:
             return None
-        packages = [p for p in packages
-                    if any(query in label.casefold() for label in (p["example"], *p["identifiers"]))]
+        exact = [p for p in packages if query == p["candidate_id"].casefold()]
+        packages = exact or [
+            p for p in packages if any(query in label.casefold() for label in
+                                       (p["example"], p["edition"] or "", *p["identifiers"]))]
         if not packages:
             _print_line("No matching term. No applicability confirmed.")
             return None
@@ -957,6 +959,7 @@ def _confirm_packages(packages, state, overlap, *, requested_conditions=None, gu
         edition = package["edition"] or "unspecified"
         _print_line(f"  {number}. {package['example']} (edition {edition}) — {package['claim']['id']}@"
                     f"{package['claim']['revision']}")
+        _print_line("     Canonical ID: " + package["candidate_id"])
         if package["identifiers"]:
             _print_line("     Identifiers: " + ", ".join(package["identifiers"]))
         if package["statement"]:

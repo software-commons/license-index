@@ -188,7 +188,7 @@ def _opposing_terms(candidates, attribute_id, state, context, previous=(), *, co
             packages.append({**({"missing_express_grant": True}
                                 if express and fact.state == "explicit_absence" else {}),
                              "claim": dict(fact.claim), "conditions": list(fact.conditions),
-                             "context": context, "example": candidate.name,
+                             "context": context, "example": candidate.name, "candidate_id": candidate.id,
                              "edition": candidate.edition, "identifiers": list(candidate.identifiers),
                              "statement": fact.statement, "limitations": list(fact.limitations),
                              "provenance": fact.scope.get("provenance")})
