@@ -934,6 +934,7 @@ class SelectionSession:
             for cell in cells)
         return {
             "candidate_id": candidate.id,
+            **candidate.documentary_fields(),
             "name": candidate.name,
             "edition": candidate.edition,
             "identifiers": list(candidate.identifiers),
@@ -1003,8 +1004,8 @@ class SelectionSession:
             "knowledge_revision": left["knowledge_revision"],
             "knowledge_qualification": left["knowledge_qualification"],
             "question_vocabulary_qualification": left["question_vocabulary_qualification"],
-            "left": {k: left[k] for k in identity},
-            "right": {k: right[k] for k in identity},
+            "left": {k: left[k] for k in (*identity, "choice_notice") if k in left},
+            "right": {k: right[k] for k in (*identity, "choice_notice") if k in right},
             "counts": dict(Counter(row["comparison"] for row in rows)),
             "rows": rows,
             "coverage_note": (
@@ -1116,6 +1117,7 @@ class SelectionSession:
             record = {
                 "id": candidate.id, "name": candidate.name, "edition": candidate.edition,
                 "identifiers": list(candidate.identifiers), "tier": tier,
+                **candidate.documentary_fields(),
                 "mandatory_matches": sum(item["outcome"] == "supported" for _, item in mandatory),
                 "preference_matches": sum(item["outcome"] == "supported" for _, item in preferences),
                 "preference_conflicts": sum(item["outcome"] == "conflict" for _, item in preferences),

@@ -457,6 +457,14 @@ and inspecting leave your answers and the full candidate count unchanged.
     license-index choose --policy PATH --answers choices.json --candidates --json
     license-index choose --policy PATH --answers choices.json --candidates Apache
 
+An edition can carry a documentary invitation to choose another license.
+When the selected evidence supports that reading, `choice_notice` gives
+the statement, scope, conditions, limitations, claim and source citation.
+Read the separate license terms before relying on a choice. The invitation
+alone grants no points in ranking and never removes an edition. Missing
+notice evidence does not establish that an edition supplies standalone
+terms. Offline copies retain the archive's unverified status.
+
 The optional search text matches names, editions, canonical IDs and
 recorded identifiers. Omit `--answers` to browse the initial population.
 The JSON result includes `candidate_count` before search, `match_count`

@@ -539,6 +539,48 @@ class AttributeFact:
         }
 
 
+def choice_notices(entities, claims):
+    """Project documentary invitations separately from all decision facts."""
+    active = {"e-" + row["id"]: row for row in entities
+              if row.get("kind") == "license" and row.get("state") == "active"}
+    notes = {}
+    for item in claims:
+        claim = item.get("claim", item)
+        if (claim.get("predicate") != "application-procedure"
+                or claim.get("value") != "recipient-choice-of-other-license"
+                or claim.get("subject") not in active):
+            continue
+        entity = active[claim["subject"]]
+        identity = entity.get("identity_scope", {})
+        scope = claim.get("scope", {})
+        digest = scope.get("source-revision", "")
+        if (not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+                or identity.get("revision") not in (digest, digest[7:])
+                or identity.get("source-revision", digest) != digest
+                or any(scope.get(key) != digest for key in ("revision", "provenance"))
+                or any(not identity.get(key) or identity[key] != scope.get(key)
+                       for key in ("edition", "authority"))):
+            continue
+        ref = {key: claim[key] for key in ("kind", "id", "revision")}
+        edges = item.get("dependencies", ())
+        require(claim.get("category") == "documented" and claim.get("modality") == "descriptive"
+                and claim.get("polarity") == "affirmative"
+                and scope.get("activity") == "select-license-for-application"
+                and claim.get("statement") and claim.get("limitations")
+                and len(edges) == 1 and edges[0].get("claim") == ref
+                and edges[0].get("relation") == "support"
+                and edges[0].get("basis", {}).get("kind") == "source"
+                and edges[0].get("citation", {}).get("modality") == "descriptive"
+                and edges[0]["citation"].get("locator"),
+                "invalid documentary choice notice or source")
+        require(entity["id"] not in notes, "ambiguous documentary choice notice")
+        notes[entity["id"]] = dict(claim=ref, source=edges[0]["basis"],
+                                   locator=edges[0]["citation"]["locator"],
+                                   statement=claim["statement"], conditions=claim["conditions"],
+                                   limitations=claim["limitations"], scope=scope)
+    return notes
+
+
 @dataclass(frozen=True)
 class LicenseCandidate:
     id: str
@@ -548,16 +590,22 @@ class LicenseCandidate:
     facts: Mapping[str, tuple[AttributeFact, ...]]
     state: str = "active"
     kind: str = "license"
+    choice_notice: Mapping | None = None
 
     def __post_init__(self):
         object.__setattr__(self, "identifiers", tuple(self.identifiers))
         object.__setattr__(self, "facts", _freeze(self.facts))
+        object.__setattr__(self, "choice_notice", _freeze(self.choice_notice))
+
+    def documentary_fields(self):
+        return {"choice_notice": _plain(self.choice_notice)} if self.choice_notice else {}
 
     def to_dict(self):
         return {
             "id": self.id, "name": self.name, "edition": self.edition,
             "identifiers": list(self.identifiers), "state": self.state,
             "kind": self.kind,
+            **self.documentary_fields(),
             "facts": {key: [fact.to_dict() for fact in values]
                       for key, values in sorted(self.facts.items())},
         }
@@ -634,9 +682,10 @@ class KnowledgeSnapshot:
                             for row in data["definitions"])
         candidates = []
         for row in data["candidates"]:
-            require(isinstance(row, dict) and row.keys() == {
+            require(isinstance(row, dict) and row.keys() - {"choice_notice"} == {
                 "id", "name", "edition", "identifiers", "state", "kind", "facts"
             } and isinstance(row["facts"], dict)
+                    and ("choice_notice" not in row or isinstance(row["choice_notice"], dict))
                     and isinstance(row["identifiers"], list),
                     "invalid serialized candidate")
             facts = {}
@@ -657,6 +706,7 @@ class KnowledgeSnapshot:
             candidates.append(LicenseCandidate(
                 id=row["id"], name=row["name"], edition=row["edition"],
                 identifiers=tuple(row["identifiers"]), facts=facts,
+                choice_notice=row.get("choice_notice"),
                 state=row["state"], kind=row["kind"],
             ))
         vocabulary = data.get("question_vocabulary_qualification", "unverified")
@@ -752,6 +802,7 @@ class KnowledgeSnapshot:
         entities = [entity for entity in export["entities"]
                     if entity.get("kind") == "license" and entity.get("state") == "active"]
         entity_by_id = {entity["id"]: entity for entity in entities}
+        notices = choice_notices(entities, export["claims"])
         known_entity_ids = {entity["id"] for entity in export["entities"]}
 
         def check_subject_identity(subject, scope, label):
@@ -1059,6 +1110,7 @@ class KnowledgeSnapshot:
                 edition=entity.get("identity_scope", {}).get("edition", ""),
                 identifiers=tuple(identifiers),
                 facts={key: tuple(values) for key, values in facts[entity["id"]].items()},
+                choice_notice=notices.get(entity["id"]),
             ))
         rows.sort(key=lambda item: (item.name.casefold(), item.edition, item.id))
         snapshot = cls(report["release"], tuple(definitions), tuple(rows),

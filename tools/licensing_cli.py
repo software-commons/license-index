@@ -13,7 +13,7 @@ import sys
 
 from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   exact_json_number, _licensing_json, load_attribute_bindings,
-                                  load_category_prompts, load_definitions)
+                                  choice_notices, load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import (
     SelectionSession, _required_context, _confirmable_conflict, _question_direction, _requested_term,
@@ -360,11 +360,14 @@ def _checked_archived_projection(raw_snapshot, raw_claims, raw_entities):
             # be inspected for cycles or replayed as projected attributes.
     _checked_archived_claim_graph(archived_dependencies)
     _checked_archived_entities(raw_snapshot, raw_entities, selected)
+    notices = choice_notices(raw_entities, raw_claims)
     fact_fields = {"state", "conditions", "applicability", "scope", "claim",
                    "statement", "limitations", "sources", "qualification", "projection"}
     for candidate in raw_snapshot["candidates"]:
         require(isinstance(candidate, dict) and isinstance(candidate.get("facts"), dict),
                 "invalid offline snapshot candidate")
+        require(candidate.get("choice_notice") == notices.get(candidate["id"]),
+                "offline choice notice differs from selected evidence")
         for facts in candidate["facts"].values():
             require(isinstance(facts, list), "invalid offline snapshot fact list")
             for fact in facts:
@@ -1029,6 +1032,16 @@ def _revision_lines(options):
     return lines
 
 
+def _choice_notice_lines(row):
+    note = row.get("choice_notice")
+    if not note:
+        return []
+    return ["   Choice notice · " + note["statement"],
+            *("   " + text for text in note["conditions"] + note["limitations"]),
+            f"   Evidence · {note['claim']['id']} r{note['claim']['revision']} · "
+            f"{note['source']['id']} r{note['source']['revision']} · {note['locator']}"]
+
+
 def _format_selection(result):
     result = _terminal_safe_data(result)
     lines = [f"Knowledge release: {result['knowledge_revision']}",
@@ -1081,6 +1094,7 @@ def _format_selection(result):
         lines.append(("Recommended: " if result["unique"] else "Best supported candidate: ")
                      + recommended["name"] + (f" ({recommended['edition']})" if recommended["edition"] else ""))
         lines.append("Identity: " + recommended["id"])
+        lines.extend(_choice_notice_lines(recommended))
         if recommended["identifiers"]:
             lines.append("Documented SPDX crosswalks: " + ", ".join(recommended["identifiers"]))
         for attribute_id, evaluation in recommended["evaluations"].items():
@@ -1208,6 +1222,7 @@ def _format_profile_comparison(result, *, detailed):
     for label, side in (("A", "left"), ("B", "right")):
         item = data[side]
         lines.append(f"{label}  {item['name']}  {item['edition'] or ''} ({item['candidate_id']})")
+        lines.extend(_choice_notice_lines(item))
     for row in data["rows"]:
         lines.append(f"{row['attribute_id']}  [{row['comparison'].replace('_', ' ')}]  {row['question']}")
         for label, side in (("A", "left"), ("B", "right")):
@@ -1266,6 +1281,7 @@ def _candidate_lines(report, start=0, size=None):
         rank = f"rank {row['rank']}" if row["rank"] is not None else "unranked"
         lines.append(f"{number}. {row['name']} ({row['edition'] or 'edition unspecified'}) "
                      f"[{row['id']}] — {rank}, {row['tier']}")
+        lines.extend(_choice_notice_lines(row))
         if row["rank"] is not None and not row["mandatory_matches"] and not row["preference_matches"]:
             lines.append("   No confirmed matches.")
         if row["identifiers"]:
@@ -1373,6 +1389,7 @@ def choose_command(catalog, args):
                  f"substantive: {profile['substantive_fact_attribute_count']}; "
                  f"textual omission: {profile['textual_omission_attribute_count']}; "
                  f"scoped: {profile['scoped_fact_count']}; no fact: {profile['missing_fact_count']}"]
+        lines.extend(_choice_notice_lines(profile))
         for cell in profile["cells"]:
             scope = ("; context: " + ", ".join(cell["required_context_dimensions"])
                      if cell["required_context_dimensions"] else "")

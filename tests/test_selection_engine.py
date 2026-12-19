@@ -56,6 +56,47 @@ def fixture():
 
 
 class FrameworkTests(unittest.TestCase):
+    def test_documentary_choice_never_adds_a_term_or_removes_an_edition(self):
+        from tools.licensing_cli import _candidate_lines
+        identifier = uuid4().hex
+        digest = "sha256:" + "a" * 64
+        identity = dict(edition="1", authority="fixture", revision=digest)
+        entity = dict(id=identifier, name="Invitation", kind="license", state="active",
+                      identity_scope=identity, crosswalks=[])
+        ref = dict(kind="claim", id="procedure", revision=1)
+        scope = {**identity, "source-revision": digest, "provenance": digest,
+                 "activity": "select-license-for-application"}
+        claim = dict(**ref, category="documented", modality="descriptive",
+                     predicate="application-procedure", value="recipient-choice-of-other-license",
+                     subject="e-" + identifier, polarity="affirmative", scope=scope,
+                     statement="Choose another instrument.", conditions=["This edition only."],
+                     limitations=["No default inferred."])
+        edge = dict(claim=ref, relation="support", basis=dict(kind="source", id="s", revision=1),
+                    citation=dict(locator="Section 1", modality="descriptive"))
+        export = dict(entities=[entity], claims=[dict(claim=claim, dependencies=[edge])],
+                      release=dict(repository="software-commons/license-index", synthetic=False,
+                                   outcome="structure-and-recorded-review-qualified",
+                                   release="fixture", source_commit="a" * 40))
+
+        def load():
+            return KnowledgeSnapshot.from_qualified_export(export, (definition("use_software"),))
+
+        snapshot = load()
+        session = SelectionSession(snapshot)
+        self.assertFalse(snapshot.candidates[0].facts)
+        report = session.browse_candidates()
+        self.assertEqual(report["candidate_count"], 1)
+        self.assertIn("Choose another instrument.", "\n".join(_candidate_lines(report)))
+        self.assertEqual(session.inspect_profile(identifier)["choice_notice"]["source"], edge["basis"])
+        self.assertEqual(KnowledgeSnapshot.from_dict(snapshot.to_dict(), verified_manifest=True)
+                         .to_dict(), snapshot.to_dict())
+        scope["edition"] = "2"
+        self.assertNotIn("choice_notice", load().candidates[0].to_dict())
+        scope["edition"] = "1"
+        edge["relation"] = "challenge"
+        with self.assertRaisesRegex(DataError, "invalid documentary"):
+            load()
+
     def test_activation_chain_has_reported_depth_limit_before_recursion(self):
         definitions = tuple(definition(
             f"q{index}", activate_when=(
