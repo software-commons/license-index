@@ -99,11 +99,15 @@ class FrameworkTests(unittest.TestCase):
                       "peer-source-directions", "technological-measures", "acceptance-and-sublicensing",
                       "copy-fees-and-recipients", "modified-interface-notices", "running-and-contractors",
                       "verbatim-copy-notices", "whole-work-and-aggregation", "geographical-distribution-limit",
-                      "patent-arrangement-scope", "supplementary-terms", "library-version-choice",
+                      "brand-rights", "support-responsibility", "secondary-and-later-versions",
+                      "legal-impediments", "litigation-forum", "license-document",
+                      "notice-content", "derivative-boundary", "promotional-names",
+                      "reuse-and-sale", "patent-arrangement-scope", "supplementary-terms", "library-version-choice",
                       "combined-work-terms", "library-relinking", "library-header-material",
                       "library-input-dependency", "side-by-side-libraries"):
             with self.subTest(topic=topic):
-                predicate = "permission" if topic == "geographical-distribution-limit" else "condition"
+                predicate = {"geographical-distribution-limit": "permission",
+                             "notice-content": "notice-obligation"}.get(topic, "condition")
                 claim.update(value=topic, predicate=predicate, statement="Applies to the stated route.")
                 delivery = load()
                 self.assertEqual(delivery.to_dict(), snapshot.to_dict())
@@ -115,6 +119,9 @@ class FrameworkTests(unittest.TestCase):
                 missing = load()
                 if topic in {"source-format", "installation-information", "noncompliance-reinstatement",
                              "peer-source-directions", "technological-measures", "running-and-contractors",
+                             "brand-rights", "support-responsibility", "secondary-and-later-versions",
+                             "legal-impediments", "litigation-forum", "license-document",
+                             "notice-content", "derivative-boundary", "promotional-names",
                              "geographical-distribution-limit", "patent-arrangement-scope", "supplementary-terms",
                              "combined-work-terms", "library-relinking", "library-header-material",
                              "library-input-dependency", "side-by-side-libraries"}:

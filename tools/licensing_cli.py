@@ -1586,6 +1586,14 @@ _CONTEXT_QUESTIONS = {
     "modified-interface-notices": "How must you mark changes and display notices in interactive software?",
     "geographical-distribution-limit": "Who can limit distribution to particular countries and when?",
     "patent-arrangement-scope": "Which patent agreements can affect distribution?",
+    "brand-rights": "When may you use a name or mark in a notice or product?",
+    "support-responsibility": "Who is responsible if you offer support or a warranty?",
+    "secondary-and-later-versions": "Can you distribute under another license or a later version?",
+    "legal-impediments": "What must you do if a legal order prevents compliance?",
+    "litigation-forum": "Where can a license dispute be heard and under which law?",
+    "license-document": "Can you change the license document itself and how is it interpreted?",
+    "reuse-and-sale": "What does the text say about selling copies or granting rights downstream?",
+    "promotional-names": "Can you use a name to promote a derived product?",
     "supplementary-terms": "When can you add or remove terms or combine differently licensed material?",
     "combined-work-terms": "Which terms can you choose for an application linked to a library?",
     "library-relinking": "Can users replace the library or relink your application?",
@@ -1767,6 +1775,9 @@ def _activity_index(keys):
     if len(keys) <= 6:
         return "use --attribute with one of " + ", ".join(keys) + "."
     groups = (
+        ("Resolve disputes", ("legal-impediments", "litigation-forum", "license-document")),
+        ("Reuse and support", ("reuse-and-sale", "secondary-and-later-versions", "promotional-names",
+                               "brand-rights", "support-responsibility", "voluntary-support")),
         ("Use a library", ("combined-work-terms", "library-relinking", "library-header-material",
                            "library-input-dependency", "side-by-side-libraries", "library-version-choice")),
         ("Deliver source", ("written-source-offer", "forward-source-offer", "source-contents",
@@ -1792,27 +1803,71 @@ def _activity_index(keys):
     return "\n".join(lines)
 
 
+_REUSE_TOPICS = ("promotional-names", "reuse-and-sale", "notice-content",
+                 "default-warranty", "damages-coverage")
+
+
+def _reuse_overview(pair, classifications):
+    paired = {k for k, state in classifications.items() if state == "textual_treatment"}
+    return ({"reuse-and-sale", "default-warranty", "damages-coverage"} <= paired
+            and paired.issubset(_REUSE_TOPICS)
+            and all("requirement" not in r and r["relevance"] == "other" for r in pair["rows"]))
+
+
+def _matching_descriptions(pair, topic):
+    # Compare descriptions only. Never equate legal effects across edition scopes.
+    descriptions = []
+    for side in ("left", "right"):
+        terms = [t for t in pair[side]["context_terms"] if t["topic"] == topic]
+        if len(terms) != 1 or terms[0]["predicate"] == "explicit-absence":
+            return False
+        term = terms[0]
+        descriptions.append(([term[k] for k in ("statement", "conditions", "limitations",
+                                                "predicate", "modality")],
+                             {k: v for k, v in term["scope"].items()
+                              if k not in {"edition", "revision", "provenance", "source-revision"}}))
+    return descriptions[0] == descriptions[1]
+
+
 def _activity_summary(pair, topics, classifications, *, index_only=False):
     """Prioritize actionable paired evidence and point to narrower findings."""
     expanded, deferred = _activity_order(topics, classifications)
     notes = []
+    reuse = _reuse_overview(pair, classifications)
+    if reuse:
+        paired = [k for k in _REUSE_TOPICS if k in expanded or k in deferred]
+        matching = [k for k in paired if _matching_descriptions(pair, k)]
+        expanded = [k for k in paired if k not in matching]
+        deferred = []
+        if matching:
+            notes.append("Matching descriptions within each edition’s scope (--detailed): "
+                         + ", ".join(matching) + ". This does not establish legal equivalence.")
+            if "notice-content" in matching:
+                notes.append("Use each edition’s own list of conditions when preparing notices.")
     if index_only:
         notes.extend(f"{_CONTEXT_QUESTIONS[key]} [--attribute {key}]" for key in expanded)
         expanded = []
     scoped_limits = [set(term.get("limitations", ())) for side in ("left", "right")
-                     for term in pair[side].get("context_terms", ()) if term["topic"] in expanded]
+                     for term in pair[side].get("context_terms", ()) if term["topic"] in expanded
+                     and (not reuse or term["topic"] in {"reuse-and-sale", "promotional-names"})]
     common = set.intersection(*scoped_limits) if scoped_limits else set()
     shared = []
     omission = False
     for topic in expanded:
-        notes.append(_CONTEXT_QUESTIONS[topic])
+        compact = reuse and topic in {"notice-content", "default-warranty", "damages-coverage"}
+        notes.append(_CONTEXT_QUESTIONS[topic] + (f" [--attribute {topic}]" if compact else ""))
         for side in ("left", "right"):
             for term in pair[side]["context_terms"]:
                 if term["topic"] != topic:
                     continue
                 ref = term["claim"]
                 omission |= term.get("predicate") == "explicit-absence"
-                notes.append(f"  {pair[side]['name']} — {term['statement']} "
+                name = (reuse and pair[side].get("compared_as")) or pair[side]["name"]
+                if compact and term["predicate"] != "explicit-absence":
+                    conditions = " ".join(term["conditions"])
+                    notes.append(f"  {name} — {term['statement']} ({conditions}) [{ref['id']}@{ref['revision']}]")
+                    continue
+                notes.append(f"  {name} — {term['statement']} "
                              f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
                 if term.get("limitations"):
                     limits = [text for text in term["limitations"] if text not in common]
@@ -1821,6 +1876,9 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
                         notes.append("    " + " ".join(limits))
     if shared:
         notes.append("Both editions: " + " ".join(shared))
+    if reuse and any(k in expanded for k in ("notice-content", "default-warranty", "damages-coverage")):
+        notes.append("These are excerpts from assessments. Check the linked topics for conditions and exceptions "
+                     "before relying on a disclaimer or changing a notice. Enforceability remains open.")
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
 
@@ -1973,7 +2031,13 @@ def _pair_summary(pair, *, detailed=False):
                 contrast, priority.get(key, len(priority)))
 
     rows = sorted(pair["rows"], key=order)
+    if detailed and not provisional and any(
+            fact["state"] == "explicit_absence" and "no express provision of this kind: No " in fact["statement"]
+            for row in rows for side in ("left", "right") for fact in row[side]["facts"]):
+        lines.append("In explicit_absence findings, a repeated negative describes one textual omission. "
+                     "It does not reverse the finding.")
     by_topic = {r["attribute_id"]: r for r in rows}
+    reuse = not detailed and _reuse_overview(pair, classifications)
     grouped_notices = (not detailed and classifications.get("notice-content") == "textual_treatment"
                        and all("requirement" not in by_topic.get(k, {}) for k in (
                            "mark_changes", "preserve_copyright_notice", "carry_notice_attributions",
@@ -2014,6 +2078,7 @@ def _pair_summary(pair, *, detailed=False):
     omitted = 0
     grouped = {}
     followups = []
+    conditional_topics = []
     for row in rows:
         key, kind = row["attribute_id"], row["classification"]
         if not focused and not outcome_differs(row) and kind in {
@@ -2022,6 +2087,16 @@ def _pair_summary(pair, *, detailed=False):
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
             gaps += 1
+        if reuse and not outcome_differs(row):
+            # Keep the general notice row until both editions have a notice assessment.
+            retain = not grouped_notices and key == "preserve_copyright_notice"
+            if kind == "conditional_difference":
+                conditional_topics.append(key)
+            if not retain and (gap or kind in {"scope_difference", "edition_label_only", "conditional_difference"}
+                               or (kind == "textual_treatment" and key == "promotional_name_use"
+                                   and classifications.get("promotional-names") == "textual_treatment")):
+                omitted += 1
+                continue
         if not detailed and key == "carry_notice_attributions" and "requirement" not in row and all(
                 (side, key) in related_shown for side in ("left", "right")):
             continue
@@ -2173,7 +2248,7 @@ def _pair_summary(pair, *, detailed=False):
                                 classifications.get("patent-litigation-termination") != "textual_treatment")):
                             lines.extend(_patent_termination_lines(by_topic, side))
                 if not detailed and not provisional and len(cell["facts"]) == 1:
-                    if grouped_notices and key in {"provide_license_text_with_copies", "preserve_copyright_notice"}:
+                    if (grouped_notices or reuse) and key in {"provide_license_text_with_copies", "preserve_copyright_notice"}:
                         continue
                     links = _related_context_lines(pair, side, key) if not focused else []
                     lines.extend(links)
@@ -2214,7 +2289,7 @@ def _pair_summary(pair, *, detailed=False):
         lines[delivery_end:delivery_end] = notice_links
     for group in grouped.values():
         lines.extend(group)
-    if (activity_count and not detailed and not provisional and shown
+    if (activity_count and not detailed and not provisional and shown and not reuse
             and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 600)):
         # Move whole findings together with their conditions, never cut a sentence
         # or leave one side of an activity in the overview without its counterpart.
@@ -2223,11 +2298,15 @@ def _pair_summary(pair, *, detailed=False):
         lines.extend(["", *followups])
     if activity_notes:
         lines.extend(["", *activity_notes])
+    if conditional_topics:
+        lines.append("Conditions differ for these activities (--detailed): " + ", ".join(conditional_topics) + ".")
     if not detailed and shown and not provisional:
         if folded_scope:
             lines.append("Conditional findings apply only to the stated activity, material and conditions.")
         lines.append("Check --detailed for exact scope, conditions and limits.")
-    if not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
+    if reuse and not shown:
+        lines.append("Check --detailed for the underlying assessments and their limits.")
+    elif not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
         lines.append("The descriptions differ. Check --detailed for the evidence before drawing a conclusion.")
     elif not shown and any(r["classification"] in {"scope_difference", "conditional_difference"} for r in rows):
         lines.append("The assessments cover different situations or conditions. "

@@ -110,6 +110,14 @@ with `compare --attribute`, during Choose, or with Generate's
 | Modify files or ship an interactive interface | `modified-interface-notices` |
 | Evaluate country-specific terms | `geographical-distribution-limit` |
 | Check an express patent grant or a separate commitment | `patent-acts`, `patent-arrangement-scope` |
+| When may you use a name or mark in a notice or product? | `brand-rights` |
+| Who is responsible if you offer support or a warranty? | `support-responsibility` |
+| Can you distribute under another license or a later version? | `secondary-and-later-versions` |
+| What must you do if a legal order prevents compliance? | `legal-impediments` |
+| Where can a license dispute be heard and under which law? | `litigation-forum` |
+| Can you change the license document itself and how is it interpreted? | `license-document` |
+| Check sale and downstream rights | `reuse-and-sale` |
+| Promote a derived product by name | `promotional-names` |
 | Add conditions to your contributions | `supplementary-terms` |
 | Link or replace a library | `combined-work-terms`, `library-relinking` |
 | Distribute headers or a modified library | `library-header-material`, `library-input-dependency`, `side-by-side-libraries` |
@@ -122,6 +130,15 @@ Long overviews direct you to complete activity findings with `--attribute`.
 When the leading findings already fill the overview, secondary questions
 appear with the exact option to inspect both sides. A question alone
 does not establish a difference. Explicit Choose answers retain priority.
+
+For example, use `license-index compare MIT BSD-2-Clause --attribute reuse-and-sale`
+to inspect the language about sale and downstream rights when those findings
+are available. If both editions have paired reuse, warranty and liability
+assessments, the overview can group them with notice and promotion terms.
+Matching descriptions appear once in the overview. Open the linked topics
+for the individual evidence and limitations. A missing endorsement condition
+does not grant permission to promote a product by name.
+
 For example, run `license-index compare GPL-2.0-only GPL-3.0-only --attribute supplementary-terms`
 with the selected evidence available. When a verified GPL combination term
 references AGPLv3 and its network offer is available, the focused and detailed

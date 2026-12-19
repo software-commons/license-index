@@ -268,6 +268,33 @@ class CompareTests(TestCase):
         self.assertIn("different circumstances", text)
         self.assertIn("legal effect under matching conditions open", text)
 
+    def test_reuse_overview_groups_only_matching_descriptions_and_keeps_omissions(self):
+        from tools.licensing_cli import _activity_summary, _reuse_overview
+        topics = ["reuse-and-sale", "promotional-names", "default-warranty", "damages-coverage"]
+        classes = dict.fromkeys(topics, "textual_treatment")
+        pair = {side: {"name": side, "context_terms": [
+            {"topic": key, "claim": {"id": side + key, "revision": 1}, "statement": "Record " + key,
+             "conditions": ["on distribution"], "limitations": ["local scope"], "predicate": "condition",
+             "modality": "conditional", "scope": {"edition": side, "material": "software", "activity": key}}
+            for key in topics]} for side in ("left", "right")}
+        pair["rows"] = []
+        pair["left"]["context_terms"][1]["predicate"] = "explicit-absence"
+        pair["right"]["context_terms"][2]["scope"]["material"] = "documentation"
+        pair["right"]["context_terms"][3]["conditions"] = ["on receipt"]
+        lines = _activity_summary(pair, topics, classes)
+        text = "\n".join(lines)
+        self.assertNotIn("Record reuse-and-sale", text)
+        self.assertIn("does not establish legal equivalence", text)
+        self.assertIn("legal effect of an omission", text)
+        self.assertIn("on receipt", text)
+        for key in topics[1:]:
+            self.assertEqual(text.count("Record " + key), 2)
+        pair["rows"] = [{"requirement": "prefer", "relevance": "preference"}]
+        self.assertFalse(_reuse_overview(pair, classes))
+        pair["rows"] = []
+        classes["reuse-and-sale"] = "unresolved"
+        self.assertFalse(_reuse_overview(pair, classes))
+
     def test_activity_summary_preserves_limits_and_labels_deferred_and_single_topics(self):
         from tools.licensing_cli import _activity_summary
         topics = ["contribution-terms", "derivative-boundary", "patent-litigation-termination", "voluntary-support"]
