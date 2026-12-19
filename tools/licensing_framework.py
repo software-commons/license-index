@@ -624,6 +624,12 @@ _CONTEXT_TERMS = {
     "notice-content": ("notice-obligation", "conditional"),
     "contributor-identity": ("condition", "conditional"),
     "designated-place-source-access": ("condition", "conditional"),
+    "source-contents": ("condition", "conditional"),
+    "written-source-offer": ("condition", "conditional"),
+    "forward-source-offer": ("condition", "conditional"),
+    "source-format": ("condition", "conditional"),
+    "installation-information": ("condition", "conditional"),
+    "acceptance-and-sublicensing": ("condition", "conditional"),
     "geographical-distribution-limit": ("permission", "conditional"),
     "incorporation-permission-request": ("condition", "conditional"),
     "discriminatory-patent-arrangement": ("restriction", "prohibited"),
@@ -959,7 +965,9 @@ class KnowledgeSnapshot:
                             and claim.get("modality") in {"permitted", "conditional"})
                 term = _CONTEXT_TERMS.get(value) == (claim.get("predicate"), claim.get("modality"))
                 if value in {"organizational-scope", "copyright-duration", "patent-litigation-termination",
-                             "patent-acts", "noncompliance-reinstatement", "contribution-terms"}:
+                             "patent-acts", "noncompliance-reinstatement", "contribution-terms",
+                             "source-format", "installation-information", "peer-source-directions",
+                             "technological-measures"}:
                     term |= claim.get("predicate") == "explicit-absence" and claim.get("modality") == "conditional"
                 if ((election or term)
                         and isinstance(subject, str) and subject.startswith("e-") and subject[2:] in facts

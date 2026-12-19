@@ -1573,6 +1573,13 @@ _CONTEXT_QUESTIONS = {
     "contribution-terms": "What terms apply when you submit a contribution?",
     "voluntary-support": "Whose obligations do you take on when offering support or warranties?",
     "noncompliance-reinstatement": "When can rights resume after you correct a violation?",
+    "source-contents": "Which files, scripts and libraries belong in the source package?",
+    "written-source-offer": "Who can request source and how long must you honor a written offer?",
+    "forward-source-offer": "When can you pass along a source offer you received?",
+    "source-format": "How must recipients be able to open and copy the source?",
+    "installation-information": "When must you help recipients install a modified version?",
+    "acceptance-and-sublicensing": "Which actions signal acceptance and who licenses downstream recipients?",
+    "technological-measures": "What limits apply to enforcing technical protection measures?",
     "derivative-boundary": "Which modifications fall within the definition of a derivative work?",
     "notice-additions": "What can you add to a NOTICE file?",
     "notice-content": "Which notices must you preserve or add when shipping copies?",
@@ -1642,12 +1649,14 @@ def _download_context(pair):
                    for term in pair[side].get("context_terms", ()) if term["topic"] == topic]
         if not entries:
             continue
-        lines.append(f"  {title}")
+        lines.append(f"  {title} [--attribute {topic}]")
         for side, term in entries:
             source = term["claim"]
             label = pair[side].get("compared_as") or pair[side]["name"]
             lines.append(f"    {label} — {term['statement']} ({source['id']}@{source['revision']})")
             lines.extend("      " + c for c in term["conditions"])
+            if term.get("predicate") == "explicit-absence":
+                lines.append("      Silence about this route establishes neither permission nor prohibition.")
         if len({side for side, _ in entries}) == 1:
             lines.append("    No corresponding finding here for the other edition.")
     return lines
@@ -1716,20 +1725,26 @@ def _distribution_followup(pair, row, summarize):
 _LEADING_ACTIVITIES = ("patent-litigation-termination", "notice-content", "patent-acts")
 
 
-def _activity_summary(pair, topics, classifications):
-    """Prioritize actionable paired evidence and point to narrower findings."""
+def _activity_order(topics, classifications):
     paired = [key for key in topics if key in _CONTEXT_QUESTIONS
               and classifications.get(key) == "textual_treatment"]
-    priority = (*_LEADING_ACTIVITIES, "contribution-terms")
+    priority = (*_LEADING_ACTIVITIES, "contribution-terms", "written-source-offer",
+                "noncompliance-reinstatement")
     paired.sort(key=lambda key: priority.index(key) if key in priority else len(priority))
     count = 3 if tuple(paired[:3]) == _LEADING_ACTIVITIES else 2
+    return paired[:count], paired[count:]
+
+
+def _activity_summary(pair, topics, classifications):
+    """Prioritize actionable paired evidence and point to narrower findings."""
+    expanded, deferred = _activity_order(topics, classifications)
     notes = []
     scoped_limits = [set(term.get("limitations", ())) for side in ("left", "right")
-                     for term in pair[side].get("context_terms", ()) if term["topic"] in paired[:count]]
+                     for term in pair[side].get("context_terms", ()) if term["topic"] in expanded]
     common = set.intersection(*scoped_limits) if scoped_limits else set()
     shared = []
     omission = False
-    for topic in paired[:count]:
+    for topic in expanded:
         notes.append(_CONTEXT_QUESTIONS[topic])
         for side in ("left", "right"):
             for term in pair[side]["context_terms"]:
@@ -1754,8 +1769,8 @@ def _activity_summary(pair, topics, classifications):
             return "use --attribute with one of " + ", ".join(keys) + "."
         return " ".join(f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in keys)
 
-    if paired[count:]:
-        notes.append("Also compared in --detailed: " + topic_index(paired[count:]))
+    if deferred:
+        notes.append("Also compared in --detailed: " + topic_index(deferred))
     for side in ("left", "right"):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
@@ -1965,6 +1980,13 @@ def _pair_summary(pair, *, detailed=False):
             grouped[signature].append(f"  {key.replace('_', ' ')}" + (f" ({refs})" if refs else ""))
             continue
         shown += 1
+        if (key == "reinstatement_after_cure" and kind == "scope_difference" and not detailed
+                and "requirement" not in row and "requirement" not in by_topic.get("termination_for_breach", {})
+                and "noncompliance-reinstatement" in _activity_order(topics, classifications)[0]):
+            activity_notes.append("The general cure assessments cover different scopes. Inspect them with "
+                                  "--attribute reinstatement_after_cure or --attribute termination_for_breach.")
+            omitted += 1
+            continue
         if key == "carry_notice_attributions":
             related_shown.update((side, key) for side in ("left", "right"))
         if (key == "source_disclosure" and not detailed and not provisional

@@ -79,6 +79,21 @@ The concise view omits matching findings and shows up to three main topics.
 When license delivery is shown, it can include related findings about
 marking changed files and keeping upstream notices. Follow the displayed
 `--attribute` references before applying those findings to a release.
+
+For binary distribution, check which delivery route you plan to use.
+When the selected edition records contain these topics, inspect
+`written-source-offer` for the recipients and duration of your own offer,
+or `forward-source-offer` for passing along an offer you received.
+Use `source-contents` for what to include, `source-format` for access
+requirements and `installation-information` for installing modified builds.
+Use `noncompliance-reinstatement` to review the consequences of a violation
+and any deadlines. Compare `peer-source-directions` with
+`incidental-peer-receipt` to distinguish sending from receiving. Use
+`acceptance-and-sublicensing` to inspect how recipients get rights, and
+`technological-measures` to check any terms about technical protections.
+These findings do not change the score of a license. A missing assessment
+leaves the question open.
+
 When both editions have a notice summary, Compare groups the distribution
 instructions and keeps individual notice questions available in the
 detailed view. Explicit Choose requirements keep their own evidence.

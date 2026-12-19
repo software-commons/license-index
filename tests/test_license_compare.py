@@ -603,6 +603,14 @@ class CompareTests(TestCase):
             pair["context_comparisons"] = [{"topic": "incidental-peer-receipt",
                                             "classification": "equivalent_findings"}]
             self.assertNotIn("Receive.", "\n".join(_download_context(pair)))
+        a["context_terms"].append(dict(term("peer-source-directions", "No separate procedure."),
+                                       predicate="explicit-absence"))
+        for first, second in ((a, b), (b, a)):
+            text = "\n".join(_download_context({"left": first, "right": second}))
+            self.assertIn("--attribute peer-source-directions", text)
+            self.assertIn("A — No separate procedure.", text)
+            self.assertIn("neither permission nor prohibition", text)
+            self.assertEqual(text.count("No corresponding finding"), 1)
 
     def test_conditional_scope_note_folds_only_exact_suffixes_for_the_same_question(self):
         from tools.licensing_cli import _short_finding
@@ -661,6 +669,28 @@ class CompareTests(TestCase):
             self.assertIn("When shared.", text)
             self.assertNotIn("General caveat.", text)
             self.assertIn("General caveat.", _pair_summary(pair, detailed=True))
+
+    def test_cure_summary_links_general_scope_only_when_both_procedures_are_shown(self):
+        pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
+        row = next(r for r in pair["rows"] if r["attribute_id"] == "scope")
+        row.update(attribute_id="reinstatement_after_cure", classification="scope_difference")
+        pair["rows"] = [row]
+        pair["context_comparisons"] = []
+        for topic in ("noncompliance-reinstatement", "notice-content", "patent-litigation-termination"):
+            pair["context_comparisons"].append({"topic": topic, "classification": "textual_treatment"})
+            for side in ("left", "right"):
+                pair[side].setdefault("context_terms", []).append({
+                    "topic": topic, "statement": side + " " + topic, "conditions": ["trigger"],
+                    "claim": {"id": topic, "revision": 1}, "sources": [], "limitations": [],
+                    "modality": "conditional"})
+            text = _pair_summary(pair)
+            if topic == "noncompliance-reinstatement":
+                self.assertIn("--attribute reinstatement_after_cure", text)
+                self.assertIn("left noncompliance-reinstatement", text)
+                self.assertIn("right noncompliance-reinstatement", text)
+                self.assertIn("Can you regain rights", _pair_summary(pair, detailed=True))
+        self.assertIn("Can you regain rights", text)
+        self.assertNotIn("general cure assessments", text)
 
     def test_summary_keeps_related_limits_without_expanding_a_focused_query(self):
         keys = ("reciprocity_file", "reciprocity_work", "reinstatement_after_cure", "termination_for_breach")

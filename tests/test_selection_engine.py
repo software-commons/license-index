@@ -94,6 +94,25 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(election["left"]["version_elections"], pair["left"]["version_elections"])
         self.assertIn("does not override", _pair_summary(election))
         self.assertNotIn("context_terms", election["left"])
+        for topic in ("source-contents", "written-source-offer", "forward-source-offer",
+                      "source-format", "installation-information", "noncompliance-reinstatement",
+                      "peer-source-directions", "technological-measures", "acceptance-and-sublicensing"):
+            with self.subTest(topic=topic):
+                claim.update(value=topic, predicate="condition", statement="Applies to the stated route.")
+                delivery = load()
+                self.assertEqual(delivery.to_dict(), snapshot.to_dict())
+                self.assertFalse(delivery.candidates[0].facts)
+                view = _identified_pair(SelectionSession(delivery), [identifier, identifier], attribute=topic)
+                self.assertEqual(view["focused_context"], topic)
+                self.assertIn(claim["statement"], _pair_summary(view))
+                claim.update(predicate="explicit-absence", statement="No express provision found.")
+                missing = load()
+                if topic in {"source-format", "installation-information", "noncompliance-reinstatement",
+                             "peer-source-directions", "technological-measures"}:
+                    view = _identified_pair(SelectionSession(missing), [identifier, identifier], attribute=topic)
+                    self.assertEqual(view["context_comparisons"][0]["classification"], "unresolved")
+                else:
+                    self.assertFalse(missing.candidates[0].context_terms)
         claim.update(predicate="condition", value="designated-place-source-access",
                      statement="Offer source at the designated place.")
         context = load()
