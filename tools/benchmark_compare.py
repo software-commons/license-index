@@ -13,6 +13,27 @@ from .records import Catalog, ROOT, require
 from .selection_engine import SelectionSession
 
 
+def _check_context(left, right, forward, reverse):
+    """Verify topic membership, claim ownership and symmetry outside scored rows."""
+    from collections import defaultdict
+    sources = []
+    for profile in (left, right):
+        terms = defaultdict(list)
+        for term in profile.get("context_terms", ()):
+            terms[term["topic"]].append(term["claim"])
+        sources.append(terms)
+    topics = sorted(sources[0].keys() | sources[1].keys())
+    require(len(forward) == len(reverse) == len(topics), "incomplete contextual comparison")
+    for topic, a, b in zip(topics, forward, reverse):
+        require(a["topic"] == b["topic"] == topic
+                and a["classification"] == b["classification"]
+                and a["left"] == b["right"] == sources[0][topic]
+                and a["right"] == b["left"] == sources[1][topic],
+                "context topic or evidence differs by direction")
+        require(bool(a["left"] and a["right"]) == (a["classification"] != "insufficient_evidence"),
+                "one-sided contextual evidence misclassified")
+
+
 def check_population(snapshot, *, progress=None):
     session = SelectionSession(snapshot)
     ids = sorted(c.id for c in snapshot.candidates if c.state == "active" and c.kind == "license")
@@ -25,6 +46,9 @@ def check_population(snapshot, *, progress=None):
     for count, (left, right) in enumerate(combinations(ids, 2), 1):
         forward = session.compare_profiles(left, right)
         reverse = session.compare_profiles(right, left)
+        if "context_terms" in forward["left"] or "context_terms" in forward["right"]:
+            _check_context(forward["left"], forward["right"], forward.get("context_comparisons", ()),
+                           reverse.get("context_comparisons", ()))
         require(forward["left"] == reverse["right"] and forward["right"] == reverse["left"]
                 and not forward["same_edition"] and not reverse["same_edition"],
                 f"comparison identity mismatch for {left}, {right}")

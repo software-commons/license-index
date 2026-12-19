@@ -14,6 +14,21 @@ from tools.selection_engine import SelectionSession
 
 
 class CompareTests(TestCase):
+    def test_context_sweep_checks_missing_sides_and_reference_ownership(self):
+        from tools.benchmark_compare import _check_context
+        ref = {"id": "network", "revision": 1}
+        left = {"context_terms": [{"topic": "offer", "claim": ref}]}
+        row = {"topic": "offer", "left": [ref], "right": [], "classification": "insufficient_evidence"}
+        reverse = dict(row, left=[], right=[ref])
+        _check_context(left, {}, [row], [reverse])
+        with self.assertRaises(DataError):
+            _check_context(left, {}, [row], [row])
+        with self.assertRaises(DataError):
+            _check_context(left, {}, [dict(row, classification="equivalent_findings")],
+                           [dict(reverse, classification="equivalent_findings")])
+        with self.assertRaises(DataError):
+            _check_context(left, {}, [], [])
+
     def test_comparison_headings_cover_the_shared_questions_without_changing_priority(self):
         import json
         from tools.licensing_cli import _COMPARISON_TOPICS, _PRIORITY_TOPICS

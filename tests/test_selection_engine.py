@@ -119,6 +119,23 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("Other delivery option.", rendered)
         self.assertIn(term["statement"], rendered)
         self.assertIn("--detailed", rendered)
+        from tools.licensing_cli import _related_context_lines
+        claim.update(value="offer-modified-version-corresponding-source-to-interacting-remote-users",
+                     predicate="source-disclosure", modality="required",
+                     statement="Make this version available to remote users.")
+        edge["citation"]["modality"] = "required"
+        hosted = load()
+        self.assertEqual(hosted.to_dict(), context.to_dict())
+        self.assertFalse(hosted.candidates[0].facts)
+        comparison["left"] = SelectionSession(hosted).inspect_profile(identifier)
+        comparison["right"].pop("context_terms")
+        self.assertEqual(recompute(), "insufficient_evidence")
+        self.assertIn(claim["statement"], _related_context_lines(comparison, "left", "network_source_offer")[0])
+        self.assertFalse(_related_context_lines(comparison, "right", "network_source_offer"))
+        self.assertFalse(_related_context_lines(comparison, "left", "mark_changes"))
+        claim.update(modality="conditional")
+        edge["citation"]["modality"] = "conditional"
+        self.assertFalse(load().candidates[0].context_terms)
         claim.update(value="organizational-scope", predicate="explicit-absence",
                      statement="No express affiliate definition.")
         missing = SelectionSession(load()).compare_profiles(identifier, identifier)

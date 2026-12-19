@@ -69,7 +69,12 @@ the definition of control includes exactly half the outstanding shares
 and whether other control tests apply. A missing definition does not
 decide how the license applies to a particular organization.
 The optional `version_election_legal` and `context_legal` sections carry
-legal references outside the attribute rows. The side-by-side legal view
+legal references outside the attribute rows. Where the selected evidence
+supports it, the overview links network source offers to copy transfer
+and combination terms, change notices to their date requirements, and
+file-level licensing to the treatment of larger works and executables.
+Each related finding has its own reference. It can clarify a narrower
+case while the broader question remains unresolved. The side-by-side legal view
 aligns additional terms by topic, skips supported equivalent findings and
 marks an unassessed side as unknown. Only citations for the same topic
 can supply its excerpts. Full export or archive replay rebuilds this context from

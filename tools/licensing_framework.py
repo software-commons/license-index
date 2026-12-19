@@ -591,6 +591,25 @@ _VERSION_ELECTIONS = {
 # Contextual clauses have no catalog state. Only project exact predicate and
 # modality combinations, without giving the clause a vote in selection.
 _CONTEXT_TERMS = {
+    "network-interaction-without-copy-transfer-falls-outside-conveying-definition":
+        ("explicit-absence", "conditional"),
+    "offer-modified-version-corresponding-source-to-interacting-remote-users":
+        ("source-disclosure", "required"),
+    "include-corresponding-source-of-gplv3-work-incorporated-through-section-13":
+        ("source-disclosure", "required"),
+    "gplv3-retained-on-gpl-part-and-agpl-network-rules-apply-to-combination":
+        ("condition", "conditional"),
+    "modified-source-date-notice": ("notice-obligation", "required"),
+    "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights":
+        ("reciprocity", "required"),
+    "make-covered-source-available-and-inform-executable-recipients-under-section-3-2-a":
+        ("source-disclosure", "required"),
+    "choose-larger-work-terms-while-complying-with-mpl-for-covered-software":
+        ("permission", "conditional"),
+    "additional-secondary-license-distribution-for-eligible-covered-software-in-a-larger-work":
+        ("permission", "conditional"),
+    "preserve-substance-of-covered-source-license-notices-subject-to-factual-correction":
+        ("restriction", "prohibited"),
     "organizational-scope": ("condition", "conditional"),
     "copyright-duration": ("permission", "conditional"),
     "designated-place-source-access": ("condition", "conditional"),

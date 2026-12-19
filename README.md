@@ -44,5 +44,10 @@ During Generate, use `compare MIT` to check your draft against MIT.
 If the rendered grant includes a permission you skipped, Compare shows
 it separately from your answers. Use `compare MIT hosted_service_use`
 to inspect that permission when the grant includes it.
+Focused comparisons show the linked wording and its UTF-8 byte range
+in the generated `LICENSE`. For a rendered draft, you can also inspect
+other terms of the existing license, for example with
+`compare GPL-3.0-only source_disclosure`. If you skipped the topic,
+the comparison leaves its effect on your draft open.
 
 Compare, Choose and Generate share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.

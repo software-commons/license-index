@@ -1526,6 +1526,35 @@ _CONTEXT_QUESTIONS = {
     "copyright-duration": "Does the copyright grant expressly address duration and revocability?",
 }
 
+# Display links only. These claims are not additional scored answers.
+_RELATED_CONTEXT = {
+    "network_source_offer": (
+        "network-interaction-without-copy-transfer-falls-outside-conveying-definition",
+        "offer-modified-version-corresponding-source-to-interacting-remote-users",
+    ),
+    "mark_changes": ("modified-source-date-notice",),
+    "reciprocity_file": (
+        "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights",
+        "choose-larger-work-terms-while-complying-with-mpl-for-covered-software",
+    ),
+}
+
+
+def _related_context_lines(pair, side, key):
+    """Show separately qualified details without changing the paired verdict."""
+    terms = pair[side].get("context_terms", ())
+    if not terms:
+        return []
+    equivalent = {row["topic"] for row in pair.get("context_comparisons", ())
+                  if row["classification"] == "equivalent_findings"}
+    lines = []
+    for topic in _RELATED_CONTEXT.get(key, ()):
+        for term in terms:
+            if term["topic"] == topic and topic not in equivalent:
+                source = term["claim"]
+                lines.append(f"    Related term: {term['statement']} ({source['id']}@{source['revision']})")
+    return lines
+
 
 def _download_context(pair):
     """Show a paired delivery route without assuming it is the only option."""
@@ -1757,10 +1786,16 @@ def _pair_summary(pair, *, detailed=False):
                         elif limits:
                             lines.append(f"    Check --detailed --attribute {key} for the limits on this finding.")
                 if not detailed and not provisional and len(cell["facts"]) == 1:
+                    links = _related_context_lines(pair, side, key) if not focused else []
+                    lines.extend(links)
                     related = {"provide_license_text_with_copies": "carry_notice_attributions",
                                "preserve_copyright_notice": "carry_notice_attributions",
                                "reinstatement_after_cure": "termination_for_breach",
                                "reciprocity_file": "reciprocity_work"}.get(key)
+                    if links and key == "network_source_offer":
+                        related = "special_exception"
+                    elif links and key == "reciprocity_file":
+                        related = "redistribute_binary"
                     if related in by_topic and (side, related) not in related_shown:
                         context = by_topic[related][side]["facts"]
                         eligible = {"require", "permit", "conditional"}
