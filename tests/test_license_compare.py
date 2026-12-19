@@ -332,6 +332,14 @@ class CompareTests(TestCase):
         origin["revision"] = 2
         self.assertEqual(evidence(), {})
 
+    def test_long_activity_index_groups_only_the_supplied_topics_once(self):
+        from tools.licensing_cli import _activity_index
+        keys = ["patent-acts", "source-format", "supplementary-terms", "damages-coverage",
+                "forward-source-offer", "installation-information", "copy-fees-and-recipients"]
+        lines = _activity_index(keys).splitlines()
+        self.assertIn("Deliver source — forward-source-offer, source-format, installation-information", lines[1])
+        self.assertCountEqual([key for line in lines[1:] for key in line.split(" — ")[1].split(", ")], keys)
+
     def test_deadlines_stay_visible_when_patent_detail_is_available(self):
         from tools.licensing_cli import _activity_order
         keys = ("patent-acts", "written-source-offer", "noncompliance-reinstatement", "supplementary-terms")

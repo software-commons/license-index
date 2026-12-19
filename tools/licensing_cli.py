@@ -1753,6 +1753,36 @@ def _activity_order(topics, classifications):
     return paired[:count], paired[count:]
 
 
+def _activity_index(keys):
+    """Group navigation only. No availability or difference is inferred from a group."""
+    if len(keys) <= 2:
+        return " ".join(f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in keys)
+    if len(keys) <= 6:
+        return "use --attribute with one of " + ", ".join(keys) + "."
+    groups = (
+        ("Deliver source", ("written-source-offer", "forward-source-offer", "source-contents",
+                            "source-format", "installation-information", "peer-source-directions")),
+        ("Ship changes", ("verbatim-copy-notices", "modified-interface-notices", "notice-content",
+                          "copy-fees-and-recipients", "geographical-distribution-limit")),
+        ("Combine or delegate", ("whole-work-and-aggregation", "supplementary-terms",
+                                 "running-and-contractors", "acceptance-and-sublicensing")),
+        ("Check patent terms", ("patent-acts", "patent-litigation-termination", "patent-arrangement-scope",
+                                "knowing-patent-reliance", "selective-patent-extension",
+                                "discriminatory-patent-arrangement")),
+    )
+    remaining = dict.fromkeys(keys)
+    lines = ["use --attribute with one topic."]
+    for label, group in groups:
+        present = [key for key in group if key in remaining]
+        if present:
+            lines.append(f"  {label} — " + ", ".join(present))
+            for key in present:
+                del remaining[key]
+    if remaining:
+        lines.append("  Other topics — " + ", ".join(remaining))
+    return "\n".join(lines)
+
+
 def _activity_summary(pair, topics, classifications, *, index_only=False):
     """Prioritize actionable paired evidence and point to narrower findings."""
     expanded, deferred = _activity_order(topics, classifications)
@@ -1785,18 +1815,13 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
 
-    def topic_index(keys):
-        if len(keys) > 2:
-            return "use --attribute with one of " + ", ".join(keys) + "."
-        return " ".join(f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in keys)
-
     if deferred:
-        notes.append("Also compared in --detailed: " + topic_index(deferred))
+        notes.append("Also compared in --detailed: " + _activity_index(deferred))
     for side in ("left", "right"):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
         if single:
-            notes.append(f"Only {pair[side]['name']} assessed here (--detailed): " + topic_index(single))
+            notes.append(f"Only {pair[side]['name']} assessed here (--detailed): " + _activity_index(single))
     if any(k not in _CONTEXT_QUESTIONS or classifications.get(k) == "unresolved" for k in topics):
         notes.append("Use --detailed for other activity-specific terms and gaps.")
     return notes
