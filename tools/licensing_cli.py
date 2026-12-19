@@ -1866,7 +1866,7 @@ def _reuse_overview(pair, classifications):
             and all("requirement" not in r and r["relevance"] == "other" for r in pair["rows"]))
 
 
-def _activity_summary(pair, topics, classifications, *, index_only=False):
+def _activity_summary(pair, topics, classifications, *, index_only=False, overview_words=None):
     """Prioritize actionable paired evidence and point to narrower findings."""
     expanded, deferred = _activity_order(topics, classifications)
     notes = []
@@ -1881,6 +1881,21 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
                          + ", ".join(matching) + ". This does not establish legal equivalence.")
             if "notice-content" in matching:
                 notes.append("Use each edition’s own list of conditions when preparing notices.")
+    if overview_words is not None:
+        # A list of links alone leaves the developer to discover the difference.
+        # Fit a complete pair, including conditions, exceptions and citations.
+        # Never shorten a term to fit or present only the shorter side.
+        order = sorted(expanded, key=lambda key: key != "notice-content")
+        for key in order:
+            if _matching_descriptions(pair, key):
+                continue
+            example = _activity_summary(pair, [key], classifications)
+            if sum(len(line.split()) for line in example) <= overview_words:
+                example[0] += f" [--attribute {key}]"
+                notes.extend(example)
+                expanded.remove(key)
+                break
+        index_only = True
     if index_only:
         notes.extend(f"{_CONTEXT_QUESTIONS[key]} [--attribute {key}]" for key in expanded)
         expanded = []
@@ -1916,6 +1931,20 @@ def _activity_summary(pair, topics, classifications, *, index_only=False):
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
 
+    if overview_words is not None:
+        # Keep the exhaustive topic index in detailed mode. Label gaps by side.
+        if deferred:
+            notes.append(f"See --detailed for {len(deferred)} other paired activity topics.")
+        for side in ("left", "right"):
+            present = {term["topic"] for term in pair[side].get("context_terms", ())}
+            single = sum(classifications.get(key) == "insufficient_evidence" for key in present)
+            if single:
+                name = pair[side].get("compared_as") or pair[side]["name"]
+                noun = "topic" if single == 1 else "topics"
+                notes.append(f"Only {name} assessed on {single} activity {noun}. See --detailed.")
+        if any(classifications.get(k) == "unresolved" or k not in _CONTEXT_QUESTIONS for k in topics):
+            notes.append("See --detailed for remaining activity assessments and gaps.")
+        return notes
     if deferred:
         notes.append("Also compared in --detailed: " + _activity_index(deferred))
     for side in ("left", "right"):
@@ -2360,7 +2389,9 @@ def _pair_summary(pair, *, detailed=False):
             and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 340)):
         # Move whole findings together with their conditions, never cut a sentence
         # or leave one side of an activity in the overview without its counterpart.
-        activity_notes[:activity_count] = _activity_summary(pair, topics, classifications, index_only=True)
+        available = 470 - sum(len(line.split()) for line in (*lines, *followups, *activity_notes[activity_count:]))
+        activity_notes[:activity_count] = _activity_summary(
+            pair, topics, classifications, overview_words=max(0, available))
     if followups:
         lines.extend(["", *followups])
     if activity_notes:

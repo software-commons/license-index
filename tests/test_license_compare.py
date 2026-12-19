@@ -395,6 +395,28 @@ class CompareTests(TestCase):
             self.assertIn(topic, compact)
             self.assertNotIn(topic + "@1", compact)
 
+    def test_activity_overview_fits_both_sides_with_their_exceptions_or_neither(self):
+        from tools.licensing_cli import _activity_summary
+        topic = "notice-content"
+        classes = {topic: "textual_treatment", "notice-additions": "insufficient_evidence"}
+        pair = {side: {"name": side, "context_terms": [
+            {"topic": topic, "statement": side + " finding", "conditions": [side + " trigger"],
+             "limitations": [side + " exception"], "scope": {}, "modality": "conditional",
+             "predicate": "obligation", "claim": {"id": side, "revision": 1}}]}
+            for side in ("left", "right")}
+        pair["left"]["context_terms"].append({"topic": "notice-additions"})
+        for order in (pair, {"left": pair["right"], "right": pair["left"]}):
+            text = "\n".join(_activity_summary(order, list(classes), classes, overview_words=120))
+            self.assertIn("Only left assessed on 1 activity topic", text)
+            self.assertIn("--attribute notice-content", text)
+            for name in ("left", "right"):
+                for suffix in (" finding", " trigger", " exception", "@1"):
+                    self.assertIn(name + suffix, text)
+            short = "\n".join(_activity_summary(order, list(classes), classes, overview_words=1))
+            self.assertIn("--attribute notice-content", short)
+            self.assertNotIn(" finding", short)
+            self.assertNotIn("@1", short)
+
     def test_related_offer_requires_selected_origin_and_unique_active_target(self):
         from tools.licensing_cli import _related_evidence_lines
         origin = {"id": "gnu-gpl3-context-supplementary-terms-permissions", "revision": 1}
