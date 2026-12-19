@@ -218,9 +218,23 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, group_topics=F
     for mode in ("fixed", "adaptive"):
         counts = [run[mode]["questions"] for run in runs]
         removed = sum(run[mode]["eliminated"] for run in runs)
+        # Count each exclusion at the prompt that produced it. A topic
+        # menu takes two inputs even though the trace has just one row.
+        weighted = last = 0
+        for run in runs:
+            position = 0
+            for step in run[mode]["trace"]:
+                position += 2 if step["state"] == "skip_topics" else 1
+                excluded = step["before"] - step["after"]
+                require(excluded >= 0, "scenario restored candidates without a revision")
+                if excluded:
+                    weighted += excluded * position
+                    last = max(last, position)
         metrics[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts),
                          "answer_prompts": sum(run[mode]["answer_prompts"] for run in runs),
                          "eliminated": removed,
+                         "mean_exclusion_prompt": weighted / removed if removed else None,
+                         "last_exclusion_prompt": last or None,
                          "eliminated_per_question": removed / sum(counts) if sum(counts) else None}
         if references is not None:
             table = {}

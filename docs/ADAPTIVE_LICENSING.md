@@ -863,6 +863,13 @@ does not manually open optional questions. Check `unasked_requirements`
 even when rankings match. Each trace reports candidate counts before and
 after each answer. Matching rankings alone cannot establish accuracy.
 
+`mean_exclusion_prompt` gives the average prompt number at which an edition
+was eliminated. Each elimination counts once, even when one answer excludes
+several editions. `last_exclusion_prompt` reports the latest such prompt
+in any scenario. Both are null when no candidate was eliminated. These
+figures measure how soon the list narrows. Check the reference verdicts
+separately to see whether the exclusions were justified.
+
 To mark several questions as **no preference**, type `skip topics` during
 Choose. Read the numbered questions and enter numbers such as `2 4 5`.
 Enter `except 2 4` to keep questions 2 and 4 open and mark no preference
@@ -999,7 +1006,9 @@ The production loader consumes a pinned-policy-validated `qualified_export`. It 
 The active canonical population is every entity whose kind is `license` and state is `active`. Exceptions, retired or historical entities, and discovery-only records do not enter the standalone candidate set. The question scorer estimates distinctions among remaining known states, discounts known-versus-unknown comparisons, and applies a complexity cost. Questions with no distinction stop. Revisions recompute all tiers and scores from the original immutable snapshot. Ties and uncertainty are reported rather than resolved by alphabetical order.
 Facts requiring an unstated applicability context do not count as known states when scoring a generic question. Their selected scope can still justify an attribute question, followed by activity and material questions derived from the exact fact. A generic answer leaves those candidates conditional until exact applicability is established. The machine interface accepts explicit answer context and applicability actions; an added dimension absent from a selected claim remains unknown rather than gaining support by silence. Documentary expression and edition metadata are checked against canonical identity during knowledge projection. If a selected fact also names an expression in its explicit applicability, the user's answer must confirm that exact expression before the fact can count as a supported match; an unsure answer leaves it conditional. A claim whose edition or authority differs from the canonical entity is rejected before it enters selection. Source revision tokens that use different schemes still require claim-level provenance review.
 
-An existing-license result includes exact identity, edition, selected claim statements and limitations, evidence tiers, remaining alternatives, and commands for qualified lookup, comparison, text retrieval, and installation preview. `explain` and `compare` currently expose provisional research; their output is labeled as such and does not replace the selected evidence shown by `choose`.
+The scorer gives a small weight to the fraction of remaining candidates with scoped evidence. Adding coverage therefore keeps or increases that part of the score. Two scoped findings contribute a separate distinction only when a common situation and answer can separate them. Neither weight qualifies a finding or changes a candidate's eligibility.
+
+An existing-license result includes exact identity, edition, selected claim statements and limitations, evidence tiers, remaining alternatives, and commands for qualified lookup, comparison, text retrieval, and installation preview. Use `compare --policy PATH` to compare selected evidence from the same pinned checkout. Without a policy, Compare uses the packaged snapshot when present and otherwise labels provisional research. Check the evidence status before relying on an observation.
 
 An additional fact state, `not_addressed`, records a bounded finding that an exact publication does not expressly address a topic. It never establishes practical permission or prohibition and supplies no decision support to adaptive question scoring. It is distinct from a user's `explicit_absence` choice to omit a provision and from an unassessed or unresolved source. Profile inspection counts these assessed omissions separately from missing facts.
 

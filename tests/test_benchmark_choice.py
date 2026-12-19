@@ -22,9 +22,24 @@ class ChoiceBenchmarkTests(TestCase):
             run = report["runs"][0][mode]
             self.assertEqual(run["questions"], 5)
             self.assertEqual(run["answer_prompts"], 3)
+            self.assertEqual(report["metrics"][mode]["mean_exclusion_prompt"], 3)
+            self.assertEqual(report["metrics"][mode]["last_exclusion_prompt"], 3)
             self.assertEqual(run["trace"][0]["attributes"], list(keys[:4]))
             self.assertEqual(run["trace"][0]["after"], 2)
             self.assertEqual(run["recommended"], "permit")
+
+    def test_exclusion_position_counts_each_candidate_in_a_batch(self):
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1,
+                            ("permit", "prohibit", "no_preference")) for k in ("a", "b"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": str(i), "name": str(i), "facts": {
+                "a": "permit" if i < 2 else "prohibit", "b": "permit" if i == 0 else "prohibit"}}
+            for i in range(4)])
+        report = measure_scenarios(snapshot, {"both": [
+            {"attribute_id": k, "state": "permit", "strength": "mandatory"} for k in ("a", "b")]})
+        fixed = report["metrics"]["fixed"]
+        self.assertEqual(fixed["mean_exclusion_prompt"], 4 / 3)
+        self.assertEqual(fixed["last_exclusion_prompt"], 2)
 
     def setUp(self):
         definition = AttributeDefinition("share", "sample", "Share copies?", 1,
@@ -94,6 +109,8 @@ class ChoiceBenchmarkTests(TestCase):
             self.assertEqual(second["eliminated"], 0)
             self.assertEqual([q["state"] for q in second["trace"]], ["permit", "unsure", "unsure"])
             self.assertEqual(report["metrics"][mode]["eliminated_per_question"], 0.25)
+            self.assertEqual(report["metrics"][mode]["mean_exclusion_prompt"], 1)
+            self.assertEqual(report["metrics"][mode]["last_exclusion_prompt"], 1)
         self.assertTrue(all(row["same_ranking_and_outcomes"] for row in report["runs"]))
 
     def test_explicit_grouped_uncertainty_is_replayable_and_bound_to_current_menu(self):
@@ -152,6 +169,8 @@ class ChoiceBenchmarkTests(TestCase):
         self.assertEqual(run["fixed"]["status"], "no_candidate")
         self.assertFalse(run["same_ranking_and_outcomes"])
         self.assertIsNone(report["metrics"]["adaptive"]["eliminated_per_question"])
+        self.assertIsNone(report["metrics"]["adaptive"]["mean_exclusion_prompt"])
+        self.assertIsNone(report["metrics"]["adaptive"]["last_exclusion_prompt"])
         for answers in ([], [answer, answer], [dict(answer, attribute_id="typo")], [dict(answer, action="remove")]):
             with self.assertRaises(DataError):
                 measure_scenarios(snapshot, {"invalid": answers})

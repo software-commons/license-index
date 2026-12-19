@@ -2859,6 +2859,38 @@ class SelectionTests(unittest.TestCase):
                           for r in session.inspect_candidates()},
                          {"a": "supported", "b": "conditional"})
 
+    def test_additional_scope_coverage_does_not_reduce_question_priority(self):
+        term = {"state": "permit", "applicability": {"activity": "copy"}}
+        snapshot = KnowledgeSnapshot.from_fixture((definition("half"), definition("all")), [
+            {"id": str(i), "name": str(i), "facts": {"all": term, **({"half": term} if i < 3 else {})}}
+            for i in range(6)])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "all")
+        self.assertEqual(question["known_candidates"], 0)
+        self.assertEqual(question["scoped_candidates"], 6)
+        self.assertEqual(question["distinct_known_states"], 0)
+        self.assertEqual(session.answer("all", "prohibit", strength="mandatory")["candidate_count"], 6)
+
+    def test_no_provision_question_scores_an_applicable_conditional_conflict(self):
+        options = ("require", "explicit_absence", "no_preference")
+        definitions = tuple(definition(k, options=options) for k in ("common", "split"))
+        absence = {"state": "explicit_absence", "conditions": ["If adopted."],
+                   "applicability": {"activity": "copy"}}
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "a", "name": "A", "facts": {"common": absence, "split": absence}},
+            {"id": "b", "name": "B", "facts": {"common": absence, "split": {
+                "state": "conditional", "conditions": ["If distributed."],
+                "applicability": {"activity": "copy"}}}}])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "split")
+        self.assertEqual(question["known_candidates"], 0)
+        self.assertEqual(session.answer("split", "explicit_absence", strength="mandatory")["candidate_count"], 2)
+        session.answer_applicability("split", "activity", "copy")
+        self.assertEqual({r["id"]: r["evaluations"]["split"]["outcome"]
+                          for r in session.inspect_candidates()}, {"a": "conditional", "b": "conflict"})
+
     def test_unrelated_contexts_do_not_count_as_opposing_scoped_terms(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("common"), definition("split")), [
             {"id": key, "name": key, "facts": {

@@ -1526,11 +1526,18 @@ class SelectionSession:
                     for count in matched.values():
                         best = max(best, count * (total - count) / (2 + len(scope)))
                     continue
-                if len(plain) < 2:
+                # A request for no express term can conflict with the
+                # existence of a conditional provision. Exercise the same
+                # evaluator as a real answer, including those provisions.
+                relevant = facts if probe.state == "explicit_absence" else plain
+                if len(relevant) < 2:
                     continue
                 scoped = dataclass_replace(probe, context=dict(scope))
-                counts = Counter(_fact_outcome(fact, scoped) for fact in plain)
+                counts = Counter(_fact_outcome(fact, scoped) for fact in relevant)
                 pairs = counts["supported"] * counts["conflict"]
+                # A still-conditional candidate survives the filter, but
+                # contributes less signal than a supported match.
+                pairs += 0.5 * counts["conditional"] * counts["conflict"]
                 best = max(best, pairs / (1 + len(scope)))
         return best
 
@@ -1610,7 +1617,11 @@ class SelectionSession:
         # Scoped findings are question signal, not generic proof. They justify
         # asking the attribute and then a precise applicability followup, but
         # never count as a known yes/no for candidate elimination.
-        scoped_signal = scoped_candidates * (unknown + known) + 0.1 * scoped_candidates
+        # Give each scoped candidate half a pair per peer, independent of
+        # whether the peer also has scope. Counting only mixed pairs makes
+        # filling a gap *lower* the score once half the inventory is covered.
+        # Keep a small signal for a single remaining candidate.
+        scoped_signal = scoped_candidates * (len(states) - 1) / 2 + 0.1 * scoped_candidates
         separation = self._scoped_split(scopes, simple_probes)
         information = (distinct + separation + 0.2 * known_unknown + 0.1 * scoped_signal) / total_pairs
         if information <= 0:
