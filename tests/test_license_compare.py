@@ -253,11 +253,46 @@ class CompareTests(TestCase):
             self.assertEqual("tie_comparison" in session.result(), bool(extra))
             return session.compare_profiles("a", "b")
         pair = compare("")
-        self.assertEqual(pair["rows"][-1]["classification"], "textual_treatment")
+        self.assertEqual(pair["rows"][-1]["classification"], "edition_label_only")
+        self.assertIn("matching recorded terms apart from the edition label", _pair_summary(pair, detailed=True))
         self.assertEqual(compare(" and attribution")["rows"][-1]["classification"], "conditional_difference")
         self.assertNotIn("terms?", _pair_summary(pair))
         self.assertIn("Under b-1.0 with notice", _pair_summary(pair, detailed=True))
         self.assertIn("terms?", _pair_summary(compare(" and attribution")))
+
+    def test_paired_silence_and_absence_cannot_establish_a_distinction(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+            {"id": key, "name": key, "facts": {"use": state, "terms": {
+                "state": "explicit_absence", "statement": statement}}}
+            for key, state, statement in (("a", "not_addressed", "No term found."),
+                                          ("b", "explicit_absence", "The text omits this provision."))])
+        for ids in (("a", "b"), ("b", "a")):
+            pair = SelectionSession(snapshot).compare_profiles(*ids)
+            for row in pair["rows"]:
+                if row["attribute_id"] in {"use", "terms"}:
+                    self.assertEqual(row["classification"], "unresolved")
+            self.assertNotIn("difference in wording or coverage", _pair_summary(pair, detailed=True))
+
+    def test_summary_keeps_related_limits_without_expanding_a_focused_query(self):
+        keys = ("reciprocity_file", "reciprocity_work", "reinstatement_after_cure", "termination_for_breach")
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("require", "explicit_absence", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                "reciprocity_file": {"state": state, "statement": "Modified files.",
+                                     "conditions": ["See the exception for linking."]},
+                "reciprocity_work": {"state": "conditional", "statement": "Separate terms for combinations."},
+                "reinstatement_after_cure": state,
+                "termination_for_breach": {"state": "conditional", "statement": "Rights terminate.",
+                                           "conditions": ["Downstream protection requires compliance."]}}}
+            for key, state in (("a", "require"), ("b", "explicit_absence"))])
+        session = SelectionSession(snapshot)
+        text = _pair_summary(session.compare_profiles("a", "b"))
+        self.assertIn("See the exception for linking.", text)
+        self.assertIn("Separate terms for combinations.", text)
+        self.assertIn("Downstream protection requires compliance.", text)
+        focused = _identified_pair(session, ["a", "b"], attribute="reciprocity_file")
+        self.assertNotIn("Separate terms for combinations.", _pair_summary(focused))
 
     def test_distribution_summary_keeps_conditions_without_repeating_them(self):
         keys = ("copyright_grant", "redistribute_binary")

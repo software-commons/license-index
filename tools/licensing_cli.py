@@ -1207,7 +1207,8 @@ def _format_selection(result):
     if result.get("tie_diagnosis"):
         diagnosis = result["tie_diagnosis"]
         lines.append(f"One tied pair: {diagnosis['left']} and {diagnosis['right']}")
-        labels = {"matching_evaluated_findings": "Matching findings on your answers",
+        labels = {"edition_label_only": "Only the edition label differs in the recorded wording",
+                  "matching_evaluated_findings": "Matching findings on your answers",
                   "insufficient_evidence": "Insufficient evidence",
                   "scope_or_detail_review": "Check conditions, wording and scope before distinguishing",
                   "unanswered_difference": "Unanswered topics with different findings",
@@ -1369,22 +1370,6 @@ def _extra_conditions(pair, row):
     return None
 
 
-def _only_edition_labels(pair, row):
-    """Suppress repeated wording only in the overview. Preserve both exact records."""
-    if row.get("comparison") not in {"different_conditions", "different_statements_or_limits"}:
-        return False
-    values = []
-    for side in ("left", "right"):
-        labels = pair[side]["identifiers"]
-        facts = row[side]["facts"]
-        if len(labels) != 1 or not labels[0] or len(facts) != 1:
-            return False
-        fact = facts[0]
-        values.append((_comparison_premise(fact, labels),
-                       [_edition_words(labels, value) for value in fact["conditions"]]))
-    return values[0] == values[1]
-
-
 def _edition_id(session, identifier):
     matches = [c.id for c in session.snapshot.candidates if c.kind == "license" and c.state == "active"
                and identifier.casefold() in {s.casefold() for s in (c.id, *c.identifiers)}]
@@ -1443,6 +1428,7 @@ def _provisional_pair(catalog, identifiers):
 
 
 _COMPARISON_LABELS = {
+    "edition_label_only": "matching recorded terms apart from the edition label",
     "scope_difference": "different situations assessed",
     "textual_treatment": "difference in wording or coverage",
     "unresolved": "effect unresolved",
@@ -1504,6 +1490,7 @@ def _pair_summary(pair, *, detailed=False):
                 contrast, priority.get(key, len(priority)))
 
     rows = sorted(pair["rows"], key=order)
+    by_topic = {r["attribute_id"]: r for r in rows}
     shown_terms = {}
     scope_warning = False
     shown = 0
@@ -1523,7 +1510,6 @@ def _pair_summary(pair, *, detailed=False):
                                  and row["left"]["state"] == row["right"]["state"] == "documented")
                              or (not outcome_differs(row) and (
                                  row.get("comparison") == "candidate_name_only_in_wording"
-                                 or _only_edition_labels(pair, row)
                                  or _contrast_priority(row) == 5))):
             omitted += 1
             continue
@@ -1580,7 +1566,8 @@ def _pair_summary(pair, *, detailed=False):
                                "inapplicable": " (outside scope)"}.get(fact["state"], "")
                     lines.append(f"  {name}{caution} — {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
-                    if (key in {"copyright_grant", "redistribute_binary"}
+                    if (key in {"copyright_grant", "redistribute_binary", "reciprocity_file",
+                                "termination_for_breach"}
                             or row.get("comparison") == "different_conditions"):
                         terms = tuple(term for term in fact["conditions"] if term not in fact["statement"])
                         if (row.get("comparison") == "different_conditions"
@@ -1596,6 +1583,21 @@ def _pair_summary(pair, *, detailed=False):
                             else:
                                 lines.append("    Conditions: " + " ".join(terms))
                                 shown_terms[side, terms] = key.replace("_", " ")
+                if not detailed and not provisional and len(cell["facts"]) == 1:
+                    related = {"reinstatement_after_cure": "termination_for_breach",
+                               "reciprocity_file": "reciprocity_work"}.get(key)
+                    if related in by_topic:
+                        context = by_topic[related][side]["facts"]
+                        if (len(context) == 1 and context[0]["state"] in {"require", "permit", "conditional"}
+                                and context[0]["statement"] != fact["statement"]):
+                            finding = context[0]
+                            ref = finding.get("claim") or {}
+                            lines.append(f"    Check --attribute {related} for the applicable conditions. "
+                                         f"{finding['statement']} ({ref.get('id', 'unbound')}@"
+                                         f"{ref.get('revision', '?')})")
+                            if related == "termination_for_breach" and sum(map(len, finding["conditions"])) <= 440:
+                                lines.extend("    " + term for term in finding["conditions"]
+                                             if term not in finding["statement"])
     for group in grouped.values():
         lines.extend(group)
     if not detailed and shown and not provisional:
@@ -1610,7 +1612,7 @@ def _pair_summary(pair, *, detailed=False):
         lines.append("The records match on this topic. Other topics were not compared.")
     elif not any(r["classification"] not in {"equivalent_findings", "same_provisional_description",
                                               "insufficient_evidence", "unresolved"} for r in rows):
-        lines.append("The profiles lack paired evidence. A term shown on one side may also apply on the other.")
+        lines.append("The evidence leaves this comparison open. A term shown on one side may also apply on the other.")
     elif not provisional and all(r["classification"] in {
             *_COMPARISON_LABELS, "equivalent_findings"} for r in rows):
         lines.append("This comparison leaves differences in legal effect under matching conditions open.")

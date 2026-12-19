@@ -385,9 +385,13 @@ def comparison_class(key, left, right, pattern, *, verified):
     if states & {"unresolved", "inapplicable"}:
         return "unresolved"
     if "not_addressed" in states:
-        if all(f.state == "not_addressed" for f in (*left, *right)):
+        if states <= {"not_addressed", "explicit_absence"}:
             return "unresolved"
         return "textual_treatment"
+    if pattern == "candidate_name_only_in_wording":
+        return "edition_label_only"
+    if states == {"explicit_absence"} and pattern == "different_statements_or_limits":
+        return "unresolved"
     if not verified:
         return "unresolved" if pattern == "same_recorded_pattern" else "textual_treatment"
     if pattern == "same_recorded_pattern":
@@ -396,7 +400,7 @@ def comparison_class(key, left, right, pattern, *, verified):
                             f.statement, tuple(f.limitations), f.projection.get("source_predicate"))
                            for f in facts)
         return "equivalent_findings" if predicates(left) == predicates(right) else "unresolved"
-    if pattern in {"candidate_name_only_in_wording", "different_statements_or_limits"}:
+    if pattern == "different_statements_or_limits":
         return "textual_treatment"
     if len(left) != 1 or len(right) != 1 or _required_context(left[0]) != _required_context(right[0]):
         return "scope_difference"
@@ -1127,17 +1131,21 @@ class SelectionSession:
                 continue
             # Keep each finding paired with its own conditions and scope. Two
             # editions can swap source and binary duties with identical state sets.
-            def observations(candidate_id, *, split_name=False):
+            def observations(candidate_id, *, split_name=False, split_identifier=False):
                 candidate = candidates[candidate_id]
 
                 def wording(value):
+                    if split_identifier:
+                        return _edition_words(candidate.identifiers, value)
                     # Splitting preserves the number and position of every name.
                     # Never replace source text or use this display grouping in ranking.
                     return _edition_words((candidate.name,), value) if split_name else value
 
                 return [(fact.state, tuple(sorted(_required_context(fact).items())),
                          tuple(map(wording, fact.conditions)), wording(fact.statement),
-                         tuple(map(wording, fact.limitations))) for fact in candidate.facts.get(key, ())]
+                         tuple(map(wording, fact.limitations)),
+                         fact.projection.get("source_predicate") if split_name or split_identifier else None)
+                        for fact in candidate.facts.get(key, ())]
 
             x, y = observations(left_id), observations(right_id)
             if not x or not y:
@@ -1151,19 +1159,16 @@ class SelectionSession:
             elif Counter(observations(left_id, split_name=True)) == Counter(
                     observations(right_id, split_name=True)):
                 status = "candidate_name_only_in_wording"
-            elif Counter(v[:3] for v in x) != Counter(v[:3] for v in y):
-                def conditions(values, candidate):
-                    return Counter((state, context, tuple(_edition_words(candidate.identifiers, text)
-                                                         for text in terms))
-                                   for state, context, terms, *_ in values)
-                if conditions(x, candidates[left_id]) != conditions(y, candidates[right_id]):
-                    status = "different_conditions"
-                elif len(x) == len(y) == 1 and x[0][3:] == y[0][3:]:
+            else:
+                xid = observations(left_id, split_identifier=True)
+                yid = observations(right_id, split_identifier=True)
+                if Counter(xid) == Counter(yid):
                     status = "candidate_name_only_in_wording"
+                elif (Counter(v[:3] for v in x) != Counter(v[:3] for v in y)
+                      and Counter(v[:3] for v in xid) != Counter(v[:3] for v in yid)):
+                    status = "different_conditions"
                 else:
                     status = "different_statements_or_limits"
-            else:
-                status = "different_statements_or_limits"
             classification = comparison_class(
                 key, candidates[left_id].facts.get(key, ()), candidates[right_id].facts.get(key, ()),
                 status, verified=self.snapshot.qualification in {"synthetic", "selected-sces"})
@@ -1768,7 +1773,9 @@ class SelectionSession:
         for row in pair["rows"]:
             key, kind = row["attribute_id"], row["classification"]
             if row["relevance"] != "other":
-                if kind == "equivalent_findings":
+                if kind == "edition_label_only":
+                    cause = "edition_label_only"
+                elif kind == "equivalent_findings":
                     cause = "matching_evaluated_findings"
                 elif kind in {"insufficient_evidence", "unresolved"}:
                     cause = "insufficient_evidence"

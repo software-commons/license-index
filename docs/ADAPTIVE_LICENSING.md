@@ -41,7 +41,9 @@ The concise view omits matching findings and shows up to three topics.
 The detailed view includes evidence gaps and conditions. The JSON
 `license-comparison-v1` rows preserve both sides, including matching
 findings, so a consumer can audit what was suppressed. Each attribute
-has a classification and a relevance label. A difference in scope does
+has a classification and a relevance label. The `edition_label_only` classification
+means the recorded findings differ only by the name or identifier of
+the edition. It leaves legal equivalence open. A difference in scope does
 not prove opposite terms in the same situation. An omission describes
 the text searched and leaves other rights open. Equivalence of recorded
 findings does not establish legal equivalence of the instruments.
