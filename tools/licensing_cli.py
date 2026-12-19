@@ -4226,6 +4226,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         _print_line("Use 'compare-legal ID ATTRIBUTE' to inspect available passages.")
         _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
         _print_line("Use 'check package' to preview the core choices for an available package in this scope.")
+        _print_line("Type 'extensions' to list optional package combinations for this scope.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
         _print_line("Use 'compare-checked ID [ATTRIBUTE]' to compare the preview before 'apply checked'.")
@@ -4348,6 +4349,13 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     _print_line(_format_selection_review(session._review_selection(selection, package)))
                 return True
             try:
+                if response == "extensions":
+                    options = session.package_extensions()
+                    if not options:
+                        _print_line("No package extensions are available in this scope.")
+                    for rule, extras in options:
+                        _print_line(_terminal_safe_text("check extension " + " ".join((rule, *extras))))
+                    return True
                 if response == "check" or response.startswith("check "):
                     checked = None
                     parts = response.split()[1:]
@@ -4355,15 +4363,22 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                         preview = session.preview_linked_decisions()
                     elif parts[:1] == ["package"] and len(parts) <= 2 and "package" not in session.by_id:
                         preview = session.preview_package_decisions(*parts[1:])
+                    elif parts[:1] == ["extension"] and "extension" not in session.by_id:
+                        require(len(parts) >= 3, "use: check extension RULE_ID EXTRA_ID [EXTRA_ID ...]")
+                        preview = session.preview_package_decisions(parts[1], extensions=parts[2:])
                     else:
                         require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
                                 "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")
                         preview = session.preview_revisions(dict(zip(parts[::2], parts[1::2])))
                     _print_line("Hypothetical choices only. Your draft is unchanged.")
                     if "package_rule" in preview:
-                        _print_line("Core package " + preview["package_rule"] + " — "
+                        label = "Extended package " if parts[0] == "extension" else "Core package "
+                        _print_line(label + preview["package_rule"] + " — "
                                     + ", ".join(preview["member_clauses"]))
                         _print_line("Review each proposed choice. Further questions and checks can still block rendering.")
+                        for key, template in preview.get("extension_templates", {}).items():
+                            _print_line(_terminal_safe_text(f"Optional wording template [{key}]"))
+                            _print_line(_terminal_safe_text(template))
                         if preview["included_permissions"]:
                             _print_line("The grant also includes these uses even if you skip their questions: "
                                         + ", ".join(preview["included_permissions"]))

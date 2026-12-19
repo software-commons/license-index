@@ -1073,22 +1073,44 @@ class GenerationSession:
         update["new_notifications"] = self._new_notifications(before, update["state"]["analysis"]["risks"])
         return update
 
-    def preview_package_decisions(self, rule_id=None):
-        """Offer core decisions for one in-scope package without selecting extensions."""
+    def _package_options(self):
+        """Map each in-scope profile to exact extra IDs and its ordered wording."""
+        available = {row["id"]: row for row in self.library._applicable_wordings(self.context)}
+        matched, _, _ = self.library.package_profile_rules(available, context=self.context)
+        options = {}
+        for rule in matched:
+            core = rule["member_clause_ids"]
+            if set(core) <= available.keys():
+                options[rule["id"]] = {
+                    tuple(key for key in sequence if key not in core): tuple(available[key] for key in sequence)
+                    for sequence in (core, *rule.get("package_extensions", ()))
+                    if set(sequence) <= available.keys()
+                }
+        return options
+
+    def package_extensions(self):
+        """List exact optional additions in renderer order, independent of draft answers."""
         self._require_selected_library()
         with self.library.composition_guard():
-            available = {row["id"]: row for row in self.library._applicable_wordings(self.context)}
-            matched, _, _ = self.library.package_profile_rules(available, context=self.context)
-            profiles = {r["id"]: r for r in matched if set(r["member_clause_ids"]) <= available.keys()}
+            return [(rule, extras) for rule, choices in sorted(self._package_options().items())
+                    for extras in sorted(choices) if extras]
+
+    def preview_package_decisions(self, rule_id=None, *, extensions=()):
+        """Preview core decisions unless one exact extension sequence is requested."""
+        self._require_selected_library()
+        with self.library.composition_guard():
+            profiles = self._package_options()
             _check(profiles, "No complete package profile is available in this scope.")
             if rule_id is None and len(profiles) == 1:
                 rule_id = next(iter(profiles))
             _check(rule_id in profiles, "Choose one package profile: " + ", ".join(sorted(profiles)))
-            rule = profiles[rule_id]
+            _check(isinstance(extensions, (tuple, list)) and all(isinstance(k, str) for k in extensions)
+                   and tuple(extensions) in profiles[rule_id],
+                   "Choose an exact in-scope extension from the extensions list.")
+            units = profiles[rule_id][tuple(extensions)]
             required = {}
             inherent = set()
-            for identifier in rule["member_clause_ids"]:
-                unit = available[identifier]
+            for unit in units:
                 for key, state in unit["expresses"]:
                     if key in unit["inherent_permissions"]:
                         inherent.add(key)
@@ -1121,7 +1143,9 @@ class GenerationSession:
         preview = self.preview_revisions(changes)
         _check(not preview["inactive_changes"] and not preview["suspended"],
                "Review the dependent choices individually before using this package.")
-        return {**preview, "package_rule": rule_id, "member_clauses": list(rule["member_clause_ids"]),
+        return {**preview, "package_rule": rule_id, "member_clauses": [unit["id"] for unit in units],
+                **({"extension_templates": {unit["id"]: unit["text"] for unit in units
+                                            if unit["id"] in extensions}} if extensions else {}),
                 "included_permissions": sorted(inherent)}
 
     def preview_linked_decisions(self):

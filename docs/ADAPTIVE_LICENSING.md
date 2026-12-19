@@ -1432,6 +1432,16 @@ coverage details and declarations to you. Further checks can still prevent
 generation. The equivalent API is
 `GenerationSession.preview_package_decisions(rule_id=None)`.
 
+Use `extensions` or `GenerationSession.package_extensions()` to discover
+exact additions in the selected scope. An empty list means no additions
+are available. Copy one listed command, `check extension RULE_ID EXTRA_ID
+[EXTRA_ID ...]`, to preview that sequence including its core. The API
+accepts the ordered extra IDs as `extensions=` in `preview_package_decisions`.
+Two separate entries do not authorize their combination. The list checks
+scope and reuse eligibility. Your answers can still conflict with a choice.
+Use `compare-checked MIT` before applying. Applying records answers only.
+The final wording still goes through all composition and declaration checks.
+
 Use `check QUESTION STATE` to try an attribute or category change without
 editing your draft. You can test several choices together, for example
 `check redistribute_binary permit source_disclosure require`. Generate

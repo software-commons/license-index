@@ -2307,6 +2307,49 @@ class PackageProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(GenerationError, "already recorded"):
             session.preview_package_decisions()
 
+    def test_extension_previews_use_only_exact_available_sequences(self):
+        units = [clause("grant", "Grant.", [("usage", "permit")], order=1),
+                 clause("business", "Business.", [("commercial_use", "permit")], order=2),
+                 clause("share", "Share.", [("commercial_redistribution", "permit")], order=3),
+                 clause("risk", "Risk.", [("warranty", "require")], order=4)]
+        core = ["grant", "business"]
+        for joint in (False, True):
+            extras = [("share",), ("risk",)]
+            if joint:
+                extras.append(("share", "risk"))
+            rule = dict(id="profile", version="1.0.0", kind="package_profile", when=[],
+                        member_clause_ids=core, package_extensions=[core + list(keys) for keys in extras],
+                        message="Use the reviewed sequence.", question_ids=["usage", "commercial_use"],
+                        qualification=COMPOSITION)
+            catalog = ClauseLibrary(dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                                         clauses=units, rules=[rule]), selected_claims=SELECTED, synthetic=True)
+            session = GenerationSession(definitions(), catalog, knowledge_revision=REVISION, allow_synthetic=True)
+            before = session.checkpoint()
+            self.assertEqual(session.package_extensions(), [("profile", keys) for keys in sorted(extras)])
+            with patch.object(catalog, "_reuse_current", side_effect=lambda row: row["id"] != "share"):
+                self.assertEqual(session.package_extensions(), [("profile", ("risk",))])
+                with self.assertRaisesRegex(GenerationError, "exact"):
+                    session.preview_package_decisions("profile", extensions=["share"])
+            for keys in (["risk", "share"], ["share", "share"], ["grant"], "share", ["unknown"]):
+                with self.assertRaisesRegex(GenerationError, "exact"):
+                    session.preview_package_decisions("profile", extensions=keys)
+            if not joint:
+                with self.assertRaisesRegex(GenerationError, "exact"):
+                    session.preview_package_decisions("profile", extensions=["share", "risk"])
+            for keys in extras:
+                preview = session.preview_package_decisions("profile", extensions=keys)
+                self.assertEqual(preview["member_clauses"], core + list(keys))
+                self.assertEqual(preview["extension_templates"], {key: key.title() + "." for key in keys})
+                self.assertEqual("commercial_redistribution" in preview["changes"], "share" in keys)
+                self.assertEqual("warranty" in preview["changes"], "risk" in keys)
+            self.assertEqual(session.checkpoint(), before)
+            session.apply_revisions(session.preview_package_decisions()["changes"])
+            proposal = session.preview_package_decisions("profile", extensions=["share"])
+            self.assertEqual(proposal["changes"], {"commercial_redistribution": "permit"})
+            session.apply_revisions({"commercial_redistribution": "prohibit"})
+            with self.assertRaisesRegex(GenerationError, "existing answer"):
+                session.preview_package_decisions("profile", extensions=["share"])
+
     def test_overlapping_core_decisions_require_the_exact_reviewed_sequence(self):
         grant = clause("grant", "Grant.", [("usage", "permit")], order=1)
         scope = clause("scope", "Scope.", [("usage", "permit")], order=2)
