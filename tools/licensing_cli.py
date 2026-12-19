@@ -1293,9 +1293,32 @@ def _browse_candidates(session, query, catalog, provenance):
             _print_line("Choose a displayed number or a browsing command.")
 
 
+def _check_session_target(catalog, save):
+    from .li_install import InstallError
+    from .distribution import validate_build_destination
+    require(save.suffix.lower() == ".json", "session output needs a .json target")
+    validate_build_destination(catalog.root, save)
+    if save.exists() or save.is_symlink():
+        raise InstallError(f"Session target already exists. Choose a new file: {save}")
+    require(save.parent.is_dir(), "choose an existing directory for the session file")
+
+
+def _save_session(session, save):
+    from .li_install import write_license
+    data = encode(session.checkpoint())
+    write_license(save, data)
+    return {"path": str(save), "sha256": sha256(data).hexdigest()}
+
+
 def choose_command(catalog, args):
     assess = getattr(args, "assess", None)
     search = getattr(args, "candidates", None)
+    save = getattr(args, "save_session", None)
+    resume = getattr(args, "resume", None)
+    if save is not None:
+        require(search is None and assess is None and getattr(args, "profile", None) is None,
+                "save a Choose session separately from inspecting candidates")
+        _check_session_target(catalog, save)
     require(search is None or (assess is None and getattr(args, "profile", None) is None),
             "--candidates cannot be combined with --assess or --profile")
     require(assess is None or getattr(args, "profile", None) is None,
@@ -1307,8 +1330,16 @@ def choose_command(catalog, args):
     require(attribute is None or against is not None, "--attribute requires --profile and --against")
     if getattr(args, "profile", None) is not None:
         require(args.answers is None, "--profile cannot be combined with --answers")
+        require(resume is None, "--profile cannot be combined with --resume")
     snapshot, provenance = load_knowledge(catalog, args.policy)
-    session = SelectionSession(snapshot)
+    if resume is not None:
+        try:
+            saved = _licensing_json(resume)
+        except OSError as error:
+            raise DataError(f"cannot read Choose session: {error}") from error
+        session = SelectionSession.from_checkpoint(snapshot, saved)
+    else:
+        session = SelectionSession(snapshot)
     if getattr(args, "profile", None) is not None:
         if against is not None:
             comparison = session.compare_profiles(args.profile, against, attribute_id=attribute)
@@ -1338,6 +1369,7 @@ def choose_command(catalog, args):
         operation = action.get("action", "answer")
         attribute_id = action.get("attribute_id")
         if operation == "restore_selection":
+            require(resume is None, "cannot replace a resumed session with restore_selection")
             session = SelectionSession.from_saved(snapshot, action.get("state"))
         elif operation == "remove":
             session.remove(attribute_id)
@@ -1369,7 +1401,9 @@ def choose_command(catalog, args):
                     "such as 'mandatory 1' or 'preference permit'.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
                     "Use 'assess CANONICAL_ID' to inspect one license.")
-        _print_line("Type 'generate' to start a draft with these choices as reminders. No files will be written.")
+        _print_line("Type 'generate' to start a draft with these choices as reminders. "
+                    + ("Choose inputs will be saved before switching." if save is not None
+                       else "No files will be written."))
         without_facts = session.progress()["candidates_without_decision_facts"]
         if without_facts:
             _print_line(
@@ -1403,6 +1437,9 @@ def choose_command(catalog, args):
             if response == "generate" and response not in (question or {}).get("options", ()):
                 from argparse import Namespace
                 preview = Namespace(policy=args.policy, answers=None, json=False, write=False, archive=None)
+                if save is not None:
+                    _save_session(session, save)
+                    _print_line("Choose inputs saved to " + _terminal_safe_text(str(save)))
                 return _generate_with_knowledge(catalog, preview, snapshot, provenance, session)
             if response.startswith("assess ") and response not in (question or {}).get("options", ()):
                 try:
@@ -1499,11 +1536,15 @@ def choose_command(catalog, args):
     result = session.result()
     if result["recommended"]:
         _attach_text_options(catalog, result["recommended"], provenance)
+    human = _format_selection(result)
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
-        return result, (_format_selection(result) + "\nThis qualified release predates the question catalog; "
-                        "no license attribute or reusable clause is selected.")
-    return result, _format_selection(result)
+        human += ("\nThis qualified release predates the question catalog; "
+                  "no license attribute or reusable clause is selected.")
+    if save is not None:
+        result["saved_session"] = _save_session(session, save)
+        human += "\nChoose inputs saved to " + _terminal_safe_text(str(save))
+    return result, human
 
 
 def _offered_generation_scopes(library):
@@ -1956,15 +1997,9 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     resume = getattr(args, "resume", None)
     save = getattr(args, "save_session", None)
     if save is not None:
-        from .li_install import InstallError
         require(not args.write and not args.force and args.archive is None,
                 "save a session separately from writing a package")
-        require(save.suffix.lower() == ".json", "session output needs a .json target")
-        from .distribution import validate_build_destination
-        validate_build_destination(catalog.root, save)
-        if save.exists() or save.is_symlink():
-            raise InstallError(f"Session target already exists. Choose a new file: {save}")
-        require(save.parent.is_dir(), "choose an existing directory for the session file")
+        _check_session_target(catalog, save)
     prompts = load_category_prompts(
         provenance["definitions_bytes"],
         compile_patterns=(snapshot.question_vocabulary_qualification == "selected-sces"))
@@ -2190,10 +2225,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     elif package["status"] == "ready":
         result["archive_sha256"] = digest
     if save is not None:
-        from .li_install import write_license
-        data = encode(session.checkpoint())
-        write_license(save, data)
-        result["saved_session"] = {"path": str(save), "sha256": sha256(data).hexdigest()}
+        result["saved_session"] = _save_session(session, save)
     sections = [f"Generation status: {package['status']}",
                 f"Knowledge release: {_terminal_safe_text(snapshot.revision)}"]
     if save is not None:

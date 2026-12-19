@@ -40,6 +40,45 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    def test_choose_resumes_inputs_and_recomputes_candidates_without_overwriting(self):
+        from tools.li_install import InstallError
+        definition = AttributeDefinition(
+            id="use_software", category="synthetic", question="May people use it?",
+            complexity=1, options=("permit", "prohibit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "A", "facts": {"use_software": "permit"}},
+            {"id": "b", "name": "B", "facts": {"use_software": "prohibit"}},
+        ))
+        with TemporaryDirectory() as tmp, patch("tools.licensing_cli.load_knowledge",
+                                                return_value=(snapshot, {})):
+            def run(*args):
+                return choose_command(SimpleNamespace(root=ROOT),
+                                      parser().parse_args(["choose", "--json", *args]))[0]
+
+            path = Path(tmp) / "selection.json"
+            actions = Path(tmp) / "actions.json"
+            actions.write_bytes(encode([{"attribute_id": "use_software", "state": "permit",
+                                         "strength": "mandatory"}]))
+            first = run("--answers", str(actions), "--save-session", str(path))
+            raw = path.read_bytes()
+            self.assertEqual(first.pop("saved_session")["sha256"], sha256(raw).hexdigest())
+            self.assertEqual(first["candidate_count"], 1)
+            saved = json.loads(raw)
+            self.assertEqual(set(saved), {"selection_session", "knowledge_revision", "source_commit",
+                                          "answers", "inactive_answers", "applicability_skips"})
+            self.assertEqual(run("--resume", str(path)), first)
+            actions.write_bytes(encode([{"action": "remove", "attribute_id": "use_software"}]))
+            revised = run("--resume", str(path), "--answers", str(actions))
+            self.assertEqual(revised["candidate_count"], 2)
+            with self.assertRaises(InstallError):
+                run("--save-session", str(path))
+            self.assertEqual(path.read_bytes(), raw)
+            for change in ({"source_commit": "bad"}, {"knowledge_revision": "bad"},
+                           {"recommended": "a"}, {"selection_session": "2.0.0"}):
+                path.write_bytes(encode({**saved, **change}))
+                with self.assertRaises(DataError):
+                    run("--resume", str(path))
+
     def test_archive_validation_checks_inventory_and_vocabulary_without_retaining_library(self):
         data = {"schema_version": "1.0.0", "knowledge_revision": "archive-test"}
         options = {"selected_claims": [], "eligible_entities": []}
@@ -2101,6 +2140,11 @@ class LicensingCliTests(unittest.TestCase):
         session.answer_applicability("source_disclosure", "activity", None)
         session.revise("redistribute_binary", "prohibit")
         saved = session.result()
+        resumed = SelectionSession.from_checkpoint(snapshot, session.checkpoint())
+        self.assertEqual(resumed.checkpoint(), session.checkpoint())
+        resumed.revise("redistribute_binary", "permit")
+        self.assertEqual(resumed.progress()["answers"][1]["state"], "require")
+        self.assertEqual(resumed.progress()["applicability_skips"], saved["applicability_skips"])
         serialized = session.to_dict()
         self.assertEqual(serialized["answers"], saved["answers"])
         self.assertEqual(serialized["inactive_answers"], saved["inactive_answers"])

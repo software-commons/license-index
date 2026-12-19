@@ -739,6 +739,26 @@ direct option. The largest wording gaps were conditional sharing of changes
 These counts overlap across editions. They measure research needs and cannot
 establish how many licenses Generate can reproduce.
 
+## Save a Choose interview and reconsider an answer
+
+    license-index choose --policy PATH --save-session choices-1.json
+    license-index choose --policy PATH --resume choices-1.json --save-session choices-2.json
+    license-index choose --policy PATH --resume choices-2.json --candidates --json
+    license-index generate --policy PATH --from-choose choices-2.json
+
+Type `done` to save the current answers. If you type `generate` during the
+interview, Choose saves the requested file before switching to draft mode.
+Generate treats these choices as reminders and asks for its own decisions.
+Use a new file in a private directory each time. The unencrypted file
+includes priorities, scope choices, skipped scope questions and answers
+that may become active again when a parent answer changes.
+
+Resume checks the release and source commit and recalculates the candidates
+using the currently loaded evidence. A saved file cannot qualify an offline
+observation. Use `--answers` with `--resume` to apply further actions, or use
+`--assess CANONICAL_ID` to review one edition. Save separately from browsing
+or assessing candidates. The file contains no recommendations or history.
+
 ## Save an unfinished draft and resume later
 
     license-index generate --policy PATH --save-session draft-1.json

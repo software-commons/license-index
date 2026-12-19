@@ -419,11 +419,39 @@ class SelectionSession:
             columns[key] = cached[1]
         return columns
 
+    def checkpoint(self):
+        """Save only user inputs, including suspended choices and scope skips."""
+        return {"selection_session": "1.0.0",
+                "knowledge_revision": self.snapshot.revision,
+                "source_commit": self.snapshot.source_commit,
+                **self._saved_inputs()}
+
+    def _saved_inputs(self):
+        active = self._active_answers()
+        return {"answers": [answer.to_dict() for answer in active.values()],
+                "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
+                                     if key not in active],
+                "applicability_skips": [
+                    {"attribute_id": attribute, "dimension": dimension}
+                    for attribute, dimension in sorted(self.context_skips)]}
+
+    @classmethod
+    def from_checkpoint(cls, snapshot, saved):
+        require(isinstance(saved, dict) and saved.get("selection_session") == "1.0.0",
+                "expected a Choose session saved with --save-session")
+        return cls.from_saved(snapshot, saved)
+
     @classmethod
     def from_saved(cls, snapshot: KnowledgeSnapshot, saved: Mapping):
         """Restore active and inactive decisions from a validated saved result."""
         require(isinstance(saved, dict) and saved.get("knowledge_revision") == snapshot.revision,
                 "saved selection knowledge revision differs from the current snapshot")
+        if "selection_session" in saved:
+            require(saved["selection_session"] == "1.0.0"
+                    and saved.keys() == {"selection_session", "knowledge_revision", "source_commit",
+                                         "answers", "inactive_answers", "applicability_skips"}
+                    and saved["source_commit"] == snapshot.source_commit,
+                    "invalid Choose session or mismatched source commit")
         active = saved.get("answers")
         inactive = saved.get("inactive_answers", [])
         skips = saved.get("applicability_skips", [])
@@ -1390,7 +1418,6 @@ class SelectionSession:
 
     def _progress(self, records):
         eligible = [item for item in records if item["tier"] != "excluded"]
-        active = self._active_answers()
         next_question = self._next_question(records)
         return {
             "knowledge_revision": self.snapshot.revision,
@@ -1405,13 +1432,7 @@ class SelectionSession:
             "tiers": {tier: sum(item["tier"] == tier for item in records)
                       for tier in ("demonstrated", "conditional", "unresolved",
                                    "preference_conflict", "unassessed", "excluded")},
-            "answers": [answer.to_dict() for answer in active.values()],
-            "applicability_skips": [
-                {"attribute_id": attribute, "dimension": dimension}
-                for attribute, dimension in sorted(self.context_skips)
-            ],
-            "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
-                                 if key not in active],
+            **self._saved_inputs(),
             "next_question": next_question,
             "complete": next_question is None,
         }

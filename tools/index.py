@@ -92,6 +92,10 @@ def parser():
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
         if command == "choose":
+            sub.add_argument("--save-session", type=Path, metavar="NEW.json",
+                             help="save answers and scope choices to a new JSON file")
+            sub.add_argument("--resume", type=Path, metavar="SESSION.json",
+                             help="resume saved Choose inputs against the same knowledge revision")
             sub.add_argument("--candidates", nargs="?", const="", metavar="TEXT",
                              help="list remaining editions, optionally searching by name, edition or ID")
             sub.add_argument("--assess", metavar="CANONICAL_ID",
