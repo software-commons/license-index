@@ -125,7 +125,7 @@ class CompareTests(TestCase):
         self.assertIn("unknown", causes["insufficient_evidence"])
 
     def test_matching_range_required_for_legal_display(self):
-        raw = b"prefix Original words suffix"
+        raw = "prefix Original words suffix§".encode()
         package = {"rights": "example", "source": "publisher", "sha256": sha256(raw).hexdigest(),
                    "representation": "publisher plain text"}
         catalog = SimpleNamespace(packaged={"a"}, resolve=lambda key: key, text=lambda key: (raw, package))
@@ -134,8 +134,14 @@ class CompareTests(TestCase):
         row = pair["rows"][0]
         citation = {"start": 7, "end": 21, "sha256": sha256(raw[7:21]).hexdigest(), "locator": "grant"}
         row["left"]["facts"][0]["sources"] = [{"basis": {"kind": "source"}, "citation": citation}]
+        row["left"]["facts"][0]["sources"].append({
+            "basis": {"kind": "source"},
+            "citation": {"start": len(raw) - 1, "end": len(raw), "locator": "second reference",
+                         "sha256": sha256(raw[-1:]).hexdigest()}})
         _comparison_passages(catalog, pair)
         self.assertIn("Original words", _legal_view(pair))
+        self.assertIn("second reference", _legal_view(pair))
+        self.assertEqual(len(row["legal"]["left"]["passages"]), 1)
         citation["end"] += 1
         _comparison_passages(catalog, pair)
         self.assertFalse(row["legal"]["left"]["passages"])
@@ -192,6 +198,15 @@ class CompareTests(TestCase):
                 answer["strength"] = "mandatory"
                 with self.assertRaisesRegex(DataError, "remaining"):
                     execute(SimpleNamespace(root=Path(".")), args)
+
+    def test_provisional_version_election_pairs_source_fields_without_rewriting_records(self):
+        for a, b in (("GPL-2.0-only", "GPL-3.0-only"), ("GPL-3.0-only", "GPL-2.0-only")):
+            pair, text = execute(Catalog(ROOT), parser().parse_args(["compare", a, b, "--detailed"]))
+            version, = [r for r in pair["rows"] if r["attribute_id"].startswith("version_")]
+            self.assertEqual(version["classification"], "textual_treatment")
+            for side, record in zip(("left", "right"), pair["records"], strict=True):
+                self.assertEqual(version[side], record["dimensions"][version["source_attributes"][side]])
+                self.assertIn(version[side]["text"], text)
 
     def test_provisional_preserves_existing_records(self):
         catalog = Catalog(ROOT)

@@ -1271,6 +1271,7 @@ _COMPARISON_TOPICS = {
     "termination_for_breach": "Check what happens to your rights after a breach.",
     "trademark": "Review the names and marks you plan to use.",
     "warranty": "Check what assurances recipients can rely on.",
+    "version_choice": "Check which versions the project's licensing notice allows.",
 }
 
 
@@ -1371,8 +1372,21 @@ def _provisional_pair(catalog, identifiers):
     legacy = comparison(catalog, identifiers, allow_same=True)
     left, right = legacy["records"]
     rows = []
+    # The original registry uses two keys for version elections. Preserve
+    # both raw records and never overwrite a profile with two observations.
+    versions = ("version_choice", "version_election")
+    recorded_versions = [[k for k in versions if entry["dimensions"].get(k, {}).get("sources")]
+                         for entry in (left, right)]
+    align = all(len(keys) == 1 for keys in recorded_versions) and recorded_versions[0] != recorded_versions[1]
     for key, a in left["dimensions"].items():
         b = right["dimensions"][key]
+        fields = {}
+        if align and key in versions:
+            if key == "version_election":
+                continue
+            (first,), (second,) = recorded_versions
+            a, b = left["dimensions"][first], right["dimensions"][second]
+            fields = {"source_attributes": {"left": first, "right": second}}
         if not a["sources"] or not b["sources"]:
             kind = "insufficient_evidence"
         elif "unresolved" in (a["state"], b["state"]):
@@ -1381,7 +1395,7 @@ def _provisional_pair(catalog, identifiers):
             kind = "same_provisional_description"
         else:
             kind = "textual_treatment"
-        rows.append({"attribute_id": key, "classification": kind, "relevance": "other",
+        rows.append({**fields, "attribute_id": key, "classification": kind, "relevance": "other",
                      "left": a, "right": b})
     return {**legacy, "knowledge_qualification": "provisional",
             "same_edition": left["identifier"] == right["identifier"],
@@ -1404,6 +1418,7 @@ def _pair_summary(pair, *, detailed=False):
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
         lines.append("Provisional profile descriptions. Use --policy with the pinned checkout for selected evidence.")
+        lines.append("These summaries vary in detail. Differences in description alone do not establish different rights.")
     else:
         lines.append(f"Evidence: {pair['knowledge_revision']} [{pair['knowledge_qualification']}]")
         for side in ("left", "right"):
@@ -1437,6 +1452,8 @@ def _pair_summary(pair, *, detailed=False):
         if gap:
             gaps += 1
         if not detailed and (shown >= 3
+                             or (provisional and kind == "textual_treatment"
+                                 and row["left"]["state"] == row["right"]["state"] == "documented")
                              or row.get("comparison") == "candidate_name_only_in_wording"
                              or _only_edition_labels(pair, row)
                              or _contrast_priority(row) == 5):
@@ -1458,6 +1475,8 @@ def _pair_summary(pair, *, detailed=False):
             continue
         shown += 1
         label = _COMPARISON_LABELS.get(kind, kind.replace("_", " "))
+        if provisional and kind == "textual_treatment":
+            label = "compare recorded descriptions"
         lines.append(f"\n{topic} [{label}{relevance}]")
         if kind == "scope_difference":
             lines.append("  The findings cover different circumstances. Check which apply before acting.")
@@ -1484,13 +1503,15 @@ def _pair_summary(pair, *, detailed=False):
         lines.extend(group)
     if not detailed and shown and not provisional:
         lines.append("Check --detailed for exact scope, conditions and limits.")
-    if not shown:
+    if not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
+        lines.append("The descriptions differ. Check --detailed for the evidence before drawing a conclusion.")
+    elif not shown:
         lines.append("No clear difference established. " + (
             "Assessment coverage or evidence is insufficient." if gaps else
             "The recorded findings match or differ only in presentation."))
     elif not any(r["classification"] not in {"equivalent_findings", "same_provisional_description",
                                               "insufficient_evidence", "unresolved"} for r in rows):
-        lines.append("These findings identify gaps. The available evidence cannot establish a difference.")
+        lines.append("The profiles lack paired evidence. A term shown on one side may also apply on the other.")
     elif not provisional and all(r["classification"] in {
             *_COMPARISON_LABELS, "equivalent_findings"} for r in rows):
         lines.append("This comparison leaves differences in legal effect under matching conditions open.")
@@ -1560,12 +1581,18 @@ def _comparison_passages(catalog, pair):
                             or end - start == len(raw) or (start, end) in seen
                             or sha256(raw[start:end]).hexdigest() != ref.get("sha256")):
                         continue
+                    try:
+                        passage = raw[start:end].decode("utf-8")
+                    except UnicodeDecodeError:
+                        # Byte offsets may bisect a character. Keep the citation
+                        # rather than changing the bytes to fit the display.
+                        continue
                     seen.add((start, end))
                     passages.append({"start": start, "end": end, "sha256": ref["sha256"],
                                      "locator": ref.get("locator", ""),
                                      "source": package["source"], "rights": package["rights"],
                                      "document_sha256": package["sha256"],
-                                     "text": raw[start:end].decode("utf-8")})
+                                     "text": passage})
             row["legal"][side] = {"references": sources, "passages": passages}
 
 
@@ -1591,8 +1618,10 @@ def _legal_view(pair):
                 column.extend(entry["text"].splitlines())
             if not cell["passages"]:
                 column.append("No verified excerpt available.")
-                for ref in cell["references"]:
-                    column.append(ref.get("locator", "") + " " + ref.get("url", ""))
+            references = dict.fromkeys(
+                " ".join(filter(None, (ref.get("locator"), ref.get("url"))))
+                for ref in cell["references"])
+            column.extend(ref for ref in references if ref)
             columns.append([piece for line in column for piece in wrap(line, 52) or [""]])
         lines.extend(f"{a:<52} | {b}" for a, b in zip_longest(*columns, fillvalue=""))
     if len(lines) == 2:
