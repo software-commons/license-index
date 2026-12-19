@@ -1112,11 +1112,17 @@ class GenerationSession:
                     for extras in sorted(choices) if extras]
 
     def extension_choices(self):
-        """Describe only the optional wording in each eligible sequence."""
+        """Describe in-scope sequences and the next check for this draft."""
         self._require_selected_library()
         choices = []
         with self.library.composition_guard():
-            for rule, sequences in sorted(self._package_options().items()):
+            options = self._package_options()
+            if not any(extras for sequences in options.values() for extras in sequences):
+                return choices
+            package = self._package_locked()
+            rendered = ([c["id"] for c in package["provenance.json"]["clauses"]]
+                        if package["LICENSE"] else [])
+            for rule, sequences in sorted(options.items()):
                 for extras, units in sorted(sequences.items()):
                     if not extras:
                         continue
@@ -1131,7 +1137,26 @@ class GenerationSession:
                                 "question": definition.question, "label": self._option_labels(definition)[state],
                                 "inherent": key in unit["inherent_permissions"],
                                 "consequence": self._consequences(definition).get(state)})
-                    choices.append({"package_rule": rule, "extensions": list(extras), "decisions": decisions})
+                    entry = {"package_rule": rule, "extensions": list(extras), "decisions": decisions}
+                    if rendered == [unit["id"] for unit in units]:
+                        choices.append({**entry, "next_step": {"status": "current"}})
+                        continue
+                    # Inspect the same sequence the explicit check command will
+                    # replay. Reopening a skip still needs a separate opt-in.
+                    try:
+                        trial = self._preview_units(rule, extras, units, revisit_skips=True)
+                    except GenerationError as error:
+                        path = {"status": "review", "reason": str(error)}
+                    else:
+                        changes = trial["changes"]
+                        skipped = [key for key in changes if (
+                            self.category_answers.get(key.removeprefix("category:"))
+                            if key.startswith("category:") else self.answers.get(key, {}).get("decision")
+                        ) == "no_preference"]
+                        path = {"status": "revisit_skips" if skipped else "preview",
+                                "reopened": skipped, "changed_questions": list(changes),
+                                "cleared_declarations": trial["cleared_declarations"]}
+                    choices.append({**entry, "next_step": path})
         return choices
 
     def preview_package_decisions(self, rule_id=None, *, extensions=(), revisit_skips=False):
@@ -1149,15 +1174,18 @@ class GenerationSession:
                    and tuple(extensions) in profiles[rule_id],
                    "Choose an exact in-scope extension from the extensions list.")
             units = profiles[rule_id][tuple(extensions)]
-            required = {}
-            inherent = set()
-            for unit in units:
-                for key, state in unit["expresses"]:
-                    if key in unit["inherent_permissions"]:
-                        inherent.add(key)
-                        continue
-                    _check(required.setdefault(key, state) == state,
-                           f"Package choices disagree about {key}. Review the individual questions.")
+        return self._preview_units(rule_id, extensions, units, revisit_skips=revisit_skips)
+
+    def _preview_units(self, rule_id, extensions, units, *, revisit_skips):
+        required = {}
+        inherent = set()
+        for unit in units:
+            for key, state in unit["expresses"]:
+                if key in unit["inherent_permissions"]:
+                    inherent.add(key)
+                    continue
+                _check(required.setdefault(key, state) == state,
+                       f"Package choices disagree about {key}. Review the individual questions.")
         additions = {key for unit in units if unit["id"] in extensions
                      for key, _ in unit["expresses"] if key not in unit["inherent_permissions"]}
         core = {key for unit in units if unit["id"] not in extensions for key, _ in unit["expresses"]}

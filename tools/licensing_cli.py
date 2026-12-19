@@ -4635,7 +4635,20 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                         _print_line("No package extensions are available in this scope.")
                     for option in options:
                         rule, extras = option["package_rule"], option["extensions"]
-                        _print_line(_terminal_safe_text("check extension " + " ".join((rule, *extras))))
+                        step = option["next_step"]
+                        if step["status"] == "current":
+                            _print_line(_terminal_safe_text("Current draft — " + " ".join(extras)))
+                        elif step["status"] == "review":
+                            _print_line(_terminal_safe_text("Review " + " ".join(extras) + " — " + step["reason"]))
+                        else:
+                            command = "check extension " + " ".join((rule, *extras))
+                            if step["reopened"]:
+                                command += " --revisit-skips"
+                            _print_line(_terminal_safe_text(command))
+                            if step["reopened"]:
+                                _print_line(_terminal_safe_text("  Would reopen " + ", ".join(step["reopened"])))
+                            if step["cleared_declarations"]:
+                                _print_line("  Applying these changes would clear your confirmations.")
                         for item in option["decisions"]:
                             suffix = " (included in the wording)" if item["inherent"] else ""
                             _print_line(_terminal_safe_text(
@@ -4643,8 +4656,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                             if item["consequence"]:
                                 _print_line(_terminal_safe_text("    " + item["consequence"]))
                     if options:
-                        _print_line("Append --revisit-skips to preview changing no-preference answers "
-                                    "needed for an addition. Explicit omissions stay in place.")
+                        _print_line("These checks leave your draft unchanged. Review the proposed choices "
+                                    "before applying any changes.")
                     return True
                 if response == "check" or response.startswith("check "):
                     checked = None

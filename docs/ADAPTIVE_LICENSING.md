@@ -1586,8 +1586,15 @@ Use `--context` with an exact scope instead of `--resume` to explore a new
 draft. The list shows the questions, decisions and included permissions
 of each addition under `extensions`. It also reports the qualification of
 the question vocabulary. A missing consequence means the catalog has no
-eligible explanation for that choice. Listing checks availability within
-the scope. It does not promise compatibility with your existing answers.
+eligible explanation for that choice. Each entry includes a `next_step`
+based on the current answers. The status `current` identifies the exact
+clause sequence already rendered. The status `preview` means you
+can check this change directly. For `revisit_skips`, inspect `reopened`
+before choosing whether to revisit those questions. Both show the
+questions that would change and the confirmations that would be cleared.
+For `review`, read the reason first. The choices may already be recorded
+or need individual attention. Listing leaves the draft unchanged and
+does not authorize a combination or confirm any declarations.
 
 Pass the listed `package_rule` followed by every ID from that entry's
 `extensions` array in order. The second command checks the exact sequence

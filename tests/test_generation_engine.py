@@ -2470,6 +2470,8 @@ class PackageProfileTests(unittest.TestCase):
             self.assertEqual([(r["package_rule"], tuple(r["extensions"])) for r in listed],
                              session.package_extensions())
             for row in listed:
+                self.assertEqual(row["next_step"]["status"], "preview")
+                self.assertEqual(row["next_step"]["reopened"], [])
                 self.assertEqual([item["clause_id"] for item in row["decisions"]], row["extensions"])
                 for item in row["decisions"]:
                     self.assertEqual(item["question"], session.by_id[item["attribute"]].question)
@@ -2500,12 +2502,19 @@ class PackageProfileTests(unittest.TestCase):
                 session.preview_package_decisions("profile", revisit_skips=True)
             session.answer("category:warranty", "no_preference")
             skipped = session.checkpoint()
+            def risk_step():
+                return next(r["next_step"] for r in session.extension_choices()
+                            if r["extensions"] == ["risk"])
+            self.assertEqual(risk_step()["status"], "revisit_skips")
+            self.assertEqual(risk_step()["reopened"], ["category:warranty"])
             with self.assertRaisesRegex(GenerationError, "category choice"):
                 session.preview_package_decisions("profile", extensions=["risk"])
             reopen = session.preview_package_decisions("profile", extensions=["risk"], revisit_skips=True)
             self.assertEqual(reopen["changes"], {"category:warranty": "specify", "warranty": "require"})
             self.assertEqual(session.checkpoint(), skipped)
             session.answer("category:warranty", "explicit_absence")
+            self.assertEqual(risk_step()["status"], "review")
+            self.assertIn("category choice", risk_step()["reason"])
             with self.assertRaisesRegex(GenerationError, "category choice"):
                 session.preview_package_decisions("profile", extensions=["risk"], revisit_skips=True)
             session.apply_revisions({"category:warranty": "specify", "warranty": "no_preference"})
