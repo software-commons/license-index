@@ -1155,7 +1155,7 @@ class GenerationSession:
                "Review the prerequisite questions before applying these linked choices.")
         return preview
 
-    def preview_revisions(self, changes):
+    def _revision_trial(self, changes):
         """Replay proposed choices in order without transferring declarations or writing a draft."""
         self._require_selected_library()
         trial = GenerationSession.from_checkpoint(
@@ -1164,8 +1164,18 @@ class GenerationSession:
             question_vocabulary_qualification=(None if self._snapshot is not None
                                                else self.question_vocabulary_qualification),
             category_prompts=self.category_prompts)
-        before = set(self._active_records())
         update = trial.apply_revisions(changes)
+        return trial, update
+
+    def compare_revisions(self, changes, candidate_id):
+        """Compare proposed answers with one edition without applying them to this draft."""
+        trial, _ = self._revision_trial(changes)
+        return {**trial.compare_profile(candidate_id), "hypothetical": True}
+
+    def preview_revisions(self, changes):
+        """Report the effects of proposed choices on a separate session."""
+        before = set(self._active_records())
+        trial, update = self._revision_trial(changes)
         after = set(trial._active_records())
         retained = self.answers.keys() & trial.answers.keys()
         analysis = update["state"]["analysis"]

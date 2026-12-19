@@ -2741,6 +2741,29 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(result["answers"][0]["strength"], "preference")
         self.assertEqual(result["candidate_count"], 2)
 
+    def test_compare_checked_requires_current_preview_and_does_not_consume_it(self):
+        definition = AttributeDefinition("use_software", "synthetic", "Use?", 1,
+                                         ("permit", "no_preference"))
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), (
+            {"id": "a", "name": "Synthetic A", "facts": {"use_software": "permit"}},
+        ), revision=REVISION)
+        commands = ["compare-checked a", "check category:synthetic specify use_software permit",
+                    "compare-checked a", "compare-checked a use_software",
+                    "revise category:synthetic specify", "compare-checked a",
+                    "check use_software permit", "compare-checked a", "apply checked", "done"]
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
+                patch("tools.licensing_cli.load_category_prompts", return_value={"synthetic": "Set terms?"}), \
+                patch("tools.licensing_cli._read_line", side_effect=commands), \
+                patch("tools.licensing_cli._print_line") as output:
+            result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
+                policy=None, answers=None, json=False, write=False, archive=None))
+        shown = str(output.call_args_list)
+        self.assertEqual(shown.count("Hypothetical comparison."), 3)
+        self.assertEqual(shown.count("Run check again"), 2)
+        self.assertIn("Intent only", shown)
+        self.assertIn("Applied the checked choices", shown)
+        self.assertEqual(result["package"]["license.json"]["decisions"][0]["decision"], "permit")
+
     def test_generate_can_revise_after_skipping_last_category(self):
         definition = AttributeDefinition(
             id="use_software", category="synthetic", question="May people use it?",

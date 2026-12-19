@@ -118,7 +118,8 @@ def parser():
                              help="focus --compare or --profile with --against on one question or recorded activity topic")
         if command == "generate":
             sub.epilog = ("During the interview use 'check package' to preview core package choices "
-                          "in the selected scope. Review the proposal before typing 'apply checked'.")
+                          "in the selected scope. Use 'compare-checked ID [ATTRIBUTE]' to compare it "
+                          "with an existing edition before typing 'apply checked'.")
             sub.add_argument("--save-session", type=Path, metavar="NEW.json",
                              help="save current inputs without confirmations to a new JSON file")
             sub.add_argument("--resume", type=Path, metavar="SESSION.json",

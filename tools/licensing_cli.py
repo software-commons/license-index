@@ -4228,7 +4228,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         _print_line("Use 'check package' to preview the core choices for an available package in this scope.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
-        _print_line("Use 'apply checked' to adopt the last previewed choices together.")
+        _print_line("Use 'compare-checked ID [ATTRIBUTE]' to compare the preview before 'apply checked'.")
         reminders = {}
         if selection is not None:
             review = session.review_selection(selection)
@@ -4310,13 +4310,20 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                         _print_line("No suggestions yet. Choose a term or an explicit omission to search for editions.")
                     _print_line("You can still type 'compare CANONICAL_ID'.")
                 return True
-            if response.startswith(("compare ", "compare-legal ")):
+            if response == "compare-checked" or response.startswith((
+                    "compare ", "compare-legal ", "compare-checked ")):
                 try:
                     args_compare = response.split()
                     passages = args_compare[0] == "compare-legal"
                     require(not passages or len(args_compare) == 3, "use: compare-legal ID ATTRIBUTE")
-                    require(len(args_compare) in (2, 3), "use: compare ID [ATTRIBUTE]")
-                    report = session.compare_profile(_edition_id(SelectionSession(snapshot), args_compare[1]))
+                    require(len(args_compare) in (2, 3), f"use: {args_compare[0]} ID [ATTRIBUTE]")
+                    hypothetical = args_compare[0] == "compare-checked"
+                    if hypothetical:
+                        require(checked and checked[0] == session.revision,
+                                "Run check again on the current draft before comparing proposed choices.")
+                    edition = _edition_id(SelectionSession(snapshot), args_compare[1])
+                    report = (session.compare_revisions(checked[1], edition) if hypothetical
+                              else session.compare_profile(edition))
                     if len(args_compare) == 3:
                         report = _focus_generation_profile(report, args_compare[2])
                     if passages:
@@ -4325,6 +4332,9 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 except DataError as error:
                     _print_line("Cannot compare: " + str(error))
                     return True
+                if hypothetical:
+                    _print_line("Hypothetical comparison. Your draft is unchanged. "
+                                "The preview does not carry over confirmations.")
                 for line in _format_generation_profile(report).split("\n"):
                     _print_line(line)
                 return True

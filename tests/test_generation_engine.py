@@ -571,6 +571,24 @@ class GenerationCoverageTests(unittest.TestCase):
         self.assertEqual(preview["outcome"], "supported")
         self.assertFalse(preview["remaining_terms"])
 
+    def test_compare_revisions_matches_a_separate_edit_and_preserves_the_draft(self):
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "one", "name": "One", "facts": {"usage": "prohibit"}}
+        ], revision=REVISION)
+        current = GenerationSession(snapshot, library(), allow_synthetic=True)
+        before = current.checkpoint(), current.revision, current.package()
+        changes = {"category:usage": "specify", "usage": "permit"}
+        comparison = current.compare_revisions(changes, "one")
+        self.assertTrue(comparison.pop("hypothetical"))
+        self.assertEqual(comparison["comparison_basis"], "intent_only")
+        self.assertEqual(len(comparison["decisions"]), 1)
+        edited = GenerationSession(snapshot, library(), allow_synthetic=True)
+        edited.apply_revisions(changes)
+        self.assertEqual(comparison, edited.compare_profile("one"))
+        with self.assertRaises(DataError):
+            current.compare_revisions(changes, "unknown")
+        self.assertEqual((current.checkpoint(), current.revision, current.package()), before)
+
     def test_edition_preview_evaluates_competing_findings_without_revising_draft(self):
         scope = {"activity": "teaching"}
         for second, expected in (("prohibit", "unknown"), ("unresolved", "unknown"),

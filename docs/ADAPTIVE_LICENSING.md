@@ -1418,6 +1418,13 @@ scope. If several profiles are available, select one with
 choices and required answers. It flags permissions included in a broader
 grant even when you skip their individual questions.
 
+After a successful check, type `compare-checked MIT` to compare all proposed
+choices against MIT, or `compare-checked MIT commercial_use` for one topic.
+This uses a copy of the session without any confirmations. An unfinished
+proposal compares intentions only. Ordinary `compare MIT` still uses the
+current draft. If you edit the draft, run the check again before comparing
+or applying its changes.
+
 Read each proposal before using `apply checked`. You can continue the
 ordinary interview instead. The package preview preserves existing
 decisions, stops on conflicts and leaves optional extensions, text fields,

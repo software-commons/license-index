@@ -55,6 +55,9 @@ package available in your selected scope. Review the list before typing
 `apply checked`. You can still answer each question individually.
 
 Use `compare MIT` to check your draft against MIT.
+After `check package`, type `compare-checked MIT` or
+`compare-checked MIT commercial_use` to compare the proposed choices
+without changing your draft.
 Type `compare-legal MIT commercial_use` to read any linked draft clause
 beside available publisher wording. For a saved draft, use
 `generate --resume draft.json --policy PATH --compare-profile MIT --compare-attribute commercial_use --legal`.
