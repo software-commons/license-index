@@ -1460,6 +1460,12 @@ _COMPARISON_LABELS = {
 }
 
 
+_CONTEXT_QUESTIONS = {
+    "organizational-scope": "Which affiliates count when your organization exercises rights?",
+    "copyright-duration": "Does the copyright grant expressly address duration and revocability?",
+}
+
+
 def _download_context(pair):
     """Show a paired delivery route without assuming it is the only option."""
     terms = [[t for t in pair[s].get("context_terms", ())
@@ -1493,14 +1499,29 @@ def _pair_summary(pair, *, detailed=False):
             if not focused and (detailed or pair["same_edition"]) and (side == "left" or not pair["same_edition"]):
                 lines.extend(_inspection_lines(pair[side], terms=False))
         if not focused and not pair["same_edition"]:
-            topics = sorted({t["topic"] for s in ("left", "right") for t in pair[s].get("context_terms", ())})
+            classifications = {r["topic"]: r["classification"] for r in pair.get("context_comparisons", ())}
+            topics = sorted({t["topic"] for s in ("left", "right") for t in pair[s].get("context_terms", ())
+                             if classifications.get(t["topic"]) != "equivalent_findings"})
             if topics:
                 lines.append("Additional terms depend on the activity. A missing finding leaves the other "
                              "license unresolved on that point.")
                 if not detailed:
+                    for topic in topics:
+                        if topic not in _CONTEXT_QUESTIONS or classifications.get(topic) != "textual_treatment":
+                            continue
+                        lines.append(_CONTEXT_QUESTIONS[topic])
+                        for side in ("left", "right"):
+                            for term in pair[side]["context_terms"]:
+                                if term["topic"] == topic:
+                                    ref = term["claim"]
+                                    lines.append(f"  {pair[side]['name']} — {term['statement']} "
+                                                 f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
+                        lines.append("The wording alone does not resolve the legal effect of an omission.")
                     lines.append("Use --detailed for activity-specific terms and their limits.")
                 else:
                     for topic in topics:
+                        if topic in _CONTEXT_QUESTIONS:
+                            lines.append(_CONTEXT_QUESTIONS[topic])
                         for side in ("left", "right"):
                             terms = [t for t in pair[side].get("context_terms", ()) if t["topic"] == topic]
                             lines.extend(_inspection_lines({"name": pair[side]["name"], "context_terms": terms}))

@@ -61,6 +61,13 @@ For example, a source delivery method can have conditions that do not
 fit a single catalog answer. Detailed comparison groups those findings
 by topic with their conditions and evidence. A finding on one side
 leaves the other side unresolved unless it has its own evidence.
+The optional JSON array `context_comparisons` links each topic to both
+sets of claim references. A missing side yields `insufficient_evidence`.
+Two textual omissions remain `unresolved`. An express provision compared
+with an omission yields `textual_treatment`. For example, check whether
+the definition of control includes exactly half the outstanding shares
+and whether other control tests apply. A missing definition does not
+decide how the license applies to a particular organization.
 The optional `version_election_legal` and `context_legal` sections carry
 legal references outside the attribute rows. Full export or archive replay rebuilds this context from
 the claims, their support edges and matching entity revisions. A standalone

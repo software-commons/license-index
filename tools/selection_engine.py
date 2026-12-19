@@ -377,6 +377,28 @@ def _edition_words(labels, value):
     return tuple(_identifier_token(labels[0]).split(value))
 
 
+def _context_comparisons(left, right):
+    """Compare contextual evidence separately from scored catalog attributes."""
+    sides = [profile.get("context_terms", ()) for profile in (left, right)]
+    results = []
+    for topic in sorted({term["topic"] for side in sides for term in side}):
+        a, b = ([t for t in side if t["topic"] == topic] for side in sides)
+        if not a or not b:
+            kind = "insufficient_evidence"
+        elif len(a) != 1 or len(b) != 1 or all(
+                terms[0]["predicate"] == "explicit-absence" for terms in (a, b)):
+            kind = "unresolved"
+        elif all(a[0][key] == b[0][key] for key in
+                 ("statement", "predicate", "modality", "conditions", "limitations", "scope")):
+            kind = ("equivalent_findings" if left["knowledge_qualification"] == "selected-sces"
+                    else "unresolved")
+        else:
+            kind = "textual_treatment"
+        results.append({"topic": topic, "classification": kind,
+                        "left": [t["claim"] for t in a], "right": [t["claim"] for t in b]})
+    return results
+
+
 def comparison_class(key, left, right, pattern, *, verified):
     """Classify findings, never the legal equivalence of whole instruments."""
     if not left or not right:
@@ -1186,7 +1208,9 @@ class SelectionSession:
                          "relevance": answer.strength if answer and answer.state != "no_preference" else "other",
                          "left": a, "right": b, **assessment})
         identity = ("candidate_id", "name", "edition", "identifiers", "version_elections", "context_terms")
+        contexts = _context_comparisons(left, right) if attribute_id is None else []
         return {
+            **({"context_comparisons": contexts} if contexts else {}),
             "knowledge_revision": left["knowledge_revision"],
             "knowledge_qualification": left["knowledge_qualification"],
             "question_vocabulary_qualification": left["question_vocabulary_qualification"],

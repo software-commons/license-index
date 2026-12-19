@@ -591,6 +591,8 @@ _VERSION_ELECTIONS = {
 # Contextual clauses have no catalog state. Only project exact predicate and
 # modality combinations, without giving the clause a vote in selection.
 _CONTEXT_TERMS = {
+    "organizational-scope": ("condition", "conditional"),
+    "copyright-duration": ("permission", "conditional"),
     "designated-place-source-access": ("condition", "conditional"),
     "geographical-distribution-limit": ("permission", "conditional"),
     "incorporation-permission-request": ("condition", "conditional"),
@@ -925,6 +927,8 @@ class KnowledgeSnapshot:
                 election = (claim.get("predicate") == "permission" and value in _VERSION_ELECTIONS
                             and claim.get("modality") in {"permitted", "conditional"})
                 term = _CONTEXT_TERMS.get(value) == (claim.get("predicate"), claim.get("modality"))
+                if value in {"organizational-scope", "copyright-duration"}:
+                    term |= claim.get("predicate") == "explicit-absence" and claim.get("modality") == "conditional"
                 if ((election or term)
                         and isinstance(subject, str) and subject.startswith("e-") and subject[2:] in facts
                         and claim.get("category") == "normative" and claim.get("polarity") == "affirmative"

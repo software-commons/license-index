@@ -100,6 +100,12 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn(claim["statement"], _pair_summary(comparison, detailed=True))
         comparison["same_edition"] = False
         comparison["right"].pop("context_terms")
+        from tools.selection_engine import _context_comparisons
+        def recompute():
+            comparison["context_comparisons"] = _context_comparisons(comparison["left"], comparison["right"])
+            return comparison["context_comparisons"][0]["classification"]
+
+        self.assertEqual(recompute(), "insufficient_evidence")
         self.assertIn(claim["statement"], _pair_summary(comparison, detailed=True))
         self.assertIn("unresolved", _pair_summary(comparison))
         self.assertNotIn(claim["statement"], _pair_summary(comparison))
@@ -113,6 +119,19 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn("Other delivery option.", rendered)
         self.assertIn(term["statement"], rendered)
         self.assertIn("--detailed", rendered)
+        claim.update(value="organizational-scope", predicate="explicit-absence",
+                     statement="No express affiliate definition.")
+        missing = SelectionSession(load()).compare_profiles(identifier, identifier)
+        self.assertEqual(missing["context_comparisons"][0]["classification"], "unresolved")
+        comparison["left"] = missing["left"]
+        claim.update(predicate="condition", statement="Includes controlling affiliates.")
+        comparison["right"] = SelectionSession(load()).compare_profiles(identifier, identifier)["right"]
+        self.assertEqual(recompute(), "textual_treatment")
+        self.assertIn("Which affiliates", _pair_summary(comparison))
+        self.assertIn("No express affiliate definition.", _pair_summary(comparison))
+        self.assertIn("Includes controlling affiliates.", _pair_summary(comparison))
+        self.assertEqual(_context_comparisons(comparison["right"], comparison["left"])[0]["classification"],
+                         "textual_treatment")
         claim.update(predicate="permission")
         self.assertFalse(load().candidates[0].context_terms)
         claim.update(value="proxy-version-acceptance")
