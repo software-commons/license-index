@@ -214,6 +214,21 @@ conditions before deciding whether they apply. A warning leaves that
 candidate under consideration for this answer. Other requirements can
 still exclude it.
 
+If you skipped a long list of opposing terms, type `assess CANONICAL_ID`
+after answering. Use the exact ID from `candidates`. The assessment lists
+pending reviews for that edition. For example, if the assessment offers
+`review CANONICAL_ID source_disclosure`, use that command with the same
+ID to revisit just the source disclosure terms. Choose shows the evidence
+and asks which terms apply. Enter `0` to leave them open. Confirming a
+term preserves earlier confirmations for other editions on this answer.
+Revising the answer itself clears those confirmations.
+
+The JSON assessment exposes `pending_term_reviews` with the requested
+state, each opposing claim and its scope, and any overlap to check against
+your own conditions. This list records no consent. Use the confirmation
+format below only after checking the exact circumstances. A term that
+conflicts with your existing scope is omitted from the review list.
+
 If a provision must be absent, Choose can show a term that applies only
 in a particular situation. For example, you might need to distribute
 compiled software without a source disclosure duty. Check the edition,

@@ -127,6 +127,35 @@ def _confirmable_conflict(fact, state):
             and fact.projection.get("source_predicate") == "explicit-absence")
 
 
+def _opposing_terms(candidates, attribute_id, state, context, previous=()):
+    """List exact terms for review without asserting any user confirmation."""
+    prior_context = context or {}
+    packages = []
+    seen = {(row["claim"]["id"], row["claim"]["revision"]) for row in previous}
+    for candidate in candidates:
+        if candidate.kind != "license" or candidate.state != "active":
+            continue
+        for fact in candidate.facts.get(attribute_id, ()):
+            if (fact.qualification not in {"selected-sces", "synthetic"}
+                    or not _confirmable_conflict(fact, state)):
+                continue
+            context = _required_context(fact)
+            # A revision retains scope. Offer only confirmations that can
+            # satisfy the engine's existing context without overriding it.
+            if any(context.get(k) != v for k, v in prior_context.items()):
+                continue
+            key = (fact.claim["id"], fact.claim["revision"])
+            if key in seen:
+                continue
+            seen.add(key)
+            packages.append({"claim": dict(fact.claim), "conditions": list(fact.conditions),
+                             "context": context, "example": candidate.name,
+                             "edition": candidate.edition, "identifiers": list(candidate.identifiers),
+                             "statement": fact.statement, "limitations": list(fact.limitations),
+                             "provenance": fact.scope.get("provenance")})
+    return packages
+
+
 def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
     confirmation = answer.applicability_confirmation
     if isinstance(confirmation, list):
@@ -1062,8 +1091,23 @@ class SelectionSession:
                        definition.prerequisite_matches(parent, states[parent], self.definitions, states=options)}
             if parents:
                 followups.append({**cell, "related_answers": sorted(parents)})
+        reviews = []
+        if record["tier"] != "excluded":
+            candidate = next(item for item in self.snapshot.candidates if item.id == candidate_id)
+            for key, answer in active.items():
+                if (not record["evaluations"][key].get("possible_conflict") or answer.context_actions
+                        or (answer.state == "conditional" and not answer.conditions)):
+                    continue
+                requested = _requested_term(answer.state, answer.direction)
+                prior = answer.applicability_confirmation
+                previous = prior if isinstance(prior, list) else [prior] if prior else []
+                terms = _opposing_terms((candidate,), key, requested, answer.context, previous)
+                if terms:
+                    reviews.append({"attribute_id": key, "requested": requested, "terms": terms,
+                                    "overlap": ({"state": requested, "conditions": list(answer.conditions)}
+                                                if answer.state == "conditional" else None)})
         return {
-            **self.progress(), "candidate": record,
+            **self.progress(), "candidate": record, "pending_term_reviews": reviews,
             "unanswered_followups": followups,
             "note": "This assessment covers your active answers only. Related questions are "
                     "unanswered and do not affect the result. Check each finding's scope and conditions.",

@@ -2463,6 +2463,46 @@ class LicensingCliTests(unittest.TestCase):
                 self.assertEqual(restored.revise("term", "conditional",
                     conditions=["Different situation"])["candidate_count"], 1)
 
+    def test_review_edition_keeps_other_confirmations_and_checks_overlap(self):
+        key = "distribute"
+        definition = AttributeDefinition(key, "sample", "Allow distribution?", 1,
+                                         ("permit", "conditional", "no_preference"))
+        def edition(code):
+            fact = AttributeFact("prohibit", conditions=("During trial " + code,),
+                                 applicability={"activity": "distribution"},
+                                 claim={"kind": "claim", "id": code, "revision": 1})
+            return LicenseCandidate(code, "Example " + code, "1", (), {key: (fact,)})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            edition("one"), edition("two"), LicenseCandidate("other", "Other", "1", (), {})), "synthetic")
+        session = SelectionSession(snapshot)
+        session.answer(key, "conditional", strength="mandatory", conditions=["For customers"])
+        view = session.assess_candidate("two")
+        review, = view["pending_term_reviews"]
+        term, = review["terms"]
+        self.assertEqual(term["claim"]["id"], "two")
+        self.assertNotIn("confirmed", term)
+        self.assertEqual(review["overlap"], {"state": "permit", "conditions": ["For customers"]})
+        self.assertFalse(session.assess_candidate("other")["pending_term_reviews"])
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "saved.json"
+            path.write_bytes(encode(session.checkpoint()))
+            args = parser().parse_args(["choose", "--resume", str(path)])
+            with (patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})),
+                  patch("tools.licensing_cli._read_line", side_effect=[
+                      "assess two", "review one distribute", "1", "yes",
+                      "review one distribute", "review two distribute", "1", "",
+                      "review two distribute", "1", "yes", "done"]),
+                  patch("tools.licensing_cli._print_line") as display):
+                result, _ = choose_command(SimpleNamespace(root=ROOT), args)
+        shown = "\n".join(call.args[0] for call in display.call_args_list if call.args)
+        self.assertIn("review two distribute", shown)
+        self.assertIn("No pending opposing term", shown)
+        self.assertIn("Your answers are unchanged", shown)
+        self.assertEqual(result["candidate_count"], 1)
+        restored = SelectionSession.from_saved(snapshot, result)
+        self.assertEqual(restored.progress()["candidate_count"], 1)
+        self.assertEqual(restored.revise(key, "permit")["candidate_count"], 3)
+
     def test_mandatory_omission_can_confirm_a_duty_for_one_distribution_route(self):
         from tools.licensing_cli import _review_opposing_terms
         key = "source_disclosure"

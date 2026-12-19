@@ -17,7 +17,7 @@ from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   choice_notices, load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import (
-    SelectionSession, _required_context, _confirmable_conflict, _question_direction, _requested_term,
+    SelectionSession, _opposing_terms, _question_direction, _requested_term,
 )
 
 
@@ -886,30 +886,11 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
         if not conditions or state is None:
             return None
         overlap = {"state": state, "conditions": list(conditions)}
-    prior_context = context or {}
-    packages = []
-    seen = set()
-    for candidate in snapshot.candidates:
-        if candidate.kind != "license" or candidate.state != "active":
-            continue
-        for fact in candidate.facts.get(attribute_id, ()):
-            if (fact.qualification not in {"selected-sces", "synthetic"}
-                    or not _confirmable_conflict(fact, state)):
-                continue
-            context = _required_context(fact)
-            # A revision retains scope. Offer only confirmations that can
-            # satisfy the engine's existing context without overriding it.
-            if any(context.get(k) != v for k, v in prior_context.items()):
-                continue
-            key = (fact.claim["id"], fact.claim["revision"])
-            if key in seen:
-                continue
-            seen.add(key)
-            packages.append({"claim": dict(fact.claim), "conditions": list(fact.conditions),
-                             "context": context, "example": candidate.name,
-                             "edition": candidate.edition, "identifiers": candidate.identifiers,
-                             "statement": fact.statement, "limitations": fact.limitations,
-                             "provenance": fact.scope.get("provenance")})
+    packages = _opposing_terms(snapshot.candidates, attribute_id, state, context)
+    return _confirm_packages(packages, state, overlap)
+
+
+def _confirm_packages(packages, state, overlap):
     if not packages:
         return None
     if state == "explicit_absence":
@@ -1289,6 +1270,10 @@ def _format_assessment(report):
         lines.append("The question wording has no selected SCES claim of its own.")
     if view["inactive_answers"]:
         lines.append("Inactive answers are excluded from this assessment.")
+    for review in view["pending_term_reviews"]:
+        lines.append(f"Check {len(review['terms'])} potentially opposing term(s) for "
+                     f"{review['attribute_id']}. In Choose, type "
+                     f"'review {candidate['id']} {review['attribute_id']}'.")
     for cell in view["unanswered_followups"]:
         lines.append(f"Open question after {', '.join(cell['related_answers'])}: "
                      f"{cell['question']} [{cell['attribute_id']}]")
@@ -1303,6 +1288,25 @@ def _format_assessment(report):
         for fact in row["evidence"]:
             _append_evaluated_evidence(lines, fact, "Finding")
     return "\n".join(lines)
+
+
+def _review_edition(session, response):
+    pieces = response.split()
+    require(len(pieces) == 3, "use: review CANONICAL_ID ATTRIBUTE")
+    _, identifier, key = pieces
+    view = session.assess_candidate(identifier)
+    review = next((row for row in view["pending_term_reviews"] if row["attribute_id"] == key), None)
+    require(review is not None, "No pending opposing term for this edition and answer.")
+    confirmation = _confirm_packages(review["terms"], review["requested"], review["overlap"])
+    if not confirmation:
+        _print_line("No new confirmation. Your answers are unchanged.")
+        return
+    answer = session.answers[key]
+    prior = answer.applicability_confirmation
+    previous = prior if isinstance(prior, list) else [prior] if prior else []
+    added = confirmation if isinstance(confirmation, list) else [confirmation]
+    progress = session.revise(key, answer.state, applicability_confirmation=previous + added)
+    _print_line(f"{progress['candidate_count']} candidates remain.")
 
 
 def _candidate_lines(report, start=0, size=None):
@@ -1511,6 +1515,12 @@ def choose_command(catalog, args):
                     _save_session(session, save)
                     _print_line("Choose inputs saved to " + _terminal_safe_text(str(save)))
                 return _generate_with_knowledge(catalog, preview, snapshot, provenance, session)
+            if response.startswith("review ") and response not in (question or {}).get("options", ()):
+                try:
+                    _review_edition(session, response)
+                except DataError as error:
+                    _print_line(str(error))
+                continue
             if response.startswith("assess ") and response not in (question or {}).get("options", ()):
                 try:
                     assessment = session.assess_candidate(response.split(maxsplit=1)[1])
