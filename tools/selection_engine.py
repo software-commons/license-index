@@ -366,7 +366,8 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
 
 @lru_cache(maxsize=1024)
 def _identifier_token(label):
-    return re.compile(r"(?<![\w.+-])" + re.escape(label) + r"(?![\w.+-])")
+    # A period can end a sentence or continue a version such as 2.0.
+    return re.compile(r"(?<![\w.+-])" + re.escape(label) + r"(?![\w+-]|\.\w)")
 
 
 def _edition_words(labels, value):
@@ -1132,7 +1133,7 @@ class SelectionSession:
                 def wording(value):
                     # Splitting preserves the number and position of every name.
                     # Never replace source text or use this display grouping in ranking.
-                    return tuple(value.split(candidate.name)) if split_name and candidate.name else value
+                    return _edition_words((candidate.name,), value) if split_name else value
 
                 return [(fact.state, tuple(sorted(_required_context(fact).items())),
                          tuple(map(wording, fact.conditions)), wording(fact.statement),
@@ -1814,7 +1815,7 @@ class SelectionSession:
                     # Do not feature an edition name substitution as a
                     # difference in the underlying conditions.
                     def wording(text):
-                        parts = text.split(candidate.name) if candidate.name else [text]
+                        parts = _edition_words((candidate.name,), text)
                         return tuple(_edition_words(candidate.identifiers, part) for part in parts)
                     signature = fact.state if len(labels) > 1 else tuple(sorted(map(wording, fact.conditions)))
                     buckets.setdefault(signature, []).append((candidate, fact))

@@ -65,6 +65,28 @@ class CompareTests(TestCase):
                 "terms": {"state": "permit", "conditions": ["notice" if key == "a" else "payment"]}}}
             for key, state in (("a", "permit"), ("b", "prohibit"))])
 
+    def test_names_inside_words_preserve_conditions_and_tie_contrasts(self):
+        for template, embedded in (("Credit {}.", False), ("If {}d externally", True),
+                                   ("Apply {}.2", True)):
+            snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+                {"id": key, "name": name, "facts": {
+                    "same": "permit", "terms": {"state": "conditional",
+                        "conditions": [template.format(name)], "statement": template.format(name)}}}
+                for key, name in (("a", "use"), ("b", "share"))])
+            session = SelectionSession(snapshot)
+            session.answer("same", "permit", strength="mandatory")
+            result = session.result()
+            self.assertFalse(result["unique"])
+            self.assertEqual("tie_comparison" in result, embedded)
+            for ids in (("a", "b"), ("b", "a")):
+                pair = session.compare_profiles(*ids, attribute_id="terms")
+                self.assertEqual(pair["rows"][0]["comparison"],
+                                 "different_conditions" if embedded else "candidate_name_only_in_wording")
+                if embedded:
+                    summary = _pair_summary(pair)
+                    for name in ("use", "share"):
+                        self.assertIn(template.format(name), summary)
+
     def test_pair_classification_and_symmetry(self):
         session = SelectionSession(self.snapshot)
         session.answer("use", "permit", strength="mandatory")
