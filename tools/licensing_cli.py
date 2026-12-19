@@ -3064,8 +3064,15 @@ def _format_generation_profile(comparison):
         alternatives = [row["attribute_id"] for row in view["decisions"] if row.get("edition_conditional_terms")]
         if alternatives:
             lines.append("Existing terms to consider under their own conditions: " + ", ".join(alternatives))
+    linked = {identifier for row in [*view["decisions"], *extra]
+              for identifier in row.get("rendered_clauses", ())}
     for unit in view.get("draft_evidence", ()):
         lines.append(f"  Rendered clause {unit['id']}@{unit['version']} SHA-256 {unit['rendered_sha256']}")
+        if view.get("focused_attribute") and unit["id"] in linked and "license_utf8_range" in unit:
+            span = unit["license_utf8_range"]
+            lines.append(f"    Draft wording from LICENSE (UTF-8 bytes {span['start']} to "
+                         f"{span['end']}, end excluded)")
+            lines.append("    " + unit["rendered_text"])
     for effect in view.get("inherent_effects", ()):
         lines.append("Additional effect of the generated grant: " + effect["message"])
     lines.extend(_text_option_lines(view))

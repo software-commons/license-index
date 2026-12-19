@@ -141,6 +141,13 @@ The comparison uses Choose's assessment of the existing edition against
 each explicit decision. For incomplete drafts `comparison_basis` is
 `intent_only`. With a rendered draft, inspect the text hash, matching
 clause IDs and additional effects of the grant alongside the comparison.
+A focused comparison shows the wording of each linked clause, including
+any fields you supplied. A clause may express more than one decision.
+In JSON, each `draft_evidence` entry includes `rendered_text` and
+`license_utf8_range`. To verify the passage, read `LICENSE` as bytes,
+take the slice from `start` (zero-based) up to but excluding `end`, and
+compare its SHA-256 with `rendered_sha256`. The terminal escapes control
+characters. The byte offsets refer to the file inside the ZIP.
 When the rendered grant includes a permission you did not separately
 request, `additional_permissions` compares that permission against the
 existing edition. Its `effect_ids` link to the composition claims in

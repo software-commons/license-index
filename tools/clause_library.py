@@ -31,6 +31,13 @@ _ATTRIBUTE_ID = re.compile(r"[a-z][a-z0-9_]*\Z")
 _VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
 _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
+
+
+def _render_clause_text(clause, variables):
+    """Exact unit between separators, after substituting the applied fields."""
+    return _VARIABLE.sub(lambda match: variables[match.group(1)], clause["text"]).rstrip()
+
+
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
 _RULE_KINDS = {"contradiction", "risk", "require_answer",
                "require_attestation", "package_profile"}
@@ -1611,14 +1618,11 @@ class ClauseLibrary:
         if unsupported:
             return {"text": None, "clauses": [], "unsupported": unsupported,
                     "conflicts": []}
-        def fill(match):
-            return variables[match.group(1)]
         rendered = []
         for clause in ordered:
-            filled = _VARIABLE.sub(fill, clause["text"])
             # The catalog pin covers its exact source text. A rendered unit
             # covers exactly the segment emitted between license separators.
-            emitted = filled.rstrip()
+            emitted = _render_clause_text(clause, variables)
             rendered.append({
                 "id": clause["id"], "version": clause["version"],
                 "text_sha256": clause["text_sha256"],

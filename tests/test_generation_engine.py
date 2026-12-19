@@ -221,6 +221,10 @@ class InherentPermissionTests(unittest.TestCase):
             self.assertEqual(_focus_generation_profile(report, "usage")["additional_permissions"], [])
             text = _format_generation_profile(focus)
             self.assertIn("did not request it separately", text)
+            unit, = focus["draft_evidence"]
+            self.assertIn("Draft wording from LICENSE", text)
+            self.assertIn(unit["rendered_text"], text)
+            self.assertNotIn("Draft wording from LICENSE", _format_generation_profile(report))
             self.assertIn(f"in draft scope [{expected}]", text)
             self.assertNotIn("Draft: permit", text)
         self.assertEqual(before, current.package())
@@ -526,6 +530,43 @@ class GenerationCoverageTests(unittest.TestCase):
                              (["jurisdiction"] if "jurisdiction" in context else ["material"])
                              if expected == "unknown" else [])
 
+    def test_comparison_ranges_use_exact_utf8_with_internal_paragraphs_and_substitutions(self):
+        from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
+        first = "Café.\n\nUse the sample."
+        records = [clause("usage-grant", first, [("usage", "permit")]),
+                   clause("commercial-threshold", "Below {{COMMERCIAL_USE_THRESHOLD}} units.",
+                          [("commercial_use", "conditional")], order=20)]
+        clauses = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                                 "clauses": records, "rules": [], "equivalences": []},
+                                selected_claims=SELECTED, synthetic=True)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "one", "name": "One", "facts": {"usage": "permit"}}], revision=REVISION)
+        current = GenerationSession(snapshot, clauses, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "conditional", parameters={"threshold": 350})
+        current.answer("commercial_redistribution", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        package = current.package()
+        draft = current.compare_profile("one")
+        raw = package["LICENSE"].encode("utf-8")
+        a, b = draft["draft_evidence"]
+        self.assertEqual(a["rendered_text"], first)
+        self.assertEqual(b["rendered_text"], "Below 350 units.")
+        self.assertEqual(b["license_utf8_range"]["start"], len(first.encode("utf-8")) + 2)
+        for unit in (a, b):
+            span = unit["license_utf8_range"]
+            data = raw[span["start"]:span["end"]]
+            self.assertEqual(sha256(data).hexdigest(), unit["rendered_sha256"])
+            self.assertEqual(data.decode("utf-8"), unit["rendered_text"])
+        text = _format_generation_profile(_focus_generation_profile(draft, "commercial_use"))
+        self.assertIn("Below 350 units.", text)
+        self.assertNotIn("Café", text)
+        package["provenance.json"]["clauses"][1]["rendered_sha256"] = "0" * 64
+        with self.assertRaisesRegex(GenerationError, "draft evidence"):
+            current._compare_package("one", package)
+
     def test_comparisons_follow_revisions_and_require_a_snapshot(self):
         with self.assertRaisesRegex(GenerationError, "knowledge snapshot"):
             session().comparison_candidates()
@@ -550,6 +591,9 @@ class GenerationCoverageTests(unittest.TestCase):
         draft = current.compare_profile("one")
         self.assertEqual(draft["comparison_basis"], "rendered_specification")
         unit, = draft["draft_evidence"]
+        raw = current.package()["LICENSE"].encode("utf-8")
+        self.assertEqual(unit["license_utf8_range"], {"start": 0, "end": len(raw) - 1})
+        self.assertEqual(unit["rendered_text"].encode("utf-8"), raw[:-1])
         self.assertEqual(unit["rendered_sha256"], sha256(current.package()["LICENSE"].rstrip().encode()).hexdigest())
         self.assertEqual(unit["qualifications"]["meaning"], MEANING)
         self.assertIn("legal effect", draft["effect_limit"])

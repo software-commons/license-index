@@ -16,7 +16,7 @@ import re
 from typing import Mapping, Sequence
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
-from .clause_library import ClauseError, ClauseLibrary, _plain
+from .clause_library import ClauseError, ClauseLibrary, _plain, _render_clause_text
 from .li_install import write_license
 from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, DEFAULT_DECISION_LABELS
 from .records import DataError, encode
@@ -1318,6 +1318,32 @@ class GenerationSession:
         """Compare the current specification to one exact edition, even before completion."""
         return self._compare_package(candidate_id, self.package())
 
+    def _draft_evidence(self, package):
+        """Locate each already emitted unit in LICENSE without splitting on internal paragraphs."""
+        if package["LICENSE"] is None:
+            return []
+        provenance = package["provenance.json"]
+        raw = package["LICENSE"].encode("utf-8")
+        _check(sha256(raw).hexdigest() == provenance["license_sha256"], "draft digest mismatch")
+        evidence = []
+        start = 0
+        for row in provenance["clauses"]:
+            clause = self.library.clauses[row["id"]]
+            text = _render_clause_text(clause, provenance["applied_variables"])
+            content = text.encode("utf-8")
+            end = start + len(content)
+            _check(raw[start:end] == content and sha256(content).hexdigest() == row["rendered_sha256"],
+                   "rendered clause differs from draft evidence")
+            evidence.append({**{key: deepcopy(row[key]) for key in
+                                ("id", "version", "rendered_sha256", "qualifications")},
+                             "license_utf8_range": {"start": start, "end": end},
+                             "rendered_text": text})
+            separator = b"\n" if len(evidence) == len(provenance["clauses"]) else b"\n\n"
+            _check(raw.startswith(separator, end), "draft clause separator mismatch")
+            start = end + len(separator)
+        _check(start == len(raw), "draft contains unbound text")
+        return evidence
+
     def _compare_package(self, candidate_id, package):
         snapshot = self._comparison_snapshot()
         chooser = SelectionSession(snapshot)
@@ -1328,9 +1354,7 @@ class GenerationSession:
         provenance = package["provenance.json"]
         report.update(draft_status=package["status"], license_sha256=provenance["license_sha256"],
                       comparison_basis="rendered_specification" if rendered else "intent_only")
-        report["draft_evidence"] = [
-            {key: deepcopy(clause[key]) for key in ("id", "version", "rendered_sha256", "qualifications")}
-            for clause in provenance["clauses"] if rendered]
+        report["draft_evidence"] = self._draft_evidence(package)
         report["effect_limit"] = (
             "The comparison tests your choices against existing terms. It does not establish "
             "the legal effect of the draft or whether it can replace the existing license.")
