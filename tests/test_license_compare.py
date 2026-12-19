@@ -14,6 +14,28 @@ from tools.selection_engine import SelectionSession
 
 
 class CompareTests(TestCase):
+    def test_overview_counts_activity_and_version_gaps_separately_from_attributes(self):
+        from tools.selection_engine import _context_comparisons
+        definition = AttributeDefinition("use", "example", "Use?", 1, ("permit", "no_preference"))
+        session = SelectionSession(KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": key, "name": key, "facts": {"use": "permit"}} for key in ("A", "B")]))
+        term = {"predicate": "term", "claim": {"id": "test", "revision": 1}, "modality": "may",
+                "statement": "Synthetic option", "conditions": [], "limitations": [], "sources": []}
+        for first, second in (("A", "B"), ("B", "A")):
+            pair = session.compare_profiles(first, second)
+            side = pair["left" if first == "A" else "right"]
+            for field, rows, topic in (("version_elections", "version_comparisons", "example-version"),
+                                       ("context_terms", "context_comparisons", "notice-content")):
+                side[field] = [dict(term, topic=topic)]
+                pair[rows] = _context_comparisons(pair["left"], pair["right"], field=field)
+                for detailed in (False, True):
+                    text = _pair_summary(pair, detailed=detailed)
+                    self.assertIn("1 version choice", text)
+                    self.assertNotIn("findings match or differ only in presentation", text)
+            self.assertIn("0 attributes, 1 activity topic, 1 version choice", text)
+            pair["focused_attribute"] = "use"
+            self.assertIn("Unresolved or missing findings (0 attributes)", _pair_summary(pair))
+
     def test_context_sweep_checks_missing_sides_and_reference_ownership(self):
         from tools.benchmark_compare import _check_context
         ref = {"id": "network", "revision": 1}

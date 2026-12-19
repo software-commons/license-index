@@ -2015,6 +2015,7 @@ def _pair_summary(pair, *, detailed=False):
     activity_notes = []
     activity_count = 0
     classifications = {}
+    versions = {}
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
         lines.append("Provisional profile descriptions. Use --policy with the pinned checkout for selected evidence.")
@@ -2380,6 +2381,9 @@ def _pair_summary(pair, *, detailed=False):
     elif not shown and topics:
         lines.append("The shared questions establish no clear difference. "
                      "Check the activity-specific terms separately.")
+    elif not shown and not focused and any(kind != "equivalent_findings" for kind in versions.values()):
+        lines.append("The shared questions establish no clear difference. "
+                     "Check the notice-dependent version choices separately.")
     elif not shown:
         lines.append("No clear difference established. " + (
             "Assessment coverage or evidence is insufficient." if gaps else
@@ -2395,7 +2399,13 @@ def _pair_summary(pair, *, detailed=False):
     if omitted:
         noun = "comparison" if omitted == 1 else "comparisons"
         lines.append(f"Use --detailed to inspect {omitted} additional {noun}.")
-    lines.append(f"{gaps} unresolved or missing comparisons. Silence does not establish rights or legal equivalence.")
+    counts = [f"{gaps} attribute" + ("" if gaps == 1 else "s")]
+    for label, findings in (("activity topic", classifications), ("version choice", versions)):
+        if findings and not focused:
+            count = sum(kind in {"unresolved", "insufficient_evidence"} for kind in findings.values())
+            counts.append(f"{count} {label}" + ("" if count == 1 else "s"))
+    lines.append("Unresolved or missing findings (" + ", ".join(counts) + "). "
+                 "Silence does not establish rights or legal equivalence.")
     return "\n".join(lines)
 
 
