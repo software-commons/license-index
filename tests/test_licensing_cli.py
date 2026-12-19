@@ -2598,6 +2598,32 @@ class LicensingCliTests(unittest.TestCase):
             dict(attribute="share_modifications", decision="conditional", parameters={})])
         self.assertIsNone(_draft_comparison_candidates(snapshot, spec))
 
+    def test_term_search_keeps_unchecked_draft_conditions_out_of_full_matches(self):
+        from tools.generation_engine import _draft_comparison_candidates
+        from tools.licensing_cli import _format_draft_candidates
+        definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, (
+            {"id": "one", "name": "One", "facts": {"use_software": "permit"}},
+            {"id": "two", "name": "Two", "facts": {"use_software": "unresolved"}},
+        ), revision=REVISION)
+        spec = dict(knowledge_revision=REVISION, category_decisions=[], decisions=[
+            dict(attribute="use_software", decision="permit", parameters={}),
+            dict(attribute="commercial_use", decision="conditional", parameters={"limit": 10}),
+            dict(attribute="share_modifications", decision="conditional", parameters={})])
+        self.assertIsNone(_draft_comparison_candidates(snapshot, spec))
+        report = _draft_comparison_candidates(snapshot, spec, attributes=["use_software"])
+        self.assertEqual([r["id"] for r in report["profiles"]], ["one"])
+        self.assertEqual(report["outside_search"], ["commercial_use", "share_modifications"])
+        self.assertIn("commercial_use, share_modifications", _format_draft_candidates(report))
+        for keys in ([], ["unknown"], ["use_software"] * 2, ["share_modifications"],
+                     ["use_software", "commercial_use"]):
+            with self.assertRaises(DataError):
+                _draft_comparison_candidates(snapshot, spec, attributes=keys)
+        spec["decisions"][0]["decision"] = "prohibit"
+        report = _draft_comparison_candidates(snapshot, spec, attributes=["use_software"])
+        self.assertEqual(report["profiles"], [])
+        self.assertIn("No edition", _format_draft_candidates(report))
+
     def test_generate_compares_category_omission_including_inactive_followups(self):
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
         complete = {"termination_for_breach": "explicit_absence",
@@ -2645,13 +2671,18 @@ class LicensingCliTests(unittest.TestCase):
         actions = [{"question_id": "category:usage", "decision": "specify"},
                    {"question_id": "use_software", "decision": "permit"}]
         args = parser().parse_args(["generate", "--json", "--answers", "choices.json",
-                                   "--compare-profile", "example"])
+                                   "--compare-profile", "example", "--find-terms", "use_software"])
         with patch("tools.licensing_cli.load_knowledge",
                    return_value=(snapshot, TEST_GENERATION_PROVENANCE)), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             compared, human = generate_command(SimpleNamespace(root=ROOT), args)
             args.compare_profile = None
+            args.find_terms = None
             plain, _ = generate_command(SimpleNamespace(root=ROOT), args)
+        search = compared.pop("term_search")
+        self.assertEqual(search["outside_search"], [])
+        self.assertEqual(search["profiles"], plain["comparison_candidates"]["profiles"])
+        self.assertIn("Checked only use_software", human)
         self.assertEqual(plain["comparison_candidates"]["profiles"][0]["id"], "example")
         self.assertEqual(plain["package"]["existing_alternatives"], [])
         report = compared.pop("profile_comparison")

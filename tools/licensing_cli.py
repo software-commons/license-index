@@ -1888,9 +1888,20 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
     rows = view["profiles"]
     lines = [f"Existing licenses to inspect ({len(rows)}, alphabetical)",
              view["note"]]
+    command = "profiles"
+    if "outside_search" in view:
+        command = "terms"
+        lines.append("Checked only " + ", ".join(view["attributes"])
+                     + " [" + view["knowledge_qualification"] + "]")
+        if view["outside_search"]:
+            lines.append("Not checked against these editions: " + ", ".join(view["outside_search"]))
+        if not rows:
+            lines.append("No edition has one matching finding for every requested label.")
+            return "\n".join(lines)
     start = 5 * (page - 1)
     if interactive and len(rows) > 5:
-        lines.append(f"Page {page} of {(len(rows) + 4) // 5}. Type 'profiles NUMBER' for another page.")
+        suffix = " " + " ".join(view["attributes"]) if command == "terms" else ""
+        lines.append(f"Page {page} of {(len(rows) + 4) // 5}. Type '{command} NUMBER{suffix}' for another page.")
     for row in rows[start:start + 5]:
         lines.append(f"  {row['name']} [{row['id']}]")
         if row["check_context"]:
@@ -2052,6 +2063,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     "'remove QUESTION', 'preview' for the draft, 'package' for all files, or 'done' to finish.")
         _print_line("Use 'profiles' to find editions to inspect or 'compare CANONICAL_ID' "
                     "to review one against your current decisions.")
+        _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
         _print_line("Use 'scope' to review or replace the draft scope.")
         reminders = {}
         if selection is not None:
@@ -2094,6 +2106,22 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
             return {"basis_sha256": displayed["basis_sha256"]}
 
         def apply_revision_command(response):
+            if response == "terms" or response.startswith("terms "):
+                fields = response.split()[1:]
+                page = 1
+                if fields and re.fullmatch(r"[1-9][0-9]{0,8}", fields[0]):
+                    page = int(fields.pop(0))
+                try:
+                    report = session.find_terms(fields)
+                except GenerationError as error:
+                    _print_line("Cannot search: " + _terminal_safe_text(str(error)))
+                    return True
+                if page > max(1, (len(report["profiles"]) + 4) // 5):
+                    _print_line("No such page. Omit the page number to start again.")
+                else:
+                    for line in _format_draft_candidates(report, interactive=True, page=page).split("\n"):
+                        _print_line(line)
+                return True
             if response == "profiles" or response.startswith("profiles "):
                 number = response.partition(" ")[2].strip() or "1"
                 if not re.fullmatch(r"[1-9][0-9]{0,8}", number):
@@ -2210,6 +2238,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     candidates = session.comparison_candidates()
     if candidates:
         result["comparison_candidates"] = candidates
+    if getattr(args, "find_terms", None) is not None:
+        result["term_search"] = session.find_terms(args.find_terms)
     if compare_id is not None:
         result["profile_comparison"] = session.compare_profile(compare_id)
         _attach_text_options(catalog, result["profile_comparison"], provenance)
@@ -2242,6 +2272,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         sections.append(_format_selection_review(result["selection_review"]))
     if candidates:
         sections.append(_format_draft_candidates(candidates))
+    if "term_search" in result:
+        sections.append(_format_draft_candidates(result["term_search"]))
     sections.extend(_generation_sections(package))
     if "archive_sha256" in result:
         sections.append("ZIP SHA-256: " + result["archive_sha256"])

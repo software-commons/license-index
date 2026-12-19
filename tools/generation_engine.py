@@ -109,11 +109,25 @@ def _draft_comparison_choices(spec, definitions):
                       for item in affected]
 
 
-def _draft_comparison_candidates(snapshot, spec):
+def _draft_comparison_candidates(snapshot, spec, *, attributes=None):
     """Find editions worth inspecting, without creating an equivalence record."""
     _check(snapshot.revision == spec["knowledge_revision"],
             "draft and search use different knowledge releases")
     choices = _draft_comparison_choices(spec, snapshot.definitions)
+    if attributes is not None:
+        _check(isinstance(attributes, (list, tuple)) and attributes
+               and all(isinstance(key, str) and key for key in attributes)
+               and len(set(attributes)) == len(attributes),
+               "choose one or more distinct draft attributes")
+        selected = set(attributes)
+        omitted = sorted(r["attribute"] for r in choices if r["attribute"] not in selected)
+        choices = [r for r in choices if r["attribute"] in selected]
+        missing = selected.difference(r["attribute"] for r in choices)
+        _check(not missing, "no explicit active decision for " + ", ".join(sorted(missing)))
+        complex_choices = sorted(r["attribute"] for r in choices
+                                 if r["parameters"] or r["decision"] == "conditional")
+        _check(not complex_choices, "compare conditions or parameters directly for "
+               + ", ".join(complex_choices))
     decisions = {r["attribute"]: r["decision"] for r in choices}
     # A bare conditional label can denote either a permission or a
     # restriction. An unanswered condition is not a discovery criterion.
@@ -134,6 +148,14 @@ def _draft_comparison_candidates(snapshot, spec):
                                               for dim in _required_context(candidate.facts[key][0])}),
                      "check_conditions": sorted(key for key in decisions
                                                 if candidate.facts[key][0].conditions)})
+    if attributes is not None:
+        return {"attributes": sorted(decisions), "outside_search": omitted,
+                "knowledge_revision": snapshot.revision,
+                "knowledge_qualification": snapshot.qualification,
+                "profiles": sorted(rows, key=lambda r: (r["name"].casefold(), r["id"])),
+                "note": "Only the requested labels were checked. Other choices may conflict. "
+                        "Inspect conditions and scope before relying on any term. "
+                        "This search does not establish equivalence, suitability or reuse rights."}
     if not rows:
         return None
     return {"attributes": sorted(decisions),
@@ -1110,6 +1132,11 @@ class GenerationSession:
     def comparison_candidates(self):
         """Find editions for inspection without changing answers or claiming equivalence."""
         return _draft_comparison_candidates(self._comparison_snapshot(), self.specification())
+
+    def find_terms(self, attributes):
+        """Limit inspection to named choices without relaxing the draft itself."""
+        return _draft_comparison_candidates(self._comparison_snapshot(), self.specification(),
+                                            attributes=attributes)
 
     def compare_profile(self, candidate_id):
         """Compare the current specification to one exact edition, even before completion."""

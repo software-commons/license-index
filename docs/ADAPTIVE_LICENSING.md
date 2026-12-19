@@ -270,6 +270,26 @@ to adopt the existing instrument. The ZIP digest identifies the entire
 package and differs from the license text digest. Recheck the preview
 after revisions because an alternative may no longer apply.
 
+### Search for individual terms in a draft
+
+Suppose you permit software use and want commercial use limited to teams of
+a particular size. To explore the software use grant on its own, type
+`terms use_software` during the interview. Type `terms 2 use_software` for
+the second page. You can supply several attribute IDs to check them together.
+
+    license-index generate --policy PATH --resume draft-1.json --find-terms use_software --json
+
+The separate `term_search` report lists only active editions with a single
+matching finding for each requested label. Read `outside_search` before
+comparing an edition. In this example the commercial condition remains in
+the draft and has not been checked against any edition. A listed license
+could conflict with it. Use `compare CANONICAL_ID` to inspect all current
+choices alongside the recorded evidence for that edition.
+
+Choose only active, explicit decisions without parameters or conditional
+labels for this search. The results cannot establish equivalence or
+authorize new wording. Searching leaves the generated package unchanged.
+
 ### Revise a conditional choice
 
 Type `revise ATTRIBUTE conditional` to browse terms again. Enter a displayed

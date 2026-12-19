@@ -115,6 +115,8 @@ def parser():
                              help="review a saved Choose JSON result alongside the draft without applying it")
             sub.add_argument("--compare-profile", metavar="CANONICAL_ID",
                              help="compare explicit draft choices with an active license profile")
+            sub.add_argument("--find-terms", nargs="+", metavar="ATTRIBUTE",
+                             help="inspect licenses sharing only the specified draft decision labels")
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),
                              help="complete deterministic ZIP package path")
