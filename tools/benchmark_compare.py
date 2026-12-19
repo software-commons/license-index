@@ -42,6 +42,25 @@ def check_population(snapshot, *, progress=None):
     require(keys and len(set(keys)) == len(keys), "expected distinct attributes")
     # Only this private session shares cell objects. Reports never mutate a cached profile.
     session.inspect_profile = lru_cache(maxsize=len(ids))(session.inspect_profile)
+    # Reversal alone cannot detect a consistent swap, omission or substitution.
+    # Bind cached cells to the source once, then check each pair against those
+    # cells. Repeat the source check at the end to detect cache mutation.
+    candidates = {c.id: c for c in snapshot.candidates if c.kind == "license" and c.state == "active"}
+
+    def check_profile(identifier):
+        profile = session.inspect_profile(identifier)
+        source = candidates[identifier]
+        require(profile["candidate_id"] == identifier and profile["name"] == source.name
+                and profile["identifiers"] == list(source.identifiers)
+                and [cell["attribute_id"] for cell in profile["cells"]] == keys,
+                f"profile identity or inventory differs for {identifier}")
+        for cell, definition in zip(profile["cells"], snapshot.definitions, strict=True):
+            facts = source.facts.get(definition.id, ())
+            require(cell["question"] == definition.question and cell["facts"] == [f.to_dict() for f in facts],
+                    f"profile evidence differs for {identifier}, {definition.id}")
+        return profile["cells"]
+
+    cells = {identifier: check_profile(identifier) for identifier in ids}
     totals = Counter()
     for count, (left, right) in enumerate(combinations(ids, 2), 1):
         forward = session.compare_profiles(left, right)
@@ -49,12 +68,15 @@ def check_population(snapshot, *, progress=None):
         if "context_terms" in forward["left"] or "context_terms" in forward["right"]:
             _check_context(forward["left"], forward["right"], forward.get("context_comparisons", ()),
                            reverse.get("context_comparisons", ()))
-        require(forward["left"] == reverse["right"] and forward["right"] == reverse["left"]
+        require(forward["left"]["candidate_id"] == left and forward["right"]["candidate_id"] == right
+                and forward["left"] == reverse["right"] and forward["right"] == reverse["left"]
                 and not forward["same_edition"] and not reverse["same_edition"],
                 f"comparison identity mismatch for {left}, {right}")
         require([r["attribute_id"] for r in forward["rows"]] == keys
                 and len(reverse["rows"]) == len(keys), f"incomplete inventory for {left}, {right}")
-        for row, other in zip(forward["rows"], reverse["rows"], strict=True):
+        for row, other, a, b in zip(forward["rows"], reverse["rows"], cells[left], cells[right], strict=True):
+            require(row["left"] == a and row["right"] == b,
+                    f"comparison evidence differs for {left}, {right}, {row['attribute_id']}")
             require(row["left"] == other["right"] and row["right"] == other["left"]
                     and row["attribute_id"] == other["attribute_id"]
                     and row["classification"] == other["classification"]
@@ -71,6 +93,8 @@ def check_population(snapshot, *, progress=None):
         totals.update(observed)
         if progress and count % 10000 == 0:
             progress(count)
+    for identifier in ids:
+        check_profile(identifier)
     require(count == len(ids) * (len(ids) - 1) // 2 and sum(totals.values()) == count * len(keys),
             "incomplete comparison population")
     return {"revision": snapshot.revision, "qualification": snapshot.qualification,

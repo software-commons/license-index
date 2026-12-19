@@ -205,6 +205,19 @@ class CompareTests(TestCase):
         self.assertEqual(report["classifications"], {"insufficient_evidence": 20, "unresolved": 1})
         self.assertEqual(check_population(snapshot), report)
 
+    def test_population_rejects_symmetric_evidence_substitution(self):
+        original = SelectionSession.compare_profiles
+
+        def swapped(session, *args):
+            pair = original(session, *args)
+            row = pair["rows"][0]
+            row["left"], row["right"] = row["right"], row["left"]
+            return pair
+
+        with patch.object(SelectionSession, "compare_profiles", swapped):
+            with self.assertRaisesRegex(DataError, "comparison evidence differs"):
+                check_population(self.snapshot)
+
     def test_standalone_alias_and_unknown(self):
         with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):
             def run(*args):

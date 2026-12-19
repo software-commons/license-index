@@ -214,6 +214,9 @@ to check every unordered active pair in both orders. For an extracted
 bundle, use `--root BUNDLE` without a policy and treat the result as an
 archive observation. The check counts every attribute, compares both
 directions and rejects equivalence based on unresolved or absent evidence.
+It also checks the displayed cells against the original candidate facts,
+including the evidence, conditions and scope. This catches a consistent
+swap of the two editions even when reversing the command looks correct.
 It does not score legal accuracy.
 
 ## Commands
