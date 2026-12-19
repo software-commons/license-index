@@ -1460,6 +1460,24 @@ _COMPARISON_LABELS = {
 }
 
 
+def _download_context(pair):
+    """Show a paired delivery route without assuming it is the only option."""
+    terms = [[t for t in pair[s].get("context_terms", ())
+              if t["topic"] == "designated-place-source-access"] for s in ("left", "right")]
+    if any(len(group) != 1 for group in terms):
+        return []
+    (first,), (second,) = terms
+    if all(first[k] == second[k] for k in ("statement", "conditions", "limitations")):
+        return []
+    lines = ["For binary downloads, check where you must offer source. "
+             "These are specific delivery options. See --detailed for all conditions and limits."]
+    for side, finding in zip(("left", "right"), (first, second)):
+        locations = ", ".join(edge["citation"]["locator"] for edge in finding["sources"])
+        label = pair[side].get("compared_as") or pair[side]["name"]
+        lines.append(f"  {label} — {finding['statement']} ({locations})")
+    return lines
+
+
 def _pair_summary(pair, *, detailed=False):
     focused = pair.get("focused_attribute")
     detailed = detailed or focused is not None
@@ -1480,7 +1498,7 @@ def _pair_summary(pair, *, detailed=False):
                 lines.append("Additional terms depend on the activity. A missing finding leaves the other "
                              "license unresolved on that point.")
                 if not detailed:
-                    lines.append("Check --detailed for " + ", ".join(t.replace("-", " ") for t in topics) + ".")
+                    lines.append("Use --detailed for activity-specific terms and their limits.")
                 else:
                     for topic in topics:
                         for side in ("left", "right"):
@@ -1568,6 +1586,11 @@ def _pair_summary(pair, *, detailed=False):
             grouped[signature].append(f"  {key.replace('_', ' ')}" + (f" ({refs})" if refs else ""))
             continue
         shown += 1
+        if (key == "source_disclosure" and not detailed and not provisional
+                and not pair["same_edition"] and "requirement" not in row
+                and (delivery := _download_context(pair))):
+            lines.extend(["", *delivery])
+            continue
         label = _COMPARISON_LABELS.get(kind, kind.replace("_", " "))
         if provisional and kind == "textual_treatment":
             label = "compare recorded descriptions"

@@ -103,6 +103,16 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn(claim["statement"], _pair_summary(comparison, detailed=True))
         self.assertIn("unresolved", _pair_summary(comparison))
         self.assertNotIn(claim["statement"], _pair_summary(comparison))
+        from tools.licensing_cli import _download_context
+        self.assertFalse(_download_context(comparison))
+        term = comparison["left"]["context_terms"][0]
+        comparison["right"]["context_terms"] = [dict(term)]
+        self.assertFalse(_download_context(comparison))
+        comparison["right"]["context_terms"][0]["statement"] = "Other delivery option."
+        rendered = "\n".join(_download_context(comparison))
+        self.assertIn("Other delivery option.", rendered)
+        self.assertIn(term["statement"], rendered)
+        self.assertIn("--detailed", rendered)
         claim.update(predicate="permission")
         self.assertFalse(load().candidates[0].context_terms)
         claim.update(value="proxy-version-acceptance")
