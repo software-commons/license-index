@@ -1454,7 +1454,7 @@ class LicensingCliTests(unittest.TestCase):
 
     def test_successor_generation_binds_catalog_and_selection_separately(self):
         from tools.generation_engine import GenerationError
-        from tools.schema_check import _generation_package_from_frozen_catalog
+        from tools.distribution import _generation_package_from_frozen_catalog
 
         header = {"schema_version": "1.0.0", "knowledge_revision": "prior",
                   "clauses": [], "rules": [], "equivalences": []}
@@ -1477,6 +1477,9 @@ class LicensingCliTests(unittest.TestCase):
             self.assertEqual(package["provenance.json"]["knowledge_revision"], "successor")
             self.assertEqual(package["provenance.json"]["catalog_revision"], "prior")
             self.assertIsNone(package["LICENSE"])
+        for changed in ({"release": "prior"}, {"source_commit": "b" * 40}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(DataError, "frozen release"):
+                _generation_package_from_frozen_catalog(export, {**report, **changed}, [], frozen)
         for wrong in ("successor", "unrelated"):
             with self.subTest(wrong=wrong), self.assertRaisesRegex(GenerationError, "revisions differ"):
                 GenerationSession(snapshot, ClauseLibrary(

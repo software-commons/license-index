@@ -1372,6 +1372,38 @@ def qualified_export(catalog, report, claims):
     return {"release": report, "entities": entities, "claims": claims}
 
 
+def _generation_package_from_frozen_catalog(exported, report, claims, catalog_bytes):
+    """Exercise generation against the same frozen bytes as the projection."""
+    from .clause_library import ClauseLibrary
+    from .clause_records import assemble_clause_catalog
+    from .generation_engine import GenerationSession
+    from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
+                                      load_category_prompts, load_definitions)
+
+    require(exported["release"]["release"] == report["release"]
+            and exported["release"]["source_commit"] == report["source_commit"],
+            "generation export differs from the frozen release")
+    vocabulary = catalog_bytes["licensing/attributes/v1.json"]
+    binding_bytes = catalog_bytes["licensing/attribute-bindings/v1.json"]
+    snapshot = KnowledgeSnapshot._from_pinned_export(
+        exported, load_definitions(vocabulary),
+        bindings=load_attribute_bindings(
+            binding_bytes,
+            decode(catalog_bytes["licensing/clauses/v1.json"])["knowledge_revision"],
+            selected_claims=claims),
+        bindings_reviewed=True,
+        catalog_revision=decode(binding_bytes)["knowledge_revision"],
+        question_vocabulary_qualification="frozen-source-unselected")
+    library = ClauseLibrary(assemble_clause_catalog(
+        catalog_bytes["licensing/clauses/v1.json"],
+        {name: payload for name, payload in catalog_bytes.items()
+         if name.startswith("licensing/clauses/")
+         and name != "licensing/clauses/v1.json"}),
+        selected_claims=claims, eligible_entities=exported["entities"])
+    return GenerationSession(
+        snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
+
+
 def licensing_projection_artifacts(catalog, report, checked_claims, *, catalog_bytes=None):
     """Build the exact checked development projection and its byte manifest."""
     from .clause_records import clause_records_digest
