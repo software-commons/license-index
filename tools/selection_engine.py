@@ -138,8 +138,13 @@ def _requested_term(state, direction):
     return {"grant": "permit", "duty": "require"}.get(direction) if state == "conditional" else state
 
 
-def _confirmable_conflict(fact, state):
-    """Only an express opposing term can support a confirmed conflict."""
+def _express_grant(attribute_id, state):
+    # These v1 questions ask for express wording, not permission under applicable law.
+    return state == "permit" and attribute_id in {"patent_grant", "trademark_use"}
+
+
+def _confirmable_conflict(fact, state, *, express=False):
+    """An omission can oppose a requirement for specific text only."""
     if not fact.conditions or fact.claim is None:
         return False
     if state == "explicit_absence":
@@ -148,7 +153,7 @@ def _confirmable_conflict(fact, state):
         return (fact.qualification in {"synthetic", "selected-sces"}
                 and fact.state in {"permit", "require", "prohibit", "conditional"})
     if state == "permit":
-        return fact.state == "prohibit"
+        return fact.state == "prohibit" or (express and _confirmable_conflict(fact, "require"))
     if state == "prohibit":
         return (fact.state in {"permit", "conditional"}
                 and fact.qualification in {"synthetic", "selected-sces"}
@@ -158,9 +163,10 @@ def _confirmable_conflict(fact, state):
             and fact.projection.get("source_predicate") == "explicit-absence")
 
 
-def _opposing_terms(candidates, attribute_id, state, context, previous=()):
+def _opposing_terms(candidates, attribute_id, state, context, previous=(), *, conditional=False):
     """List exact terms for review without asserting any user confirmation."""
     prior_context = context or {}
+    express = not conditional and _express_grant(attribute_id, state)
     packages = []
     seen = {(row["claim"]["id"], row["claim"]["revision"]) for row in previous}
     for candidate in candidates:
@@ -168,7 +174,7 @@ def _opposing_terms(candidates, attribute_id, state, context, previous=()):
             continue
         for fact in candidate.facts.get(attribute_id, ()):
             if (fact.qualification not in {"selected-sces", "synthetic"}
-                    or not _confirmable_conflict(fact, state)):
+                    or not _confirmable_conflict(fact, state, express=express)):
                 continue
             context = _required_context(fact, prior_context)
             # A revision retains scope. Offer only confirmations that can
@@ -179,7 +185,9 @@ def _opposing_terms(candidates, attribute_id, state, context, previous=()):
             if key in seen:
                 continue
             seen.add(key)
-            packages.append({"claim": dict(fact.claim), "conditions": list(fact.conditions),
+            packages.append({**({"missing_express_grant": True}
+                                if express and fact.state == "explicit_absence" else {}),
+                             "claim": dict(fact.claim), "conditions": list(fact.conditions),
                              "context": context, "example": candidate.name,
                              "edition": candidate.edition, "identifiers": list(candidate.identifiers),
                              "statement": fact.statement, "limitations": list(fact.limitations),
@@ -217,7 +225,8 @@ def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
     if not confirmation or confirmation.get("confirmed") is not True:
         return None
     requested = _requested_term(answer.state, answer.direction)
-    confirmed = (_confirmable_conflict(fact, requested)
+    express = _express_grant(answer.attribute_id, answer.state)
+    confirmed = (_confirmable_conflict(fact, requested, express=express)
                  and answer.strength == "mandatory"
                  and (answer.state != "conditional" or (
                      bool(answer.conditions) and confirmation.get("overlap") == {
@@ -363,6 +372,10 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         outcome = "conflict"
         reason = ("You rejected the recorded grant itself. Whether its conditions apply remains open."
                   if any(_rejected_grant(fact, answer) for fact in facts) else
+                  "The confirmed scope lacks the express grant you requested. Legal permission remains open."
+                  if _express_grant(answer.attribute_id, answer.state) and any(
+                      f.state == "explicit_absence" and result == "conflict"
+                      for f, result in zip(facts, outcomes)) else
                   "Under your confirmed applicability and conditions, a selected term conflicts with this choice."
                   if any(_confirmed_scope(fact, answer) is not None
                          for fact, result in zip(facts, outcomes) if result == "conflict")
@@ -381,15 +394,19 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     # The question's direction can identify an opposing term for review.
     # It cannot establish that the user's requested conditions are met.
     requested = _requested_term(answer.state, answer.direction)
+    express = _express_grant(answer.attribute_id, answer.state)
     possible_conflict = (
         outcome in {"conditional", "unknown"} and answer.strength == "mandatory"
         and any(result == "conditional" and fact.qualification in {"selected-sces", "synthetic"}
-                and _confirmable_conflict(fact, requested)
+                and _confirmable_conflict(fact, requested, express=express)
                 for fact, result in zip(facts, outcomes)))
     if possible_conflict:
         term = {"permit": "a prohibition", "prohibit": "a permission",
                 "explicit_absence": "a provision you want omitted",
                 "require": "an explicit absence of the required provision"}[requested]
+        if express and any(f.state == "explicit_absence" and result == "conditional"
+                           for f, result in zip(facts, outcomes)):
+            term = "a missing express grant"
         reason += (f" Check whether {term} applies to your situation. "
                    "It could conflict with your requirement. This answer has not excluded the license.")
     assert outcome in _OUTCOMES
@@ -780,17 +797,18 @@ class SelectionSession:
                 require(requested is not None and conditions,
                         "conditional confirmation needs a directed question and explicit conditions")
                 fields.add("overlap")
+            express = _express_grant(attribute_id, state)
             eligible_facts = [
                 fact
                 for candidate in self.snapshot.candidates
                 if candidate.kind == "license" and candidate.state == "active"
                 for fact in candidate.facts.get(attribute_id, ())
                 if fact.qualification in {"selected-sces", "synthetic"}
-                and (_confirmable_conflict(fact, requested)
+                and (_confirmable_conflict(fact, requested, express=express)
                      or (state == "conditional" and requested == "permit"
                          and _confirmable_conflict(fact, "prohibit")))]
             eligible_claims = {(fact.claim["id"], fact.claim["revision"]) for fact in eligible_facts
-                               if _confirmable_conflict(fact, requested)}
+                               if _confirmable_conflict(fact, requested, express=express)}
         for confirmation in confirmations:
             limited_grant = state == "conditional" and requested == "permit"
             reject = ((state == "prohibit" or limited_grant) and isinstance(confirmation, dict)
@@ -1696,7 +1714,8 @@ class SelectionSession:
                                               "requested_conditions": list(answer.conditions)})
                 if not record["evaluations"][key].get("possible_conflict"):
                     continue
-                terms = _opposing_terms((candidate,), key, requested, answer.context, previous)
+                terms = _opposing_terms((candidate,), key, requested, answer.context, previous,
+                                        conditional=answer.state == "conditional")
                 if terms:
                     reviews.append({"attribute_id": key, "requested": requested, "terms": terms,
                                     "overlap": ({"state": requested, "conditions": list(answer.conditions)}

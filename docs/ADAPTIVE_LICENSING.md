@@ -786,6 +786,14 @@ term again and asks separately whether it applies. Press Enter to leave
 that term unconfirmed. Other terms you explicitly confirm remain recorded.
 Revising the answer clears all its prior confirmations.
 
+A mandatory `permit` answer for `patent_grant` or `trademark_use` asks
+for an express grant. Choose can flag a documented `explicit_absence`
+for review (`missing_express_grant`). Confirm the exact edition, activity
+and conditions only when they apply. An applicable omission can rule
+out that edition for your wording requirement. It establishes no legal
+prohibition. Unresolved evidence, preferences and conditional requests
+cannot trigger this exclusion.
+
 For machine input, `applicability_confirmation` accepts one confirmation
 object or a nonempty array of them. Each must identify a distinct claim
 revision and include its own conditions, context and explicit confirmation.

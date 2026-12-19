@@ -676,6 +676,39 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(session.result()["top_evidence_tie_count"], 3)
         self.assertFalse(any(x["possible_conflicts"] for x in session.browse_candidates()["candidates"]))
 
+    def test_review_absence_only_for_mandatory_express_grants(self):
+        from tools.licensing_framework import AttributeFact, LicenseCandidate
+        from tools.selection_engine import SelectionAnswer, _evaluate_one, _opposing_terms
+
+        claim = dict(kind="claim", id="absence", revision=1)
+        fact = AttributeFact("explicit_absence", conditions=("Exact edition adopted",),
+                             applicability={"activity": "distribution"}, claim=claim,
+                             projection={"source_predicate": "explicit-absence"})
+        confirmation = dict(claim=claim, context={"activity": "distribution"},
+                            conditions=list(fact.conditions), confirmed=True)
+        for key in ("patent_grant", "trademark_use", "promotional_name_use", "commercial_use"):
+            candidate = LicenseCandidate("id", "Example", "1", (), {key: (fact,)})
+            express = key in {"patent_grant", "trademark_use"}
+            terms = _opposing_terms([candidate], key, "permit", {})
+            self.assertEqual(bool(terms), express)
+            self.assertFalse(_opposing_terms([candidate], key, "permit", {}, conditional=True))
+            answer = SelectionAnswer(key, "permit", "mandatory")
+            result = _evaluate_one(candidate, answer)
+            self.assertEqual(result["outcome"], "conditional")
+            self.assertEqual(result.get("possible_conflict", False), express)
+            if express:
+                self.assertTrue(terms[0]["missing_express_grant"])
+                self.assertIn("missing express grant", result["reason"])
+            for strength, state in (("mandatory", "permit"), ("preference", "permit"),
+                                    ("mandatory", "conditional"), ("mandatory", "prohibit")):
+                probe = SelectionAnswer(key, state, strength, direction="grant",
+                                        applicability_confirmation=confirmation)
+                result = _evaluate_one(candidate, probe)
+                conflict = express and strength == "mandatory" and state == "permit"
+                self.assertEqual(result["outcome"], "conflict" if conflict else "conditional")
+                if conflict:
+                    self.assertIn("Legal permission remains open", result["reason"])
+
     def test_possible_opposing_terms_are_explained_without_exclusion(self):
         from tools.licensing_framework import AttributeFact, LicenseCandidate
         from tools.selection_engine import SelectionAnswer, _evaluate_one

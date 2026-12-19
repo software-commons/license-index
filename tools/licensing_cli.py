@@ -907,7 +907,8 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
         if not conditions or state is None:
             return None
         overlap = {"state": state, "conditions": list(conditions)}
-    packages = _opposing_terms(snapshot.candidates, attribute_id, state, context)
+    packages = _opposing_terms(snapshot.candidates, attribute_id, state, context,
+                               conditional=overlap is not None)
     return _confirm_packages(packages, state, overlap)
 
 
@@ -931,6 +932,10 @@ def _confirm_packages(packages, state, overlap, *, requested_conditions=None):
         _print_line("Some editions expressly lack the requested duty in a specific scope. "
                     "Confirm only if the exact edition, scope and all conditions apply. "
                     "A confirmed conflict can exclude that edition.")
+    elif any(p.get("missing_express_grant") for p in packages):
+        _print_line("You require an express grant. A prohibition or a documented absence of that grant "
+                    "can conflict with this requirement. Silence does not prohibit the activity. "
+                    "Confirm only if the exact scope and all conditions apply.")
     else:
         _print_line("A selected license term may prohibit this activity. Confirm applicability only "
                     "if you know every listed fact holds for the software and planned activity.")
