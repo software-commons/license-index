@@ -174,11 +174,16 @@ class CompareTests(TestCase):
         def compare(extra):
             snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
                 {"id": key, "name": "Edition " + key, "identifiers": [key + "-1.0"],
-                 "facts": {"terms": {"state": "permit", "conditions": [
+                 "facts": {"use": "permit", "terms": {"state": "permit", "conditions": [
                      "Under " + key + "-1.0 with notice" + (extra if key == "b" else "")]}}}
                 for key in ("a", "b")])
-            return SelectionSession(snapshot).compare_profiles("a", "b")
+            session = SelectionSession(snapshot)
+            session.answer("use", "permit")
+            self.assertEqual("tie_comparison" in session.result(), bool(extra))
+            return session.compare_profiles("a", "b")
         pair = compare("")
+        self.assertEqual(pair["rows"][-1]["classification"], "textual_treatment")
+        self.assertEqual(compare(" and attribution")["rows"][-1]["classification"], "conditional_difference")
         self.assertNotIn("terms?", _pair_summary(pair))
         self.assertIn("Under b-1.0 with notice", _pair_summary(pair, detailed=True))
         self.assertIn("terms?", _pair_summary(compare(" and attribution")))

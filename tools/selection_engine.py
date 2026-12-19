@@ -9,6 +9,8 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass, field, replace as dataclass_replace
 from collections import Counter
+from functools import lru_cache
+import re
 from typing import Mapping
 
 from .licensing_framework import (
@@ -338,6 +340,18 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
                  for fact, fact_outcome in zip(facts, outcomes)] if include_evidence else [])
     return {"outcome": outcome, "evidence": evidence, "reason": reason,
             **({"possible_conflict": True} if possible_conflict else {})}
+
+
+@lru_cache(maxsize=1024)
+def _identifier_token(label):
+    return re.compile(r"(?<![\w.+-])" + re.escape(label) + r"(?![\w.+-])")
+
+
+def _edition_words(labels, value):
+    """Compare exact standalone identifier positions without rewriting evidence."""
+    if len(labels) != 1 or not labels[0] or labels[0] not in value:
+        return (value,)
+    return tuple(_identifier_token(labels[0]).split(value))
 
 
 def comparison_class(key, left, right, pattern, *, verified):
@@ -1078,7 +1092,16 @@ class SelectionSession:
                     observations(right_id, split_name=True)):
                 status = "candidate_name_only_in_wording"
             elif Counter(v[:3] for v in x) != Counter(v[:3] for v in y):
-                status = "different_conditions"
+                def conditions(values, candidate):
+                    return Counter((state, context, tuple(_edition_words(candidate.identifiers, text)
+                                                         for text in terms))
+                                   for state, context, terms, *_ in values)
+                if conditions(x, candidates[left_id]) != conditions(y, candidates[right_id]):
+                    status = "different_conditions"
+                elif len(x) == len(y) == 1 and x[0][3:] == y[0][3:]:
+                    status = "candidate_name_only_in_wording"
+                else:
+                    status = "different_statements_or_limits"
             else:
                 status = "different_statements_or_limits"
             classification = comparison_class(
@@ -1674,7 +1697,8 @@ class SelectionSession:
                     cause = "scope_or_detail_review"
                 else:
                     cause = "ranking_review"
-            elif kind in {"insufficient_evidence", "unresolved", "equivalent_findings"}:
+            elif (kind in {"insufficient_evidence", "unresolved", "equivalent_findings"}
+                  or row["comparison"] == "candidate_name_only_in_wording"):
                 continue
             elif key in active:
                 cause = "no_preference"
@@ -1717,9 +1741,10 @@ class SelectionSession:
                 for candidate, fact in entries:
                     # Do not feature an edition name substitution as a
                     # difference in the underlying conditions.
-                    signature = (fact.state if len(labels) > 1 else
-                                 tuple(sorted(tuple(text.split(candidate.name)) if candidate.name
-                                              else (text,) for text in fact.conditions)))
+                    def wording(text):
+                        parts = text.split(candidate.name) if candidate.name else [text]
+                        return tuple(_edition_words(candidate.identifiers, part) for part in parts)
+                    signature = fact.state if len(labels) > 1 else tuple(sorted(map(wording, fact.conditions)))
                     buckets.setdefault(signature, []).append((candidate, fact))
                 if len(buckets) < 2:
                     continue

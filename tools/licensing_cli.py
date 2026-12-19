@@ -17,7 +17,7 @@ from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   choice_notices, load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import (
-    SelectionSession, _opposing_terms, _question_direction, _requested_term,
+    SelectionSession, _edition_words, _opposing_terms, _question_direction, _requested_term,
 )
 
 
@@ -1308,14 +1308,6 @@ def _contrast_priority(row):
     return 4
 
 
-def _edition_words(pair, side, value):
-    labels = pair[side]["identifiers"]
-    if len(labels) != 1 or not labels[0]:
-        return (value,)
-    token = r"(?<![\w.+-])" + re.escape(labels[0]) + r"(?![\w.+-])"
-    return tuple(re.split(token, value))
-
-
 def _extra_conditions(pair, row):
     """Find a strict superset of documented conditions for a single aligned observation."""
     if row.get("comparison") != "different_conditions":
@@ -1325,7 +1317,7 @@ def _extra_conditions(pair, row):
         facts = row[side]["facts"]
         if len(facts) != 1:
             return None
-        conditions[side] = {_edition_words(pair, side, value): value for value in facts[0]["conditions"]}
+        conditions[side] = {_edition_words(pair[side]["identifiers"], value): value for value in facts[0]["conditions"]}
     for more, less in (("left", "right"), ("right", "left")):
         if conditions[less] and conditions[more].keys() > conditions[less].keys():
             return more, [value for words, value in conditions[more].items() if words not in conditions[less]]
@@ -1344,9 +1336,9 @@ def _only_edition_labels(pair, row):
             return False
         fact = facts[0]
         values.append((fact["state"], fact.get("projection", {}).get("source_predicate"),
-                       _edition_words(pair, side, fact["statement"]),
-                       [_edition_words(pair, side, value) for value in fact["limitations"]],
-                       [_edition_words(pair, side, value) for value in fact["conditions"]]))
+                       _edition_words(labels, fact["statement"]),
+                       [_edition_words(labels, value) for value in fact["limitations"]],
+                       [_edition_words(labels, value) for value in fact["conditions"]]))
     return values[0] == values[1]
 
 
