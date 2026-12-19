@@ -4640,6 +4640,19 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                             _print_line(_terminal_safe_text("Current draft — " + " ".join(extras)))
                         elif step["status"] == "review":
                             _print_line(_terminal_safe_text("Review " + " ".join(extras) + " — " + step["reason"]))
+                            if step.get("outside_extension"):
+                                labels = ", ".join(f"{d['attribute']} = {d['decision']}"
+                                                   for d in step["outside_extension"])
+                                _print_line(_terminal_safe_text("  Current terms outside this option: " + labels))
+                            for combined in step.get("combined_options", ()):
+                                ids = " ".join(combined["extensions"])
+                                if combined["status"] == "current":
+                                    hint = "Your current draft already covers these choices in " + ids
+                                else:
+                                    hint = "Check both sets of choices together: check extension " + rule + " " + ids
+                                    if combined["status"] == "revisit_skips":
+                                        hint += " --revisit-skips"
+                                _print_line(_terminal_safe_text("  " + hint))
                         else:
                             command = "check extension " + " ".join((rule, *extras))
                             if step["reopened"]:

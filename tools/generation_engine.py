@@ -1157,7 +1157,39 @@ class GenerationSession:
                                 "reopened": skipped, "changed_questions": list(changes),
                                 "cleared_declarations": trial["cleared_declarations"]}
                     choices.append({**entry, "next_step": path})
+            self._explain_extension_gaps(choices)
         return choices
+
+    def _explain_extension_gaps(self, choices):
+        """Link only to inspected combinations covering the exact union of labels."""
+        active = self._effective_decisions()
+        available = {}
+        required = {}
+        for row in choices:
+            rule = row["package_rule"]
+            labels = frozenset((d["attribute"], d["decision"]) for d in row["decisions"])
+            needed = required.setdefault(rule, set())
+            needed.update((key, state) for key, state in labels if active.get(key) == state)
+            status = row["next_step"]["status"]
+            if status == "current":
+                needed.update(labels)
+            if status != "review":
+                available.setdefault((rule, labels), []).append(row)
+        for row in choices:
+            step = row["next_step"]
+            if step["status"] != "review":
+                continue
+            rule = row["package_rule"]
+            labels = {(d["attribute"], d["decision"]) for d in row["decisions"]}
+            missing = required[rule] - labels
+            if not missing:
+                continue
+            step["outside_extension"] = [{"attribute": k, "decision": v} for k, v in sorted(missing)]
+            alternatives = available.get((rule, frozenset(labels | missing)), ())
+            if alternatives:
+                step["combined_options"] = [
+                    {"extensions": list(option["extensions"]), "status": option["next_step"]["status"]}
+                    for option in alternatives]
 
     def preview_package_decisions(self, rule_id=None, *, extensions=(), revisit_skips=False):
         """Preview an exact sequence, optionally reopening skips for its additions only."""

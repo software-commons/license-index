@@ -1596,6 +1596,13 @@ For `review`, read the reason first. The choices may already be recorded
 or need individual attention. Listing leaves the draft unchanged and
 does not authorize a combination or confirm any declarations.
 
+When a smaller option leaves out existing extension terms, the list
+identifies them in `outside_extension`. Look for `combined_options` to
+find a current or previewable sequence covering both sets of decision
+labels under the same package rule. Review the exact wording before
+accepting a change. Matching labels alone cannot establish equivalent
+conditions, and two listed options cannot be freely combined.
+
 Pass the listed `package_rule` followed by every ID from that entry's
 `extensions` array in order. The second command checks the exact sequence
 against your answers. Add `--revisit-skips` to consider reopening skipped

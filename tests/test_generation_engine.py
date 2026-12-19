@@ -2526,6 +2526,11 @@ class PackageProfileTests(unittest.TestCase):
             # or one that has never been approved. Neither is this preview.
             session.apply_revisions({"category:warranty": "specify", "warranty": "require"})
             saved = session.checkpoint()
+            step = next(r["next_step"] for r in session.extension_choices() if r["extensions"] == ["share"])
+            self.assertEqual(step["outside_extension"], [{"attribute": "warranty", "decision": "require"}])
+            self.assertEqual(step.get("combined_options", []), [
+                {"extensions": ["share", "risk"], "status": "preview"}] if joint else [])
+            self.assertEqual(session.checkpoint(), saved)
             with self.assertRaisesRegex(GenerationError, "exact package sequence"):
                 session.preview_package_decisions("profile", extensions=["share"])
             self.assertEqual(session.checkpoint(), saved)
