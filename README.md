@@ -48,7 +48,9 @@ Focused comparisons show the linked wording and its UTF-8 byte range
 in the generated `LICENSE`. For a rendered draft, you can also inspect
 other terms of the existing license, for example with
 `compare GPL-3.0-only source_disclosure`. If you skipped the topic,
-the comparison leaves its effect on your draft open.
+the comparison leaves its effect on your draft open. For a rendered draft
+you can focus on any topic, even when the existing license has only a
+partial assessment or no recorded finding.
 
 In a saved Choose interview, preview how a conditional answer would change
 the ranking with `choose --policy PATH --resume saved.json --consider ID NUMBER`.

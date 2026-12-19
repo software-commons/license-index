@@ -3246,9 +3246,11 @@ def _focus_generation_profile(report, attribute):
     rows = [row for row in report["decisions"] if row["attribute_id"] == attribute]
     extra = [row for row in report.get("additional_permissions", ()) if row["attribute_id"] == attribute]
     other = [row for row in report.get("other_edition_terms", ()) if row["attribute_id"] == attribute]
-    require(len(rows) + len(extra) + len(other) == 1,
-            f"no explicit active draft decision, rendered permission or other edition term for {attribute}")
+    observations = [row for row in report.get("other_edition_observations", ()) if row["attribute_id"] == attribute]
+    require(len(rows) + len(extra) + len(other) + len(observations) == 1,
+            f"no explicit active draft decision, rendered permission or other edition finding for {attribute}")
     return {**report, "decisions": rows, "additional_permissions": extra, "other_edition_terms": other,
+            "other_edition_observations": observations,
             "focused_attribute": attribute,
             "total_decisions": len(report["decisions"])}
 
@@ -3271,12 +3273,19 @@ def _format_generation_profile(comparison):
         lines.append(view["effect_limit"])
     extra = view.get("additional_permissions", ())
     other = view.get("other_edition_terms", ())
+    observations = view.get("other_edition_observations", ())
+    if observations:
+        lines.append("The draft's effect on these topics is unassessed. Missing evidence or textual silence "
+                     "cannot establish a permission, prohibition or waiver.")
+        if "focused_attribute" not in view:
+            lines.append("Inspect omissions, limited findings or gaps with --compare-attribute ID: "
+                         + ", ".join(r["attribute_id"] for r in observations))
     if other:
         lines.append("The existing edition also covers topics outside the compared draft decisions. "
                      "The draft's effect on these topics is unassessed. A skipped question does not waive a duty.")
         if "focused_attribute" not in view:
             lines.append("Inspect with --compare-attribute ID: " + ", ".join(r["attribute_id"] for r in other))
-    if "focused_attribute" in view and other:
+    if "focused_attribute" in view and (other or observations):
         lines.append("Showing the existing edition's findings only. Draft evidence covers the whole package.")
     elif "focused_attribute" in view and extra:
         lines.append(f"Showing the additional permission for {view['focused_attribute']}. "
@@ -3306,9 +3315,9 @@ def _format_generation_profile(comparison):
     lines.extend(_text_option_lines(view))
     if view.get("question_vocabulary_qualification") == "frozen-source-unselected":
         lines.append("The question wording has no selected SCES claim of its own.")
-    if not view["decisions"] and not extra and not other:
+    if not view["decisions"] and not extra and not other and not observations:
         lines.append("No explicit draft decisions to compare yet.")
-    focused_terms = other if view.get("focused_attribute") else ()
+    focused_terms = (other or observations) if view.get("focused_attribute") else ()
     for row in [*view["decisions"], *extra, *focused_terms]:
         heading = (_COMPARISON_TOPICS.get(row["attribute_id"], row["question"])
                    if focused_terms else row["question"])

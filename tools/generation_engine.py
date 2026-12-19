@@ -1384,12 +1384,17 @@ class GenerationSession:
         # An edition may impose conditions the author never asked about.
         # Keep the whole cell (including conflicting or unresolved siblings).
         # No answer, omission, or conclusion about draft wording follows.
-        report["other_edition_terms"] = [
-            {**cell, "comparison": "unassessed_draft_effect"}
-            for cell in profile["cells"]
-            if rendered and cell["attribute_id"] not in choices and cell["attribute_id"] not in extra
-            and any(fact["state"] in {"permit", "require", "prohibit", "conditional"}
-                    for fact in cell["facts"])]
+        report["other_edition_terms"] = []
+        report["other_edition_observations"] = []
+        if rendered:
+            for cell in profile["cells"]:
+                key = cell["attribute_id"]
+                if key in choices or key in extra:
+                    continue
+                substantive = any(fact["state"] in {"permit", "require", "prohibit", "conditional"}
+                                  for fact in cell["facts"])
+                bucket = "other_edition_terms" if substantive else "other_edition_observations"
+                report[bucket].append({**cell, "comparison": "unassessed_draft_effect"})
         for row in [*report["decisions"], *report["additional_permissions"]]:
             key = row["attribute_id"]
             answer = (choices[key] if key in choices else

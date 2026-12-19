@@ -699,6 +699,15 @@ For a saved answer file, use the edition's canonical ID as follows.
 
 The optional `profile_comparison` shows each explicit decision and its parameters beside every recorded finding for that question, including the applicable scope, limitations and evidence references. It retains conflicting observations separately and shows gaps even when the draft is incomplete or unsupported. The candidate totals describe the entire license profile.
 
+Once the draft renders, use `--compare-attribute ID` to inspect any topic,
+including a skipped question. The report separates your `decisions` and
+`additional_permissions` in the rendered grant from two kinds of existing
+license evidence. `other_edition_terms` includes a permission, obligation,
+restriction or conditional finding. `other_edition_observations` covers
+the remaining topics, including unresolved findings, bounded absences,
+textual omissions and missing evidence. Both leave the effect of the draft
+unassessed. A skipped question cannot establish that a draft removes a duty.
+
 Choosing **No preference** skips the category. Deliberately omitting a category
 compares every attribute in it, including follow-ups that would otherwise be
 inactive. Each affected comparison row names the `omitted_category`. For example,

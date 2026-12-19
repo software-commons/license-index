@@ -542,6 +542,7 @@ class GenerationCoverageTests(unittest.TestCase):
         current.answer("category:usage", "specify")
         current.answer("usage", "permit")
         self.assertFalse(current.compare_profile("one")["other_edition_terms"])
+        self.assertFalse(current.compare_profile("one")["other_edition_observations"])
         current.answer("category:commercial", "no_preference")
         current.answer("category:warranty", "no_preference")
         before = current.package()
@@ -559,8 +560,21 @@ class GenerationCoverageTests(unittest.TestCase):
             self.assertIn(expected, text)
         self.assertNotIn("Draft wording from LICENSE", text)
         self.assertFalse(_focus_generation_profile(report, "usage")["other_edition_terms"])
+        observations = {r["attribute_id"]: r for r in report["other_edition_observations"]}
+        observation = observations["commercial_use"]
+        self.assertEqual(observations["commercial_redistribution"]["facts"], [])
+        gap = _focus_generation_profile(report, "commercial_redistribution")
+        self.assertIn("No recorded finding", _format_generation_profile(gap))
+        self.assertEqual(observation["comparison"], "unassessed_draft_effect")
+        self.assertNotIn("draft_decision", observation)
+        focus = _focus_generation_profile(report, "commercial_use")
+        self.assertFalse(focus["decisions"] or focus["additional_permissions"] or focus["other_edition_terms"])
+        text = _format_generation_profile(focus)
+        self.assertIn("not_addressed", text)
+        self.assertIn("unassessed", text)
+        self.assertNotIn("Draft wording from LICENSE", text)
         with self.assertRaises(DataError):
-            _focus_generation_profile(report, "commercial_use")
+            _focus_generation_profile(report, "unknown_attribute")
         self.assertEqual(before, current.package())
 
     def test_comparison_ranges_use_exact_utf8_with_internal_paragraphs_and_substitutions(self):
