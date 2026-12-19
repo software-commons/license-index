@@ -1984,9 +1984,25 @@ class SelectionSession:
                                 "reactivated": sorted(revised.keys() - active.keys())})
         return conflicts, options
 
-    def _diagnose_tie(self, left_id, right_id, leaders):
+    def comparison_candidates(self):
+        """Resolve remaining editions and evidence leaders in a single ranking pass."""
+        active = self._active_answers()
+        if not any(answer.state != "no_preference" for answer in active.values()):
+            return self.remaining_ids(), []
+        records = self._candidate_records(include_evidence=False, summary=True)
+        eligible, _, _, _, count, _ = self._ranking(records, active)
+        return {r["id"] for r in eligible}, eligible[:count] if count > 1 else []
+
+    def example_tied_pair(self, leaders):
+        require(len(leaders) > 1, "No tied leaders to inspect. Use compare FIRST SECOND for a specific pair.")
+        contrast = self._tie_comparison(leaders, self._active_answers())
+        examples = contrast["examples"] if contrast else leaders[:2]
+        return [row["id"] for row in examples]
+
+    def _diagnose_tie(self, left_id, right_id, leaders, *, pair=None):
         """Explain one tied pair without granting a score to a missing answer."""
-        pair = self.compare_profiles(left_id, right_id)
+        if pair is None:
+            pair = self.compare_profiles(left_id, right_id)
         active = self._active_answers()
         states = {key: item.state for key, item in active.items()}
         reasons = {}

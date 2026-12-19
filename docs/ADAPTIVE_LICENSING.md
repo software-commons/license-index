@@ -36,6 +36,9 @@ to inspect the current example pair of tied leaders without changing
 your answers. A single leading candidate can still have unresolved
 competitors. In that case use two explicit identifiers. The interview
 keeps your answers and checks that neither edition was excluded.
+If both named editions are tied for the lead, Choose explains that exact
+pair in the order you entered it. The JSON `tie_diagnosis.reasons` groups
+the relevant questions by cause. The comparison leaves the ranking unchanged.
 Comparisons identify active mandatory answers and preferences separately.
 Comparing two names for the same edition does not decide which version
 options a project offers.

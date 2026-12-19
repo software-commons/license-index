@@ -1650,6 +1650,36 @@ class SelectionTests(unittest.TestCase):
                     self.assertEqual(record["evaluations"]["copy"]["outcome"],
                                      "supported" if matches else "conditional")
 
+    def test_named_leaders_get_their_own_tie_diagnosis_without_rebuilding_the_full_report(self):
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("copy"), definition("share")),
+            [{"id": key, "name": key, "facts": {
+                "use": "permit" if key != "d" else "prohibit",
+                "copy": "permit" if key == "a" else "prohibit",
+                "share": "permit" if key == "b" else "prohibit"}} for key in "abcd"])
+        session = SelectionSession(snapshot)
+        self.assertNotIn("tie_diagnosis", _compare_remaining(session, ["c", "b"]))
+        session.answer("use", "permit", strength="preference")
+        before = session.checkpoint()
+        result = session.result()
+        self.assertEqual(result["top_evidence_tie_count"], 3)
+        with patch.object(session, "result", side_effect=AssertionError("unneeded recommendation report")):
+            example = _compare_remaining(session, ["tied"])["tie_diagnosis"]
+            self.assertEqual(example["reasons"], result["tie_diagnosis"]["reasons"])
+            for ids in (["c", "b"], ["b", "c"]):
+                pair = _compare_remaining(session, ids)
+                diagnosis = pair["tie_diagnosis"]
+                self.assertEqual([diagnosis["left"], diagnosis["right"]], ids)
+                self.assertEqual(diagnosis["reasons"]["unanswered_difference"], ["share"])
+                self.assertIn("Unanswered topics with different findings: share", _pair_summary(pair))
+                focus = _compare_remaining(session, ids, attribute="share")
+                self.assertEqual(focus["tie_diagnosis"]["reasons"], {"unanswered_difference": ["share"]})
+            self.assertNotIn("tie_diagnosis", _compare_remaining(session, ["b", "b"]))
+            self.assertNotIn("tie_diagnosis", _compare_remaining(session, ["c", "d"]))
+        self.assertEqual(session.checkpoint(), before)
+        self.assertEqual(session.result(), result)
+
     def test_unanswered_tie_previews_replay_real_decisions_and_ignore_skips(self):
         from tools.licensing_cli import _compare_remaining, _pair_summary
         snapshot = KnowledgeSnapshot.from_fixture(

@@ -1088,6 +1088,16 @@ def _choice_notice_lines(row):
 
 def _tie_preview_lines(diagnosis):
     lines = []
+    labels = {"edition_label_only": "Only the edition label differs in the recorded wording",
+              "matching_evaluated_findings": "Matching findings on your answers",
+              "insufficient_evidence": "Insufficient evidence",
+              "scope_or_detail_review": "Check conditions, wording and scope before distinguishing",
+              "unanswered_difference": "Unanswered topics with different findings",
+              "no_preference": "Different findings where you indicated no preference",
+              "outside_active_questions": "Differences outside the active questions",
+              "ranking_review": "Different recorded states at equal rank. Review how your choices were scored"}
+    for cause, keys in diagnosis.get("reasons", {}).items():
+        lines.append(labels[cause] + ": " + ", ".join(keys))
     questions = diagnosis.get("question_previews", [])
     if questions:
         lines.append("These unanswered questions can distinguish the pair. "
@@ -1280,16 +1290,6 @@ def _format_selection(result):
     if result.get("tie_diagnosis"):
         diagnosis = result["tie_diagnosis"]
         lines.append(f"One tied pair: {diagnosis['left']} and {diagnosis['right']}")
-        labels = {"edition_label_only": "Only the edition label differs in the recorded wording",
-                  "matching_evaluated_findings": "Matching findings on your answers",
-                  "insufficient_evidence": "Insufficient evidence",
-                  "scope_or_detail_review": "Check conditions, wording and scope before distinguishing",
-                  "unanswered_difference": "Unanswered topics with different findings",
-                  "no_preference": "Different findings where you indicated no preference",
-                  "outside_active_questions": "Differences outside the active questions",
-                  "ranking_review": "Different recorded states at equal rank. Review how your choices were scored"}
-        for cause, keys in diagnosis["reasons"].items():
-            lines.append(labels[cause] + ": " + ", ".join(keys))
         lines.extend(_tie_preview_lines(diagnosis))
     contrast = result.get("tie_comparison")
     if contrast:
@@ -1946,6 +1946,7 @@ def _pair_summary(pair, *, detailed=False):
     if focused:
         lines.append(f"Showing only {focused}.")
     if "tie_diagnosis" in pair:
+        lines.append("These candidates are tied on the current evidence.")
         lines.extend(_tie_preview_lines(_terminal_safe_data(pair["tie_diagnosis"])))
     field = "sources" if provisional else "facts"
     coverage = {side: {row["attribute_id"] for row in pair["rows"] if row[side][field]}
@@ -2499,17 +2500,19 @@ def compare_command(catalog, args):
 
 
 def _compare_remaining(session, values, *, attribute=None):
-    diagnosis = None
+    remaining, leaders = session.comparison_candidates()
     if tuple(values) == ("tied",):
-        diagnosis = session.result().get("tie_diagnosis")
-        require(diagnosis, "No tied leaders to inspect. Use compare FIRST SECOND for a specific pair.")
-        values = [diagnosis["left"], diagnosis["right"]]
+        values = session.example_tied_pair(leaders)
     require(len(values) == 2, "use: compare FIRST SECOND or compare tied")
     pair = _identified_pair(session, values, attribute=attribute)
     ids = {pair[side]["candidate_id"] for side in ("left", "right")}
-    require(ids <= session.remaining_ids(), "choose two remaining candidates")
-    if diagnosis:
+    require(ids <= remaining, "choose two remaining candidates")
+    if len(ids) == 2 and ids <= {row["id"] for row in leaders}:
+        diagnosis = session._diagnose_tie(pair["left"]["candidate_id"], pair["right"]["candidate_id"],
+                                          leaders, pair=pair if attribute is None else None)
         preview = {side: diagnosis[side] for side in ("left", "right")}
+        reasons = {cause: [key for key in keys if attribute is None or attribute == key]
+                   for cause, keys in diagnosis["reasons"].items()}
         for field in ("conditional_previews", "question_previews", "conditional_questions"):
             items = [p for p in diagnosis.get(field, ())
                      if attribute is None or p.get("action", p)["attribute_id"] == attribute]
@@ -2519,7 +2522,8 @@ def _compare_remaining(session, values, *, attribute=None):
             for field in ("question_limits", "unscored_context"):
                 if field in diagnosis:
                     preview[field] = diagnosis[field]
-        if len(preview) > 2:
+        if attribute is None or len(preview) > 2:
+            preview["reasons"] = {cause: keys for cause, keys in reasons.items() if keys}
             pair["tie_diagnosis"] = preview
     return pair
 
