@@ -432,7 +432,9 @@ class GitHistoryTests(unittest.TestCase):
             report["claims"].append({k: row["claim"][k] for k in ("kind", "id", "revision")})
         self.write(f"{stem}/qualification.json", report)
         with patch("tools.qualification._validate_policy"):
-            with self.assertRaisesRegex(DataError, "policy pin"):
+            from tools.review_evidence import _SINGLE_FILE_POLICY
+            with (patch("tools.qualification.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+                  self.assertRaisesRegex(DataError, "policy pin")):
                 qualified(Catalog(self.root), self.root)
             with (patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
                   patch("tools.qualification._CLAIM_PART_BYTES", cap)):

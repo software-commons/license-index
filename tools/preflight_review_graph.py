@@ -275,7 +275,10 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     inputs = {review._record_path(key) for key in graph.used} | set(graph.artifacts) | {review._ADOPTION}
     evidence = _handoff(current, inputs | fixed)
     budget = sum(evidence[path].size for path in claims)
-    digests = _payload_digests(graph, selected, _CLAIM_PART_BYTES if proposed_parts else None, budget=budget)
+    # Rebuild with the verified policy's layout even when the compiled pin
+    # already selects multipart and no diagnostic override was requested.
+    limit = _CLAIM_PART_BYTES if policy == PROPOSED_PARTS_POLICY else None
+    digests = _payload_digests(graph, selected, limit, budget=budget)
     _check_payload(current, slug, report["artifacts"], digests)
     require(all(current.digest(path) == digest for path, digest in graph.artifacts.items()),
             "wrong selected artifact digest")

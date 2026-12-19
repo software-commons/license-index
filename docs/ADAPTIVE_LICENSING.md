@@ -1925,7 +1925,15 @@ the report. The current rehearsal targets policy commit
 This proposal reads Git blobs in batches with a new process for each
 history check and each independent build. The adopted policy remains
 `ab26f278422772f2d9e5d4dd016407d14372a710`.
-The default check rejects that digest. The diagnostic rebuilds
+The default check follows the policy compiled into the reader. It currently
+rejects the proposal digest. With a matching multipart pin it reconstructs
+numbered claims without a diagnostic flag. A change to the adoption manifest
+alone cannot enable that behavior. The draft bundle also carries a proposal
+revision tag, which the production validator rejects. A migration must align
+the approved bundle, revision tag, compiled reader, adoption manifest and
+both CI workflows before admission.
+
+The diagnostic rebuilds
 each claim with its ordered dependencies from the evidence records and packs
 whole rows into canonical JSON arrays of at most 96 MiB. It checks the resulting
 file names and SHA-256 digests against both the report and the Git tree.

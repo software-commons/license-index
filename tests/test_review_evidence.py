@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError, NoRedirects, decode, encode
 from tools.review_evidence import (
-    _RecordBudget, _fetch_frozen_records, _frozen_inputs, _record_blobs,
+    _RecordBudget, _SINGLE_FILE_POLICY, _fetch_frozen_records, _frozen_inputs, _record_blobs,
     _retrieve_frozen_records, capture_selected_evidence,
 )
 from tools.review_snapshot import REPOSITORY, SnapshotError, _GIT_TIMEOUT, _git, _isolated_git_environment
@@ -36,8 +36,8 @@ def digest(blob):
     return sha256(blob).hexdigest()
 
 
-def fixture(*, reused_execution_for=None):
-    inputs = {"sces/adoption.json": _canonical({"policy": "SCES-1.0", "policy_sha256": POLICY_DIGEST,
+def fixture(*, reused_execution_for=None, policy=POLICY_DIGEST):
+    inputs = {"sces/adoption.json": _canonical({"policy": "SCES-1.0", "policy_sha256": policy,
                                                "mode": "index", "repository": REPOSITORY}),
               SOURCE_ARTIFACT: b"Exact inherited citation bytes.\n"}
 
@@ -90,7 +90,7 @@ def fixture(*, reused_execution_for=None):
             selection["previous_report"] = previous_report
         selection_bytes = _canonical(selection)
         claims_bytes = _canonical([{"claim": selected_row, "dependencies": [selected_dependency]}])
-        report = {**selection, "policy": "SCES-1.0", "policy_sha256": POLICY_DIGEST, "synthetic": False,
+        report = {**selection, "policy": "SCES-1.0", "policy_sha256": policy, "synthetic": False,
                   "repository": REPOSITORY, "selection_sha256": digest(selection_bytes), "verifications": summaries,
                   "artifacts": [{"path": release_path + "claims.json", "sha256": digest(claims_bytes)}],
                   "inputs_sha256": digest(_canonical({path: digest(raw) for path, raw in inputs.items()}))}
@@ -103,7 +103,7 @@ def fixture(*, reused_execution_for=None):
 class ArchivePolicyTests(unittest.TestCase):
     def test_legacy_pin_only_applies_to_an_inherited_single_file_bundle(self):
         from tools.review_evidence import _check_archived_claims, _claim_files, _qualification_identity
-        _, publish = fixture()
+        _, publish = fixture(policy=_SINGLE_FILE_POLICY)
         bundle = publish("1" * 40)
         path = RELEASE + "qualification.json"
         old = decode(bundle[path])
@@ -155,7 +155,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         self.assertNotIn(UNSELECTED, staged)
 
     def test_numbered_claims_survive_successor_withdrawal_and_reactivation(self):
-        inputs, publish = fixture()
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture(policy=_SINGLE_FILE_POLICY)
         original = self.commit(inputs, "freeze single-file policy")
         legacy = publish(original)
         base = self.commit(legacy, "legacy report")
@@ -180,7 +181,9 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
             selection_sha256=digest(current[SELECTION]),
             artifacts=[{"path": name, "sha256": digest(blob)} for name, blob in parts.items()]))
         active = self.commit(current, "numbered release linked to single-file predecessor")
-        with self.assertRaisesRegex(DataError, "multipart policy pin"):
+        with (patch("tools.qualification.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+              patch("tools.review_evidence.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+              self.assertRaisesRegex(DataError, "multipart policy pin")):
             capture_selected_evidence(self.root, active, REPOSITORY, base=base)
         with (patch("tools.review_evidence.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
               patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
@@ -188,6 +191,11 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
             staged = capture_selected_evidence(self.root, active, REPOSITORY, base=base)
             self.assertEqual(staged, {**inputs, **current, path: legacy[path],
                                       RELEASE + "claims.json": legacy[RELEASE + "claims.json"]})
+            with (patch("tools.preflight_review_graph.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+                  patch("tools.preflight_review_graph._CLAIM_PART_BYTES", max(len(first), len(second)))):
+                receipt = inspect(self.root, base, active, check_selection=True)
+                self.assertEqual(receipt["selection"]["claim_files"], 2)
+                self.assertFalse(receipt["selection"]["proposed_parts"])
             link = {"path": report_path, "sha256": digest(current[report_path])}
             advisory = "sces/advisories/numbered.json"
             advice = _canonical(dict(report=link, affected=selection["claims"], reason="Fixture withdrawal",
@@ -265,7 +273,7 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
 
     def test_stream_preflight_proposal_requires_opt_in_and_matching_pins(self):
         from tools.preflight_review_stream import inspect
-        inputs, make_publication = fixture()
+        inputs, make_publication = fixture(policy=_SINGLE_FILE_POLICY)
         path = "sces/adoption.json"
         inputs[path] = _canonical(dict(decode(inputs[path]), policy_sha256=PROPOSED_PARTS_POLICY))
         source = self.commit(inputs, "freeze proposed policy")
@@ -276,7 +284,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         path = RELEASE + "qualification.json"
         report = dict(decode(publication[path]), policy_sha256=PROPOSED_PARTS_POLICY)
         candidate = self.commit({path: _canonical(report)}, "consistent proposed report")
-        with self.assertRaisesRegex(DataError, "foreign or unpinned"):
+        with (patch("tools.preflight_review_graph.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+              self.assertRaisesRegex(DataError, "foreign or unpinned")):
             inspect(self.root, source, candidate, check_selection=True)
         with self.assertRaisesRegex(DataError, "require a selection"):
             inspect(self.root, source, candidate, proposed_parts=True)
