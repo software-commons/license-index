@@ -1321,6 +1321,24 @@ class SelectionSession:
             **({"scope_alternatives": alternatives} if alternatives else {}),
         }
 
+    def rejected_grant_evidence(self, attribute_id):
+        """Resolve rejected offers on the active answer against this exact inventory."""
+        answer = self._active_answers().get(attribute_id)
+        if not answer or not answer.applicability_confirmation:
+            return []
+        offers = []
+        for candidate in self.snapshot.candidates:
+            if candidate.kind != "license" or candidate.state != "active":
+                continue
+            facts = [fact.to_dict() for fact in candidate.facts.get(attribute_id, ())
+                     if _rejected_grant(fact, answer)]
+            if facts:
+                evaluation = _evaluate_one(candidate, answer, include_evidence=False)
+                offers.append({"candidate_id": candidate.id, "name": candidate.name,
+                               "edition": candidate.edition, "facts": facts,
+                               "outcome": evaluation["outcome"], "reason": evaluation["reason"]})
+        return offers
+
     def inspect_profile(self, candidate_id: str):
         """Expose every vocabulary cell for one exact canonical candidate.
 

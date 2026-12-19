@@ -4413,6 +4413,22 @@ def _format_selection_review(review):
         if row["status"] == "different_label":
             lines.append("  The draft decision differs from your Choose answer.")
         links = dict.fromkeys([*row.get("decision_clauses", ()), *row.get("rendered_clauses", ())])
+        for offer in row.get("rejected_grant_evidence", ()):
+            edition = f" ({offer['edition']})" if offer["edition"] else ""
+            lines.append(f"  Existing offer from {offer['name']}{edition} [{offer['candidate_id']}]")
+            lines.append(f"    Choose assessment for this answer [{offer['outcome']}] {offer['reason']}")
+            for fact in offer["facts"]:
+                _append_evaluated_evidence(lines, {**fact, "evaluation_outcome": fact["state"]},
+                                           "Rejected grant")
+        if row.get("rejected_grants"):
+            if links and row["requested"] == "permit":
+                lines.append("  Check whether the linked grant covers the use you need, including "
+                             "its purpose and duration. The same decision label cannot settle that.")
+            elif links:
+                lines.append("  Check the linked wording against the offer you declined. "
+                             "The draft may still grant the same permission.")
+            elif review.get("license_sha256"):
+                lines.append("  No wording is linked to this answer. The effect of the draft remains open.")
         if links:
             lines.append("  Wording in LICENSE — " + ", ".join(links))
     for unit in review.get("draft_evidence", ()):

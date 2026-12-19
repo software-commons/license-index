@@ -214,6 +214,27 @@ class InherentPermissionTests(unittest.TestCase):
         self.assertIn("commercial-offer@1", _format_selection_review(review))
         self.assertEqual(session.checkpoint(), before)
         self.assertEqual(review["decisions"][0]["status"], "open")
+        evidence, = review["decisions"][0]["rejected_grant_evidence"]
+        self.assertEqual(evidence["facts"], [fact.to_dict()])
+        self.assertEqual(evidence["outcome"], "conflict")
+        self.assertIn("Existing offer from Offer (1) [a]", _format_selection_review(review))
+        self.assertIn("Under the offer.", _format_selection_review(review))
+        session.answer("category:usage", "specify")
+        session.answer("usage", "permit")
+        session.answer("category:commercial", "no_preference")
+        session.answer("category:warranty", "no_preference")
+        package = session.package()
+        rendered = session.review_selection(choose)
+        self.assertEqual(rendered["decisions"][0]["rendered_clauses"], ["broad"])
+        self.assertIn("may still grant the same permission", _format_selection_review(rendered))
+        choose.revise("commercial_use", "permit", strength="mandatory",
+                      applicability_confirmation=dict(decision, requested_conditions=[]))
+        required = session.review_selection(choose)
+        self.assertIn("purpose and duration", _format_selection_review(required))
+        self.assertNotIn("may still grant the same permission", _format_selection_review(required))
+        choose.revise("commercial_use", "permit", strength="mandatory")
+        self.assertNotIn("rejected_grant_evidence", session.review_selection(choose)["decisions"][0])
+        self.assertEqual(package, session.package())
 
     def test_choose_review_links_direct_and_inherent_decisions_to_one_rendered_unit(self):
         from tools.selection_engine import SelectionSession

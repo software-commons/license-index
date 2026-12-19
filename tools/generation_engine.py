@@ -1592,6 +1592,7 @@ class GenerationSession:
             rejected = [row for row in terms if row.get("reject_grant")]
             if rejected:
                 wording["rejected_grants"] = deepcopy(rejected)
+                wording["rejected_grant_evidence"] = selection.rejected_grant_evidence(key)
             direct = expressions.get((key, decision), [])
             if direct:
                 wording["decision_clauses"] = direct

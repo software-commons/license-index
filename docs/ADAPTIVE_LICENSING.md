@@ -784,8 +784,14 @@ permission answer. Keep any earlier decisions in the array. Do not add
 `confirmed` or `overlap`. Revising the answer clears these decisions unless
 you explicitly resubmit valid records. When you pass the saved result to
 Generate with `--from-choose`, its selection review lists `rejected_grants`
-on the relevant decisions. Check the draft language separately. A
-rejection never inserts a restriction into a new draft.
+on the relevant decisions. The accompanying `rejected_grant_evidence`
+identifies each matching edition and its exact findings, scope,
+conditions, limits and sources. The Choose outcome applies to that
+answer. Another finding can keep the edition under consideration.
+Compare the declined offer with the linked passages in `LICENSE`,
+including permissions granted by broader clauses. An unlinked answer
+leaves the effect open. A rejection never inserts a restriction into
+a new draft.
 
 The JSON assessment exposes `pending_term_reviews` with the requested
 state, each opposing claim and its scope, and any overlap to check against
