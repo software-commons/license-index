@@ -195,18 +195,24 @@ def _additional_permissions(effects, choices):
     return extra
 
 
+def _search_disclosures(extra, decisions):
+    return {"additional_permissions": [
+        {"attribute_id": key, "rendered_permission": "permit", "effect_ids": extra[key],
+         "searched": key in decisions} for key in sorted(extra)]} if extra else {}
+
+
 def _draft_comparison_candidates(snapshot, spec, *, attributes=None, effects=()):
     """Find editions worth inspecting, without creating an equivalence record."""
     _check(snapshot.revision == spec["knowledge_revision"],
             "draft and search use different knowledge releases")
     choices = _draft_comparison_choices(spec, snapshot.definitions)
+    extra = _additional_permissions(effects, {r["attribute"] for r in choices})
     if attributes is not None:
         _check(isinstance(attributes, (list, tuple)) and attributes
                and all(isinstance(key, str) and key for key in attributes)
                and len(set(attributes)) == len(attributes),
                "choose one or more distinct draft attributes")
         selected = set(attributes)
-        extra = _additional_permissions(effects, {r["attribute"] for r in choices})
         omitted = sorted(r["attribute"] for r in choices if r["attribute"] not in selected)
         choices = [r for r in choices if r["attribute"] in selected]
         choices.extend({"attribute": key, "decision": "permit", "parameters": {}}
@@ -232,17 +238,20 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None, effects=())
             continue
         unmatched = {key: dims for key in sorted(decisions)
                      if (dims := _unmatched_draft_dimensions(candidate.facts[key], spec.get("context", {})))}
+        # Preserve the author's search. A broad grant may also cover
+        # skipped topics, which are separate checks on the rendered text.
+        checks = {key: _label_bucket(candidate.facts.get(key, ()), "permit")
+                  for key in sorted(extra) if attributes is None}
         rows.append({"id": candidate.id, "name": candidate.name,
+                     **({"included_permission_labels": checks} if checks else {}),
                      **({"unmatched_draft_dimensions": unmatched} if unmatched else {}),
                      "check_context": sorted({dim for key in decisions
                                               for dim in _required_context(candidate.facts[key][0])}),
                      "check_conditions": sorted(key for key in decisions
                                                 if candidate.facts[key][0].conditions)})
+    disclosures = _search_disclosures(extra, decisions)
     if attributes is not None:
-        return {"attributes": sorted(decisions), "outside_search": omitted,
-                **({"additional_permissions": [
-                    {"attribute_id": key, "rendered_permission": "permit", "effect_ids": extra[key],
-                     "searched": key in selected} for key in sorted(extra)]} if extra else {}),
+        return {"attributes": sorted(decisions), "outside_search": omitted, **disclosures,
                 **({"search_gaps": _draft_search_gaps(snapshot, choices)} if not rows else {}),
                 "knowledge_revision": snapshot.revision,
                 "knowledge_qualification": snapshot.qualification,
@@ -252,7 +261,7 @@ def _draft_comparison_candidates(snapshot, spec, *, attributes=None, effects=())
                         "This search does not establish equivalence, suitability or reuse rights."}
     if not rows:
         return None
-    return {"attributes": sorted(decisions),
+    return {"attributes": sorted(decisions), **disclosures,
             "profiles": sorted(rows, key=lambda r: (r["name"].casefold(), r["id"])),
             "note": "Only the recorded labels for your explicit choices agree. Check scope, "
                     "conditions, other provisions and unanswered questions before choosing. "
@@ -1627,13 +1636,23 @@ class GenerationSession:
 
     def comparison_candidates(self):
         """Find editions for inspection without changing answers or claiming equivalence."""
-        return _draft_comparison_candidates(self._comparison_snapshot(), self.specification())
+        return self._comparison_candidates(self.package())
+
+    def _comparison_candidates(self, package):
+        return _draft_comparison_candidates(self._comparison_snapshot(), package["license.json"],
+                                            effects=self._rendered_effects(package))
 
     def comparison_gaps(self):
         """Report label coverage and any combination that needs separate inspection."""
+        return self._comparison_gaps(self.package())
+
+    def _comparison_gaps(self, package):
         snapshot = self._comparison_snapshot()
-        choices = _draft_comparison_choices(self.specification(), snapshot.definitions)
-        return _draft_search_gaps(snapshot, choices) if choices else None
+        choices = _draft_comparison_choices(package["license.json"], snapshot.definitions)
+        if not choices:
+            return None
+        extra = _additional_permissions(self._rendered_effects(package), {r["attribute"] for r in choices})
+        return {**_draft_search_gaps(snapshot, choices), **_search_disclosures(extra, ())}
 
     def find_terms(self, attributes):
         """Limit inspection to named choices without relaxing the draft itself."""

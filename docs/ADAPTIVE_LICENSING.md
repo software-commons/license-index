@@ -929,6 +929,15 @@ The search checks the `permit` label only. In `term_search.additional_permission
 links each to its disclosure in `review.json`. These permissions remain
 separate from your answers. An unfinished draft supplies no such labels.
 
+The default `profiles` search still filters by your explicit choices. After
+rendering, `comparison_candidates.additional_permissions` lists extra grants
+and each profile's `included_permission_labels` checks them separately. For
+example, an edition can share your general use label and have a different
+commercial use label. Check that edition with `compare CANONICAL_ID` to see
+the evidence and conditions. Even identical labels can cover different uses.
+When no edition matches, `comparison_gaps.additional_permissions` keeps the
+extra grants visible without counting them as requests.
+
 When no profile matches, use `profiles` to inspect coverage. The JSON
 `comparison_gaps` report separates conditions requiring direct review
 from labels that can be counted. An empty focused search includes the

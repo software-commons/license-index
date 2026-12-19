@@ -4083,10 +4083,21 @@ def _show_generation_question(question, session):
             _print_line("     " + consequence)
 
 
+def _included_search_lines(view, interactive):
+    keys = [row["attribute_id"] for row in view.get("additional_permissions", ())]
+    if not keys:
+        return []
+    command = "terms " if interactive else "--find-terms "
+    return ["The draft grant also covers " + ", ".join(key.replace("_", " ") for key in keys)
+            + ". These permissions did not filter the default profile search.",
+            "Inspect their permission labels separately with '" + command + " ".join(keys) + "'."]
+
+
 def _format_search_gaps(report, *, interactive=False):
     view = _terminal_safe_data(report)
     lines = [f"Search coverage across {view['active_editions']} active editions "
              f"[{view['knowledge_qualification']}]", view["note"]]
+    lines.extend(_included_search_lines(view, interactive))
     if view["manual_review"]:
         lines.append("Compare conditions or parameters directly for "
                      + ", ".join(view["manual_review"]) + ".")
@@ -4125,6 +4136,8 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
     lines = [f"Existing licenses to inspect ({len(rows)}, alphabetical)",
              view["note"]]
     command = "profiles"
+    if "outside_search" not in view:
+        lines.extend(_included_search_lines(view, interactive))
     if "outside_search" in view:
         command = "terms"
         lines.append("Checked only " + ", ".join(view["attributes"])
@@ -4159,6 +4172,12 @@ def _format_draft_candidates(report, *, interactive=False, page=1):
         shared = None
     for row in visible:
         lines.append(f"  {row['name']} [{row['id']}]")
+        for attribute, bucket in row.get("included_permission_labels", {}).items():
+            detail = {"matching": "same permit label, check scope and conditions",
+                      "other_label": "different label, compare the terms",
+                      "missing": "no finding", "multiple": "multiple findings, check scope",
+                      "unresolved": "unresolved", "not_addressed": "no express treatment"}[bucket]
+            lines.append(f"    {attribute.replace('_', ' ')} — {detail}")
         unmatched = row.get("unmatched_draft_dimensions", {})
         if unmatched and not shared:
             lines.append("    " + scope_warning(unmatched))
@@ -4728,7 +4747,8 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 if not re.fullmatch(r"[1-9][0-9]{0,8}", number):
                     _print_line("Use 'profiles' or enter a positive page number after 'profiles'.")
                     return True
-                matches = session.comparison_candidates()
+                preview = session.package()
+                matches = session._comparison_candidates(preview)
                 page = int(number)
                 if matches and page > (len(matches["profiles"]) + 4) // 5:
                     _print_line("No such page. Type 'profiles' to see the first page.")
@@ -4736,7 +4756,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     for line in _format_draft_candidates(matches, interactive=True, page=page).split("\n"):
                         _print_line(line)
                 else:
-                    gaps = session.comparison_gaps()
+                    gaps = session._comparison_gaps(preview)
                     if gaps:
                         for line in _format_search_gaps(gaps, interactive=True).split("\n"):
                             _print_line(line)
@@ -4968,11 +4988,11 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
     if selection is not None:
         result["selection_review"] = session._review_selection(selection, package)
-    candidates = session.comparison_candidates()
+    candidates = session._comparison_candidates(package)
     if candidates:
         result["comparison_candidates"] = candidates
     elif getattr(args, "find_terms", None) is None:
-        gaps = session.comparison_gaps()
+        gaps = session._comparison_gaps(package)
         if gaps:
             result["comparison_gaps"] = gaps
     if getattr(args, "find_terms", None) is not None:

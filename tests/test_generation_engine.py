@@ -319,6 +319,23 @@ class InherentPermissionTests(unittest.TestCase):
         current.answer("category:commercial", "no_preference")
         current.answer("category:warranty", "no_preference")
         before = current.package()
+        suggestions = current.comparison_candidates()
+        self.assertEqual(suggestions["attributes"], ["usage"])
+        self.assertEqual([(r["id"], r["included_permission_labels"]) for r in suggestions["profiles"]],
+                         [("a", {"commercial_use": "matching"}), ("b", {"commercial_use": "other_label"})])
+        self.assertEqual(suggestions["additional_permissions"],
+                         current.find_terms(["usage"])["additional_permissions"])
+        display = _format_draft_candidates(suggestions, interactive=True)
+        self.assertIn("terms commercial_use", display)
+        self.assertIn("same permit label", display)
+        self.assertIn("different label", display)
+        self.assertIn("commercial use", display)
+        self.assertIn("did not filter the default profile search", display)
+        from tools.licensing_cli import _format_search_gaps
+        gaps = current.comparison_gaps()
+        self.assertEqual(gaps["additional_permissions"], suggestions["additional_permissions"])
+        self.assertNotIn("commercial_use", gaps["label_counts"])
+        self.assertIn("--find-terms commercial_use", _format_search_gaps(gaps))
         for labels in (["commercial_use"], ["usage", "commercial_use"], ["usage"]):
             result = current.find_terms(labels)
             searched = "commercial_use" in labels
@@ -334,6 +351,8 @@ class InherentPermissionTests(unittest.TestCase):
         current.revise("category:commercial", "specify")
         current.answer("commercial_use", "permit")
         self.assertNotIn("additional_permissions", current.find_terms(["commercial_use"]))
+        self.assertNotIn("additional_permissions", current.comparison_candidates())
+        self.assertNotIn("additional_permissions", current.comparison_gaps())
 
     def test_compare_rendered_permission_without_inventing_an_answer(self):
         from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
