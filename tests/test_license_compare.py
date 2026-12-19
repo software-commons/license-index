@@ -386,6 +386,25 @@ class CompareTests(TestCase):
             self.assertEqual(text.count("Check --attribute carry_notice_attributions"), 2)
             self.assertNotIn("Separate credits", _pair_summary(_identified_pair(session, ids, attribute=keys[0])))
 
+    def test_scope_limits_follow_the_correct_party_without_repeating_general_caveats(self):
+        keys = ("network_source_offer", "mark_changes", "reciprocity_file")
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("require", "explicit_absence", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": "a", "name": "First", "facts": {key: {
+                "state": "require", "statement": "A term applies.",
+                "conditions": ["When shared."],
+                "limitations": ["General caveat.", "Limited to " + key + "."]} for key in keys}},
+            {"id": "b", "name": "Second", "facts": dict.fromkeys(keys, "not_addressed")}])
+        for ids in (("a", "b"), ("b", "a")):
+            pair = SelectionSession(snapshot).compare_profiles(*ids)
+            text = _pair_summary(pair)
+            for key in keys:
+                self.assertEqual(text.count("Limited to " + key + "."), 1)
+            self.assertIn("When shared.", text)
+            self.assertNotIn("General caveat.", text)
+            self.assertIn("General caveat.", _pair_summary(pair, detailed=True))
+
     def test_summary_keeps_related_limits_without_expanding_a_focused_query(self):
         keys = ("reciprocity_file", "reciprocity_work", "reinstatement_after_cure", "termination_for_breach")
         definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,

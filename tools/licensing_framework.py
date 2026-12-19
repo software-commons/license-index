@@ -774,6 +774,7 @@ class KnowledgeSnapshot:
                         applicability=value.get("applicability", {}),
                         scope=value.get("scope", {}),
                         statement=value.get("statement", "Synthetic fixture"),
+                        limitations=tuple(value.get("limitations", ())),
                         projection=value.get("projection", {}),
                     )
                     for value in values

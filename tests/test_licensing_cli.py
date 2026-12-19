@@ -3062,6 +3062,8 @@ class LicensingCliTests(unittest.TestCase):
             self.assertEqual(view["decisions"], [cells["reinstatement_after_cure"]])
             self.assertEqual(view["total_decisions"], len(complete))
             self.assertIn("Showing reinstatement_after_cure only", text)
+            self.assertIn("Intent only. No license text was generated.", text)
+            self.assertNotIn("cover the whole package", text)
             focused.compare_attribute = "unknown"
             with self.assertRaisesRegex(DataError, "no explicit active"):
                 generate_command(SimpleNamespace(root=ROOT), focused)

@@ -1632,6 +1632,14 @@ def _pair_summary(pair, *, detailed=False):
 
     rows = sorted(pair["rows"], key=order)
     by_topic = {r["attribute_id"]: r for r in rows}
+    # Keep short, topic-specific scope limits next to the findings they
+    # qualify. Repeated profile-wide caveats remain in the detailed view.
+    limit_counts = {}
+    if not detailed and not provisional:
+        for side in ("left", "right"):
+            limit_counts[side] = Counter(
+                limit for item in rows
+                for limit in {value for f in item[side]["facts"] for value in f.get("limitations", ())})
     shown_terms = {}
     related_shown = set()
     scope_warning = False
@@ -1718,8 +1726,12 @@ def _pair_summary(pair, *, detailed=False):
                                "inapplicable": " (outside scope)"}.get(fact["state"], "")
                     lines.append(f"  {name}{caution} — {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
-                    if (key in {"copyright_grant", "redistribute_binary", "reciprocity_file",
-                                "termination_for_breach"}
+                    shown_conditions = ()
+                    scoped_term = (key in {"network_source_offer", "mark_changes", "reciprocity_file"}
+                                   and fact["state"] in {"permit", "require", "prohibit", "conditional",
+                                                         "explicit_absence"})
+                    if (scoped_term or key in {"copyright_grant", "redistribute_binary", "reciprocity_file",
+                                               "termination_for_breach"}
                             or row.get("comparison") == "different_conditions"):
                         terms = tuple(term for term in fact["conditions"] if term not in fact["statement"])
                         if (row.get("comparison") == "different_conditions"
@@ -1735,6 +1747,15 @@ def _pair_summary(pair, *, detailed=False):
                             else:
                                 lines.append("    Conditions: " + " ".join(terms))
                                 shown_terms[side, terms] = key.replace("_", " ")
+                            shown_conditions = terms
+                    if scoped_term:
+                        limits = [value for value in fact.get("limitations", ())
+                                  if limit_counts[side][value] == 1 and value not in fact["statement"]
+                                  and value not in shown_conditions]
+                        if limits and sum(map(len, limits)) <= 480:
+                            lines.append("    Limits: " + " ".join(limits))
+                        elif limits:
+                            lines.append(f"    Check --detailed --attribute {key} for the limits on this finding.")
                 if not detailed and not provisional and len(cell["facts"]) == 1:
                     related = {"provide_license_text_with_copies": "carry_notice_attributions",
                                "preserve_copyright_notice": "carry_notice_attributions",
@@ -3067,8 +3088,10 @@ def _format_generation_profile(comparison):
         lines.append(f"Showing the additional permission for {view['focused_attribute']}. "
                      "The draft evidence and grant effects cover the whole package.")
     elif "focused_attribute" in view:
-        lines.append(f"Showing {view['focused_attribute']} only, one of {view['total_decisions']} decisions. "
-                     "The draft evidence and grant effects cover the whole package.")
+        coverage = (" The draft evidence and grant effects cover the whole package."
+                    if view.get("license_sha256") else "")
+        lines.append(f"Showing {view['focused_attribute']} only, one of {view['total_decisions']} decisions."
+                     + coverage)
     elif view["decisions"] and "draft_scope_comparison" in view["decisions"][0]:
         counts = Counter(row["draft_scope_comparison"] for row in view["decisions"])
         lines.append("In the draft scope: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
@@ -3138,7 +3161,7 @@ def _format_generation_profile(comparison):
                     lines.append(f"    {label}: {ref['id']}@{ref['revision']}")
             for field in ("scope", "applicability", "conditions", "limitations"):
                 if fact.get(field):
-                    lines.append("    " + field + ": " + json.dumps(fact[field], ensure_ascii=False))
+                    lines.append("    " + field + ": " + json.dumps(fact[field], ensure_ascii=False, sort_keys=True))
     return "\n".join(lines)
 
 
