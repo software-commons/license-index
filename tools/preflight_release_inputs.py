@@ -16,6 +16,29 @@ from tools.qualification import _bind_payload, _blob_hash, _canonical, _claim_ke
 from tools.records import Catalog, DataError, decode, encode, local_path, require
 
 
+def inherited_encoding_issues(previous, selection):
+    """Detect exact UTF-8 to Windows-1252 recoding of inherited report text."""
+    issues = []
+    for field in ("scope", "exclusions", "limitations"):
+        if field not in previous or field not in selection:
+            continue
+        old, current = previous[field], selection[field]
+        items = [old] if field == "scope" else old
+        for index, original in enumerate(items):
+            if original.isascii():
+                continue
+            try:
+                damaged = original.encode("utf-8").decode("cp1252")
+            except UnicodeDecodeError:
+                continue
+            if field == "scope":
+                if current.startswith(damaged) and not current.startswith(original):
+                    issues.append("inherited-encoding:scope")
+            elif damaged in current and damaged not in old:
+                issues.append(f"inherited-encoding:{field}[{index}]")
+    return issues
+
+
 def clause_reference_issues(library, entities, selection):
     """Report all direct reference gaps before building the proposed selection."""
     from tools.clause_library import ClauseError, _check_identity_scope
@@ -120,6 +143,17 @@ def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
         issues.append("coverage-live-ledger")
     base = _git(root, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
     head = _git(root, "rev-parse", "--verify", "--end-of-options", head + "^{commit}").decode().strip()
+    prior = publication.get("previous_report")
+    if prior:
+        path = prior["path"]
+        require(path.startswith("sces/releases/") and path.endswith("/qualification.json")
+                and len(path.split("/")) == 4 and path.split("/")[2] not in {"", ".", ".."},
+                "invalid prior qualification path")
+        previous = _git(root, "cat-file", "blob", f"{head}:{path}")
+        if sha256(previous).hexdigest() != prior["sha256"]:
+            issues.append("previous-report-digest")
+        else:
+            issues.extend(inherited_encoding_issues(decode(previous), publication))
     checked = []
     for commit in _git(root, "rev-list", "--reverse", f"{base}..{head}").decode().splitlines():
         # Compare Git object IDs after checking the live SHA-256 digests once.

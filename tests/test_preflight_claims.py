@@ -66,6 +66,19 @@ class HistoricalPayloadTests(TestCase):
 
 
 class ClaimInputsTests(TestCase):
+    def test_inherited_encoding_drift_is_distinct_from_edits_and_new_terms(self):
+        from tools.preflight_release_inputs import inherited_encoding_issues
+
+        previous = {"scope": "Example café", "exclusions": ["A–B", "ASCII"], "limitations": ["©"]}
+        self.assertEqual(inherited_encoding_issues(previous, {
+            "scope": "Example café plus additions", "exclusions": ["ASCII", "A–B"],
+            "limitations": ["Revised ©", "Example Ã"]}), [])
+        damaged = {"scope": "Example cafÃ© plus additions", "exclusions": ["ASCII", "Aâ€“B"],
+                   "limitations": ["Â©"]}
+        self.assertEqual(inherited_encoding_issues(previous, damaged),
+                         ["inherited-encoding:scope", "inherited-encoding:exclusions[0]",
+                          "inherited-encoding:limitations[0]"])
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
