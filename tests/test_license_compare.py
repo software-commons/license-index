@@ -7,13 +7,47 @@ from unittest.mock import patch
 
 from tools.index import execute, parser
 from tools.benchmark_compare import check_population
-from tools.licensing_cli import _comparison_passages, _legal_view, _pair_summary
+from tools.licensing_cli import _comparison_passages, _identified_pair, _legal_view, _pair_summary
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import Catalog, DataError, ROOT, encode
 from tools.selection_engine import SelectionSession
 
 
 class CompareTests(TestCase):
+    def test_reference_identity_and_evidence_controls(self):
+        definition = AttributeDefinition("use", "example", "Use the paper?", 1,
+                                         ("permit", "prohibit", "no_preference"))
+
+        def session(red, blue):
+            return SelectionSession(KnowledgeSnapshot.from_fixture((definition,), [
+                {"id": "R", "identifiers": ["RedAlias"], "name": "Red", "facts": red},
+                {"id": "B", "name": "Blue", "facts": blue}]))
+
+        grant = {"use": {"state": "permit", "statement": "You may use the paper."}}
+        # The registry has one record per edition. Compare identity both
+        # before and after evidence becomes available, never across snapshots.
+        for facts in ({}, grant):
+            for other in ("R", "RedAlias"):
+                pair = _identified_pair(session(facts, {}), ["R", other])
+                self.assertTrue(pair["same_edition"])
+                self.assertIn("same edition", _pair_summary(pair))
+                self.assertEqual(pair["classifications"],
+                                 {"equivalent_findings" if facts else "insufficient_evidence": 1})
+        empty = session({}, {}).compare_profiles("R", "B")
+        self.assertEqual(empty["classifications"], {"insufficient_evidence": 1})
+        self.assertIn("insufficient", _pair_summary(empty))
+        def unresolved(condition):
+            return {"use": {"state": "unresolved", "conditions": [condition],
+                            "statement": "You may use the paper if " + condition + " holds."}}
+        unknown = session(unresolved("A"), unresolved("B")).compare_profiles("R", "B")
+        self.assertEqual(unknown["classifications"], {"unresolved": 1})
+        for condition in ("A", "B"):
+            self.assertIn(condition + " holds.", _pair_summary(unknown, detailed=True))
+        silent = session({"use": "not_addressed"}, grant).compare_profiles("R", "B")
+        self.assertEqual(silent["classifications"], {"textual_treatment": 1})
+        self.assertIn("You may use the paper.", _pair_summary(silent))
+        self.assertNotIn("prohibit", _pair_summary(silent))
+
     def setUp(self):
         definitions = tuple(AttributeDefinition(k, "example", k + "?", 1,
                             ("permit", "prohibit", "no_preference"))

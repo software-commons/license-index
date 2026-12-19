@@ -1236,6 +1236,12 @@ class GenerationSession:
         provenance = package["provenance.json"]
         report.update(draft_status=package["status"], license_sha256=provenance["license_sha256"],
                       comparison_basis="rendered_specification" if rendered else "intent_only")
+        report["draft_evidence"] = [
+            {key: deepcopy(clause[key]) for key in ("id", "version", "rendered_sha256", "qualifications")}
+            for clause in provenance["clauses"] if rendered]
+        report["effect_limit"] = (
+            "The comparison tests your choices against existing terms. It does not establish "
+            "the legal effect of the draft or whether it can replace the existing license.")
         for row in report["decisions"]:
             key, state = row["attribute_id"], row["draft_decision"]
             condition = row["draft_parameters"].get("condition")

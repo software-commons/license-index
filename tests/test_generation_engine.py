@@ -373,6 +373,48 @@ class InherentPermissionTests(unittest.TestCase):
             validate_generated_package(pkg, ROOT, library=current.library)
 
 class GenerationCoverageTests(unittest.TestCase):
+    def test_reference_rendered_permission_incomplete_intent_and_overlapping_labels(self):
+        definition = AttributeDefinition("usage", "usage", "Use the paper?", 1,
+                                         ("permit", "conditional", "prohibit", "no_preference"))
+        def compare(state, statement, decision, *, activity=None):
+            context = {"material": "paper"}
+            scope = dict(context)
+            if activity:
+                context["activity"] = "research"
+                scope["activity"] = activity
+            snapshot = KnowledgeSnapshot.from_fixture((definition,), [{
+                "id": "R", "name": "Red", "facts": {"usage": {
+                    "state": state, "statement": statement, "applicability": scope}}}], revision=REVISION)
+            wording = "You may use the paper for research." if activity else "You may use the paper."
+            catalog = ClauseLibrary({
+                "schema_version": "1.0.0", "knowledge_revision": REVISION,
+                "clauses": [{**clause("paper-grant", wording, [("usage", "permit")]),
+                             "applicability": context}],
+                "rules": [], "equivalences": []}, selected_claims=SELECTED, synthetic=True)
+            current = GenerationSession(snapshot, catalog, context=context, allow_synthetic=True)
+            current.answer("category:usage", "specify")
+            current.answer("usage", decision)
+            report = current.compare_profile("R")
+            row, = report["decisions"]
+            self.assertIn("does not establish", report["effect_limit"])
+            self.assertEqual(row["facts"][0]["statement"], statement)
+            if decision == "permit":
+                self.assertEqual(current.package()["LICENSE"].strip(), wording)
+                self.assertEqual(row["rendered_clauses"], ["paper-grant"])
+            else:
+                self.assertIsNone(current.package()["LICENSE"])
+                self.assertEqual(report["comparison_basis"], "intent_only")
+                self.assertFalse(row["rendered_clauses"])
+            return row
+
+        denial = "You may not use the paper."
+        self.assertEqual(compare("prohibit", denial, "permit")["draft_scope_comparison"], "conflict")
+        incomplete = compare("prohibit", denial, "conditional")
+        self.assertNotEqual(incomplete["draft_scope_comparison"], "supported")
+        overlap = compare("permit", "You may use the paper for teaching.", "permit", activity="teaching")
+        self.assertEqual(overlap["draft_scope_comparison"], "unknown")
+        self.assertEqual(overlap["unmatched_draft_dimensions"], ["activity"])
+
     def test_comparison_rechecks_exact_draft_scope_on_revision(self):
         snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
             {"id": "one", "name": "One", "facts": {
@@ -408,6 +450,7 @@ class GenerationCoverageTests(unittest.TestCase):
         report = current.compare_profile("two")
         self.assertEqual(report["decisions"][0]["facts"][0]["state"], "prohibit")
         self.assertEqual(report["comparison_basis"], "intent_only")
+        self.assertEqual(report["draft_evidence"], [])
         self.assertEqual(report["decisions"][0]["comparison"], "conflict")
         self.assertEqual(report["decisions"][0]["rendered_clauses"], [])
         self.assertEqual(current.state(), before)
@@ -415,6 +458,10 @@ class GenerationCoverageTests(unittest.TestCase):
         current.answer("category:warranty", "no_preference")
         draft = current.compare_profile("one")
         self.assertEqual(draft["comparison_basis"], "rendered_specification")
+        unit, = draft["draft_evidence"]
+        self.assertEqual(unit["rendered_sha256"], sha256(current.package()["LICENSE"].rstrip().encode()).hexdigest())
+        self.assertEqual(unit["qualifications"]["meaning"], MEANING)
+        self.assertIn("legal effect", draft["effect_limit"])
         self.assertEqual(draft["decisions"][0]["comparison"], "supported")
         self.assertEqual(draft["decisions"][0]["rendered_clauses"], ["usage-grant"])
         current.revise("usage", "prohibit")

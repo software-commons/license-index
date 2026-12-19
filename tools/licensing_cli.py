@@ -2521,6 +2521,10 @@ def _format_generation_profile(comparison):
     else:
         lines.append("Intent only. No license text was generated.")
     lines.append("A match compares recorded terms. It does not establish legal equivalence or compliance.")
+    if view.get("effect_limit"):
+        lines.append(view["effect_limit"])
+    for unit in view.get("draft_evidence", ()):
+        lines.append(f"  Rendered clause {unit['id']}@{unit['version']} SHA-256 {unit['rendered_sha256']}")
     for effect in view.get("inherent_effects", ()):
         lines.append("Additional effect of the generated grant: " + effect["message"])
     lines.extend(_text_option_lines(view))
