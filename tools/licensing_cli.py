@@ -53,16 +53,18 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None)
 
 def load_knowledge(catalog, policy):
     """Load checked local SCES data or an integrity-checked offline projection."""
-    definitions = load_definitions(catalog.root / DEFINITIONS)
     if policy is not None:
-        from .distribution import qualified_export, validate
+        from .distribution import _projection_inputs, qualified_export, validate
         report, claims = validate(catalog, policy=policy)
         require(report, "no active SCES-qualified release")
         export = qualified_export(catalog, report, claims)
-        bindings = load_attribute_bindings(catalog.root / BINDINGS, report["release"])
+        inputs = _projection_inputs(catalog.root, report)
+        definitions = load_definitions(inputs[DEFINITIONS])
+        bindings = load_attribute_bindings(inputs[BINDINGS], report["release"])
         return KnowledgeSnapshot.from_qualified_export(
             export, definitions, validated=True, bindings=bindings,
             bindings_reviewed=True), {
+            "questions": inputs[DEFINITIONS], "clauses": inputs["licensing/clauses/v1.json"],
             "release": report, "claims": claims, "entities": export["entities"],
         }
     snapshot_path = catalog.root / ARCHIVED_SNAPSHOT
@@ -70,6 +72,8 @@ def load_knowledge(catalog, policy):
     require(snapshot_path.is_file() and manifest_path.is_file(),
             "active publication requires --policy with the pinned SCES checkout; "
             "offline bundles need a checked qualified snapshot")
+    questions = (catalog.root / DEFINITIONS).read_bytes()
+    bindings_raw = (catalog.root / BINDINGS).read_bytes()
     raw = snapshot_path.read_bytes()
     claims_raw = (catalog.root / ARCHIVED_CLAIMS).read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -82,18 +86,20 @@ def load_knowledge(catalog, policy):
             and manifest.get("sha256") == sha256(raw).hexdigest()
             and manifest.get("selected_claims_sha256") == sha256(claims_raw).hexdigest()
             and manifest.get("definitions_sha256")
-            == sha256((catalog.root / DEFINITIONS).read_bytes()).hexdigest()
+            == sha256(questions).hexdigest()
             and manifest.get("bindings_sha256")
-            == sha256((catalog.root / BINDINGS).read_bytes()).hexdigest(),
+            == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
     snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
-    load_attribute_bindings(catalog.root / BINDINGS, snapshot.revision)
+    definitions = load_definitions(questions)
+    load_attribute_bindings(bindings_raw, snapshot.revision)
     require(snapshot.qualification == "selected-sces" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions
             and isinstance(json.loads(claims_raw), list),
             "offline qualified snapshot release mismatch")
-    return snapshot, {"release": {"release": snapshot.revision},
+    return snapshot, {"questions": questions, "clauses": clause_bytes,
+                      "release": {"release": snapshot.revision},
                       "claims": json.loads(claims_raw), "entities": entities}
 
 
@@ -143,7 +149,7 @@ def _present_question(question, count):
         label = question.get("option_labels", {}).get(
             option, _DEFAULT_OPTION_LABELS.get(option, option.replace("_", " ")))
         consequence = question.get("consequences", {}).get(option)
-        _print_line(f"  {number}. {label}" + (f" — {consequence}" if consequence else ""))
+        _print_line(f"  {number}. {label}" + (f" â€” {consequence}" if consequence else ""))
 
 
 def _format_selection(result):
@@ -171,7 +177,7 @@ def _format_selection(result):
         for attribute_id, evaluation in recommended["evaluations"].items():
             if evaluation["outcome"] == "skipped":
                 continue
-            lines.append(f"{attribute_id}: {evaluation['outcome']} — {evaluation['reason']}")
+            lines.append(f"{attribute_id}: {evaluation['outcome']} â€” {evaluation['reason']}")
             for evidence in evaluation["evidence"]:
                 claim = evidence.get("claim") or {}
                 lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}: "
@@ -186,7 +192,7 @@ def _format_selection(result):
         for attribute_id, facts in remaining_terms.items():
             for fact in facts:
                 claim = fact.get("claim") or {}
-                lines.append(f"Other selected term, {attribute_id}: {fact['state']} — "
+                lines.append(f"Other selected term, {attribute_id}: {fact['state']} â€” "
                              + fact.get("statement", ""))
                 lines.append(f"  Selected SCES {claim.get('id', 'unknown')}@{claim.get('revision', '?')}")
                 for condition in fact.get("conditions", ()):
@@ -325,12 +331,12 @@ def generate_command(catalog, args):
     from .generation_engine import GenerationSession
     from .clause_library import ClauseLibrary
     snapshot, provenance = load_knowledge(catalog, args.policy)
-    library_data = json.loads((catalog.root / "licensing/clauses/v1.json").read_text(encoding="utf-8"))
+    library_data = json.loads(provenance["clauses"])
     library = ClauseLibrary(library_data, selected_claims=provenance["claims"],
                             eligible_entities=provenance.get("entities", ()))
     session = GenerationSession(
         snapshot, library,
-        category_prompts=load_category_prompts(catalog.root / DEFINITIONS),
+        category_prompts=load_category_prompts(provenance["questions"]),
     )
     for action in _answer_actions(args.answers):
         require(isinstance(action, dict), "answer action must be an object")

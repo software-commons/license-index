@@ -1139,6 +1139,23 @@ def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_a
     return result
 
 
+_QUESTIONS = "licensing/attributes/v1.json"
+_BINDINGS = "licensing/attribute-bindings/v1.json"
+_CLAUSES = "licensing/clauses/v1.json"
+
+
+def _projection_inputs(root, report):
+    """Pin parsing, archive bytes and manifest digests to one checked capture."""
+    names = (_QUESTIONS, _BINDINGS, _CLAUSES)
+    current = {name: _exact_file(root / name) for name in names}
+    if report is not None:
+        blobs = _git_blobs(root, report["source_commit"], *names)
+        for name in names:
+            require(name in blobs and current[name] == _git(root, "cat-file", "blob", blobs[name]),
+                    f"{name} differs from the frozen qualified source")
+    return current
+
+
 def validate_licensing_inputs(catalog, report, claims):
     """Check versioned engine knowledge without promoting provisional research."""
     from .clause_library import ClauseLibrary
@@ -1155,26 +1172,21 @@ def validate_licensing_inputs(catalog, report, claims):
         return {"attributes": 0, "clauses": 0, "composition_rules": 0}
     require(definitions_path.is_file() and library_path.is_file() and bindings_path.is_file(),
             "licensing question and clause catalogs are required")
-    definitions = load_definitions(definitions_path)
-    load_category_prompts(definitions_path)
-    library = ClauseLibrary(read(library_path), selected_claims=claims,
+    inputs = _projection_inputs(catalog.root, report)
+    definitions = load_definitions(inputs[_QUESTIONS])
+    load_category_prompts(inputs[_QUESTIONS])
+    library = ClauseLibrary(decode(inputs[_CLAUSES]), selected_claims=claims,
                             eligible_entities=(qualified_export(catalog, report, claims)["entities"]
                                                if report is not None else ()))
     if report is not None:
         require(library.knowledge_revision == report["release"],
                 "clause library knowledge revision differs from qualified release")
-        if library.clauses or library.rules or library.equivalences:
-            path = "licensing/clauses/v1.json"
-            frozen = _git_blobs(catalog.root, report["source_commit"], path).get(path)
-            require(frozen is not None and _git(catalog.root, "cat-file", "blob", frozen)
-                    == _exact_file(library_path),
-                    "clause catalog differs from the frozen qualified source")
-        bindings = load_attribute_bindings(bindings_path, report["release"])
+        bindings = load_attribute_bindings(inputs[_BINDINGS], report["release"])
         KnowledgeSnapshot.from_qualified_export(
             qualified_export(catalog, report, claims), definitions,
             validated=True, bindings=bindings, bindings_reviewed=True)
     else:
-        bindings = load_attribute_bindings(bindings_path, library.knowledge_revision)
+        bindings = load_attribute_bindings(inputs[_BINDINGS], library.knowledge_revision)
     return {"attributes": len(definitions), "clauses": len(library.clauses),
             "composition_rules": len(library.rules), "bindings": len(bindings)}
 
@@ -1266,13 +1278,14 @@ def bundle(catalog, output, *, policy=None):
         files.add(PROFILES)
     data = BytesIO()
     with ZipFile(data, "w") as archive:
+        inputs = {}
         archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))
         if report is not None:
             from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                               load_definitions)
-            definitions = load_definitions(root / "licensing/attributes/v1.json")
-            bindings = load_attribute_bindings(
-                root / "licensing/attribute-bindings/v1.json", report["release"])
+            inputs = _projection_inputs(root, report)
+            definitions = load_definitions(inputs[_QUESTIONS])
+            bindings = load_attribute_bindings(inputs[_BINDINGS], report["release"])
             projection = KnowledgeSnapshot.from_qualified_export(
                 qualified_export(catalog, report, checked_claims), definitions,
                 validated=True, bindings=bindings, bindings_reviewed=True)
@@ -1284,17 +1297,17 @@ def bundle(catalog, output, *, policy=None):
                 "schema_version": "1.0.0", "status": "checked-development-projection",
                 "release": report["release"], "source_commit": report["source_commit"],
                 "sha256": sha256(payload).hexdigest(),
-                "definitions_sha256": sha256(_exact_file(root / "licensing/attributes/v1.json")).hexdigest(),
-                "bindings_sha256": sha256(_exact_file(root / "licensing/attribute-bindings/v1.json")).hexdigest(),
+                "definitions_sha256": sha256(inputs[_QUESTIONS]).hexdigest(),
+                "bindings_sha256": sha256(inputs[_BINDINGS]).hexdigest(),
                 "selected_claims_sha256": sha256(claims_payload).hexdigest(),
                 "qualified_entities_sha256": sha256(entities_payload).hexdigest(),
-                "clauses_sha256": sha256(_exact_file(root / "licensing/clauses/v1.json")).hexdigest(),
+                "clauses_sha256": sha256(inputs[_CLAUSES]).hexdigest(),
             }
             archive_entry(archive, "licensing/qualified-snapshot-v1.json", payload)
             archive_entry(archive, "licensing/selected-claims-v1.json", claims_payload)
             archive_entry(archive, "licensing/qualified-entities-v1.json", entities_payload)
             archive_entry(archive, "licensing/qualified-snapshot-manifest-v1.json", encode(manifest))
         for name in sorted(files):
-            archive_entry(archive, name, _exact_file(local_path(root, name)))
+            archive_entry(archive, name, inputs[name] if name in inputs else _exact_file(local_path(root, name)))
     write_license(Path(output), data.getvalue())
     return {"output": str(output), "software_version": VERSION, "status": QUALIFICATION_SCOPE}

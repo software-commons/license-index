@@ -19,6 +19,11 @@ ROOT = Path(__file__).resolve().parent.parent
 REVISION = json.loads((ROOT / "licensing/clauses/v1.json").read_text(encoding="utf-8"))["knowledge_revision"]
 
 
+def generation_inputs():
+    return {"claims": [], "questions": (ROOT / "licensing/attributes/v1.json").read_bytes(),
+            "clauses": (ROOT / "licensing/clauses/v1.json").read_bytes()}
+
+
 class LicensingCliTests(unittest.TestCase):
     def test_offline_clause_and_entity_bytes_are_bound_to_manifest(self):
         catalog = json.dumps({"clauses": [], "rules": [], "equivalences": []}).encode()
@@ -100,7 +105,7 @@ class LicensingCliTests(unittest.TestCase):
             {"id": "a", "name": "Synthetic A"},
         ), revision=REVISION)
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, generation_inputs())), \
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"synthetic": "Set use terms?"}), \
                 patch("tools.licensing_cli._read_line", side_effect=[
@@ -118,7 +123,7 @@ class LicensingCliTests(unittest.TestCase):
             {"question_id": "use_software", "decision": "permit"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, generation_inputs())), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, human = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
@@ -137,7 +142,7 @@ class LicensingCliTests(unittest.TestCase):
             {"action": "remove", "question_id": "use_software"},
         ]
         with patch("tools.licensing_cli.load_knowledge",
-                   return_value=(snapshot, {"claims": []})), \
+                   return_value=(snapshot, generation_inputs())), \
                 patch("tools.licensing_cli._answer_actions", return_value=actions):
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=Path("synthetic.json"), json=True,
