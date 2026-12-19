@@ -998,6 +998,16 @@ consider legal review. Archive observations are labeled as unverified.
 
 ## Release preflight
 
+Before building a proposed selection, run
+`python -m tools.preflight_release_inputs --catalog-only` from its checkout.
+This compares the working clause records, rule profiles and existing-license
+alternatives with the active registry and exact claim references in
+`sces/publication.json`. It reports missing claim revisions together so you
+can check the entire proposal before starting the full evidence replay.
+Check the evidence behind each missing reference before changing the
+selection. A listed reference alone establishes neither reuse rights nor
+qualification. This mode does not read the claim bodies or check history.
+
 From a full checkout with the working ledger present, run
 `python -m tools.preflight_release_inputs --base BASE --head HEAD`.
 Use a base before the first commit to inspect. The check compares each commit

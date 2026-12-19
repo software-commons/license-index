@@ -6,7 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tools.preflight_claims import read_release
-from tools.preflight_release_inputs import inspect
+from tools.preflight_release_inputs import clause_reference_issues, inspect
 from tools.qualification import PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError
 
@@ -146,6 +146,38 @@ class ClaimInputsTests(TestCase):
                                             "frozen-licensing-inputs:stale binding",
                                             "history-release-mismatch:" + old])
         self.assertFalse(result["authoritative"])
+
+    def test_proposed_catalog_reports_every_missing_reference_and_stale_identity(self):
+        def ref(name, revision=1):
+            return dict(kind="claim", id=name, revision=revision)
+        library = dict(
+            clauses=[dict(id="grant", version="2.0.0", entity_id="a",
+                          qualifications=dict(meaning=[ref("meaning")], reuse=ref("reuse", 2),
+                                              composition=ref("compose")))],
+            rules=[dict(id="check", profile_key="profile", profile_version="1.0.0",
+                        profile_entity_id="b", qualification=ref("rule"))],
+            equivalences=[dict(entity_id="c", spec_sha256="digest", qualification=ref("equivalent"))])
+        entities = {
+            "a": dict(kind="clause", state="active", clause_key="grant", identity_claim=ref("grant-id"),
+                      identity_scope={"clause-version": "1.0.0"}),
+            "b": dict(kind="composition-profile", state="active", profile_key="profile",
+                      identity_claim=ref("profile-id")),
+            "c": dict(kind="license", state="active", identity_claim=ref("license-id")),
+        }
+        refs = [ref("grant-id"), ref("meaning"), ref("license-id"), ref("reuse")]
+        self.assertEqual(clause_reference_issues(library, entities, refs), [
+            "a: identity scope does not cover this key and version",
+            "b identity: missing profile-id@1", "equivalence digest: missing equivalent@1",
+            "grant composition: missing compose@1", "grant reuse: missing reuse@2 (selected revision 1)",
+            "rule check: missing rule@1"])
+        entities["a"]["identity_scope"]["clause-version"] = "2.0.0"
+        complete = refs[:-1] + [ref("reuse", 2), ref("profile-id"), ref("equivalent"), ref("compose"), ref("rule")]
+        self.assertEqual(clause_reference_issues(library, entities, complete), [])
+        with self.assertRaisesRegex(DataError, "duplicate"):
+            clause_reference_issues(library, entities, complete + [ref("reuse")])
+        entities["b"]["profile_key"] = "different"
+        self.assertEqual(clause_reference_issues(library, entities, complete),
+                         ["b: missing or incompatible active entity"])
 
     def test_rejects_tampered_and_noncanonical_bytes(self):
         report = self.write(self.rows)

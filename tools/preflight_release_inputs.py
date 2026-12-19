@@ -12,8 +12,70 @@ from pathlib import Path
 
 from tools.distribution import validate_licensing_inputs
 from tools.preflight_claims import read_release
-from tools.qualification import _bind_payload, _blob_hash, _canonical, _exact_file, _git, _git_blobs
-from tools.records import Catalog, DataError, decode, encode, local_path
+from tools.qualification import _bind_payload, _blob_hash, _canonical, _claim_key, _exact_file, _git, _git_blobs
+from tools.records import Catalog, DataError, decode, encode, local_path, require
+
+
+def clause_reference_issues(library, entities, selection):
+    """Report all direct reference gaps before building the proposed selection."""
+    from tools.clause_library import ClauseError, _check_identity_scope
+
+    require(isinstance(selection, list), "expected a list of selected claim references")
+    selected = dict(_claim_key(ref) for ref in selection)
+    require(len(selected) == len(selection), "duplicate selected claim ID")
+    issues = set()
+
+    def check_ref(label, ref):
+        name, revision = _claim_key(ref)
+        if selected.get(name) != revision:
+            other = f" (selected revision {selected[name]})" if name in selected else ""
+            issues.add(f"{label}: missing {name}@{revision}{other}")
+
+    def check_entity(identifier, kind, expected):
+        require(isinstance(identifier, str), "invalid clause catalog entity reference")
+        entity = entities.get(identifier)
+        if (not entity or entity.get("kind") != kind or entity.get("state") != "active"
+                or (kind == "clause" and entity.get("clause_key") != expected["clause-id"])
+                or (kind == "composition-profile" and entity.get("profile_key") != expected["profile-key"])):
+            issues.add(f"{identifier}: missing or incompatible active entity")
+            return
+        check_ref(f"{identifier} identity", entity["identity_claim"])
+        try:
+            _check_identity_scope(entity, {}, expected, identifier)
+        except ClauseError as error:
+            issues.add(str(error))
+
+    for clause in library["clauses"]:
+        label = clause["id"]
+        check_entity(clause["entity_id"], "clause", {"clause-id": label, "clause-version": clause["version"]})
+        refs = clause["qualifications"]
+        require(isinstance(refs, dict) and set(refs) == {"meaning", "reuse", "composition"}
+                and isinstance(refs["meaning"], list) and refs["meaning"], f"{label}: invalid qualifications")
+        for ref in refs["meaning"]:
+            check_ref(f"{label} meaning", ref)
+        for role in ("reuse", "composition"):
+            check_ref(f"{label} {role}", refs[role])
+    for rule in library["rules"]:
+        check_entity(rule["profile_entity_id"], "composition-profile",
+                     {"profile-key": rule["profile_key"], "profile-version": rule["profile_version"]})
+        check_ref(f"rule {rule['id']}", rule["qualification"])
+    for alternative in library["equivalences"]:
+        check_entity(alternative["entity_id"], "license", {})
+        check_ref(f"equivalence {alternative['spec_sha256']}", alternative["qualification"])
+    return sorted(issues)
+
+
+def inspect_catalog(root):
+    from tools.clause_records import assemble_clause_catalog, read_clause_record_bytes
+
+    root = root.resolve()
+    publication = decode(_exact_file(root / "sces/publication.json"))
+    library = assemble_clause_catalog(_exact_file(root / "licensing/clauses/v1.json"),
+                                      read_clause_record_bytes(root))
+    issues = clause_reference_issues(library, Catalog(root).entities, publication["claims"])
+    return {"release": publication["release"], "scope": "direct catalog references only",
+            "clauses": len(library["clauses"]), "rules": len(library["rules"]),
+            "issues": issues, "authoritative": False}
 
 
 def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
@@ -81,10 +143,19 @@ def inspect(root: Path, base: str, head: str = "HEAD") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--base", required=True)
-    parser.add_argument("--head", default="HEAD")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--base")
+    mode.add_argument("--catalog-only", action="store_true",
+                      help="check direct clause references against a proposed selection before building")
+    parser.add_argument("--head")
     args = parser.parse_args()
-    result = inspect(args.root, args.base, args.head)
+    if args.catalog_only and args.head is not None:
+        parser.error("--head requires --base")
+    try:
+        result = (inspect_catalog(args.root) if args.catalog_only else
+                  inspect(args.root, args.base, "HEAD" if args.head is None else args.head))
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        parser.error(str(error))
     print(json.dumps(result, sort_keys=True))
     return int(bool(result["issues"]))
 
