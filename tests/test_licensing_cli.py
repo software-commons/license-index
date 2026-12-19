@@ -3067,6 +3067,53 @@ class LicensingCliTests(unittest.TestCase):
         self.assertNotIn("confirmed applicability", reason())
         self.assertEqual(session.revise(key, "no_preference")["candidate_count"], 2)
 
+    def test_conditional_grant_review_requires_exact_explicit_rejection_and_preserves_limits(self):
+        from tools.licensing_cli import _review_edition, _format_assessment
+        from tools.selection_engine import _confirmed_scope
+        key = "commercial_use"
+        definition = AttributeDefinition(key, "synthetic", "Allow commercial use?", 1,
+                                         ("permit", "prohibit", "conditional", "no_preference"))
+        grant = AttributeFact("permit", conditions=("Under this offer.",),
+                              applicability={"activity": "paid-use"},
+                              claim={"kind": "claim", "id": "business-grant", "revision": 1},
+                              projection={"source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            LicenseCandidate("a", "Example", "1", (), {key: (grant,)}),
+            LicenseCandidate("b", "Unknown", "1", (), {})), "synthetic")
+        session = SelectionSession(snapshot)
+        session.answer(key, "conditional", strength="mandatory", conditions=["Trial only."])
+        before = session.checkpoint()
+        command = "review a commercial_use grant"
+        assessment = session.assess_candidate("a")
+        self.assertIn(command, _format_assessment(assessment))
+        self.assertFalse(assessment["pending_term_reviews"])
+        for choice in ("", "yes", "reject grant"):
+            with patch("tools.licensing_cli._read_line", side_effect=["1", choice]), \
+                    patch("tools.licensing_cli._print_line") as lines:
+                _review_edition(session, command)
+            self.assertIn("Trial only.", str(lines.call_args_list))
+            if choice != "reject grant":
+                self.assertEqual(before, session.checkpoint())
+        self.assertEqual(set(session.remaining_ids()), {"b"})
+        answer = session.answers[key]
+        self.assertIsNone(_confirmed_scope(grant, answer))
+        self.assertEqual(answer.state, "conditional")
+        self.assertEqual(set(SelectionSession.from_saved(snapshot, session.result()).remaining_ids()), {"b"})
+        decision, = answer.applicability_confirmation
+        for change in ({"conditions": ["Changed."]}, {"context": {}}, {"requested_conditions": ["Other."]},
+                       {"confirmed": True}, {"reject_grant": False}):
+            with self.assertRaises(DataError):
+                session.revise(key, "conditional", applicability_confirmation={**decision, **change})
+        with self.assertRaises(DataError):
+            session.revise(key, "conditional", conditions=["Different."], applicability_confirmation=decision)
+        with self.assertRaises(DataError):
+            session.revise(key, "conditional", applicability_confirmation={
+                "claim": dict(grant.claim), "context": dict(grant.applicability), "confirmed": True,
+                "conditions": list(grant.conditions), "overlap": {"state": "permit", "conditions": ["Trial only."]}})
+        session.revise(key, "conditional", strength="preference")
+        self.assertNotIn("grant_reviews", session.assess_candidate("a"))
+        self.assertEqual(len(session.remaining_ids()), 2)
+
     def test_reject_exact_grant_does_not_confirm_applicability(self):
         from tools.licensing_cli import _confirm_scoped_conflict
         from tools.selection_engine import _confirmed_scope

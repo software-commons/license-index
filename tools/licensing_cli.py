@@ -911,10 +911,15 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
     return _confirm_packages(packages, state, overlap)
 
 
-def _confirm_packages(packages, state, overlap):
+def _confirm_packages(packages, state, overlap, *, requested_conditions=None):
     if not packages:
         return None
-    if state == "explicit_absence":
+    if requested_conditions:
+        _print_line("You want permission under these conditions: "
+                    + json.dumps(requested_conditions, ensure_ascii=False))
+        _print_line("Compare the recorded permission with your limits. Different wording alone does not "
+                    "establish a conflict. Reject a grant only if its inclusion is unacceptable to you.")
+    elif state == "explicit_absence":
         _print_line("You need this provision to be absent. Some editions include it in a "
                     "specific situation. Confirm only if that exact situation applies. "
                     "A confirmed term can rule out that edition.")
@@ -971,6 +976,13 @@ def _confirm_packages(packages, state, overlap):
         package = packages[number - 1]
         if len(packages) > 1:
             show_term(number, package)
+        if requested_conditions:
+            reply = _read_line("Type 'reject grant' to rule out this exact permission for your requirement "
+                               "without confirming applicability. Press Enter to keep it open:")
+            if reply.strip().casefold() == "reject grant":
+                confirmed.append({key: package[key] for key in ("claim", "conditions", "context")}
+                                 | {"reject_grant": True, "requested_conditions": list(requested_conditions)})
+            continue
         if overlap:
             term = "permission" if state == "permit" else "duty"
             _print_line(f"You requested a {term} under these conditions: "
@@ -2815,6 +2827,10 @@ def _format_assessment(report):
                 lines.extend(f"    {condition}" for condition in term["conditions"])
         lines.append(f"Only if these details describe your situation, use 'context {key} DIMENSION VALUE' "
                      "for each detail. This changes the comparison for all editions.")
+    for review in view.get("grant_reviews", ()):
+        key = review["attribute_id"]
+        lines.append(f"Does the recorded permission fit your limits for {key}? "
+                     f"To inspect it in Choose, type 'review {candidate['id']} {key} grant'.")
     for review in view["pending_term_reviews"]:
         lines.append(f"Check {len(review['terms'])} potentially opposing term(s) for "
                      f"{review['attribute_id']}. In Choose, type "
@@ -3003,12 +3019,19 @@ def _consider_revision(session, response):
 
 def _review_edition(session, response):
     pieces = response.split()
-    require(len(pieces) == 3, "use: review CANONICAL_ID ATTRIBUTE")
-    _, identifier, key = pieces
+    require(len(pieces) == 3 or (len(pieces) == 4 and pieces[3] == "grant"),
+            "use: review CANONICAL_ID ATTRIBUTE [grant]")
+    _, identifier, key = pieces[:3]
     view = session.assess_candidate(identifier)
-    review = next((row for row in view["pending_term_reviews"] if row["attribute_id"] == key), None)
-    require(review is not None, "No pending opposing term for this edition and answer.")
-    confirmation = _confirm_packages(review["terms"], review["requested"], review["overlap"])
+    if len(pieces) == 4:
+        review = next((row for row in view.get("grant_reviews", ()) if row["attribute_id"] == key), None)
+        require(review is not None, "No conditional permission to review for this edition and answer.")
+        confirmation = _confirm_packages(review["terms"], "permit", None,
+                                         requested_conditions=review["requested_conditions"])
+    else:
+        review = next((row for row in view["pending_term_reviews"] if row["attribute_id"] == key), None)
+        require(review is not None, "No pending opposing term for this edition and answer.")
+        confirmation = _confirm_packages(review["terms"], review["requested"], review["overlap"])
     if not confirmation:
         _print_line("No new confirmation. Your answers are unchanged.")
         return
@@ -4158,6 +4181,9 @@ def _format_generation_profile(comparison):
 
 def _selection_reminder(row):
     text = f"Choose {row['strength']} · {row['attribute_id']} = {row['requested']}"
+    if row.get("rejected_grants"):
+        refs = ", ".join(f"{r['claim']['id']}@{r['claim']['revision']}" for r in row["rejected_grants"])
+        text += f"  You rejected these existing grants: {refs}. Check the draft separately."
     for key in ("conditions", "context", "context_actions"):
         if row[key]:
             text += f"  {key} " + json.dumps(row[key], sort_keys=True)

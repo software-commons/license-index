@@ -193,6 +193,28 @@ class InherentPermissionTests(unittest.TestCase):
         current.answer("usage", "permit")
         return current
 
+    def test_choose_rejected_permission_is_a_reminder_only(self):
+        from tools.selection_engine import SelectionSession
+        from tools.licensing_cli import _format_selection_review
+        from tools.licensing_framework import AttributeFact, LicenseCandidate
+        claim = {"kind": "claim", "id": "commercial-offer", "revision": 1}
+        fact = AttributeFact("permit", conditions=("Under the offer.",), claim=claim,
+                             projection={"source_predicate": "permission"})
+        snapshot = KnowledgeSnapshot(REVISION, definitions(), (
+            LicenseCandidate("a", "Offer", "1", (), {"commercial_use": (fact,)}),), "synthetic")
+        choose = SelectionSession(snapshot)
+        decision = {"claim": claim, "conditions": list(fact.conditions), "context": {},
+                    "requested_conditions": ["Trial only."], "reject_grant": True}
+        choose.answer("commercial_use", "conditional", strength="mandatory",
+                      conditions=["Trial only."], applicability_confirmation=decision)
+        session = GenerationSession(snapshot, self.example().library, allow_synthetic=True)
+        before = session.checkpoint()
+        review = session.review_selection(choose)
+        self.assertEqual(review["decisions"][0]["rejected_grants"], [decision])
+        self.assertIn("commercial-offer@1", _format_selection_review(review))
+        self.assertEqual(session.checkpoint(), before)
+        self.assertEqual(review["decisions"][0]["status"], "open")
+
     def test_choose_review_links_direct_and_inherent_decisions_to_one_rendered_unit(self):
         from tools.selection_engine import SelectionSession
         from tools.licensing_cli import _format_selection_review

@@ -196,10 +196,16 @@ def _term_decision(fact, answer):
 
 def _rejected_grant(fact, answer):
     """Reject the recorded term itself, without assuming any actual use."""
-    if (answer.state != "prohibit" or answer.strength != "mandatory"
-            or answer.context_actions or not _confirmable_conflict(fact, "prohibit")):
+    if (answer.strength != "mandatory" or answer.context_actions
+            or not _confirmable_conflict(fact, "prohibit")):
         return False
     decision = _term_decision(fact, answer)
+    if answer.state == "conditional":
+        if (answer.direction != "grant" or not answer.conditions or not decision
+                or decision.get("requested_conditions") != list(answer.conditions)):
+            return False
+    elif answer.state != "prohibit":
+        return False
     return (decision is not None and decision.get("reject_grant") is True
             and decision["conditions"] == list(fact.conditions)
             and decision["context"] == _required_context(fact, decision["context"])
@@ -780,17 +786,27 @@ class SelectionSession:
                 if candidate.kind == "license" and candidate.state == "active"
                 for fact in candidate.facts.get(attribute_id, ())
                 if fact.qualification in {"selected-sces", "synthetic"}
-                and _confirmable_conflict(fact, requested)]
-            eligible_claims = {(fact.claim["id"], fact.claim["revision"]) for fact in eligible_facts}
+                and (_confirmable_conflict(fact, requested)
+                     or (state == "conditional" and requested == "permit"
+                         and _confirmable_conflict(fact, "prohibit")))]
+            eligible_claims = {(fact.claim["id"], fact.claim["revision"]) for fact in eligible_facts
+                               if _confirmable_conflict(fact, requested)}
         for confirmation in confirmations:
-            reject = (state == "prohibit" and isinstance(confirmation, dict)
+            limited_grant = state == "conditional" and requested == "permit"
+            reject = ((state == "prohibit" or limited_grant) and isinstance(confirmation, dict)
                       and confirmation.get("reject_grant") is True)
+            rejected_fields = (fields - {"confirmed", "overlap"}) | {"reject_grant"}
+            if limited_grant:
+                rejected_fields.add("requested_conditions")
             require(requested in {"permit", "require", "prohibit", "explicit_absence"} and strength == "mandatory"
                     and isinstance(confirmation, dict)
-                    and ((reject and confirmation.keys() == ((fields - {"confirmed"}) | {"reject_grant"}))
+                    and ((reject and confirmation.keys() == rejected_fields)
                          or (confirmation.keys() == fields and confirmation["confirmed"] is True)),
                     "applicability confirmation requires a mandatory permission, duty, prohibition or omission")
-            if state == "conditional":
+            if reject and limited_grant:
+                require(confirmation["requested_conditions"] == list(conditions),
+                        "grant rejection does not match the requested conditions")
+            elif state == "conditional":
                 require(confirmation["overlap"] == {"state": requested, "conditions": list(conditions)},
                         "confirmation does not cover the requested conditions")
             claim = confirmation["claim"]
@@ -807,10 +823,11 @@ class SelectionSession:
                             for key, value in checked_context.items()),
                     "invalid applicability confirmation")
             identity = (claim["id"], claim["revision"])
-            require(identity in eligible_claims,
+            require(identity in eligible_claims or (reject and limited_grant),
                     "applicability confirmation does not identify a confirmable conflict")
             if reject:
-                trial = SelectionAnswer(attribute_id, state, strength, context=context,
+                trial = SelectionAnswer(attribute_id, state, strength, conditions=tuple(conditions),
+                                        direction=_question_direction(definition), context=context,
                                         context_actions=normalized_actions,
                                         applicability_confirmation=confirmation)
                 require(any(_rejected_grant(fact, trial) for fact in eligible_facts),
@@ -819,7 +836,9 @@ class SelectionSession:
             seen_claims.add(identity)
             checked.append({"claim": dict(claim), "conditions": list(checked_conditions),
                             "context": dict(checked_context), ("reject_grant" if reject else "confirmed"): True})
-            if state == "conditional":
+            if reject and limited_grant:
+                checked[-1]["requested_conditions"] = list(conditions)
+            elif state == "conditional":
                 checked[-1]["overlap"] = deepcopy(confirmation["overlap"])
         applicability_confirmation = checked if multiple else (checked[0] if checked else None)
         previous = self.answers.get(attribute_id)
@@ -1654,6 +1673,7 @@ class SelectionSession:
             if parents:
                 followups.append({**cell, "related_answers": sorted(parents)})
         reviews = []
+        grant_reviews = []
         scope_previews = []
         revisions = []
         if record["tier"] != "excluded":
@@ -1664,12 +1684,18 @@ class SelectionSession:
                     options = self._scope_previews(candidate, answer)
                     if options:
                         scope_previews.append({"attribute_id": key, "options": options})
-                if (not record["evaluations"][key].get("possible_conflict") or answer.context_actions
-                        or (answer.state == "conditional" and not answer.conditions)):
+                if answer.context_actions or (answer.state == "conditional" and not answer.conditions):
                     continue
                 requested = _requested_term(answer.state, answer.direction)
                 prior = answer.applicability_confirmation
                 previous = prior if isinstance(prior, list) else [prior] if prior else []
+                if answer.state == "conditional" and requested == "permit" and answer.strength == "mandatory":
+                    grants = _opposing_terms((candidate,), key, "prohibit", answer.context, previous)
+                    if grants:
+                        grant_reviews.append({"attribute_id": key, "terms": grants,
+                                              "requested_conditions": list(answer.conditions)})
+                if not record["evaluations"][key].get("possible_conflict"):
+                    continue
                 terms = _opposing_terms((candidate,), key, requested, answer.context, previous)
                 if terms:
                     reviews.append({"attribute_id": key, "requested": requested, "terms": terms,
@@ -1677,6 +1703,7 @@ class SelectionSession:
                                                 if answer.state == "conditional" else None)})
         return {
             **self.progress(), "candidate": record, "pending_term_reviews": reviews,
+            **({"grant_reviews": grant_reviews} if grant_reviews else {}),
             "scope_previews": scope_previews,
             "conditional_revisions": revisions,
             "unanswered_followups": followups,

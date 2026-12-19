@@ -700,6 +700,32 @@ and asks which terms apply. Enter `0` to leave them open. Confirming a
 term preserves earlier confirmations for other editions on this answer.
 Revising the answer itself clears those confirmations.
 
+If you require a conditional permission, you may also care about what the
+license allows outside your intended use. For example, you might want a
+trial but reject an offer that also permits routine production. A conditional
+answer alone does not tell Choose to reject other permissions.
+
+After `assess CANONICAL_ID`, look for a command such as
+`review CANONICAL_ID commercial_use grant`. It displays the exact permission,
+its evidence and scope, and your own conditions. Type the term number and
+then `reject grant` only if including that permission is itself unacceptable.
+Press Enter at the final prompt to leave it open. A different description,
+missing evidence or silence does not establish that the term exceeds your
+limits. This decision records your objection without asserting that the
+grant applies to your project. Other findings can still leave the overall
+assessment unresolved.
+
+In JSON, `grant_reviews` is separate from applicability checks. To reject a
+grant, use the exact `claim`, `context` and `conditions` from its term, add
+`"reject_grant": true`, and copy `requested_conditions` from the review.
+Supply that object in `applicability_confirmation` on the same mandatory
+conditional answer. Keep any earlier decisions in the array. Do not add
+`confirmed` or `overlap`. Revising the answer clears these decisions unless
+you explicitly resubmit valid records. When you pass the saved result to
+Generate with `--from-choose`, its selection review lists `rejected_grants`
+on the relevant decisions. Check the draft language separately. A
+rejection never inserts a restriction into a new draft.
+
 The JSON assessment exposes `pending_term_reviews` with the requested
 state, each opposing claim and its scope, and any overlap to check against
 your own conditions. This list records no consent. Use the confirmation

@@ -32,6 +32,12 @@ MIT requires a verified pinned SPDX text input and explicit holder and year when
 
 See [CLI and offline data](docs/CLI.md), [scope and identity](docs/SCOPE.md), [maintenance](docs/MAINTENANCE.md), [source assessment](research/sources/predecessor-assessment.md), [research status](docs/RESEARCH_STATUS.md), and [publication controls](docs/PUBLICATION.md). The repository adopts [SCES-1.0](https://github.com/software-commons/.github/blob/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md) and [SCIRS-1.0](https://github.com/software-commons/.github/blob/f23ffb93c5ad8d6b96d8652186ba20befee3bca8/docs/standards/INDEX_REPOSITORY_STANDARD.md).
 
+When a mandatory permission has limits, use `assess CANONICAL_ID` in
+Choose to inspect the recorded grants. If offered, use
+`review CANONICAL_ID commercial_use grant` to check whether an edition
+allows a use you want to rule out. Only an explicit `reject grant`
+records that objection.
+
 ## Compare licenses
 
 Run `compare FIRST SECOND` without starting an interview. Use `--policy PATH`

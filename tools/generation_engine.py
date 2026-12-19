@@ -1511,6 +1511,11 @@ class GenerationSession:
                       "different_label" if decision != answer["state"] else
                       "same_label")
             wording = {}
+            prior = answer.get("applicability_confirmation")
+            terms = prior if isinstance(prior, list) else [prior] if prior else []
+            rejected = [row for row in terms if row.get("reject_grant")]
+            if rejected:
+                wording["rejected_grants"] = deepcopy(rejected)
             direct = expressions.get((key, decision), [])
             if direct:
                 wording["decision_clauses"] = direct
