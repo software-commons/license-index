@@ -2804,6 +2804,7 @@ def _show_generation_question(question, session):
         if question.get("linked_decisions"):
             _print_line("The wording for this choice also includes these terms. "
                         "Review them only if they fit your intent. No answers have changed.")
+            _print_line("Type 'check linked' to preview the listed choices together.")
             for item in question["linked_decisions"]:
                 _print_line(f"  {item['question']}  {item['label']} ({item['decision']})")
         for key in question.get("question_ids", ()):
@@ -3216,12 +3217,18 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 if response == "check" or response.startswith("check "):
                     checked = None
                     parts = response.split()[1:]
-                    require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
-                            "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")
-                    preview = session.preview_revisions(dict(zip(parts[::2], parts[1::2])))
+                    if parts == ["linked"]:
+                        preview = session.preview_linked_decisions()
+                    else:
+                        require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
+                                "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")
+                        preview = session.preview_revisions(dict(zip(parts[::2], parts[1::2])))
                     _print_line("Hypothetical choices only. Your draft is unchanged.")
                     for key, value in preview["changes"].items():
-                        _print_line(_terminal_safe_text(f"  {key} -> {value}"))
+                        previous = (session.category_answers.get(key.partition(":")[2])
+                                    if key.startswith("category:") else session.answers.get(key, {}).get("decision"))
+                        suffix = f" (replaces {previous})" if previous is not None else ""
+                        _print_line(_terminal_safe_text(f"  {key} -> {value}{suffix}"))
                     for field, label in (("suspended", "Answers set aside"), ("restored", "Answers restored"),
                                          ("inactive_changes", "Proposed answers that would be inactive"),
                                          ("cleared_parameters", "Answers losing entered details"),

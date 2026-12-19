@@ -461,6 +461,10 @@ class GenerationSession:
                              "qualification": "structural-logic"})
         effective = set(self._active_records())
         for identifier in sorted(recorded.keys() - effective):
+            # A skipped follow-up has no operative term to contradict its
+            # parent. Keep the skip for restoration if the parent returns.
+            if recorded[identifier] == "no_preference":
+                continue
             parents = sorted(set(self.by_id[identifier].activate_when)
                              | set(self.by_id[identifier].activate_any))
             rows.append({
@@ -1001,6 +1005,34 @@ class GenerationSession:
             update = self._answer_impl(key, value)
         update["new_notifications"] = self._new_notifications(before, update["state"]["analysis"]["risks"])
         return update
+
+    def preview_linked_decisions(self):
+        """Try the current wording dependencies without committing any answers."""
+        question = self.next_question() or {}
+        linked = question.get("linked_decisions", ())
+        _check(question.get("kind") == "unsupported" and linked,
+               "The current question has no linked wording choices to preview.")
+        required = {}
+        categories = set()
+        for item in linked:
+            key, value = item["attribute"], item["decision"]
+            _check(required.setdefault(key, value) == value,
+                   f"Linked choices disagree about {key}. Review the alternatives separately.")
+            category = self.by_id[key].category
+            if self.category_answers.get(category) != "specify":
+                categories.add(category)
+        changes = {"category:" + category: "specify" for category in sorted(categories)}
+        # Preserve existing answers with parameters when opening a skipped
+        # category. Only change the decisions needed by this exact wording.
+        for definition in self.definitions:
+            key = definition.id
+            if key in required and self.answers.get(key, {}).get("decision") != required[key]:
+                changes[key] = required[key]
+        _check(changes, "The linked choices are already recorded. Review the remaining issues.")
+        preview = self.preview_revisions(changes)
+        _check(not preview["inactive_changes"],
+               "Review the prerequisite questions before applying these linked choices.")
+        return preview
 
     def preview_revisions(self, changes):
         """Replay proposed choices in order without transferring declarations or writing a draft."""

@@ -836,9 +836,18 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertEqual(question["linked_decisions"][0]["attribute"], "warranty")
         self.assertNotIn("warranty", current.answers)
         self.assertIsNone(current.package()["LICENSE"])
-        current.revise("category:warranty", "specify")
-        current.answer("warranty", "require")
+        before = current.checkpoint()
+        preview = current.preview_linked_decisions()
+        self.assertEqual(list(preview["changes"].items()),
+                         [("category:warranty", "specify"), ("warranty", "require")])
+        self.assertEqual(current.checkpoint(), before)
+        self.assertNotIn("warranty", current.answers)
+        self.assertIsNone(current.package()["LICENSE"])
+        update = current.apply_revisions(preview["changes"])
+        self.assertEqual(update["next_question"], preview["next_question"])
         self.assertIn("Warranty.", current.package()["LICENSE"])
+        with self.assertRaisesRegex(GenerationError, "no linked wording"):
+            current.preview_linked_decisions()
 
     def test_scoped_dependency_retries_qualified_alternative(self):
         dependent = clause("dependent-first", "Dependent synthetic permission.",
@@ -1949,6 +1958,14 @@ class QuestionnaireTests(unittest.TestCase):
                 self.assertFalse(any(row["id"] in {"modify-share", "binary-source",
                                                        "termination-reinstatement"}
                                      for row in current.analyze()["issues"]))
+                current.revise(parent, initial)
+                current.answer(child, "no_preference")
+                current.revise(parent, revised)
+                self.assertNotIn(issue_id, {row["id"] for row in current.analyze()["issues"]})
+                self.assertNotIn(child, current._effective_decisions())
+                self.assertEqual(current.answers[child]["decision"], "no_preference")
+                current.revise(parent, initial)
+                self.assertEqual(current._effective_decisions()[child], "no_preference")
 
     def test_combined_copyright_grant_conflicts_with_denied_rights(self):
         root = Path(__file__).resolve().parents[1]
