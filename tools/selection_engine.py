@@ -1470,7 +1470,15 @@ class SelectionSession:
             if answer and answer.state != "no_preference":
                 assessment["requirement"] = answer.to_dict()
                 for side, candidate_id in (("left", left_id), ("right", right_id)):
-                    evaluation = _evaluate_one(candidates[candidate_id], answer, include_evidence=False)
+                    candidate = candidates[candidate_id]
+                    evaluation = _evaluate_one(candidate, answer, include_evidence=False)
+                    # A second potentially applicable finding can leave the result
+                    # open. Keep the actual decision tied to this side and scope.
+                    if answer.applicability_confirmation:
+                        rejected = [deepcopy(_term_decision(fact, answer))
+                                    for fact in candidate.facts.get(key, ()) if _rejected_grant(fact, answer)]
+                        if rejected:
+                            evaluation["rejected_grants"] = rejected
                     assessment[side + "_evaluation"] = {
                         k: v for k, v in evaluation.items() if k != "evidence"}
             rows.append({"attribute_id": key, "question": a["question"], "comparison": status,
@@ -1541,8 +1549,14 @@ class SelectionSession:
     @staticmethod
     def _scope_previews(candidate, answer):
         """Try each compatible finding's missing details against the entire edition."""
-        if answer.applicability_confirmation or answer.context_actions:
+        if answer.context_actions:
             return []
+        resets = bool(answer.applicability_confirmation)
+        if resets:
+            if not any(_rejected_grant(f, answer) for f in candidate.facts.get(answer.attribute_id, ())):
+                return []
+            # A real scope edit invalidates every prior decision on this answer.
+            answer = dataclass_replace(answer, applicability_confirmation=None)
         previews = []
         seen = set()
         for fact in candidate.facts.get(answer.attribute_id, ()):
@@ -1565,6 +1579,7 @@ class SelectionSession:
                         remaining.append({"claim": dict(finding.claim) if finding.claim else None,
                                           "conditions": list(finding.conditions)})
             previews.append({"details": dict(missing), "outcome": evaluation["outcome"],
+                             **({"clears_term_decisions": True} if resets else {}),
                              "reason": evaluation["reason"], "remaining_terms": remaining})
         return previews
 

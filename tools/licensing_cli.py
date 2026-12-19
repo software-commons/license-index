@@ -2224,8 +2224,10 @@ def _comparison_body(pair, *, detailed=False):
         lines.append("No topic has evidence for both editions. One-sided findings cannot establish a difference.")
     priority = {key: i for i, key in enumerate(_PRIORITY_TOPICS)}
 
-    def outcome_differs(row):
-        return row.get("left_evaluation", {}).get("outcome") != row.get("right_evaluation", {}).get("outcome")
+    def decision_differs(row):
+        left, right = (row.get(side + "_evaluation", {}) for side in ("left", "right"))
+        return (left.get("outcome") != right.get("outcome")
+                or bool(left.get("rejected_grants")) != bool(right.get("rejected_grants")))
 
     def order(row):
         key = row["attribute_id"]
@@ -2233,7 +2235,7 @@ def _comparison_body(pair, *, detailed=False):
         # Prioritize concrete distribution decisions over incidental changes
         # in how otherwise unrelated questions were assessed.
         contrast = _contrast_priority(row)
-        return (relevance, not outcome_differs(row), key not in priority and contrast > 0,
+        return (relevance, not decision_differs(row), key not in priority and contrast > 0,
                 contrast, priority.get(key, len(priority)))
 
     rows = sorted(pair["rows"], key=order)
@@ -2290,7 +2292,7 @@ def _comparison_body(pair, *, detailed=False):
             and by_topic["mark_changes"]["classification"] == "textual_treatment"
             and rows[0]["classification"] == "textual_treatment"
             and all(r["relevance"] == "other" and "requirement" not in r
-                    and not outcome_differs(r) and (
+                    and not decision_differs(r) and (
                         r["attribute_id"] in {"patent_grant", "mark_changes"}
                         or r["classification"] in {"equivalent_findings", "scope_difference",
                                                    "unresolved", "insufficient_evidence", "edition_label_only"})
@@ -2310,7 +2312,7 @@ def _comparison_body(pair, *, detailed=False):
     conditional_topics = []
     for row in rows:
         key, kind = row["attribute_id"], row["classification"]
-        if not focused and not outcome_differs(row) and kind in {
+        if not focused and not decision_differs(row) and kind in {
                 "equivalent_findings", "same_provisional_description"}:
             continue
         gap = kind in {"unresolved", "insufficient_evidence"}
@@ -2319,7 +2321,7 @@ def _comparison_body(pair, *, detailed=False):
         if patent_overview:
             omitted += 1
             continue
-        if reuse and not outcome_differs(row):
+        if reuse and not decision_differs(row):
             # Keep the general notice row until both editions have a notice assessment.
             retain = not grouped_notices and key == "preserve_copyright_notice"
             if kind == "conditional_difference":
@@ -2337,7 +2339,7 @@ def _comparison_body(pair, *, detailed=False):
         if not detailed and (shown + len(followups) >= (3 if paired else 1)
                              or (provisional and kind == "textual_treatment"
                                  and row["left"]["state"] == row["right"]["state"] == "documented")
-                             or (not outcome_differs(row) and (
+                             or (not decision_differs(row) and (
                                  row.get("comparison") == "candidate_name_only_in_wording"
                                  or _contrast_priority(row) == 5))):
             if not grouped_notices and delivery_end is not None and (links := _distribution_followup(pair, row, summarize)):
@@ -2351,7 +2353,7 @@ def _comparison_body(pair, *, detailed=False):
         # Keep the usual priority slots, including any explicit Choose answers.
         if (shown and not detailed and not provisional and paired
                 and row["relevance"] == "other" and "requirement" not in row
-                and not outcome_differs(row)
+                and not decision_differs(row)
                 and (followups or sum(len(line.split()) for line in lines) +
                      sum(len(fact["statement"].split()) for side in ("left", "right")
                          for fact in row[side]["facts"]) > 220)):
@@ -2431,6 +2433,11 @@ def _comparison_body(pair, *, detailed=False):
             if "requirement" in row:
                 judgment = row[side + "_evaluation"]
                 lines.append(f"  {name} [{judgment['outcome']}] {judgment['reason']}")
+                for decision in judgment.get("rejected_grants", ()):
+                    claim = decision["claim"]
+                    scope = ", ".join(f"{k}={v}" for k, v in sorted(decision["context"].items()))
+                    lines.append(f"    Grant you rejected for {name} — {claim['id']}@{claim['revision']}"
+                                 + (f" ({scope})" if scope else ""))
             if provisional:
                 refs = ", ".join(s["locator"] + (" " + s["url"] if detailed else "") for s in cell["sources"])
                 lines.append(f"  {name} [{cell['state']}] {cell['text']}" + (f" ({refs})" if refs else ""))
@@ -2929,6 +2936,9 @@ def _format_assessment(report):
     for preview in view["scope_previews"]:
         key = preview["attribute_id"]
         lines.append(f"Possible scope for {key} on this edition only. No answers changed.")
+        if any(option.get("clears_term_decisions") for option in preview["options"]):
+            lines.append("  Changing scope clears all grant rejections and confirmations for this answer "
+                         "across editions. These previews assume that reset. Review the terms again afterward.")
         for option in preview["options"]:
             details = json.dumps(option["details"], ensure_ascii=False, sort_keys=True)
             lines.append(f"  {details} -> {option['outcome']}. {option['reason']}")

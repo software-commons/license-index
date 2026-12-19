@@ -3102,9 +3102,36 @@ class LicensingCliTests(unittest.TestCase):
             _review_edition(separate, "review c use_software grant")
         self.assertIn("Another finding may apply", str(lines.call_args_list))
         self.assertIn("c", separate.remaining_ids())
+        view = separate.assess_candidate("c")
+        self.assertIn("Changing scope clears all grant rejections", _format_assessment(view))
+        preview, = view["scope_previews"]
+        option, = preview["options"]
+        self.assertTrue(option["clears_term_decisions"])
+        self.assertEqual(option["details"], {"activity": "evaluation"})
+        self.assertTrue(separate.answers[key].applicability_confirmation)
+        separate.answer_applicability(key, "activity", "evaluation")
+        self.assertIsNone(separate.answers[key].applicability_confirmation)
+        self.assertIn("a", separate.remaining_ids())
+        actual = separate.assess_candidate("c")["candidate"]["evaluations"][key]
+        self.assertEqual((actual["outcome"], actual["reason"]), (option["outcome"], option["reason"]))
         restored = SelectionSession.from_saved(snapshot, session.result())
         self.assertIn("You rejected a specific grant",
                       restored.assess_candidate("c")["candidate"]["evaluations"][key]["reason"])
+        from tools.licensing_cli import _pair_summary
+        for order, side, other in ((["c", "b"], "left", "right"), (["b", "c"], "right", "left")):
+            pair = _compare_remaining(restored, order)
+            row, = pair["rows"]
+            self.assertEqual(row[side + "_evaluation"]["outcome"], "unknown")
+            self.assertEqual(row[other + "_evaluation"]["outcome"], "unknown")
+            self.assertNotIn("rejected_grants", row[other + "_evaluation"])
+            rejected, = row[side + "_evaluation"]["rejected_grants"]
+            self.assertEqual(rejected["claim"], dict(grant.claim))
+            for detailed in (True, False):
+                text = _pair_summary(pair, detailed=detailed)
+                self.assertIn("Grant you rejected for Multiple — evaluation@1 (activity=evaluation)", text)
+                self.assertNotIn("Grant you rejected for Other", text)
+            rejected["context"].clear()
+            self.assertEqual(restored.checkpoint(), session.checkpoint())
         pair = _compare_remaining(restored, ["a", "b"], include_excluded=True)
         self.assertIn("does not establish a prohibition", str(pair["eligibility"]))
         decision, = restored.answers[key].applicability_confirmation

@@ -745,6 +745,19 @@ Choose explains this after you reject a grant. Check each finding's
 activity and material before narrowing the scope. For example, running
 an unchanged program and making a modified version for internal use
 can be separate findings. A decision on one leaves the other open.
+
+When comparing remaining candidates, look for “Grant you rejected” and
+the claim revision and scope beside it. Even if both candidates remain
+unresolved, you can see which offer you declined. In comparison JSON,
+`left_evaluation` and `right_evaluation` include `rejected_grants` only
+for matching decisions on that side. These are your judgments about an
+offer. The evidence classification stays independent of those judgments.
+
+If another finding could apply, use `assess CANONICAL_ID` to preview
+available scopes. A preview marked `clears_term_decisions` shows what
+would happen after changing scope. Making that change clears every
+confirmation and rejection for the answer across all editions. Review
+the relevant terms again after setting the new scope.
 For this plain permission request the JSON review has
 `"requested_conditions": []`. Include that empty list in the rejection.
 
