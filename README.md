@@ -55,8 +55,10 @@ can appear for only one edition. The other edition remains unresolved.
 During Generate, type `check package` to see the choices required by a
 package available in your selected scope. Review the list before typing
 `apply checked`. Type `extensions` to list optional combinations for this
-scope. Each listed command previews one combination. You can still answer
-each question individually.
+scope. Each listed command previews one combination. If you previously
+skipped a choice needed for an addition, append `--revisit-skips` to that
+command. Review the proposed answers and any declarations you will need
+to confirm again. You can still answer each question individually.
 
 Use `compare MIT` to check your draft against MIT.
 After `check package`, type `compare-checked MIT` or

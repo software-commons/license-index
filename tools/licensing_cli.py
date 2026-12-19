@@ -4425,6 +4425,9 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                         _print_line("No package extensions are available in this scope.")
                     for rule, extras in options:
                         _print_line(_terminal_safe_text("check extension " + " ".join((rule, *extras))))
+                    if options:
+                        _print_line("Append --revisit-skips to preview changing no-preference answers "
+                                    "needed for an addition. Explicit omissions stay in place.")
                     return True
                 if response == "check" or response.startswith("check "):
                     checked = None
@@ -4434,8 +4437,13 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     elif parts[:1] == ["package"] and len(parts) <= 2 and "package" not in session.by_id:
                         preview = session.preview_package_decisions(*parts[1:])
                     elif parts[:1] == ["extension"] and "extension" not in session.by_id:
-                        require(len(parts) >= 3, "use: check extension RULE_ID EXTRA_ID [EXTRA_ID ...]")
-                        preview = session.preview_package_decisions(parts[1], extensions=parts[2:])
+                        revisit = parts[-1] == "--revisit-skips"
+                        if revisit:
+                            parts.pop()
+                        require(len(parts) >= 3,
+                                "use: check extension RULE_ID EXTRA_ID [EXTRA_ID ...] [--revisit-skips]")
+                        preview = session.preview_package_decisions(
+                            parts[1], extensions=parts[2:], revisit_skips=revisit)
                     else:
                         require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
                                 "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")

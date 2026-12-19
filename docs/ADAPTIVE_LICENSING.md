@@ -1471,6 +1471,18 @@ still blank. A different combination requires its own preview.
 Use `compare-checked MIT` before applying. Applying records answers only.
 The final wording still goes through all composition and declaration checks.
 
+To add a duty after completing the interview, copy its listed command and
+append `--revisit-skips`, for example
+`check extension RULE_ID EXTRA_ID --revisit-skips`. The API equivalent is
+`preview_package_decisions(rule_id, extensions=[extra_id], revisit_skips=True)`.
+This permits a preview to reopen a skipped category or replace a
+no-preference answer needed for the addition. It cannot change a required
+core answer, override a deliberate omission or restore unrelated inactive
+answers. If your draft already has another duty, select the exact reviewed
+combination that includes both. Review each replacement before using
+`apply checked`. Applying the changes clears prior declarations. Check the
+revised wording and answer the new confirmation questions before export.
+
 Use `check QUESTION STATE` to try an attribute or category change without
 editing your draft. You can test several choices together, for example
 `check redistribute_binary permit source_disclosure require`. Generate

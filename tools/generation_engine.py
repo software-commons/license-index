@@ -1095,8 +1095,10 @@ class GenerationSession:
             return [(rule, extras) for rule, choices in sorted(self._package_options().items())
                     for extras in sorted(choices) if extras]
 
-    def preview_package_decisions(self, rule_id=None, *, extensions=()):
-        """Preview core decisions unless one exact extension sequence is requested."""
+    def preview_package_decisions(self, rule_id=None, *, extensions=(), revisit_skips=False):
+        """Preview an exact sequence, optionally reopening skips for its additions only."""
+        _check(type(revisit_skips) is bool and (not revisit_skips or extensions),
+               "Revisiting skipped choices requires an extension.")
         self._require_selected_library()
         with self.library.composition_guard():
             profiles = self._package_options()
@@ -1117,23 +1119,33 @@ class GenerationSession:
                         continue
                     _check(required.setdefault(key, state) == state,
                            f"Package choices disagree about {key}. Review the individual questions.")
+        additions = {key for unit in units if unit["id"] in extensions
+                     for key, _ in unit["expresses"] if key not in unit["inherent_permissions"]}
+        core = {key for unit in units if unit["id"] not in extensions for key, _ in unit["expresses"]}
+        reopen = additions - core if revisit_skips else set()
         changes = {}
+        skipped = set()
         for key, state in sorted(required.items()):
             category = self.by_id[key].category
-            if category not in self.category_answers:
+            prior = self.category_answers.get(category)
+            if prior is None or (key in reopen and prior == "no_preference"):
                 changes["category:" + category] = "specify"
-            _check(self.category_answers.get(category, "specify") == "specify",
-                   f"Review your existing category choice for {category} first.")
+            else:
+                _check(prior == "specify", f"Review your existing category choice for {category} first.")
             if key in self.answers:
-                _check(self.answers[key]["decision"] == state, f"Review your existing answer for {key} first.")
+                decision = self.answers[key]["decision"]
+                if key in reopen and decision == "no_preference" and decision != state:
+                    skipped.add(key)
+                else:
+                    _check(decision == state, f"Review your existing answer for {key} first.")
         for key in sorted(inherent):
             _check(self.category_answers.get(self.by_id[key].category) != "explicit_absence"
                    and self.answers.get(key, {}).get("decision", "no_preference") in {"permit", "no_preference"},
                    f"The grant includes {key}. Review your existing choice first.")
         states = self._effective_decisions()
-        _check(not (required.keys() & self.answers.keys()) - states.keys(),
+        _check(not (required.keys() & self.answers.keys()) - states.keys() - skipped,
                "Review inactive package answers before previewing this package.")
-        pending = {k: v for k, v in required.items() if k not in self.answers}
+        pending = {k: v for k, v in required.items() if k not in self.answers or k in skipped}
         while pending:
             ready = sorted(k for k in pending if self.by_id[k].applies(states, self.by_id))
             _check(ready, "Review prerequisites for " + ", ".join(sorted(pending)) + " first.")
@@ -1144,6 +1156,9 @@ class GenerationSession:
         preview = self._preview_revisions(changes, expected_sequence=sequence, inherent=inherent)
         _check(not preview["inactive_changes"] and not preview["suspended"],
                "Review the dependent choices individually before using this package.")
+        if revisit_skips:
+            _check(not set(preview["restored"]) - skipped,
+                   "Review inactive answers before reopening these skipped choices.")
         return {**preview, "package_rule": rule_id, "member_clauses": sequence,
                 **({"extension_templates": {unit["id"]: unit["text"] for unit in units
                                             if unit["id"] in extensions}} if extensions else {}),

@@ -2433,6 +2433,23 @@ class PackageProfileTests(unittest.TestCase):
             session.apply_revisions(session.preview_package_decisions()["changes"])
             proposal = session.preview_package_decisions("profile", extensions=["share"])
             self.assertEqual(proposal["changes"], {"commercial_redistribution": "permit"})
+            with self.assertRaisesRegex(GenerationError, "requires an extension"):
+                session.preview_package_decisions("profile", revisit_skips=True)
+            session.answer("category:warranty", "no_preference")
+            skipped = session.checkpoint()
+            with self.assertRaisesRegex(GenerationError, "category choice"):
+                session.preview_package_decisions("profile", extensions=["risk"])
+            reopen = session.preview_package_decisions("profile", extensions=["risk"], revisit_skips=True)
+            self.assertEqual(reopen["changes"], {"category:warranty": "specify", "warranty": "require"})
+            self.assertEqual(session.checkpoint(), skipped)
+            session.answer("category:warranty", "explicit_absence")
+            with self.assertRaisesRegex(GenerationError, "category choice"):
+                session.preview_package_decisions("profile", extensions=["risk"], revisit_skips=True)
+            session.apply_revisions({"category:warranty": "specify", "warranty": "no_preference"})
+            with self.assertRaisesRegex(GenerationError, "existing answer"):
+                session.preview_package_decisions("profile", extensions=["risk"])
+            reopen = session.preview_package_decisions("profile", extensions=["risk"], revisit_skips=True)
+            self.assertEqual(reopen["changes"], {"warranty": "require"})
             # An existing choice may force a different reviewed combination
             # or one that has never been approved. Neither is this preview.
             session.apply_revisions({"category:warranty": "specify", "warranty": "require"})
@@ -2446,6 +2463,8 @@ class PackageProfileTests(unittest.TestCase):
             session.apply_revisions({"commercial_redistribution": "prohibit"})
             with self.assertRaisesRegex(GenerationError, "existing answer"):
                 session.preview_package_decisions("profile", extensions=["share"])
+            with self.assertRaisesRegex(GenerationError, "existing answer"):
+                session.preview_package_decisions("profile", extensions=["share"], revisit_skips=True)
 
     def test_overlapping_core_decisions_require_the_exact_reviewed_sequence(self):
         grant = clause("grant", "Grant.", [("usage", "permit")], order=1)
