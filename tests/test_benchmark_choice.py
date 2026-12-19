@@ -2,7 +2,7 @@
 from unittest import TestCase
 
 from tools.benchmark_choice import measure, measure_scenarios
-from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
+from tools.licensing_framework import AttributeDefinition, AttributeFact, KnowledgeSnapshot, LicenseCandidate
 from tools.records import DataError
 from tools.selection_engine import SelectionSession
 
@@ -240,6 +240,30 @@ class ChoiceBenchmarkTests(TestCase):
             self.assertEqual(run["trace"][1]["dimensions"], dimensions)
             self.assertEqual(run["remaining"], 2)
 
+    def test_term_decisions_are_additional_to_prompts(self):
+        key = "redistribute_source"
+        definition = AttributeDefinition(key, "sample", "Share source?", 1,
+                                         ("permit", "prohibit", "conditional", "no_preference"))
+        scope = {"material": "source"}
+        facts = [AttributeFact("conditional", conditions=("Include notice.",), applicability=scope,
+                               claim={"kind": "claim", "id": name, "revision": 1},
+                               projection={"source_predicate": "permission"}) for name in ("first", "second")]
+        snapshot = KnowledgeSnapshot(self.snapshot.revision, (definition,), (
+            LicenseCandidate("a", "A", "1", (), {key: (facts[0],)}),
+            LicenseCandidate("b", "B", "1", (), {key: (facts[1],)}),
+            LicenseCandidate("c", "C", "1", (), {})), "synthetic")
+        decisions = [{"claim": dict(f.claim), "context": scope, "conditions": list(f.conditions), flag: True}
+                     for f, flag in zip(facts, ("reject_grant", "confirmed"))]
+        for value, count in ((decisions[0], 1), (decisions, 2)):
+            report = measure_scenarios(snapshot, {"terms": [
+                {"attribute_id": key, "state": "prohibit", "strength": "mandatory",
+                 "applicability_confirmation": value}]})
+            for mode in ("fixed", "adaptive"):
+                metrics = report["metrics"][mode]
+                self.assertEqual(metrics["term_decisions"], count)
+                self.assertEqual(metrics["grant_rejections"], 1)
+                self.assertEqual(metrics["prompts_plus_term_decisions"], metrics["answer_prompts"] + count)
+
     def test_reference_verdicts_are_scored_after_ranking_and_preserve_uncertainty(self):
         script = {"share": [{"attribute_id": "share", "state": "permit", "strength": "mandatory",
                              "context": {"activity": "publish", "material": "software"}}]}
@@ -250,6 +274,10 @@ class ChoiceBenchmarkTests(TestCase):
             by_id = {item["id"]: item for item in row["comparisons"]}
             self.assertEqual(by_id["publish"]["outcomes"]["share"], "conflict")
             self.assertFalse(by_id["publish"]["recommended"])
+            self.assertFalse(by_id["publish"]["leading"])
+            self.assertTrue(by_id["copy"]["leading"])
+            self.assertEqual(report["metrics"][mode]["leading_by_reference_verdict"],
+                             {"conflict": 0, "uncertain": 1})
             table = report["metrics"][mode]["tiers_by_reference_verdict"]
             self.assertEqual(table["conflict"], {"excluded": 1})
             self.assertEqual(table["uncertain"], {by_id["copy"]["tier"]: 1})
@@ -266,7 +294,8 @@ class ChoiceBenchmarkTests(TestCase):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": key, "facts": {"share": "permit"}} for key in ("a", "b")])
         answer = {"attribute_id": "share", "state": "prohibit", "strength": "mandatory"}
-        report = measure_scenarios(snapshot, {"both": [answer]})
+        report = measure_scenarios(snapshot, {"both": [answer]}, references={"both": {"a": "conflict"}})
+        self.assertEqual(report["metrics"]["fixed"]["leading_by_reference_verdict"], {"conflict": 0})
         run, = report["runs"]
         self.assertEqual(run["adaptive"]["unasked_requirements"], ["share"])
         self.assertEqual(run["fixed"]["status"], "no_candidate")

@@ -1316,6 +1316,15 @@ The file maps scenario names to lists of Choose answers, for example
 
     {"binary": [{"attribute_id": "redistribute_binary", "state": "permit", "strength": "mandatory"}]}
 
+Scenario reports count each submitted confirmation or grant rejection
+in `term_decisions`. The `grant_rejections` count is a subset.
+`prompts_plus_term_decisions` adds those decisions to `answer_prompts`
+once. It excludes time spent reading terms and optional reviews that
+leave answers unchanged. When supplying reference verdicts, inspect
+`leading_by_reference_verdict` for reviewed editions in the highest
+evidence group, including ties. A leader can still be uncertain.
+Unreviewed editions remain in the ranking and have no reference verdict.
+
 Both orders use no preference for unspecified choices and unsure for
 unanswered scope prompts. Counts include scope prompts. The benchmark
 does not manually open optional questions. Check `unasked_requirements`

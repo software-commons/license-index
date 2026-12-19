@@ -163,6 +163,7 @@ def _scenario_run(snapshot, script, *, fixed, group_unsure, group_topics=False, 
         require(key not in seen, f"repeated question without a revision: {key}")
         seen.add(key)
         before = progress["candidate_count"]
+        decisions = []
         if group_topics and key not in script and question.get("kind") != "applicability":
             menu = session.open_topics()
             keys = [item["id"] for item in menu if item["id"] not in script]
@@ -190,7 +191,13 @@ def _scenario_run(snapshot, script, *, fixed, group_unsure, group_topics=False, 
             answer = script.get(key, {"state": "no_preference"})
             state = answer["state"]
             progress = session.answer(key, **answer)
+            confirmation = session.answers[key].applicability_confirmation
+            if confirmation:
+                decisions = confirmation if isinstance(confirmation, list) else [confirmation]
         trace.append({"question": key, "state": state, "before": before,
+                      **({"term_decisions": len(decisions),
+                          "grant_rejections": sum(d.get("reject_grant") is True for d in decisions)}
+                         if decisions else {}),
                       **({"dimensions": question["skippable_dimensions"]} if state == "skip_scope" else {}),
                       "after": progress["candidate_count"]})
     result = session.result()
@@ -200,15 +207,20 @@ def _scenario_run(snapshot, script, *, fixed, group_unsure, group_topics=False, 
                item["preference_matches"], item["preference_conflicts"],
                {k: v["outcome"] for k, v in item["evaluations"].items() if v["outcome"] != "skipped"})
               for item in session.inspect_candidates()]
+    prompts = len(trace) + sum(t["state"] == "skip_topics" for t in trace)
+    terms = sum(t.get("term_decisions", 0) for t in trace)
     return ranked, {"questions": sum(len(t.get("attributes", [t["question"]])) for t in trace),
-                    "answer_prompts": len(trace) + sum(t["state"] == "skip_topics" for t in trace),
+                    "answer_prompts": prompts, "term_decisions": terms,
+                    "grant_rejections": sum(t.get("grant_rejections", 0) for t in trace),
+                    "prompts_plus_term_decisions": prompts + terms,
                     "remaining": result["candidate_count"],
                     "status": result["status"], "recommended": (result["recommended"] or {}).get("id"),
                     "top_tie": result["top_evidence_tie_count"], "unasked_requirements": missing,
                     "eliminated": result["population_count"] - result["candidate_count"], "trace": trace}
 
 
-def _compare_editions(ranked, expected, recommended):
+def _compare_editions(ranked, expected, recommended, top_count):
+    leaders = {row[0] for row in ranked[:top_count]}
     by_id = {row[0]: row for row in ranked}
     require(isinstance(expected, dict) and expected and expected.keys() <= by_id.keys(),
             "each reference needs known active candidate IDs")
@@ -218,6 +230,7 @@ def _compare_editions(ranked, expected, recommended):
                 "unknown reference verdict")
         _, tier, _, _, _, outcomes = by_id[identifier]
         comparisons.append({"id": identifier, "expected": verdict, "tier": tier,
+                            "leading": identifier in leaders,
                             "recommended": identifier == recommended, "outcomes": outcomes})
     return comparisons
 
@@ -249,7 +262,8 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, group_topics=F
                                            group_topics=group_topics, topics_first=topics_first)
         if references is not None:
             for ranking, result in ((fixed, baseline), (adaptive, observed)):
-                result["comparisons"] = _compare_editions(ranking, references[name], result["recommended"])
+                result["comparisons"] = _compare_editions(
+                    ranking, references[name], result["recommended"], result["top_tie"])
         runs.append({"id": name, "fixed": baseline, "adaptive": observed,
                      "same_ranking_and_outcomes": fixed == adaptive and all(
                          baseline[k] == observed[k] for k in ("status", "recommended", "top_tie"))})
@@ -281,25 +295,30 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, group_topics=F
         metrics[mode] = {"total": sum(counts), "median": median(counts), "worst": max(counts),
                          "cases_with_all_requirements": len(requirement_prompts),
                          "median_last_requirement_prompt": median(requirement_prompts) if requirement_prompts else None,
-                         "answer_prompts": sum(run[mode]["answer_prompts"] for run in runs),
+                         **{key: sum(run[mode][key] for run in runs) for key in
+                            ("answer_prompts", "term_decisions", "grant_rejections", "prompts_plus_term_decisions")},
                          "eliminated": removed,
                          "mean_exclusion_prompt": weighted / removed if removed else None,
                          "last_exclusion_prompt": last or None,
                          "eliminated_per_question": removed / sum(counts) if sum(counts) else None}
         if references is not None:
             table = {}
+            leading = {}
             for run in runs:
                 for item in run[mode]["comparisons"]:
+                    verdict = item["expected"]
+                    leading[verdict] = leading.get(verdict, 0) + int(item["leading"])
                     counts_by_tier = table.setdefault(item["expected"], {})
                     tier = item["tier"]
                     counts_by_tier[tier] = counts_by_tier.get(tier, 0) + 1
             metrics[mode]["tiers_by_reference_verdict"] = table
+            metrics[mode]["leading_by_reference_verdict"] = leading
     return {"revision": snapshot.revision, "qualification": snapshot.qualification,
             "group_unsure": group_unsure, "group_topics": group_topics, "topics_first": topics_first,
             "method": "Unspecified choices use no preference. Unspecified scope prompts use unsure. "
                       "Counts include scope prompts. Topic menus cost two answer prompts and count every "
                       "selected question. A scope checklist costs one answer prompt and counts each listed topic. "
-                      "Scripted details and confirmations accompany answers. "
+                      "Bundled term decisions count separately from prompts. Their sum estimates decisions, not keystrokes. "
                       "Equal rankings do not establish legal accuracy.",
             "metrics": metrics, "runs": runs, "seconds_after_loading": round(perf_counter() - started, 3)}
 
