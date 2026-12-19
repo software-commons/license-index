@@ -109,6 +109,10 @@ When one edition ranks first, Choose uses Compare to show which answers
 separate it from the next alternatives. A ranking can still leave evidence
 gaps that prevent a recommendation.
 
+When a listed candidate asks the recipient to choose another license, Choose
+shows the documented procedure and its evidence alongside the candidate.
+That notice supplies no permission and does not break a tie.
+
 If several licenses tie, type `compare tied` during Choose. When the example
 shows a scoped preference, type `consider tied ATTRIBUTE` to review the terms
 and projected ranking. Confirm only if the preference and scope match your

@@ -1258,6 +1258,13 @@ def _format_selection(result):
     result = _terminal_safe_data(result)
     lines = [f"Knowledge release: {result['knowledge_revision']}",
              f"Candidates remaining: {result['candidate_count']} of {result['population_count']}"]
+    shown_notices = set()
+
+    def show_notice(item):
+        if item.get("choice_notice") and item["id"] not in shown_notices:
+            lines.extend(_choice_notice_lines(item))
+            shown_notices.add(item["id"])
+
     qualification = result["knowledge_qualification"]
     labels = {"selected-sces": "Selected SCES", "archive-observation": "Archived observation",
               "synthetic": "Synthetic fixture"}
@@ -1313,7 +1320,7 @@ def _format_selection(result):
         lines.append(("Recommended: " if result["unique"] else "Best supported candidate: ")
                      + recommended["name"] + (f" ({recommended['edition']})" if recommended["edition"] else ""))
         lines.append("Identity: " + recommended["id"])
-        lines.extend(_choice_notice_lines(recommended))
+        show_notice(recommended)
         if recommended["identifiers"]:
             lines.append("Documented SPDX crosswalks: " + ", ".join(recommended["identifiers"]))
         for attribute_id, evaluation in recommended["evaluations"].items():
@@ -1367,6 +1374,7 @@ def _format_selection(result):
                     f"preference conflicts {item['preference_conflicts']}, "
                     f"conditional {counts['conditional']}, "
                     f"unknown or outside scope {item['unknown_count']}.")
+                show_notice(item)
                 if counts["conditional"] or item["unknown_count"]:
                     pending = [key for key, row in item["evaluations"].items()
                                if row["outcome"] in {"conditional", "unknown", "inapplicable"}]
@@ -1404,6 +1412,7 @@ def _format_selection(result):
         left, right = contrast["examples"]
         for example in (left, right):
             lines.append(f"  {example['name']} [{example['id']}] — {example['state']}")
+            show_notice(example)
             for condition in example["conditions"]:
                 lines.append("    Condition: " + condition)
         lines.append("These differences need review. They do not break the tie or establish applicability.")
@@ -1418,7 +1427,7 @@ def _format_selection(result):
     lead = result.get("leading_match")
     if lead:
         lines.append(f"Leading edition for inspection only — {lead['name']} [{lead['id']}]")
-        lines.extend(_choice_notice_lines(lead))
+        show_notice(lead)
         if qualification != "synthetic":
             lines.append(f"Inspect all recorded terms: license-index choose --policy PATH --profile {lead['id']}")
         lines.extend(_text_option_lines(lead))

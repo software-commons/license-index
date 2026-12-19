@@ -315,6 +315,18 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(report["candidate_count"], 1)
         self.assertIn("Choose another instrument.", "\n".join(_candidate_lines(report)))
         self.assertEqual(session.inspect_profile(identifier)["choice_notice"]["source"], edge["basis"])
+        from tools.licensing_cli import _format_selection
+        from dataclasses import replace
+        other = replace(snapshot.candidates[0], id=uuid4().hex, name="Alternative", choice_notice=None)
+        tied = SelectionSession(replace(snapshot, candidates=(*snapshot.candidates, other)))
+        tied.answer("use_software", "permit", strength="mandatory")
+        result = tied.result()
+        self.assertEqual(result["top_evidence_tie_count"], 2)
+        self.assertIsNone(result["recommended"])
+        rendered = _format_selection(result)
+        self.assertEqual(rendered.count("Choose another instrument."), 1)
+        self.assertIn("No default inferred.", rendered)
+        self.assertIn("procedure r1", rendered)
         self.assertEqual(KnowledgeSnapshot.from_dict(snapshot.to_dict(), verified_manifest=True)
                          .to_dict(), snapshot.to_dict())
         scope["edition"] = "2"

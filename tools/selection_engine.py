@@ -2519,7 +2519,7 @@ class SelectionSession:
                     continue
                 examples = [{"id": candidate.id, "name": candidate.name,
                              "edition": candidate.edition, "state": fact.state,
-                             "conditions": list(fact.conditions)}
+                             "conditions": list(fact.conditions), **candidate.documentary_fields()}
                             for group in largest for candidate, fact in group[:1]]
                 best = priority, {"attribute_id": key, "question": definition.question,
                                   "comparison": "different_states" if len(labels) > 1 else "different_conditions",
