@@ -575,6 +575,21 @@ and skips answers with prior confirmations or rejected scope values.
 If an option describes your situation, enter each listed detail using
 `context ATTRIBUTE DIMENSION VALUE`. The new details apply to all editions.
 
+When you are willing to change a requirement, use the numbered
+`consider CANONICAL_ID NUMBER` command shown by an assessment. Check the
+current answer, proposed replacement, exact scope and conditions. Press
+Enter to keep your answer. An explicit yes replaces that answer across
+the catalog and preserves its mandatory or preference strength. Review
+any potentially opposing terms separately. A match means the edition
+includes the requested conditional term. It does not establish that your
+project satisfies its conditions.
+
+Machine clients can inspect `conditional_revisions` and submit the chosen
+`action` as a revision after the user agrees. Each proposal is evaluated
+against all findings for that attribute on the edition. Choose omits
+alternatives that reverse a grant or duty, withdraw a scope rejection or
+confirmation, or change which existing answers are active.
+
 For example, allowing binary redistribution can open the question of
 whether recipients must provide source. If the assessment lists that
 question, type `ask source_disclosure` at the next choice prompt. Choose

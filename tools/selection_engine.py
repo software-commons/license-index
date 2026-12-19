@@ -1124,6 +1124,33 @@ class SelectionSession:
                              "reason": evaluation["reason"], "remaining_terms": remaining})
         return previews
 
+    def _conditional_revisions(self, candidate, answer, active):
+        """Offer only same-direction choices supported by this edition as a whole."""
+        key = answer.attribute_id
+        if ("conditional" not in self.definitions[key].options
+                or answer.applicability_confirmation or answer.context_actions
+                or answer.direction not in {"grant", "duty"}
+                or answer.state not in {"conditional", _requested_term("conditional", answer.direction)}):
+            return []
+        revisions = []
+        for fact in candidate.facts.get(key, ()):
+            if (fact.qualification not in {"synthetic", "selected-sces"} or not fact.conditions
+                    or fact.state not in {"conditional", "permit", "require"}
+                    or (fact.state == "permit" and answer.direction != "grant")
+                    or (fact.state == "require" and answer.direction != "duty")):
+                continue
+            context = {**_required_context(fact), **answer.context}
+            trial = dataclass_replace(answer, state="conditional", conditions=tuple(fact.conditions),
+                                      context=context)
+            if (_fact_outcome(fact, trial) != "supported"
+                    or _evaluate_one(candidate, trial, include_evidence=False)["outcome"] != "supported"
+                    or self._active_answers({**self.answers, key: trial}).keys() != active.keys()):
+                continue
+            action = {"action": "revise", "attribute_id": key, "state": "conditional",
+                      "strength": answer.strength, "conditions": list(trial.conditions), "context": context}
+            revisions.append({"claim": dict(fact.claim) if fact.claim else None, "action": action})
+        return revisions
+
     def assess_candidate(self, candidate_id: str):
         """Inspect one edition without changing the population or inferring missing answers."""
         profile = self.inspect_profile(candidate_id)
@@ -1143,10 +1170,12 @@ class SelectionSession:
                 followups.append({**cell, "related_answers": sorted(parents)})
         reviews = []
         scope_previews = []
+        revisions = []
         if record["tier"] != "excluded":
             candidate = next(item for item in self.snapshot.candidates if item.id == candidate_id)
             for key, answer in active.items():
                 if record["evaluations"][key]["outcome"] in {"conditional", "unknown"}:
+                    revisions.extend(self._conditional_revisions(candidate, answer, active))
                     options = self._scope_previews(candidate, answer)
                     if options:
                         scope_previews.append({"attribute_id": key, "options": options})
@@ -1164,6 +1193,7 @@ class SelectionSession:
         return {
             **self.progress(), "candidate": record, "pending_term_reviews": reviews,
             "scope_previews": scope_previews,
+            "conditional_revisions": revisions,
             "unanswered_followups": followups,
             "note": "This assessment covers your active answers only. Related questions are "
                     "unanswered and do not affect the result. Check each finding's scope and conditions.",

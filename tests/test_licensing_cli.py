@@ -2043,6 +2043,45 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIn("use revise for an existing answer: binary", shown)
         self.assertIn("Open question after binary", shown)
 
+    def test_consider_requires_explicit_revision_and_preserves_strength(self):
+        definition = AttributeDefinition("use", "sample", "Allow use?", 1,
+                                         ("permit", "conditional", "prohibit", "no_preference"))
+        grant = {"state": "permit", "conditions": ["with notice"], "applicability": {"activity": "copy"}}
+        snapshot = KnowledgeSnapshot.from_fixture((definition,), [
+            {"id": "a", "name": "A", "facts": {"use": grant}},
+            {"id": "b", "name": "B", "facts": {"use": [grant, dict(grant, state="prohibit")]}},
+            {"id": "c", "name": "C", "facts": {"use": dict(grant, state="require")}},
+            {"id": "d", "name": "D", "facts": {"use": dict(grant, state="prohibit")}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        for key in ("b", "c", "d"):
+            self.assertFalse(session.assess_candidate(key)["conditional_revisions"])
+        proposal, = session.assess_candidate("a")["conditional_revisions"]
+        session.revise("use", "prohibit")
+        self.assertFalse(session.assess_candidate("a")["conditional_revisions"])
+        session.revise("use", "permit", context={"activity": "run"})
+        self.assertFalse(session.assess_candidate("a")["conditional_revisions"])
+
+        def choose(*responses):
+            with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})), \
+                    patch("tools.licensing_cli._print_line") as output, \
+                    patch("tools.licensing_cli._read_line", side_effect=responses):
+                result, _ = choose_command(SimpleNamespace(root=ROOT), parser().parse_args(["choose"]))
+                return result, str(output.call_args_list)
+
+        original, _ = choose("mandatory permit", "done")
+        declined, text = choose("mandatory permit", "assess a", "consider a 1", "", "done")
+        self.assertEqual(original, declined)
+        self.assertIn("consider a 1", text)
+        self.assertIn("with notice", text)
+        self.assertIn("all editions", text)
+        accepted, _ = choose("mandatory permit", "consider a 1", "yes", "done")
+        restored = SelectionSession.from_saved(snapshot, accepted)
+        self.assertEqual(restored.assess_candidate("a")["candidate"]["tier"], "demonstrated")
+        for key in ("strength", "state", "conditions", "context"):
+            self.assertEqual(accepted["answers"][0][key], proposal["action"][key])
+
     def test_assess_previews_only_missing_compatible_details_against_all_facts(self):
         definition = AttributeDefinition("use", "sample", "Allow use?", 1,
                                          ("permit", "prohibit", "no_preference"))

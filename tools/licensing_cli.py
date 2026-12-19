@@ -1276,6 +1276,11 @@ def _format_assessment(report):
         lines.append("The question wording has no selected SCES claim of its own.")
     if view["inactive_answers"]:
         lines.append("Inactive answers are excluded from this assessment.")
+    for number, proposal in enumerate(view["conditional_revisions"], 1):
+        action = proposal["action"]
+        key = action["attribute_id"]
+        lines.append(f"To inspect a conditional alternative for {key}, type "
+                     f"'consider {candidate['id']} {number}'. It would revise your requirement for all editions.")
     for preview in view["scope_previews"]:
         key = preview["attribute_id"]
         lines.append(f"Possible scope for {key} on this edition only. No answers changed.")
@@ -1307,6 +1312,31 @@ def _format_assessment(report):
         for fact in row["evidence"]:
             _append_evaluated_evidence(lines, fact, "Finding")
     return "\n".join(lines)
+
+
+def _consider_revision(session, response):
+    pieces = response.split()
+    require(len(pieces) == 3, "use: consider CANONICAL_ID NUMBER")
+    _, identifier, number = pieces
+    view = session.assess_candidate(identifier)
+    proposals = view["conditional_revisions"]
+    require(number in {str(i) for i in range(1, len(proposals) + 1)}, "choose a displayed revision number")
+    proposal = proposals[int(number) - 1]
+    action = proposal["action"]
+    key = action["attribute_id"]
+    prior = session.answers[key]
+    _print_line(_terminal_safe_text(f"{view['candidate']['name']} [{identifier}] — {key} ({prior.strength})"))
+    _print_line("Current answer: " + json.dumps(prior.to_dict(), sort_keys=True))
+    _print_line("Proposed replacement: " + json.dumps(proposal, sort_keys=True))
+    _print_line("This changes your requirement for all editions. A matching term does not establish compliance.")
+    if _read_line("Replace this answer with the exact conditional requirement? [y/N]").casefold() not in {"y", "yes"}:
+        _print_line("Your answers are unchanged.")
+        return
+    confirmation = _review_opposing_terms(session.snapshot, key, "conditional", prior.strength,
+                                          action["conditions"], action["context"])
+    progress = session.revise(key, "conditional", conditions=action["conditions"], context=action["context"],
+                              applicability_confirmation=confirmation)
+    _print_line(f"{progress['candidate_count']} candidates remain.")
 
 
 def _review_edition(session, response):
@@ -1543,6 +1573,12 @@ def choose_command(catalog, args):
                     _save_session(session, save)
                     _print_line("Choose inputs saved to " + _terminal_safe_text(str(save)))
                 return _generate_with_knowledge(catalog, preview, snapshot, provenance, session)
+            if response.startswith("consider ") and response not in (question or {}).get("options", ()):
+                try:
+                    _consider_revision(session, response)
+                except DataError as error:
+                    _print_line(str(error))
+                continue
             if response.startswith("review ") and response not in (question or {}).get("options", ()):
                 try:
                     _review_edition(session, response)
