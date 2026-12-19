@@ -766,6 +766,50 @@ class CompareTests(TestCase):
         self.assertIn("Downstream protection requires compliance.", text)
         focused = _identified_pair(session, ["a", "b"], attribute="reciprocity_file")
         self.assertNotIn("Separate terms for combinations.", _pair_summary(focused))
+        pair = session.compare_profiles("a", "b")
+        topic = "combined-work-terms"
+        pair["context_comparisons"] = [{"topic": topic, "classification": "textual_treatment"}]
+        for side in ("left", "right"):
+            pair[side]["context_terms"] = [{
+                "topic": topic, "predicate": "condition" if side == "left" else "explicit-absence",
+                "statement": side + " linking test.", "claim": {"id": side, "revision": 1},
+                "conditions": ["Only for the stated activity."], "limitations": ["Scope limit."],
+                "modality": "conditional", "sources": []}]
+        short = _pair_summary(pair)
+        for side in ("left", "right"):
+            self.assertEqual(short.count(side + " linking test."), 1)
+        self.assertIn("legal effect of an omission", short)
+        self.assertIn("--attribute reciprocity_work", short)
+        self.assertNotIn("Separate terms for combinations.", short)
+        self.assertIn("Modified files.", _pair_summary(pair, detailed=True))
+        work = _identified_pair(session, ["a", "b"], attribute="reciprocity_work")
+        self.assertIn("Separate terms for combinations.", _pair_summary(work))
+
+    def test_long_overview_defers_whole_secondary_rows_without_changing_evidence(self):
+        keys = ("patent_grant", "redistribute_binary", "copyright_grant")
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("permit", "prohibit", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": name, "name": name, "facts": {
+                k: {"state": state, "statement": name + "/" + k + " detail" * 160 + " end."}
+                for k in keys}} for name, state in (("A", "permit"), ("B", "prohibit"))])
+        session = SelectionSession(snapshot)
+        for ids in (("A", "B"), ("B", "A")):
+            pair = session.compare_profiles(*ids)
+            before = encode(pair)
+            short = _pair_summary(pair)
+            full = _pair_summary(pair, detailed=True)
+            deferred = [k for k in keys if f"[--attribute {k}]" in short]
+            self.assertEqual(len(deferred), 2)
+            for row in pair["rows"]:
+                for side in ("left", "right"):
+                    statement = row[side]["facts"][0]["statement"]
+                    self.assertIn(statement, full)
+                    self.assertEqual(statement in short, row["attribute_id"] not in deferred)
+            self.assertEqual(encode(pair), before)
+            for row in pair["rows"]:
+                row["relevance"] = "preference"
+            self.assertEqual(_pair_summary(pair).count(" end."), 6)
 
     def test_distribution_summary_keeps_conditions_without_repeating_them(self):
         keys = ("copyright_grant", "redistribute_binary")

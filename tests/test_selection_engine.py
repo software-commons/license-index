@@ -99,7 +99,9 @@ class FrameworkTests(unittest.TestCase):
                       "peer-source-directions", "technological-measures", "acceptance-and-sublicensing",
                       "copy-fees-and-recipients", "modified-interface-notices", "running-and-contractors",
                       "verbatim-copy-notices", "whole-work-and-aggregation", "geographical-distribution-limit",
-                      "patent-arrangement-scope", "supplementary-terms"):
+                      "patent-arrangement-scope", "supplementary-terms", "library-version-choice",
+                      "combined-work-terms", "library-relinking", "library-header-material",
+                      "library-input-dependency", "side-by-side-libraries"):
             with self.subTest(topic=topic):
                 predicate = "permission" if topic == "geographical-distribution-limit" else "condition"
                 claim.update(value=topic, predicate=predicate, statement="Applies to the stated route.")
@@ -113,7 +115,9 @@ class FrameworkTests(unittest.TestCase):
                 missing = load()
                 if topic in {"source-format", "installation-information", "noncompliance-reinstatement",
                              "peer-source-directions", "technological-measures", "running-and-contractors",
-                             "geographical-distribution-limit", "patent-arrangement-scope", "supplementary-terms"}:
+                             "geographical-distribution-limit", "patent-arrangement-scope", "supplementary-terms",
+                             "combined-work-terms", "library-relinking", "library-header-material",
+                             "library-input-dependency", "side-by-side-libraries"}:
                     view = _identified_pair(SelectionSession(missing), [identifier, identifier], attribute=topic)
                     self.assertEqual(view["context_comparisons"][0]["classification"], "unresolved")
                 else:

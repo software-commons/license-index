@@ -108,11 +108,17 @@ with `compare --attribute`, during Choose, or with Generate's
 | Evaluate country-specific terms | `geographical-distribution-limit` |
 | Check an express patent grant or a separate commitment | `patent-acts`, `patent-arrangement-scope` |
 | Add conditions to your contributions | `supplementary-terms` |
+| Link or replace a library | `combined-work-terms`, `library-relinking` |
+| Distribute headers or a modified library | `library-header-material`, `library-input-dependency`, `side-by-side-libraries` |
+| Check which versions a library notice offers | `library-version-choice` |
 
 Each topic describes a specific activity. A finding about the text of a
 license does not determine which edition applies to your project.
 
 Long overviews direct you to complete activity findings with `--attribute`.
+When the leading findings already fill the overview, secondary questions
+appear with the exact option to inspect both sides. A question alone
+does not establish a difference. Explicit Choose answers retain priority.
 For example, run `license-index compare GPL-2.0-only GPL-3.0-only --attribute supplementary-terms`
 with the selected evidence available. When a verified GPL combination term
 references AGPLv3 and its network offer is available, the focused and detailed

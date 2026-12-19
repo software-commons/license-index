@@ -637,6 +637,12 @@ _CONTEXT_TERMS = {
     "whole-work-and-aggregation": ("condition", "conditional"),
     "patent-arrangement-scope": ("condition", "conditional"),
     "supplementary-terms": ("condition", "conditional"),
+    "library-version-choice": ("condition", "conditional"),
+    "combined-work-terms": ("condition", "conditional"),
+    "library-relinking": ("condition", "conditional"),
+    "library-header-material": ("condition", "conditional"),
+    "library-input-dependency": ("condition", "conditional"),
+    "side-by-side-libraries": ("condition", "conditional"),
     "geographical-distribution-limit": ("permission", "conditional"),
     "incorporation-permission-request": ("condition", "conditional"),
     "discriminatory-patent-arrangement": ("restriction", "prohibited"),
@@ -975,7 +981,9 @@ class KnowledgeSnapshot:
                              "patent-acts", "noncompliance-reinstatement", "contribution-terms",
                              "source-format", "installation-information", "peer-source-directions",
                              "technological-measures", "geographical-distribution-limit",
-                             "running-and-contractors", "patent-arrangement-scope", "supplementary-terms"}:
+                             "running-and-contractors", "patent-arrangement-scope", "supplementary-terms",
+                             "combined-work-terms", "library-relinking", "library-header-material",
+                             "library-input-dependency", "side-by-side-libraries"}:
                     term |= claim.get("predicate") == "explicit-absence" and claim.get("modality") == "conditional"
                 if ((election or term)
                         and isinstance(subject, str) and subject.startswith("e-") and subject[2:] in facts

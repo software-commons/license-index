@@ -1587,6 +1587,12 @@ _CONTEXT_QUESTIONS = {
     "geographical-distribution-limit": "Who can limit distribution to particular countries and when?",
     "patent-arrangement-scope": "Which patent agreements can affect distribution?",
     "supplementary-terms": "When can you add or remove terms or combine differently licensed material?",
+    "combined-work-terms": "Which terms can you choose for an application linked to a library?",
+    "library-relinking": "Can users replace the library or relink your application?",
+    "library-header-material": "What must accompany object code that uses library headers?",
+    "library-input-dependency": "What if a modified library needs data or functions from your application?",
+    "side-by-side-libraries": "What must you supply when shipping libraries side by side?",
+    "library-version-choice": "Which library license versions does the notice let you choose?",
     "offer-modified-version-corresponding-source-to-interacting-remote-users":
         "How should you offer source to remote users of a modified version?",
     "knowing-patent-reliance": "What if you rely on a patent license to distribute the software?",
@@ -1746,7 +1752,8 @@ def _activity_order(topics, classifications):
     priority = (*_LEADING_ACTIVITIES, "contribution-terms", "written-source-offer",
                 "noncompliance-reinstatement")
     if "patent-litigation-termination" not in paired:
-        priority = ("notice-content", "written-source-offer", "noncompliance-reinstatement",
+        priority = ("combined-work-terms", "library-relinking",
+                    "notice-content", "written-source-offer", "noncompliance-reinstatement",
                     "patent-acts", "contribution-terms")
     paired.sort(key=lambda key: priority.index(key) if key in priority else len(priority))
     count = 3 if tuple(paired[:3]) == _LEADING_ACTIVITIES else 2
@@ -1760,6 +1767,8 @@ def _activity_index(keys):
     if len(keys) <= 6:
         return "use --attribute with one of " + ", ".join(keys) + "."
     groups = (
+        ("Use a library", ("combined-work-terms", "library-relinking", "library-header-material",
+                           "library-input-dependency", "side-by-side-libraries", "library-version-choice")),
         ("Deliver source", ("written-source-offer", "forward-source-offer", "source-contents",
                             "source-format", "installation-information", "peer-source-directions")),
         ("Ship changes", ("verbatim-copy-notices", "modified-interface-notices", "notice-content",
@@ -1975,7 +1984,7 @@ def _pair_summary(pair, *, detailed=False):
                        if not attribution[s]["facts"] or any(f["state"] in {"unresolved", "not_addressed"}
                                                            for f in attribution[s]["facts"])]
             if unclear:
-                activity_notes.append("The notice findings above cover specific cases. The broader attribution "
+                activity_notes.append("The notice findings cover specific cases. The broader attribution "
                                       "question remains open for " + ", ".join(unclear)
                                       + ". Check --attribute carry_notice_attributions.")
     # Keep short, topic-specific scope limits next to the findings they
@@ -2003,6 +2012,7 @@ def _pair_summary(pair, *, detailed=False):
     gaps = 0
     omitted = 0
     grouped = {}
+    followups = []
     for row in rows:
         key, kind = row["attribute_id"], row["classification"]
         if not focused and not outcome_differs(row) and kind in {
@@ -2014,7 +2024,7 @@ def _pair_summary(pair, *, detailed=False):
         if not detailed and key == "carry_notice_attributions" and "requirement" not in row and all(
                 (side, key) in related_shown for side in ("left", "right")):
             continue
-        if not detailed and (shown >= (3 if paired else 1)
+        if not detailed and (shown + len(followups) >= (3 if paired else 1)
                              or (provisional and kind == "textual_treatment"
                                  and row["left"]["state"] == row["right"]["state"] == "documented")
                              or (not outcome_differs(row) and (
@@ -2026,6 +2036,17 @@ def _pair_summary(pair, *, detailed=False):
                 omitted += 1
             continue
         topic = _COMPARISON_TOPICS.get(key, row.get("question", key.replace("_", " ")))
+        # A single comparison can already include several linked findings.
+        # Once it fills the overview, defer secondary questions as a unit.
+        # Keep the usual priority slots, including any explicit Choose answers.
+        if (shown and not detailed and not provisional and paired
+                and key not in {"mark_changes", "source_disclosure", "provide_license_text_with_copies"}
+                and row["relevance"] == "other" and "requirement" not in row
+                and sum(len(line.split()) for line in lines) >= 300):
+            status = "Evidence incomplete. " if gap else ""
+            followups.append(f"{status}{topic} [--attribute {key}]")
+            omitted += 1
+            continue
         relevance = "" if row["relevance"] == "other" else " · " + row["relevance"]
         extra = None if detailed or "requirement" in row else _extra_conditions(pair, row)
         if extra:
@@ -2049,6 +2070,20 @@ def _pair_summary(pair, *, detailed=False):
             continue
         if key == "carry_notice_attributions":
             related_shown.update((side, key) for side in ("left", "right"))
+        if (key == "reciprocity_file" and not detailed and not provisional
+                and "requirement" not in row and "requirement" not in by_topic.get("reciprocity_work", {})
+                and classifications.get("combined-work-terms") == "textual_treatment"):
+            # Prefer the actual linking test over a general changed-file answer.
+            # Keep the broader assessments discoverable under their own scopes.
+            lines.extend(["", *_activity_summary(pair, ["combined-work-terms"], classifications)])
+            lines.append("For the broader file and whole-work assessments, check --attribute reciprocity_file "
+                         "and --attribute reciprocity_work.")
+            omitted += 1
+            topics.remove("combined-work-terms")
+            remaining = _activity_summary(pair, topics, classifications)
+            activity_notes[:activity_count] = remaining
+            activity_count = len(remaining)
+            continue
         if (key == "source_disclosure" and not detailed and not provisional
                 and not pair["same_edition"] and "requirement" not in row
                 and (delivery := _download_context(pair))):
@@ -2178,11 +2213,13 @@ def _pair_summary(pair, *, detailed=False):
         lines[delivery_end:delivery_end] = notice_links
     for group in grouped.values():
         lines.extend(group)
-    if (activity_count and not detailed and not provisional
-            and shown and sum(len(line.split()) for line in (*lines, *activity_notes)) > 600):
+    if (activity_count and not detailed and not provisional and shown
+            and (followups or sum(len(line.split()) for line in (*lines, *activity_notes)) > 600)):
         # Move whole findings together with their conditions, never cut a sentence
         # or leave one side of an activity in the overview without its counterpart.
         activity_notes[:activity_count] = _activity_summary(pair, topics, classifications, index_only=True)
+    if followups:
+        lines.extend(["", *followups])
     if activity_notes:
         lines.extend(["", *activity_notes])
     if not detailed and shown and not provisional:
