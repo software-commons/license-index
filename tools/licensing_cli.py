@@ -3152,6 +3152,9 @@ def _review_edition(session, response):
     previous = prior if isinstance(prior, list) else [prior] if prior else []
     added = confirmation if isinstance(confirmation, list) else [confirmation]
     progress = session.revise(key, answer.state, applicability_confirmation=previous + added)
+    if any(item.get("reject_grant") for item in added):
+        evaluation = session.assess_candidate(identifier)["candidate"]["evaluations"][key]
+        _print_line(evaluation["reason"])
     _print_line(f"{progress['candidate_count']} candidates remain.")
     return progress
 

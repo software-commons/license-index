@@ -3096,7 +3096,15 @@ class LicensingCliTests(unittest.TestCase):
             if choice != "reject grant":
                 self.assertEqual(before, session.checkpoint())
         self.assertEqual(session.remaining_ids(), {"b", "c"})
+        separate = SelectionSession.from_checkpoint(snapshot, before)
+        with patch("tools.licensing_cli._read_line", side_effect=["1", "reject grant"]), patch(
+                "tools.licensing_cli._print_line") as lines:
+            _review_edition(separate, "review c use_software grant")
+        self.assertIn("Another finding may apply", str(lines.call_args_list))
+        self.assertIn("c", separate.remaining_ids())
         restored = SelectionSession.from_saved(snapshot, session.result())
+        self.assertIn("You rejected a specific grant",
+                      restored.assess_candidate("c")["candidate"]["evaluations"][key]["reason"])
         pair = _compare_remaining(restored, ["a", "b"], include_excluded=True)
         self.assertIn("does not establish a prohibition", str(pair["eligibility"]))
         decision, = restored.answers[key].applicability_confirmation

@@ -741,6 +741,10 @@ scope and evidence. Type the term number and `reject grant` to record
 that you find this particular offer insufficient. Leave it open if unsure.
 Choose does not infer a prohibition or decide whether the terms apply.
 Another potentially applicable finding can keep the result unresolved.
+Choose explains this after you reject a grant. Check each finding's
+activity and material before narrowing the scope. For example, running
+an unchanged program and making a modified version for internal use
+can be separate findings. A decision on one leaves the other open.
 For this plain permission request the JSON review has
 `"requested_conditions": []`. Include that empty list in the rejection.
 

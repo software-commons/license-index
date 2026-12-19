@@ -395,6 +395,10 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
             "practical permission or prohibition remains unresolved.")
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
+    if outcome == "unknown" and "conflict" in outcomes and any(
+            _rejected_grant(fact, answer) for fact in facts):
+        reason += (" You rejected a specific grant. Another finding may apply, so this answer "
+                   "has not excluded the license. Check the activity and material for each finding.")
     # The question's direction can identify an opposing term for review.
     # It cannot establish that the user's requested conditions are met.
     requested = _requested_term(answer.state, answer.direction)
