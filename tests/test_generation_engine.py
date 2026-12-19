@@ -104,6 +104,71 @@ def unqualified_shipped_library(data):
 class InherentPermissionTests(unittest.TestCase):
     """Only an explicitly linked grant may accommodate a narrower skipped use."""
 
+    def test_two_inherent_permissions_require_active_parents_and_preserve_intent(self):
+        class LinkedFixture(ClauseLibrary):
+            def _validate_clause(self, raw):
+                row = super()._validate_clause(raw)
+                assert self.synthetic
+                row["inherent_permissions"] = {
+                    key: {"attribute": key, "requires": ["run", "business"],
+                          "message": f"The fixture also covers {key}."}
+                    for key in ("internal", "remote")}
+                return row
+
+        terms = tuple(AttributeDefinition(
+            id=key, category=category, complexity=1, question=f"Allow {key}?",
+            options=("permit", "prohibit", "conditional", "no_preference"))
+            for key, category in (("run", "usage"), ("business", "commercial"),
+                                  ("internal", "commercial"), ("remote", "network")))
+        unit = clause("combined", "Synthetic grant for all uses.",
+                      [(d.id, "permit") for d in terms])
+        model = LinkedFixture({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                               "clauses": [unit], "rules": [], "equivalences": []},
+                              selected_claims=SELECTED, synthetic=True)
+        variants = ("permit", "no_preference", "unanswered", "prohibit", "conditional",
+                    "skip_category", "omit_category")
+        outputs = {}
+        for internal, remote in product(variants, repeat=2):
+            with self.subTest(internal=internal, remote=remote):
+                current = GenerationSession(terms, model, knowledge_revision=REVISION,
+                                            allow_synthetic=True)
+                current.answer("category:usage", "specify")
+                current.answer("run", "permit")
+                for key, mode in (("internal", internal), ("remote", remote)):
+                    category = "category:" + current.by_id[key].category
+                    if mode in ("skip_category", "omit_category"):
+                        current.answer(category, "no_preference" if mode == "skip_category"
+                                       else "explicit_absence")
+                        continue
+                    current.answer(category, "specify")
+                    if key == "internal":
+                        current.answer("business", "permit")
+                    if mode != "unanswered":
+                        current.answer(key, mode, parameters=(
+                            {"condition": "Only on owned equipment"} if mode == "conditional" else None))
+                # Skipping the commercial category also skips a required parent.
+                valid = (internal in ("permit", "no_preference")
+                         and remote in ("permit", "no_preference", "skip_category"))
+                package = current.package()
+                self.assertEqual(package["LICENSE"] is not None, valid)
+                if not valid:
+                    continue
+                spec = package["license.json"]
+                grants = {r["attribute"] for r in spec["decisions"] if r["decision"] == "permit"}
+                self.assertEqual(grants, {"run", "business"} | {
+                    key for key, mode in (("internal", internal), ("remote", remote)) if mode == "permit"})
+                effects = {r["attribute"]: r["individual_answer"] for r in package["review.json"]["risks"]
+                           if r["id"].startswith("grant-effect:")}
+                self.assertEqual(effects, {"internal": internal,
+                                           "remote": None if remote == "skip_category" else remote})
+                restored = GenerationSession.from_checkpoint(
+                    terms, model, current.checkpoint(), knowledge_revision=REVISION, allow_synthetic=True)
+                self.assertEqual(restored.package(), package)
+                outputs[internal, remote] = package
+        self.assertEqual(len(outputs), 6)
+        self.assertEqual(len({pkg["LICENSE"] for pkg in outputs.values()}), 1)
+        self.assertEqual(len({encode(pkg["license.json"]) for pkg in outputs.values()}), 6)
+
     @staticmethod
     def example(*alternatives, rules=()):
         class Fixture(ClauseLibrary):
