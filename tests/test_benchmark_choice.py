@@ -102,6 +102,28 @@ class ChoiceBenchmarkTests(TestCase):
             self.assertEqual(run["trace"][1]["dimensions"], dimensions)
             self.assertEqual(run["remaining"], 2)
 
+    def test_reference_verdicts_are_scored_after_ranking_and_preserve_uncertainty(self):
+        script = {"share": [{"attribute_id": "share", "state": "permit", "strength": "mandatory",
+                             "context": {"activity": "publish", "material": "software"}}]}
+        labels = {"share": {"publish": "conflict", "copy": "uncertain"}}
+        report = measure_scenarios(self.snapshot, script, references=labels)
+        for mode in ("fixed", "adaptive"):
+            row = report["runs"][0][mode]
+            by_id = {item["id"]: item for item in row["comparisons"]}
+            self.assertEqual(by_id["publish"]["outcomes"]["share"], "conflict")
+            self.assertFalse(by_id["publish"]["recommended"])
+            table = report["metrics"][mode]["tiers_by_reference_verdict"]
+            self.assertEqual(table["conflict"], {"excluded": 1})
+            self.assertEqual(table["uncertain"], {by_id["copy"]["tier"]: 1})
+        reversed_labels = {"share": {"publish": "suitable", "copy": "conditional"}}
+        alternative = measure_scenarios(self.snapshot, script, references=reversed_labels)
+        self.assertEqual(alternative["metrics"]["adaptive"]["tiers_by_reference_verdict"]["suitable"],
+                         {"excluded": 1})
+        for invalid in ({}, {"other": labels["share"]}, {"share": {}},
+                        {"share": {"missing": "conflict"}}, {"share": {"copy": "unknown"}}):
+            with self.assertRaises(DataError):
+                measure_scenarios(self.snapshot, script, references=invalid)
+
     def test_missing_requirement_is_visible_even_if_no_question_separates_candidates(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": key, "facts": {"share": "permit"}} for key in ("a", "b")])

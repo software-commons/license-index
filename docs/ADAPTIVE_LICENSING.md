@@ -652,6 +652,21 @@ current prompt into an action such as
 Choose rejects stale or partial lists. To measure this explicit shortcut
 in both interview orders, add `--group-unsure` to the scenario benchmark.
 
+For independently reviewed scenarios, keep the verdicts separate from
+the answers and add `--references verdicts.json`. Use every scenario name
+exactly once and include only the editions actually reviewed. For example,
+the following illustrates the format with a hypothetical verdict.
+
+    {"binary": {"6d40c30920c5434180c57b6427650087": "conditional"}}
+
+The benchmark compares each supplied verdict (`suitable`, `conditional`,
+`uncertain` or `conflict`) with the edition's observed tier after each
+interview. Inspect `tiers_by_reference_verdict` for missed conflicts and
+unexpected exclusions. Each comparison includes the observed outcomes
+by attribute and whether Choose recommended the edition. Retain the
+review evidence separately. The tool cannot verify the independence
+of supplied judgments or infer verdicts for unreviewed candidates.
+
 The table records a local replay of the frozen 0.2.106 selection after its
 qualification. The tool scripts preferences from each target's own facts.
 It chooses the first usable claim by ID and leaves unknowns open. The fixed
