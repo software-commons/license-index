@@ -14,6 +14,17 @@ from tools.selection_engine import SelectionSession
 
 
 class CompareTests(TestCase):
+    def test_comparison_headings_cover_the_shared_questions_without_changing_priority(self):
+        import json
+        from tools.licensing_cli import _COMPARISON_TOPICS, _PRIORITY_TOPICS
+
+        definitions = json.loads((ROOT / "licensing/attributes/v1.json").read_bytes())["attributes"]
+        for definition in definitions:
+            heading = _COMPARISON_TOPICS[definition["id"]]
+            self.assertNotIn("draft", heading)
+            self.assertNotEqual(heading, definition["question"])
+        self.assertNotIn("liability_limit", _PRIORITY_TOPICS)
+
     def test_reference_identity_and_evidence_controls(self):
         definition = AttributeDefinition("use", "example", "Use the paper?", 1,
                                          ("permit", "prohibit", "no_preference"))

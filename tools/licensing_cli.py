@@ -1338,7 +1338,7 @@ def _format_selection(result):
     return "\n".join(lines)
 
 
-_COMPARISON_TOPICS = {
+_PRIORITY_TOPICS = {
     "endorsement": "Check whose names you may use to promote a derived product.",
     "linked_works": "Check how linking affects your application's distribution terms.",
     "network_interaction": "Check what users of a hosted service can request.",
@@ -1368,6 +1368,31 @@ _COMPARISON_TOPICS = {
     "version_choice": "Check which versions the project's licensing notice allows.",
 }
 
+# Wording alone must not promote a topic into the short view.
+_COMPARISON_TOPICS = {
+    **_PRIORITY_TOPICS,
+    "use_software": "Can you run the software for your intended purpose?",
+    "commercial_use": "Can you use the software commercially?",
+    "commercial_revenue_threshold": "Does your revenue affect commercial use?",
+    "commercial_redistribution": "Can you distribute the software in a commercial product?",
+    "competing_product_use": "Can you use the software in a competing product?",
+    "provide_competing_product": "Can you offer a competing product?",
+    "modify_software": "Can you change the software?",
+    "share_modifications": "What must you do before sharing your changes?",
+    "redistribute_source": "What must accompany a source distribution?",
+    "provide_coverage_statement": "Must you identify who offers the license and which portions it covers?",
+    "pass_on_original_offer_notice": "Must you pass on the original notice identifying the parties and covered code?",
+    "give_attribution": "Must you credit the original authors when sharing the software?",
+    "carry_notice_attributions": "Which supplied attribution notices must you pass on?",
+    "hosted_service_use": "Can you run the software as a service for others?",
+    "ai_training": "Can you train AI models on the software or its contents?",
+    "warranty_disclaimer": "Does the license expressly disclaim warranties?",
+    "liability_limit": "Does the license limit the licensor's liability for losses?",
+    "reinstatement_after_cure": "Can you regain rights after fixing a violation?",
+    "governing_law": "Does the license specify which law governs disputes?",
+    "special_exception": "Does an exception change how a restriction applies?",
+}
+
 
 def _contrast_priority(row):
     """Prefer a specific provision opposite a gap over two superficially different labels."""
@@ -1382,14 +1407,14 @@ def _contrast_priority(row):
     if not (a | b) - missing:
         return 5
     if not a or not b:
-        return 2 if row["attribute_id"] in _COMPARISON_TOPICS else 4
+        return 2 if row["attribute_id"] in _PRIORITY_TOPICS else 4
     if bool(a - missing) != bool(b - missing):
         if (a | b) & {"not_addressed", "explicit_absence"}:
             return 0
         if "partial-coverage" in pa | pb:
             # A bounded answer opposite an explicit term can be more useful
             # than two descriptions with different assessment labels.
-            return 0 if row["attribute_id"] in _COMPARISON_TOPICS and row["attribute_id"] != "copyright_grant" else 3
+            return 0 if row["attribute_id"] in _PRIORITY_TOPICS and row["attribute_id"] != "copyright_grant" else 3
         if "documented" in (a | b):
             return 4
         return 2
@@ -1591,7 +1616,7 @@ def _pair_summary(pair, *, detailed=False):
     paired = coverage["left"] & coverage["right"]
     if not paired:
         lines.append("No topic has evidence for both editions. One-sided findings cannot establish a difference.")
-    priority = {key: i for i, key in enumerate(_COMPARISON_TOPICS)}
+    priority = {key: i for i, key in enumerate(_PRIORITY_TOPICS)}
 
     def outcome_differs(row):
         return row.get("left_evaluation", {}).get("outcome") != row.get("right_evaluation", {}).get("outcome")
