@@ -428,6 +428,24 @@ for the chosen scope and current reuse rights. A category warning lists
 the uncovered attribute IDs. A warning can disappear when you revise a
 choice. The final composition still has to satisfy all choices together.
 
+## Compare tied editions
+
+When several licenses share the highest evidence rank, Choose checks
+the whole tied group for a difference you can inspect. For example,
+two editions may record different conditions for commercial use even
+when neither has a confirmed advantage for your project. Follow the
+displayed `--profile`, `--against` and `--attribute` command to see both
+findings and their supporting records.
+
+The optional JSON field `tie_comparison` includes the question, required
+context, counts by recorded label and two examples. Compare
+`compared_count` with `top_evidence_tie_count`. The counts cover only
+editions with a single substantive finding in that context. Choose skips
+inactive questions, no-preference answers and findings that are unknown
+or inapplicable for your answer. A wording difference may reflect how the
+evidence was recorded. It never changes the ranking or proves that one
+edition fits better. If no such comparison is available, the tie remains.
+
 ## Browse every remaining edition
 
 Type `candidates` at a Choose question to see five editions at a time.

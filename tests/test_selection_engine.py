@@ -1315,6 +1315,51 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_tie_comparison_searches_beyond_display_and_preserves_rank(self):
+        candidates = [{"id": f"c{i:02}", "name": f"Edition {i:02}", "facts": {
+            "use": "permit", "copy": {"state": "permit" if i < 11 else "prohibit",
+                                        "applicability": {"activity": "copy"}}}}
+                      for i in range(12)]
+        candidates.extend([
+            {"id": "x", "name": "Other scope", "facts": {"use": "permit", "copy": "permit"}},
+            {"id": "y", "name": "Unknown", "facts": {"use": "permit", "copy": "unresolved"}}])
+        for rows in (candidates, list(reversed(candidates))):
+            snapshot = KnowledgeSnapshot.from_fixture((definition("use"), definition("copy")), rows)
+            session = SelectionSession(snapshot)
+            session.answer("use", "permit", strength="mandatory")
+            before = session.to_dict()
+            result = session.result()
+            self.assertEqual(session.to_dict(), before)
+            self.assertIsNone(result["recommended"])
+            self.assertEqual(result["top_evidence_tie_count"], 14)
+            contrast = result["tie_comparison"]
+            self.assertEqual(contrast["state_counts"], {"permit": 11, "prohibit": 1})
+            self.assertEqual(contrast["required_context"], {"activity": "copy"})
+            self.assertEqual([x["id"] for x in contrast["examples"]], ["c00", "c11"])
+            self.assertIn("12 of 14 tied editions", _format_selection(result))
+            session.answer("copy", "no_preference")
+            self.assertNotIn("tie_comparison", session.result())
+
+    def test_tie_comparison_ignores_name_only_changes_and_inactive_questions(self):
+        definitions = (definition("use"), definition("copy"),
+                       definition("detail", activate_when={"copy": ("permit",)}))
+        for changed in (False, True):
+            snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+                {"id": "a", "name": "Alpha", "facts": {"use": "permit", "detail": "permit",
+                    "copy": {"state": "conditional", "conditions": ["Credit Alpha"]}}},
+                {"id": "b", "name": "Beta", "facts": {"use": "permit", "detail": "prohibit",
+                    "copy": {"state": "conditional",
+                             "conditions": ["Retain notice" if changed else "Credit Beta"]}}}])
+            session = SelectionSession(snapshot)
+            session.answer("use", "permit")
+            if not changed:
+                self.assertNotIn("tie_comparison", session.result())
+                continue
+            contrast = session.result()["tie_comparison"]
+            self.assertEqual(contrast["comparison"], "different_conditions")
+            self.assertEqual(contrast["attribute_id"], "copy")
+            self.assertIn("Retain notice", _format_selection(session.result()))
+
     def test_direct_scores_follow_eligible_ids_including_same_size_revisions(self):
         snapshot = KnowledgeSnapshot.from_fixture(
             (definition("use"), definition("copy"), definition("host")), [

@@ -1469,6 +1469,64 @@ class SelectionSession:
                                 "reactivated": sorted(revised.keys() - active.keys())})
         return conflicts, options
 
+    def _tie_comparison(self, leaders, active):
+        """Pick an evidence contrast for inspection only, after ranking is final."""
+        by_id = {item.id: item for item in self.snapshot.candidates}
+        states = {key: answer.state for key, answer in active.items()}
+        best = None
+        for definition in self.snapshot.definitions:
+            key = definition.id
+            answer = active.get(key)
+            if answer is None:
+                if not definition.applies(states, self.definitions):
+                    continue
+            elif answer.state == "no_preference":
+                continue
+            groups = {}
+            for row in leaders:
+                candidate = by_id[row["id"]]
+                facts = candidate.facts.get(key, ())
+                if len(facts) != 1 or facts[0].state in {"unresolved", "not_addressed", "inapplicable"}:
+                    continue
+                if answer and row["evaluations"][key]["outcome"] in {"unknown", "inapplicable"}:
+                    continue
+                fact = facts[0]
+                scope = tuple(sorted(_required_context(fact).items()))
+                groups.setdefault(scope, []).append((candidate, fact))
+            for scope, entries in groups.items():
+                if len(entries) < 2:
+                    continue
+                labels = Counter(fact.state for _, fact in entries)
+                buckets = {}
+                for candidate, fact in entries:
+                    # Do not feature an edition name substitution as a
+                    # difference in the underlying conditions.
+                    signature = (fact.state if len(labels) > 1 else
+                                 tuple(sorted(tuple(text.split(candidate.name)) if candidate.name
+                                              else (text,) for text in fact.conditions)))
+                    buckets.setdefault(signature, []).append((candidate, fact))
+                if len(buckets) < 2:
+                    continue
+                # Prefer a recorded state difference, then a requirement
+                # already raised by the user and the broadest comparison.
+                priority = (len(labels) == 1, 2 if answer is None else int(answer.strength != "mandatory"),
+                            -len(entries), definition.complexity, key, scope)
+                if best is not None and priority >= best[0]:
+                    continue
+                largest = sorted(buckets.values(), key=lambda group: -len(group))[:2]
+                if len(labels) == 1 and (sorted(largest[0][0][1].conditions)
+                                         == sorted(largest[1][0][1].conditions)):
+                    continue
+                examples = [{"id": candidate.id, "name": candidate.name,
+                             "edition": candidate.edition, "state": fact.state,
+                             "conditions": list(fact.conditions)}
+                            for group in largest for candidate, fact in group[:1]]
+                best = priority, {"attribute_id": key, "question": definition.question,
+                                  "comparison": "different_states" if len(labels) > 1 else "different_conditions",
+                                  "required_context": dict(scope), "compared_count": len(entries),
+                                  "state_counts": dict(sorted(labels.items())), "examples": examples}
+        return best[1] if best else None
+
     def result(self):
         records = self.inspect_candidates()
         eligible = [item for item in records if item["tier"] != "excluded"]
@@ -1501,8 +1559,10 @@ class SelectionSession:
         if substantive and eligible:
             best = _evidence_score(eligible[0])
             top_count = sum(_evidence_score(item) == best for item in eligible)
+        contrast = self._tie_comparison(eligible[:top_count], active) if top_count > 1 else None
         return {
             **self._progress(records),
+            **({"tie_comparison": contrast} if contrast else {}),
             "status": ("no_substantive_answers" if not substantive
                        else "unverified_archive" if self.snapshot.qualification == "archive-observation"
                        else "no_candidate" if not eligible else "unique_supported" if unique

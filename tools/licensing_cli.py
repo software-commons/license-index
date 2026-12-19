@@ -1157,13 +1157,31 @@ def _format_selection(result):
                     for evidence in evaluation["evidence"]:
                         _append_evaluated_evidence(lines, evidence, evidence_label)
     peers = result.get("best_supported", ())
-    if len(peers) >= 2 and qualification != "synthetic":
+    contrast = result.get("tie_comparison")
+    if contrast:
+        key = contrast["attribute_id"]
+        lines.append(f"Compare {key} across {contrast['compared_count']} of "
+                     f"{result['top_evidence_tie_count']} tied editions: {contrast['question']}")
+        if contrast["required_context"]:
+            lines.append("Recorded scope to check: " + json.dumps(contrast["required_context"], sort_keys=True))
+        lines.append("Recorded labels: " + ", ".join(
+            f"{count} {state}" for state, count in contrast["state_counts"].items()))
+        left, right = contrast["examples"]
+        for example in (left, right):
+            lines.append(f"  {example['name']} [{example['id']}] — {example['state']}")
+            for condition in example["conditions"]:
+                lines.append("    Condition: " + condition)
+        lines.append("These differences need review. They do not break the tie or establish applicability.")
+        if qualification != "synthetic":
+            lines.append("Compare recorded findings: license-index choose --policy PATH "
+                         f"--profile {left['id']} --against {right['id']} --attribute {key}")
+    elif len(peers) >= 2 and qualification != "synthetic":
         lines.append("Compare recorded findings: license-index choose --policy PATH "
                      f"--profile {peers[0]['id']} --against {peers[1]['id']}")
     if result["uncertain_alternatives_count"]:
         lines.append(f"{result['uncertain_alternatives_count']} candidates still have material uncertainty.")
     if result["front_runners"] and len(result["front_runners"]) > 1:
-        lines.append("Indistinguishable leaders: " + ", ".join(item["name"] for item in result["front_runners"][:10]))
+        lines.append("Equally ranked leaders: " + ", ".join(item["name"] for item in result["front_runners"][:10]))
     if result["alternatives"]:
         lines.append("Other candidates: " + ", ".join(
             f"{item['name']} [{item['tier']}]" for item in result["alternatives"][:10]))
