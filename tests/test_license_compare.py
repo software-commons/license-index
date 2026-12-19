@@ -339,7 +339,8 @@ class CompareTests(TestCase):
         pair["right"]["context_terms"][3]["conditions"] = ["on receipt"]
         lines = _activity_summary(pair, topics, classes)
         text = "\n".join(lines)
-        self.assertNotIn("Record reuse-and-sale", text)
+        self.assertNotIn("reuse-and-sale", text)
+        self.assertLess(text.index("Record promotional-names"), text.index("scoped description matches"))
         self.assertIn("does not establish legal equivalence", text)
         self.assertIn("legal effect of an omission", text)
         self.assertIn("on receipt", text)
@@ -385,7 +386,7 @@ class CompareTests(TestCase):
         self.assertIn("right patent-litigation-termination", text)
         self.assertEqual(text.count("Shared caveat"), 1)
         self.assertIn("Only left assessed here", text)
-        self.assertIn("Also compared in --detailed", text)
+        self.assertIn("Other comparisons:", text)
         self.assertIn("support or warranties", text)
         self.assertNotIn("voluntary-support@1", text)
         for topic in ("patent-acts", "notice-content"):
@@ -514,6 +515,8 @@ class CompareTests(TestCase):
                     self.assertIn(name + "-" + key + "@1", text)
                 self.assertIn(name + " trigger", text)
                 self.assertIn(name + " limit", text)
+            self.assertEqual(text.count("--detailed"), 1)
+            self.assertIn("2 attributes deferred", text)
             self.assertEqual(before, encode(pair))
             changes["relevance"] = "mandatory"
             self.assertIn("identify changes", _pair_summary(pair))

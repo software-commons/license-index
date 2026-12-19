@@ -1941,17 +1941,13 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
         # Explain the patent grant before the event that can end it.
         expanded = ["notice-content", "patent-acts", "patent-litigation-termination"]
     notes = []
+    matching = []
     reuse = _reuse_overview(pair, classifications)
     if reuse:
         paired = [k for k in _REUSE_TOPICS if k in expanded or k in deferred]
         matching = [k for k in paired if _matching_descriptions(pair, k)]
         expanded = [k for k in paired if k not in matching]
         deferred = []
-        if matching:
-            notes.append("Matching descriptions within each edition’s scope (--detailed): "
-                         + ", ".join(matching) + ". This does not establish legal equivalence.")
-            if "notice-content" in matching:
-                notes.append("Use each edition’s own list of conditions when preparing notices.")
     if overview_words is not None:
         # A list of links alone leaves the developer to discover the difference.
         # Fit a complete pair, including conditions, exceptions and citations.
@@ -2008,6 +2004,11 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
                         notes.append("    " + " ".join(limits))
     if shared:
         notes.append("Both editions: " + " ".join(shared))
+    if matching:
+        noun = "description matches" if len(matching) == 1 else "descriptions match"
+        notes.append(f"{len(matching)} scoped {noun}. This does not establish legal equivalence.")
+        if "notice-content" in matching:
+            notes.append("Use each edition’s own notice conditions.")
     if reuse and any(k in expanded for k in ("notice-content", "default-warranty", "damages-coverage")):
         notes.append("Check linked topics for exceptions before relying on these terms. Enforceability remains open.")
     if omission:
@@ -2018,30 +2019,27 @@ def _activity_summary(pair, topics, classifications, *, index_only=False, overvi
             notes[:0] = [*followups, ""]
         # Keep the exhaustive topic index in detailed mode. Label gaps by side.
         if deferred:
-            notes.append(f"See --detailed for {len(deferred)} other paired activity topics.")
+            noun = "topic" if len(deferred) == 1 else "topics"
+            notes.append(f"{len(deferred)} more paired activity {noun}.")
         for side in ("left", "right"):
             present = {term["topic"] for term in pair[side].get("context_terms", ())}
             single = sum(classifications.get(key) == "insufficient_evidence" for key in present)
             if single:
                 name = pair[side].get("compared_as") or pair[side]["name"]
                 noun = "topic" if single == 1 else "topics"
-                notes.append(f"Only {name} assessed on {single} activity {noun}. See --detailed.")
-        if any(classifications.get(k) == "unresolved" or k not in _CONTEXT_QUESTIONS for k in topics):
-            notes.append("See --detailed for remaining activity assessments and gaps.")
+                notes.append(f"Only {name} assessed on {single} activity {noun}.")
         return notes
     if deferred:
-        notes.append("Also compared in --detailed: " + _activity_index(deferred))
+        notes.append("Other comparisons: " + _activity_index(deferred))
     for side in ("left", "right"):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
         if single:
             if reuse:
                 name = pair[side].get("compared_as") or pair[side]["name"]
-                notes.append(f"Only {name} assessed (--detailed): " + ", ".join(single))
+                notes.append(f"Only {name} assessed: " + ", ".join(single))
             else:
-                notes.append(f"Only {pair[side]['name']} assessed here (--detailed): " + _activity_index(single))
-    if any(k not in _CONTEXT_QUESTIONS or classifications.get(k) == "unresolved" for k in topics):
-        notes.append("Use --detailed for other activity-specific terms and gaps.")
+                notes.append(f"Only {pair[side]['name']} assessed here: " + _activity_index(single))
     return notes
 
 
@@ -2188,7 +2186,7 @@ def _comparison_body(pair, *, detailed=False):
                     activity_notes.append("Both editions address version choices. Some questions lack paired evidence.")
                 else:
                     activity_notes.append("Only one edition has version findings here. The other remains unresolved.")
-            activity_notes.append("Check --detailed and the governing notice before assuming you can switch versions.")
+            activity_notes.append("Check the governing notice before switching versions.")
         if pair["knowledge_qualification"] == "archive-observation":
             lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
     if pair["same_edition"]:
@@ -2249,11 +2247,11 @@ def _comparison_body(pair, *, detailed=False):
     if grouped_notices:
         attribution = by_topic.get("carry_notice_attributions")
         if attribution:
-            unclear = [pair[s]["name"] for s in ("left", "right")
+            unclear = [pair[s].get("compared_as") or pair[s]["name"] for s in ("left", "right")
                        if not attribution[s]["facts"] or any(f["state"] in {"unresolved", "not_addressed"}
                                                            for f in attribution[s]["facts"])]
             if unclear:
-                activity_notes.append("The notice findings cover specific cases. The broader attribution "
+                activity_notes.append("For other cases the broader attribution "
                                       "question remains open for " + ", ".join(unclear)
                                       + ". Check --attribute carry_notice_attributions.")
     # Keep short, topic-specific scope limits next to the findings they
@@ -2540,21 +2538,18 @@ def _comparison_body(pair, *, detailed=False):
     if activity_notes:
         lines.extend(["", *activity_notes])
     if conditional_topics:
-        lines.append("Conditions differ for these activities (--detailed): " + ", ".join(conditional_topics) + ".")
-    if not detailed and shown and not provisional:
-        if folded_scope:
-            lines.append("Conditional findings apply only to the stated activity, material and conditions.")
-        lines.append("Check --detailed for exact scope, conditions and limits.")
-    if reuse and not shown:
-        lines.append("Check --detailed for the underlying assessments and their limits.")
-    elif not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
+        lines.append("Conditions differ for " + ", ".join(conditional_topics) + ".")
+    if not detailed and shown and not provisional and folded_scope:
+        lines.append("Conditional findings apply only to the stated activity, material and conditions.")
+    if not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
         lines.append("The descriptions differ. Check --detailed for the evidence before drawing a conclusion.")
-    elif not shown and any(r["classification"] in {"scope_difference", "conditional_difference"} for r in rows):
+    elif not shown and not reuse and any(r["classification"] in {"scope_difference", "conditional_difference"} for r in rows):
         lines.append("The assessments cover different situations or conditions. "
                      "They leave the effect under matching circumstances open.")
     elif not shown and topics:
-        lines.append("The shared questions establish no clear difference. "
-                     "Check the activity-specific terms separately.")
+        if not reuse:
+            lines.append("The shared questions establish no clear difference. "
+                         "Check the activity-specific terms separately.")
     elif not shown and not focused and any(kind != "equivalent_findings" for kind in versions.values()):
         lines.append("The shared questions establish no clear difference. "
                      "Check the notice-dependent version choices separately.")
@@ -2570,7 +2565,13 @@ def _comparison_body(pair, *, detailed=False):
     elif not provisional and all(r["classification"] in {
             *_COMPARISON_LABELS, "equivalent_findings"} for r in rows):
         lines.append("This comparison leaves differences in legal effect under matching conditions open.")
-    if omitted:
+    if not detailed and not provisional and (shown or omitted or activity_notes or topics):
+        detail = "scope, conditions and limits"
+        if omitted:
+            noun = "attribute" if omitted == 1 else "attributes"
+            detail += f" ({omitted} {noun} deferred)"
+        lines.append(f"Use --detailed for {detail}.")
+    elif omitted:
         noun = "comparison" if omitted == 1 else "comparisons"
         lines.append(f"Use --detailed to inspect {omitted} additional {noun}.")
     counts = [f"{gaps} attribute" + ("" if gaps == 1 else "s")]
