@@ -13,13 +13,13 @@ from .records import Catalog, ROOT, require
 from .selection_engine import SelectionSession
 
 
-def _check_context(left, right, forward, reverse):
+def _check_context(left, right, forward, reverse, *, field="context_terms"):
     """Verify topic membership, claim ownership and symmetry outside scored rows."""
     from collections import defaultdict
     sources = []
     for profile in (left, right):
         terms = defaultdict(list)
-        for term in profile.get("context_terms", ()):
+        for term in profile.get(field, ()):
             terms[term["topic"]].append(term["claim"])
         sources.append(terms)
     topics = sorted(sources[0].keys() | sources[1].keys())
@@ -35,7 +35,7 @@ def _check_context(left, right, forward, reverse):
         if a["left"] and a["right"]:
             ambiguous = len(a["left"]) != 1 or len(a["right"]) != 1
             omissions = all(term["predicate"] == "explicit-absence"
-                            for profile in (left, right) for term in profile["context_terms"]
+                            for profile in (left, right) for term in profile[field]
                             if term["topic"] == topic)
             require(not (ambiguous or omissions) or a["classification"] == "unresolved",
                     "unresolved contextual evidence treated as conclusive")
@@ -79,6 +79,10 @@ def check_population(snapshot, *, progress=None):
                     f"comparison context differs from source for {identifier}")
         _check_context(forward["left"], forward["right"], forward.get("context_comparisons", ()),
                        reverse.get("context_comparisons", ()))
+        if any(profile.get("version_elections") for profile in (forward["left"], forward["right"])) or (
+                "version_comparisons" in forward or "version_comparisons" in reverse):
+            _check_context(forward["left"], forward["right"], forward.get("version_comparisons", ()),
+                           reverse.get("version_comparisons", ()), field="version_elections")
         require(forward["left"]["candidate_id"] == left and forward["right"]["candidate_id"] == right
                 and forward["left"] == reverse["right"] and forward["right"] == reverse["left"]
                 and not forward["same_edition"] and not reverse["same_edition"],

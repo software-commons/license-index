@@ -422,11 +422,11 @@ def _focus_context(left, right, topic):
     return project(left), project(right), field
 
 
-def _matching_descriptions(pair, topic):
+def _matching_descriptions(pair, topic, *, field="context_terms"):
     # Compare descriptions only. Never equate legal effects across edition scopes.
     descriptions = []
     for side in ("left", "right"):
-        terms = [t for t in pair[side]["context_terms"] if t["topic"] == topic]
+        terms = [t for t in pair[side].get(field, ()) if t["topic"] == topic]
         if len(terms) != 1 or terms[0]["predicate"] == "explicit-absence":
             return False
         term = terms[0]
@@ -450,7 +450,8 @@ def _context_comparisons(left, right, *, field="context_terms"):
             kind = "unresolved"
         elif all(a[0][key] == b[0][key] for key in
                  ("statement", "predicate", "modality", "conditions", "limitations", "scope")):
-            kind = ("equivalent_findings" if left["knowledge_qualification"] == "selected-sces"
+            kind = ("equivalent_findings" if all(profile.get("knowledge_qualification") == "selected-sces"
+                                                 for profile in (left, right))
                     else "unresolved")
         else:
             kind = "textual_treatment"
@@ -1346,7 +1347,11 @@ class SelectionSession:
                          "left": a, "right": b, **assessment})
         identity = ("candidate_id", "name", "edition", "identifiers", "version_elections", "context_terms")
         contexts = _context_comparisons(left, right, field=field) if attribute_id is None or context_only else []
+        elections = (_context_comparisons(left, right, field="version_elections")
+                     if attribute_id is None and (left.get("version_elections") or right.get("version_elections"))
+                     else [])
         return {
+            **({"version_comparisons": elections} if elections else {}),
             **({"focused_context": attribute_id} if context_only else {}),
             **(self._related_network_offer(left, right) if attribute_id in (None, "supplementary-terms") else {}),
             **({"context_comparisons": contexts} if contexts else {}),
@@ -2171,10 +2176,11 @@ class SelectionSession:
                         menu.append({"side": side, "number": len(menu) + 1, "question": definition.question,
                                      "action": action, "claim": option["claim"], "other_evaluation": evaluation,
                                      "tied_outcomes": dict(sorted(outcomes.items()))})
-        for comparison in pair.get("context_comparisons", ()):
-            if (comparison["classification"] == "textual_treatment"
-                    and not _matching_descriptions(pair, comparison["topic"])):
-                diagnosis.setdefault("unscored_context", []).append(comparison["topic"])
+        for rows, field in (("context_comparisons", "context_terms"), ("version_comparisons", "version_elections")):
+            for comparison in pair.get(rows, ()):
+                if (comparison["classification"] == "textual_treatment"
+                        and not _matching_descriptions(pair, comparison["topic"], field=field)):
+                    diagnosis.setdefault("unscored_context", []).append(comparison["topic"])
         for side in ("left", "right"):
             candidate = candidates[diagnosis[side]]
             evaluations = {r["attribute_id"]: r[side + "_evaluation"] for r in pair["rows"]

@@ -4,6 +4,13 @@
 
 ## Compare two editions
 
+The full JSON report groups notice-dependent version options by topic
+in `version_comparisons` when evidence is available. Each side links to
+the claims in its `version_elections` records. Use `--attribute` with a
+topic ID to inspect that same finding in isolation. A one-sided record
+leaves the other edition unresolved. Version options never change a
+Choose score or override the notice on a particular copy.
+
 For a generated draft, inspect one topic at a time with
 `generate --resume draft.json --policy PATH --compare-profile Apache-2.0 --compare-attribute commercial_use --legal`
 or type `compare-legal Apache-2.0 commercial_use` during generation.

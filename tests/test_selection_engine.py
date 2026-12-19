@@ -91,6 +91,36 @@ class FrameworkTests(unittest.TestCase):
         from tools.licensing_cli import _identified_pair, _format_profile_comparison
         election = _identified_pair(session, ["Example-1.0-only", identifier], attribute="version-election")
         self.assertEqual(election["focused_context"], "version-election")
+        self.assertEqual(pair["version_comparisons"], election["context_comparisons"])
+        self.assertEqual(pair["knowledge_qualification"], "archive-observation")
+        self.assertEqual(pair["version_comparisons"][0]["classification"], "unresolved")
+        from tools.benchmark_compare import check_population
+        from tools.licensing_cli import _legal_topics
+        other = uuid4().hex
+        export["entities"].append(dict(entity, id=other, name="Other", crosswalks=[]))
+        try:
+            population = load()
+        finally:
+            export["entities"].pop()
+        separate = SelectionSession(population)
+        before = separate.result()
+        mixed = separate.compare_profiles(identifier, other)
+        reverse = separate.compare_profiles(other, identifier)
+        self.assertEqual(mixed["version_comparisons"], [
+            dict(topic="version-election", classification="insufficient_evidence", left=[ref], right=[])])
+        self.assertEqual(reverse["version_comparisons"], [
+            dict(topic="version-election", classification="insufficient_evidence", left=[], right=[ref])])
+        self.assertEqual(mixed["version_comparisons"], separate.compare_profiles(
+            identifier, other, attribute_id="version-election")["context_comparisons"])
+        self.assertIn("documented on only one side", _pair_summary(mixed))
+        self.assertEqual(before, separate.result())
+        self.assertEqual(check_population(population)["pairs"], 1)
+        mixed["version_election_legal"] = {s: dict(passages=[], excerpt_status="no_reference")
+                                           for s in ("left", "right")}
+        topic, = _legal_topics(mixed, rows="version_comparisons", field="version_elections",
+                               legal="version_election_legal")
+        self.assertEqual(topic["legal"]["right"]["excerpt_status"], "unassessed")
+        self.assertTrue(topic["legal"]["left"]["references"])
         self.assertEqual(election["left"]["version_elections"], pair["left"]["version_elections"])
         self.assertIn("does not override", _pair_summary(election))
         self.assertNotIn("context_terms", election["left"])

@@ -2018,11 +2018,13 @@ def _pair_summary(pair, *, detailed=False):
         lines.append("These summaries vary in detail. Differences in description alone do not establish different rights.")
     else:
         lines.append(f"Evidence: {pair['knowledge_revision']} [{pair['knowledge_qualification']}]")
+        versions = {r["topic"]: r["classification"] for r in pair.get("version_comparisons", ())}
         for side in ("left", "right"):
             lines.extend(_choice_notice_lines(pair[side]))
             if not focused and (detailed or pair["same_edition"]) and (side == "left" or not pair["same_edition"]):
                 for key in sorted({t["topic"] for t in pair[side].get("version_elections", ()) if t.get("topic")}):
-                    lines.append(f"Inspect this version choice with --attribute {key}.")
+                    label = _COMPARISON_LABELS.get(versions.get(key), "notice-dependent version choice")
+                    lines.append(f"Inspect this version choice with --attribute {key} ({label}).")
                 lines.extend(_inspection_lines(pair[side], terms=False))
         if not focused and not pair["same_edition"]:
             classifications = {r["topic"]: r["classification"] for r in pair.get("context_comparisons", ())}
@@ -2042,7 +2044,9 @@ def _pair_summary(pair, *, detailed=False):
                         for side in ("left", "right"):
                             terms = [t for t in pair[side].get("context_terms", ()) if t["topic"] == topic]
                             lines.extend(_inspection_lines({"name": pair[side]["name"], "context_terms": terms}))
-        if not detailed and not pair["same_edition"] and any(pair[s].get("version_elections") for s in ("left", "right")):
+        if not detailed and not pair["same_edition"] and any(v != "equivalent_findings" for v in versions.values()):
+            if "insufficient_evidence" in versions.values():
+                activity_notes.append("A version option is documented on only one side. The other side remains open.")
             activity_notes.append("Check --detailed for notice-dependent version choices before switching versions.")
         if pair["knowledge_qualification"] == "archive-observation":
             lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
@@ -2494,16 +2498,16 @@ def _comparison_passages(catalog, pair):
         pair[key] = context["legal"]
 
 
-def _legal_topics(pair):
+def _legal_topics(pair, *, rows="context_comparisons", field="context_terms", legal="context_legal"):
     """Align already verified excerpts by topic without changing the JSON export."""
-    for comparison in pair.get("context_comparisons", ()):
+    for comparison in pair.get(rows, ()):
         if comparison["classification"] == "equivalent_findings" and not pair.get("focused_context"):
             continue
         topic = comparison["topic"]
         cells = {}
         for side in ("left", "right"):
-            pool = pair["context_legal"][side]
-            terms = [t for t in pair[side].get("context_terms", ()) if t["topic"] == topic]
+            pool = pair[legal][side]
+            terms = [t for t in pair[side].get(field, ()) if t["topic"] == topic]
             refs = _cell_references({"facts": terms})
             passages = [p for p in pool["passages"] if any(
                 type(r.get("start")) is int and type(r.get("end")) is int
@@ -2539,6 +2543,9 @@ def _legal_view(pair):
                  "classification": (pair["context_comparisons"][0]["classification"]
                                     if pair.get("focused_context") else "notice-dependent context"),
                  "legal": pair["version_election_legal"]}] if "version_election_legal" in pair else [])
+    if "version_election_legal" in pair and pair.get("version_comparisons"):
+        context = list(_legal_topics(pair, rows="version_comparisons", field="version_elections",
+                                     legal="version_election_legal"))
     if "context_legal" in pair and pair.get("context_comparisons"):
         context.extend(_legal_topics(pair))
     elif "context_legal" in pair:
@@ -2598,6 +2605,7 @@ def _legal_view(pair):
         lines.append("No differing passages with source references available.")
         kinds = {row["classification"] for row in pair["rows"]}
         kinds.update(item["classification"] for item in pair.get("context_comparisons", ()))
+        kinds.update(item["classification"] for item in pair.get("version_comparisons", ()))
         if kinds == {"equivalent_findings"}:
             lines.append("The assessed findings match within their recorded scope. "
                          "This does not establish legal equivalence.")
