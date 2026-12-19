@@ -2072,6 +2072,19 @@ def _format_assessment(report):
     return "\n".join(lines)
 
 
+def _show_proposal_coverage(session, action):
+    preview = session.preview_conditional_action(action)
+    counts = preview["outcomes"]
+    _print_line(f"Proposed answer across {preview['remaining']} remaining editions. "
+                f"Exact support {counts['supported']}, conflict {counts['conflict']}, "
+                f"conditional {counts['conditional']}, unknown {counts['unknown']}, "
+                f"outside scope {counts['inapplicable']}.")
+    if counts["supported"] == 1 and preview["remaining"] > 1 and not counts["conflict"]:
+        _print_line("Only one edition has exact support. The others remain open. "
+                    "This answer alone cannot establish a unique recommendation.")
+    _print_line("This preview assumes no further confirmations. It does not predict the final ranking.")
+
+
 def _consider_revision(session, response):
     pieces = response.split()
     require(len(pieces) == 3, "use: consider CANONICAL_ID NUMBER")
@@ -2093,6 +2106,7 @@ def _consider_revision(session, response):
             _print_line("Scope: " + json.dumps(action["context"], sort_keys=True))
         _print_line("This preference applies to all editions. A wording match alone does not "
                     "establish different legal outcomes or compliance.")
+        _show_proposal_coverage(session, action)
         if _read_line("Add this exact conditional preference? [y/N]").casefold() not in {"y", "yes"}:
             _print_line("Your answers are unchanged.")
             return
@@ -2109,6 +2123,7 @@ def _consider_revision(session, response):
     _print_line("Current answer: " + json.dumps(prior.to_dict(), sort_keys=True))
     _print_line("Proposed replacement: " + json.dumps(proposal, sort_keys=True))
     _print_line("This changes your requirement for all editions. A matching term does not establish compliance.")
+    _show_proposal_coverage(session, action)
     if _read_line("Replace this answer with the exact conditional requirement? [y/N]").casefold() not in {"y", "yes"}:
         _print_line("Your answers are unchanged.")
         return

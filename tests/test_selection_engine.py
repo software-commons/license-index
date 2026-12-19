@@ -1443,6 +1443,35 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_condition_preview_respects_direction_and_current_population(self):
+        for direction, expected in (("grant", "permit"), ("duty", "require")):
+            with self.subTest(direction=direction):
+                terms = ["with credit"]
+                topic = definition("copy", options=(expected, "conditional", "no_preference"),
+                                   direction=direction)
+                snapshot = KnowledgeSnapshot.from_fixture((definition("use"), topic), [
+                    {"id": key, "name": key, "facts": {
+                        "use": "prohibit" if key == "excluded" else "permit",
+                        "copy": {"state": state, "conditions": terms}}}
+                    for key, state in (("a", "require"), ("b", "permit"), ("excluded", expected))])
+                session = SelectionSession(snapshot)
+                session.answer("use", "permit", strength="mandatory")
+                before = session.checkpoint()
+                action = {"attribute_id": "copy", "state": "conditional", "strength": "preference",
+                          "conditions": terms, "context": {}}
+                preview = session.preview_conditional_action(action)
+                self.assertEqual(before, session.checkpoint())
+                self.assertEqual(preview["remaining"], 2)
+                self.assertEqual(preview["outcomes"]["supported"], 1)
+                self.assertEqual(preview["outcomes"]["conditional"], 1)
+                session.answer(**action)
+                for record in session.inspect_candidates():
+                    if record["id"] == "excluded":
+                        continue
+                    matches = record["id"] == ("a" if expected == "require" else "b")
+                    self.assertEqual(record["evaluations"]["copy"]["outcome"],
+                                     "supported" if matches else "conditional")
+
     def test_unanswered_tie_previews_replay_real_decisions_and_ignore_skips(self):
         from tools.licensing_cli import _compare_remaining, _pair_summary
         snapshot = KnowledgeSnapshot.from_fixture(
@@ -1483,6 +1512,11 @@ class SelectionTests(unittest.TestCase):
         before = session.checkpoint()
         pair = _compare_remaining(session, ["tied"])
         self.assertIn("consider a add-1", _pair_summary(pair))
+        proposal = pair["tie_diagnosis"]["conditional_questions"][0]
+        preview = session.preview_conditional_action(proposal["action"])
+        self.assertEqual(preview["remaining"], 2)
+        self.assertEqual(preview["outcomes"], {"supported": 1, "conditional": 1, "conflict": 0,
+                                               "unknown": 0, "inapplicable": 0})
         with patch("tools.licensing_cli._read_line", return_value=""), patch("tools.licensing_cli._print_line"):
             _consider_revision(session, "consider a add-1")
         self.assertEqual(before, session.checkpoint())

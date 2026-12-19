@@ -2167,6 +2167,8 @@ class LicensingCliTests(unittest.TestCase):
         declined, text = choose("mandatory permit", "assess a", "consider a 1", "", "done")
         self.assertEqual(original, declined)
         self.assertIn("consider a 1", text)
+        self.assertIn("across 4 remaining editions. Exact support 1", text)
+        self.assertIn("The others remain open", text)
         self.assertIn("with notice", text)
         self.assertIn("all editions", text)
         accepted, _ = choose("mandatory permit", "consider a 1", "yes", "done")

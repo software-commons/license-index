@@ -277,6 +277,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         if (answer.state == "conditional"
                 and frozenset(answer.conditions) == frozenset(fact.conditions)
                 and fact.state in {"permit", "require"}
+                and fact.state == _requested_term("conditional", answer.direction)
                 and (_conditional_supports(fact, answer.direction)
                      or (fact.state == "require" and answer.direction == "duty"
                          and fact.projection.get("source_predicate") == "condition"))):
@@ -1319,6 +1320,21 @@ class SelectionSession:
                       "strength": answer.strength, "conditions": list(trial.conditions), "context": context}
             revisions.append({"claim": dict(fact.claim) if fact.claim else None, "action": action})
         return revisions
+
+    def preview_conditional_action(self, action):
+        """Evaluate one menu proposal across current survivors without changing any answer."""
+        key = action["attribute_id"]
+        require(key in self.definitions and action["state"] == "conditional"
+                and "conditional" in self.definitions[key].options and action["conditions"],
+                "expected a conditional proposal with exact terms")
+        trial = SelectionAnswer(key, "conditional", strength=action["strength"],
+                                conditions=tuple(action["conditions"]), context=action["context"],
+                                direction=_question_direction(self.definitions[key]))
+        remaining = self.remaining_ids()
+        outcomes = Counter(_evaluate_one(candidate, trial, include_evidence=False)["outcome"]
+                           for candidate in self.snapshot.candidates if candidate.id in remaining)
+        return {"attribute_id": key, "remaining": len(remaining),
+                "outcomes": {kind: outcomes[kind] for kind in sorted(_OUTCOMES)}}
 
     def _revision_menu(self, candidate, active, evaluations):
         """Keep the proposal numbers in tie previews and 'consider' identical."""

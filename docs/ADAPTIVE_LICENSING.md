@@ -125,6 +125,11 @@ Choose and `compare tied` show up to one example per side. Type `consider CANONI
 in the same interview to review its full scope and terms. Decline to
 keep your current answer. An accepted change applies to every candidate.
 An unresolved result for another edition leaves that question open.
+Before either form of `consider` asks for confirmation, Choose counts
+how many currently remaining editions support the proposed answer,
+conflict with it, remain conditional, lack evidence or fall outside scope.
+The counts cover that one answer before any additional confirmations.
+The final ranking also depends on your other choices.
 
 During Generate, type `compare MIT` or run
 `license-index generate --policy PATH --answers draft.json --compare-profile MIT --json`.
