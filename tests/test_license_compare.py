@@ -1039,6 +1039,17 @@ class CompareTests(TestCase):
                 answer["strength"] = "mandatory"
                 with self.assertRaisesRegex(DataError, "remaining"):
                     execute(SimpleNamespace(root=Path(".")), args)
+                args.attribute = "same"
+                args.include_excluded = True
+                report, text = execute(SimpleNamespace(root=Path(".")), args)
+                self.assertEqual(report["eligibility"]["left"]["mandatory_conflicts"], [])
+                conflict, = report["eligibility"]["right"]["mandatory_conflicts"]
+                self.assertEqual(conflict["attribute_id"], "use")
+                self.assertIn("b was excluded", text)
+                self.assertIn("records match on this topic", text)
+                args.compare = None
+                with self.assertRaisesRegex(DataError, "requires --compare"):
+                    execute(SimpleNamespace(root=Path(".")), args)
 
     def test_focused_comparison_preserves_scope_and_checks_other_requirements(self):
         session = SelectionSession(self.snapshot)

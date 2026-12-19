@@ -2126,6 +2126,28 @@ class SelectionSession:
                                 "reactivated": sorted(revised.keys() - active.keys())})
         return conflicts, options
 
+    def comparison_eligibility(self, candidate_id):
+        """Explain mandatory exclusions even when Compare focuses on another topic."""
+        active = self._active_answers()
+        records = self._candidate_records(include_evidence=True, candidate_id=candidate_id)
+        require(len(records) == 1, "expected one active license")
+        record = records[0]
+        conflicts = []
+        for key, evaluation in sorted(record["evaluations"].items()):
+            answer = active[key]
+            if answer.strength != "mandatory" or evaluation["outcome"] != "conflict":
+                continue
+            evidence = [row for row in evaluation["evidence"] if row["evaluation_outcome"] == "conflict"]
+            prior = answer.applicability_confirmation
+            decisions = prior if isinstance(prior, list) else [prior] if prior else []
+            claims = [row["claim"] for row in evidence if row.get("claim")]
+            conflicts.append({"attribute_id": key, "requested": answer.state,
+                              "conditions": list(answer.conditions), "reason": evaluation["reason"],
+                              "claims": claims, "rejected_grants": [
+                                  dict(item["claim"]) for item in decisions
+                                  if item.get("reject_grant") and item["claim"] in claims]})
+        return {"candidate_id": candidate_id, "tier": record["tier"], "mandatory_conflicts": conflicts}
+
     def comparison_candidates(self):
         """Resolve remaining editions and evidence leaders in a single ranking pass."""
         active = self._active_answers()

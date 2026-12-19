@@ -100,6 +100,8 @@ def parser():
                              help="ask distinguishing licensing questions before scope details")
             sub.add_argument("--compare", nargs=2, metavar=("FIRST", "SECOND"),
                              help="compare remaining editions after applying answers or resuming a session")
+            sub.add_argument("--include-excluded", action="store_true",
+                             help="show why either edition was ruled out in --compare without changing eligibility")
             sub.add_argument("--save-session", type=Path, metavar="NEW.json",
                              help="save answers and scope choices to a new JSON file")
             sub.add_argument("--resume", type=Path, metavar="SESSION.json",

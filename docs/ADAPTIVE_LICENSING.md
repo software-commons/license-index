@@ -50,7 +50,22 @@ You can also type `compare FIRST SECOND` during Choose. Type `compare tied`
 to inspect the current example pair of tied leaders without changing
 your answers. A single leading candidate can still have unresolved
 competitors. In that case use two explicit identifiers. The interview
-keeps your answers and checks that neither edition was excluded.
+keeps your answers and normally checks that neither edition was excluded.
+
+To check an exclusion without revising your answers, type
+`compare --include-excluded FIRST SECOND [ATTRIBUTE]` or run
+
+    license-index choose --policy PATH --resume session.json --compare MIT Apache-2.0 --include-excluded
+
+The eligibility section considers all mandatory answers, even when the
+comparison focuses on a different attribute. It lists each conflict and
+the claim references behind it. A grant you explicitly rejected reflects
+your decision about acceptable terms. It does not establish whether that
+grant applies to your work. The JSON `eligibility.left` and
+`eligibility.right` objects give each edition's tier and
+`mandatory_conflicts`, including any `rejected_grants`. Inspecting a
+license never restores it or changes your answers.
+
 If both named editions are tied for the lead, Choose explains that exact
 pair in the order you entered it. The JSON `tie_diagnosis.reasons` groups
 the relevant questions by cause. The comparison leaves the ranking unchanged.

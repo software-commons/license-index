@@ -49,6 +49,9 @@ structured evidence. Missing evidence leaves a question open.
 In a long comparison, follow a topic link such as `--attribute mark_changes`
 to read both findings, the circumstances they cover and their sources.
 
+During Choose, type `compare --include-excluded FIRST SECOND` to see why
+a license dropped out. This keeps the interview and ranking unchanged.
+
 When both profiles have evidence on the same activity, Compare can show
 how the wording differs for patent litigation, contributions and support
 agreements. Check the conditions and exceptions before acting. These

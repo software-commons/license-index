@@ -3099,6 +3099,17 @@ class LicensingCliTests(unittest.TestCase):
         self.assertIsNone(_confirmed_scope(grant, answer))
         self.assertEqual(answer.state, "conditional")
         self.assertEqual(set(SelectionSession.from_saved(snapshot, session.result()).remaining_ids()), {"b"})
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        saved = session.checkpoint()
+        report = _compare_remaining(session, ["a", "b"], include_excluded=True)
+        reverse = _compare_remaining(session, ["b", "a"], include_excluded=True)
+        self.assertEqual(report["eligibility"]["left"], reverse["eligibility"]["right"])
+        conflict, = report["eligibility"]["left"]["mandatory_conflicts"]
+        self.assertEqual(conflict["rejected_grants"], [dict(grant.claim)])
+        self.assertEqual(conflict["conditions"], ["Trial only."])
+        self.assertIn("Grant you rejected: business-grant@1", _pair_summary(report))
+        self.assertIn("Whether its conditions apply remains open", _pair_summary(reverse))
+        self.assertEqual(session.checkpoint(), saved)
         decision, = answer.applicability_confirmation
         for change in ({"conditions": ["Changed."]}, {"context": {}}, {"requested_conditions": ["Other."]},
                        {"confirmed": True}, {"reject_grant": False}):

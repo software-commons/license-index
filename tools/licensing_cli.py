@@ -2072,6 +2072,27 @@ def _comparison_link(pair, row, topic):
 
 
 def _pair_summary(pair, *, detailed=False):
+    body = _comparison_body(pair, detailed=detailed)
+    if "eligibility" not in pair:
+        return body
+    lines = ["Choose eligibility across all answers. Inspecting a license leaves your choices unchanged."]
+    for side in ("left", "right"):
+        view = pair["eligibility"][side]
+        name = pair[side].get("compared_as") or pair[side]["name"]
+        if view["tier"] != "excluded":
+            lines.append(f"{name} remains under consideration ({view['tier']}).")
+            continue
+        lines.append(f"{name} was excluded by mandatory requirements.")
+        for item in view["mandatory_conflicts"]:
+            key = item["attribute_id"]
+            lines.append(f"  {key} = {item['requested']} — {item['reason']}")
+            for ref in item["claims"]:
+                label = "Grant you rejected" if ref in item["rejected_grants"] else "Evidence"
+                lines.append(f"    {label}: {ref['id']}@{ref['revision']}")
+    return "\n".join([*lines, "", body])
+
+
+def _comparison_body(pair, *, detailed=False):
     if pair.get("focused_context"):
         return _focused_context_summary(pair)
     focused = pair.get("focused_attribute")
@@ -2730,14 +2751,19 @@ def compare_command(catalog, args):
     return pair, None if args.json else _pair_summary(pair, detailed=args.detailed or args.legal)
 
 
-def _compare_remaining(session, values, *, attribute=None):
+def _compare_remaining(session, values, *, attribute=None, include_excluded=False):
     remaining, leaders = session.comparison_candidates()
     if tuple(values) == ("tied",):
+        require(not include_excluded, "name two editions when including excluded licenses")
         values = session.example_tied_pair(leaders)
     require(len(values) == 2, "use: compare FIRST SECOND or compare tied")
     pair = _identified_pair(session, values, attribute=attribute)
     ids = {pair[side]["candidate_id"] for side in ("left", "right")}
-    require(ids <= remaining, "choose two remaining candidates")
+    if include_excluded:
+        pair["eligibility"] = {side: session.comparison_eligibility(pair[side]["candidate_id"])
+                               for side in ("left", "right")}
+    else:
+        require(ids <= remaining, "choose two remaining candidates or use --include-excluded to inspect exclusions")
     if len(ids) == 2 and ids <= {row["id"] for row in leaders}:
         diagnosis = session._diagnose_tie(pair["left"]["candidate_id"], pair["right"]["candidate_id"],
                                           leaders, pair=pair if attribute is None else None, remaining=remaining)
@@ -3155,6 +3181,8 @@ def choose_command(catalog, args):
     topics_first = getattr(args, "topics_first", False)
     consider = getattr(args, "consider", None)
     compare = getattr(args, "compare", None)
+    include_excluded = getattr(args, "include_excluded", False)
+    require(not include_excluded or compare is not None, "--include-excluded requires --compare")
     assess = getattr(args, "assess", None)
     search = getattr(args, "candidates", None)
     save = getattr(args, "save_session", None)
@@ -3286,7 +3314,7 @@ def choose_command(catalog, args):
         lines.extend(_proposal_lines(preview))
         return report, _terminal_safe_text("\n".join(lines), preserve_newlines=True)
     if compare is not None:
-        pair = _compare_remaining(session, compare, attribute=attribute)
+        pair = _compare_remaining(session, compare, attribute=attribute, include_excluded=include_excluded)
         return pair, None if args.json else _pair_summary(pair)
     if search is not None:
         report = session.browse_candidates(search)
@@ -3304,6 +3332,7 @@ def choose_command(catalog, args):
                     "Use 'assess CANONICAL_ID' to inspect one license.")
         _print_line("Type 'compare FIRST SECOND [ATTRIBUTE]' to compare two remaining licenses or 'compare tied' "
                     "to inspect an example pair of tied leaders.")
+        _print_line("Type 'compare --include-excluded FIRST SECOND [ATTRIBUTE]' to inspect a ruled-out license.")
         _print_line("Type 'generate' to start a draft with these choices as reminders. "
                     + ("Choose inputs will be saved before switching." if save is not None
                        else "No files will be written."))
@@ -3397,8 +3426,12 @@ def choose_command(catalog, args):
             if response.startswith("compare ") and response not in (question or {}).get("options", ()):
                 try:
                     pieces = response.split()
+                    include = pieces[1:2] == ["--include-excluded"]
+                    if include:
+                        pieces.pop(1)
                     focus = pieces.pop() if len(pieces) == 4 else None
-                    for line in _pair_summary(_compare_remaining(session, pieces[1:], attribute=focus)).splitlines():
+                    pair = _compare_remaining(session, pieces[1:], attribute=focus, include_excluded=include)
+                    for line in _pair_summary(pair).splitlines():
                         _print_line(_terminal_safe_text(line))
                 except DataError as error:
                     _print_line(_terminal_safe_text(str(error)))
