@@ -1292,7 +1292,9 @@ def _contrast_priority(row):
         if (a | b) & {"not_addressed", "explicit_absence"}:
             return 0
         if "partial-coverage" in pa | pb:
-            return 1
+            # A bounded answer opposite an explicit term can be more useful
+            # than two descriptions with different assessment labels.
+            return 0 if row["attribute_id"] in _COMPARISON_TOPICS else 3
         if "documented" in (a | b):
             return 4
         return 2
@@ -1389,6 +1391,14 @@ def _provisional_pair(catalog, identifiers):
             "rows": rows}
 
 
+_COMPARISON_LABELS = {
+    "scope_difference": "different situations assessed",
+    "textual_treatment": "difference in wording or coverage",
+    "unresolved": "effect unresolved",
+    "insufficient_evidence": "insufficient evidence",
+}
+
+
 def _pair_summary(pair, *, detailed=False):
     provisional = pair["knowledge_qualification"] == "provisional"
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
@@ -1447,7 +1457,10 @@ def _pair_summary(pair, *, detailed=False):
             grouped[signature].append(f"  {key.replace('_', ' ')}" + (f" ({refs})" if refs else ""))
             continue
         shown += 1
-        lines.append(f"\n{topic} [{kind.replace('_', ' ')}{relevance}]")
+        label = _COMPARISON_LABELS.get(kind, kind.replace("_", " "))
+        lines.append(f"\n{topic} [{label}{relevance}]")
+        if kind == "scope_difference":
+            lines.append("  The findings cover different circumstances. Check which apply before acting.")
         for side in ("left", "right"):
             name = pair[side]["name"]
             cell = row[side]
@@ -1463,7 +1476,9 @@ def _pair_summary(pair, *, detailed=False):
                     lines.append(f"  {name}")
                     _append_evaluated_evidence(lines, {**fact, "evaluation_outcome": fact["state"]}, "Evidence")
                 else:
-                    lines.append(f"  {name} [{fact['state']}] {fact['statement']} "
+                    caution = {"unresolved": " (unresolved)", "not_addressed": " (text silent)",
+                               "inapplicable": " (outside scope)"}.get(fact["state"], "")
+                    lines.append(f"  {name}{caution} — {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
     for group in grouped.values():
         lines.extend(group)
@@ -1476,6 +1491,9 @@ def _pair_summary(pair, *, detailed=False):
     elif not any(r["classification"] not in {"equivalent_findings", "same_provisional_description",
                                               "insufficient_evidence", "unresolved"} for r in rows):
         lines.append("These findings identify gaps. The available evidence cannot establish a difference.")
+    elif not provisional and all(r["classification"] in {
+            *_COMPARISON_LABELS, "equivalent_findings"} for r in rows):
+        lines.append("This comparison leaves differences in legal effect under matching conditions open.")
     if omitted:
         lines.append(f"Use --detailed to inspect {omitted} additional comparisons.")
     lines.append(f"{gaps} unresolved or missing comparisons. Silence does not establish rights or legal equivalence.")

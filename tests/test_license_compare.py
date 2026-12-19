@@ -41,6 +41,19 @@ class CompareTests(TestCase):
             self.assertEqual(x["classification"], y["classification"])
         self.assertEqual(session.result(), before)
 
+    def test_summary_keeps_scope_and_partial_findings_distinct_from_established_differences(self):
+        pair = SelectionSession(self.snapshot).compare_profiles("a", "b")
+        rows = {row["attribute_id"]: row for row in pair["rows"]}
+        partial = rows["silent"]
+        partial["left"]["facts"][0].update(state="unresolved", projection={"source_predicate": "partial-coverage"})
+        partial.update(classification="unresolved", attribute_id="network_source_offer")
+        pair["rows"] = [rows["scope"], partial]
+        text = _pair_summary(pair)
+        self.assertLess(text.index("hosted version"), text.index("scope?"))
+        self.assertIn("a (unresolved)", text)
+        self.assertIn("different circumstances", text)
+        self.assertIn("legal effect under matching conditions open", text)
+
     def test_population_checks_include_sparse_editions_and_exclude_unresolved_equivalence(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": key, "facts": {"use": "unresolved"} if key != "a" else {}}
