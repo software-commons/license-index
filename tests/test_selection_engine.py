@@ -112,7 +112,7 @@ class FrameworkTests(unittest.TestCase):
             dict(topic="version-election", classification="insufficient_evidence", left=[], right=[ref])])
         self.assertEqual(mixed["version_comparisons"], separate.compare_profiles(
             identifier, other, attribute_id="version-election")["context_comparisons"])
-        self.assertIn("documented on only one side", _pair_summary(mixed))
+        self.assertIn("Only one edition has version findings here. The other remains unresolved.", _pair_summary(mixed))
         self.assertEqual(before, separate.result())
         self.assertEqual(check_population(population)["pairs"], 1)
         mixed["version_election_legal"] = {s: dict(passages=[], excerpt_status="no_reference")
@@ -1891,6 +1891,62 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(session.checkpoint(), before)
             session.answer("copy", "no_preference")
             self.assertEqual(session.result()["tie_comparison"]["attribute_id"], "notice")
+
+    def test_tied_scopes_exclude_only_disjoint_siblings_and_replay_the_preview(self):
+        from tools.licensing_cli import _scoped_tie_preview
+
+        def term(state, activity):
+            return {"state": state, "applicability": {"activity": activity}}
+
+        definitions = (definition("use"), definition("copy"))
+        for sibling, isolated in ((term("unresolved", "binary"), True),
+                                  (term("prohibit", "binary"), True),
+                                  (term("unresolved", "source"), False),
+                                  ({"state": "permit"}, False)):
+            for reverse in (False, True):
+                rows = [{"id": "a", "name": "A", "facts": {
+                            "use": "permit", "copy": [term("permit", "source"), sibling]}},
+                        {"id": "b", "name": "B", "facts": {
+                            "use": "permit", "copy": term("prohibit", "source")}}]
+                if reverse:
+                    rows.reverse()
+                session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, rows))
+                session.answer("use", "permit", strength="mandatory")
+                before = session.checkpoint()
+                result = session.result()
+                self.assertEqual(result["top_evidence_tie_count"], 2)
+                if not isolated:
+                    self.assertNotIn("tie_comparison", result)
+                    self.assertNotIn("scoped_questions", result["tie_diagnosis"])
+                    continue
+                self.assertEqual(result["tie_comparison"]["required_context"], {"activity": "source"})
+                report, _ = _scoped_tie_preview(session, "copy")
+                action = report["proposal"]["action"]
+                self.assertEqual(action["context"], {"activity": "source"})
+                self.assertEqual(report["tied_outcomes"], {"supported": 1, "conflict": 1})
+                self.assertEqual(session.checkpoint(), before)
+                session.answer("copy", action["state"], strength="preference", context=action["context"])
+                self.assertEqual(session.result()["top_evidence_tie_count"], 1)
+
+    def test_scope_preview_tracks_the_larger_contrast_and_preserves_other_uncertainty(self):
+        from tools.licensing_cli import _scoped_tie_preview
+        definitions = (definition("use"), definition("copy"))
+        for ids in ("abc", "cba"):
+            rows = [{"id": key, "name": key, "facts": {"use": "permit", "copy": [
+                {"state": "permit" if key == "a" else "prohibit", "applicability": {"activity": "source"}},
+                {"state": {"a": "prohibit", "b": "permit", "c": "unresolved"}[key],
+                 "applicability": {"activity": "binary"}}]}} for key in ids]
+            session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, rows))
+            session.answer("use", "permit")
+            result = session.result()
+            self.assertEqual(result["tie_comparison"]["compared_count"], 3)
+            self.assertEqual(result["tie_comparison"]["required_context"], {"activity": "source"})
+            report, _ = _scoped_tie_preview(session, "copy")
+            self.assertEqual(report["proposal"]["action"]["context"], {"activity": "source"})
+            self.assertEqual(session.compare_profiles("a", "c", attribute_id="copy")["rows"][0]["classification"],
+                             "unresolved")
+            session.answer("copy", "no_preference")
+            self.assertNotIn("tie_comparison", session.result())
 
     def test_tie_prefers_actionable_scope_over_an_answer_with_identical_outcomes(self):
         definitions = (definition("use"), definition("notice", options=(

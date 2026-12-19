@@ -1048,7 +1048,11 @@ findings and their supporting records.
 The optional JSON field `tie_comparison` includes the question, required
 context, counts by recorded label and two examples. Compare
 `compared_count` with `top_evidence_tie_count`. The counts cover only
-editions with a single substantive finding in that context. Choose skips
+editions with a single substantive finding in that context. For example,
+a source-only finding can distinguish two editions even when one also has
+a binary-only finding. The stated context must rule out every other finding
+for that edition, including unresolved ones. A preview for source distribution
+leaves the broader comparison and binary distribution question open. Choose skips
 inactive questions, no-preference answers and findings that are unknown
 or inapplicable for your answer. A wording difference may reflect how the
 evidence was recorded. It never changes the ranking or proves that one

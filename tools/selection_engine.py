@@ -560,6 +560,22 @@ def _evidence_rank_key(item):
     return (_TIER_ORDER[item["tier"]], *_rank_key(item))
 
 
+def _isolated_findings(facts):
+    """Yield one substantive term per scope that excludes every sibling."""
+    if len(facts) == 1:
+        fact = facts[0]
+        if fact.state not in {"unresolved", "not_addressed", "inapplicable"}:
+            yield tuple(sorted(_required_context(fact).items())), fact
+        return
+    contexts = [_required_context(fact) for fact in facts]
+    for index, (fact, context) in enumerate(zip(facts, contexts)):
+        if fact.state in {"unresolved", "not_addressed", "inapplicable"}:
+            continue
+        if all(any(key in other and other[key] != value for key, value in context.items())
+               for j, other in enumerate(contexts) if j != index):
+            yield tuple(sorted(context.items())), fact
+
+
 def _usable_for_default_question(fact: AttributeFact) -> bool:
     # The CLI's generic question supplies no applicability context. A narrow
     # finding can count only after the user states its material and activity.
@@ -1753,22 +1769,10 @@ class SelectionSession:
                 # Retain the full population in the denominator. Only a
                 # scoped finding contributes signal here, never a known vote.
                 scoped_candidates += bool(qualified)
-                if single_scope:
-                    scope = tuple(sorted(single_scope.items()))
-                    scopes.setdefault(scope, []).append(facts[0])
-                elif qualified and len(facts) > 1:
-                    # A source-only finding can distinguish two licenses even
-                    # when each has separate binary terms. Count a candidate
-                    # once per exact scope, only if that scope rules out every
-                    # sibling (including unresolved findings) for every probe.
-                    contexts = [_required_context(fact) for fact in facts]
-                    for index, (fact, context) in enumerate(zip(facts, contexts)):
-                        if not context or fact not in qualified:
-                            continue
-                        if all(any(key in other and other[key] != value
-                                   for key, value in context.items())
-                               for j, other in enumerate(contexts) if j != index):
-                            scopes.setdefault(tuple(sorted(context.items())), []).append(fact)
+                if qualified:
+                    for scope, fact in _isolated_findings(facts):
+                        if scope:
+                            scopes.setdefault(scope, []).append(fact)
                 states.append(None)
                 continue
             # The key is the actual evaluator's result for every reachable
@@ -2099,6 +2103,9 @@ class SelectionSession:
         active = self._active_answers()
         states = {key: item.state for key, item in active.items()}
         reasons = {}
+        scoped_only = []
+        candidates = {c.id: c for c in self.snapshot.candidates}
+        sides = {"left": candidates[left_id], "right": candidates[right_id]}
         for row in pair["rows"]:
             key, kind = row["attribute_id"], row["classification"]
             if row["relevance"] != "other":
@@ -2112,6 +2119,13 @@ class SelectionSession:
                     cause = "scope_or_detail_review"
                 else:
                     cause = "ranking_review"
+            elif (kind == "unresolved" and key not in self.answers
+                  and self.definitions[key].applies(states, self.definitions)
+                  and any(len(c.facts.get(key, ())) > 1 for c in sides.values())):
+                # The whole row stays unresolved. Only an isolated term may
+                # distinguish a narrower, explicitly stated situation.
+                scoped_only.append(key)
+                continue
             elif (kind in {"insufficient_evidence", "unresolved", "equivalent_findings"}
                   or row["comparison"] == "candidate_name_only_in_wording"):
                 continue
@@ -2123,16 +2137,15 @@ class SelectionSession:
                 cause = "outside_active_questions"
             reasons.setdefault(cause, []).append(key)
         diagnosis = {"left": left_id, "right": right_id, "reasons": reasons}
-        candidates = {c.id: c for c in self.snapshot.candidates}
         # Different observations need not be distinguishable by a catalog
         # answer. Probe only active, unanswered questions with no invented
         # context, applicability confirmation or acceptance of conditions.
-        for key in reasons.get("unanswered_difference", ()):
+        for key in (*reasons.get("unanswered_difference", ()), *scoped_only):
             definition = self.definitions[key]
             question = self._question_content(definition)
             outcomes = []
             uncertain = False
-            for state in definition.options:
+            for state in (() if key in scoped_only else definition.options):
                 if state == "no_preference":
                     continue
                 probe = SelectionAnswer(key, state, direction=_question_direction(definition))
@@ -2150,38 +2163,48 @@ class SelectionSession:
                 diagnosis.setdefault("question_previews", []).append({
                     "attribute_id": key, "question": definition.question, "answers": outcomes})
             else:
-                reason = "needs_scope_or_evidence" if uncertain else "same_basic_outcomes"
-                diagnosis.setdefault("question_limits", {}).setdefault(reason, []).append(key)
-                # Compare single observations only under the same complete
-                # context. Count all other leaders via the ordinary evaluator,
-                # including candidates with multiple or missing observations.
-                sides = {side: candidates[diagnosis[side]] for side in ("left", "right")}
-                entries = [(c, c.facts[key][0]) for c in sides.values() if len(c.facts.get(key, ())) == 1]
-                if key not in self.answers and len(entries) == 2:
-                    scope = _required_context(entries[0][1])
-                    contrast = (scope and scope == _required_context(entries[1][1])
-                                and self._answer_contrast(definition, scope, entries))
-                    if contrast:
-                        _, probe, _ = contrast
-                        # The lead can move outside the inspected group. Use the
-                        # normal interview transition and rank the entire snapshot.
-                        branch = SelectionSession(self.snapshot)
-                        branch.answers = deepcopy(self.answers)
-                        branch.context_skips = self.context_skips.copy()
-                        branch.answer(key, probe.state, strength="preference", context=probe.context)
-                        records = branch._candidate_records(include_evidence=False, summary=True)
-                        original = {r["id"] for r in leaders}
-                        results = {r["id"]: r["evaluations"][key]["outcome"]
-                                   for r in records if r["id"] in original}
-                        if remaining is None:
-                            remaining = self.remaining_ids()
-                        diagnosis.setdefault("scoped_questions", []).append({
-                            "attribute_id": key, "question": definition.question,
-                            "state": probe.state, "label": question["option_labels"].get(probe.state, probe.state),
-                            "context": dict(sorted(scope.items())),
-                            "tied_outcomes": dict(sorted(Counter(results.values()).items())),
-                            "projected_result": self._projected_ranking(branch, records, remaining),
-                            **{side: results[c.id] for side, c in sides.items()}})
+                if key not in scoped_only:
+                    reason = "needs_scope_or_evidence" if uncertain else "same_basic_outcomes"
+                    diagnosis.setdefault("question_limits", {}).setdefault(reason, []).append(key)
+                probes = {}
+                if key not in self.answers:
+                    left, right = (dict(_isolated_findings(c.facts.get(key, ()))) for c in sides.values())
+                    for scope in sorted(left.keys() & right.keys()):
+                        entries = [(sides["left"], left[scope]), (sides["right"], right[scope])]
+                        contrast = scope and self._answer_contrast(definition, scope, entries)
+                        if contrast:
+                            probes[scope] = contrast
+                if probes:
+                    # Keep the example aligned with the population-wide tie
+                    # when two editions differ in several distinct situations.
+                    preferred = None
+                    if len(probes) > 1:
+                        example = self._tie_comparison(leaders, active)
+                        if example and example["attribute_id"] == key:
+                            preferred = tuple(sorted(example["required_context"].items()))
+                    scope = preferred if preferred in probes else min(probes, key=lambda k: (probes[k][0], len(k), k))
+                    _, probe, _ = probes[scope]
+                    # The lead can move outside the inspected group. Use the
+                    # normal interview transition and rank the entire snapshot.
+                    branch = SelectionSession(self.snapshot)
+                    branch.answers = deepcopy(self.answers)
+                    branch.context_skips = self.context_skips.copy()
+                    branch.answer(key, probe.state, strength="preference", context=probe.context)
+                    records = branch._candidate_records(include_evidence=False, summary=True)
+                    original = {r["id"] for r in leaders}
+                    results = {r["id"]: r["evaluations"][key]["outcome"]
+                               for r in records if r["id"] in original}
+                    if remaining is None:
+                        remaining = self.remaining_ids()
+                    diagnosis.setdefault("scoped_questions", []).append({
+                        "attribute_id": key, "question": definition.question,
+                        "state": probe.state, "label": question["option_labels"].get(probe.state, probe.state),
+                        "context": dict(scope),
+                        "tied_outcomes": dict(sorted(Counter(results.values()).items())),
+                        "projected_result": self._projected_ranking(branch, records, remaining),
+                        **{side: results[c.id] for side, c in sides.items()}})
+                if key in scoped_only:
+                    continue
                 if key in self.answers or "conditional" not in definition.options:
                     continue
                 proposal = SelectionAnswer(key, "conditional", direction=_question_direction(definition))
@@ -2262,13 +2285,12 @@ class SelectionSession:
             for row in leaders:
                 candidate = by_id[row["id"]]
                 facts = candidate.facts.get(key, ())
-                if len(facts) != 1 or facts[0].state in {"unresolved", "not_addressed", "inapplicable"}:
-                    continue
                 if answer and row["evaluations"][key]["outcome"] in {"unknown", "inapplicable"}:
                     continue
-                fact = facts[0]
-                scope = tuple(sorted(_required_context(fact).items()))
-                groups.setdefault(scope, []).append((candidate, fact))
+                for scope, fact in _isolated_findings(facts):
+                    if answer and len(facts) > 1 and dict(scope) != answer.context:
+                        continue
+                    groups.setdefault(scope, []).append((candidate, fact))
             for scope, entries in groups.items():
                 if len(entries) < 2:
                     continue
