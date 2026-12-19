@@ -2029,9 +2029,25 @@ class SelectionSession:
         return best[1] if best else None
 
     @staticmethod
+    def _open_reason(evaluation):
+        """Describe the edition's open answer without resolving it or guessing intent."""
+        if evaluation["outcome"] != "unknown":
+            return evaluation["outcome"]
+        if not evaluation["evidence"]:
+            return "no_finding"
+        states = {fact["state"] for fact in evaluation["evidence"]
+                  if fact["evaluation_outcome"] != "inapplicable"}
+        if states == {"not_addressed"}:
+            return "textual_silence"
+        if states == {"unresolved"}:
+            return "unresolved_finding"
+        return "other_uncertainty"
+
+    @staticmethod
     def _uncertainty_review(uncertain, active):
         """Count open comparisons across the population, before display truncation."""
         rows = {}
+        findings = {}
         for item in uncertain:
             pending = [(key, evaluation["outcome"])
                        for key, evaluation in item["evaluations"].items()
@@ -2044,13 +2060,21 @@ class SelectionSession:
                 })
                 row[outcome] += 1
                 row["edition_count"] += 1
+                reason = SelectionSession._open_reason(item["evaluations"][key])
+                detail = findings.setdefault(key, {}).setdefault(reason, {
+                    "count": 0, "example_id": item["id"], "only_open_answer": 0})
+                detail["count"] += 1
                 if len(pending) == 1:
+                    if not detail["only_open_answer"]:
+                        detail["example_id"] = item["id"]
+                    detail["only_open_answer"] += 1
                     if not row["only_open_answer"]:
                         row["example_id"] = item["id"]
                     row["only_open_answer"] += 1
-        return sorted(rows.values(), key=lambda row: (
+        ordered = sorted(rows.values(), key=lambda row: (
             row["strength"] != "mandatory", -row["only_open_answer"],
             -row["edition_count"], row["attribute"]))
+        return ordered, [{**row, "reasons": findings[row["attribute"]]} for row in ordered]
 
     def _ranking(self, records, active):
         """The same decision rule for a preview and a committed interview."""
@@ -2099,9 +2123,10 @@ class SelectionSession:
         if top_count > 1:
             examples = contrast["examples"] if contrast else eligible[:2]
             inspection["tie_diagnosis"] = self._diagnose_tie(examples[0]["id"], examples[1]["id"])
-        if uncertain and len(front_runners) == 1:
-            inspection.update(leading_match=dict(front_runners[0]),
-                              uncertainty_review=self._uncertainty_review(uncertain, active))
+        if uncertain and top_count:
+            review, inspection["open_findings"] = self._uncertainty_review(uncertain, active)
+            if len(front_runners) == 1:
+                inspection.update(leading_match=dict(front_runners[0]), uncertainty_review=review)
         return {
             **self._progress(records),
             **inspection,

@@ -2257,6 +2257,32 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result["best_supported"][0]["id"], "a")
         self.assertEqual(result["tiers"]["unresolved"], 1)
 
+    def test_tied_open_findings_distinguish_silence_scope_and_missing_evidence(self):
+        candidates = [{"id": key, "name": key, "facts": {"use": value} if value else {}}
+                      for key, value in (
+                          ("silent", "not_addressed"), ("partial", "unresolved"), ("gap", None),
+                          ("excluded", "prohibit"), ("terms", "conditional"),
+                          ("mixed", ["permit", "unresolved"]),
+                          ("scope", {"state": "permit", "applicability": {"activity": "copy"}}))]
+        session = SelectionSession(KnowledgeSnapshot.from_fixture((definition("use"),), candidates))
+        session.answer("use", "permit", strength="mandatory")
+        before = session.checkpoint()
+        result = session.result()
+        row, = result["open_findings"]
+        self.assertEqual(row["edition_count"], 6)
+        self.assertEqual(row["only_open_answer"], 6)
+        self.assertEqual({k: v["count"] for k, v in row["reasons"].items()},
+                         {"textual_silence": 1, "no_finding": 1, "unresolved_finding": 1,
+                          "conditional": 2, "other_uncertainty": 1})
+        self.assertIn("1 text silent", _format_selection(result))
+        self.assertIsNone(result["recommended"])
+        self.assertEqual(before, session.checkpoint())
+        session.revise("use", "permit", context={"activity": "run"})
+        row, = session.result()["open_findings"]
+        self.assertEqual(row["reasons"]["inapplicable"]["example_id"], "scope")
+        session.revise("use", "no_preference")
+        self.assertNotIn("open_findings", session.result())
+
     def test_inspection_counts_open_answers_beyond_display_without_breaking_ties(self):
         candidates = [
             {"id": "lead", "name": "Lead", "facts": {"use": "permit", "modify": "permit"}},

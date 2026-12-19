@@ -1308,17 +1308,26 @@ def _format_selection(result):
         if qualification != "synthetic":
             lines.append(f"Inspect all recorded terms: license-index choose --policy PATH --profile {lead['id']}")
         lines.extend(_text_option_lines(lead))
+    if result.get("open_findings"):
+        labels = {"conditional": "conditional", "inapplicable": "outside scope",
+                  "no_finding": "no finding", "textual_silence": "text silent",
+                  "unresolved_finding": "unresolved finding", "other_uncertainty": "other uncertainty"}
         lines.append("Open comparisons across all uncertain editions. An edition can appear under several answers.")
-        for row in result["uncertainty_review"][:3]:
-            lines.append(f"  {row['attribute']} ({row['strength']}) — {row['conditional']} conditional, "
-                         f"{row['unknown']} unknown, {row['inapplicable']} outside scope. "
+        for row in result["open_findings"][:3]:
+            reasons = ", ".join(f"{row['reasons'][key]['count']} {label}"
+                                for key, label in labels.items() if key in row["reasons"])
+            lines.append(f"  {row['attribute']} ({row['strength']}) — {reasons}. "
                          f"Only open answer for {row['only_open_answer']} editions.")
-        if len(result["uncertainty_review"]) > 3:
+        if len(result["open_findings"]) > 3:
             lines.append("Use --json for the remaining open comparisons.")
-        if qualification != "synthetic":
-            first = result["uncertainty_review"][0]
+        if any("conditional" in row["reasons"] for row in result["open_findings"][:3]):
+            lines.append("Check the terms as well as the scope. Matching an activity alone may leave conditions open.")
+        first = result["open_findings"][0]
+        if lead and qualification != "synthetic":
             lines.append(f"Check one example: license-index choose --policy PATH --profile {lead['id']} "
                          f"--against {first['example_id']} --attribute {first['attribute']}")
+        elif not lead:
+            lines.append(f"Inspect an example during the interview with assess {first['example_id']}.")
     if result["front_runners"] and len(result["front_runners"]) > 1:
         lines.append("Equally ranked leaders: " + ", ".join(item["name"] for item in result["front_runners"][:10]))
     others = [item for item in result["alternatives"] if not lead or item["id"] != lead["id"]]

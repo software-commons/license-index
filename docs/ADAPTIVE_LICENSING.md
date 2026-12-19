@@ -298,6 +298,16 @@ These options come from the local catalog. Inspect the edition, notices
 and source before adopting any text. An SPDX identifier alone cannot
 establish that a file matches the evaluated edition or a custom draft.
 
+Whenever substantive answers leave uncertain candidates, including a tie,
+`open_findings` groups open comparisons by attribute and strength. Within
+each attribute, `reasons` counts each uncertain edition with that answer
+open once. It separates conditional answers, outside scope, no finding,
+textual silence, unresolved findings and other uncertainty such as
+conflicting observations. Each reason includes an example ID for
+`assess CANONICAL_ID`. For a conditional answer, check both the applicable
+scope and the exact terms before considering any revision. Textual silence
+cannot establish permission or prohibition.
+
 When one edition leads on demonstrated matches but other candidates still
 have open questions, inspect `leading_match` in the JSON result.
 `recommended` stays empty and `unique` stays false. `uncertainty_review`
