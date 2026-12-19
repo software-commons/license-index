@@ -912,7 +912,7 @@ def _confirm_scoped_conflict(snapshot, attribute_id, state="permit", *, conditio
     return _confirm_packages(packages, state, overlap)
 
 
-def _confirm_packages(packages, state, overlap, *, requested_conditions=None):
+def _confirm_packages(packages, state, overlap, *, requested_conditions=None, guided=False):
     if not packages:
         return None
     if requested_conditions == []:
@@ -972,7 +972,10 @@ def _confirm_packages(packages, state, overlap, *, requested_conditions=None):
 
     for number, package in enumerate(packages, 1):
         show_term(number, package)
-    reply = _read_line("Exact term number(s) separated by commas, or 0 if unconfirmed:")
+    # The guided menu has already selected this topic. Still ask for an
+    # explicit decision on the exact term after displaying its evidence.
+    reply = ("1" if guided and len(packages) == 1 else
+             _read_line("Exact term number(s) separated by commas, or 0 if unconfirmed:"))
     if reply.isdecimal() and len(reply) <= 32 and int(reply) == 0:
         return None
     entries = [item.strip() for item in reply.split(",")]
@@ -3155,32 +3158,74 @@ def _consider_revision(session, response):
 
 def _review_edition(session, response):
     pieces = response.split()
-    require(len(pieces) == 3 or (len(pieces) == 4 and pieces[3] == "grant"),
-            "use: review CANONICAL_ID ATTRIBUTE [grant]")
-    _, identifier, key = pieces[:3]
+    require(len(pieces) in (2, 3) or (len(pieces) == 4 and pieces[3] == "grant"),
+            "use: review CANONICAL_ID [ATTRIBUTE [grant]]")
+    identifier = pieces[1]
     view = session.assess_candidate(identifier)
-    if len(pieces) == 4:
+    if len(pieces) > 2:
+        return _review_topic(session, identifier, view, pieces[2], len(pieces) == 4)[0]
+
+    topics = [(row, False) for row in view["pending_term_reviews"]]
+    topics.extend((row, True) for row in view.get("grant_reviews", ()))
+    if not topics:
+        _print_line("No pending term or grant reviews for this edition.")
+        return
+    _print_line(f"Review {view['candidate']['name']} [{identifier}]. Selecting topics makes no decisions.")
+    for number, (row, grant) in enumerate(topics, 1):
+        key = row["attribute_id"]
+        label = "Check grant" if grant else "Possible conflict"
+        _print_line(f"  {number}. {label} — {session.definitions[key].question} ({key})")
+    choice = _read_line("Topic numbers separated by commas, 'all' to inspect each, or Enter to cancel:").strip()
+    if not choice:
+        return
+    if choice.casefold() != "all":
+        numbers = [value.strip() for value in choice.split(",")]
+        require(all(value.isdecimal() and len(value) <= 10 and 1 <= int(value) <= len(topics)
+                    for value in numbers), "choose listed review topics")
+        selected = {int(value) for value in numbers}
+        require(len(selected) == len(numbers), "choose each review topic only once")
+        topics = [item for n, item in enumerate(topics, 1) if n in selected]
+    progress = None
+    for row, grant in topics:
+        key = row["attribute_id"]
+        _print_line(f"Review {key}. Press Enter at a decision to leave it open.")
+        try:
+            updated, view = _review_topic(session, identifier, view, key, grant, guided=True)
+        except DataError as error:
+            _print_line(f"Review stopped. Earlier decisions are preserved. {error}")
+            break
+        if updated:
+            progress = updated
+            if view["candidate"]["tier"] == "excluded":
+                _print_line("This edition is now excluded. No further terms were reviewed.")
+                break
+    return progress
+
+
+def _review_topic(session, identifier, view, key, grant, *, guided=False):
+    if grant:
         review = next((row for row in view.get("grant_reviews", ()) if row["attribute_id"] == key), None)
         require(review is not None, "No recorded permission to review for this edition and answer.")
         confirmation = _confirm_packages(review["terms"], "permit", None,
-                                         requested_conditions=review["requested_conditions"])
+                                         requested_conditions=review["requested_conditions"], guided=guided)
     else:
         review = next((row for row in view["pending_term_reviews"] if row["attribute_id"] == key), None)
         require(review is not None, "No pending opposing term for this edition and answer.")
-        confirmation = _confirm_packages(review["terms"], review["requested"], review["overlap"])
+        confirmation = _confirm_packages(review["terms"], review["requested"], review["overlap"], guided=guided)
     if not confirmation:
         _print_line("No new confirmation. Your answers are unchanged.")
-        return
+        return None, view
     answer = session.answers[key]
     prior = answer.applicability_confirmation
     previous = prior if isinstance(prior, list) else [prior] if prior else []
     added = confirmation if isinstance(confirmation, list) else [confirmation]
     progress = session.revise(key, answer.state, applicability_confirmation=previous + added)
+    updated = session.assess_candidate(identifier)
     if any(item.get("reject_grant") for item in added):
-        evaluation = session.assess_candidate(identifier)["candidate"]["evaluations"][key]
+        evaluation = updated["candidate"]["evaluations"][key]
         _print_line(evaluation["reason"])
     _print_line(f"{progress['candidate_count']} candidates remain.")
-    return progress
+    return progress, updated
 
 
 def _candidate_lines(report, start=0, size=None):
@@ -3442,7 +3487,7 @@ def choose_command(catalog, args):
         _print_line("Type 'skip topics' to mark no preference for several open questions at once.")
         _print_line("Type 'defer scope' to answer licensing questions first, or 'review scope' to return to details.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
-                    "Use 'assess CANONICAL_ID' to inspect one license.")
+                    "Use 'assess CANONICAL_ID' to inspect one license or 'review CANONICAL_ID' to check its terms.")
         _print_line("Type 'compare FIRST SECOND [ATTRIBUTE]' to compare two remaining licenses or 'compare tied' "
                     "to inspect an example pair of tied leaders.")
         _print_line("Type 'compare --include-excluded FIRST SECOND [ATTRIBUTE]' to inspect a ruled-out license.")

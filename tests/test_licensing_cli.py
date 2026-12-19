@@ -2996,6 +2996,46 @@ class LicensingCliTests(unittest.TestCase):
                 self.assertEqual(restored.revise("term", "conditional",
                     conditions=["Different situation"])["candidate_count"], 1)
 
+    def test_guided_edition_review_orders_conflicts_and_stops_on_exclusion(self):
+        from tools.licensing_cli import _review_edition
+        keys = ("use_software", "modify_software")
+        definitions = tuple(AttributeDefinition(k, "sample", k, 1, ("permit", "prohibit", "no_preference"))
+                            for k in keys)
+        facts = {key: (AttributeFact(state, conditions=("During testing.",),
+                                     claim={"kind": "claim", "id": key, "revision": 1},
+                                     projection={"source_predicate": predicate}),)
+                 for key, state, predicate in zip(keys, ("permit", "prohibit"), ("permission", "restriction"))}
+        snapshot = KnowledgeSnapshot(REVISION, definitions, (
+            LicenseCandidate("a", "Example", "1", (), facts),
+            LicenseCandidate("b", "Other", "1", (), {})), "synthetic")
+        session = SelectionSession(snapshot)
+        for key in keys:
+            session.answer(key, "permit", strength="mandatory")
+        before = session.checkpoint()
+
+        def review(*answers):
+            with patch("tools.licensing_cli._read_line", side_effect=answers) as ask, patch(
+                    "tools.licensing_cli._print_line") as lines:
+                progress = _review_edition(session, "review a")
+            self.assertEqual(ask.call_count, len(answers))
+            return progress, str(lines.call_args_list)
+
+        for choice in ("3", "1,01", "0", "1,"):
+            with self.assertRaises(DataError):
+                review(choice)
+        review("")
+        review("all", "", "")
+        self.assertEqual(before, session.checkpoint())
+        progress, output = review("2,1", "yes")
+        self.assertLess(output.index("Possible conflict"), output.index("Check grant"))
+        self.assertIn("now excluded", output)
+        self.assertEqual(progress["candidate_count"], 1)
+        self.assertFalse(session.answers[keys[0]].applicability_confirmation)
+        session = SelectionSession.from_checkpoint(snapshot, before)
+        review("all", "", "reject grant")
+        self.assertFalse(session.answers[keys[1]].applicability_confirmation)
+        self.assertEqual(session.remaining_ids(), {"b"})
+
     def test_review_edition_keeps_other_confirmations_and_checks_overlap(self):
         key = "distribute"
         definition = AttributeDefinition(key, "sample", "Allow distribution?", 1,

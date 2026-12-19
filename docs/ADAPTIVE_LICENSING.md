@@ -724,6 +724,16 @@ conditions before deciding whether they apply. A warning leaves that
 candidate under consideration for this answer. Other requirements can
 still exclude it.
 
+To work through one edition, type `review CANONICAL_ID`. The menu lists
+possible conflicts first, followed by permissions you may want to check.
+Enter numbers such as `1,3` or `all` to inspect the topics in menu order.
+Press Enter at the menu to cancel or at a decision to leave it open.
+For a single term, the decision follows its evidence directly. For
+multiple terms, select term numbers or enter `0` to skip that topic.
+Selecting topics never confirms applicability or rejects a grant. Each
+decision takes effect as you make it. Review stops when the edition is
+excluded. If a later entry is invalid, earlier decisions remain in place.
+
 If you skipped a long list of opposing terms, type `assess CANONICAL_ID`
 after answering. Use the exact ID from `candidates`. The assessment lists
 pending reviews for that edition. For example, if the assessment offers
