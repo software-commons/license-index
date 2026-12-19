@@ -700,6 +700,13 @@ If a combination of optional clauses lacks review, revisit those choices.
 You can keep the specification without issuing a draft.
 
 A `package_profile` rule lists the required clauses in `member_clause_ids`.
+Several required clauses can express the same decision. In that case
+Generate checks the complete required sequence even if one clause already
+expresses every chosen decision. Each added unit must pass the same answer,
+scope, dependency, variable and reuse checks. Any package rules triggered
+by those units must also accept the exact sequence. This step never fills
+in an optional extension.
+
 To support extra duties, add `package_extensions` only after reviewing each
 complete sequence. List the core and all additional clauses in rendering
 order, sorted by order number and then by clause ID. Every sequence must

@@ -1651,6 +1651,55 @@ class QuestionnaireTests(unittest.TestCase):
 
 
 class PackageProfileTests(unittest.TestCase):
+    def test_overlapping_core_decisions_require_the_exact_reviewed_sequence(self):
+        grant = clause("grant", "Grant.", [("usage", "permit")], order=1)
+        scope = clause("scope", "Scope.", [("usage", "permit")], order=2)
+        extra = clause("extra", "Optional.", [("usage", "permit")], order=3)
+        rule = dict(id="profile", version="1.0.0", kind="package_profile", when=[],
+                    member_clause_ids=["grant", "scope"],
+                    package_extensions=[["grant", "scope", "extra"]],
+                    message="Use the reviewed sequence.", question_ids=["usage"],
+                    qualification=COMPOSITION)
+
+        def generate(units, rules):
+            data = dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                        clauses=units, rules=rules)
+            lib = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+            draft = GenerationSession((definitions()[0],), lib, knowledge_revision=REVISION,
+                                      allow_synthetic=True)
+            draft.answer("category:usage", "specify")
+            draft.answer("usage", "permit")
+            return draft.package()
+
+        for units in ([grant, scope, extra], [extra, scope, grant]):
+            result = generate(units, [rule])
+            self.assertEqual(result["LICENSE"], "Grant.\n\nScope.\n")
+            self.assertEqual([c["id"] for c in result["provenance.json"]["clauses"]],
+                             ["grant", "scope"])
+        # A core member can itself be governed by a second package rule.
+        other = dict(rule, id="other", member_clause_ids=["scope", "extra"])
+        del other["package_extensions"]
+        self.assertIsNone(generate([grant, scope, extra], [rule, other])["LICENSE"])
+        outside = dict(scope, applicability={"jurisdiction": "zone-a"})
+        self.assertIsNone(generate([grant, outside, extra], [rule])["LICENSE"])
+        limited = dict(scope, excludes=["grant"])
+        base_rule = {key: value for key, value in rule.items() if key != "package_extensions"}
+        self.assertIsNone(generate([grant, limited], [base_rule])["LICENSE"])
+        detail = clause("scope", "Applies to {{AREA}}.", [("usage", "permit")], order=2)
+        detail["variables"] = ["AREA"]
+        detail["variable_contracts"] = {"AREA": {"kind": "enum", "values": ["X"]}}
+        data = dict(schema_version="1.0.0", knowledge_revision=REVISION,
+                    clauses=[grant, detail, extra], rules=[rule])
+        lib = ClauseLibrary(data, selected_claims=SELECTED, synthetic=True)
+        draft = GenerationSession((definitions()[0],), lib, knowledge_revision=REVISION,
+                                  allow_synthetic=True)
+        draft.answer("category:usage", "specify")
+        draft.answer("usage", "permit")
+        self.assertEqual(draft.next_question()["id"], "variable:AREA")
+        self.assertIsNone(draft.package()["LICENSE"])
+        draft.answer("variable:AREA", "X")
+        self.assertEqual(draft.package()["LICENSE"], "Grant.\n\nApplies to X.\n")
+
     def test_confirmation_cannot_follow_a_revised_package(self):
         definition = AttributeDefinition(
             id="grant", category="usage", question="Grant?", complexity=1,

@@ -1430,7 +1430,10 @@ class ClauseLibrary:
         unused_parameters_seen = set()
         invalid_variables_seen = set()
 
-        def closure(initial):
+        package_missing = set()
+        package_invalid = set()
+
+        def closure(initial, *, exact_package=False):
             expanded = set(initial)
             pending = list(initial)
             while pending:
@@ -1451,6 +1454,8 @@ class ClauseLibrary:
                     if dependency not in expanded:
                         expanded.add(dependency)
                         pending.append(dependency)
+            if exact_package and expanded != initial:
+                return None
             if any(set(self.clauses[identifier]["excludes"]) & expanded
                    for identifier in expanded):
                 return None
@@ -1458,7 +1463,7 @@ class ClauseLibrary:
                        for variable in self.clauses[identifier]["variables"]
                        if variable not in variables}
             if missing:
-                missing_variables_seen.update(missing)
+                (package_missing if exact_package else missing_variables_seen).update(missing)
                 return None
             invalid = False
             for identifier in sorted(expanded):
@@ -1467,7 +1472,7 @@ class ClauseLibrary:
                         self.validate_variable(name, variables[name],
                                                context=context, clause_ids={identifier})
                     except ClauseError:
-                        invalid_variables_seen.add(name)
+                        (package_invalid if exact_package else invalid_variables_seen).add(name)
                         invalid = True
             if invalid:
                 return None
@@ -1478,6 +1483,12 @@ class ClauseLibrary:
         exhausted = False
 
         rejected_sequence = None
+
+        def accepts_sequence(matched, members):
+            order = sorted(members, key=lambda key: (self.clauses[key]["order"], key))
+            return all(any(order == list(sequence) for sequence in
+                           (rule["member_clause_ids"], *rule.get("package_extensions", ())))
+                       for rule in matched)
 
         def search(selected):
             nonlocal visits, exhausted, rejected_sequence
@@ -1516,16 +1527,24 @@ class ClauseLibrary:
                 # A locally matching clause can prevent an otherwise valid
                 # package. Try all qualified alternatives before reporting it.
                 matched, pending, uncovered = self.package_profile_rules(selected, context=context)
-                order = sorted(selected, key=lambda c: (self.clauses[c]["order"], c))
-                if pending or uncovered or any(
-                        not any(order == list(seq) for seq in (
-                            r["member_clause_ids"], *r.get("package_extensions", ())))
-                        for r in matched):
-                    if rejected_sequence is None:
-                        rejected_sequence = selected
-                    failed.add(selected)
-                    return None
-                return selected
+                if not pending and not uncovered:
+                    if accepts_sequence(matched, selected):
+                        return selected
+                    # Two required units may express the same choice. Covering
+                    # every decision can therefore leave a package incomplete.
+                    # Add only mandatory members, never optional extensions.
+                    core = selected.union(*(r["member_clause_ids"] for r in matched))
+                    if core != selected and accepts_sequence(matched, core):
+                        # Newly included units may trigger other package rules.
+                        rules, unresolved, missing = self.package_profile_rules(core, context=context)
+                        if not unresolved and not missing and accepts_sequence(rules, core):
+                            expanded = closure(core, exact_package=True)
+                            if expanded is not None:
+                                return expanded
+                if rejected_sequence is None:
+                    rejected_sequence = selected
+                failed.add(selected)
+                return None
             pair = min(remaining, key=lambda item: (len(choices[item]), item))
             for identifier in choices[pair]:
                 expanded = closure(selected | {identifier})
@@ -1540,6 +1559,12 @@ class ClauseLibrary:
             return None
 
         expanded = search(frozenset())
+        # Prefer an otherwise complete package's actionable field errors
+        # over the generic explanation for a partial sequence.
+        if package_missing or package_invalid:
+            rejected_sequence = None
+            missing_variables_seen = package_missing
+            invalid_variables_seen = package_invalid
         # Keep the first rejected set only to explain the package rule in
         # GenerationSession. The session checks it again before any release.
         if expanded is None and not exhausted:
