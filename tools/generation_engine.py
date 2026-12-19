@@ -472,6 +472,8 @@ class GenerationSession:
                                "message": "Specify the condition or scope of this choice.",
                                "question_ids": [identifier]})
         for rule in self.library.matching_rules(decisions):
+            if rule["kind"] == "allow-composition":
+                continue
             item = {"id": rule["id"], "kind": rule["kind"],
                     "message": rule["message"],
                     "question_ids": list(rule["question_ids"]),
