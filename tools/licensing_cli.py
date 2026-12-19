@@ -1551,6 +1551,12 @@ _COMPARISON_LABELS = {
 _CONTEXT_QUESTIONS = {
     "organizational-scope": "Which affiliates count when your organization exercises rights?",
     "copyright-duration": "Does the copyright grant expressly address duration and revocability?",
+    "patent-litigation-termination": "Before filing a patent claim, which rights could you lose?",
+    "contribution-terms": "What terms apply when you submit a contribution?",
+    "voluntary-support": "Whose obligations do you take on when offering support or warranties?",
+    "noncompliance-reinstatement": "When can rights resume after you correct a violation?",
+    "derivative-boundary": "Which modifications fall within the definition of a derivative work?",
+    "notice-additions": "What can you add to a NOTICE file?",
 }
 
 # Display links only. These claims are not additional scored answers.
@@ -1560,6 +1566,7 @@ _RELATED_CONTEXT = {
         "offer-modified-version-corresponding-source-to-interacting-remote-users",
     ),
     "mark_changes": ("modified-source-date-notice",),
+    "provide_license_text_with_copies": ("notice-additions",),
     "reciprocity_file": (
         "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights",
         "choose-larger-work-terms-while-complying-with-mpl-for-covered-software",
@@ -1580,6 +1587,8 @@ def _related_context_lines(pair, side, key):
             if term["topic"] == topic and topic not in equivalent:
                 source = term["claim"]
                 lines.append(f"    Related term: {term['statement']} ({source['id']}@{source['revision']})")
+                if topic == "notice-additions":
+                    lines.append("    " + " ".join(term["conditions"] + term["limitations"]))
     return lines
 
 
@@ -1687,6 +1696,7 @@ def _pair_summary(pair, *, detailed=False):
     provisional = pair["knowledge_qualification"] == "provisional"
     topics = []
     activity_notes = []
+    classifications = {}
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
         lines.append("Provisional profile descriptions. Use --policy with the pinned checkout for selected evidence.")
@@ -1716,7 +1726,11 @@ def _pair_summary(pair, *, detailed=False):
                                     ref = term["claim"]
                                     notes.append(f"  {pair[side]['name']} — {term['statement']} "
                                                  f"({' '.join(term['conditions'])}) [{ref['id']}@{ref['revision']}]")
-                        notes.append("The wording alone does not resolve the legal effect of an omission.")
+                                    if topic in {"patent-litigation-termination", "contribution-terms", "voluntary-support"}:
+                                        notes.append("    " + " ".join(term["limitations"]))
+                        if any(t.get("predicate") == "explicit-absence" for side in ("left", "right")
+                               for t in pair[side]["context_terms"] if t["topic"] == topic):
+                            notes.append("The wording alone does not resolve the legal effect of an omission.")
                     notes.append("Use --detailed for activity-specific terms and their limits.")
                 else:
                     for topic in topics:
@@ -1917,7 +1931,9 @@ def _pair_summary(pair, *, detailed=False):
                             lines.append("    Limits: " + " ".join(limits))
                         elif limits:
                             lines.append(f"    Check --detailed --attribute {key} for the limits on this finding.")
-                        if key == "patent_grant" and fact["state"] in {"permit", "conditional"} and len(cell["facts"]) == 1:
+                        if (key == "patent_grant" and fact["state"] in {"permit", "conditional"}
+                                and len(cell["facts"]) == 1 and (focused or detailed or
+                                classifications.get("patent-litigation-termination") != "textual_treatment")):
                             lines.extend(_patent_termination_lines(by_topic, side))
                 if not detailed and not provisional and len(cell["facts"]) == 1:
                     links = _related_context_lines(pair, side, key) if not focused else []

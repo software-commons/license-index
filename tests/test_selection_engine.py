@@ -151,6 +151,23 @@ class FrameworkTests(unittest.TestCase):
                          "textual_treatment")
         claim.update(predicate="permission")
         self.assertFalse(load().candidates[0].context_terms)
+        claim.update(value="patent-litigation-termination", predicate="explicit-absence",
+                     statement="No express filing trigger.")
+        comparison["left"] = SelectionSession(load()).inspect_profile(identifier)
+        claim.update(predicate="condition", statement="Filing triggers termination.",
+                     limitations=["Existing end-user licenses may survive."])
+        comparison["right"] = SelectionSession(load()).inspect_profile(identifier)
+        self.assertEqual(recompute(), "textual_treatment")
+        summary = _pair_summary(comparison)
+        for phrase in ("Before filing", "No express filing", "Filing triggers", "end-user", "omission"):
+            self.assertIn(phrase, summary)
+        claim.update(value="notice-additions", predicate="explicit-absence")
+        self.assertFalse(load().candidates[0].context_terms)
+        claim.update(predicate="permission", statement="An attribution may be added.")
+        comparison["right"] = SelectionSession(load()).inspect_profile(identifier)
+        self.assertEqual(recompute(), "insufficient_evidence")
+        self.assertIn("end-user", " ".join(_related_context_lines(
+            comparison, "right", "provide_license_text_with_copies")))
         claim.update(value="proxy-version-acceptance")
         self.assertTrue(load().candidates[0].version_elections)
         scope["revision"] = "sha256:" + "b" * 64

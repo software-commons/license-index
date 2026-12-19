@@ -612,6 +612,12 @@ _CONTEXT_TERMS = {
         ("restriction", "prohibited"),
     "organizational-scope": ("condition", "conditional"),
     "copyright-duration": ("permission", "conditional"),
+    "patent-litigation-termination": ("condition", "conditional"),
+    "derivative-boundary": ("condition", "conditional"),
+    "contribution-terms": ("condition", "conditional"),
+    "noncompliance-reinstatement": ("condition", "conditional"),
+    "notice-additions": ("permission", "conditional"),
+    "voluntary-support": ("permission", "conditional"),
     "designated-place-source-access": ("condition", "conditional"),
     "geographical-distribution-limit": ("permission", "conditional"),
     "incorporation-permission-request": ("condition", "conditional"),
@@ -947,7 +953,7 @@ class KnowledgeSnapshot:
                 election = (claim.get("predicate") == "permission" and value in _VERSION_ELECTIONS
                             and claim.get("modality") in {"permitted", "conditional"})
                 term = _CONTEXT_TERMS.get(value) == (claim.get("predicate"), claim.get("modality"))
-                if value in {"organizational-scope", "copyright-duration"}:
+                if value in {"organizational-scope", "copyright-duration", "patent-litigation-termination"}:
                     term |= claim.get("predicate") == "explicit-absence" and claim.get("modality") == "conditional"
                 if ((election or term)
                         and isinstance(subject, str) and subject.startswith("e-") and subject[2:] in facts

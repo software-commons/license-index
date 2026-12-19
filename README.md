@@ -40,6 +40,12 @@ descriptions provisional. Use `--detailed` for differences and limitations,
 `--legal` for available passages and source references, or `--json` for
 structured evidence. Missing evidence leaves a question open.
 
+When both profiles have evidence on the same activity, Compare can show
+how the wording differs for patent litigation, contributions and support
+agreements. Check the conditions and exceptions before acting. These
+details do not change Choose scores. Use `--detailed` to inspect a term
+when only one profile covers it.
+
 During Generate, use `compare MIT` to check your draft against MIT.
 If the rendered grant includes a permission you skipped, Compare shows
 it separately from your answers. Use `compare MIT hosted_service_use`
