@@ -1574,6 +1574,48 @@ def _download_context(pair):
     return lines
 
 
+def _short_finding(key, fact):
+    """Fold only the exact repeated scope reminder into the summary's scope note."""
+    statement = fact["statement"]
+    suffix = (f" For the shared {key} question, this conditional answer applies only to the stated "
+              "activity, material and conditions.")
+    if fact["state"] == "conditional" and statement.endswith(suffix) and statement[:-len(suffix)].strip():
+        return statement[:-len(suffix)]
+    return statement
+
+
+def _distribution_followup(pair, row, summarize):
+    """Link a skipped notice comparison to the distribution instructions."""
+    if (row["attribute_id"] not in {"mark_changes", "preserve_copyright_notice"}
+            or "requirement" in row or row["classification"] in {"edition_label_only", "equivalent_findings"}
+            or row.get("comparison") == "candidate_name_only_in_wording"):
+        return []
+    cells = [row[side]["facts"] for side in ("left", "right")]
+    if not all(len(cell) == 1 and cell[0].get("statement") for cell in cells):
+        return []
+    states = {cell[0]["state"] for cell in cells}
+    if ("inapplicable" in states or not states & {"require", "conditional"}
+            or cells[0][0]["statement"] == cells[1][0]["statement"]
+            or not (states & {"not_addressed", "explicit_absence"} or row["classification"] == "scope_difference")):
+        return []
+    key = row["attribute_id"]
+    label = "Changed files" if key == "mark_changes" else "Upstream notices"
+    scope = "Scopes differ. " if row["classification"] == "scope_difference" else ""
+    lines = [f"  {label}. {scope}Check --attribute {key} for conditions and exceptions."]
+    for side in ("left", "right"):
+        fact = row[side]["facts"][0]
+        ref = fact.get("claim") or {}
+        caution = {"not_addressed": " (text silent)", "explicit_absence": " (bounded absence)",
+                   "conditional": " (conditional)", "unresolved": " (unresolved)"}.get(fact["state"], "")
+        lines.append(f"    {pair[side]['name']}{caution} — {summarize(key, fact)} "
+                     f"({ref.get('id', 'unbound')}@{ref.get('revision', '?')})")
+        # An exception may occur only in a condition, even when the finding
+        # reads like an unconditional instruction.
+        lines.extend("      " + condition for condition in fact["conditions"]
+                     if condition not in fact["statement"])
+    return lines
+
+
 def _pair_summary(pair, *, detailed=False):
     focused = pair.get("focused_attribute")
     detailed = detailed or focused is not None
@@ -1675,6 +1717,16 @@ def _pair_summary(pair, *, detailed=False):
     related_shown = set()
     scope_warning = False
     shown = 0
+    delivery_end = None
+    notice_links = []
+    folded_scope = False
+
+    def summarize(key, fact):
+        nonlocal folded_scope
+        text = _short_finding(key, fact)
+        folded_scope |= text != fact["statement"]
+        return text
+
     gaps = 0
     omitted = 0
     grouped = {}
@@ -1695,7 +1747,10 @@ def _pair_summary(pair, *, detailed=False):
                              or (not outcome_differs(row) and (
                                  row.get("comparison") == "candidate_name_only_in_wording"
                                  or _contrast_priority(row) == 5))):
-            omitted += 1
+            if delivery_end is not None and (links := _distribution_followup(pair, row, summarize)):
+                notice_links.extend(links)
+            else:
+                omitted += 1
             continue
         topic = _COMPARISON_TOPICS.get(key, row.get("question", key.replace("_", " ")))
         relevance = "" if row["relevance"] == "other" else " · " + row["relevance"]
@@ -1759,7 +1814,7 @@ def _pair_summary(pair, *, detailed=False):
                 else:
                     caution = {"unresolved": " (unresolved)", "not_addressed": " (text silent)",
                                "inapplicable": " (outside scope)"}.get(fact["state"], "")
-                    lines.append(f"  {name}{caution} — {fact['statement']} "
+                    lines.append(f"  {name}{caution} — {summarize(key, fact)} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
                     shown_conditions = ()
                     scoped_term = (key in {"network_source_offer", "mark_changes", "reciprocity_file"}
@@ -1817,17 +1872,23 @@ def _pair_summary(pair, *, detailed=False):
                             caution = {"unresolved": "(unresolved) ", "not_addressed": "(text silent) "}.get(
                                 finding["state"], "")
                             lines.append(f"    Check --attribute {related} for the applicable conditions. "
-                                         f"{caution}{finding['statement']} ({ref.get('id', 'unbound')}@"
+                                         f"{caution}{summarize(related, finding)} ({ref.get('id', 'unbound')}@"
                                          f"{ref.get('revision', '?')})")
                             limit = {"termination_for_breach": 440, "reciprocity_work": 900}.get(related, 0)
                             if sum(map(len, finding["conditions"])) <= limit:
                                 lines.extend("    " + term for term in finding["conditions"]
                                              if term not in finding["statement"])
+        if key == "provide_license_text_with_copies" and not detailed and not provisional and paired:
+            delivery_end = len(lines)
+    if notice_links:
+        lines[delivery_end:delivery_end] = notice_links
     for group in grouped.values():
         lines.extend(group)
     if activity_notes:
         lines.extend(["", *activity_notes])
     if not detailed and shown and not provisional:
+        if folded_scope:
+            lines.append("Conditional findings apply only to the stated activity, material and conditions.")
         lines.append("Check --detailed for exact scope, conditions and limits.")
     if not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
         lines.append("The descriptions differ. Check --detailed for the evidence before drawing a conclusion.")

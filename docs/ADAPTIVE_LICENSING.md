@@ -37,7 +37,10 @@ Without either input the command preserves provisional registry profiles
 and their source locators. The original multi-entry comparison remains
 available for three or more identifiers.
 
-The concise view omits matching findings and shows up to three topics.
+The concise view omits matching findings and shows up to three main topics.
+When license delivery is shown, it can include related findings about
+marking changed files and keeping upstream notices. Follow the displayed
+`--attribute` references before applying those findings to a release.
 The detailed view includes evidence gaps and conditions. The JSON
 `license-comparison-v1` rows preserve both sides, including matching
 findings, so a consumer can audit what was suppressed. Each attribute

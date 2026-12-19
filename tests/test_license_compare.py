@@ -407,6 +407,45 @@ class CompareTests(TestCase):
             self.assertEqual(text.count("Check --attribute carry_notice_attributions"), 2)
             self.assertNotIn("Separate credits", _pair_summary(_identified_pair(session, ids, attribute=keys[0])))
 
+    def test_conditional_scope_note_folds_only_exact_suffixes_for_the_same_question(self):
+        from tools.licensing_cli import _short_finding
+        suffix = (" For the shared mark_changes question, this conditional answer applies only to the stated "
+                  "activity, material and conditions.")
+        statement = "Mark files when distributing modified source."
+        fact = {"state": "conditional", "statement": statement + suffix}
+        self.assertEqual(_short_finding("mark_changes", fact), statement)
+        self.assertEqual(_short_finding("other", fact), statement + suffix)
+        self.assertEqual(_short_finding("mark_changes", dict(fact, state="unresolved")), statement + suffix)
+        fact["statement"] += " Check the exception."
+        self.assertEqual(_short_finding("mark_changes", fact), fact["statement"])
+
+    def test_distribution_groups_skipped_notice_duties_but_never_matching_findings(self):
+        keys = ("patent_grant", "source_disclosure", "provide_license_text_with_copies",
+                "mark_changes", "preserve_copyright_notice")
+        definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
+                            ("require", "explicit_absence", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                k: {"state": state if k != keys[-1] else "conditional", "statement": key + " " + k,
+                    "applicability": {"material": key},
+                    "conditions": ["Except to correct a mistake." if k == keys[-1] else "Source only."]}
+                for k in keys}} for key, state in (("a", "require"), ("b", "explicit_absence"))])
+        session = SelectionSession(snapshot)
+        for ids in (("a", "b"), ("b", "a")):
+            pair = session.compare_profiles(*ids)
+            text = _pair_summary(pair)
+            for k in keys[3:]:
+                self.assertIn("Check --attribute " + k, text)
+                for key in ids:
+                    self.assertEqual(text.count(key + " " + k), 1)
+            self.assertIn("Source only.", _pair_summary(pair, detailed=True))
+            self.assertIn("Except to correct a mistake.", text)
+            self.assertNotIn("Changed files.", _pair_summary(pair, detailed=True))
+            for row in pair["rows"]:
+                if row["attribute_id"] in keys[3:]:
+                    row["classification"] = "edition_label_only"
+            self.assertNotIn("Changed files.", _pair_summary(pair))
+
     def test_scope_limits_follow_the_correct_party_without_repeating_general_caveats(self):
         keys = ("network_source_offer", "mark_changes", "reciprocity_file")
         definitions = tuple(AttributeDefinition(k, "sample", k + "?", 1,
