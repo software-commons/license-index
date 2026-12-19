@@ -101,6 +101,20 @@ scope differences can call for finer questions. Different states at the
 same rank warrant a review of scoring. Neither observation on its own
 establishes a ranking bug. These diagnostics never select a winner.
 
+For active unanswered questions, `tie_diagnosis.question_previews` shows
+which basic preference answers produce different evaluations for the
+two candidates. `question_limits` identifies questions where basic
+answers match or more evidence or scope is needed. `unscored_context`
+identifies differences outside the scored catalog.
+
+If a specific set of conditions distinguishes the two evaluations,
+`conditional_questions` offers an additional preference. Use the
+displayed `consider CANONICAL_ID add-N` command to inspect both findings
+and the exact proposed conditions. Confirm only if the wording and scope
+reflect your preference for every candidate. Declining leaves the session
+unchanged. The proposal never replaces an earlier answer. Matching one
+edition's wording does not prove another edition fails your requirement.
+
 When an exact conditional answer would give the two editions different
 outcomes on one question, `tie_diagnosis.conditional_previews` lists the
 proposed answer, its evidence reference and both hypothetical evaluations.

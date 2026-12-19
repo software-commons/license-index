@@ -1076,6 +1076,31 @@ def _choice_notice_lines(row):
 
 def _tie_preview_lines(diagnosis):
     lines = []
+    questions = diagnosis.get("question_previews", [])
+    if questions:
+        lines.append("These unanswered questions can distinguish the pair. "
+                     "The examples evaluate one preference at a time and leave your answers unchanged.")
+        for item in questions[:3]:
+            answer = item["answers"][0]
+            lines.append(f"  {item['attribute_id']} · {item['question']}")
+            lines.append(f"    If you choose {answer['label']}, {diagnosis['left']} would be "
+                         f"{answer['left']} and {diagnosis['right']} would be {answer['right']} on this question.")
+    limits = diagnosis.get("question_limits", {})
+    for reason, label in (("same_basic_outcomes", "Basic answers alone do not distinguish"),
+                          ("needs_scope_or_evidence", "Check scope or evidence before distinguishing")):
+        if limits.get(reason):
+            lines.append(label + ": " + ", ".join(limits[reason]))
+    if diagnosis.get("unscored_context"):
+        lines.append("Additional wording differences have no separate scoring question. "
+                     + ", ".join(diagnosis["unscored_context"]))
+    for side in ("left", "right"):
+        option = next((p for p in diagnosis.get("conditional_questions", ()) if p["side"] == side), None)
+        if option:
+            other = "right" if side == "left" else "left"
+            lines.append(f"Inspect 'consider {diagnosis[side]} add-{option['number']}' for an unanswered "
+                         f"preference on {option['action']['attribute_id']}. With these exact conditions "
+                         f"{diagnosis[side]} would be supported and {diagnosis[other]} would have outcome "
+                         f"{option['other_evaluation']['outcome']}.")
     previews = diagnosis.get("conditional_previews", [])
     if previews:
         lines.append("If you changed one answer to accept exact conditions, these two editions "
@@ -1905,12 +1930,19 @@ def _compare_remaining(session, values, *, attribute=None):
     pair = _identified_pair(session, values, attribute=attribute)
     ids = {pair[side]["candidate_id"] for side in ("left", "right")}
     require(ids <= session.remaining_ids(), "choose two remaining candidates")
-    if diagnosis and diagnosis.get("conditional_previews"):
-        previews = [p for p in diagnosis["conditional_previews"]
-                    if attribute is None or p["action"]["attribute_id"] == attribute]
-        if previews:
-            pair["tie_diagnosis"] = {"left": diagnosis["left"], "right": diagnosis["right"],
-                                     "conditional_previews": previews}
+    if diagnosis:
+        preview = {side: diagnosis[side] for side in ("left", "right")}
+        for field in ("conditional_previews", "question_previews", "conditional_questions"):
+            items = [p for p in diagnosis.get(field, ())
+                     if attribute is None or p.get("action", p)["attribute_id"] == attribute]
+            if items:
+                preview[field] = items
+        if attribute is None:
+            for field in ("question_limits", "unscored_context"):
+                if field in diagnosis:
+                    preview[field] = diagnosis[field]
+        if len(preview) > 2:
+            pair["tie_diagnosis"] = preview
     return pair
 
 
@@ -2000,6 +2032,28 @@ def _consider_revision(session, response):
     pieces = response.split()
     require(len(pieces) == 3, "use: consider CANONICAL_ID NUMBER")
     _, identifier, number = pieces
+    if number.startswith("add-"):
+        diagnosis = session.result().get("tie_diagnosis", {})
+        proposal = next((p for p in diagnosis.get("conditional_questions", ())
+                         if number == f"add-{p['number']}" and diagnosis[p["side"]] == identifier), None)
+        require(proposal, "choose a current conditional question from compare tied")
+        action = proposal["action"]
+        key = action["attribute_id"]
+        require(key not in session.answers, "question already answered")
+        pair = _identified_pair(session, (diagnosis["left"], diagnosis["right"]), attribute=key)
+        _print_line(_terminal_safe_text(_pair_summary(pair, detailed=True)))
+        _print_line(_terminal_safe_text(f"Proposed preference for {key} from {identifier}"))
+        for term in action["conditions"]:
+            _print_line(_terminal_safe_text("  " + term))
+        if action["context"]:
+            _print_line("Scope: " + json.dumps(action["context"], sort_keys=True))
+        _print_line("This preference applies to all editions. A wording match alone does not "
+                    "establish different legal outcomes or compliance.")
+        if _read_line("Add this exact conditional preference? [y/N]").casefold() not in {"y", "yes"}:
+            _print_line("Your answers are unchanged.")
+            return
+        return session.answer(key, "conditional", strength="preference",
+                              conditions=action["conditions"], context=action["context"])
     view = session.assess_candidate(identifier)
     proposals = view["conditional_revisions"]
     require(number in {str(i) for i in range(1, len(proposals) + 1)}, "choose a displayed revision number")

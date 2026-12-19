@@ -1820,6 +1820,52 @@ class SelectionSession:
             reasons.setdefault(cause, []).append(key)
         diagnosis = {"left": left_id, "right": right_id, "reasons": reasons}
         candidates = {c.id: c for c in self.snapshot.candidates if c.id in (left_id, right_id)}
+        # Different observations need not be distinguishable by a catalog
+        # answer. Probe only active, unanswered questions with no invented
+        # context, applicability confirmation or acceptance of conditions.
+        for key in reasons.get("unanswered_difference", ()):
+            definition = self.definitions[key]
+            question = self._question_content(definition)
+            outcomes = []
+            uncertain = False
+            for state in definition.options:
+                if state == "no_preference":
+                    continue
+                probe = SelectionAnswer(key, state, direction=_question_direction(definition))
+                values = {side: _evaluate_one(candidates[diagnosis[side]], probe,
+                                              include_evidence=False)["outcome"]
+                          for side in ("left", "right")}
+                if set(values.values()) & {"unknown", "inapplicable"}:
+                    uncertain = True
+                elif values["left"] != values["right"]:
+                    outcomes.append({"state": state, "label": question["option_labels"].get(state, state),
+                                     **values})
+            if outcomes:
+                diagnosis.setdefault("question_previews", []).append({
+                    "attribute_id": key, "question": definition.question, "answers": outcomes})
+            else:
+                reason = "needs_scope_or_evidence" if uncertain else "same_basic_outcomes"
+                diagnosis.setdefault("question_limits", {}).setdefault(reason, []).append(key)
+                if key in self.answers or "conditional" not in definition.options:
+                    continue
+                proposal = SelectionAnswer(key, "conditional", direction=_question_direction(definition))
+                future = {**active, key: proposal}
+                for side in ("left", "right"):
+                    candidate = candidates[diagnosis[side]]
+                    other = "right" if side == "left" else "left"
+                    for option in self._conditional_revisions(candidate, proposal, future):
+                        action = {**option["action"], "action": "answer"}
+                        trial = dataclass_replace(proposal, conditions=tuple(action["conditions"]),
+                                                  context=action["context"])
+                        evaluation = _evaluate_one(candidates[diagnosis[other]], trial, include_evidence=False)
+                        if evaluation["outcome"] not in {"conditional", "conflict"}:
+                            continue
+                        menu = diagnosis.setdefault("conditional_questions", [])
+                        menu.append({"side": side, "number": len(menu) + 1, "question": definition.question,
+                                     "action": action, "claim": option["claim"], "other_evaluation": evaluation})
+        for comparison in pair.get("context_comparisons", ()):
+            if comparison["classification"] == "textual_treatment":
+                diagnosis.setdefault("unscored_context", []).append(comparison["topic"])
         for side in ("left", "right"):
             candidate = candidates[diagnosis[side]]
             evaluations = {r["attribute_id"]: r[side + "_evaluation"] for r in pair["rows"]

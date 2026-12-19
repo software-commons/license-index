@@ -1443,6 +1443,59 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_unanswered_tie_previews_replay_real_decisions_and_ignore_skips(self):
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("copy"), definition("share")),
+            [{"id": "a", "name": "One", "facts": {"use": "permit", "copy": "permit", "share": "permit"}},
+             {"id": "b", "name": "Two", "facts": {"use": "permit", "copy": "prohibit", "share": "prohibit"}}])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit")
+        before = session.checkpoint()
+        result = session.result()
+        diagnosis = result["tie_diagnosis"]
+        self.assertEqual([item["attribute_id"] for item in diagnosis["question_previews"]], ["copy", "share"])
+        for item in diagnosis["question_previews"]:
+            key = item["attribute_id"]
+            for choice in item["answers"]:
+                trial = SelectionSession.from_saved(snapshot, result)
+                trial.answer(key, choice["state"])
+                records = {r["id"]: r for r in trial.inspect_candidates()}
+                for side in ("left", "right"):
+                    self.assertEqual(records[diagnosis[side]]["evaluations"][key]["outcome"], choice[side])
+        pair = _compare_remaining(session, ["tied"], attribute="copy")
+        self.assertEqual(len(pair["tie_diagnosis"]["question_previews"]), 1)
+        self.assertIn("one preference at a time", _pair_summary(pair))
+        self.assertEqual(session.checkpoint(), before)
+        session.answer("copy", "no_preference")
+        self.assertEqual([item["attribute_id"] for item in session.result()["tie_diagnosis"]["question_previews"]],
+                         ["share"])
+
+    def test_new_conditional_tie_preference_requires_explicit_confirmation(self):
+        from tools.licensing_cli import _consider_revision, _compare_remaining, _pair_summary
+        snapshot = KnowledgeSnapshot.from_fixture(
+            (definition("use"), definition("copy", direction="grant")),
+            [{"id": key, "name": name, "facts": {"use": "permit", "copy": {
+                "state": "conditional", "conditions": [condition]}}}
+             for key, name, condition in (("a", "One", "Retain credits"), ("b", "Two", "Share source"))])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit")
+        before = session.checkpoint()
+        pair = _compare_remaining(session, ["tied"])
+        self.assertIn("consider a add-1", _pair_summary(pair))
+        with patch("tools.licensing_cli._read_line", return_value=""), patch("tools.licensing_cli._print_line"):
+            _consider_revision(session, "consider a add-1")
+        self.assertEqual(before, session.checkpoint())
+        with self.assertRaises(DataError):
+            _consider_revision(session, "consider b add-1")
+        with patch("tools.licensing_cli._read_line", return_value="yes"), patch("tools.licensing_cli._print_line"):
+            _consider_revision(session, "consider a add-1")
+        self.assertEqual(session.answers["copy"].conditions, ("Retain credits",))
+        self.assertEqual(session.answers["copy"].strength, "preference")
+        self.assertEqual(session.remaining_ids(), {"a", "b"})
+        with self.assertRaises(DataError):
+            _consider_revision(session, "consider a add-1")
+
     def test_tie_comparison_searches_beyond_display_and_preserves_rank(self):
         candidates = [{"id": f"c{i:02}", "name": f"Edition {i:02}", "facts": {
             "use": "permit", "copy": {"state": "permit" if i < 11 else "prohibit",
