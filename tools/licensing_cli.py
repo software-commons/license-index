@@ -1115,9 +1115,12 @@ def _tie_preview_lines(diagnosis):
                      "The examples evaluate one preference at a time and leave your answers unchanged.")
         for item in questions[:3]:
             answer = item["answers"][0]
-            lines.append(f"  {item['attribute_id']} · {item['question']}")
+            lines.append(f"  ask {item['attribute_id']} · {item['question']}")
             lines.append(f"    If you choose {answer['label']}, {diagnosis['left']} would be "
                          f"{answer['left']} and {diagnosis['right']} would be {answer['right']} on this question.")
+            counts = answer["tied_outcomes"]
+            lines.append(f"    Across {sum(counts.values())} tied editions: "
+                         + ", ".join(f"{n} {state}" for state, n in counts.items()) + ".")
     limits = diagnosis.get("question_limits", {})
     for reason, label in (("same_basic_outcomes", "Basic answers alone do not distinguish"),
                           ("needs_scope_or_evidence", "Check scope or evidence before distinguishing")):
@@ -1151,6 +1154,8 @@ def _tie_preview_lines(diagnosis):
                          f"across the full inventory. {outcome}")
             if projection["uncertain_alternatives_count"]:
                 lines.append(f"    Editions with open questions: {projection['uncertain_alternatives_count']}.")
+        lines.append("For the current example in compare tied, use 'consider tied ATTRIBUTE' "
+                     "to review an exact scoped preference.")
         lines.append("Conditional findings still need review. A conflict on one side cannot establish "
                      "support on the other. A preference can change rank without excluding an edition.")
     if diagnosis.get("unscored_context"):
@@ -2879,10 +2884,46 @@ def _conditional_proposal(session, identifier, number):
     return proposals[int(number) - 1], None
 
 
+def _scoped_tie_preview(session, key):
+    """Resolve the current example again so a saved suggestion cannot select stale scope."""
+    require(key in session.definitions and key not in session.answers,
+            "Choose an unanswered attribute shown with a scope in compare tied.")
+    pair = _compare_remaining(session, ["tied"], attribute=key)
+    options = pair.get("tie_diagnosis", {}).get("scoped_questions", ())
+    require(len(options) == 1 and options[0]["attribute_id"] == key,
+            "No current scoped preference for this attribute. Check compare tied again.")
+    option = options[0]
+    action = {"action": "answer", "attribute_id": key, "state": option["state"],
+              "strength": "preference", "context": dict(option["context"])}
+    report = {"knowledge_revision": session.snapshot.revision,
+              "knowledge_qualification": session.snapshot.qualification,
+              "proposal": {"action": action}, "comparison": pair,
+              "tied_pair": [pair[side]["candidate_id"] for side in ("left", "right")],
+              "tied_outcomes": option["tied_outcomes"], "projected_result": option["projected_result"],
+              "assumes_no_further_confirmations": True}
+    lines = [_pair_summary(pair, detailed=True),
+             f"Proposed preference across all editions: {key} = {option['label']} ({option['state']})",
+             "Exact scope: " + json.dumps(action["context"], sort_keys=True),
+             "Use this only if every scope value describes your work. No additional conditions are accepted.",
+             *_projected_lines(option["projected_result"])]
+    if not option["tied_outcomes"].get("supported"):
+        lines.append("No current leader fully supports this preference on the available evidence. "
+                     "A smaller leading group can still have unresolved conditions.")
+    return report, _terminal_safe_text("\n".join(lines), preserve_newlines=True)
+
+
 def _consider_revision(session, response):
     pieces = response.split()
     require(len(pieces) == 3, "use: consider CANONICAL_ID NUMBER")
     _, identifier, number = pieces
+    if identifier == "tied" and number in session.definitions:
+        report, text = _scoped_tie_preview(session, number)
+        _print_line(text)
+        if _read_line("Add this preference with this exact scope? [y/N]").casefold() not in {"y", "yes"}:
+            _print_line("Your answers are unchanged.")
+            return None
+        action = report["proposal"]["action"]
+        return session.answer(number, action["state"], strength="preference", context=action["context"])
     if "," in number:
         _, lines = _combined_preview(session, identifier, number)
         for line in lines:
@@ -3171,6 +3212,9 @@ def choose_command(catalog, args):
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
     if consider is not None:
+        if consider[0] == "tied" and consider[1] in session.definitions:
+            report, text = _scoped_tie_preview(session, consider[1])
+            return report, None if args.json else text
         if "," in consider[1]:
             report, lines = _combined_preview(session, *consider)
             return report, None if args.json else "\n".join(lines)

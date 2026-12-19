@@ -2071,10 +2071,8 @@ class SelectionSession:
         return [row["id"] for row in examples]
 
     @staticmethod
-    def _scoped_contrast(definition, scope, entries):
-        """Find a conflict on a shared scope without assuming it applies to the user."""
-        if not scope:
-            return None
+    def _answer_contrast(definition, scope, entries):
+        """Look for a supported or conditional alternative to a conflict, with or without scope."""
         best = None
         for state in definition.options:
             if state in {"conditional", "no_preference"}:
@@ -2144,8 +2142,10 @@ class SelectionSession:
                 if set(values.values()) & {"unknown", "inapplicable"}:
                     uncertain = True
                 elif values["left"] != values["right"]:
+                    counts = Counter(_evaluate_one(candidates[row["id"]], probe,
+                                                   include_evidence=False)["outcome"] for row in leaders)
                     outcomes.append({"state": state, "label": question["option_labels"].get(state, state),
-                                     **values})
+                                     "tied_outcomes": dict(sorted(counts.items())), **values})
             if outcomes:
                 diagnosis.setdefault("question_previews", []).append({
                     "attribute_id": key, "question": definition.question, "answers": outcomes})
@@ -2159,8 +2159,8 @@ class SelectionSession:
                 entries = [(c, c.facts[key][0]) for c in sides.values() if len(c.facts.get(key, ())) == 1]
                 if key not in self.answers and len(entries) == 2:
                     scope = _required_context(entries[0][1])
-                    contrast = (scope == _required_context(entries[1][1])
-                                and self._scoped_contrast(definition, scope, entries))
+                    contrast = (scope and scope == _required_context(entries[1][1])
+                                and self._answer_contrast(definition, scope, entries))
                     if contrast:
                         _, probe, _ = contrast
                         # The lead can move outside the inspected group. Use the
@@ -2286,13 +2286,14 @@ class SelectionSession:
                     continue
                 # A different predicate can still produce the same evaluation
                 # for everyone. Prefer an actual difference on an answer, then
-                # an unanswered question with a demonstrated scoped conflict.
-                contrast = (self._scoped_contrast(definition, scope, entries)
+                # an unanswered question with a demonstrated conflict.
+                contrast = (self._answer_contrast(definition, scope, entries)
                             if key not in self.answers and len(labels) > 1 else None)
                 different = answer and len({evaluations[c.id][key]["outcome"] for c, _ in entries}) > 1
                 priority = (0 if different else 1 if contrast else 2,
                             len(labels) == 1, 2 if answer is None else int(answer.strength != "mandatory"),
-                            contrast[0] if contrast else (2, 0), -len(entries), definition.complexity, key, scope)
+                            contrast[0] if contrast else (2, 0), len(scope) if contrast else 0,
+                            -len(entries), definition.complexity, key, scope)
                 if best is not None and priority >= best[0]:
                     continue
                 largest = contrast[2] if contrast else sorted(buckets.values(), key=lambda group: -len(group))[:2]

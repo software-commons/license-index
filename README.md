@@ -81,6 +81,12 @@ When one edition ranks first, Choose uses Compare to show which answers
 separate it from the next alternatives. A ranking can still leave evidence
 gaps that prevent a recommendation.
 
+If several licenses tie, type `compare tied` during Choose. When the example
+shows a scoped preference, type `consider tied ATTRIBUTE` to review the terms
+and projected ranking. Confirm only if the preference and scope match your
+project. Use `choose --policy PATH --resume saved.json --consider tied ATTRIBUTE`
+to preview the same choice without changing a saved interview.
+
 In a saved Choose interview, preview how a conditional answer would change
 the ranking with `choose --policy PATH --resume saved.json --consider ID NUMBER`.
 Use the number from the current assessment or `add-N` from a tie comparison.

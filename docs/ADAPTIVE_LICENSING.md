@@ -248,17 +248,33 @@ establishes a ranking bug. These diagnostics never select a winner.
 
 For active unanswered questions, `tie_diagnosis.question_previews` shows
 which basic preference answers produce different evaluations for the
-two candidates. `question_limits` identifies questions where basic
+two candidates. Each answer's `tied_outcomes` counts its evaluations across
+all current leaders, including those outside the displayed list. These counts
+describe that one question. Other editions can still take the lead when
+you answer it. Type `ask ATTRIBUTE` to open a suggested question.
+`question_limits` identifies questions where basic
 answers match or more evidence or scope is needed. `unscored_context`
 identifies differences outside the scored catalog.
 
 When the basic answers do not distinguish a pair, Choose also checks
 whether the editions have findings about the same activity and material.
 The example pair favors different evaluations on existing answers, then
-an unanswered question that exposes a conflict in a shared scope.
+an unanswered question that exposes a conflict. Questions that need no
+additional context compete alongside questions with a shared scope.
+For equally strong contrasts, fewer required scope fields take priority.
 This changes which pair you see without changing any scores.
 
-Use `compare tied` to inspect the example. If an `ask ATTRIBUTE` suggestion
+Use `compare tied` to inspect the example. For a question showing an exact
+scope, type `consider tied ATTRIBUTE` to inspect both editions, the proposed
+preference, scope and projected ranking. For example, if the current example
+suggests `reciprocity_work`, type `consider tied reciprocity_work`.
+Only confirm when all scope values fit your work. The choice applies to all
+editions as a preference. It does not accept any extra conditions.
+Press Enter to decline. With a saved interview, `--consider tied ATTRIBUTE`
+previews the same proposal without applying it. A new answer can change the
+example pair, so the command checks the current comparison each time.
+
+If an `ask ATTRIBUTE` suggestion
 appears, read the scope and both findings before opening the question.
 For example, if the terms of a modified work matter to you, type
 `ask reciprocity_work`. Choose `preference explicit_absence` only if you

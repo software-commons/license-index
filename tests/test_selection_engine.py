@@ -202,7 +202,7 @@ class FrameworkTests(unittest.TestCase):
 
         self.assertEqual(recompute(), "insufficient_evidence")
         self.assertIn(claim["statement"], _pair_summary(comparison, detailed=True))
-        self.assertIn("unresolved", _pair_summary(comparison))
+        self.assertIn("Unresolved or missing findings (1 attribute, 1 activity topic)", _pair_summary(comparison))
         self.assertNotIn(claim["statement"], _pair_summary(comparison))
         from tools.licensing_cli import _download_context
         self.assertFalse(_download_context(comparison))
@@ -1814,6 +1814,35 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(item["tied_outcomes"], {"conflict": 1, "conditional": 1,
                                                  "unknown": 1, "inapplicable": 1})
         self.assertIn("ask notice", _pair_summary(pair))
+        self.assertIn("consider tied ATTRIBUTE", _pair_summary(pair))
+        from tools.licensing_cli import _consider_revision, _scoped_tie_preview
+        from unittest.mock import patch
+        proposal, text = _scoped_tie_preview(session, "notice")
+        self.assertEqual(proposal["projected_result"], item["projected_result"])
+        self.assertIn("Exact scope", text)
+        self.assertIn("No current leader fully supports", text)
+        from types import SimpleNamespace
+        from tools.index import parser
+        from tools.licensing_cli import choose_command
+        args = parser().parse_args(["choose", "--resume", "saved.json", "--consider", "tied", "notice", "--json"])
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snap, {})), \
+                patch("tools.licensing_cli._licensing_json", return_value=before):
+            report, rendered = choose_command(SimpleNamespace(root=None), args)
+        self.assertIsNone(rendered)
+        self.assertEqual(report, proposal)
+        with patch("tools.licensing_cli._print_line"), patch("tools.licensing_cli._read_line", return_value=""):
+            _consider_revision(session, "consider tied notice")
+        self.assertEqual(session.checkpoint(), before)
+        alternate = SelectionSession(snap)
+        alternate.answer("use", "permit")
+        with patch("tools.licensing_cli._print_line"), patch("tools.licensing_cli._read_line", return_value="yes"):
+            _consider_revision(alternate, "consider tied notice")
+        self.assertEqual(alternate.answers["notice"].context, scope)
+        self.assertEqual(alternate.answers["notice"].strength, "preference")
+        self.assertEqual(alternate.answers["notice"].state, item["state"])
+        self.assertFalse(alternate.answers["notice"].conditions)
+        with self.assertRaises(DataError):
+            _scoped_tie_preview(alternate, "notice")
         self.assertIn("Conditional findings still need review", _pair_summary(pair))
         self.assertIn("No tied edition has demonstrated support", _pair_summary(pair))
         reverse = _compare_remaining(session, [diagnosis["right"], diagnosis["left"]], attribute="notice")
@@ -1834,6 +1863,34 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(item["projected_result"][key], applied[key])
         session.revise("notice", "no_preference")
         self.assertNotIn("scoped_questions", session.result()["tie_diagnosis"])
+
+    def test_example_tie_considers_basic_questions_across_all_leaders(self):
+        from tools.licensing_cli import _compare_remaining, _pair_summary
+        definitions = (definition("use"), definition("copy"), definition("notice", options=(
+            "require", "explicit_absence", "no_preference")))
+        rows = [{"id": key, "name": key, "facts": {
+            "use": "permit", "copy": "permit" if key in "ab" else "prohibit",
+            "notice": {"state": "require" if key == "a" else "explicit_absence",
+                       "applicability": {"activity": "ship"}} if key in "ab" else "unresolved"}}
+                for key in "abcd"]
+        for order in (rows, rows[::-1]):
+            session = SelectionSession(KnowledgeSnapshot.from_fixture(definitions, order))
+            session.answer("use", "permit")
+            before = session.checkpoint()
+            report = session.result()
+            self.assertEqual(report["top_evidence_tie_count"], 4)
+            self.assertEqual(report["tie_comparison"]["attribute_id"], "copy")
+            pair = _compare_remaining(session, ["tied"])
+            item, = pair["tie_diagnosis"]["question_previews"]
+            self.assertEqual(item["attribute_id"], "copy")
+            self.assertIn("ask copy", _pair_summary(pair))
+            for answer in item["answers"]:
+                self.assertEqual(sum(answer["tied_outcomes"].values()), 4)
+                if answer["state"] == "permit":
+                    self.assertEqual(answer["tied_outcomes"], {"supported": 2, "conflict": 2})
+            self.assertEqual(session.checkpoint(), before)
+            session.answer("copy", "no_preference")
+            self.assertEqual(session.result()["tie_comparison"]["attribute_id"], "notice")
 
     def test_tie_prefers_actionable_scope_over_an_answer_with_identical_outcomes(self):
         definitions = (definition("use"), definition("notice", options=(
