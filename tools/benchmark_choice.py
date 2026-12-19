@@ -145,6 +145,14 @@ def _scenario_run(snapshot, script, *, fixed, group_unsure, group_topics=False, 
                 trace.append({"question": key, "state": "skip_topics", "attributes": keys,
                               "menu_size": len(menu), "before": before, "after": before})
                 continue
+        if (topics_first and group_unsure and question.get("kind") == "applicability"
+                and (groups := session.scope_checklist())):
+            progress = session.leave_scope_uncertain(groups)
+            require(progress["candidate_count"] == before, "scope uncertainty changed eligibility")
+            trace.append({"question": key, "state": "leave_scope_uncertain", "groups": groups,
+                          "attributes": [g["attribute_id"] for g in groups],
+                          "before": before, "after": progress["candidate_count"]})
+            continue
         if group_unsure and question.get("skippable_dimensions"):
             progress = session.skip_scope(question["attribute_id"], question["skippable_dimensions"])
             state = "skip_scope"
@@ -230,7 +238,8 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, group_topics=F
             position = last_requirement = 0
             for step in run[mode]["trace"]:
                 position += 2 if step["state"] == "skip_topics" else 1
-                if step["state"] not in {"no_preference", "skip_topics", "unsure", "skip_scope"}:
+                if step["state"] not in {"no_preference", "skip_topics", "unsure", "skip_scope",
+                                         "leave_scope_uncertain"}:
                     last_requirement = position
                 excluded = step["before"] - step["after"]
                 require(excluded >= 0, "scenario restored candidates without a revision")
@@ -262,7 +271,8 @@ def measure_scenarios(snapshot, scenarios, *, group_unsure=False, group_topics=F
             "group_unsure": group_unsure, "group_topics": group_topics, "topics_first": topics_first,
             "method": "Unspecified choices use no preference. Unspecified scope prompts use unsure. "
                       "Counts include scope prompts. Topic menus cost two answer prompts and count every "
-                      "selected question. Scripted details and confirmations accompany answers. "
+                      "selected question. A scope checklist costs one answer prompt and counts each listed topic. "
+                      "Scripted details and confirmations accompany answers. "
                       "Equal rankings do not establish legal accuracy.",
             "metrics": metrics, "runs": runs, "seconds_after_loading": round(perf_counter() - started, 3)}
 

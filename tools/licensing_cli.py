@@ -2709,6 +2709,9 @@ def choose_command(catalog, args):
         elif operation == "skip_scope":
             require(set(action) == {"action", "attribute_id", "dimensions"}, "invalid skip_scope fields")
             session.skip_scope(attribute_id, action["dimensions"])
+        elif operation == "leave_scope_uncertain":
+            require(set(action) == {"action", "groups"}, "invalid scope checklist fields")
+            session.leave_scope_uncertain(action["groups"])
         elif operation == "applicability":
             session.answer_applicability(attribute_id, action.get("dimension"),
                                          action.get("value"))
@@ -2786,7 +2789,18 @@ def choose_command(catalog, args):
             requested = None
             if session.topics_first and question and question.get("kind") == "applicability":
                 _print_line("Scope details remain unresolved. No further distinguishing topic is pending.")
+                groups = session.scope_checklist()
+                if groups:
+                    for group in _terminal_safe_data(groups):
+                        key = group["attribute_id"]
+                        prompt = _terminal_safe_text(session.definitions[group["attribute_id"]].question)
+                        _print_line(f"  {prompt} [{key}] ({group['strength']} {group['state']}) — "
+                                    + ", ".join(group["dimensions"]))
+                    _print_line("Type 'unsure listed' to skip just these details. Their effect stays uncertain.")
                 response = _read_line("Type 'review scope' to refine your answers, revise an answer, or type 'done':")
+                if response == "unsure listed" and groups:
+                    progress = session.leave_scope_uncertain(groups)
+                    continue
                 question = None
             elif question is not None:
                 response = _read_choose_question(session, question, progress["candidate_count"],
@@ -2948,6 +2962,8 @@ def choose_command(catalog, args):
         _attach_text_options(catalog, assessment["candidate"], provenance)
         return assessment, None if args.json else _format_assessment(assessment)
     result = session.result()
+    if args.json and topics_first and (result["next_question"] or {}).get("kind") == "applicability":
+        result["scope_checklist"] = session.scope_checklist()
     if result["recommended"]:
         _attach_text_options(catalog, result["recommended"], provenance)
     elif result.get("leading_match"):

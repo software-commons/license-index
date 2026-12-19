@@ -143,6 +143,49 @@ class ChoiceBenchmarkTests(TestCase):
             self.assertEqual(report["metrics"][mode]["last_exclusion_prompt"], 1)
         self.assertTrue(all(row["same_ranking_and_outcomes"] for row in report["runs"]))
 
+    def test_checklist_binds_answers_and_preserves_selected_context(self):
+        session = SelectionSession(self.snapshot)
+        session.answer("share", "permit")
+        before = session.scope_checklist()
+        session.answer("share", "permit", strength="mandatory")
+        with self.assertRaises(DataError):
+            session.leave_scope_uncertain(before)
+        self.assertFalse(session.context_skips)
+        session.answer_applicability("share", "activity", "copy")
+        groups = session.scope_checklist()
+        self.assertEqual(groups[0]["dimensions"], ["material"])
+        prior = session.inspect_candidates()
+        session.leave_scope_uncertain(groups)
+        self.assertEqual(session.inspect_candidates(), prior)
+        self.assertEqual(session.answers["share"].context, {"activity": "copy"})
+        self.assertEqual(session.context_skips, {("share", "material")})
+        self.assertEqual(SelectionSession.from_saved(self.snapshot, session.result()).result(), session.result())
+        with self.assertRaises(DataError):
+            session.leave_scope_uncertain(groups)
+
+    def test_checklist_counts_every_scope_group_and_one_answer_prompt(self):
+        keys = ("use", "share")
+        defs = tuple(AttributeDefinition(k, "sample", k, 1,
+                     ("permit", "prohibit", "no_preference")) for k in keys)
+        snapshot = KnowledgeSnapshot.from_fixture(defs, [
+            {"id": key, "name": key, "facts": {k: {
+                "state": state, "applicability": {"activity": key, "material": "software"}}
+                for k in keys}} for key, state in (("copy", "permit"), ("publish", "prohibit"))])
+        script = {"both": [{"attribute_id": k, "state": "permit"} for k in keys]}
+        report = measure_scenarios(snapshot, script, topics_first=True, group_unsure=True)
+        for mode in ("adaptive", "fixed"):
+            result = report["runs"][0][mode]
+            self.assertEqual(result["answer_prompts"], 3)
+            self.assertEqual(result["questions"], 4)
+            self.assertEqual(result["last_requirement_prompt"], 2)
+            self.assertEqual(len(result["trace"][-1]["groups"]), 2)
+        session = SelectionSession(snapshot)
+        for key in keys:
+            session.answer(key, "permit")
+        with self.assertRaises(DataError):
+            session.leave_scope_uncertain(session.scope_checklist()[:1])
+        self.assertFalse(session.context_skips)
+
     def test_explicit_grouped_uncertainty_is_replayable_and_bound_to_current_menu(self):
         session = SelectionSession(self.snapshot)
         original = session.answer("share", "permit", strength="mandatory")

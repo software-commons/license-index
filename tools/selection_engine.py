@@ -1074,7 +1074,7 @@ class SelectionSession:
                 alternatives[value] = complete
         return single, alternatives
 
-    def _next_applicability_question(self, records=None):
+    def _pending_scopes(self, records=None):
         self._check_progress_snapshot()
         active = self._active_answers()
         if records is None and any(a.strength == "mandatory" and a.state != "no_preference"
@@ -1098,6 +1098,30 @@ class SelectionSession:
                        and (attribute_id, dimension) not in self.context_skips]
             if not pending:
                 continue
+            yield attribute_id, answer, pending, excluded
+
+    def scope_checklist(self):
+        """List unanswered details without withdrawing any prior rejection."""
+        groups = []
+        for key, answer, pending, _ in self._pending_scopes():
+            dimensions = sorted(dim for dim, _ in pending if dim not in answer.context_actions)
+            if dimensions:
+                groups.append({"attribute_id": key, "state": answer.state, "strength": answer.strength,
+                               "dimensions": dimensions})
+        return groups
+
+    def leave_scope_uncertain(self, groups):
+        current = self.scope_checklist()
+        require(current and current == groups, "confirm the current scope checklist")
+        for group in current:
+            self.context_skips.update((group["attribute_id"], dim) for dim in group["dimensions"])
+        progress = self.progress()
+        self.history.append({"action": "leave_scope_uncertain", "groups": current,
+                             "candidate_count": progress["candidate_count"]})
+        return progress
+
+    def _next_applicability_question(self, records=None):
+        for attribute_id, answer, pending, excluded in self._pending_scopes(records):
             dimension, options = min(
                 pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
                                            len(item[1]), item[0]))

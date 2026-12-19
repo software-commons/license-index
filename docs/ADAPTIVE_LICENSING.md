@@ -996,6 +996,13 @@ remaining candidates. Typing `done` leaves pending details unanswered.
 The prompt order lasts for this interview only. Saved sessions preserve
 your answers and any explicit skips.
 
+When the main questions run out, Choose lists unanswered scope details by
+requirement and strength. If every listed detail is unknown, type
+`unsure listed` to record just those skips. This preserves your selected
+values and any earlier rejection of specific options. The affected
+findings remain uncertain. If you can answer even one of these questions,
+use `review scope` instead.
+
 With `--topics-first --json`, `next_question` returns the first pending
 scope question when the main questions run out. At that point
 `complete` remains false. The scenario benchmark accepts the same flag
@@ -1005,6 +1012,14 @@ requirement or preference. It is null if a substantive choice was missed
 or none was requested. Check `cases_with_all_requirements` alongside
 `median_last_requirement_prompt`. This measures how early the interview
 captures the stated choices. Scope follow-ups still count in the total.
+
+Machine clients can return the exact `scope_checklist` array in the
+`groups` field of a `leave_scope_uncertain` action. Replay against the
+same answers. Empty, changed or partial lists are rejected. To simulate
+this choice, run the benchmark with `--topics-first --group-unsure`.
+One checklist counts as one answer prompt. Each listed topic counts
+toward the question total and its dimensions are recorded in the trace.
+Prompt counts do not measure the time needed to read the list.
 
 If several scope details are unknown, type `skip scope` when offered.
 Choose leaves only the listed dimensions for the current answer uncertain.

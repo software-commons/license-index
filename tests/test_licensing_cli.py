@@ -1940,6 +1940,21 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(resumed, direct)
         self.assertTrue(any("skip scope" in line and "activity, material" in line for line in lines))
         grouped, _ = choose("mandatory permit", "skip scope", "done")
+        checklist, shown = choose("mandatory permit", "defer scope", "unsure listed", "done")
+        self.assertTrue(any("mandatory permit" in line and "activity, material" in line for line in shown))
+        self.assertEqual(checklist, grouped)
+        with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})):
+            args = parser().parse_args(["choose", "--topics-first", "--json"])
+            actions = [{"attribute_id": "use_software", "strength": "mandatory", "state": "permit"}]
+            with patch("tools.licensing_cli._answer_actions", return_value=actions):
+                preview, _ = choose_command(SimpleNamespace(root=ROOT), args)
+                self.assertFalse(preview["complete"])
+                actions.append({"action": "leave_scope_uncertain", "groups": preview["scope_checklist"]})
+                actual, _ = choose_command(SimpleNamespace(root=ROOT), args)
+                self.assertEqual(actual, grouped)
+                actions[-1]["groups"] = []
+                with self.assertRaisesRegex(DataError, "checklist"):
+                    choose_command(SimpleNamespace(root=ROOT), args)
         individual, _ = choose("mandatory permit", ":unsure", ":unsure", "done")
         self.assertEqual(grouped, individual)
         self.assertEqual(len(grouped["applicability_skips"]), 2)
