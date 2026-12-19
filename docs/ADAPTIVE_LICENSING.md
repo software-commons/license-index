@@ -761,8 +761,17 @@ linked composition claim before accepting the wording.
 
 If you restrict or explicitly omit a narrower use, Generate checks for a
 conflict with the broader grant. When every available wording for that grant
-in your scope carries the same reviewed effect, the follow-up explains it.
-You can revisit either choice or keep the specification without a draft.
+in your scope carries the same reviewed effect, Generate warns you when
+the conflict first becomes apparent. You can revisit either choice or keep
+recording your intentions without issuing a draft. The warning clears when
+you resolve the conflict.
+
+If you skip a category and another choice needs an explicit decision there,
+Generate lists the shared terms of the available wording. For example,
+you can type `revise category:commercial specify` to reopen commercial
+questions. Skipping a category never authorizes an additional decision.
+An optional clause or an effect already included in a broader grant does
+not by itself require you to reopen the category.
 
 For example, suppose a reviewed grant links commercial use and running the
 listed software to hosted services and competing products. Release 0.2.106

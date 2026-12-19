@@ -1308,6 +1308,37 @@ class GenerationSession:
         decisions = self._effective_decisions()
         issues = self._structural_issues()
         risks = list(self._scope_reviews(decisions))
+        # Warn while the relevant choices are fresh. Keep recording independent
+        # decisions and leave the final package check to the composer.
+        constraints = self._composition_constraints(decisions)
+        for narrow, parents, effect in self.library.pending_grant_conflicts(constraints, self.context):
+            targets = self._revision_targets([narrow, *parents])
+            risks.append({
+                "id": f"grant-scope-conflict:{narrow}:" + ":".join(parents),
+                "kind": "risk", "qualification": "procedural-uncertainty",
+                "question_ids": targets,
+                "message": (f"{effect} The available wording in this scope cannot also express "
+                            "your narrower choice. You can keep recording your intentions or "
+                            "revise either choice. No answers have changed."),
+            })
+        # A skipped category can contain a required part of an otherwise
+        # selected clause. Only shared, non-optional terms need attention.
+        skipped = {item.id for item in self.definitions
+                   if self.category_answers.get(item.category) == "no_preference"}
+        if skipped and any(value != "no_preference" for value in decisions.values()):
+            links = self.library.pending_wording_links(decisions, self.context, skipped)
+            for category in sorted({self.by_id[key].category for key, _ in links}):
+                terms = [f"{key.replace('_', ' ')} ({value.replace('_', ' ')})"
+                         for key, value in sorted(links) if self.by_id[key].category == category]
+                risks.append({
+                    "id": f"skipped-wording:{category}", "kind": "risk",
+                    "qualification": "procedural-uncertainty",
+                    "question_ids": [f"category:{category}"],
+                    "message": (f"You skipped {category.replace('_', ' ')}. The available wording "
+                                "for your other choices also needs an explicit decision on "
+                                + ", ".join(terms) + ". Reopen this category only if those terms "
+                                "fit your plans. No answers have changed."),
+                })
         for identifier, name, rule in self._pending_parameters():
             issues.append({"kind": "missing-prerequisite", "attribute": identifier,
                            "parameter": name, "message": rule.get("reason", rule["prompt"]),

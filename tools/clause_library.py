@@ -1281,6 +1281,15 @@ class ClauseLibrary:
         """Find shared effects per parent and the other decisions explained by those grants."""
         parents = {item["attribute"] for item in unsupported
                    if item.get("decision") == "permit" and decisions.get(item.get("attribute")) == "permit"}
+        return self._shared_grant_conflicts(parents, decisions, context)
+
+    def pending_grant_conflicts(self, decisions, context):
+        """Check active grants before the user finishes the other categories."""
+        parents = {key for key, value in decisions.items() if value == "permit"}
+        effects, _ = self._shared_grant_conflicts(parents, decisions, context)
+        return effects
+
+    def _shared_grant_conflicts(self, parents, decisions, context):
         if not parents or not set(decisions.values()) & {"prohibit", "conditional", "explicit_absence"}:
             return [], set()
         common = {}

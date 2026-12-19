@@ -209,6 +209,33 @@ class InherentPermissionTests(unittest.TestCase):
         current.revise("category:commercial", "explicit_absence")
         self.assertIsNone(current.package()["LICENSE"])
 
+    def test_grant_conflict_warns_on_the_deciding_answer_and_clears_after_revision(self):
+        def warnings(rows):
+            return [row for row in rows if row["id"].startswith("grant-scope-conflict:")]
+
+        for decision in ("prohibit", "conditional", "omit_category"):
+            with self.subTest(decision=decision):
+                current = self.example()
+                if decision == "omit_category":
+                    update = current.answer("category:commercial", "explicit_absence")
+                    target = "category:commercial"
+                else:
+                    current.answer("category:commercial", "specify")
+                    update = current.answer("commercial_use", decision)
+                    target = "commercial_use"
+                warning, = warnings(update["new_notifications"])
+                self.assertEqual(warning["question_ids"], [target, "usage"])
+                self.assertIn("includes commercial use", warning["message"])
+                self.assertEqual(warning["qualification"], "procedural-uncertainty")
+                self.assertEqual(warnings(current.package()["review.json"]["risks"]), [warning])
+                later = current.answer("category:warranty", "no_preference")
+                self.assertFalse(warnings(later["new_notifications"]))
+                self.assertIsNone(current.package()["LICENSE"])
+                current.revise("usage", "no_preference")
+                self.assertFalse(warnings(current.analyze()["risks"]))
+                again = current.revise("usage", "permit")
+                self.assertEqual(warnings(again["new_notifications"]), [warning])
+
     def test_narrow_preference_never_overrides_a_conflict_or_parent(self):
         current = self.example()
         lib = current.library
@@ -303,6 +330,7 @@ class InherentPermissionTests(unittest.TestCase):
         choices = {"usage": "permit", "commercial_use": "prohibit"}
         self.assertEqual(model.conflicting_grants(
             [{"attribute": "usage", "decision": "permit"}], choices, {}), ([], set()))
+        self.assertEqual(model.pending_grant_conflicts(choices, {}), [])
 
     def test_individual_skip_requires_visible_effect_and_complete_review(self):
         from tools.generated_schema import validate_generated_package
@@ -1229,8 +1257,12 @@ class QuestionnaireTests(unittest.TestCase):
         current.answer("category:usage", "no_preference")
         current.answer("category:warranty", "no_preference")
         current.answer("category:commercial", "specify")
-        current.answer("commercial_use", "permit")
-        current.answer("commercial_redistribution", "no_preference")
+        update = current.answer("commercial_use", "permit")
+        notice, = [row for row in update["new_notifications"] if row["id"] == "skipped-wording:warranty"]
+        self.assertEqual(notice["question_ids"], ["category:warranty"])
+        self.assertIn("warranty (require)", notice["message"])
+        later = current.answer("commercial_redistribution", "no_preference")
+        self.assertNotIn(notice, later["new_notifications"])
         question = current.next_question()
         self.assertEqual(question["kind"], "unsupported")
         self.assertIn("category:warranty", question["question_ids"])
@@ -1239,6 +1271,7 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertNotIn("warranty", current.answers)
         self.assertIsNone(current.package()["LICENSE"])
         current.revise("category:warranty", "specify")
+        self.assertNotIn(notice, current.analyze()["risks"])
         current.answer("warranty", "require")
         self.assertEqual(current.package()["LICENSE"], "Commercial use and warranty.\n")
 
