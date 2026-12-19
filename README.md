@@ -40,4 +40,9 @@ descriptions provisional. Use `--detailed` for differences and limitations,
 `--legal` for available passages and source references, or `--json` for
 structured evidence. Missing evidence leaves a question open.
 
+During Generate, use `compare MIT` to check your draft against MIT.
+If the rendered grant includes a permission you skipped, Compare shows
+it separately from your answers. Use `compare MIT hosted_service_use`
+to inspect that permission when the grant includes it.
+
 Compare, Choose and Generate share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.

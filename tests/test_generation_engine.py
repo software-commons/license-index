@@ -193,6 +193,41 @@ class InherentPermissionTests(unittest.TestCase):
         current.answer("usage", "permit")
         return current
 
+    def test_compare_rendered_permission_without_inventing_an_answer(self):
+        from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [
+            {"id": "a", "name": "First", "facts": {"commercial_use": {
+                "state": "prohibit", "applicability": {"material": "software"}}}},
+            {"id": "b", "name": "Second", "facts": {}},
+        ], revision=REVISION)
+        current = GenerationSession(snapshot, self.example().library, allow_synthetic=True)
+        current.answer("category:usage", "specify")
+        current.answer("usage", "permit")
+        self.assertEqual(current.compare_profile("a")["additional_permissions"], [])
+        current.answer("category:commercial", "no_preference")
+        current.answer("category:warranty", "no_preference")
+        before = current.package()
+        for identifier, expected in (("a", "conflict"), ("b", "unknown")):
+            report = current.compare_profile(identifier)
+            self.assertEqual([r["attribute_id"] for r in report["decisions"]], ["usage"])
+            effect, = report["additional_permissions"]
+            self.assertEqual(effect["draft_scope_comparison"], expected)
+            self.assertEqual(effect["rendered_permission"], "permit")
+            self.assertNotIn("draft_decision", effect)
+            self.assertEqual(effect["rendered_clauses"], ["broad"])
+            self.assertEqual(effect["effect_ids"], [report["inherent_effects"][0]["id"]])
+            focus = _focus_generation_profile(report, "commercial_use")
+            self.assertEqual(focus["decisions"], [])
+            self.assertEqual(_focus_generation_profile(report, "usage")["additional_permissions"], [])
+            text = _format_generation_profile(focus)
+            self.assertIn("did not request it separately", text)
+            self.assertIn(f"in draft scope [{expected}]", text)
+            self.assertNotIn("Draft: permit", text)
+        self.assertEqual(before, current.package())
+        current.revise("category:commercial", "specify")
+        current.answer("commercial_use", "permit")
+        self.assertEqual(current.compare_profile("a")["additional_permissions"], [])
+
     def test_category_skip_keeps_effect_separate_from_user_choices(self):
         current = self.example()
         self.assertNotIn("wording_links", current.next_question())

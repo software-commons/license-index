@@ -141,6 +141,15 @@ The comparison uses Choose's assessment of the existing edition against
 each explicit decision. For incomplete drafts `comparison_basis` is
 `intent_only`. With a rendered draft, inspect the text hash, matching
 clause IDs and additional effects of the grant alongside the comparison.
+When the rendered grant includes a permission you did not separately
+request, `additional_permissions` compares that permission against the
+existing edition. Its `effect_ids` link to the composition claims in
+`inherent_effects`. Its `rendered_clauses` link to the hashed draft evidence.
+For example, use `compare MIT hosted_service_use` to check a hosted use
+covered by a broader grant. The comparison leaves skipped answers intact.
+An explicit permission appears once in `decisions`. An intent-only draft
+has no additional rendered permissions.
+
 Each decision includes a general `comparison` and a `draft_scope_comparison`
 using the exact context of the draft. For example, a general match may
 remain unknown for a specified jurisdiction. Inspect `unmatched_draft_dimensions`

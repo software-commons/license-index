@@ -1316,9 +1316,26 @@ class GenerationSession:
                                            (condition,) if isinstance(condition, str) and condition else (),
                                            direction=_question_direction(self.by_id[key]))
         active = chooser._active_answers(choices)
-        for row in report["decisions"]:
-            key, state = row["attribute_id"], row["draft_decision"]
-            answer = choices[key]
+        report["inherent_effects"] = [
+            risk for risk in package["review.json"]["risks"]
+            if rendered and risk["id"].startswith("grant-effect:")]
+        # A grant can cover a use even when the author skipped its question.
+        # Keep these evaluations out of user intent and question activation.
+        extra = {}
+        for effect in report["inherent_effects"]:
+            key = effect["attribute"]
+            if key not in choices:
+                extra.setdefault(key, []).append(effect["id"])
+        report["additional_permissions"] = [
+            {**cell, "rendered_permission": "permit", "effect_ids": extra[cell["attribute_id"]]}
+            for cell in profile["cells"] if cell["attribute_id"] in extra]
+        _check(len(report["additional_permissions"]) == len(extra),
+               "rendered permission lacks a comparison attribute")
+        for row in [*report["decisions"], *report["additional_permissions"]]:
+            key = row["attribute_id"]
+            answer = (choices[key] if key in choices else
+                      SelectionAnswer(key, row["rendered_permission"], "mandatory", direction="grant"))
+            state = answer.state
             evaluation = _evaluate_one(candidate, answer, include_evidence=False)
             row["comparison"] = evaluation["outcome"]
             row["explanation"] = evaluation["reason"]
@@ -1358,9 +1375,6 @@ class GenerationSession:
             row["rendered_clauses"] = [
                 clause["id"] for clause in provenance["clauses"]
                 if rendered and (key, state) in self.library.clauses[clause["id"]]["expresses"]]
-        report["inherent_effects"] = [
-            risk for risk in package["review.json"]["risks"]
-            if rendered and risk["id"].startswith("grant-effect:")]
         return report
 
     def specification(self):
