@@ -226,9 +226,46 @@ class CompareTests(TestCase):
                 pair, human = execute(SimpleNamespace(root=Path(".")), args)
                 self.assertIsNone(human)
                 self.assertEqual(pair["rows"][0]["relevance"], "preference")
+                row = pair["rows"][0]
+                self.assertEqual(row["requirement"]["state"], "permit")
+                self.assertEqual(row["left_evaluation"]["outcome"], "supported")
+                self.assertEqual(row["right_evaluation"]["outcome"], "conflict")
+                args.attribute = "use"
+                args.json = False
+                focused, text = execute(SimpleNamespace(root=Path(".")), args)
+                self.assertEqual(focused["rows"], [row])
+                self.assertIn("Your answer: permit", text)
+                self.assertIn("b [conflict]", text)
+                self.assertNotIn("scope?", text)
+                args.attribute = "same"
+                matched, text = execute(SimpleNamespace(root=Path(".")), args)
+                self.assertEqual(matched["classifications"], {"equivalent_findings": 1})
+                self.assertIn("records match on this topic", text)
+                self.assertNotIn("identify gaps", text)
+                args.attribute = "use"
                 answer["strength"] = "mandatory"
                 with self.assertRaisesRegex(DataError, "remaining"):
                     execute(SimpleNamespace(root=Path(".")), args)
+
+    def test_focused_comparison_preserves_scope_and_checks_other_requirements(self):
+        session = SelectionSession(self.snapshot)
+        session.answer("scope", "permit", context={"activity": "a"}, strength="mandatory")
+        before = session.checkpoint()
+        with patch.object(session, "inspect_candidates", side_effect=AssertionError("full inventory read")):
+            pair = _compare_remaining(session, ["a", "b"], attribute="scope")
+            reverse = _compare_remaining(session, ["b", "a"], attribute="scope")
+        row, = pair["rows"]
+        self.assertEqual(row["requirement"]["context"], {"activity": "a"})
+        self.assertEqual(row["left_evaluation"]["outcome"], "supported")
+        self.assertEqual(row["right_evaluation"]["outcome"], "inapplicable")
+        self.assertEqual(row["right_evaluation"], reverse["rows"][0]["left_evaluation"])
+        self.assertIn("different circumstances", _pair_summary(pair))
+        self.assertEqual(session.checkpoint(), before)
+        session.answer("use", "permit", strength="mandatory")
+        with self.assertRaisesRegex(DataError, "remaining"):
+            _compare_remaining(session, ["a", "b"], attribute="scope")
+        session.remove("use")
+        self.assertEqual(session.remaining_ids(), {"a", "b"})
 
     def test_provisional_version_election_pairs_source_fields_without_rewriting_records(self):
         for a, b in (("GPL-2.0-only", "GPL-3.0-only"), ("GPL-3.0-only", "GPL-2.0-only")):
@@ -246,6 +283,13 @@ class CompareTests(TestCase):
         self.assertEqual(len(pair["records"]), 2)
         self.assertIn("Provisional", text)
         self.assertIn("patent", text)
+        focused, detail = execute(catalog, parser().parse_args(
+            ["compare", "MIT", "Apache-2.0", "--attribute", "patent_grant"]))
+        self.assertEqual([row["attribute_id"] for row in focused["rows"]], ["patent_grant"])
+        self.assertEqual(focused["records"], pair["records"])
+        self.assertIn("https://", detail)
+        with self.assertRaisesRegex(DataError, "unknown comparison attribute"):
+            execute(catalog, parser().parse_args(["compare", "MIT", "Apache-2.0", "--attribute", "invalid"]))
         result, legal = execute(catalog, parser().parse_args(["compare", "MIT", "Apache-2.0", "--legal"]))
         row = next(r for r in result["rows"] if r["attribute_id"] == "patent_grant")
         self.assertFalse(row["legal"]["left"]["passages"])

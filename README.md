@@ -18,6 +18,7 @@ Use Python 3.11 or newer. Clone the repository at the revision you want or unpac
 .\license-index.cmd compare MIT Apache-2.0
 .\license-index.cmd compare MIT Apache-2.0 --detailed
 .\license-index.cmd compare MIT Apache-2.0 --legal
+.\license-index.cmd compare MIT Apache-2.0 --attribute patent_grant
 .\license-index.cmd compare MIT Apache-2.0 --json
 .\license-index.cmd expression "GPL-2.0-only WITH Classpath-exception-2.0"
 .\license-index.cmd sources MIT --json

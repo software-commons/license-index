@@ -64,6 +64,7 @@ def parser():
             sub.add_argument("--force", action="store_true", help="explicitly replace an existing regular file")
         if command == "compare":
             sub.add_argument("identifiers", nargs="+")
+            sub.add_argument("--attribute", metavar="ID", help="inspect one topic including its evidence and limits")
             sub.add_argument("--policy", type=Path, help="verify the active release with its pinned SCES checkout")
             sub.add_argument("--detailed", action="store_true", help="show all differences, conditions and limits")
             sub.add_argument("--legal", action="store_true", help="inspect source references and available original passages")
@@ -110,7 +111,7 @@ def parser():
             sub.add_argument("--against", metavar="CANONICAL_ID",
                              help="compare the profile to another active license in the same release")
             sub.add_argument("--attribute", metavar="ID",
-                             help="show the detailed evidence for one question in a profile comparison")
+                             help="focus --compare or --profile with --against on one question")
         if command == "generate":
             sub.add_argument("--save-session", type=Path, metavar="NEW.json",
                              help="save current inputs without confirmations to a new JSON file")
@@ -251,7 +252,8 @@ def execute(catalog, args):
         if len(args.identifiers) == 2:
             from .licensing_cli import compare_command
             return compare_command(catalog, args)
-        require(not (args.policy or args.detailed or args.legal), "comparison options require exactly two licenses")
+        require(not (args.policy or args.detailed or args.legal or args.attribute is not None),
+                "comparison options require exactly two licenses")
         result = comparison(catalog, args.identifiers)
         sections = ["Provisional comparison"]
         for item in result["records"]:

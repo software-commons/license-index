@@ -1359,9 +1359,11 @@ def _edition_id(session, identifier):
     return matches[0]
 
 
-def _identified_pair(session, values):
+def _identified_pair(session, values, *, attribute=None):
     ids = [_edition_id(session, value) for value in values]
-    pair = session.compare_profiles(*ids)
+    pair = session.compare_profiles(*ids, attribute_id=attribute)
+    if attribute is not None:
+        pair["focused_attribute"] = attribute
     for side, value in zip(("left", "right"), values, strict=True):
         view = pair[side]
         view["compared_as"] = next((label for label in view["identifiers"]
@@ -1416,6 +1418,8 @@ _COMPARISON_LABELS = {
 
 
 def _pair_summary(pair, *, detailed=False):
+    focused = pair.get("focused_attribute")
+    detailed = detailed or focused is not None
     provisional = pair["knowledge_qualification"] == "provisional"
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
@@ -1436,17 +1440,24 @@ def _pair_summary(pair, *, detailed=False):
                          "may differ. Check the identifier actually offered by the project.")
             for side in (left, right):
                 lines.append(f"  {side['compared_as']} — {side.get('registry_name', side['name'])}")
-        return "\n".join(lines)
+        if not focused:
+            return "\n".join(lines)
+    if focused:
+        lines.append(f"Showing only {focused}.")
     field = "sources" if provisional else "facts"
     coverage = {side: {row["attribute_id"] for row in pair["rows"] if row[side][field]}
                 for side in ("left", "right")}
     for side, observed in coverage.items():
         if not observed:
-            lines.append(f"No assessment recorded for {pair[side]['name']} in this inventory.")
+            extent = "for this topic" if focused else "in this inventory"
+            lines.append(f"No assessment recorded for {pair[side]['name']} {extent}.")
     paired = coverage["left"] & coverage["right"]
     if not paired:
         lines.append("No topic has evidence for both editions. One-sided findings cannot establish a difference.")
     priority = {key: i for i, key in enumerate(_COMPARISON_TOPICS)}
+
+    def outcome_differs(row):
+        return row.get("left_evaluation", {}).get("outcome") != row.get("right_evaluation", {}).get("outcome")
 
     def order(row):
         key = row["attribute_id"]
@@ -1454,7 +1465,8 @@ def _pair_summary(pair, *, detailed=False):
         # Prioritize concrete distribution decisions over incidental changes
         # in how otherwise unrelated questions were assessed.
         contrast = _contrast_priority(row)
-        return relevance, key not in priority and contrast > 0, contrast, priority.get(key, len(priority))
+        return (relevance, not outcome_differs(row), key not in priority and contrast > 0,
+                contrast, priority.get(key, len(priority)))
 
     rows = sorted(pair["rows"], key=order)
     shown_terms = {}
@@ -1465,7 +1477,8 @@ def _pair_summary(pair, *, detailed=False):
     grouped = {}
     for row in rows:
         key, kind = row["attribute_id"], row["classification"]
-        if kind in {"equivalent_findings", "same_provisional_description"}:
+        if not focused and not outcome_differs(row) and kind in {
+                "equivalent_findings", "same_provisional_description"}:
             continue
         gap = kind in {"unresolved", "insufficient_evidence"}
         if gap:
@@ -1473,14 +1486,15 @@ def _pair_summary(pair, *, detailed=False):
         if not detailed and (shown >= (3 if paired else 1)
                              or (provisional and kind == "textual_treatment"
                                  and row["left"]["state"] == row["right"]["state"] == "documented")
-                             or row.get("comparison") == "candidate_name_only_in_wording"
-                             or _only_edition_labels(pair, row)
-                             or _contrast_priority(row) == 5):
+                             or (not outcome_differs(row) and (
+                                 row.get("comparison") == "candidate_name_only_in_wording"
+                                 or _only_edition_labels(pair, row)
+                                 or _contrast_priority(row) == 5))):
             omitted += 1
             continue
         topic = _COMPARISON_TOPICS.get(key, row.get("question", key.replace("_", " ")))
         relevance = "" if row["relevance"] == "other" else " · " + row["relevance"]
-        extra = None if detailed else _extra_conditions(pair, row)
+        extra = None if detailed or "requirement" in row else _extra_conditions(pair, row)
         if extra:
             side, conditions = extra
             signature = (side, tuple(conditions), relevance)
@@ -1497,6 +1511,13 @@ def _pair_summary(pair, *, detailed=False):
         if provisional and kind == "textual_treatment":
             label = "compare recorded descriptions"
         lines.append(f"\n{topic} [{label}{relevance}]")
+        if "requirement" in row:
+            request = row["requirement"]
+            lines.append(f"  Your answer: {request['state']}")
+            for key_name in ("conditions", "context", "context_actions"):
+                if request[key_name]:
+                    lines.append(f"    {key_name}: " + json.dumps(request[key_name], ensure_ascii=False,
+                                                                 sort_keys=True))
         if kind == "scope_difference" and not scope_warning:
             lines.append("  The findings cover different circumstances. Check which apply before acting.")
             scope_warning = True
@@ -1505,6 +1526,9 @@ def _pair_summary(pair, *, detailed=False):
             if not detailed and len(pair[side].get("identifiers", ())) == 1:
                 name = min(name, pair[side]["identifiers"][0] or name, key=len)
             cell = row[side]
+            if "requirement" in row:
+                judgment = row[side + "_evaluation"]
+                lines.append(f"  {name} [{judgment['outcome']}] {judgment['reason']}")
             if provisional:
                 refs = ", ".join(s["locator"] + (" " + s["url"] if detailed else "") for s in cell["sources"])
                 lines.append(f"  {name} [{cell['state']}] {cell['text']}" + (f" ({refs})" if refs else ""))
@@ -1539,6 +1563,8 @@ def _pair_summary(pair, *, detailed=False):
         lines.append("No clear difference established. " + (
             "Assessment coverage or evidence is insufficient." if gaps else
             "The recorded findings match or differ only in presentation."))
+    elif focused and rows[0]["classification"] in {"equivalent_findings", "same_provisional_description"}:
+        lines.append("The records match on this topic. Other topics were not compared.")
     elif not any(r["classification"] not in {"equivalent_findings", "same_provisional_description",
                                               "insufficient_evidence", "unresolved"} for r in rows):
         lines.append("The profiles lack paired evidence. A term shown on one side may also apply on the other.")
@@ -1629,12 +1655,13 @@ def _comparison_passages(catalog, pair):
 def _legal_view(pair):
     from itertools import zip_longest
     from textwrap import wrap
-    if pair["same_edition"]:
+    if pair["same_edition"] and not pair.get("focused_attribute"):
         return _pair_summary(pair)
     lines = [f"Original passages · {pair['knowledge_qualification']}",
              "Only locally verified publisher passages are shown. See the full text for surrounding terms."]
     for row in pair["rows"]:
-        if row["classification"] in {"equivalent_findings", "same_provisional_description"}:
+        if not pair.get("focused_attribute") and row["classification"] in {
+                "equivalent_findings", "same_provisional_description"}:
             continue
         if not any(cell["references"] for cell in row["legal"].values()):
             continue
@@ -1661,10 +1688,11 @@ def _legal_view(pair):
 
 def compare_command(catalog, args):
     identifiers = args.identifiers
+    attribute = getattr(args, "attribute", None)
     if args.policy is not None or (catalog.root / ARCHIVED_SNAPSHOT).exists():
         snapshot, provenance = load_knowledge(catalog, args.policy)
         session = SelectionSession(snapshot)
-        pair = _identified_pair(session, identifiers)
+        pair = _identified_pair(session, identifiers, attribute=attribute)
         for side in ("left", "right"):
             _attach_text_options(catalog, pair[side], provenance)
             if hasattr(catalog, "spdx_exact"):
@@ -1673,6 +1701,11 @@ def compare_command(catalog, args):
                     pair[side]["registry_name"] = record["origin"]["name"]
     else:
         pair = _provisional_pair(catalog, identifiers)
+        if attribute is not None:
+            pair["rows"] = [r for r in pair["rows"] if r["attribute_id"] == attribute]
+            require(pair["rows"], "unknown comparison attribute")
+            pair["focused_attribute"] = attribute
+            pair["classifications"] = {pair["rows"][0]["classification"]: 1}
     pair["format"] = "license-comparison-v1"
     if args.legal:
         _comparison_passages(catalog, pair)
@@ -1680,16 +1713,15 @@ def compare_command(catalog, args):
     return pair, None if args.json else _pair_summary(pair, detailed=args.detailed or args.legal)
 
 
-def _compare_remaining(session, values):
+def _compare_remaining(session, values, *, attribute=None):
     if tuple(values) == ("tied",):
         diagnosis = session.result().get("tie_diagnosis")
         require(diagnosis, "No tied leaders to inspect. Use compare FIRST SECOND for a specific pair.")
         values = [diagnosis["left"], diagnosis["right"]]
     require(len(values) == 2, "use: compare FIRST SECOND or compare tied")
-    pair = _identified_pair(session, values)
+    pair = _identified_pair(session, values, attribute=attribute)
     ids = {pair[side]["candidate_id"] for side in ("left", "right")}
-    remaining = {r["id"] for r in session.inspect_candidates() if r["tier"] != "excluded"}
-    require(ids <= remaining, "choose two remaining candidates")
+    require(ids <= session.remaining_ids(), "choose two remaining candidates")
     return pair
 
 
@@ -1912,7 +1944,8 @@ def choose_command(catalog, args):
     attribute = getattr(args, "attribute", None)
     require(against is None or getattr(args, "profile", None) is not None,
             "--against requires --profile")
-    require(attribute is None or against is not None, "--attribute requires --profile and --against")
+    require(attribute is None or against is not None or compare is not None,
+            "--attribute requires --profile and --against or --compare")
     if getattr(args, "profile", None) is not None:
         require(args.answers is None, "--profile cannot be combined with --answers")
         require(resume is None, "--profile cannot be combined with --resume")
@@ -1981,7 +2014,7 @@ def choose_command(catalog, args):
                                context_actions=action.get("context_actions"),
                                applicability_confirmation=action.get("applicability_confirmation"))
     if compare is not None:
-        pair = _compare_remaining(session, compare)
+        pair = _compare_remaining(session, compare, attribute=attribute)
         return pair, None if args.json else _pair_summary(pair)
     if search is not None:
         report = session.browse_candidates(search)
@@ -1994,7 +2027,7 @@ def choose_command(catalog, args):
                     "such as 'mandatory 1' or 'preference permit'.")
         _print_line("Type 'candidates' to browse remaining editions or 'candidates TEXT' to search. "
                     "Use 'assess CANONICAL_ID' to inspect one license.")
-        _print_line("Type 'compare FIRST SECOND' to compare two remaining licenses or 'compare tied' "
+        _print_line("Type 'compare FIRST SECOND [ATTRIBUTE]' to compare two remaining licenses or 'compare tied' "
                     "to inspect an example pair of tied leaders.")
         _print_line("Type 'generate' to start a draft with these choices as reminders. "
                     + ("Choose inputs will be saved before switching." if save is not None
@@ -2045,7 +2078,8 @@ def choose_command(catalog, args):
             if response.startswith("compare ") and response not in (question or {}).get("options", ()):
                 try:
                     pieces = response.split()
-                    for line in _pair_summary(_compare_remaining(session, pieces[1:])).splitlines():
+                    focus = pieces.pop() if len(pieces) == 4 else None
+                    for line in _pair_summary(_compare_remaining(session, pieces[1:], attribute=focus)).splitlines():
                         _print_line(_terminal_safe_text(line))
                 except DataError as error:
                     _print_line(_terminal_safe_text(str(error)))

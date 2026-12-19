@@ -1139,10 +1139,17 @@ class SelectionSession:
                 key, candidates[left_id].facts.get(key, ()), candidates[right_id].facts.get(key, ()),
                 status, verified=self.snapshot.qualification in {"synthetic", "selected-sces"})
             answer = active.get(key)
+            assessment = {}
+            if answer and answer.state != "no_preference":
+                assessment["requirement"] = answer.to_dict()
+                for side, candidate_id in (("left", left_id), ("right", right_id)):
+                    evaluation = _evaluate_one(candidates[candidate_id], answer, include_evidence=False)
+                    assessment[side + "_evaluation"] = {
+                        k: v for k, v in evaluation.items() if k != "evidence"}
             rows.append({"attribute_id": key, "question": a["question"], "comparison": status,
                          "classification": classification,
                          "relevance": answer.strength if answer and answer.state != "no_preference" else "other",
-                         "left": a, "right": b})
+                         "left": a, "right": b, **assessment})
         identity = ("candidate_id", "name", "edition", "identifiers")
         return {
             "knowledge_revision": left["knowledge_revision"],
@@ -1163,6 +1170,11 @@ class SelectionSession:
 
     def inspect_candidates(self):
         return self._candidate_records(include_evidence=True)
+
+    def remaining_ids(self):
+        """Check eligibility without constructing every edition's evidence."""
+        return {row["id"] for row in self._candidate_records(include_evidence=False)
+                if row["tier"] != "excluded"}
 
     def browse_candidates(self, query=""):
         """Search the remaining population without narrowing the session or reranking ties."""

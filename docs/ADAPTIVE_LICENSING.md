@@ -8,7 +8,9 @@
     license-index compare MIT Apache-2.0 --detailed --policy PATH
     license-index compare MIT Apache-2.0 --legal
     license-index compare MIT Apache-2.0 --json
+    license-index compare MIT Apache-2.0 --attribute patent_grant
     license-index choose --policy PATH --resume session.json --compare MIT Apache-2.0
+    license-index choose --policy PATH --resume session.json --compare MIT Apache-2.0 --attribute commercial_use
 
 You can also type `compare FIRST SECOND` during Choose. Type `compare tied`
 to inspect the current example pair of tied leaders without changing
@@ -18,6 +20,16 @@ keeps your answers and checks that neither edition was excluded.
 Comparisons identify active mandatory answers and preferences separately.
 Comparing two names for the same edition does not decide which version
 options a project offers.
+
+To inspect a specific question during Choose, type
+`compare FIRST SECOND commercial_use`. The focused view includes the
+evidence even if the records match. Each active requirement or preference
+shows the answer, the outcome for each edition and the reason for that
+outcome. The JSON fields `requirement`, `left_evaluation` and
+`right_evaluation` describe this personal assessment separately from
+the comparison of the underlying records. A changed outcome on an active
+requirement takes priority in the overview. All active mandatory choices
+still determine which editions remain eligible.
 
 With `--policy`, Compare uses the same selected terms and applicability
 rules as Choose. An offline snapshot supplies unverified observations.
