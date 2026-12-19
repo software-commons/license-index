@@ -50,7 +50,9 @@ other terms of the existing license, for example with
 `compare GPL-3.0-only source_disclosure`. If you skipped the topic,
 the comparison leaves its effect on your draft open. For a rendered draft
 you can focus on any topic, even when the existing license has only a
-partial assessment or no recorded finding.
+partial assessment or no recorded finding. With `generate --from-choose choices.json`,
+check whether the rendered grant covers a use you wanted to restrict,
+even if you skipped that question in Generate.
 
 When one edition ranks first, Choose uses Compare to show which answers
 separate it from the next alternatives. A ranking can still leave evidence

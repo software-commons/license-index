@@ -668,6 +668,20 @@ Inactive answers are listed separately and no-preference responses are skipped.
 The review never supplies draft answers, scope, variables or declarations.
 It stays outside the generated ZIP.
 
+A draft choice can remain `open` even when a broader rendered grant
+includes that use. For example, compare a Choose requirement against
+hosted use with a draft that skips the hosting question. If the selected
+grant includes hosting, the review shows that permission alongside the
+earlier request. Check the scope and wording before adopting the draft.
+The review does not change either interview or decide legal compatibility.
+
+In JSON, `permission_review` compares the rendered permission label with the
+Choose request. It reports `different_label`, `same_label` or
+`review_conditions`. Follow `rendered_clauses` to `draft_evidence` for the
+wording, qualification references, digest and UTF-8 byte range in `LICENSE`.
+The review includes each linked clause once. Withheld drafts have no
+rendered permissions or linked text.
+
 Applications using the same snapshot can call
 `generation_session.review_selection(selection_session)`. For saved JSON,
 first call `SelectionSession.from_saved(snapshot, saved_result)`.

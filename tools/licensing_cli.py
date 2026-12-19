@@ -3092,9 +3092,11 @@ def _generation_sections(package):
     return sections
 
 
-def _preview_generation_files(session):
+def _preview_generation_files(session, selection=None):
     package, digest = session.preview_archive()
     _print_line("Package status: " + package["status"])
+    if selection is not None:
+        _print_line(_format_selection_review(session._review_selection(selection, package)))
     for section in _generation_sections(package):
         for line in section.split("\n"):
             _print_line(line)
@@ -3443,10 +3445,27 @@ def _selection_reminder(row):
 
 
 def _format_selection_review(review):
+    review = _terminal_safe_data(review)
     lines = [review["note"]]
+    if review.get("draft_evidence"):
+        lines.append("Compare the requested scope with the draft scope: "
+                     + json.dumps(review["draft_context"], sort_keys=True, ensure_ascii=False))
     for row in review["decisions"]:
         label = row["draft_decision"] or "open"
-        lines.append(f"{_selection_reminder(row)} → draft {label}")
+        if not row.get("rendered_permission"):
+            lines.append(f"{_selection_reminder(row)} → draft {label}")
+            continue
+        lines.append(f"{_selection_reminder(row)} → draft choice {label}, rendered grant permits this use.")
+        if row["permission_review"] == "different_label":
+            lines.append("  The permission differs from your Choose request. Review the grant before adopting it.")
+        elif row["permission_review"] == "review_conditions":
+            lines.append("  Check whether the grant includes your requested conditions.")
+        for effect in row["grant_effects"]:
+            lines.append("  " + effect["message"])
+    for unit in review.get("draft_evidence", ()):
+        span = unit["license_utf8_range"]
+        lines.append(f"  {unit['id']}@{unit['version']} in LICENSE, UTF-8 bytes "
+                     f"{span['start']} to {span['end']} (end excluded), SHA-256 {unit['rendered_sha256']}")
     if review["inactive_answers"]:
         lines.append("Inactive in Choose: " + ", ".join(review["inactive_answers"]))
     return "\n".join(lines)
@@ -3648,10 +3667,13 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     _print_line(line)
                 return True
             if response == "package":
-                _preview_generation_files(session)
+                _preview_generation_files(session, selection)
                 return True
             if response == "preview":
-                _preview_generation(session.package())
+                package = session.package()
+                _preview_generation(package)
+                if selection is not None:
+                    _print_line(_format_selection_review(session._review_selection(selection, package)))
                 return True
             try:
                 if response == "check" or response.startswith("check "):
@@ -3725,7 +3747,10 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 if not (session.answers or session.category_answers):
                     break
                 if args.write:
-                    _preview_generation(session.package())
+                    package = session.package()
+                    _preview_generation(package)
+                    if selection is not None:
+                        _print_line(_format_selection_review(session._review_selection(selection, package)))
                 response = _read_line("No further question. Revise, remove, scope, preview, package, or type done:")
                 if response == "done":
                     break
@@ -3770,7 +3795,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
     if provenance.get("legacy_question_vocabulary"):
         result["catalog_status"] = "unqualified-question-vocabulary; no selected licensing facts"
     if selection is not None:
-        result["selection_review"] = session.review_selection(selection)
+        result["selection_review"] = session._review_selection(selection, package)
     candidates = session.comparison_candidates()
     if candidates:
         result["comparison_candidates"] = candidates

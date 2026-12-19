@@ -193,6 +193,41 @@ class InherentPermissionTests(unittest.TestCase):
         current.answer("usage", "permit")
         return current
 
+    def test_choose_reminder_flags_a_rendered_grant_even_when_the_category_was_skipped(self):
+        from tools.selection_engine import SelectionSession
+        from tools.licensing_cli import _format_selection_review
+        snapshot = KnowledgeSnapshot.from_fixture(definitions(), [], revision=REVISION)
+        session = GenerationSession(snapshot, self.example().library, allow_synthetic=True)
+        choose = SelectionSession(snapshot)
+        choose.answer("commercial_use", "prohibit", strength="mandatory")
+        session.answer("category:usage", "specify")
+        session.answer("usage", "permit")
+        pending = session.review_selection(choose)
+        self.assertFalse(pending["draft_evidence"])
+        self.assertNotIn("rendered_permission", pending["decisions"][0])
+        session.answer("category:commercial", "no_preference")
+        session.answer("category:warranty", "no_preference")
+        before = session.package()
+        for state, comparison in (("prohibit", "different_label"), ("permit", "same_label"),
+                                  ("conditional", "review_conditions")):
+            choose.revise("commercial_use", state, conditions=["Below threshold"] if state == "conditional" else [])
+            saved = choose.checkpoint()
+            review = session.review_selection(choose)
+            row, = review["decisions"]
+            self.assertEqual(row["status"], "open")
+            self.assertIsNone(row["draft_decision"])
+            self.assertEqual(row["rendered_permission"], "permit")
+            self.assertEqual(row["permission_review"], comparison)
+            self.assertEqual(row["rendered_clauses"], ["broad"])
+            unit, = review["draft_evidence"]
+            self.assertEqual(unit["rendered_text"], before["LICENSE"].strip())
+            text = _format_selection_review(review)
+            self.assertIn("rendered grant", text)
+            self.assertEqual("differs from your Choose request" in text, state == "prohibit")
+            self.assertEqual("your requested conditions" in text, state == "conditional")
+            self.assertEqual(choose.checkpoint(), saved)
+            self.assertEqual(session.package(), before)
+
     def test_compare_rendered_permission_without_inventing_an_answer(self):
         from tools.licensing_cli import _focus_generation_profile, _format_generation_profile
         snapshot = KnowledgeSnapshot.from_fixture(definitions(), [

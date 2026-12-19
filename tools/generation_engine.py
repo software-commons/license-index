@@ -1270,12 +1270,23 @@ class GenerationSession:
 
     def review_selection(self, selection: SelectionSession):
         """Compare active Choose intentions with this draft without importing answers."""
+        return self._review_selection(selection, self.package())
+
+    @staticmethod
+    def _rendered_effects(package):
+        if package["LICENSE"] is None:
+            return []
+        return [risk for risk in package["review.json"]["risks"] if risk["id"].startswith("grant-effect:")]
+
+    def _review_selection(self, selection, package):
         snapshot = self._comparison_snapshot()
         _check(isinstance(selection, SelectionSession) and selection.snapshot is snapshot,
                "restore Choose answers against the same knowledge snapshot as the draft")
         saved = selection.to_dict()
-        draft = {row["attribute"]: row for row in
-                 _draft_comparison_choices(self.specification(), snapshot.definitions)}
+        spec = package["license.json"]
+        draft = {row["attribute"]: row for row in _draft_comparison_choices(spec, snapshot.definitions)}
+        effects = self._rendered_effects(package)
+        linked = set()
         rows = []
         for answer in saved["answers"]:
             if answer["state"] == "no_preference":
@@ -1287,14 +1298,30 @@ class GenerationSession:
             status = ("open" if decision is None else
                       "different_label" if decision != answer["state"] else
                       "same_label")
+            wording = {}
+            grants = [effect for effect in effects if effect["attribute"] == key]
+            if grants:
+                ids = [item["id"] for item in package["provenance.json"]["clauses"]
+                       if key in self.library.clauses[item["id"]]["inherent_permissions"]]
+                _check(ids, "rendered permission has no supporting clause")
+                linked.update(ids)
+                wording = {"rendered_permission": "permit", "rendered_clauses": ids,
+                           "grant_effects": deepcopy(grants),
+                           "permission_review": ("same_label" if answer["state"] == "permit" else
+                                                 "review_conditions" if answer["state"] == "conditional" else
+                                                 "different_label")}
             rows.append({"attribute_id": key, "category": definition.category,
                          "question": definition.question, "strength": answer["strength"],
                          "requested": answer["state"], "conditions": answer["conditions"],
                          "context": answer["context"], "context_actions": answer["context_actions"],
                          "draft_decision": decision, "draft_parameters": choice.get("parameters", {}),
-                         "omitted_category": choice.get("omitted_category"), "status": status})
+                         "omitted_category": choice.get("omitted_category"), "status": status, **wording})
         rows.sort(key=lambda row: (row["strength"] != "mandatory", row["attribute_id"]))
         return {"knowledge_revision": snapshot.revision, "decisions": rows,
+                "draft_context": spec["context"], "draft_status": package["status"],
+                "license_sha256": package["provenance.json"]["license_sha256"],
+                "draft_evidence": ([unit for unit in self._draft_evidence(package) if unit["id"] in linked]
+                                   if linked else []),
                 "inactive_answers": [a["attribute_id"] for a in saved["inactive_answers"]],
                 "note": "Choose answers are reminders only. Review the draft scope, conditions and "
                         "wording separately. Matching labels do not establish that a requirement is met."}
@@ -1366,9 +1393,7 @@ class GenerationSession:
                                            (condition,) if isinstance(condition, str) and condition else (),
                                            direction=_question_direction(self.by_id[key]))
         active = chooser._active_answers(choices)
-        report["inherent_effects"] = [
-            risk for risk in package["review.json"]["risks"]
-            if rendered and risk["id"].startswith("grant-effect:")]
+        report["inherent_effects"] = self._rendered_effects(package)
         # A grant can cover a use even when the author skipped its question.
         # Keep these evaluations out of user intent and question activation.
         extra = {}
