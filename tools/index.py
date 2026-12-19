@@ -64,7 +64,7 @@ def parser():
             sub.add_argument("--force", action="store_true", help="explicitly replace an existing regular file")
         if command == "compare":
             sub.add_argument("identifiers", nargs="+")
-            sub.add_argument("--attribute", metavar="ID", help="inspect one topic including its evidence and limits")
+            sub.add_argument("--attribute", metavar="ID", help="inspect one question or recorded activity topic with its evidence and limits")
             sub.add_argument("--policy", type=Path, help="verify the active release with its pinned SCES checkout")
             sub.add_argument("--detailed", action="store_true", help="show all differences, conditions and limits")
             sub.add_argument("--legal", action="store_true", help="inspect source references and available original passages")
@@ -115,7 +115,7 @@ def parser():
             sub.add_argument("--against", metavar="CANONICAL_ID",
                              help="compare the profile to another active license in the same release")
             sub.add_argument("--attribute", metavar="ID",
-                             help="focus --compare or --profile with --against on one question")
+                             help="focus --compare or --profile with --against on one question or recorded activity topic")
         if command == "generate":
             sub.add_argument("--save-session", type=Path, metavar="NEW.json",
                              help="save current inputs without confirmations to a new JSON file")

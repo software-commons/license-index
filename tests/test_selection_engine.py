@@ -88,6 +88,12 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(pair["left"]["version_elections"][0]["sources"][0]["basis"], edge["basis"])
         self.assertNotIn("version_elections", snapshot.to_dict()["candidates"][0])
         self.assertFalse(snapshot.candidates[0].facts)
+        from tools.licensing_cli import _identified_pair, _format_profile_comparison
+        election = _identified_pair(session, ["Example-1.0-only", identifier], attribute="version-election")
+        self.assertEqual(election["focused_context"], "version-election")
+        self.assertEqual(election["left"]["version_elections"], pair["left"]["version_elections"])
+        self.assertIn("does not override", _pair_summary(election))
+        self.assertNotIn("context_terms", election["left"])
         claim.update(predicate="condition", value="designated-place-source-access",
                      statement="Offer source at the designated place.")
         context = load()
@@ -96,6 +102,19 @@ class FrameworkTests(unittest.TestCase):
         self.assertFalse(candidate.version_elections)
         self.assertNotIn("context_terms", candidate.to_dict())
         comparison = SelectionSession(context).compare_profiles(identifier, identifier)
+        from functools import lru_cache
+        scoped_session = SelectionSession(context)
+        scoped_session.inspect_profile = lru_cache(maxsize=1)(scoped_session.inspect_profile)
+        focused = _identified_pair(scoped_session, ["Example-1.0-only", identifier], attribute=claim["value"])
+        self.assertEqual(focused["focused_context"], claim["value"])
+        self.assertFalse(focused["rows"])
+        self.assertEqual(focused["context_comparisons"], comparison["context_comparisons"])
+        self.assertEqual(_pair_summary(focused).count(claim["statement"]), 1)
+        self.assertIn("Section 1", _format_profile_comparison(focused, detailed=True))
+        self.assertIn("comparison unresolved", _pair_summary(focused))
+        with self.assertRaisesRegex(DataError, "unknown comparison attribute"):
+            scoped_session.compare_profiles(identifier, identifier, attribute_id="missing-activity")
+        self.assertEqual(scoped_session.compare_profiles(identifier, identifier), comparison)
         self.assertEqual(comparison["left"]["context_terms"][0]["topic"], claim["value"])
         self.assertNotIn(claim["statement"], _pair_summary(comparison, detailed=True))
         comparison["same_edition"] = False

@@ -407,9 +407,9 @@ def _edition_words(labels, value):
     return tuple(_identifier_token(labels[0]).split(value))
 
 
-def _context_comparisons(left, right):
+def _context_comparisons(left, right, *, field="context_terms"):
     """Compare contextual evidence separately from scored catalog attributes."""
-    sides = [profile.get("context_terms", ()) for profile in (left, right)]
+    sides = [profile.get(field, ()) for profile in (left, right)]
     results = []
     for topic in sorted({term["topic"] for side in sides for term in side}):
         a, b = ([t for t in side if t["topic"] == topic] for side in sides)
@@ -1237,8 +1237,18 @@ class SelectionSession:
         """Compare recorded observations without inferring equivalence or compatibility."""
         self._check_progress_snapshot()
         left, right = self.inspect_profile(left_id), self.inspect_profile(right_id)
-        if attribute_id is not None:
-            require(attribute_id in self.definitions, "unknown comparison attribute")
+        context_only = attribute_id is not None and attribute_id not in self.definitions
+        field = "context_terms"
+        if context_only:
+            left, right = dict(left), dict(right)
+            if any(term["topic"] == attribute_id for profile in (left, right)
+                   for term in profile.get("version_elections", ())):
+                field = "version_elections"
+            other = "context_terms" if field == "version_elections" else "version_elections"
+            for profile in (left, right):
+                profile.pop(other, None)
+                profile[field] = [term for term in profile.get(field, ()) if term["topic"] == attribute_id]
+            require(left[field] or right[field], "unknown comparison attribute")
         candidates = {item.id: item for item in self.snapshot.candidates}
         active = self._active_answers()
         rows = []
@@ -1287,8 +1297,9 @@ class SelectionSession:
                          "relevance": answer.strength if answer and answer.state != "no_preference" else "other",
                          "left": a, "right": b, **assessment})
         identity = ("candidate_id", "name", "edition", "identifiers", "version_elections", "context_terms")
-        contexts = _context_comparisons(left, right) if attribute_id is None else []
+        contexts = _context_comparisons(left, right, field=field) if attribute_id is None or context_only else []
         return {
+            **({"focused_context": attribute_id} if context_only else {}),
             **({"context_comparisons": contexts} if contexts else {}),
             "knowledge_revision": left["knowledge_revision"],
             "knowledge_qualification": left["knowledge_qualification"],

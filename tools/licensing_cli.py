@@ -1496,7 +1496,7 @@ def _edition_id(session, identifier):
 def _identified_pair(session, values, *, attribute=None):
     ids = [_edition_id(session, value) for value in values]
     pair = session.compare_profiles(*ids, attribute_id=attribute)
-    if attribute is not None:
+    if attribute is not None and not pair.get("focused_context"):
         pair["focused_attribute"] = attribute
     for side, value in zip(("left", "right"), values, strict=True):
         view = pair[side]
@@ -1726,19 +1726,58 @@ def _activity_summary(pair, topics, classifications):
     if omission:
         notes.append("The wording alone does not resolve the legal effect of an omission.")
     if paired[2:]:
-        notes.append("Also compared in --detailed: " + " ".join(_CONTEXT_QUESTIONS[k] for k in paired[2:]))
+        notes.append("Also compared in --detailed: " + " ".join(
+            f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in paired[2:]))
     for side in ("left", "right"):
         single = [k for k in topics if classifications.get(k) == "insufficient_evidence"
                   and k in _CONTEXT_QUESTIONS and any(t["topic"] == k for t in pair[side].get("context_terms", ()))]
         if single:
             notes.append(f"Only {pair[side]['name']} assessed here (--detailed): "
-                         + " ".join(_CONTEXT_QUESTIONS[k] for k in single))
+                         + " ".join(f"{_CONTEXT_QUESTIONS[k]} [--attribute {k}]" for k in single))
     if any(k not in _CONTEXT_QUESTIONS or classifications.get(k) == "unresolved" for k in topics):
         notes.append("Use --detailed for other activity-specific terms and gaps.")
     return notes
 
 
+def _focused_context_summary(pair):
+    comparison, = pair["context_comparisons"]
+    topic = comparison["topic"]
+    classification = comparison["classification"]
+    lines = [f"{pair['left']['name']} versus {pair['right']['name']}",
+             f"Evidence: {pair['knowledge_revision']} [{pair['knowledge_qualification']}]",
+             _CONTEXT_QUESTIONS.get(topic, topic.replace("-", " ").capitalize()),
+             f"{topic} [{classification}] · This topic does not affect Choose scores."]
+    if pair["knowledge_qualification"] == "archive-observation":
+        lines.append("Archive observations are unverified. Use --policy to verify the evidence.")
+    for side in ("left", "right"):
+        profile = pair[side]
+        lines.extend(_choice_notice_lines(profile))
+        if side == "right" and pair["same_edition"]:
+            lines.append("Both identifiers resolve to the same edition. Check any notice-specific choices.")
+            break
+        terms = profile.get("version_elections") or profile.get("context_terms")
+        if not terms:
+            lines.append(f"{profile['name']} — no assessment for this topic.")
+            continue
+        lines.extend(_inspection_lines(profile))
+        for term in terms:
+            scope = term["scope"]
+            lines.append(f"  {term['predicate'].replace('-', ' ').capitalize()} · "
+                         f"{scope['activity'].replace('-', ' ')} · {scope['material'].replace('-', ' ')}")
+            lines.append(f"  Edition: {scope['edition']} · {scope['authority']} · {scope['revision']}")
+    lines.append({
+        "insufficient_evidence": "One-sided evidence cannot establish a difference.",
+        "unresolved": "The evidence leaves the comparison unresolved.",
+        "equivalent_findings": "The findings match only within the recorded scope.",
+        "textual_treatment": "Compare the wording within each stated scope. Legal effects may depend on other facts.",
+    }[classification])
+    lines.append("Silence does not establish permission, prohibition, waiver or legal equivalence.")
+    return "\n".join(lines)
+
+
 def _pair_summary(pair, *, detailed=False):
+    if pair.get("focused_context"):
+        return _focused_context_summary(pair)
     focused = pair.get("focused_attribute")
     detailed = detailed or focused is not None
     provisional = pair["knowledge_qualification"] == "provisional"
@@ -1754,6 +1793,8 @@ def _pair_summary(pair, *, detailed=False):
         for side in ("left", "right"):
             lines.extend(_choice_notice_lines(pair[side]))
             if not focused and (detailed or pair["same_edition"]) and (side == "left" or not pair["same_edition"]):
+                for key in sorted({t["topic"] for t in pair[side].get("version_elections", ()) if t.get("topic")}):
+                    lines.append(f"Inspect this version choice with --attribute {key}.")
                 lines.extend(_inspection_lines(pair[side], terms=False))
         if not focused and not pair["same_edition"]:
             classifications = {r["topic"]: r["classification"] for r in pair.get("context_comparisons", ())}
@@ -1766,6 +1807,7 @@ def _pair_summary(pair, *, detailed=False):
                     lines.append("Additional terms depend on the activity. A missing finding leaves the other "
                                  "license unresolved on that point.")
                     for topic in topics:
+                        lines.append(f"Inspect this activity with --attribute {topic}.")
                         if topic in _CONTEXT_QUESTIONS:
                             lines.append(_CONTEXT_QUESTIONS[topic])
                         for side in ("left", "right"):
@@ -2127,7 +2169,8 @@ def _comparison_passages(catalog, pair):
                                      "source": package["source"], "rights": package["rights"],
                                      "document_sha256": package["sha256"],
                                      "text": passage})
-            status = ("verified" if passages else "no_reference" if not sources else
+            status = ("unassessed" if pair.get("focused_context") and not cell.get("facts") else
+                      "verified" if passages else "no_reference" if not sources else
                       unavailable[side] if side not in texts else "no_verified_subrange")
             row["legal"][side] = {"references": sources, "passages": passages, "excerpt_status": status}
     for key, context in contexts.items():
@@ -2137,7 +2180,7 @@ def _comparison_passages(catalog, pair):
 def _legal_topics(pair):
     """Align already verified excerpts by topic without changing the JSON export."""
     for comparison in pair.get("context_comparisons", ()):
-        if comparison["classification"] == "equivalent_findings":
+        if comparison["classification"] == "equivalent_findings" and not pair.get("focused_context"):
             continue
         topic = comparison["topic"]
         cells = {}
@@ -2163,7 +2206,8 @@ def _legal_topics(pair):
 def _legal_view(pair):
     from itertools import zip_longest
     from textwrap import wrap
-    if pair["same_edition"] and not pair.get("focused_attribute"):
+    focused = pair.get("focused_attribute") or pair.get("focused_context")
+    if pair["same_edition"] and not focused:
         return _pair_summary(pair)
     lines = [f"Original passages · {pair['knowledge_qualification']}",
              "Only locally verified publisher passages are shown. See the full text for surrounding terms."]
@@ -2172,7 +2216,9 @@ def _legal_view(pair):
     if "version_election_legal" in pair:
         lines.append("Version choices depend on the applicable terms and notice. "
                      "No automatic switch is inferred.")
-    context = ([{"attribute_id": "Version choices", "classification": "notice-dependent context",
+    context = ([{"attribute_id": pair.get("focused_context", "Version choices"),
+                 "classification": (pair["context_comparisons"][0]["classification"]
+                                    if pair.get("focused_context") else "notice-dependent context"),
                  "legal": pair["version_election_legal"]}] if "version_election_legal" in pair else [])
     if "context_legal" in pair and pair.get("context_comparisons"):
         context.extend(_legal_topics(pair))
@@ -2180,10 +2226,10 @@ def _legal_view(pair):
         context.append({"attribute_id": "Additional terms", "classification": "activity-dependent context",
                         "legal": pair["context_legal"]})
     for row in [*context, *pair["rows"]]:
-        if not pair.get("focused_attribute") and row["classification"] in {
+        if not focused and row["classification"] in {
                 "equivalent_findings", "same_provisional_description"}:
             continue
-        if not pair.get("focused_attribute") and not any(cell["references"] for cell in row["legal"].values()):
+        if not focused and not any(cell["references"] for cell in row["legal"].values()):
             continue
         lines.append(f"\n{row['attribute_id']} [{row['classification']}]")
         columns = []
@@ -2298,6 +2344,8 @@ def _compare_remaining(session, values, *, attribute=None):
 
 def _format_profile_comparison(result, *, detailed):
     data = _terminal_safe_data(result)
+    if data.get("focused_context"):
+        return _pair_summary(data)
     lines = [f"Knowledge: {data['knowledge_revision']} [{data['knowledge_qualification']}]"]
     if data["knowledge_qualification"] == "archive-observation":
         lines.append("Unverified archive observations. Use --policy to verify the selected evidence.")

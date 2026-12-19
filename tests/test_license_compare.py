@@ -104,6 +104,33 @@ class CompareTests(TestCase):
                 "terms": {"state": "permit", "conditions": ["notice" if key == "a" else "payment"]}}}
             for key, state in (("a", "permit"), ("b", "prohibit"))])
 
+    def test_focus_on_one_sided_activity_preserves_uncertainty_and_limits_legal_view(self):
+        from dataclasses import replace
+        left, right = self.snapshot.candidates
+        topic = "notice-additions"
+        term = {"topic": topic, "predicate": "permission", "modality": "conditional",
+                "claim": {"id": "one", "revision": 1}, "statement": "Include an attribution.",
+                "conditions": ["Only for copies."], "limitations": ["Check the notices."],
+                "scope": {"activity": "copy", "material": "software", "edition": "1",
+                          "authority": "fixture", "revision": "1"},
+                "sources": [{"basis": {"kind": "source", "id": "fixture", "revision": 1},
+                             "citation": {"locator": "Section A"}}]}
+        other = dict(term, topic="another-topic", statement="Unrelated statement.")
+        snap = replace(self.snapshot, candidates=(replace(left, context_terms=(term, other)), right))
+        session = SelectionSession(snap)
+        pair = _compare_remaining(session, ["a-alias", "b"], attribute=topic)
+        self.assertEqual(pair["context_comparisons"][0]["classification"], "insufficient_evidence")
+        self.assertFalse(pair["rows"])
+        summary = _pair_summary(pair)
+        self.assertIn("One-sided evidence", summary)
+        self.assertIn("Only for copies.", summary)
+        self.assertNotIn("Unrelated", summary)
+        self.assertEqual(pair["left"], _identified_pair(session, ["b", "a-alias"], attribute=topic)["right"])
+        _comparison_passages(SimpleNamespace(packaged=set()), pair)
+        self.assertEqual(pair["context_legal"]["right"]["excerpt_status"], "unassessed")
+        self.assertIn("No assessment for this topic", _legal_view(pair))
+        self.assertIn("Section A", _legal_view(pair))
+
     def test_repeated_comparisons_recheck_answers_and_snapshot_identity(self):
         session = SelectionSession(self.snapshot)
         def compare():

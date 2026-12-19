@@ -44,8 +44,9 @@ structured evidence. Missing evidence leaves a question open.
 When both profiles have evidence on the same activity, Compare can show
 how the wording differs for patent litigation, contributions and support
 agreements. Check the conditions and exceptions before acting. These
-details do not change Choose scores. Use `--detailed` to inspect a term
-when only one profile covers it.
+details do not change Choose scores. Use `--detailed` to find the topic
+ID, then pass it to `--attribute` to inspect just that activity. A topic
+can appear for only one edition. The other edition remains unresolved.
 
 During Generate, use `compare MIT` to check your draft against MIT.
 If the rendered grant includes a permission you skipped, Compare shows

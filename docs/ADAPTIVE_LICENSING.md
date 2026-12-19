@@ -31,6 +31,25 @@ the comparison of the underlying records. A changed outcome on an active
 requirement takes priority in the overview. All active mandatory choices
 still determine which editions remain eligible.
 
+You can focus on an activity or version choice as well. Look for the
+`--attribute` suggestions in the detailed report for the two editions.
+For example, if the report lists `patent-litigation-termination`, run
+
+    license-index compare MIT Apache-2.0 --attribute patent-litigation-termination --legal --policy PATH
+
+Or type `compare MIT Apache-2.0 patent-litigation-termination` during
+Choose. The standard view shows conditions, limitations, scope and source
+locators. The legal view shows permitted excerpts when the exact text
+and range can be verified. The command rejects a topic absent from both
+profiles. A one-sided assessment leaves the other side open. A version
+choice still depends on the notice applicable to the actual project.
+
+For these unscored topics, JSON identifies the requested ID in
+`focused_context`, the classification and claim references in
+`context_comparisons`, and the evidence in each side's `context_terms`
+or `version_elections`. The scored `rows` array is empty. This inspection
+does not add an answer, change a ranking or expand the qualified catalog.
+
 With `--policy`, Compare uses the same selected terms and applicability
 rules as Choose. An offline snapshot supplies unverified observations.
 Without either input the command preserves provisional registry profiles
