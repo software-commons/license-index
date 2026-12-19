@@ -1524,6 +1524,7 @@ def _pair_summary(pair, *, detailed=False):
     focused = pair.get("focused_attribute")
     detailed = detailed or focused is not None
     provisional = pair["knowledge_qualification"] == "provisional"
+    topics = []
     lines = [f"{pair['left']['name']} versus {pair['right']['name']}"]
     if provisional:
         lines.append("Provisional profile descriptions. Use --policy with the pinned checkout for selected evidence.")
@@ -1724,6 +1725,12 @@ def _pair_summary(pair, *, detailed=False):
         lines.append("Check --detailed for exact scope, conditions and limits.")
     if not shown and provisional and any(r["classification"] == "textual_treatment" for r in rows):
         lines.append("The descriptions differ. Check --detailed for the evidence before drawing a conclusion.")
+    elif not shown and any(r["classification"] in {"scope_difference", "conditional_difference"} for r in rows):
+        lines.append("The assessments cover different situations or conditions. "
+                     "They leave the effect under matching circumstances open.")
+    elif not shown and topics:
+        lines.append("The shared questions establish no clear difference. "
+                     "Check the activity-specific terms separately.")
     elif not shown:
         lines.append("No clear difference established. " + (
             "Assessment coverage or evidence is insufficient." if gaps else

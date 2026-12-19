@@ -320,6 +320,28 @@ class CompareTests(TestCase):
         self.assertIn("Under b-1.0 with notice", _pair_summary(pair, detailed=True))
         self.assertIn("terms?", _pair_summary(compare(" and attribution")))
 
+    def test_matching_attribute_does_not_hide_a_one_sided_context_term(self):
+        pair = SelectionSession(self.snapshot).compare_profiles("a", "b", attribute_id="same")
+        pair["left"]["context_terms"] = [{"topic": "delivery"}]
+        pair["context_comparisons"] = [{"topic": "delivery", "classification": "insufficient_evidence"}]
+        text = _pair_summary(pair)
+        self.assertIn("Check the activity-specific terms separately", text)
+        self.assertNotIn("findings match", text)
+
+    def test_summary_does_not_describe_different_absence_scopes_as_matching(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions[:1], [
+            {"id": key, "name": key, "facts": {"use": {
+                "state": "explicit_absence", "statement": "No term found.",
+                "applicability": {"activity": activity}}}}
+            for key, activity in (("a", "copy"), ("b", "modify"))])
+        for ids in (("a", "b"), ("b", "a")):
+            pair = SelectionSession(snapshot).compare_profiles(*ids)
+            self.assertEqual(pair["classifications"], {"scope_difference": 1})
+            text = _pair_summary(pair)
+            self.assertIn("different situations or conditions", text)
+            self.assertNotIn("findings match", text)
+            self.assertIn("copy", _pair_summary(pair, detailed=True))
+
     def test_paired_silence_and_absence_cannot_establish_a_distinction(self):
         snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
             {"id": key, "name": key, "facts": {"use": state, "terms": {
