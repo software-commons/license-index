@@ -17,7 +17,7 @@ from .licensing_framework import (KnowledgeSnapshot, DEFAULT_DECISION_LABELS,
                                   choice_notices, load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require, unique_fields
 from .selection_engine import (
-    SelectionSession, _context_comparisons, _edition_words, _focus_context, _opposing_terms,
+    SelectionSession, _context_comparisons, _edition_words, _focus_context, _matching_descriptions, _opposing_terms,
     _question_direction, _requested_term,
 )
 
@@ -1113,7 +1113,7 @@ def _tie_preview_lines(diagnosis):
         if limits.get(reason):
             lines.append(label + ": " + ", ".join(limits[reason]))
     if diagnosis.get("unscored_context"):
-        lines.append("Additional wording differences have no separate scoring question. "
+        lines.append("Additional wording or scope differences have no separate scoring question. "
                      + ", ".join(diagnosis["unscored_context"]))
     cautions = set()
     for side in ("left", "right"):
@@ -1812,21 +1812,6 @@ def _reuse_overview(pair, classifications):
     return ({"reuse-and-sale", "default-warranty", "damages-coverage"} <= paired
             and paired.issubset(_REUSE_TOPICS)
             and all("requirement" not in r and r["relevance"] == "other" for r in pair["rows"]))
-
-
-def _matching_descriptions(pair, topic):
-    # Compare descriptions only. Never equate legal effects across edition scopes.
-    descriptions = []
-    for side in ("left", "right"):
-        terms = [t for t in pair[side]["context_terms"] if t["topic"] == topic]
-        if len(terms) != 1 or terms[0]["predicate"] == "explicit-absence":
-            return False
-        term = terms[0]
-        descriptions.append(([term[k] for k in ("statement", "conditions", "limitations",
-                                                "predicate", "modality")],
-                             {k: v for k, v in term["scope"].items()
-                              if k not in {"edition", "revision", "provenance", "source-revision"}}))
-    return descriptions[0] == descriptions[1]
 
 
 def _activity_summary(pair, topics, classifications, *, index_only=False):

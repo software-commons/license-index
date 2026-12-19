@@ -422,6 +422,21 @@ def _focus_context(left, right, topic):
     return project(left), project(right), field
 
 
+def _matching_descriptions(pair, topic):
+    # Compare descriptions only. Never equate legal effects across edition scopes.
+    descriptions = []
+    for side in ("left", "right"):
+        terms = [t for t in pair[side]["context_terms"] if t["topic"] == topic]
+        if len(terms) != 1 or terms[0]["predicate"] == "explicit-absence":
+            return False
+        term = terms[0]
+        descriptions.append(([term[k] for k in ("statement", "conditions", "limitations",
+                                                "predicate", "modality")],
+                             {k: v for k, v in term["scope"].items()
+                              if k not in {"edition", "revision", "provenance", "source-revision"}}))
+    return descriptions[0] == descriptions[1]
+
+
 def _context_comparisons(left, right, *, field="context_terms"):
     """Compare contextual evidence separately from scored catalog attributes."""
     sides = [profile.get(field, ()) for profile in (left, right)]
@@ -2083,7 +2098,8 @@ class SelectionSession:
                                      "action": action, "claim": option["claim"], "other_evaluation": evaluation,
                                      "tied_outcomes": dict(sorted(outcomes.items()))})
         for comparison in pair.get("context_comparisons", ()):
-            if comparison["classification"] == "textual_treatment":
+            if (comparison["classification"] == "textual_treatment"
+                    and not _matching_descriptions(pair, comparison["topic"])):
                 diagnosis.setdefault("unscored_context", []).append(comparison["topic"])
         for side in ("left", "right"):
             candidate = candidates[diagnosis[side]]

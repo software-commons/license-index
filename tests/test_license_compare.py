@@ -104,6 +104,31 @@ class CompareTests(TestCase):
                 "terms": {"state": "permit", "conditions": ["notice" if key == "a" else "payment"]}}}
             for key, state in (("a", "permit"), ("b", "prohibit"))])
 
+    def test_tie_omits_matching_descriptions_but_preserves_different_conditions(self):
+        from dataclasses import replace
+
+        def candidate(original):
+            terms = []
+            for topic in ("notice-content", "reuse-and-sale"):
+                conditions = ["on redistribution"] if topic == "notice-content" else [original.id]
+                terms.append({"topic": topic, "predicate": "condition", "modality": "conditional",
+                              "claim": {"id": original.id + topic, "revision": 1},
+                              "scope": {"activity": "copy", "material": "software", "edition": original.id},
+                              "statement": "Check the notice.", "conditions": conditions,
+                              "limitations": ["Covered software only."], "sources": []})
+            return replace(original, context_terms=tuple(terms))
+
+        snap = replace(self.snapshot, candidates=tuple(map(candidate, self.snapshot.candidates)))
+        session = SelectionSession(snap)
+        leaders = [{"id": c.id} for c in snap.candidates]
+        for left, right in (("a", "b"), ("b", "a")):
+            diagnosis = session._diagnose_tie(left, right, leaders)
+            self.assertEqual(diagnosis["unscored_context"], ["reuse-and-sale"])
+            pair = session.compare_profiles(left, right)
+            self.assertEqual([r["classification"] for r in pair["context_comparisons"]],
+                             ["textual_treatment", "textual_treatment"])
+        self.assertEqual(session.answers, {})
+
     def test_focus_on_one_sided_activity_preserves_uncertainty_and_limits_legal_view(self):
         from dataclasses import replace
         left, right = self.snapshot.candidates
