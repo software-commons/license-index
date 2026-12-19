@@ -963,6 +963,34 @@ class GenerationSession:
     def revise(self, question_id, decision, *, parameters=None, basis_sha256=None):
         return self.answer(question_id, decision, parameters=parameters, basis_sha256=basis_sha256)
 
+    def preview_revisions(self, changes):
+        """Replay proposed choices in order without transferring declarations or writing a draft."""
+        _check(isinstance(changes, dict) and changes, "provide at least one proposed choice")
+        self._require_selected_library()
+        trial = GenerationSession.from_checkpoint(
+            self._snapshot or self.definitions, self.library, self.checkpoint(),
+            knowledge_revision=self.knowledge_revision, allow_synthetic=self.library.synthetic,
+            question_vocabulary_qualification=(None if self._snapshot is not None
+                                               else self.question_vocabulary_qualification),
+            category_prompts=self.category_prompts)
+        before = set(self._active_records())
+        for key, value in changes.items():
+            _check(isinstance(key, str) and (key in self.by_id or key.startswith("category:"))
+                   and isinstance(value, str), "check accepts only attribute and category choices")
+            update = trial.revise(key, value)
+        after = set(trial._active_records())
+        retained = self.answers.keys() & trial.answers.keys()
+        analysis = update["state"]["analysis"]
+        return {"changes": dict(changes), "next_question": update["next_question"],
+                "suspended": sorted(retained & (before - after)),
+                "restored": sorted(retained & (after - before)),
+                "inactive_changes": sorted((changes.keys() & self.by_id.keys()) - after),
+                "cleared_parameters": sorted(key for key in changes if key in self.answers
+                                             and self.answers[key]["parameters"]
+                                             and self.answers[key] != trial.answers.get(key)),
+                "cleared_declarations": sorted(self.attestations),
+                "risks": analysis["risks"]}
+
     def remove(self, question_id):
         """Withdraw a recorded decision or detail, including inactive children."""
         return self._atomic_transition(self._remove_impl, question_id)

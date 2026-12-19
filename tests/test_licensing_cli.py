@@ -2475,10 +2475,12 @@ class LicensingCliTests(unittest.TestCase):
                 patch("tools.licensing_cli.load_category_prompts",
                       return_value={"synthetic": "Set use terms?"}), \
                 patch("tools.licensing_cli._read_line", side_effect=[
-                    "2", "revise category:synthetic specify", "permit", "done"]), \
-                patch("tools.licensing_cli._print_line"):
+                    "2", "check category:synthetic specify", "revise category:synthetic specify", "permit", "done"]), \
+                patch("tools.licensing_cli._print_line") as output:
             result, _ = generate_command(SimpleNamespace(root=ROOT), Namespace(
                 policy=None, answers=None, json=False, write=False, archive=None))
+        self.assertIn("Your draft is unchanged", str(output.call_args_list))
+        self.assertIn("Next [use_software]", str(output.call_args_list))
         self.assertIn('"permit"', json.dumps(result["package"]["license.json"]))
 
     def test_confirmation_filter_shows_exact_edition_finding_and_limits(self):

@@ -278,6 +278,11 @@ class InherentPermissionTests(unittest.TestCase):
                     target = "commercial_use" if answer else "category:commercial"
                     self.assertIn("Revisit " + target, " ".join(lines))
                 current.answer(question["id"], "confirm", basis_sha256=question["basis_sha256"])
+                saved = current.state()
+                preview = current.preview_revisions({"usage": "permit"})
+                self.assertEqual(preview["cleared_declarations"], ["authority"])
+                self.assertEqual(preview["next_question"]["kind"], "attestation")
+                self.assertEqual(current.state(), saved)
                 pkg = current.package()
                 self.assertIn(effect, pkg["review.json"]["risks"])
                 self.assertEqual("did not separately request" in pkg["summary.txt"], answer != "permit")
@@ -309,6 +314,25 @@ class InherentPermissionTests(unittest.TestCase):
                     "usage", "category:commercial" if omitted else "commercial_use"]))
                 self.assertIsNone(current.package()["LICENSE"])
                 self.assertEqual(before, current.state())
+
+    def test_preview_grant_revisions_preserves_original_even_when_later_change_fails(self):
+        current = self.example()
+        current.answer("category:commercial", "specify")
+        current.answer("commercial_use", "prohibit")
+        current.answer("category:warranty", "no_preference")
+        before = current.state()
+        changes = {"commercial_use": "permit", "commercial_redistribution": "no_preference"}
+        preview = current.preview_revisions(changes)
+        self.assertEqual(current.state(), before)
+        for invalid in ({}, {"attestation:authority": "confirm"},
+                        {"commercial_use": "permit", "commercial_redistribution": "invalid"}):
+            with self.assertRaises(GenerationError):
+                current.preview_revisions(invalid)
+            self.assertEqual(current.state(), before)
+        for key, value in changes.items():
+            current.revise(key, value)
+        self.assertEqual(preview["next_question"], current.next_question())
+        self.assertEqual(preview["risks"], current.analyze()["risks"])
 
     def test_independent_unsupported_choices_survive_a_grant_conflict(self):
         current = self.example()

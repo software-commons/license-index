@@ -2246,6 +2246,7 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                     "to review one against your current decisions.")
         _print_line("Use 'terms ATTRIBUTE ...' to search only those draft choices.")
         _print_line("Use 'scope' to review or replace the draft scope.")
+        _print_line("Type 'check QUESTION STATE [QUESTION STATE ...]' to try choices without changing the draft.")
         reminders = {}
         if selection is not None:
             review = session.review_selection(selection)
@@ -2341,6 +2342,27 @@ def _generate_with_knowledge(catalog, args, snapshot, provenance, selection):
                 _preview_generation(session.package())
                 return True
             try:
+                if response == "check" or response.startswith("check "):
+                    parts = response.split()[1:]
+                    require(parts and len(parts) % 2 == 0 and len(set(parts[::2])) == len(parts) // 2,
+                            "use: check QUESTION STATE [QUESTION STATE ...] with distinct questions")
+                    preview = session.preview_revisions(dict(zip(parts[::2], parts[1::2])))
+                    _print_line("Hypothetical choices only. Your draft is unchanged.")
+                    for field, label in (("suspended", "Answers set aside"), ("restored", "Answers restored"),
+                                         ("inactive_changes", "Proposed answers that would be inactive"),
+                                         ("cleared_parameters", "Answers losing entered details"),
+                                         ("cleared_declarations", "Declarations requiring fresh review")):
+                        if preview[field]:
+                            _print_line(label + ": " + _terminal_safe_text(", ".join(preview[field])))
+                    for risk in preview["risks"]:
+                        _print_line(_generation_notice(risk))
+                    pending = preview["next_question"]
+                    if pending:
+                        _print_line(f"Next [{pending['id']}]: " + _terminal_safe_text(
+                            pending.get("text") or pending.get("question") or pending["kind"]))
+                    else:
+                        _print_line("No further question. Apply any intended revisions and review the package.")
+                    return True
                 if response == "scope" or response.startswith("scope "):
                     _print_line("Current scope: " + json.dumps(session.context, sort_keys=True))
                     replacement = (_select_generation_scope(library, revising=True)
