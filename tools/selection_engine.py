@@ -635,6 +635,9 @@ class SelectionSession:
         self._score_snapshot = snapshot
         self._score_population = ()
         self._direct_scores = {}
+        self._leader_answers = {}
+        self._leader_ids = set()
+        self._leader_scores = {}
         self._progress_snapshot = snapshot
         self._answer_outcomes = {}
         self._scope_menus = {}
@@ -2037,6 +2040,42 @@ class SelectionSession:
     def next_question(self):
         return self._next_question(None)
 
+    def _leader_splits(self, choices, active, population_size):
+        """Break close question scores with evidence from a strict subset of tied leaders."""
+        if len(choices) < 2 or population_size < 3:
+            return {}
+        substantive = {key: a for key, a in active.items() if a.state != "no_preference"}
+        if not substantive:
+            return {}
+        # Skipping unrelated topics cannot rerank the same population.
+        if self._leader_answers != substantive:
+            _, leaders = self.comparison_candidates()
+            ids = {row["id"] for row in leaders}
+            if ids != self._leader_ids:
+                self._leader_scores.clear()
+                self._leader_ids = ids
+            self._leader_answers = deepcopy(substantive)
+        if not self._leader_ids or len(self._leader_ids) == population_size:
+            return {}
+        candidates = [c for c in self.snapshot.candidates if c.id in self._leader_ids]
+        splits = {}
+        for item in choices:
+            key = item["attribute_id"]
+            definition = self.definitions[key]
+            cached = self._leader_scores.get(key)
+            if cached and cached[0] is definition:
+                splits[key] = cached[1]
+                continue
+            groups = {}
+            for candidate in candidates:
+                for scope, fact in _isolated_findings(candidate.facts.get(key, ())):
+                    groups.setdefault(scope, []).append(fact)
+            probes = [SelectionAnswer(key, state, direction=_question_direction(definition))
+                      for state in definition.options if state != "no_preference"]
+            splits[key] = self._scoped_split(groups, probes)
+            self._leader_scores[key] = definition, splits[key]
+        return splits
+
     def _next_question(self, records):
         if not self.topics_first:
             applicability = self._next_applicability_question(records)
@@ -2055,6 +2094,9 @@ class SelectionSession:
             self._score_snapshot = self.snapshot
             self._score_population = population
             self._direct_scores.clear()
+            self._leader_answers.clear()
+            self._leader_ids.clear()
+            self._leader_scores.clear()
         unlock_scores = {}
 
         def score_for(identifier):
@@ -2090,7 +2132,11 @@ class SelectionSession:
         best = max(item["score"] for item in scores)
         # Comparable information values favor shorter, simpler questions.
         near = [item for item in scores if item["score"] >= 0.95 * best]
-        chosen = min(near, key=lambda item: (item["complexity"], -item["score"], item["attribute_id"]))
+        simplest = min(item["complexity"] for item in near)
+        choices = [item for item in near if item["complexity"] == simplest]
+        splits = self._leader_splits(choices, active, len(candidates))
+        chosen = min(choices, key=lambda item: (-splits.get(item["attribute_id"], 0),
+                                                -item["score"], item["attribute_id"]))
         return {**self._question_content(self.definitions[chosen["attribute_id"]]),
                 "selection_score": round(chosen["score"], 8),
                 "known_candidates": chosen["known_candidates"],

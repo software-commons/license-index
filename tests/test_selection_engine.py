@@ -2136,6 +2136,29 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(contrast["attribute_id"], "copy")
             self.assertIn("Retain notice", _format_selection(session.result()))
 
+    def test_close_questions_prefer_a_split_within_the_current_leaders(self):
+        def build(complexity=1):
+            definitions = (definition("first"), definition("alpha"), definition("beta", complexity=complexity))
+            return SelectionSession(KnowledgeSnapshot.from_fixture(definitions, [
+                {"id": key, "name": key, "facts": {"first": first, "alpha": alpha, "beta": beta}}
+                for key, first, alpha, beta in (
+                    ("a", "permit", "permit", "permit"),
+                    ("b", "permit", "permit", "prohibit"),
+                    ("c", "prohibit", "permit", "permit"),
+                    ("d", "prohibit", "prohibit", "permit"),
+                )]))
+        session = build()
+        progress = session.answer("first", "permit", strength="preference")
+        self.assertEqual(progress["candidate_count"], 4)
+        self.assertEqual(progress["next_question"]["id"], "beta")
+        with patch.object(session, "comparison_candidates", wraps=session.comparison_candidates) as rank:
+            self.assertEqual(session.next_question(), progress["next_question"])
+            rank.assert_not_called()
+        self.assertEqual(session.result()["top_evidence_tie_count"], 2)
+        self.assertEqual(session.revise("first", "prohibit")["next_question"]["id"], "alpha")
+        self.assertEqual(session.revise("first", "permit")["next_question"]["id"], "beta")
+        self.assertEqual(build(2).answer("first", "permit")["next_question"]["id"], "alpha")
+
     def test_direct_scores_follow_eligible_ids_including_same_size_revisions(self):
         snapshot = KnowledgeSnapshot.from_fixture(
             (definition("use"), definition("copy"), definition("host")), [
