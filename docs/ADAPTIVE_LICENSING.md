@@ -1181,8 +1181,25 @@ can separate candidates after confirmation. Different sets of conditions
 can distinguish an exact match from a choice that still needs review.
 The estimate discounts each extra scope dimension and the condition prompt.
 It uses the strongest single split because the user can select only one
-situation per answer. Multiple findings for an edition still contribute
-to coverage and receive full evaluation when the user answers.
+situation per answer. With multiple findings, a scoped term can contribute
+to a split only when its context rules out every sibling. Choose evaluates
+the full set when you answer.
+
+When several answers still need scope details, Choose starts with those
+that can be refined without clearing a prior applicability confirmation.
+It prioritizes questions where the same situation could produce a conflict
+for one edition and support or conditional support for another. Within
+that group, mandatory requirements come first. The estimate favors larger
+splits that require fewer remaining details. Equal scores retain interview
+order.
+
+Before asking about an answer with a prior confirmation, Choose identifies
+the affected claims. Selecting a scope or a different situation clears the
+confirmations for that answer. A previously excluded license may return,
+even if another license drops out and the count stays the same. Choose
+“I'm not sure” for a new detail or use `skip scope` when offered to keep
+those confirmations. In JSON, the question lists `clears_confirmations`
+and the exact `preserve_confirmations_option` token when this applies.
 
 This estimate affects question order only. It cannot supply a scope, confirm
 conditions, or exclude a license. Different condition sets alone do not

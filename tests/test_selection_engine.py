@@ -3266,6 +3266,36 @@ class SelectionTests(unittest.TestCase):
         session.answer_applicability("use", "activity", unsure_action)
         self.assertNotIn("activity", session.answers["use"].context)
 
+    def test_pending_scope_priority_uses_current_answers_and_exact_eligible_splits(self):
+        def scoped(state, activity="copy"):
+            return {"state": state, "applicability": {"activity": activity}}
+
+        definitions = tuple(definition(key) for key in ("common", "mixed", "split", "narrow"))
+        snapshot = KnowledgeSnapshot.from_fixture(definitions, [
+            {"id": key, "name": key, "facts": {
+                "common": scoped("permit"),
+                "mixed": scoped(state, "copy" if state == "permit" else "modify"),
+                "split": scoped(state),
+                "narrow": scoped("prohibit" if key == "a" else "permit")}}
+            for key, state in (("a", "prohibit"), ("b", "prohibit"), ("c", "permit"), ("d", "permit"))
+        ])
+        session = SelectionSession(snapshot)
+        for key in ("common", "mixed", "narrow", "split"):
+            session.answer(key, "permit", strength="mandatory")
+        before = session.checkpoint()
+        self.assertEqual(session.next_question()["attribute_id"], "split")
+        self.assertEqual(session.checkpoint(), before)
+        self.assertEqual(len(session.remaining_ids()), 4)
+        session.answer("split", "permit", strength="preference")
+        self.assertEqual(session.next_question()["attribute_id"], "narrow")
+        session.answer_applicability("narrow", "activity", "copy")
+        self.assertEqual(len(session.remaining_ids()), 3)
+        self.assertEqual(session.next_question()["attribute_id"], "split")
+        session.answer("split", "no_preference")
+        self.assertEqual(session.next_question()["attribute_id"], "common")
+        self.assertEqual(SelectionSession.from_checkpoint(snapshot, session.checkpoint()).next_question(),
+                         session.next_question())
+
     def test_shared_scope_split_prioritizes_a_question_without_assuming_the_scope(self):
         definitions = (definition("common"), definition("split"))
         snapshot = KnowledgeSnapshot.from_fixture(definitions, [

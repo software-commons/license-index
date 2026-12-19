@@ -1140,7 +1140,7 @@ class SelectionSession:
             entry = self._scope_menus.get(attribute_id)
             if entry is None or entry[:3] != (answer, excluded, skipped):
                 values = self._context_values(attribute_id, excluded_ids=excluded)
-                entry = deepcopy(answer), excluded, skipped, values
+                entry = deepcopy(answer), excluded, skipped, values, None
                 self._scope_menus[attribute_id] = entry
             values = entry[3]
             pending = [(dimension, options) for dimension, options in values.items()
@@ -1198,43 +1198,83 @@ class SelectionSession:
                              "candidate_count": progress["candidate_count"]})
         return progress
 
+    def _scope_priority(self, item):
+        """Estimate a split for this answer without choosing a situation for the user."""
+        key, answer, pending, excluded = item
+        entry = self._scope_menus[key]
+        if entry[4] is not None:
+            return entry[4]
+        counts = {}
+        dimensions = {name for name, _ in pending}
+        # A new scope would withdraw an existing confirmation or rejection.
+        # Do not use such a revision as a predicted answer.
+        if not answer.context_actions and not answer.applicability_confirmation:
+            for candidate in self.snapshot.candidates:
+                if candidate.kind != "license" or candidate.state != "active" or candidate.id in excluded:
+                    continue
+                for scope, fact in _isolated_findings(candidate.facts.get(key, ())):
+                    context = dict(scope)
+                    if (not answer.context.items() <= context.items()
+                            or not (context.keys() - answer.context.keys()) <= dimensions
+                            or context == answer.context):
+                        continue
+                    outcome = _fact_outcome(fact, dataclass_replace(answer, context=context))
+                    counts.setdefault(scope, Counter())[outcome] += 1
+        # Only one whole scope can apply. Preserve answer order on equal scores.
+        separation = max((row["conflict"] * (2 * row["supported"] + row["conditional"])
+                          / (len(scope) - len(answer.context)) for scope, row in counts.items()), default=0)
+        priority = (not bool(answer.applicability_confirmation), bool(separation),
+                    answer.strength == "mandatory", separation)
+        self._scope_menus[key] = (*entry[:4], priority)
+        return priority
+
     def _next_applicability_question(self, records=None):
-        for attribute_id, answer, pending, excluded in self._pending_scopes(records):
-            dimension, options = min(
-                pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
-                                           len(item[1]), item[0]))
-            choices = sorted(options)
-            scopes, alternatives = self._scope_choices(answer, dimension, options, pending, excluded)
-            actions = _applicability_actions(
-                self._context_values(attribute_id, ignore_context=True).get(dimension, options))
-            labels = {value: _plain_context(value) for value in choices}
-            labels.update({actions["other"]: "A different situation",
-                           actions["unsure"]: "I'm not sure"})
-            label_counts = Counter(labels.values())
-            labels = {value: (f"{label} [exact: {value}]"
-                              if label_counts[label] > 1 else label)
-                      for value, label in labels.items()}
-            # Do not withdraw an earlier rejection of particular values.
-            batch = sorted(key for key, _ in pending if key not in answer.context_actions)
-            return {
-                "id": f"{attribute_id}.context.{dimension}",
-                **({"skippable_dimensions": batch} if dimension in batch and len(batch) > 1 else {}),
-                "kind": "applicability", "attribute_id": attribute_id,
-                "dimension": dimension,
-                "question": _CONTEXT_QUESTIONS.get(
-                    dimension,
-                    f"Which {_plain_context(dimension)} does your requirement concern?"),
-                "options": choices + [actions["other"], actions["unsure"]],
-                "option_labels": labels,
-                "consequences": {
-                    actions["other"]: "The listed scoped findings may not apply to your situation.",
-                    actions["unsure"]: "These findings remain uncertain for your situation.",
-                },
-                "context_for": self.definitions[attribute_id].question,
-                **({"scope_choices": scopes} if scopes else {}),
-                **({"scope_alternatives": alternatives} if alternatives else {}),
-            }
-        return None
+        questions = list(self._pending_scopes(records))
+        if not questions:
+            return None
+        attribute_id, answer, pending, excluded = (
+            questions[0] if len(questions) == 1 else max(questions, key=self._scope_priority))
+        dimension, options = min(
+            pending, key=lambda item: (_CONTEXT_ORDER.get(item[0], 2),
+                                       len(item[1]), item[0]))
+        choices = sorted(options)
+        scopes, alternatives = self._scope_choices(answer, dimension, options, pending, excluded)
+        actions = _applicability_actions(
+            self._context_values(attribute_id, ignore_context=True).get(dimension, options))
+        labels = {value: _plain_context(value) for value in choices}
+        labels.update({actions["other"]: "A different situation",
+                       actions["unsure"]: "I'm not sure"})
+        label_counts = Counter(labels.values())
+        labels = {value: (f"{label} [exact: {value}]"
+                          if label_counts[label] > 1 else label)
+                  for value, label in labels.items()}
+        # Do not withdraw an earlier rejection of particular values.
+        batch = sorted(key for key, _ in pending if key not in answer.context_actions)
+        prior = answer.applicability_confirmation
+        warning = {}
+        if prior:
+            warning = {"clears_confirmations": [dict(item["claim"])
+                                               for item in (prior if isinstance(prior, list) else [prior])],
+                       "preserve_confirmations_option": actions["unsure"]}
+        return {
+            **warning,
+            "id": f"{attribute_id}.context.{dimension}",
+            **({"skippable_dimensions": batch} if dimension in batch and len(batch) > 1 else {}),
+            "kind": "applicability", "attribute_id": attribute_id,
+            "dimension": dimension,
+            "question": _CONTEXT_QUESTIONS.get(
+                dimension,
+                f"Which {_plain_context(dimension)} does your requirement concern?"),
+            "options": choices + [actions["other"], actions["unsure"]],
+            "option_labels": labels,
+            "consequences": {
+                actions["other"]: "The listed scoped findings may not apply to your situation.",
+                actions["unsure"]: "These findings remain uncertain for your situation.",
+            },
+            "context_for": self.definitions[attribute_id].question,
+            **({"scope_choices": scopes} if scopes else {}),
+            **({"scope_alternatives": alternatives} if alternatives else {}),
+        }
 
     def inspect_profile(self, candidate_id: str):
         """Expose every vocabulary cell for one exact canonical candidate.

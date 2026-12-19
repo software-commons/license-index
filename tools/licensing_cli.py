@@ -839,6 +839,12 @@ def _present_question(question, count, qualification, *, visible=None):
     _print_line(f"{count} candidates remain under consideration.")
     if question.get("kind") == "applicability":
         _print_line("For your earlier answer: " + question["context_for"])
+        if question.get("clears_confirmations"):
+            refs = ", ".join(f"{item['id']}@{item['revision']}" for item in question["clears_confirmations"])
+            keep = question["options"].index(question["preserve_confirmations_option"]) + 1
+            _print_line(f"Choosing a scope or a different situation clears prior confirmations for {refs}. "
+                        f"Excluded licenses may return. Choose {keep} to leave this detail uncertain "
+                        "and keep those confirmations.")
         if question.get("skippable_dimensions") and "skip scope" not in question["options"]:
             _print_line("Type 'skip scope' to leave these details uncertain for this answer only: "
                         + ", ".join(question["skippable_dimensions"]))

@@ -3001,6 +3001,34 @@ class LicensingCliTests(unittest.TestCase):
         self.assertEqual(restored.progress()["candidate_count"], 1)
         self.assertEqual(restored.revise(key, "permit")["candidate_count"], 3)
 
+    def test_scope_menu_warns_before_reopening_a_confirmed_exclusion(self):
+        key = "source_disclosure"
+        definition = AttributeDefinition(key, "sample", "Require source?", 1,
+                                         ("require", "explicit_absence", "no_preference"))
+        ref = {"kind": "claim", "id": "binary-duty", "revision": 1}
+        fact = AttributeFact("require", conditions=("Supply a copy to a customer.",),
+                             applicability={"activity": "binary-distribution"}, claim=ref,
+                             projection={"source_predicate": "source-disclosure"})
+        other = replace(fact, applicability={"activity": "source-distribution"},
+                        claim=dict(ref, id="source-duty"))
+        snapshot = KnowledgeSnapshot(REVISION, (definition,), (
+            LicenseCandidate("a", "Example", "1", (), {key: (fact,)}),
+            LicenseCandidate("b", "Other", "1", (), {key: (other,)})), "synthetic")
+        confirmation = {"claim": ref, "context": {"activity": "binary-distribution"},
+                        "conditions": list(fact.conditions), "confirmed": True}
+        for value, remaining in ((None, {"b"}), ("source-distribution", {"a"}), ("other", {"a", "b"})):
+            session = SelectionSession(snapshot)
+            session.answer(key, "explicit_absence", strength="mandatory",
+                           applicability_confirmation=confirmation)
+            q = session.next_question()
+            self.assertEqual(q["clears_confirmations"], [ref])
+            keep = q["options"].index(q["preserve_confirmations_option"]) + 1
+            with patch("tools.licensing_cli._print_line") as lines:
+                _present_question(q, 1, "synthetic")
+            self.assertIn(f"binary-duty@1. Excluded licenses may return. Choose {keep}", str(lines.call_args_list))
+            session.answer_applicability(key, "activity", value)
+            self.assertEqual(set(session.remaining_ids()), remaining)
+
     def test_mandatory_omission_can_confirm_a_duty_for_one_distribution_route(self):
         from tools.licensing_cli import _review_opposing_terms
         key = "source_disclosure"
