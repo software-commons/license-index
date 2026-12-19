@@ -6,7 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tools.index import execute, parser
-from tools.licensing_cli import _comparison_passages, _legal_view
+from tools.licensing_cli import _comparison_passages, _legal_view, _pair_summary
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import Catalog, DataError, ROOT, encode
 from tools.selection_engine import SelectionSession
@@ -94,6 +94,34 @@ class CompareTests(TestCase):
         pair["left"]["compared_as"] = "edition"
         _comparison_passages(catalog, pair)
         self.assertTrue(all(not r["legal"]["right"]["passages"] for r in pair["rows"]))
+
+    def test_same_condition_with_identifier_substitution_only_is_hidden_in_summary(self):
+        def compare(extra):
+            snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+                {"id": key, "name": "Edition " + key, "identifiers": [key + "-1.0"],
+                 "facts": {"terms": {"state": "permit", "conditions": [
+                     "Under " + key + "-1.0 with notice" + (extra if key == "b" else "")]}}}
+                for key in ("a", "b")])
+            return SelectionSession(snapshot).compare_profiles("a", "b")
+        pair = compare("")
+        self.assertNotIn("terms?", _pair_summary(pair))
+        self.assertIn("Under b-1.0 with notice", _pair_summary(pair, detailed=True))
+        self.assertIn("terms?", _pair_summary(compare(" and attribution")))
+
+    def test_summary_groups_repeated_extra_conditions_and_preserves_direction(self):
+        snapshot = KnowledgeSnapshot.from_fixture(self.snapshot.definitions, [
+            {"id": key, "name": "Edition " + key, "identifiers": [key + "-1.0"],
+             "facts": {attr: {"state": "permit", "conditions": [
+                 "Under " + key + "-1.0 with notice", *extra]} for attr in ("use", "terms")}}
+            for key, extra in (("a", []), ("b", ["Get permission for endorsements."]))])
+        session = SelectionSession(snapshot)
+        for a, b in (("a", "b"), ("b", "a")):
+            pair = session.compare_profiles(a, b)
+            text = _pair_summary(pair)
+            self.assertEqual(text.count("Get permission for endorsements."), 1)
+            self.assertIn("Additional recorded condition for Edition b", text)
+            self.assertNotIn("with notice", text)
+            self.assertIn("with notice", _pair_summary(pair, detailed=True))
 
     def test_remaining_pair_reflects_preferences_and_exclusions(self):
         with patch("tools.licensing_cli.load_knowledge", return_value=(self.snapshot, {})):

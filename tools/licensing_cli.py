@@ -1291,6 +1291,8 @@ def _contrast_priority(row):
     if bool(a - missing) != bool(b - missing):
         if (a | b) & {"not_addressed", "explicit_absence"}:
             return 0
+        if "partial-coverage" in pa | pb:
+            return 1
         if "documented" in (a | b):
             return 4
         return 2
@@ -1301,6 +1303,48 @@ def _contrast_priority(row):
     if pa != pb:
         return 3
     return 4
+
+
+def _edition_words(pair, side, value):
+    labels = pair[side]["identifiers"]
+    if len(labels) != 1 or not labels[0]:
+        return (value,)
+    token = r"(?<![\w.+-])" + re.escape(labels[0]) + r"(?![\w.+-])"
+    return tuple(re.split(token, value))
+
+
+def _extra_conditions(pair, row):
+    """Find a strict superset of documented conditions for a single aligned observation."""
+    if row.get("comparison") != "different_conditions":
+        return None
+    conditions = {}
+    for side in ("left", "right"):
+        facts = row[side]["facts"]
+        if len(facts) != 1:
+            return None
+        conditions[side] = {_edition_words(pair, side, value): value for value in facts[0]["conditions"]}
+    for more, less in (("left", "right"), ("right", "left")):
+        if conditions[less] and conditions[more].keys() > conditions[less].keys():
+            return more, [value for words, value in conditions[more].items() if words not in conditions[less]]
+    return None
+
+
+def _only_edition_labels(pair, row):
+    """Suppress repeated wording only in the overview. Preserve both exact records."""
+    if row.get("comparison") not in {"different_conditions", "different_statements_or_limits"}:
+        return False
+    values = []
+    for side in ("left", "right"):
+        labels = pair[side]["identifiers"]
+        facts = row[side]["facts"]
+        if len(labels) != 1 or not labels[0] or len(facts) != 1:
+            return False
+        fact = facts[0]
+        values.append((fact["state"], fact.get("projection", {}).get("source_predicate"),
+                       _edition_words(pair, side, fact["statement"]),
+                       [_edition_words(pair, side, value) for value in fact["limitations"]],
+                       [_edition_words(pair, side, value) for value in fact["conditions"]]))
+    return values[0] == values[1]
 
 
 def _edition_id(session, identifier):
@@ -1374,6 +1418,7 @@ def _pair_summary(pair, *, detailed=False):
     shown = 0
     gaps = 0
     omitted = 0
+    grouped = {}
     for row in rows:
         key, kind = row["attribute_id"], row["classification"]
         if kind in {"equivalent_findings", "same_provisional_description"}:
@@ -1383,12 +1428,25 @@ def _pair_summary(pair, *, detailed=False):
             gaps += 1
         if not detailed and (shown >= 3
                              or row.get("comparison") == "candidate_name_only_in_wording"
+                             or _only_edition_labels(pair, row)
                              or _contrast_priority(row) == 5):
             omitted += 1
             continue
-        shown += 1
         topic = _COMPARISON_TOPICS.get(key, row.get("question", key.replace("_", " ")))
         relevance = "" if row["relevance"] == "other" else " · " + row["relevance"]
+        extra = None if detailed else _extra_conditions(pair, row)
+        if extra:
+            side, conditions = extra
+            signature = (side, tuple(conditions), relevance)
+            if signature not in grouped:
+                shown += 1
+                grouped[signature] = [f"\nAdditional recorded condition for {pair[side]['name']}{relevance}",
+                                      *(f"  {value}" for value in conditions)]
+            claims = [(row[s]["facts"][0].get("claim") or {}) for s in ("left", "right")]
+            refs = ", ".join(f"{c['id']}@{c['revision']}" for c in claims if c)
+            grouped[signature].append(f"  {key.replace('_', ' ')}" + (f" ({refs})" if refs else ""))
+            continue
+        shown += 1
         lines.append(f"\n{topic} [{kind.replace('_', ' ')}{relevance}]")
         for side in ("left", "right"):
             name = pair[side]["name"]
@@ -1407,6 +1465,8 @@ def _pair_summary(pair, *, detailed=False):
                 else:
                     lines.append(f"  {name} [{fact['state']}] {fact['statement']} "
                                  f"({claim.get('id', 'unbound')}@{claim.get('revision', '?')})")
+    for group in grouped.values():
+        lines.extend(group)
     if not detailed and shown and not provisional:
         lines.append("Check --detailed for exact scope, conditions and limits.")
     if not shown:
