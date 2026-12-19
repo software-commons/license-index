@@ -730,6 +730,9 @@ class GenerationSession:
             return self._question(definition)
         composition = self._compose(decisions)
         for item in composition["unsupported"]:
+            if item.get("kind") == "unresolved-rule-context":
+                # Rule scope is checked before any remaining text fields.
+                break
             missing = item.get("variables", ())
             if missing:
                 name = missing[0]
@@ -773,6 +776,9 @@ class GenerationSession:
                 if independent:
                     reason += " Other choices also lack supported wording. Review them separately."
             targets = self._revision_targets(sorted(choices))
+            for item in unsupported:
+                if item.get("kind") == "unresolved-rule-context":
+                    targets.extend(self._revision_targets(item.get("question_ids", ())))
             details = []
             if not effects:
                 linked = set()
@@ -1194,8 +1200,12 @@ class GenerationSession:
                 "reason": (f"Selected composition rule {rule['id']} needs context for "
                            + ", ".join(rule["missing_context"]) + "."),
             })
+        rejected = next((item for item in composition["unsupported"]
+                         if item.get("kind") == "rejected-sequence"), None)
+        if rejected:
+            composition["unsupported"].remove(rejected)
         composition["unsupported"][:0] = unresolved_rules
-        if composition["text"] is None:
+        if composition["text"] is None and not rejected:
             unused = {name for item in composition["unsupported"]
                       for name in item.get("unused_parameters", ())}
             for identifier, record in self._active_records().items():
@@ -1210,8 +1220,9 @@ class GenerationSession:
                         })
             return composition
         rendered_ids = [clause["id"] for clause in composition["clauses"]]
+        selected_ids = rejected["clause_ids"] if rejected else rendered_ids
         package_rules, unresolved_packages, uncovered_members = self.library.package_profile_rules(
-            rendered_ids, context=self.context)
+            selected_ids, context=self.context)
         if uncovered_members:
             composition["unsupported"].append({
                 "kind": "unmatched-package-profile", "clause_ids": uncovered_members,
@@ -1225,14 +1236,19 @@ class GenerationSession:
                            + ", ".join(rule["missing_context"]) + ".")})
         for rule in package_rules:
             allowed = [rule["member_clause_ids"], *rule.get("package_extensions", ())]
-            if not any(rendered_ids == list(sequence) for sequence in allowed):
+            if not any(selected_ids == list(sequence) for sequence in allowed):
                 composition["unsupported"].append({
                     "kind": "incomplete-package-profile", "rule_id": rule["id"],
                     "required_clause_ids": list(rule["member_clause_ids"]),
                     "rendered_clause_ids": rendered_ids,
-                    **self._package_guidance(rule, rendered_ids, constraints),
+                    **({"candidate_clause_ids": selected_ids} if rejected else {}),
+                    **self._package_guidance(rule, selected_ids, constraints),
                     "reason": rule["message"],
                 })
+        if rejected:
+            if not composition["unsupported"]:
+                composition["unsupported"].append(rejected)
+            return composition
         # A caller-supplied dimension cannot silently disappear from the
         # composed text's selected evidence. The software material default is
         # intrinsic to this generator; every other supplied dimension needs

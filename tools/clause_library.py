@@ -1442,12 +1442,8 @@ class ClauseLibrary:
             return {"text": None, "clauses": [],
                     "unsupported": [{"reason": "Qualified clause search depth limit reached; narrow the specification."}],
                     "conflicts": []}
-        missing_variables_seen = set()
         unused_parameters_seen = set()
-        invalid_variables_seen = set()
-
-        package_missing = set()
-        package_invalid = set()
+        field_errors = None
 
         def closure(initial, *, exact_package=False):
             expanded = set(initial)
@@ -1475,24 +1471,32 @@ class ClauseLibrary:
             if any(set(self.clauses[identifier]["excludes"]) & expanded
                    for identifier in expanded):
                 return None
+            return frozenset(expanded)
+
+        def ready(expanded):
+            # Only a complete, allowed sequence can justify asking the author
+            # for identifying fields. Never combine fields from competing paths.
+            nonlocal field_errors
             missing = {variable for identifier in expanded
                        for variable in self.clauses[identifier]["variables"]
                        if variable not in variables}
-            if missing:
-                (package_missing if exact_package else missing_variables_seen).update(missing)
-                return None
-            invalid = False
+            invalid = set()
             for identifier in sorted(expanded):
                 for name in sorted(self.clauses[identifier]["variables"]):
+                    if name in missing:
+                        continue
                     try:
                         self.validate_variable(name, variables[name],
                                                context=context, clause_ids={identifier})
                     except ClauseError:
-                        (package_invalid if exact_package else invalid_variables_seen).add(name)
-                        invalid = True
-            if invalid:
-                return None
-            return frozenset(expanded)
+                        invalid.add(name)
+            if not missing and not invalid:
+                return True
+            # Prefer retaining supplied values, then asking fewer questions.
+            cost = (len(invalid), len(missing))
+            if field_errors is None or cost < field_errors[0]:
+                field_errors = cost, missing, invalid
+            return False
 
         failed = set()
         visits = 0
@@ -1545,7 +1549,10 @@ class ClauseLibrary:
                 matched, pending, uncovered = self.package_profile_rules(selected, context=context)
                 if not pending and not uncovered:
                     if accepts_sequence(matched, selected):
-                        return selected
+                        if ready(selected):
+                            return selected
+                        failed.add(selected)
+                        return None
                     # Two required units may express the same choice. Covering
                     # every decision can therefore leave a package incomplete.
                     # Add only mandatory members, never optional extensions.
@@ -1555,7 +1562,7 @@ class ClauseLibrary:
                         rules, unresolved, missing = self.package_profile_rules(core, context=context)
                         if not unresolved and not missing and accepts_sequence(rules, core):
                             expanded = closure(core, exact_package=True)
-                            if expanded is not None:
+                            if expanded is not None and ready(expanded):
                                 return expanded
                 if rejected_sequence is None:
                     rejected_sequence = selected
@@ -1575,31 +1582,23 @@ class ClauseLibrary:
             return None
 
         expanded = search(frozenset())
-        # Prefer an otherwise complete package's actionable field errors
-        # over the generic explanation for a partial sequence.
-        if package_missing or package_invalid:
-            rejected_sequence = None
-            missing_variables_seen = package_missing
-            invalid_variables_seen = package_invalid
-        # Keep the first rejected set only to explain the package rule in
-        # GenerationSession. The session checks it again before any release.
-        if expanded is None and not exhausted:
-            expanded = rejected_sequence
         if expanded is None:
             if exhausted:
                 return {"text": None, "clauses": [],
                         "unsupported": [{"reason": "Qualified clause search limit reached; narrow the specification."}],
                         "conflicts": []}
-            if missing_variables_seen:
+            if field_errors is not None:
+                _, missing, invalid = field_errors
                 return {"text": None, "clauses": [],
-                        "unsupported": [{"variables": sorted(missing_variables_seen),
-                                         "reason": "Required license text fields have not been supplied."}],
+                        "unsupported": [{"variables": sorted(invalid or missing),
+                                         "reason": ("No compatible qualified clause accepts the supplied value in this scope."
+                                                    if invalid else "Required license text fields have not been supplied.")}],
                         "conflicts": []}
-            if invalid_variables_seen:
-                return {"text": None, "clauses": [],
-                        "unsupported": [{"variables": sorted(invalid_variables_seen),
-                                         "reason": "No compatible qualified clause accepts the supplied value in this scope."}],
-                        "conflicts": []}
+            if rejected_sequence is not None:
+                order = sorted(rejected_sequence, key=lambda key: (self.clauses[key]["order"], key))
+                return {"text": None, "clauses": [], "conflicts": [],
+                        "unsupported": [{"kind": "rejected-sequence", "clause_ids": order,
+                                         "reason": "The selected clauses lack a matching package profile."}]}
             if unused_parameters_seen:
                 return {"text": None, "clauses": [],
                         "unsupported": [{"unused_parameters": sorted(unused_parameters_seen),

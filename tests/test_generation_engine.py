@@ -2424,6 +2424,33 @@ class PackageProfileTests(unittest.TestCase):
         partial.answer("use", "permit")
         partial.answer("category:warranty", "no_preference")
         partial.answer("category:distribution", "no_preference")
+        named = clause("grant", "Synthetic grant by {{OWNER}}.", [("use", "permit")], order=1)
+        named["variables"] = ["OWNER"]
+        scoped = ClauseLibrary({**data, "clauses": [named, *clauses[1:]]},
+                               selected_claims=SELECTED, synthetic=True)
+        guarded = GenerationSession(definitions, scoped, knowledge_revision=REVISION, allow_synthetic=True)
+        guarded.answer("category:usage", "specify")
+        guarded.answer("use", "permit")
+        guarded.answer("category:warranty", "no_preference")
+        guarded.answer("category:distribution", "no_preference")
+        self.assertEqual(guarded.next_question()["kind"], "unsupported")
+        self.assertEqual(guarded.next_question()["question_ids"], ["category:distribution", "category:warranty"])
+        refused = guarded.package()
+        self.assertIsNone(refused["LICENSE"])
+        self.assertEqual(refused["provenance.json"]["clauses"], [])
+        self.assertEqual(refused["review.json"]["unsupported_provisions"][0]["candidate_clause_ids"], ["grant"])
+        for category, key in (("warranty", "warranty"), ("distribution", "coverage")):
+            guarded.revise("category:" + category, "specify")
+            guarded.answer(key, "require")
+        self.assertEqual(guarded.next_question()["id"], "variable:OWNER")
+        with patch.object(scoped, "unresolved_rules", return_value=[{
+                "id": "review", "missing_context": ["jurisdiction"], "question_ids": ["use"]}]):
+            blocked = guarded.next_question()
+            self.assertEqual(blocked["kind"], "unsupported")
+            self.assertEqual(blocked["missing_context"], ["jurisdiction"])
+            self.assertEqual(blocked["question_ids"], ["use"])
+        guarded.answer("variable:OWNER", "Author")
+        self.assertIn("Synthetic grant by Author.", guarded.package()["LICENSE"])
         preview = partial.package()
         self.assertEqual(preview["status"], "unsupported")
         self.assertIsNone(preview["LICENSE"])
@@ -2474,6 +2501,19 @@ class PackageProfileTests(unittest.TestCase):
 
 
 class ClauseTests(unittest.TestCase):
+    def test_missing_fields_describe_one_compatible_path_only(self):
+        one = clause("single", "Grant by {{OWNER}}.", [("usage", "permit")], order=2)
+        one["variables"] = ["OWNER"]
+        two = clause("double", "{{FIRST}} and {{SECOND}}.", [("usage", "permit")], order=1)
+        two["variables"] = ["FIRST", "SECOND"]
+        catalog = ClauseLibrary({"schema_version": "1.0.0", "knowledge_revision": REVISION,
+                                 "clauses": [two, one], "rules": []},
+                                selected_claims=SELECTED, synthetic=True)
+        choice = {"usage": "permit"}
+        self.assertEqual(catalog.compose(choice)["unsupported"][0]["variables"], ["OWNER"])
+        self.assertEqual(catalog.compose(choice, variables={"OWNER": "Sam"})["text"], "Grant by Sam.\n")
+        self.assertEqual(catalog.compose(choice, variables={"FIRST": "A", "SECOND": "B"})["text"], "A and B.\n")
+
     def test_clause_and_rule_fingerprint_inputs_require_arrays(self):
         record = clause("array-binding", "{{COMMERCIAL_USE_THRESHOLD}} synthetic units.",
                         [("commercial_use", "conditional")], requires=["usage-grant"])

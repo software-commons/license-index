@@ -651,6 +651,13 @@ with no established grant or duty direction.
 
 ### Find existing terms while drafting
 
+Generate checks the selected clause sequence before asking for text fields
+such as the offeror name and covered files. If a required unit is missing,
+review the linked choices first. When several qualified sequences would
+work, the field prompt describes one sequence at a time. Generate keeps
+valid supplied values where possible and then favors fewer missing fields.
+An incomplete sequence cannot produce a license.
+
 Generate searches the active license profiles for the same recorded choices as your draft.
 For example, after allowing commercial use and modification, inspect an edition where both
 questions have a single finding with the same label. Results are alphabetical. A tied
