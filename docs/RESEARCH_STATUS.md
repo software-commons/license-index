@@ -2,6 +2,11 @@
 
 **Corrected normalization candidate.** The [local report](../sces/releases/adaptive-direct-corrected-0-2-76/qualification.json) selects 2,082 claims. Retain all 2,019 selected predecessor claims and add 63 scoped findings at 4f96c633deb221bf2bd2683cd1b7658eef040ced. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
 
+The corrected 0.2.76 checkpoint adds 63 scoped findings. Its offline projection
+populates 17 of 17,344 cells across 542 licenses and 32 questions. Multiple
+findings can address the same question. A populated cell can still contain
+conditions or unresolved evidence. Later mapping additions are counted separately.
+
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
 The [offline path proof](../research/qualification/held-adaptive-0-2-72/ORIGINS.md) verifies the five historical bindings.
