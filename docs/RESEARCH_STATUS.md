@@ -1,6 +1,6 @@
 # Research status
 
-**Corrected normalization candidate.** The [local report](../sces/releases/adaptive-direct-corrected-0-2-76/qualification.json) selects 2,082 claims. Retain all 2,019 selected predecessor claims and add 63 scoped findings at 4f96c633deb221bf2bd2683cd1b7658eef040ced. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
+**Corrected normalization candidate.** The [local report](../sces/releases/adaptive-normalization-corrected-0-2-78/qualification.json) selects 2,147 claims. Retain all 2,082 selected predecessor claims and add 65 scoped findings at 5da575d00d0196c8cf8a38c23e4d1fa9c389982b. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
 
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.

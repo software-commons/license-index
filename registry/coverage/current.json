@@ -99,7 +99,7 @@
       "recorded_claim_revisions": 3347,
       "recorded_independently_reviewed_claims": 2283,
       "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2082,
+      "selected_claims": 2147,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-11-25",
-  "method": "Reconcile the additional mapping records against the retained discovery census without activating new mappings.",
+  "method": "Reconcile the retained discovery census with this source-pinned normalization checkpoint. Preserve previous coverage snapshots and claim dispositions.",
   "predecessor": {
-    "commit": "ad661bb702c9a6f2d0aeed9b71e965b5f857ba21",
-    "sha256": "aeed48f34b8dd1a8ba8e884b4eb158a186222cbae55f5d69ebc2ffe1999b7193",
-    "snapshot": "registry/coverage/snapshots/2026-12-19-adaptive-direct-corrected-0-2-76.json"
+    "commit": "7ed73d9867a0d40c28c55642162fce2549144777",
+    "sha256": "c63ca9e144422fb2c961a9a1b297d4c7b33510df740ca097afcdfe31d1b4c0b5",
+    "snapshot": "registry/coverage/snapshots/2026-12-19-reviewed-normalization-inputs.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -263,10 +263,11 @@
       "Record independently reviewed GPL-3.0 contributor-patent and OpenLDAP 2.8 source-notice attribute claims without selecting either. Preserve the 2,019-claim 0.2.71 release, all 792 accepted entities, 840 candidate dispositions, and 371 provisional explanations.",
       "Keep the 2,019 selected registry claims and their exact predicate definitions. Register reviewed direct findings without activating new claims, attribute mappings or clause records.",
       "Retain all 2,019 selected predecessor claims and add 63 scoped findings at 4f96c633deb221bf2bd2683cd1b7658eef040ced. No reusable clause, compatibility rule or license equivalence is selected.",
-      "Record the mapping research under the extended predicate definitions. Keep the 2,082 direct selection unchanged until the successor report is verified."
+      "Record the mapping research under the extended predicate definitions. Keep the 2,082 direct selection unchanged until the successor report is verified.",
+      "Retain all 2,082 selected predecessor claims and add 65 scoped findings at 5da575d00d0196c8cf8a38c23e4d1fa9c389982b. No reusable clause, compatibility rule or license equivalence is selected."
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-19-reviewed-normalization-inputs.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-19-adaptive-normalization-corrected-0-2-78.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
