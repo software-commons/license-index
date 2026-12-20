@@ -4,10 +4,9 @@
   "title": "License Index qualified snapshot consistency manifest",
   "description": "Contract for licensing/qualified-snapshot-manifest-v1.json. Self-recorded digests do not authenticate a distribution without an external pinned source.",
   "type": "object",
-  "required": ["qualification_report", "schema_version", "status", "release", "source_commit", "sha256", "definitions_sha256", "bindings_sha256", "selected_claims_sha256", "qualified_entities_sha256", "clauses_sha256"],
+  "required": ["schema_version", "status", "release", "source_commit", "sha256", "definitions_sha256", "bindings_sha256", "selected_claims_sha256", "qualified_entities_sha256", "clauses_sha256"],
   "additionalProperties": false,
   "properties": {
-    "qualification_report": {"type": "object"},
     "schema_version": {"const": "1.0.0"},
     "status": {"const": "checked-development-projection"},
     "release": {"type": "string", "minLength": 1},

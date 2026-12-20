@@ -12,7 +12,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.li_install import InstallError
-from tools.qualification import POLICY_DIGEST
+from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _canonical
 from tools.records import DataError, encode
 from tools.stage_release import stage, stage_pair
 from tools.stage_reproduce import main as reproduce
@@ -72,6 +72,44 @@ class ReleaseStageTests(unittest.TestCase):
     def git(self, *arguments):
         return subprocess.run(["git", "-C", str(self.root), *arguments], check=True,
                               capture_output=True, text=True).stdout
+
+    def test_numbered_payloads_round_trip_only_with_the_matching_policy(self):
+        self.payload.unlink()
+        second = {"kind": "claim", "id": "second", "revision": 1}
+        self.claims.append({"claim": second, "dependencies": []})
+        self.report["claims"].append(second)
+        self.report["coverage"]["selected"] = 2
+        self.report["artifacts"] = []
+        parts = {}
+        for number, row in enumerate(self.claims, 1):
+            name = f"claims-{number:04d}.json"
+            data = parts[name] = _canonical([row])
+            path = f"{self.stem}/{name}"
+            (self.root / path).write_bytes(data)
+            self.report["artifacts"].append({"path": path, "sha256": sha256(data).hexdigest()})
+        self.report["policy_sha256"] = PROPOSED_PARTS_POLICY
+        self.report_file.write_bytes(encode(self.report))
+        self.git("add", "sces")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic multipart candidate")
+        with self.assertRaisesRegex(DataError, "policy pin"):
+            stage(self.catalog, self.root, self.output, base=self.base)
+        self.assertFalse(self.output.exists())
+        with (patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.stage_release.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.verify_release.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification._CLAIM_PART_BYTES", max(map(len, parts.values())))):
+            request = stage(self.catalog, self.root, self.output, base=self.base)
+            with ZipFile(self.output) as archive:
+                self.assertEqual(set(archive.namelist()), {*parts, "SHA256SUMS", "qualification.json",
+                                                          "sces-contracts.schema.json"})
+                for name, data in parts.items():
+                    self.assertEqual(archive.read(name), data)
+            raw = encode(request)
+            checked = verify(raw, sha256(raw).hexdigest(), archive_path=self.output)
+            self.assertEqual(checked["selected_claims"], 2)
+        with self.assertRaisesRegex(DataError, "policy pin"):
+            verify(raw, sha256(raw).hexdigest(), archive_path=self.output)
 
     def test_two_replicas_match_standalone_staging_after_one_qualification(self):
         first = self.root / "first" / "candidate.zip"

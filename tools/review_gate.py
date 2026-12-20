@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import suppress
+from contextlib import ExitStack, suppress
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from hashlib import file_digest, sha256
+from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -28,11 +29,15 @@ from uuid import UUID, uuid4
 from .records import DataError, NoRedirects, decode, encode, require
 from .review_authorization import validate_control_authorization
 from .review_evidence import capture_selected_evidence
+from .review_payload import (
+    capture_history, check_staging_capacity,
+    EVIDENCE_PROOF_BATCH, MAX_TRACE_BYTES, patch_body_inspected, payload_digest, payload_view, reviewer_files, write_payload,
+)
 from .review_protection import commissioning_policy, observed_approval
-from .review_queue import capture_queue_observation, capture_queue_target
+from .review_queue import capture_admission_observation, capture_queue_observation, capture_queue_target
 from .review_snapshot import (
     BASE_REF, REPOSITORY, GitHub, capture_admission_head, capture_candidate_patch, capture_candidate_tree,
-    capture_control_paths, capture_diff,
+    AdmissionHead, capture_control_paths, capture_diff, linear_head_tree,
     token_is_target_only,
 )
 
@@ -59,10 +64,8 @@ REVIEWER_ENV = {
     "APPDATA", "CODEX_HOME", "COMSPEC", "HOME", "LANG", "LC_ALL", "LOCALAPPDATA", "PATH", "PATHEXT",
     "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "USERPROFILE", "WINDIR",
 }
-MAX_TRACE_BYTES = 32 * 1024 * 1024
 MAX_REVIEW_STDERR_BYTES = 1024 * 1024
 REVIEW_TIMEOUT = 1800
-EVIDENCE_PROOF_BATCH = 128
 APP_TOKEN = re.compile(r"ghs_[A-Za-z0-9._-]{36,}")
 RUNTIME_KEYS = {"audit_dir", "codex", "codex_sha256", "model", "reviewer_uid", "reviewer_gid", "reviewer_home"}
 
@@ -91,6 +94,8 @@ LOCAL_REVIEW_ITEM_TYPES = {"agent_message", "command_execution", "reasoning", "t
 PROTECTED_POLICY_ROOT = Path("/opt/software-commons-review/license-review-policy-v1")
 PROTECTED_HISTORY_ROOT = Path("/opt/software-commons-review/license-review-history-v1")
 MAX_HISTORY_BYTES = 16 * 1024 * 1024
+# Only for non-issuing streamed inspection and rehearsal.
+_MAX_INSPECTION_HISTORY_BYTES = 512 * 1024 * 1024
 REVIEW_HISTORY_NAME = "review-history.zip"
 _COVERAGE_PATCH_PATH = re.compile(rb'^diff --git "?a/registry/coverage/snapshots/', re.MULTILINE)
 PROTECTED_POLICY_MANIFEST_SHA256 = "433c2892c3702dcf885e74910c17b3b94d82f2b4a09cf32345a6b21c0529c1b0"
@@ -98,7 +103,7 @@ PROTECTED_POLICY_MANIFEST_SHA256 = "433c2892c3702dcf885e74910c17b3b94d82f2b4a09c
 
 def save(path, data):
     with path.open("xb") as file:
-        file.write(data)
+        write_payload(file, data)
 
 
 def valid_execution(value):
@@ -114,30 +119,8 @@ def evidence_proofs(inspection_token, files, *, label="sces-proof"):
     token = inspection_token.encode("ascii")
     for start in range(0, len(names), EVIDENCE_PROOF_BATCH):
         batch = names[start:start + EVIDENCE_PROOF_BATCH]
-        entries = "".join(f"{name} {sha256(token + files[name]).hexdigest()}\n" for name in batch)
+        entries = "".join(f"{name} {payload_digest(files[name], token)}\n" for name in batch)
         yield f"{label} {start // EVIDENCE_PROOF_BATCH} {sha256(entries.encode('ascii')).hexdigest()}"
-
-
-def patch_body_lines(diff):
-    """Choose verifiable body records without normalizing Git patch bytes."""
-    text, binary, metadata = set(), set(), set()
-    section = "metadata"
-    for line in diff.split(b"\n"):
-        if line.startswith(b"diff --git "):
-            section = "metadata"
-        elif line.startswith(b"@@ "):
-            section = "text"
-        elif line == b"GIT binary patch":
-            section = "binary"
-        elif section == "text" and line.startswith((b"+", b"-")):
-            text.add(line)
-        elif section == "binary" and line and not line.startswith((b"literal ", b"delta ")):
-            binary.add(line)
-        elif section == "metadata" and line.startswith(
-                (b"old mode ", b"new mode ", b"new file mode ", b"deleted file mode ")):
-            metadata.add(line)
-    changed = {line for line in text if line[1:].strip()}
-    return changed or text or binary or metadata
 
 
 def bound_review_verdict_fields(binding):
@@ -181,10 +164,9 @@ def review_result(trace, binding, inspection_token, diff, evidence_files=None, *
     commands = [item for item in items[:final_position] if item["type"] == "command_execution"
                 and item.get("status") == "completed" and type(item.get("exit_code")) is int and item["exit_code"] == 0]
     inspections = [item.get("aggregated_output", "") for item in commands if "review.diff" in item.get("command", "")]
-    witness = sha256(inspection_token.encode("ascii") + diff).hexdigest()
-    patch_lines = patch_body_lines(diff)
+    witness = payload_digest(diff, inspection_token.encode("ascii"))
     require(any(witness in output.casefold() for output in inspections)
-            and any(not patch_lines.isdisjoint(output.encode("utf-8").split(b"\n")) for output in inspections),
+            and patch_body_inspected(diff, inspections),
             "review trace lacks a successful exact-byte proof and patch body inspection")
     if bound_fields:
         observed = {line for item in commands if "review-input.json" in item.get("command", "")
@@ -282,7 +264,7 @@ def load_review_policy():
     return raw, manifest, files
 
 
-def load_review_history(base, head):
+def load_review_history(base, head, *, inspection=None):
     """Read a protected, independently collected exact Git object archive."""
     require(all(re.fullmatch(r"[0-9a-f]{40}", oid) for oid in (base, head)), "invalid review history ancestry")
     receipt_path = PROTECTED_HISTORY_ROOT / f"{head}.json"
@@ -296,9 +278,14 @@ def load_review_history(base, head):
             and receipt["base"] == base and receipt["head"] == head,
             "protected review history receipt does not match the exact candidate ancestry")
     size = receipt["bytes"]
-    require(type(size) is int and 0 < size <= MAX_HISTORY_BYTES, "invalid protected review history archive size")
+    ceiling = MAX_HISTORY_BYTES if inspection is None else _MAX_INSPECTION_HISTORY_BYTES
+    require(type(size) is int and 0 < size <= ceiling, "invalid protected review history archive size")
     path = PROTECTED_HISTORY_ROOT / f"{head}.zip"
     protected_path(path, directory=False)
+    if inspection is not None:
+        stack, directory = inspection
+        archive = stack.enter_context(capture_history(path, size, receipt["sha256"], directory=directory))
+        return raw, receipt, {REVIEW_HISTORY_NAME: archive}
     with path.open("rb") as source:
         content = source.read(size + 1)
     require(len(content) == size and sha256(content).hexdigest() == receipt["sha256"],
@@ -459,7 +446,7 @@ def require_queue_rules(github, app_id, *, policy):
     return approval
 
 
-def create_check(snapshot, app_id, token, decision, publisher, verify_fresh, *, admission=False):
+def create_check(snapshot, app_id, token, decision, publisher, verify_fresh, *, admission=False, prepare_admission=None):
     require(type(app_id) is int and app_id > 0 and app_id != ACTIONS_APP_ID and APP_TOKEN.fullmatch(token),
             "expected a dedicated GitHub App installation token")
     require(token_is_target_only(GitHub(token), snapshot.repository_id, REPOSITORY),
@@ -473,7 +460,13 @@ def create_check(snapshot, app_id, token, decision, publisher, verify_fresh, *, 
     verify_issued_check(pending, target, app_id, decision_digest, "in_progress")
     check_id = pending.get("id")
     require(type(check_id) is int and check_id > 0, "GitHub returned an invalid review check ID")
-    verify_fresh()
+    if prepare_admission is not None:
+        require(admission, "admission index requires an admission check")
+        prepare_admission(check_id, decision_digest)
+    if decision.get("binding", {}).get("trial_capture") == "bounded-stream-v1":
+        verify_fresh(pending=(check_id, decision_digest))
+    else:
+        verify_fresh()
     result = publisher(token, {
         "status": "completed", "conclusion": "success",
         "output": {
@@ -546,6 +539,101 @@ def passing_checks(github, snapshot, target, app_id):
     return sorted(passing, key=lambda row: row["id"])
 
 
+_ADMISSION_INDEX_BYTES = 16 * 1024
+
+
+def _admission_scope(pull, binding):
+    return {**asdict(pull), "repository": REPOSITORY, "base_ref": BASE_REF,
+            "trial_capture": "bounded-stream-v1", "phase": "queue-admission",
+            # The queue commit differs from the test merge. Its reviewed
+            # content and policy inputs must nevertheless match admission.
+            "review_history_sha256": binding.get("review_history_sha256"),
+            "trial_controls_sha256": binding["trial_controls_sha256"],
+            "admission_ci_sha256": binding["admission_ci_sha256"],
+            **{key: binding[key] for key in (
+                "commissioning", "review_policy_sha256", "evidence_policy_sha256",
+                "tree", "diff_sha256", "protected_paths", "sces_evidence_sha256")}}
+
+
+def _sync_directory(path):
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _save_trial_admission(audit, pull, decision, app_id, check_id, digest):
+    # Save before completing the pending check. An index alone never authorizes review.
+    scope = _admission_scope(pull, decision["binding"])
+    require(all(decision["binding"].get(k) == v for k, v in scope.items())
+            and decision["decision"] == "approve" and "rehearsal" not in decision
+            and valid_execution(decision["execution"]), "invalid trial admission")
+    (audit / "decision.json").chmod(0o600)
+    with (audit / "decision.json").open("r+b") as source:
+        require(file_digest(source, "sha256").hexdigest() == digest, "trial admission decision changed")
+        os.fsync(source.fileno())
+    _sync_directory(audit)
+    data = encode({"scope": scope, "audit": audit.name, "execution": decision["execution"],
+                   "app_id": app_id, "check_id": check_id, "decision_sha256": digest})
+    require(len(data) <= _ADMISSION_INDEX_BYTES, "oversized trial admission index")
+    path = audit.parent / f"trial-admission-{digest}.json"
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as file:
+        file.write(data)
+        file.flush()
+        os.fsync(file.fileno())
+    _sync_directory(audit.parent)
+
+
+def _require_trial_target(github, target, app_id, pending=None, *, evidence):
+    from .review_commission import current_checks, observe_check, require_current_jobs
+
+    latest, statuses = current_checks(github, target)
+    require_current_jobs("publication", target, evidence, latest, statuses)
+    check = observe_check(latest, statuses, target, CHECK_NAME, app_id, datetime.now(timezone.utc))
+    # Our pending check is expected during the final pre-completion read.
+    require(not check["other_source_runs_present"] and not check["classic_status_present"]
+            and len(check["check_run_ids"]) <= 1, "conflicting trial publication context")
+    if pending is not None:
+        check_id, digest = pending
+        require(check["check_run_ids"] == [check_id], "pending trial check missing or replaced")
+        row = next(item for item in latest if item.get("name") == CHECK_NAME)
+        require(type(row.get("id")) is int, "invalid pending trial check ID")
+        verify_issued_check(row, target, app_id, digest, "in_progress")
+
+
+def _trial_admission(github, state, pull, app_id, binding, admission_ci):
+    from .review_commission import current_checks, observe_check, require_current_jobs
+
+    checks = passing_checks(github, pull, pull.head, app_id)
+    require(len(checks) == 1, "expected exactly one live trial admission")
+    live = checks[0]
+    digest = live.get("external_id")
+    require(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest),
+            "missing trial admission decision digest")
+    verify_issued_check(live, pull.head, app_id, digest, "completed", "success")
+    path = state / f"trial-admission-{digest}.json"
+    require(path.is_file(), "missing protected trial admission")
+    protected_path(path, directory=False)
+    require(path.stat().st_size <= _ADMISSION_INDEX_BYTES, "oversized trial admission index")
+    record = decode(path.read_bytes())
+    require(isinstance(record, dict) and valid_execution(record.get("audit"))
+            and valid_execution(record.get("execution")) and record.get("app_id") == app_id
+            and record.get("check_id") == live["id"] and record.get("decision_sha256") == digest
+            and record.get("scope") == _admission_scope(pull, binding), "wrong trial admission identity")
+    decision_path = state / record["audit"] / "decision.json"
+    protected_path(decision_path, directory=False)
+    with decision_path.open("rb") as source:
+        require(file_digest(source, "sha256").hexdigest() == digest, "trial admission decision changed")
+    latest, statuses = current_checks(github, pull.head)
+    require_current_jobs("head", pull.head, admission_ci, latest, statuses)
+    observed = observe_check(latest, statuses, pull.head, CHECK_NAME, app_id,
+                             datetime.now(timezone.utc), decision=digest, decision_required=True)
+    require(observed["classification"] == "matching-success" and observed["id"] == live["id"]
+            and not observed["other_source_runs_present"], "trial admission is no longer current")
+    return {k: record[k] for k in ("check_id", "app_id", "decision_sha256", "execution")}
+
+
 def supersede_checks(github, snapshot, target, app_id, token, previous, publisher, verify_fresh):
     require(APP_TOKEN.fullmatch(token), "expected a dedicated GitHub App installation token")
     scope = GitHub(token)
@@ -571,6 +659,11 @@ def supersede_checks(github, snapshot, target, app_id, token, previous, publishe
 
 
 def run(args, github, *, token_input=None, publisher=write_check):
+    with ExitStack() as captures:
+        return _run(args, github, captures, token_input=token_input, publisher=publisher)
+
+
+def _run(args, github, captures, *, token_input, publisher):
     state = args.state_dir.resolve()
     require(state.is_dir(), "configure an existing issuer-owned state directory")
     reviewer = getattr(args, "reviewer", None)
@@ -581,6 +674,17 @@ def run(args, github, *, token_input=None, publisher=write_check):
     revoke_only = getattr(args, "revoke_only", False)
     expected_merge = getattr(args, "expected_merge", None)
     expected_head = getattr(args, "expected_head", None)
+    stream_pin = getattr(args, "stream_selection", None)
+    receipt = None
+    stream_rehearsal = rehearsal and stream_pin is not None
+    if stream_pin is not None:
+        require(args.app_id is None and token_input is None and not admission
+                and (run_id is None or (args.mode == "review" and rehearsal
+                                        and type(run_id) is int and run_id > 0))
+                and not revoke_only and isinstance(stream_pin, str) and re.fullmatch(r"[0-9a-f]{40}", stream_pin)
+                and (args.mode == "inspect" or (args.mode == "review" and rehearsal
+                                              and getattr(args, "review_policy_required", False))),
+                "streamed selection requires a pinned inspection or protected rehearsal without App access")
     require(not (admission and run_id is not None), "select one review phase")
     require(not revoke_only or expected_merge is not None or expected_head is not None,
             "revocation requires an exact expected head or merge SHA")
@@ -592,6 +696,17 @@ def run(args, github, *, token_input=None, publisher=write_check):
             and (revoke_only or expected_merge is not None)),
             "an expected head requires protected queue admission and an exact SHA, plus an expected merge for approval")
     policy = getattr(args, "commissioning_policy", None)
+    trial_stream = getattr(policy, "stream_trial", False) is True and not revoke_only
+    if args.app_id is not None and not revoke_only and (
+            BASE_REF != "main" or getattr(policy, "phase", None) == "trial"):
+        require(trial_stream, "trial approval requires bounded streaming")
+    if trial_stream:
+        _require_stream_trial(policy)
+        require(args.app_id is not None and token_input is not None and stream_pin is None
+                and getattr(args, "review_policy_required", False) and expected_merge is not None
+                and (expected_head is not None if admission else type(run_id) is int and run_id > 0),
+                "streamed trial requires protected policy, exact merge and admission head or queue run")
+        stream_pin = expected_merge
     approval = None
     if args.app_id is not None:
         require(args.mode == "review", "protected App writes require review mode")
@@ -653,8 +768,8 @@ def run(args, github, *, token_input=None, publisher=write_check):
 
     observation, queue_target, queue_identity = None, None, None
     capture_options = {"linear_head": True} if admission else {}
-    with TemporaryDirectory(prefix="git-", dir=state) as directory:
-        checkout = Path(directory)
+    with ExitStack() as work:
+        checkout = Path(work.enter_context(TemporaryDirectory(prefix="git-", dir=state)))
         tree = None
         if run_id is not None and args.app_id is not None:
             queue_identity = github.get_queue_pull(args.pull)
@@ -706,36 +821,112 @@ def run(args, github, *, token_input=None, publisher=write_check):
                         "successful CI does not name the authenticated merge queue target")
             snapshot = replace(pull, merge=observation["merge"])
             capture_options["queue_ref"] = observation["queue_ref"]
-        if tree is None:
-            tree, diff = capture_diff(snapshot, checkout, **capture_options)
+        if stream_pin is not None:
+            from .preflight_review_pull import open_pull_capture, open_queue_capture
+            # A previous check may have required a separate authenticated
+            # queue capture for revocation. Never reuse its working directory.
+            prior_tree = tree
+            if prior_tree is not None:
+                checkout = Path(work.enter_context(TemporaryDirectory(prefix="stream-git-", dir=state)))
+            if run_id is None:
+                capture = open_pull_capture(github, snapshot, checkout, stream_pin)
+            else:
+                require(observation["observed_run_id"] == run_id and snapshot.merge == stream_pin,
+                        "streamed capture requires the exact queue commit and observed run")
+                capture = open_queue_capture(github, pull, checkout, stream_pin, observation)
+            receipt, evidence, diff = captures.enter_context(capture)
+            require(receipt.get("snapshot") == asdict(snapshot)
+                    and receipt.get("base") == snapshot.base
+                    and receipt.get("candidate") == snapshot.merge == stream_pin,
+                    "streamed capture differs from the pinned snapshot")
+            if run_id is not None:
+                require(receipt.get("pull") == asdict(pull) and receipt.get("queue") == observation,
+                        "streamed capture differs from the observed merge group")
+            else:
+                require("queue" not in receipt and "pull" not in receipt,
+                        "streamed capture unexpectedly includes a merge group")
+            tree, controls = receipt["tree"], receipt["protected_paths"]
+            if trial_stream:
+                from .qualification import POLICY_DIGEST
+                from .review_evidence import POLICY_DIGEST as issuer_digest
+
+                selection = receipt["selection"]
+                require(selection["proposed_parts"] is False
+                        and selection["policy_sha256"] == issuer_digest == POLICY_DIGEST
+                        and (prior_tree is None or prior_tree == tree),
+                        "streamed trial requires the authenticated tree and installed evidence policy")
+            if stream_rehearsal and run_id is None:
+                # The authenticated test merge includes the exact PR head.
+                # Reuse that object before independently fetching the live
+                # head ref at decision time.
+                admission_identity = AdmissionHead(pull.repository_id, pull.number, pull.head)
+                head_tree = linear_head_tree(checkout, pull.head)
+                capture_options["linear_head"] = True
         else:
-            diff = capture_candidate_patch(snapshot, checkout)
-        controls = capture_control_paths(checkout, snapshot)
-        evidence = capture_selected_evidence(checkout, snapshot.merge, REPOSITORY, base=snapshot.base)
+            if tree is None:
+                tree, diff = capture_diff(snapshot, checkout, **capture_options)
+            else:
+                diff = capture_candidate_patch(snapshot, checkout)
+            controls = capture_control_paths(checkout, snapshot)
+            evidence = capture_selected_evidence(checkout, snapshot.merge, REPOSITORY, base=snapshot.base)
     control_required = bool(controls) and args.app_id is not None and BASE_REF == "main"
     authorized = getattr(args, "authorized_control_merge", None)
     binding = {**asdict(snapshot), "repository": REPOSITORY, "base_ref": BASE_REF,
-               "tree": tree, "diff_sha256": sha256(diff).hexdigest(),
+               "tree": tree, "diff_sha256": payload_digest(diff),
                "phase": "queue-admission" if admission else "queue-merge" if observation else "pull-inspection",
                "protected_paths": controls,
                "protected_control_authorization": {"required": control_required, "authorized_merge": authorized}}
+    if trial_stream:
+        binding["trial_capture"] = "bounded-stream-v1"
+    if stream_rehearsal and admission_identity is not None:
+        binding["rehearsal_head_tree"] = head_tree
     if observation:
         binding.update(test_merge=pull.merge, queue_ci=observation)
     if approval is not None:
         binding["commissioning"] = {"phase": policy.phase, "approval": asdict(approval)}
     if evidence:
-        files = {path: sha256(blob).hexdigest() for path, blob in evidence.items()}
+        files = {path: payload_digest(blob) for path, blob in evidence.items()}
         binding.update(sces_evidence=files, sces_evidence_sha256=sha256(encode(files)).hexdigest())
+    if receipt is not None:
+        require(evidence and receipt["authoritative"] is False
+                and receipt["handoff"] == {"files": len(files), "bytes": sum(v.size for v in evidence.values()),
+                                           "sces_evidence_sha256": binding["sces_evidence_sha256"]},
+                "streamed evidence does not match the capture receipt")
+        patch = receipt["streams"]["patch"]
+        require(patch["bytes"] == diff.size and patch["sha256"] == binding["diff_sha256"],
+                "streamed patch does not match the capture receipt")
+        capture_bytes = encode(receipt)
+        save(audit / "capture.json", capture_bytes)
+        binding["inspection_capture_sha256"] = sha256(capture_bytes).hexdigest()
     policy_files = {}
     if getattr(args, "review_policy_required", False):
         policy_manifest, policy_sources, policy_files = load_review_policy()
         binding.update(review_policy=policy_sources, review_policy_sha256=sha256(policy_manifest).hexdigest())
         save(audit / "review-policy-manifest.json", policy_manifest)
+    if trial_stream:
+        binding["evidence_policy_sha256"] = POLICY_DIGEST
+        from .review_commission import require_trial_ci, trial_controls
+        controls = trial_controls(github, args.app_id, policy)
+        binding["trial_controls_sha256"] = sha256(encode(controls)).hexdigest()
+        save(audit / "trial-controls.json", encode(controls))
+        admission_ci = capture_admission_observation(github, pull, actions_app_id=ACTIONS_APP_ID)
+        require_trial_ci(github, pull.head, admission_ci, observation)
+        binding["admission_ci_sha256"] = sha256(encode(admission_ci)).hexdigest()
+        save(audit / "admission-ci.json", encode(admission_ci))
     history_files = {}
-    if getattr(args, "review_policy_required", False) and _COVERAGE_PATCH_PATH.search(diff):
-        history_receipt, history, history_files = load_review_history(snapshot.base, snapshot.head)
+    with payload_view(diff) as view:
+        coverage_changed = bool(getattr(args, "review_policy_required", False) and _COVERAGE_PATCH_PATH.search(view))
+    if coverage_changed:
+        history_options = {}
+        if stream_pin is not None and not trial_stream:
+            require(args.app_id is None and token_input is None and (args.mode == "inspect" or rehearsal),
+                    "expanded history requires a non-issuing inspection or rehearsal")
+            history_options["inspection"] = (captures, state)
+        history_receipt, history, history_files = load_review_history(snapshot.base, snapshot.head, **history_options)
         binding.update(review_history=history, review_history_sha256=history["sha256"])
         save(audit / "review-history-receipt.json", history_receipt)
+    if trial_stream and not admission:
+        binding["trial_admission"] = _trial_admission(github, state, pull, args.app_id, binding, admission_ci)
     save(audit / "review.diff", diff)
     authorization = None
     try:
@@ -751,7 +942,15 @@ def run(args, github, *, token_input=None, publisher=write_check):
     if args.mode == "inspect":
         return {"audit": str(audit), "binding": binding, "status": "inspection-only"}
 
-    def verify_fresh():
+    def verify_fresh(*, pending=None):
+        if trial_stream:
+            require(trial_controls(github, args.app_id, policy) == controls,
+                    "trial installation or branch controls changed during review")
+            require(capture_admission_observation(github, pull, actions_app_id=ACTIONS_APP_ID) == admission_ci,
+                    "trial pull-request CI changed during review")
+        if trial_stream and not admission:
+            require(_trial_admission(github, state, pull, args.app_id, binding, admission_ci)
+                    == binding["trial_admission"], "trial admission changed during final review")
         if authorization is not None:
             current_authorization = validate_control_authorization(
                 github, binding, paths.record, paths.grant_state, protected_path,
@@ -764,15 +963,30 @@ def run(args, github, *, token_input=None, publisher=write_check):
         if observation is not None:
             current = capture_queue_observation(github, pull, run_id, actions_app_id=ACTIONS_APP_ID)
             require(current == observation, "merge queue candidate or CI evidence changed after review")
-        if args.app_id is not None:
+            if stream_rehearsal or trial_stream:
+                require(github.get_pull(pull.number) == pull,
+                        "pull request changed during final queue evidence collection")
+        if args.app_id is not None or stream_rehearsal:
             phase = "merge queue" if observation is not None else "test merge"
+            action = "saving rehearsal" if stream_rehearsal else "issuance"
             with TemporaryDirectory(prefix="fresh-git-", dir=state) as directory:
                 require(capture_candidate_tree(snapshot, Path(directory), **capture_options) == tree,
-                        f"live {phase} tree changed before issuance")
+                        f"live {phase} tree changed before {action}")
             if admission_identity is not None:
                 with TemporaryDirectory(prefix="head-", dir=state) as directory:
                     require(capture_admission_head(admission_identity, Path(directory)) == head_tree,
-                            "live admission head tree changed before issuance")
+                            f"live admission head tree changed before {action}")
+            if stream_rehearsal or trial_stream:
+                require(github.get_pull(pull.number) == pull,
+                        "pull request changed during final Git capture")
+
+        if trial_stream and not admission:
+            require(_trial_admission(github, state, pull, args.app_id, binding, admission_ci)
+                    == binding["trial_admission"], "trial admission changed during final review")
+
+        if trial_stream:
+            _require_trial_target(github, snapshot.head if admission else snapshot.merge, args.app_id, pending,
+                                  evidence=admission_ci if admission else observation)
 
     token = secrets.token_hex(32)
     bound_fields = bound_review_verdict_fields(binding)
@@ -786,17 +1000,21 @@ def run(args, github, *, token_input=None, publisher=write_check):
         review_input = {**binding, "inspection_token": token}
         evidence_files = {}
         if evidence:
-            names = {f"sces-{index:05}.data": path for index, path in enumerate(sorted(evidence), start=1)}
+            names, evidence_files = reviewer_files(evidence)
             review_input["sces_review_files"] = names
-            evidence_files = {name: evidence[path] for name, path in names.items()}
-            for name, blob in evidence_files.items():
-                save(input_dir / name, blob)
-        for name, content in (policy_files | history_files).items():
+        supplemental = policy_files | history_files
+        input_bytes, schema_bytes = encode(review_input), encode(verdict_schema)
+        if stream_pin is not None:
+            check_staging_capacity(input_dir, chain(evidence_files.values(), supplemental.values(),
+                                                    (input_bytes, diff, schema_bytes)))
+        for name, blob in evidence_files.items():
+            save(input_dir / name, blob)
+        for name, content in supplemental.items():
             save(input_dir / name, content)
-        save(input_dir / "review-input.json", encode(review_input))
+        save(input_dir / "review-input.json", input_bytes)
         save(input_dir / "review.diff", diff)
         schema = input_dir / "verdict-schema.json"
-        save(schema, encode(verdict_schema))
+        save(schema, schema_bytes)
         if reviewer is not None:
             share_reviewer_inputs(input_dir, reviewer.gid)
         started_at = datetime.now(timezone.utc).isoformat()
@@ -804,6 +1022,12 @@ def run(args, github, *, token_input=None, publisher=write_check):
         completed_at = datetime.now(timezone.utc).isoformat()
     execution, verdict = review_result(trace, binding, token, diff, evidence_files,
                                        policy_files=policy_files, history_files=history_files)
+    if trial_stream and not admission:
+        require(execution != binding["trial_admission"]["execution"], "trial review reused admission execution")
+    # A rehearsal has no subsequent check issuance. Validate its live
+    # target before retaining a result, including inconclusive verdicts.
+    if stream_rehearsal:
+        verify_fresh()
     decision = {"binding": binding, "execution": execution, "model": args.model,
                 "started_at": started_at, "completed_at": completed_at,
                 "trace_sha256": sha256(trace).hexdigest(), "decision": verdict["decision"],
@@ -819,14 +1043,20 @@ def run(args, github, *, token_input=None, publisher=write_check):
     if verdict["decision"] != "approve":
         return {**result, "status": verdict["decision"], "findings": verdict["findings"], "rationale": verdict["rationale"]}
 
-    verify_fresh()
+    if not stream_rehearsal:
+        verify_fresh()
     result["status"] = "protected-rehearsal" if rehearsal else "reviewed-locally"
     if args.app_id is not None:
         # A protected caller, not the reviewer, provides a short-lived installation token.
         if installation_token is None:
             installation_token = token_input().strip()
+        options = {}
+        if trial_stream and admission:
+            def prepare(check_id, digest):
+                _save_trial_admission(audit, pull, decision, args.app_id, check_id, digest)
+            options["prepare_admission"] = prepare
         check = create_check(snapshot, args.app_id, installation_token, decision, publisher, verify_fresh,
-                             admission=admission)
+                             admission=admission, **options)
         save(audit / "issued-check.json", encode(check))
         result.update(status="check-issued", check_id=check["id"])
     return result
@@ -878,6 +1108,16 @@ def trusted_executable(path):
     trusted_parents(path)
 
 
+def _require_stream_trial(policy):
+    """Only a separately pinned trial deployment can exercise streamed issuance."""
+    from . import review_queue, review_snapshot
+
+    require(BASE_REF == review_snapshot.BASE_REF == review_queue.BASE_REF == "codex-gate-trial"
+            and CHECK_NAME == "Software Commons / Codex technical review trial"
+            and policy == replace(commissioning_policy(REPOSITORY, BASE_REF, "trial"), stream_trial=True),
+            "streamed issuance requires the isolated trial branch, check and policy")
+
+
 def load_issuer(path, *, rehearsal=False, revocation=False):
     require(os.name == "posix", "the protected reviewer requires a POSIX issuer account")
     protected_path(path.parent, directory=True)
@@ -886,6 +1126,7 @@ def load_issuer(path, *, rehearsal=False, revocation=False):
     expected_keys = RUNTIME_KEYS if rehearsal else RUNTIME_KEYS | {"app_id", "commissioning_phase"}
     optional_keys = set() if rehearsal else {
         "authorized_cutover_ruleset", "authorized_control_merge", "authorized_control_record", "owner_grant_state",
+        "trial_capture",
     }
     require(isinstance(settings, dict) and expected_keys <= settings.keys() <= expected_keys | optional_keys
             and isinstance(settings["model"], str) and settings["model"].strip(),
@@ -896,6 +1137,12 @@ def load_issuer(path, *, rehearsal=False, revocation=False):
     policy = None if rehearsal or revocation else commissioning_policy(
         REPOSITORY, BASE_REF, settings["commissioning_phase"], settings.get("authorized_cutover_ruleset"),
     )
+    if not revocation and "trial_capture" in settings:
+        require(settings["trial_capture"] == "bounded-stream-v1", "invalid trial capture mode")
+        policy = replace(policy, stream_trial=True)
+        _require_stream_trial(policy)
+    if policy is not None and policy.phase == "trial":
+        require(policy.stream_trial is True, "trial approval requires bounded streaming")
     authorized = None if revocation else settings.get("authorized_control_merge")
     require(authorized is None or
             (BASE_REF == "main" and isinstance(authorized, str) and re.fullmatch(r"[0-9a-f]{40}", authorized)),
@@ -958,6 +1205,8 @@ def main(argv=None):
     parser.add_argument("mode", choices=("inspect", "review"))
     parser.add_argument("pull", type=int)
     parser.add_argument("--state-dir", type=Path)
+    parser.add_argument("--stream-selection", metavar="MERGE_SHA",
+                        help="stream the active SCES selection for inspection or protected rehearsal only")
     parser.add_argument("--codex", type=Path, help="absolute path to an issuer-controlled Codex CLI")
     parser.add_argument("--model", help="model name for the fresh Codex execution")
     phase = parser.add_mutually_exclusive_group()
@@ -970,6 +1219,10 @@ def main(argv=None):
     config.add_argument("--issuer-config", type=Path, help="protected issuer configuration, installation token read from stdin")
     config.add_argument("--rehearsal-config", type=Path, help="protected reviewer configuration without App access")
     args = parser.parse_args(argv)
+    if args.stream_selection is not None and (args.issuer_config or args.queue_admission or args.revoke_only
+            or args.mode == "review" and not args.rehearsal_config
+            or args.queue_run is not None and (not args.rehearsal_config or args.queue_run <= 0)):
+        parser.error("--stream-selection requires test merge inspection or protected rehearsal without App access")
     if (args.revoke_only and args.expected_merge is None and args.expected_head is None
             or any(pin is not None and (not args.issuer_config or not re.fullmatch(r"[0-9a-f]{40}", pin))
                    for pin in (args.expected_merge, args.expected_head))

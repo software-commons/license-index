@@ -30,7 +30,7 @@ def parser():
         "text": "retrieve verified text bytes",
         "add": "preview or install a supported LICENSE file",
         "explain": "read a scoped provisional explanation",
-        "compare": "compare documented dimensions and uncertainties",
+        "compare": "compare two license editions, their practical differences and evidence",
         "sources": "inspect exact source locators and provisional evidence",
         "coverage": "show population, text, research and qualification counts",
         "expression": "parse an SPDX 3.0.1 expression",
@@ -64,6 +64,14 @@ def parser():
             sub.add_argument("--force", action="store_true", help="explicitly replace an existing regular file")
         if command == "compare":
             sub.add_argument("identifiers", nargs="+")
+            sub.add_argument("--also", nargs=2, action="append", metavar=("FIRST", "SECOND"),
+                             help="compare another pair using the same loaded evidence (repeatable)")
+            sub.add_argument("--topics", action="store_true", help="list comparison questions and their --attribute IDs")
+            sub.add_argument("--find-topic", metavar="TEXT", help="search comparison question wording and IDs")
+            sub.add_argument("--attribute", metavar="ID", help="inspect one question or recorded activity topic with its evidence and limits")
+            sub.add_argument("--policy", type=Path, help="verify the active release with its pinned SCES checkout")
+            sub.add_argument("--detailed", action="store_true", help="show all differences, conditions and limits")
+            sub.add_argument("--legal", action="store_true", help="inspect source references and available original passages")
         if command == "expression":
             sub.add_argument("expression")
         if command in {"validate", "export", "coverage", "show", "bundle"}:
@@ -91,11 +99,87 @@ def parser():
         if command in {"choose", "generate"}:
             sub.add_argument("--policy", type=Path, help="checkout of the pinned SCES policy")
             sub.add_argument("--answers", type=Path, help="JSON answers or session actions; use - for standard input")
+        if command == "choose":
+            sub.add_argument("--also-answers", type=Path, action="append", metavar="FILE",
+                             help="run another independent Choose interview with --answers and --json. "
+                                  "Repeat to share validation across scenarios")
+            sub.add_argument("--topics-first", action="store_true",
+                             help="ask distinguishing licensing questions before scope details")
+            comparison = sub.add_mutually_exclusive_group()
+            comparison.add_argument("--compare", nargs=2, metavar=("FIRST", "SECOND"),
+                                    help="compare remaining editions after applying answers or resuming a session")
+            comparison.add_argument("--compare-requirement", dest="compare", action="store_const",
+                                    const=["requirement"],
+                                    help="compare tied leaders on a conditional mandatory answer, "
+                                         "optionally selected with --attribute ID")
+            sub.add_argument("--include-excluded", action="store_true",
+                             help="show why either edition was ruled out in --compare without changing eligibility")
+            sub.add_argument("--save-session", type=Path, metavar="NEW.json",
+                             help="save answers and scope choices to a new JSON file")
+            sub.add_argument("--resume", type=Path, metavar="SESSION.json",
+                             help="resume saved Choose inputs against the same knowledge revision")
+            sub.add_argument("--candidates", nargs="?", const="", metavar="TEXT",
+                             help="list remaining editions, optionally searching by name, edition or ID")
+            sub.add_argument("--find-evidence", metavar="TEXT",
+                             help="find wording in remaining attribute findings, conditions and limits, optionally with --attribute ID")
+            sub.add_argument("--assess", action="append", metavar="CANONICAL_ID",
+                             help="review an edition against your answers, including related open questions. "
+                                  "Repeat for a side-by-side assessment in one session")
+            sub.add_argument("--consider", nargs=2, metavar=("CANONICAL_ID", "NUMBER"),
+                             help="preview a revision, comma-separated revisions, an add-N tie preference "
+                                  "or 'tied ATTRIBUTE' for an exact scoped preference without applying it. "
+                                  "Use 'leaders terms' for leading editions or 'remaining terms' to search all remaining editions while retaining stated conditions")
+            sub.add_argument("--profile-coverage", action="store_true",
+                             help="count substantive findings, conditions and evidence gaps by attribute across all active licenses")
+            sub.add_argument("--profile", metavar="CANONICAL_ID",
+                             help="inspect attribute evidence cells for one exact active license")
+            sub.add_argument("--against", metavar="CANONICAL_ID",
+                             help="compare the profile to another active license in the same release")
+            sub.add_argument("--attribute", metavar="ID",
+                             help="inspect one --profile question or focus a comparison on a question or recorded activity topic")
         if command == "generate":
+            sub.epilog = ("During the interview use 'packages' to list core choices, 'extensions' to list optional combinations, "
+                          "'check package' to preview core package choices "
+                          "in the selected scope. Use 'compare-checked ID [ATTRIBUTE]' to compare it "
+                          "with an existing edition before typing 'apply checked'.")
+            sub.add_argument("--save-session", type=Path, metavar="NEW.json",
+                             help="save current inputs without confirmations to a new JSON file")
+            sub.add_argument("--resume", type=Path, metavar="SESSION.json",
+                             help="resume a saved draft against the same knowledge revision")
+            extension = sub.add_mutually_exclusive_group()
+            extension.add_argument("--packages", action="store_true",
+                                   help="list core choices with --policy, --json and --context or --resume. "
+                                        "Add --from-choose for mandatory checks. Run generate --policy PATH --json first for offered_contexts")
+            extension.add_argument("--check-package", metavar="RULE_ID",
+                                   help="preview core choices for one rule with --policy and --json")
+            extension.add_argument("--extensions", action="store_true",
+                                   help="list additions with --policy and --json. Add --from-choose to check the whole package")
+            extension.add_argument("--check-extension", nargs="+", metavar="ID",
+                                   help="preview RULE_ID EXTRA_ID [EXTRA_ID ...] with --policy and --json")
+            extension.add_argument("--check-switch", nargs="+", metavar="ID",
+                                   help="preview changing core packages or withdrawing optional terms for RULE_ID [EXTRA_ID ...] "
+                                        "with --policy and --json")
+            sub.add_argument("--revisit-skips", action="store_true",
+                             help="let --check-extension propose reopening skipped choices for additions")
+            sub.add_argument("--also-answers", type=Path, action="append", metavar="FILE",
+                             help="preview another independent draft with the same verified inputs "
+                                  "(repeatable with --answers and --json, read only)")
+            sub.add_argument("--from-choose", type=Path, metavar="RESULT",
+                             help="review saved Choose answers without applying them to the draft. With --compare-profile, assess the edition too")
+            sub.add_argument("--compare-profile", metavar="LICENSE",
+                             help="compare intent and available rendered clauses with an active edition by ID or alias")
+            sub.add_argument("--compare-attribute", metavar="ID",
+                             help="focus --compare-profile on a decision, recorded activity or version choice, or a rendered draft evidence gap")
+            sub.add_argument("--legal", action="store_true",
+                             help="show linked draft wording and available publisher passages for --compare-profile and --compare-attribute")
+            sub.add_argument("--find-terms", nargs="+", metavar="ATTRIBUTE",
+                             help="inspect licenses sharing selected draft labels, including permissions in a rendered grant")
             sub.add_argument("--context", help="JSON object giving exact material, activity and other draft scope")
             sub.add_argument("--output", type=Path, default=Path("license-index-package.zip"),
                              help="complete deterministic ZIP package path")
             sub.add_argument("--archive", type=Path, help="alternative ZIP package path")
+            sub.add_argument("--expect-sha256", metavar="DIGEST",
+                             help="write only the exact ZIP from an earlier ready preview")
             sub.add_argument("--write", action="store_true", help="install the previewed package")
             sub.add_argument("--force", action="store_true",
                              help="replace an existing ZIP package while preserving the previous file")
@@ -174,9 +258,9 @@ def text_or_add(catalog, args):
     return result, message
 
 
-def comparison(catalog, identifiers):
+def comparison(catalog, identifiers, *, allow_same=False):
     rows = [catalog.resolve(identifier) for identifier in identifiers]
-    require(len(rows) >= 2 and len({row["id"] for row in rows}) == len(rows),
+    require(len(rows) >= 2 and (allow_same or len({row["id"] for row in rows}) == len(rows)),
             "compare requires at least two distinct catalog entries")
     dimensions = {"copyright_grant", "patent_grant", "trademark", "notices", "modification",
                   "source_availability", "reciprocity", "warranty", "termination", "exceptions"}
@@ -214,6 +298,12 @@ def execute(catalog, args):
     if command in {"text", "add"}:
         return text_or_add(catalog, args)
     if command == "compare":
+        if len(args.identifiers) == 2:
+            from .licensing_cli import compare_command
+            return compare_command(catalog, args)
+        require(not (args.policy or args.detailed or args.legal or args.attribute is not None
+                     or args.topics or args.find_topic is not None or args.also),
+                "comparison options require exactly two licenses")
         result = comparison(catalog, args.identifiers)
         sections = ["Provisional comparison"]
         for item in result["records"]:
@@ -309,6 +399,9 @@ def main(argv=None):
         elif isinstance(human, bytes):
             sys.stdout.buffer.write(human)
         elif human:
+            if args.command in {"choose", "generate", "compare"}:
+                from .licensing_cli import _terminal_safe_text
+                human = _terminal_safe_text(human, preserve_newlines=True)
             sys.stdout.buffer.write((human + "\n").encode("utf-8"))
         return 0
     except (DataError, InstallError, ClauseError, GenerationError, OSError, UnicodeError,
@@ -316,7 +409,11 @@ def main(argv=None):
         if args.json:
             sys.stderr.buffer.write(encode({"error": str(error)}))
         else:
-            sys.stderr.buffer.write((f"license-index: {error}\n").encode("utf-8"))
+            message = f"license-index: {error}"
+            if args.command in {"choose", "generate", "compare"}:
+                from .licensing_cli import _terminal_safe_text
+                message = _terminal_safe_text(message)
+            sys.stderr.buffer.write((message + "\n").encode("utf-8"))
         return 1
 
 

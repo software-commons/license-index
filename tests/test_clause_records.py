@@ -1,14 +1,15 @@
 """Exact-byte and path-bound tests for the per-record clause catalog assembler."""
 
 from hashlib import sha256
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 
-from tools.clause_records import (assemble_clause_catalog, clause_records_digest,
-                                  read_clause_record_bytes)
+from tools.clause_records import (assemble_clause_catalog,
+                                  clause_records_digest, read_clause_record_bytes)
 from tools.records import DataError, encode
 
 
@@ -107,6 +108,18 @@ class ClauseRecordTests(unittest.TestCase):
                 f"licensing/clauses/equivalences/{ENTITY}--{'b' * 64}.json":
                     encode(equivalence())})
 
+    def test_windows_device_names_rejected_for_clauses_and_rules(self):
+        for section, make in (("records", clause), ("rules", rule)):
+            for identifier in ("con", "prn", "aux", "nul", "com1", "com9", "lpt1", "lpt9"):
+                with self.subTest(section=section, identifier=identifier):
+                    with self.assertRaisesRegex(DataError, "Windows reserved"):
+                        assemble_clause_catalog(header(), {
+                            f"licensing/clauses/{section}/{identifier}.json":
+                                encode(make(identifier))})
+        self.assertEqual(assemble_clause_catalog(header(), {
+            "licensing/clauses/records/consulting.json": encode(clause("consulting"))
+        })["clauses"][0]["id"], "consulting")
+
     def test_reader_accepts_absent_directories_and_rejects_extra_entries(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -143,6 +156,46 @@ class ClauseRecordTests(unittest.TestCase):
 
             with patch.object(Path, "lstat", reparse_lstat):
                 with self.assertRaisesRegex(DataError, "linked clause record directory"):
+                    read_clause_record_bytes(root)
+
+    def test_reader_rejects_record_replacement_between_check_and_open(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "licensing/clauses/records"
+            folder.mkdir(parents=True)
+            item = folder / "alpha.json"
+            item.write_bytes(encode(clause("alpha")))
+            outside = root / "outside.json"
+            outside.write_bytes(b"outside")
+            original_open = os.open
+            replaced = False
+
+            def racing_open(path, flags, *args, **kwargs):
+                nonlocal replaced
+                if not replaced and str(path).endswith("alpha.json"):
+                    replaced = True
+                    item.unlink()
+                    try:
+                        item.symlink_to(outside)
+                    except (OSError, NotImplementedError):
+                        self.skipTest("this host cannot create a symbolic link")
+                return original_open(path, flags, *args, **kwargs)
+
+            with patch("tools.clause_records.os.open", side_effect=racing_open):
+                with self.assertRaises(DataError):
+                    read_clause_record_bytes(root)
+            self.assertTrue(replaced)
+
+    @unittest.skipUnless(os.name == "nt", "Windows final-handle path check")
+    def test_windows_reader_rejects_transient_parent_redirection(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "licensing/clauses/records"
+            folder.mkdir(parents=True)
+            (folder / "alpha.json").write_bytes(encode(clause("alpha")))
+            with patch("tools.clause_records._windows_final_path",
+                       return_value=os.path.normcase(str(root / "outside.json"))):
+                with self.assertRaisesRegex(DataError, "escaped catalog directory"):
                     read_clause_record_bytes(root)
 
     def test_reader_rejects_linked_record(self):

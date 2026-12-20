@@ -38,10 +38,10 @@ class EntityKeySchemaTests(unittest.TestCase):
         original_prompts = framework.load_category_prompts
         seen = {"vocabulary": 0, "bindings": 0, "prompts": 0}
 
-        def checked_definitions(source):
+        def checked_definitions(source, *args, **kwargs):
             self.assertIs(source, frozen[names[0]])
             seen["vocabulary"] += 1
-            return original_definitions(source)
+            return original_definitions(source, *args, **kwargs)
 
         def checked_bindings(source, *args, **kwargs):
             self.assertIs(source, frozen[names[1]])

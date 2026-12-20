@@ -12,7 +12,9 @@ from zipfile import ZipFile
 
 from .distribution import COVERAGE, DATA_DIRECTORIES, archive_entry, validate, validate_build_destination
 from .li_install import InstallError, write_license
-from .qualification import POLICY_COMMIT, POLICY_DIGEST, _blob_hash, _canonical, _exact_file, _git, _git_blobs
+from .qualification import (
+    POLICY_COMMIT, POLICY_DIGEST, _blob_hash, _canonical, _exact_file, _git, _git_blobs, _read_pinned_claims,
+)
 from .records import Catalog, DATA_COMMIT, DataError, ROOT, decode, encode, local_path, require
 
 CONTRACTS_PATH = "evidence/v1/contracts.schema.json"
@@ -23,7 +25,7 @@ REPORT_FIELDS = ("repository", "release", "dataset", "dataset_version", "schema_
                  "policy_sha256", "selection_sha256")
 REQUEST_STATUS = "awaiting-separate-release-authorization"
 CHECKSUMS = "SHA256SUMS"
-RELEASE_ASSETS = {"claims.json", "qualification.json", CONTRACTS_ASSET, CHECKSUMS}
+FIXED_ASSETS = {"qualification.json", CONTRACTS_ASSET, CHECKSUMS}
 ARCHIVE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.zip", re.ASCII | re.IGNORECASE)
 GITHUB_ASSET_LIMIT = 2 * 1024 ** 3
 
@@ -104,24 +106,29 @@ def collect(catalog, policy, base, *, checked=None):
     selection = decode(selection_bytes)
     stem = f"sces/releases/{report['release']}"
     report_bytes = committed_file(root, publication_commit, f"{stem}/qualification.json")
-    claims_bytes = committed_file(root, publication_commit, f"{stem}/claims.json")
-    require(decode(report_bytes) == report and decode(claims_bytes) == claims,
+    assets = {}
+
+    def collect_claims(path):
+        raw = committed_file(root, publication_commit, path)
+        assets[path.rsplit("/", 1)[1]] = raw
+        return raw
+
+    require(decode(report_bytes) == report and _read_pinned_claims(report, collect_claims) == claims,
             "committed release artifacts differ from the checked release")
+    require(set(_git_blobs(root, publication_commit, stem)) ==
+            {f"{stem}/qualification.json", *(f"{stem}/{name}" for name in assets)},
+            "unexpected committed release files")
     require(selection["release"] == report["release"]
             and selection["source_commit"] == report["source_commit"]
             and sha256(selection_bytes).hexdigest() == report["selection_sha256"]
-            and report["policy_sha256"] == POLICY_DIGEST
-            and report["artifacts"] == [{"path": f"{stem}/claims.json", "sha256": sha256(claims_bytes).hexdigest()}],
+            and report["policy_sha256"] == POLICY_DIGEST,
             "release selection, payload, and qualification report do not match")
     require(_git(root, "rev-parse", "--verify", "HEAD").decode().strip() == publication_commit,
             "the candidate commit changed during release validation")
     verify_candidate_data(root, publication_commit)
 
-    assets = {
-        "claims.json": claims_bytes,
-        "qualification.json": report_bytes,
-        CONTRACTS_ASSET: policy_schema(policy),
-    }
+    assets["qualification.json"] = report_bytes
+    assets[CONTRACTS_ASSET] = policy_schema(policy)
     assets[CHECKSUMS] = checksum_listing(assets)
     metadata = {key: report[key] for key in REPORT_FIELDS}
     metadata.update({

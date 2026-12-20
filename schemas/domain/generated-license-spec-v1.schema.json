@@ -11,6 +11,23 @@
     "kind": {"const": "custom-license-draft"},
     "knowledge_revision": {"type": "string", "minLength": 1},
     "context": {"$ref": "#/$defs/stringMap"},
+    "rendered_fields": {"$ref": "#/$defs/stringMap"},
+    "no_preference_attributes": {
+      "type": "array", "uniqueItems": true, "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "attestations": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["rule_id", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {"type": "string", "minLength": 1},
+          "basis_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "answer": {"enum": ["confirm", "cannot_confirm"]}
+        }
+      }
+    },
     "category_decisions": {
       "type": "array",
       "items": {
@@ -46,6 +63,10 @@
         "conditional_terms": {"$ref": "#/$defs/stringArray"},
         "explicit_omissions": {"$ref": "#/$defs/stringArray"},
         "exceptions": {"$ref": "#/$defs/stringArray"},
+        "exception_targets": {
+          "type": "object", "required": ["special_exception"], "additionalProperties": false,
+          "properties": {"special_exception": {"type": "string", "minLength": 1}}
+        },
         "remedies": {"$ref": "#/$defs/stringArray"},
         "definitions": {
           "type": "array", "items": {

@@ -14,7 +14,7 @@ import sys
 from .records import encode
 from .review_gate import ACTIONS_APP_ID, APP_TOKEN, CHECK_NAME, CI_CONTEXTS, require_queue_rules
 from .review_protection import PHASES, ApprovalRule, commissioning_policy, observed_approval
-from .review_queue import capture_queue_observation
+from .review_queue import capture_admission_observation, capture_queue_observation
 from .review_snapshot import (
     BASE_REF, REPOSITORY, REPOSITORY_ID, GitHub, SnapshotError, complete_rows, token_is_target_only,
 )
@@ -171,7 +171,10 @@ def completed_at(value):
 def observe_check(rows, classic, commit, name, app_id, now, *, decision=None, decision_required=False):
     checks = [check for check in rows if check.get("name") == name]
     matching = [check for check in checks if check.get("head_sha") == commit
-                and app_id is not None and (check.get("app") or {}).get("id") == app_id]
+                and type(app_id) is int and app_id > 0
+                and type((check.get("app") or {}).get("id")) is int
+                and (check.get("app") or {}).get("id") == app_id
+                and type(check.get("id")) is int and check["id"] > 0]
     observation = {
         "classification": "missing",
         "check_run_ids": [check.get("id") for check in checks],
@@ -205,15 +208,20 @@ def observe_check(rows, classic, commit, name, app_id, now, *, decision=None, de
     return observation
 
 
+def current_checks(github, commit):
+    path = f"/repos/{REPOSITORY}/commits/{commit}"
+    runs = complete_rows(github._get_json(path + LATEST_CHECKS), "check_runs")
+    statuses = complete_rows(github._get_json(path + "/status?per_page=100"), "statuses")
+    return runs, statuses
+
+
 def read_checks(github, snapshot, sources, now, decision, *, admission=None, queue=None):
     results = {}
     targets = {"head": (snapshot.head, admission), "test_merge": (snapshot.merge, None if queue else decision)}
     if queue:
         targets["queue"] = (queue["merge"], decision)
     for name, (commit, digest) in targets.items():
-        path = f"/repos/{REPOSITORY}/commits/{commit}"
-        runs = complete_rows(github._get_json(path + LATEST_CHECKS), "check_runs")
-        statuses = complete_rows(github._get_json(path + "/status?per_page=100"), "statuses")
+        runs, statuses = current_checks(github, commit)
         results[name] = {
             "commit": commit,
             "contexts": {
@@ -227,6 +235,64 @@ def read_checks(github, snapshot, sources, now, decision, *, admission=None, que
     return results
 
 
+def require_trial_ci(github, head, admission_ci, queue, *, checks=None):
+    """Require the exact Actions jobs to be the current, unambiguous required checks."""
+    targets = [("head", head, admission_ci)]
+    if queue is not None:
+        targets.append(("queue", queue["merge"], queue))
+    for target, commit, evidence in targets:
+        if checks is None:
+            require_current_jobs(target, commit, evidence, *current_checks(github, commit))
+        else:
+            _require_job_ids(target, evidence, checks[target]["contexts"])
+
+
+def require_current_jobs(target, commit, evidence, runs, statuses):
+    """Use the same latest check and status responses as the decision being verified."""
+    now = datetime.now(timezone.utc)
+    contexts = {name: observe_check(runs, statuses, commit, name, ACTIONS_APP_ID, now)
+                for name in CI_CONTEXTS}
+    _require_job_ids(target, evidence, contexts)
+
+
+def _require_job_ids(target, evidence, contexts):
+    for name in CI_CONTEXTS:
+        ids = [workflow["jobs"][name]["check_run_id"] for workflow in evidence["workflows"].values()
+               if name in workflow["jobs"]]
+        current = contexts[name]
+        if (len(ids) != 1 or type(ids[0]) is not int or ids[0] <= 0
+                or current["classification"] != "matching-success"
+                or current["other_source_runs_present"] or current["check_run_ids"] != ids):
+            raise SnapshotError(f"Required {target} CI does not match the exact current job: {name}")
+
+
+def control_findings(controls, policy):
+    findings = [
+        *[f"Branch control unconfirmed: {name}" for name, confirmed in controls.items()
+          if type(confirmed) is bool and not confirmed],
+        *[f"Exact strict ruleset binding unconfirmed: {name}" for name, context in controls["contexts"].items()
+          if not context["strict_source_bound"]],
+    ]
+    approval = controls["approval"]
+    if approval is None or not policy.matches(ApprovalRule(**approval)):
+        findings.append(f"Code Owner and ordinary approval requirements do not match commissioning phase {policy.phase}")
+    return findings
+
+
+def trial_controls(github, app_id, policy):
+    """Owner-readable prerequisites only. The publisher checks the actual token separately."""
+    sources = {**dict.fromkeys(CI_CONTEXTS, ACTIONS_APP_ID), CHECK_NAME: app_id}
+    controls = read_protection(github, sources)
+    findings = control_findings(controls, policy)
+    if findings:
+        raise SnapshotError("; ".join(findings))
+    installation = read_installation(github, None, app_id, True)
+    if installation["configuration_matches"] is not True:
+        raise SnapshotError("Trial App installation configuration could not be confirmed")
+    return {"protection": controls, "installation": {key: installation[key] for key in (
+        "requested_app_id", "installation_id", "expected_repository_permissions", "app_visibility")}}
+
+
 def preflight(github, *, pull, app_id=None, decision=None, owner_session=False, scope_github=None,
               queue_run=None, admission=None, now=None, phase, authorized_cutover_ruleset=None):
     if app_id is not None and (type(app_id) is not int or app_id <= 0 or app_id == ACTIONS_APP_ID):
@@ -236,8 +302,12 @@ def preflight(github, *, pull, app_id=None, decision=None, owner_session=False, 
     if queue_run is not None and (app_id is None or admission is None or decision is None or decision == admission
                                   or not DECISION_SHA.fullmatch(admission)):
         raise SnapshotError("Queue commissioning requires an App ID and distinct admission and final decision SHA-256 values")
-    if admission is not None and queue_run is None:
-        raise SnapshotError("An admission decision requires a final queue run")
+    trial_head = phase == "trial" and queue_run is None
+    if admission is not None and queue_run is None and (
+            not trial_head or app_id is None or decision is not None or not DECISION_SHA.fullmatch(admission)):
+        raise SnapshotError("Head-only commissioning requires a trial App and a single admission digest")
+    if trial_head and decision is not None:
+        raise SnapshotError("Use the admission digest for an isolated trial head")
     now = now or datetime.now(timezone.utc)
     snapshot = github.get_pull(pull)
     policy = commissioning_policy(REPOSITORY, BASE_REF, phase, authorized_cutover_ruleset)
@@ -248,24 +318,43 @@ def preflight(github, *, pull, app_id=None, decision=None, owner_session=False, 
     if queue_run is not None:
         require_queue_rules(github, app_id, policy=policy)
         queue = capture_queue_observation(github, snapshot, queue_run, actions_app_id=ACTIONS_APP_ID)
+    trial_ci = trial_tree = None
+    if phase == "trial" and app_id is not None:
+        from .preflight_review_pull import inspect_pull, inspect_queue
+        if not queue:
+            require_queue_rules(github, app_id, policy=policy)
+        trial_ci = capture_admission_observation(github, snapshot, actions_app_id=ACTIONS_APP_ID)
+        if queue:
+            receipt = inspect_queue(github, pull, queue["merge"], queue_run)
+            if receipt["queue"] != queue or receipt["pull"] != asdict(snapshot):
+                raise SnapshotError("Trial queue capture differs from the commissioned target")
+        else:
+            receipt = inspect_pull(github, pull, snapshot.merge)
+            if receipt["snapshot"] != asdict(snapshot):
+                raise SnapshotError("Trial pull capture differs from the commissioned target")
+        trial_tree = receipt["tree"]
     checks = read_checks(github, snapshot, sources, now, decision, admission=admission, queue=queue)
     if github.get_pull(pull) != snapshot:
         raise SnapshotError("The GitHub review target changed during commissioning")
     if read_protection(github, sources) != controls:
         raise SnapshotError("The live branch rules changed during commissioning")
+    if trial_ci is not None:
+        if capture_admission_observation(github, snapshot, actions_app_id=ACTIONS_APP_ID) != trial_ci:
+            raise SnapshotError("Trial admission workflows changed during commissioning")
+        if not queue:
+            require_queue_rules(github, app_id, policy=policy)
+    if queue_run is not None:
+        current = capture_queue_observation(github, snapshot, queue_run, actions_app_id=ACTIONS_APP_ID)
+        if current != queue:
+            raise SnapshotError("The merge queue candidate or workflow changed during commissioning")
+        # The control summary omits the queue's grouping and size parameters.
+        require_queue_rules(github, app_id, policy=policy)
 
-    findings = [
-        *[f"Branch control unconfirmed: {name}" for name, confirmed in controls.items()
-          if type(confirmed) is bool and not confirmed],
-        *[f"Exact strict ruleset binding unconfirmed: {name}" for name, context in controls["contexts"].items()
-          if not context["strict_source_bound"]],
-        *install["problems"],
-    ]
-    approval = controls["approval"]
-    if approval is None or not policy.matches(ApprovalRule(**approval)):
-        findings.append(f"Code Owner and ordinary approval requirements do not match commissioning phase {phase}")
-    if queue:
-        for check_target in ("head", "queue"):
+    if trial_ci is not None:
+        require_trial_ci(github, snapshot.head, trial_ci, queue, checks=checks)
+    findings = [*control_findings(controls, policy), *install["problems"]]
+    if queue or trial_head:
+        for check_target in (("head", "queue") if queue else ("head",)):
             for context, check in checks[check_target]["contexts"].items():
                 if check["classification"] != "matching-success":
                     findings.append(f"Required {check_target} check {context}: {check['classification']}")
@@ -288,7 +377,9 @@ def preflight(github, *, pull, app_id=None, decision=None, owner_session=False, 
         "base_ref": BASE_REF,
         "observed_at": now.isoformat(),
         "snapshot": asdict(snapshot),
-        "mode": "mandatory-merge-queue" if queue else "test-merge-diagnostic",
+        "mode": "mandatory-merge-queue" if queue else "trial-head" if trial_head else "test-merge-diagnostic",
+        "trial_head_ci": trial_ci,
+        "trial_candidate_tree": trial_tree,
         "commissioning_phase": phase,
         "queue_ci": queue,
         "status": "blocked" if findings else "matching-observations",
@@ -314,7 +405,7 @@ def main(argv=None):
     parser.add_argument("--app-id", type=int, help="Expected dedicated GitHub App ID")
     parser.add_argument("--decision-sha256", help="SHA-256 of the protected review decision")
     parser.add_argument("--queue-run", type=int, help="GitHub Actions run ID on the live merge group")
-    parser.add_argument("--admission-sha256", help="SHA-256 of the separate protected admission decision")
+    parser.add_argument("--admission-sha256", help="Protected admission digest for a trial head or final queue run")
     parser.add_argument("--gh-owner", action="store_true", help="Use the existing organization owner GitHub CLI session")
     parser.add_argument("--installation-token-stdin", action="store_true",
                         help="Read a short-lived installation token over standard input for repository-scope inspection")

@@ -135,6 +135,19 @@ class CaptureTests(unittest.TestCase):
         self.assertIn(b"-before\n+after\n", diff)
         self.assertFalse((self.root / "snapshot" / "review.txt").exists())
 
+    def test_queue_capture_reads_the_distinct_queue_tree_and_patch(self):
+        queue_ref = f"refs/heads/gh-readonly-queue/main/pr-1-{self.head}"
+        (self.source / "review.txt").write_bytes(b"queue candidate\n")
+        self.git("add", "review.txt")
+        tree = self.git("write-tree")
+        queued = self.git("commit-tree", tree, "-p", self.base, "-p", self.head, "-m", "Queue merge")
+        self.git("update-ref", queue_ref, queued)
+        actual, diff = self.capture(merge=queued, queue_ref=queue_ref)
+        self.assertNotEqual(tree, self.tree)
+        self.assertEqual(actual, tree)
+        self.assertIn(b"+queue candidate\n", diff)
+        self.assertNotIn(b"+after\n", diff)
+
     def test_rejects_changed_merge_ref(self):
         with self.assertRaisesRegex(SnapshotError, "changed during capture"):
             self.capture(merge="c" * 40)

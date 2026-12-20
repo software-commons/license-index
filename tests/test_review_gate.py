@@ -1,6 +1,6 @@
 """Synthetic technical-gate fixtures. They never supply production review evidence."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -339,7 +339,7 @@ class ReviewGateTests(unittest.TestCase):
             token_input.assert_not_called()
             publisher.assert_not_called()
 
-    def test_license_trial_records_protected_paths_without_a_production_pin(self):
+    def test_license_trial_rejects_unstreamed_approval_before_any_capture(self):
         trial_branch = "codex-gate-trial"
         policy = commissioning_policy(REPOSITORY, trial_branch, "trial")
         with patch("tools.review_gate.BASE_REF", trial_branch), TemporaryDirectory() as directory:
@@ -349,20 +349,11 @@ class ReviewGateTests(unittest.TestCase):
                                    codex=Path("fixture"), reviewer=Reviewer(4001, 4002, root),
                                    queue_admission=True, commissioning_policy=policy)
             credential = Mock()
-            with (patch("tools.review_gate.require_queue_rules", return_value=policy.approval),
-                  patch("tools.review_gate.capture_diff", return_value=("e" * 40, PATCH)),
-                  patch("tools.review_gate.capture_admission_head", return_value="f" * 40),
-                  patch("tools.review_gate.capture_control_paths", return_value=[".github/workflows/domain.yml"]),
-                  patch("tools.review_gate.protected_staging", return_value=root),
-                  patch("tools.review_gate.share_reviewer_inputs"),
-                  patch("tools.review_gate.launch_review", side_effect=DataError("fixture launch"))):
-                with self.assertRaisesRegex(DataError, "fixture launch"):
-                    run(args, github, token_input=credential)
+            with self.assertRaisesRegex(DataError, "trial approval requires bounded streaming"):
+                run(args, github, token_input=credential)
             credential.assert_not_called()
-            binding, = root.glob("*/binding.json")
-            data = json.loads(binding.read_bytes())
-            self.assertEqual(data["protected_paths"], [".github/workflows/domain.yml"])
-            self.assertEqual(data["protected_control_authorization"], {"required": False, "authorized_merge": None})
+            github.get_pull.assert_not_called()
+            self.assertFalse(list(root.glob("*/binding.json")))
 
     def test_review_rejects_nonlocal_tool_events_even_with_a_bound_verdict(self):
         for stage in ("started", "completed"):
@@ -801,6 +792,64 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(checks[0]["head_sha"], SNAPSHOT.head)
         self.assertIn("Queue admission", checks[1]["output"]["title"])
         self.assertEqual(fresh.call_count, 2)
+
+    def test_exact_pending_trial_check_must_survive_until_completion(self):
+        from tools.review_gate import _require_trial_target
+
+        scope = Mock()
+        scope._get_json.return_value = {"total_count": 1, "repositories": [TOKEN_REPOSITORY]}
+        decision = {"execution": EXECUTION, "binding": {"trial_capture": "bounded-stream-v1"}}
+        for admission in (True, False):
+            target = SNAPSHOT.head if admission else SNAPSHOT.merge
+            for fault in ("missing", "replacement", "failure", "wrong-digest", "late-status", "valid"):
+                published = []
+                def publish(token, payload, *, check_id=None):
+                    row = api_check({**(published[0] if published else {}), **payload})
+                    published.append(row)
+                    return row
+
+                def fresh(*, pending=None):
+                    runs = []
+                    if published and fault != "missing":
+                        row = dict(published[0])
+                        if fault == "replacement":
+                            row.update(id=43)
+                        if fault == "failure":
+                            row.update(status="completed", conclusion="failure")
+                        if fault == "wrong-digest":
+                            row.update(external_id="0" * 64)
+                        runs.append(row)
+                    from datetime import datetime, timezone
+                    jobs = {name: {"check_run_id": n} for n, name in enumerate(CI_CONTEXTS, 1)}
+                    for name, job in jobs.items():
+                        runs.append(dict(name=name, head_sha=target, id=job["check_run_id"],
+                                         app={"id": ACTIONS_APP_ID}, status="completed", conclusion="success",
+                                         completed_at=datetime.now(timezone.utc).isoformat()))
+                    classic = [{"context": CI_CONTEXTS[0]}] if published and fault == "late-status" else []
+                    with patch("tools.review_commission.current_checks", return_value=(runs, classic)):
+                        _require_trial_target(scope, target, 123, pending, evidence={"workflows": {"ci": {"jobs": jobs}}})
+
+                with self.subTest(admission=admission, fault=fault), patch("tools.review_gate.GitHub", return_value=scope):
+                    args = (SNAPSHOT, 123, STATELESS_TOKEN, decision, publish, fresh)
+                    if fault == "valid":
+                        create_check(*args, admission=admission)
+                        self.assertEqual(published[-1]["conclusion"], "success")
+                    else:
+                        with self.assertRaises(SnapshotError if fault == "late-status" else DataError):
+                            create_check(*args, admission=admission)
+                        self.assertEqual(len(published), 1)
+
+    def test_pending_admission_cannot_complete_if_index_persistence_fails(self):
+        scope = Mock()
+        scope._get_json.return_value = {"total_count": 1, "repositories": [TOKEN_REPOSITORY]}
+        publisher = Mock(side_effect=lambda token, payload: api_check(payload))
+        prepare = Mock(side_effect=OSError("disk full"))
+        with patch("tools.review_gate.GitHub", return_value=scope), self.assertRaisesRegex(OSError, "disk full"):
+            create_check(SNAPSHOT, 123, STATELESS_TOKEN, {"execution": EXECUTION}, publisher, Mock(),
+                         admission=True, prepare_admission=prepare)
+        prepare.assert_called_once()
+        publisher.assert_called_once()
+        self.assertEqual(publisher.call_args.args[1]["status"], "in_progress")
 
     def test_queue_rules_require_replay_protection_and_source_pins(self):
         github = Mock()
@@ -1288,7 +1337,8 @@ class ReviewGateTests(unittest.TestCase):
                 _args[2].write(b"fixture trace")
                 return 0
 
-            with (patch.dict(os.environ, original, clear=True),
+            # Replace the mapping without rewriting the host's native environment.
+            with (patch("tools.review_gate.os.environ", original),
                   patch("tools.review_gate.PROTECTED_MODEL_CATALOG", catalog),
                   patch("tools.review_gate.PROTECTED_CATALOG_SHA256", catalog_digest),
                   patch("tools.review_gate.trusted_executable"),
@@ -1354,6 +1404,104 @@ class ReviewGateTests(unittest.TestCase):
                                          BytesIO(), cwd=directory, env=os.environ)
 
     def test_protected_rehearsal_records_a_review_without_reading_a_token_or_writing_a_check(self):
+        self._exercise_protected_rehearsal(stream=False)
+
+    def test_streamed_rehearsal_verifies_proof_before_closing_private_capture(self):
+        self._exercise_protected_rehearsal(stream=True)
+
+    def test_streamed_queue_rehearsal_binds_group_and_rechecks_ci_without_app(self):
+        self._exercise_protected_rehearsal(stream=True, queue=True)
+
+    def test_streamed_queue_rehearsal_discards_changed_commit_ci_or_pull(self):
+        for change in ("commit", "workflow", "pull"):
+            with self.subTest(change=change):
+                self._exercise_protected_rehearsal(stream=True, queue=True, moved=change)
+
+    def test_streamed_queue_cli_rejects_issuer_or_missing_rehearsal_before_config_load(self):
+        base = ["review", "1", "--stream-selection", QUEUE["merge"], "--queue-run"]
+        with patch("tools.review_gate.load_issuer") as load, patch("sys.stderr"):
+            for extra in (["321", "--issuer-config", "issuer.json"], ["321"],
+                          ["0", "--rehearsal-config", "fixture.json"],
+                          ["321", "--rehearsal-config", "fixture.json", "--revoke-only"]):
+                with self.subTest(extra=extra), self.assertRaises(SystemExit) as error:
+                    main(base + extra)
+                self.assertEqual(error.exception.code, 2)
+            load.assert_not_called()
+
+    def test_streamed_capture_rejects_issuance_queue_inspection_and_unprotected_review(self):
+        with TemporaryDirectory() as directory:
+            for changes in ({"app_id": 123}, {"queue_admission": True}, {"queue_run": 10},
+                            {"mode": "review"}, {"revoke_only": True}, {"stream_selection": "short"}):
+                args = SimpleNamespace(state_dir=Path(directory), app_id=None, mode="inspect",
+                                       reviewer=None, stream_selection=SNAPSHOT.merge)
+                vars(args).update(changes)
+                github = Mock()
+                with self.subTest(changes=changes), self.assertRaises(DataError):
+                    run(args, github)
+                self.assertFalse(github.mock_calls)
+            self.assertFalse(list(Path(directory).iterdir()))
+
+    def test_streamed_rehearsal_discards_changed_git_trees_and_late_pull_changes(self):
+        for queue in (False, True):
+            for change in ("tree", "late_pull", *(() if queue else ("head_tree",))):
+                with self.subTest(queue=queue, change=change):
+                    self._exercise_protected_rehearsal(stream=True, queue=queue, moved=change)
+
+    def test_streamed_rehearsal_checks_capacity_before_writing_reviewer_files(self):
+        from tools.review_payload import CapturedFile
+
+        def insufficient(directory, payloads):
+            self.assertEqual(list(directory.iterdir()), [])
+            files = list(payloads)
+            self.assertEqual(sum(isinstance(v, CapturedFile) for v in files), 2)
+            self.assertTrue(any(isinstance(v, bytes) and b"sces_review_files" in v for v in files))
+            raise DataError("insufficient staging space")
+
+        for queue in (False, True):
+            with patch("tools.review_gate.check_staging_capacity", side_effect=insufficient) as check:
+                self._exercise_protected_rehearsal(stream=True, queue=queue, mismatch="capacity")
+                check.assert_called_once()
+
+    def test_streamed_rehearsal_rejects_mismatched_receipt_before_launch(self):
+        for queue in (False, True):
+            for field in ("snapshot", "base", "candidate", "digest", "size"):
+                with self.subTest(queue=queue, field=field):
+                    self._exercise_protected_rehearsal(stream=True, queue=queue, mismatch=field)
+        self._exercise_protected_rehearsal(stream=True, mismatch="queue")
+
+    def test_bounded_trial_requires_isolated_branch_context_and_phase(self):
+        from tools.review_gate import _require_stream_trial
+        branch = "codex-gate-trial"
+        policy = replace(commissioning_policy(REPOSITORY, branch, "trial"), stream_trial=True)
+        with self.assertRaisesRegex(DataError, "isolated trial"):
+            _require_stream_trial(policy)
+        with (patch("tools.review_gate.BASE_REF", branch), patch("tools.review_snapshot.BASE_REF", branch),
+              patch("tools.review_queue.BASE_REF", branch)):
+            with self.assertRaisesRegex(DataError, "isolated trial"):
+                _require_stream_trial(policy)
+            with patch("tools.review_gate.CHECK_NAME", CHECK_NAME + " trial"):
+                _require_stream_trial(policy)
+                with self.assertRaisesRegex(DataError, "isolated trial"):
+                    _require_stream_trial(replace(ADDITIVE, stream_trial=True))
+
+    def test_queue_rejects_late_head_status_after_recapturing_the_candidate(self):
+        self._exercise_protected_rehearsal(stream=True, queue=True, trial="late_head_status")
+
+    def test_bounded_trial_exercises_both_phases_without_real_credentials(self):
+        for case in ("retire", "different_tree", "late_failure", "missing", "stale", "reuse", "replaced",
+                     "tree_drift", "diff_drift", "paths_drift", "selection_drift", "history_drift", "ci_drift", "controls_drift",
+                     "new_failure", "pending", "policy_change", "evidence_change", "expired", "corrupt"):
+            self._exercise_protected_rehearsal(stream=True, queue=True, trial=case)
+        for queue in (False, True):
+            for case in ("valid", "proposal", "missing_pin", "foreign_policy", "collision", "classic", "late_ci"):
+                with self.subTest(queue=queue, case=case):
+                    self._exercise_protected_rehearsal(stream=True, queue=queue, trial=case)
+
+    def _exercise_protected_rehearsal(self, *, stream, queue=False, moved=False, mismatch=None, trial=None):
+        from contextlib import contextmanager
+        from tools.records import encode
+        from tools.review_payload import CapturedFile
+
         with TemporaryDirectory() as directory:
             root = Path(directory)
             reviewer = Reviewer(4001, 4002, root / "reviewer-home")
@@ -1368,6 +1516,44 @@ class ReviewGateTests(unittest.TestCase):
             policy_manifest = json.dumps({"files": policy_sources}).encode()
             policy_digest = sha256(policy_manifest).hexdigest()
 
+            opened = []
+            evidence = {"sces-00001.data": b"bound record"}
+            observed = dict(QUEUE, observed_run_id=321)
+            if trial:
+                observed["queue_ref"] = QUEUE["queue_ref"].replace("/main/", "/codex-gate-trial/")
+            target = observed["merge"] if queue else SNAPSHOT.merge
+            path = "sces/records/claim/sample--1.json"
+            hashes = {path: sha256(evidence["sces-00001.data"]).hexdigest()}
+            evidence_digest = sha256(encode(hashes)).hexdigest()
+
+            @contextmanager
+            def mapped(api, snapshot, checkout, pin, observation=None):
+                self.assertIs(api, github)
+                self.assertEqual(snapshot, SNAPSHOT)
+                self.assertEqual(pin, target)
+                self.assertEqual(observation, observed if queue else None)
+                raw = evidence["sces-00001.data"]
+                receipt = {"tree": "e" * 40, "protected_paths": ["tools/sample.py"], "authoritative": False,
+                           "handoff": {"files": 1, "bytes": len(raw), "sces_evidence_sha256": evidence_digest}}
+                receipt.update(snapshot=asdict(replace(snapshot, merge=target)), base=snapshot.base, candidate=target,
+                               streams={"patch": {"bytes": len(PATCH), "sha256": sha256(PATCH).hexdigest()}})
+                if queue:
+                    receipt.update(pull=asdict(snapshot), queue=observed)
+                if trial:
+                    from tools.qualification import POLICY_DIGEST
+                    receipt["selection"] = {"proposed_parts": trial == "proposal",
+                                            "policy_sha256": "0" * 64 if trial == "foreign_policy" else POLICY_DIGEST}
+                if mismatch in ("size", "digest"):
+                    receipt["streams"]["patch"]["bytes" if mismatch == "size" else "sha256"] = 0
+                elif mismatch and mismatch != "capacity":
+                    receipt[mismatch] = None
+                opened.append(True)
+                try:
+                    yield (receipt, {path: CapturedFile(b"private" + raw, 7, len(raw), hashes[path])},
+                           CapturedFile(PATCH, 0, len(PATCH), sha256(PATCH).hexdigest()))
+                finally:
+                    opened.pop()
+
             def fake_launch(_codex, _model, input_dir, _schema, _audit, *, reviewer):
                 self.assertEqual(reviewer.uid, 4001)
                 self.assertEqual((input_dir / "review.diff").read_bytes(), PATCH)
@@ -1379,7 +1565,18 @@ class ReviewGateTests(unittest.TestCase):
                 self.assertEqual(raw, policy_files["policy-00001.data"])
                 line = f"policy-00001.data {sha256(token.encode() + raw).hexdigest()}\n"
                 proof = f"policy-proof 0 {sha256(line.encode()).hexdigest()}"
-                events = make_trace(token, verdict={"review_policy_sha256": policy_digest}).splitlines()
+                verdict = {"review_policy_sha256": policy_digest, "merge_sha": target}
+                if queue:
+                    self.assertEqual(review_input["merge"], target)
+                    self.assertEqual(review_input["test_merge"], SNAPSHOT.merge)
+                    self.assertEqual(review_input["queue_ci"], observed)
+                if stream:
+                    self.assertTrue(opened)
+                    self.assertEqual(review_input["sces_review_files"], {"sces-00001.data": path})
+                    self.assertEqual((input_dir / "sces-00001.data").read_bytes(), evidence["sces-00001.data"])
+                    self.assertFalse((input_dir / "capture.json").exists())
+                    verdict["sces_evidence_sha256"] = evidence_digest
+                events = make_trace(token, verdict=verdict, evidence=evidence if stream else None).splitlines()
                 events.insert(-2, json.dumps({"type": "item.completed", "item": {
                     "type": "command_execution", "status": "completed", "exit_code": 0,
                     "command": "read policy listed in review-input.json", "aggregated_output": proof,
@@ -1388,8 +1585,14 @@ class ReviewGateTests(unittest.TestCase):
 
             with (patch("tools.review_gate.load_issuer",
                         return_value=(root, root / "codex", "fixture", None, reviewer, None, None, None)) as load,
+                  patch("tools.preflight_review_pull.open_pull_capture", side_effect=mapped) as pull_capture,
+                  patch("tools.preflight_review_pull.open_queue_capture", side_effect=mapped) as queue_capture,
+                  patch("tools.review_gate.capture_queue_observation", return_value=observed) as observe,
                   patch("tools.review_gate.GitHub", return_value=github),
                   patch("tools.review_gate.capture_diff", return_value=("e" * 40, PATCH)) as capture,
+                  patch("tools.review_gate.linear_head_tree", return_value="1" * 40) as initial_head,
+                  patch("tools.review_gate.capture_admission_head", return_value="1" * 40) as final_head,
+                  patch("tools.review_gate.capture_candidate_tree", return_value="e" * 40) as fresh,
                   patch("tools.review_gate.load_review_policy",
                         return_value=(policy_manifest, policy_sources, policy_files)),
                   patch("tools.review_gate.protected_staging", return_value=root),
@@ -1398,13 +1601,273 @@ class ReviewGateTests(unittest.TestCase):
                   patch("tools.review_gate.create_check") as issuer,
                   patch("tools.review_gate.sys.stdout", SimpleNamespace(buffer=stdout)),
                   patch("tools.review_gate.sys.stdin", stdin)):
-                self.assertEqual(main(["review", "1", "--rehearsal-config", str(config), "--queue-admission"]), 0)
+                if trial:
+                    branch = "codex-gate-trial"
+                    policy = replace(commissioning_policy(REPOSITORY, branch, "trial"), stream_trial=True)
+                    github.get_queue_pull.return_value = QUEUE_PULL
+                    args = SimpleNamespace(mode="review", pull=1, app_id=123, state_dir=root,
+                                           queue_admission=not queue, queue_run=321 if queue else None,
+                                           reviewer=reviewer, review_policy_required=True, model="fixture",
+                                           expected_merge=None if trial == "missing_pin" else target,
+                                           expected_head=None if queue or trial == "missing_pin" else SNAPSHOT.head,
+                                           codex=root / "codex", commissioning_policy=policy)
+                    credential = Mock(return_value="fixture")
+                    issuer.return_value = {"id": 17}
+                    from contextlib import ExitStack
+                    with ExitStack() as stack:
+                        stack.enter_context(patch("tools.review_commission.trial_controls", return_value={"id": 1}))
+                        head_ci = {"attempt": 1}
+                        if trial == "late_head_status":
+                            jobs = {name: {"check_run_id": n} for n, name in enumerate(CI_CONTEXTS, 1)}
+                            head_ci["workflows"] = {"fixture": {"jobs": jobs}}
+                        else:
+                            stack.enter_context(patch("tools.review_commission.require_current_jobs"))
+                        stack.enter_context(patch("tools.review_commission.require_trial_ci"))
+                        ci = stack.enter_context(patch("tools.review_gate.capture_admission_observation",
+                                                       return_value=head_ci))
+                        if trial == "late_ci":
+                            ci.side_effect = lambda *a, **kw: {"attempt": 2 if launch.called else 1}
+                        for module in ("review_gate", "review_snapshot", "review_queue"):
+                            stack.enter_context(patch(f"tools.{module}.BASE_REF", branch))
+                        stack.enter_context(patch("tools.review_gate.CHECK_NAME", CHECK_NAME + " trial"))
+                        rules = stack.enter_context(patch("tools.review_gate.require_queue_rules",
+                                                          return_value=policy.approval))
+                        retire = trial in ("retire", "different_tree")
+                        previous = [{"id": 25}] if retire else []
+                        from datetime import datetime, timezone
+                        from tools.qualification import POLICY_DIGEST
+                        from tools.review_gate import _save_trial_admission
+                        if os.name != "posix":
+                            stack.enter_context(patch("tools.review_gate._sync_directory"))
+                        from tools.records import encode
+                        prior = {"binding": {**asdict(SNAPSHOT), "base_ref": branch, "repository": REPOSITORY,
+                                             "trial_controls_sha256": sha256(encode({
+                                                 "id": 2 if trial == "controls_drift" else 1})).hexdigest(),
+                                             "admission_ci_sha256": sha256(encode({"attempt": 2} if trial == "ci_drift" else head_ci)).hexdigest(),
+                                             "phase": "queue-admission", "trial_capture": "bounded-stream-v1",
+                                             "tree": ("a" if trial == "tree_drift" else "e") * 40,
+                                             "protected_paths": [] if trial == "paths_drift" else ["tools/sample.py"],
+                                             "diff_sha256": "a" * 64 if trial == "diff_drift" else sha256(PATCH).hexdigest(),
+                                             "sces_evidence_sha256": ("a" * 64 if trial == "selection_drift"
+                                                                      else evidence_digest),
+                                             **({"review_history_sha256": "a" * 64} if trial == "history_drift" else {}),
+                                             "review_policy_sha256": "old" if trial == "policy_change" else policy_digest,
+                                             "evidence_policy_sha256": "old" if trial == "evidence_change" else POLICY_DIGEST,
+                                             "commissioning": {"phase": "trial", "approval": asdict(policy.approval)}},
+                                 "decision": "approve", "execution": EXECUTION if trial == "reuse" else "1" + EXECUTION[1:]}
+                        if trial == "valid" and queue:
+                            prior["binding"]["sces_evidence"] = {"large": "a" * 65536}
+                        if trial == "stale":
+                            prior["binding"]["merge"] = "0" * 40
+                        live = {"id": 19, "name": CHECK_NAME + " trial", "head_sha": SNAPSHOT.head,
+                                "app": {"id": 123}, "status": "completed", "conclusion": "success",
+                                "external_id": sha256(encode(prior)).hexdigest()}
+                        if queue and trial != "missing":
+                            audit = root / EXECUTION
+                            audit.mkdir()
+                            (audit / "decision.json").write_bytes(encode(prior))
+                            _save_trial_admission(audit, replace(SNAPSHOT, merge=prior["binding"]["merge"]),
+                                                  prior, 123, live["id"], live["external_id"])
+                            if trial == "corrupt":
+                                (audit / "decision.json").write_bytes(b"changed")
+                        def latest(path):
+                            publication = target if queue else SNAPSHOT.head
+                            if f"/commits/{publication}/" in path:
+                                if "/status?" in path:
+                                    rows = [{"context": live["name"]}] if trial == "classic" and launch.called else []
+                                    return {"total_count": len(rows), "statuses": rows}
+                                pending = dict(live, head_sha=publication, status="in_progress", conclusion=None)
+                                runs = [pending]
+                                if trial == "collision" and launch.called:
+                                    runs.append(dict(pending, id=21, app={"id": 456}))
+                                return {"total_count": len(runs), "check_runs": runs}
+                            if "/status?" in path:
+                                if trial == "late_head_status" and launch.called and observe.call_count > 1:
+                                    return {"total_count": 1, "statuses": [{"context": CI_CONTEXTS[0]}]}
+                                return {"total_count": 0, "statuses": []}
+                            current = dict(live, completed_at=datetime.now(timezone.utc).isoformat())
+                            if trial == "new_failure" or (trial == "late_failure" and launch.called
+                                                          and observe.call_count > 1):
+                                current.update(id=20, conclusion="failure")
+                            if trial == "pending":
+                                current.update(id=20, status="in_progress", conclusion=None)
+                            if trial == "expired":
+                                current.update(completed_at="2020-01-01T00:00:00Z")
+                            runs = [current]
+                            if trial == "late_head_status":
+                                runs.extend(dict(current, name=name, app={"id": ACTIONS_APP_ID}, id=job["check_run_id"])
+                                            for name, job in jobs.items())
+                            return {"total_count": len(runs), "check_runs": runs}
+                        github._get_json.side_effect = latest
+                        if not queue:
+                            def issue(*args, **kwargs):
+                                kwargs["prepare_admission"](17, sha256(encode(args[3])).hexdigest())
+                                return {"id": 17}
+                            issuer.side_effect = issue
+                        stack.enter_context(patch("tools.review_gate.protected_path"))
+                        def history(client, snapshot, sha, app):
+                            if sha != SNAPSHOT.head or not queue:
+                                return previous
+                            return [dict(live, id=20)] if trial == "replaced" and launch.called else [live]
+                        stack.enter_context(patch("tools.review_gate.passing_checks", side_effect=history))
+                        supersede = stack.enter_context(patch("tools.review_gate.supersede_checks"))
+                        if trial == "different_tree":
+                            fresh.return_value = "2" * 40
+                        stack.enter_context(patch("tools.review_gate.capture_queue_target",
+                                                  return_value=dict(QUEUE_TARGET, queue_ref=observed["queue_ref"])))
+                        if trial == "late_head_status":
+                            with self.assertRaisesRegex(SnapshotError, "Required head CI"):
+                                run(args, github, token_input=credential)
+                            launch.assert_called_once()
+                            self.assertGreater(observe.call_count, 1)
+                            issuer.assert_not_called()
+                            return
+                        if trial == "late_ci":
+                            with self.assertRaisesRegex(DataError, "CI changed during review"):
+                                run(args, github, token_input=credential)
+                            launch.assert_called_once()
+                            issuer.assert_not_called()
+                            return
+                        if trial in ("late_failure", "missing", "stale", "reuse", "replaced", "new_failure", "pending",
+                                     "tree_drift", "diff_drift", "paths_drift", "selection_drift", "history_drift", "ci_drift", "controls_drift",
+                                     "policy_change", "evidence_change", "expired", "corrupt"):
+                            with self.assertRaisesRegex(DataError, "admission"):
+                                run(args, github, token_input=credential)
+                            self.assertEqual(launch.called, trial in ("late_failure", "reuse", "replaced"))
+                            issuer.assert_not_called()
+                            return
+                        if trial in ("collision", "classic"):
+                            with self.assertRaisesRegex(DataError, "conflicting trial publication"):
+                                run(args, github, token_input=credential)
+                            launch.assert_called_once()
+                            issuer.assert_not_called()
+                            return
+                        if trial not in ("valid", "retire"):
+                            with self.assertRaisesRegex(DataError, "streamed trial"):
+                                run(args, github, token_input=credential)
+                            if retire:
+                                supersede.assert_called_once()
+                                credential.assert_called_once()
+                            else:
+                                credential.assert_not_called()
+                            launch.assert_not_called()
+                            issuer.assert_not_called()
+                            self.assertFalse(opened)
+                            return
+                        result = run(args, github, token_input=credential)
+                        if queue:
+                            self.assertEqual(result["binding"]["trial_admission"]["check_id"], live["id"])
+                        else:
+                            self.assertTrue((root / f"trial-admission-{result['decision_sha256']}.json").exists())
+                        self.assertEqual(result["binding"]["protected_paths"], ["tools/sample.py"])
+                        self.assertEqual(result["binding"]["protected_control_authorization"],
+                                         {"required": False, "authorized_merge": None})
+                        self.assertEqual(result["binding"]["trial_capture"], "bounded-stream-v1")
+                        self.assertEqual(result["binding"]["merge"], target)
+                        self.assertEqual(result["binding"]["phase"], "queue-merge" if queue else "queue-admission")
+                        self.assertEqual(rules.call_count, 2)
+                        self.assertEqual(issuer.call_args.kwargs["admission"], not queue)
+                        self.assertEqual(issuer.call_args.args[0].merge, target)
+                        self.assertFalse(opened)
+                        credential.assert_called_once()
+                        launch.assert_called_once()
+                        capture.assert_not_called()
+                        if retire:
+                            supersede.assert_called_once()
+                            self.assertEqual(fresh.call_count, 2)
+                            self.assertNotEqual(fresh.call_args_list[0].args[1], queue_capture.call_args.args[2])
+                        else:
+                            fresh.assert_called_once()
+                        return
+                options = ["--stream-selection", target] if stream else ["--queue-admission"]
+                if queue:
+                    options.extend(["--queue-run", "321"])
+                if mismatch:
+                    with self.assertRaises(SystemExit) as error, patch("sys.stderr") as stderr:
+                        main(["review", "1", "--rehearsal-config", str(config), *options])
+                    self.assertEqual(error.exception.code, 1)
+                    expected = "insufficient staging space" if mismatch == "capacity" else "streamed"
+                    self.assertIn(expected, "".join(c.args[0] for c in stderr.write.call_args_list))
+                    launch.assert_not_called()
+                    issuer.assert_not_called()
+                    stdin.readline.assert_not_called()
+                    self.assertFalse(opened)
+                    self.assertEqual(len(list(root.rglob("capture.json"))), int(mismatch == "capacity"))
+                    self.assertFalse(list(root.rglob("decision.json")))
+                    return
+                if moved in ("tree", "head_tree", "late_pull"):
+                    if moved == "late_pull":
+                        github.get_pull.side_effect = [SNAPSHOT] * (3 if queue else 2) + [
+                            replace(SNAPSHOT, head="9" * 40)]
+                    else:
+                        (fresh if moved == "tree" else final_head).return_value = "f" * 40
+                    with self.assertRaises(SystemExit) as error, patch("sys.stderr") as stderr:
+                        main(["review", "1", "--rehearsal-config", str(config), *options])
+                    self.assertEqual(error.exception.code, 1)
+                    message = "during final Git capture" if moved == "late_pull" else "before saving rehearsal"
+                    self.assertIn(message, "".join(c.args[0] for c in stderr.write.call_args_list))
+                    launch.assert_called_once()
+                    issuer.assert_not_called()
+                    stdin.readline.assert_not_called()
+                    self.assertFalse(opened)
+                    self.assertFalse(list(root.rglob("decision.json")))
+                    return
+                if moved:
+                    final = dict(observed)
+                    if moved == "commit":
+                        final["merge"] = "f" * 40
+                    elif moved == "workflow":
+                        final["workflows"] = {DOMAIN: dict(observed["workflows"][DOMAIN], id=322)}
+                    else:
+                        github.get_pull.side_effect = [SNAPSHOT, SNAPSHOT, replace(SNAPSHOT, merge="f" * 40)]
+                    observe.side_effect = [observed, final]
+                    with self.assertRaises(SystemExit) as error, patch("sys.stderr") as stderr:
+                        main(["review", "1", "--rehearsal-config", str(config), *options])
+                    self.assertEqual(error.exception.code, 1)
+                    message = ("pull request changed during final queue" if moved == "pull"
+                               else "merge queue candidate or CI evidence changed")
+                    self.assertIn(message, "".join(c.args[0] for c in stderr.write.call_args_list))
+                    launch.assert_called_once()
+                    self.assertEqual(observe.call_count, 2)
+                    self.assertFalse(opened)
+                    self.assertFalse(list(root.rglob("decision.json")))
+                    issuer.assert_not_called()
+                    stdin.readline.assert_not_called()
+                    return
+                self.assertEqual(main(["review", "1", "--rehearsal-config", str(config), *options]), 0)
 
+            if queue:
+                self.assertEqual(observe.call_count, 2)
+                queue_capture.assert_called_once()
+                pull_capture.assert_not_called()
+            else:
+                queue_capture.assert_not_called()
             load.assert_called_once_with(config, rehearsal=True, revocation=False)
-            self.assertTrue(capture.call_args.kwargs["linear_head"])
+            if stream:
+                capture.assert_not_called()
+                self.assertFalse(opened)
+                captured = json.loads(stdout.getvalue())
+                receipt = (Path(captured["audit"]) / "capture.json").read_bytes()
+                self.assertEqual(captured["binding"]["inspection_capture_sha256"], sha256(receipt).hexdigest())
+            else:
+                self.assertTrue(capture.call_args.kwargs["linear_head"])
             self.assertEqual(share.call_args.args[1], reviewer.gid)
             self.assertEqual(launch.call_args.kwargs["reviewer"], reviewer)
-            self.assertEqual(len(github.method_calls), 2)
+            if stream:
+                fresh.assert_called_once()
+                self.assertEqual(fresh.call_args.args[0], replace(SNAPSHOT, merge=target))
+                self.assertEqual(fresh.call_args.kwargs,
+                                 {"queue_ref": observed["queue_ref"]} if queue else {"linear_head": True})
+                if queue:
+                    initial_head.assert_not_called()
+                    final_head.assert_not_called()
+                else:
+                    self.assertEqual(initial_head.call_args.args[1], SNAPSHOT.head)
+                    self.assertEqual(final_head.call_args.args[0], ADMISSION)
+                    self.assertEqual(captured["binding"]["rehearsal_head_tree"], "1" * 40)
+            else:
+                fresh.assert_not_called()
+            self.assertEqual(len(github.method_calls), (3 if queue else 2) + int(stream))
             self.assertTrue(all(method[0] == "get_pull" for method in github.method_calls))
             stdin.readline.assert_not_called()
             issuer.assert_not_called()
@@ -1435,6 +1898,26 @@ class ReviewGateTests(unittest.TestCase):
             reviewer = Reviewer(4001, 4002, root / "reviewer-home")
             with patch("tools.review_gate.load_reviewer", return_value=reviewer):
                 self.assertEqual(load_issuer(config), (root, codex, "fixture", 123, reviewer, ADDITIVE, None, None))
+                trial_settings = dict(settings, trial_capture="bounded-stream-v1")
+                config.write_text(json.dumps(trial_settings), encoding="utf-8")
+                with self.assertRaisesRegex(DataError, "isolated trial"):
+                    load_issuer(config)
+                self.assertIsNone(load_issuer(config, revocation=True)[-3])
+                branch = "codex-gate-trial"
+                with (patch("tools.review_gate.BASE_REF", branch), patch("tools.review_snapshot.BASE_REF", branch),
+                      patch("tools.review_queue.BASE_REF", branch),
+                      patch("tools.review_gate.CHECK_NAME", CHECK_NAME + " trial")):
+                    trial_settings["commissioning_phase"] = "trial"
+                    config.write_text(json.dumps(dict(settings, commissioning_phase="trial")), encoding="utf-8")
+                    with self.assertRaisesRegex(DataError, "trial approval requires bounded streaming"):
+                        load_issuer(config)
+                    self.assertIsNone(load_issuer(config, revocation=True)[-3])
+                    config.write_text(json.dumps(trial_settings), encoding="utf-8")
+                    self.assertTrue(load_issuer(config)[-3].stream_trial)
+                    trial_settings["trial_capture"] = True
+                    config.write_text(json.dumps(trial_settings), encoding="utf-8")
+                    with self.assertRaisesRegex(DataError, "invalid trial"):
+                        load_issuer(config)
                 with self.assertRaisesRegex(DataError, "exact production ruleset"):
                     config.write_text(json.dumps({**settings, "commissioning_phase": "final"}), encoding="utf-8")
                     load_issuer(config)

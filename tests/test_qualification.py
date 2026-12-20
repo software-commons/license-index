@@ -16,7 +16,8 @@ from tools.coverage_context import validate_coverage_context
 from tools.distribution import COVERAGE, _checked_historical_claims, validate, validate_discovery, validate_incoming_snapshots
 from tools.index import execute, parser
 from tools.qualification import (
-    POLICY_COMMIT, POLICY_DIGEST, _bind_payload, _claim_value, _run, _validate_policy, check_history, qualified,
+    POLICY_COMMIT, POLICY_DIGEST, PROPOSED_PARTS_POLICY, _bind_payload, _canonical, _claim_value,
+    POLICY_REVISION_TAG, _pinned_validator, _run, _validate_policy, check_history, qualified,
 )
 from tools.records import COVERAGE_VERSION_V3, ROOT, Catalog, DataError, encode
 
@@ -52,7 +53,82 @@ def identity_claim(row):
     value = _claim_value({key: row[key] for key in ("kind", "name", "state")})
     return claim(row["identity_claim"], row["id"], "instrument-identity", value, row.get("identity_scope"))
 
+class PolicyAlignmentTests(unittest.TestCase):
+    """Catch partial pin migrations before running the large history jobs."""
+
+    def test_adoption_and_research_instructions_match_reader(self):
+        adoption = json.loads((ROOT / "sces/adoption.json").read_bytes())
+        self.assertEqual(adoption["policy"], "SCES-1.0")
+        self.assertEqual(adoption["policy_sha256"], POLICY_DIGEST)
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(f"**SCES-1.0** at `{POLICY_COMMIT}` with bundle SHA-256 `{POLICY_DIGEST}`",
+                      instructions)
+
+    def test_both_workflows_checkout_the_reader_policy(self):
+        # Check the repository's literal pin conventions, without a YAML dependency.
+        workflows = ROOT / ".github/workflows"
+        caller = (workflows / "sces-ci.yml").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([line.strip() for line in caller if line.strip().startswith(("uses:", "policy-ref:"))],
+                         ["uses: software-commons/.github/.github/workflows/sces-validate.yml@" + POLICY_COMMIT,
+                          "policy-ref: " + POLICY_COMMIT])
+        domain = (workflows / "domain.yml").read_text(encoding="utf-8")
+        for job in ("platform", "staging"):
+            with self.subTest(job=job):
+                section = domain.split(f"\n  {job}:\n", 1)[1]
+                steps = []
+                for line in section.splitlines():
+                    if line.strip() and not line.startswith("    "):
+                        break
+                    if line.strip().startswith(("repository:", "ref:")) or line.strip() == "path: policy":
+                        steps.append(line.strip())
+                self.assertEqual(steps, ["repository: software-commons/.github", "path: policy",
+                                         "ref: " + POLICY_COMMIT])
+
+    def test_bundle_digest_alone_cannot_authorize_a_different_revision_tag(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            script = root / "tools/sces/validate.py"
+            script.parent.mkdir(parents=True)
+            script.write_bytes(b"# inert fixture")
+            files = {"tools/sces/validate.py": sha256(script.read_bytes()).hexdigest()}
+            digest = sha256(_canonical(files)).hexdigest()
+            manifest = root / "evidence/v1/policy.json"
+            manifest.parent.mkdir(parents=True)
+            def write(tag):
+                manifest.write_bytes(encode(dict(policy="SCES-1.0", revision_tag=tag, sha256=digest, files=files)))
+            with patch("tools.qualification.POLICY_DIGEST", digest):
+                write(POLICY_REVISION_TAG)
+                self.assertEqual(_pinned_validator(root), script)
+                write(POLICY_REVISION_TAG + "-other")
+                with self.assertRaisesRegex(DataError, "revision tag"):
+                    _pinned_validator(root)
+                write(POLICY_REVISION_TAG)
+                with patch("tools.qualification.POLICY_DIGEST", "0" * 64):
+                    with self.assertRaisesRegex(DataError, "bundle digest"):
+                        _pinned_validator(root)
+                manifest.write_bytes(b"[]")
+                with self.assertRaisesRegex(DataError, "must identify SCES"):
+                    _pinned_validator(root)
+
+
 class BindingsTests(unittest.TestCase):
+    def test_frozen_discovery_checks_batch_payload_before_decoding_and_closes_reader(self):
+        from tools.qualification import _validate_frozen_provenance
+        path = f"registry/candidates/{CANDIDATE[:2]}/{CANDIDATE}.json"
+        entities = {MIT: {"candidate_ids": [CANDIDATE]}}
+        with patch("tools.qualification._git_blobs", return_value={path: SOURCE}), \
+                patch("tools.sces_batched_git.BatchGit") as batch:
+            reader = batch.return_value
+            reader.blob.return_value = b"{}"
+            with self.assertRaisesRegex(DataError, "frozen discovery blob differs"):
+                _validate_frozen_provenance(ROOT, SOURCE, entities, {})
+            reader.blob.assert_called_once_with(SOURCE)
+            reader.close.assert_called_once()
+            reader.blob.side_effect = RuntimeError("missing indexed Git blob")
+            with self.assertRaisesRegex(DataError, "missing indexed Git blob"):
+                _validate_frozen_provenance(ROOT, SOURCE, entities, {})
+            self.assertEqual(reader.close.call_count, 2)
+
     def test_canonical_provenance_requires_distinct_opaque_candidate_ids(self):
         row = entity()
         for candidate_ids in (None, [], [CANDIDATE, CANDIDATE], ["MIT"]):
@@ -325,12 +401,18 @@ class GitHistoryTests(unittest.TestCase):
 
     def select_fixture(self, frozen, payload):
         self.write("sces/publication.json", {"release": "synthetic-fixture"})
+        path = "sces/releases/synthetic-fixture/claims.json"
+        rows = sorted(payload, key=lambda row: row["claim"]["id"])
+        raw = _canonical(rows)
         report = {
             "repository": "software-commons/license-index", "dataset": "license-index",
             "schema_version": "1.0.0", "synthetic": False, "source_commit": frozen,
+            "release": "synthetic-fixture", "policy_sha256": POLICY_DIGEST,
+            "claims": [{k: row["claim"][k] for k in ("kind", "id", "revision")} for row in rows],
+            "artifacts": [{"path": path, "sha256": sha256(raw).hexdigest()}],
         }
         self.write("sces/releases/synthetic-fixture/qualification.json", report)
-        self.write("sces/releases/synthetic-fixture/claims.json", payload)
+        (self.root / path).write_bytes(raw)
         return report
 
     def spdx_admission(self, identifier="MIT", revision=SOURCE, release="3.2.0", *, kind="license",
@@ -389,6 +471,35 @@ class GitHistoryTests(unittest.TestCase):
                 with patch("tools.qualification._validate_policy"):
                     with self.assertRaisesRegex(DataError, "candidate|provenance|origin"):
                         qualified(Catalog(self.root), self.root)
+
+    def test_multipart_admission_binds_entities_across_parts_and_rejects_damaged_bytes(self):
+        self.write(f"registry/candidates/{OTHER[:2]}/{OTHER}.json", self.spdx_lead())
+        payload = sorted(self.spdx_admission(), key=lambda row: row["claim"]["id"])
+        self.commit("Freeze the exact crosswalk and identity")
+        report = self.select_fixture(self.git("rev-parse", "HEAD").strip(), payload)
+        stem = "sces/releases/synthetic-fixture"
+        (self.root / stem / "claims.json").unlink()
+        report.update(release="synthetic-fixture", policy_sha256=PROPOSED_PARTS_POLICY, artifacts=[], claims=[])
+        cap = 0
+        for n, row in enumerate(payload, 1):
+            path = f"{stem}/claims-{n:04d}.json"
+            raw = _canonical([row])
+            cap = max(cap, len(raw))
+            (self.root / path).write_bytes(raw)
+            report["artifacts"].append({"path": path, "sha256": sha256(raw).hexdigest()})
+            report["claims"].append({k: row["claim"][k] for k in ("kind", "id", "revision")})
+        self.write(f"{stem}/qualification.json", report)
+        with patch("tools.qualification._validate_policy"):
+            from tools.review_evidence import _SINGLE_FILE_POLICY
+            with (patch("tools.qualification.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+                  self.assertRaisesRegex(DataError, "policy pin")):
+                qualified(Catalog(self.root), self.root)
+            with (patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+                  patch("tools.qualification._CLAIM_PART_BYTES", cap)):
+                self.assertEqual(qualified(Catalog(self.root), self.root), (report, payload))
+                (self.root / path).write_bytes(b"[]\n")
+                with self.assertRaisesRegex(DataError, "digest mismatch"):
+                    qualified(Catalog(self.root), self.root)
 
     def test_active_admission_rejects_an_unrelated_exported_candidate_id(self):
         self.write(f"registry/candidates/{OTHER[:2]}/{OTHER}.json", self.spdx_lead())
@@ -932,9 +1043,16 @@ class GitHistoryTests(unittest.TestCase):
         code = "import subprocess, sys; sys.stdout.buffer.write(subprocess.check_output(sys.argv[1:]))"
         inherited = {"GIT_DIR": str(self.root / "wrong"), "GIT_CONFIG_COUNT": "1",
                      "GIT_CONFIG_KEY_0": "core.longpaths", "GIT_CONFIG_VALUE_0": "false"}
-        with patch.dict(os.environ, inherited):
+        # Restoring os.environ in place deletes native empty values on Windows,
+        # breaking later Git children when GIT_CONFIG_VALUE_n is empty.
+        with (patch("tools.qualification.os.environ", {**os.environ, **inherited}),
+              patch("tools.qualification.subprocess.run", wraps=subprocess.run) as run):
             output = _run([sys.executable, "-I", "-B", "-c", code, "git", "-C", str(self.root),
                            "show", f"{revision}:{path}"])
+        child = run.call_args.kwargs["env"]
+        self.assertNotIn("GIT_DIR", child)
+        self.assertEqual(child["GIT_CONFIG_KEY_0"], "core.longpaths")
+        self.assertEqual(child["GIT_CONFIG_VALUE_0"], "true")
         self.assertEqual(output, evidence.read_bytes())
 
     def test_no_active_qualification_rejects_registered_entities(self):
@@ -1355,6 +1473,16 @@ class GitHistoryTests(unittest.TestCase):
         self.assertEqual((counters["recorded_claim_revisions"], counters["recorded_independently_reviewed_claims"],
                           counters["recorded_invalidated_claim_revisions"], counters["selected_claims"]), (1, 1, 0, 0))
 
+        catalog = Catalog(self.root)
+        records = {kind: list(catalog._sces_rows(kind))
+                   for kind in ("claim", "verification", "disposition")}
+        for duplicate in records:
+            with self.subTest(duplicate=duplicate), patch.object(
+                catalog, "_sces_rows",
+                side_effect=lambda kind: iter(records[kind] + (records[kind][:1] if kind == duplicate else [])),
+            ), self.assertRaisesRegex(DataError, "invalid SCES coverage record identity"):
+                catalog._recorded_qualification()
+
         first_run, second_run = (fixtures[field]["run"] for field in ("research", "review"))
         for label, change in (
             ("capture", {"acquisitions": fixtures["research"]["acquisitions"]}),
@@ -1393,6 +1521,23 @@ class GitHistoryTests(unittest.TestCase):
         later_review["run"]["completed"] = review_completed
         self.write(later_path, later_review)
         self.assertEqual(Catalog(self.root).coverage()["qualification"]["recorded_independently_reviewed_claims"], 0)
+        # A tie stays ambiguous in reverse input order too. A later unique
+        # completion may supersede the tie only with a matching disposition.
+        newest = {**fixtures["review"], "revision": 3,
+                  "run": {**second_run, "completed": "2026-01-03T00:00:00Z"}}
+        def reversed_count():
+            reader = Catalog(self.root)
+            source = reader._sces_rows
+            with patch.object(reader, "_sces_rows", side_effect=lambda kind: reversed(list(source(kind)))):
+                return reader._recorded_qualification()["recorded_independently_reviewed_claims"]
+
+        self.assertEqual(reversed_count(), 0)
+        self.write("sces/records/verification/fixture-review--3.json", newest)
+        self.assertEqual(reversed_count(), 0)
+        self.write("sces/records/disposition/fixture-status--1.json", {
+            **disposition, "review": {**review_refs["review"], "revision": 3}})
+        self.assertEqual(reversed_count(), 1)
+        self.assertEqual(catalog._recorded_qualification()["recorded_independently_reviewed_claims"], 1)
 
         self.write("sces/records/disposition/fixture-status--2.json", {
             **disposition, "revision": 2, "evidence": "insufficient", "verification": "invalidated",
