@@ -1,9 +1,6 @@
 # Research status
 
-**Active registry selection restored to 0.2.71.** The 2,019 selected claims support registry lookup.
-The two additional 0.2.72 claims remain recorded and unselected. The [offline path proof](../research/qualification/held-adaptive-0-2-72/ORIGINS.md)
-binds each retained artifact to its original commit. This checkpoint introduces no
-interactive licensing commands or selected reusable clauses.
+**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
 
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
@@ -30,7 +27,7 @@ The discovery census cutoff is 2026-11-25. The inherited SCES research cutoff of
 | Text coverage | 59 identifiers map to 37 bundled publisher text files. The inventory also has 826 pinned SPDX text references, 826 matching-template references and 93 nonblank header references. |
 | Installation support | 56 identifiers have ordinary offline unchanged-copy recipes. Two LGPLv3 identifiers require a verified GPLv3 companion. MIT requires a verified SPDX input. |
 | Explanatory research depth | 371 provisional profiles contain 1,058 assessed dimensions and 468 scenarios. There are 110 unresolved and two inapplicable dimension assessments. These explanations remain provisional. |
-| Claim qualification | 3,188 claim revisions are recorded; 2,135 claims have an independently reviewed disposition, and 959 claim revisions have invalidated dispositions. The held [0.2.72 candidate](../research/qualification/held-adaptive-0-2-72/qualification.json) recorded 2,021 claims from source commit d7a8089ae3d8b9fcfe6e9019ef554eb45497d3f9. The two new direct normalized findings concern only GPLv3 contributor essential patents and OpenLDAP 2.8 source redistribution notices under their stated conditions. The earlier internal 0.2.70 report remains in the [historical release archive](../research/qualification/retained-sces-release-history-20261206/manifest.json). |
+| Claim qualification | 3,268 claim revisions are recorded; 2,208 claims have an independently reviewed disposition, and 959 claim revisions have invalidated dispositions. The held [0.2.72 candidate](../research/qualification/held-adaptive-0-2-72/qualification.json) recorded 2,021 claims from source commit d7a8089ae3d8b9fcfe6e9019ef554eb45497d3f9. The two new direct normalized findings concern only GPLv3 contributor essential patents and OpenLDAP 2.8 source redistribution notices under their stated conditions. The earlier internal 0.2.70 report remains in the [historical release archive](../research/qualification/retained-sces-release-history-20261206/manifest.json). |
 
 The 16 intermediate qualifications and the original 0.2.70 qualification remain byte-for-byte in the [retained release archive](../research/qualification/retained-sces-release-history-20261206/manifest.json), with per-artifact SHA-256 and original Git blob IDs. Its 17-report predecessor chain was checked against the protected base. The [Git history bundle](../research/qualification/retained-pr127-integration-history-20261207/manifest.json) retains both the original 0.2.70 report and the later same-name rewrite. The source checkpoint records claim-bound advisories for all 49 retained earlier reports, including the prior active 0.2.53 selection, before the distinct 0.2.71 successor qualifies the prepared inventory. Their reports and review provenance remain in Git history. No claim research or independent review was repeated for this integration adjustment.
 

@@ -1,0 +1,16 @@
+{
+  "kind": "dependency",
+  "id": "cddl-1-1-patent-grant-normalized-attribute-premise",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "cddl-1-1-patent-grant-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "claim",
+    "id": "cddl-1-1-contributor-patent-grant",
+    "revision": 2
+  },
+  "relation": "premise"
+}

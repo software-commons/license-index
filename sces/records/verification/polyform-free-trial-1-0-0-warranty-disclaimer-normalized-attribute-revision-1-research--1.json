@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-a5c497d1-425c-45a1-8b6a-fd67e36f0b51",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:33:33Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The governing Free Trial 1.0.0 publisher response was verified under acquisition 83854dc0175e4e22b6927113ef5178cd. The revision 2 blob at the frozen commit hashed to 357271d17f52a635cb0d4bc068f8cdc11a9c92d3d2aaceb02a383afce51e6353. Recomputed [2026,3130) SHA-256 matched the locator at 74074358485490c19565cef1c289a42b5a05ddc244da0d902f5f2285398e7e6e. The warranty language of No Liability and the definition of covered software establish the scoped, law-qualified disclaimer. The remainder of the form supplies no conflicting warranty promise."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "43f065b1e7ef35e1ec8486ebd3297c9f693557a8eb58ae2a0bf4da138c20ee9e",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-warranty-disclaimer-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The mapping describes the disclaimer in the published form. Actual adoption, applicable law, and the disclaimer's legal effect remain unverified.",
+    "A projection that drops the law qualifier or treats the neighboring damages language as part of the warranty answer exceeds the finding."
+  ],
+  "phase": "research",
+  "reasoning": "The shared question asks whether the draft expressly disclaims warranties. The exact form does so with an express legal qualifier, which supports conditional for software actually offered under this edition. The adopted schema accepted the direct tag, and the actual consumer projected conditional with the law qualifier and the warranty statement intact.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:36:01Z",
+    "execution": "01a26405-65f2-7d31-adf3-3e0256ee6333",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:33:25Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-mapping/01a26405-65f2-7d31-adf3-3e0256ee6333-publisher-receipt.jsonl",
+      "sha256": "024a1245e15244dc2a2a144354005d1864618bae7d6797dea2af7fab6e8c123d"
+    }
+  }
+}

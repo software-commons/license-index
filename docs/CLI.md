@@ -1,5 +1,7 @@
 # CLI and offline data
 
+**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
+
 Use the launcher from the project where you want to create a license file. Use `--output` with an explicit filename when invoking it from another directory. `text` writes source bytes to stdout. `add --dry-run` writes the preview to stdout. `--json` returns structured UTF-8 to stdout, including the representation, source and output checksums for text operations. CLI errors return exit code 1. Argument errors return 2. Successful calls return 0.
 
 | Command | Result |
@@ -15,8 +17,12 @@ Use the launcher from the project where you want to create a license file. Use `
 | `coverage` | Report catalog, text, installation and research counts. A checkout with an active publication requires `--policy PATH` for checked selection counts. |
 | `review-plan [ID ...]` | List provisional facets, source leads and draft fingerprints for [claim-by-claim review](PROFILE_QUALIFICATION.md). Add `--admission` to plan source and identity review for catalog candidates, including entries without a profile. |
 | `expression EXPRESSION` | Parse SPDX 3.0.1 syntax and show unresolved document-local references. |
+| `choose --policy PATH` | Interactive, evidence-qualified adaptive comparison of active canonical licenses; `--json` returns the current question, candidate tiers, and result. |
+| `generate --policy PATH` | Interactive custom-license specification and qualified clause composition; `--json` previews the package and explicit unsupported provisions. `--context` supplies exact applicability for a machine replay. |
 | `export --qualified --policy PATH` | Export the active qualification report, canonical entities and scoped claims using the pinned SCES checkout. |
 | `--version` | Print the software version. |
+
+The [adaptive licensing guide](ADAPTIVE_LICENSING.md) documents question semantics, JSON answers, package preview, installation, and the offline snapshot. In a source checkout, both new commands require `--policy` for the pinned SCES checkout. Missing selected attributes remain unresolved; unqualified explanations are not recommendation evidence.
 
 The text command prefers a bundled publisher file when available. The CLI verifies the admitted edition and SHA-256 before returning or installing a bundled file. Other SPDX-listed texts can be read from a local copy of the pinned upstream data via `--artifact-root PATH`. `--fetch` makes a single explicit request for the cataloged SPDX artifact and verifies its length and SHA-256 before emitting it. The catalog preserves identifiers for both active and deprecated entries. A deprecated identifier may have SPDX replacement advice in `show` and `sources`. Matching templates have their own artifact references. A generated text file may contain upstream matching markers, as observed for the I2P GPL Java exception, so use its representation label and provenance when deciding how to apply it.
 
