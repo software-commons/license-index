@@ -1,6 +1,6 @@
 # Adaptive license selection and draft generation
 
-**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
+**Local selection (2,082 claims).** The corrected direct candidate adds 63 scoped findings to the registry baseline. Choose has limited evidence across 32 questions. No mapping or reusable clause is selected. Generate cannot produce a complete license from this selection.
 
 `license-index choose` and `license-index generate` share a versioned licensing vocabulary. The examples below use a source checkout with the pinned policy. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
 
@@ -125,6 +125,6 @@ Qualification of this target requires an independently reviewed per-license deci
 
 ## Proposed qualification boundary
 
-The current selection supports registry lookup. Candidate mappings and synthetic tests do not establish any selected normalized facts.
+The corrected direct selection adds 63 findings to the 2,019 predecessor claims. The question catalog has 32 attributes. The mapping vocabulary is defined, but no mapping or reusable clause is selected. Unresolved evidence must remain visible.
 
 The [provisional research packet](../research/adaptive-engines/README.md) preserves the census, source challenges, and candidate clause work separately from production knowledge.

@@ -1,6 +1,6 @@
 # Research status
 
-**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
+**Corrected normalization candidate.** The [local report](../sces/releases/adaptive-direct-corrected-0-2-76/qualification.json) selects 2,082 claims. Retain all 2,019 selected predecessor claims and add 63 scoped findings at 4f96c633deb221bf2bd2683cd1b7658eef040ced. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
 
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
@@ -13,10 +13,10 @@ exactly reproduces the damaged prefix of the candidate scope. The same transform
 change in the second exclusion and the 29th limitation. For example, the spelling of Stanford Protégé
 changed. The earlier ngrep limitation already contains damaged punctuation and needs separate review.
 
-Preserve both reports and their claim artifacts. A linked successor should restore the predecessor scope
-prefix and both list entries, retain the added scope and limitation, and verify the resulting text against
-its sources. Check downstream selections that copied these fields, rerun pinned qualification and obtain
-independent review before treating a correction as accepted. This notice does not change any claim disposition.
+The [direct correction record](../research/qualification/adaptive-direct-correction.json)
+links the historical inputs. The corrected metadata restores the predecessor scope prefix and second
+exclusion, along with the possessive in the [ngrep attribution](decisions/five-project-notices-lifecycle-2026-11-28.md).
+The later scoped findings retain their limitations. This correction changes no claim disposition.
 
 The frozen discovery census covers all 840 candidates. Their current dispositions are 830 accepted, six historical, two excluded and two non-license, with no unresolved candidate. The [stage 1 completion record](../research/campaigns/stage1/README.md) retains the original ledger, independent audit and custody; later reviewed source cohorts and corrections are reflected in the [current coverage checkpoint](../registry/coverage/current.json).
 

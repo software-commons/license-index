@@ -1,6 +1,6 @@
 # Software Commons License Index
 
-**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
+**Local selection (2,082 claims).** The corrected direct candidate adds 63 scoped findings to the registry baseline. Choose has limited evidence across 32 questions. No mapping or reusable clause is selected. Generate cannot produce a complete license from this selection.
 
 Find software licenses and exceptions by identifier or name, retrieve exact pinned text, install selected license documents, and inspect the sources behind plain-language explanations.
 
