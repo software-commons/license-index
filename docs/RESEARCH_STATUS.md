@@ -1,10 +1,9 @@
 # Research status
 
 **Active registry selection restored to 0.2.71.** The 2,019 selected claims support registry lookup.
-The two additional 0.2.72 claims remain recorded and unselected. The older source predates the adaptive
-catalogs. Choose and Generate examples describe the held candidate. No adaptive projection ships in
-the registry-only ZIP pending qualification of a corrected successor.
-
+The two additional 0.2.72 claims remain recorded and unselected. The [offline path proof](../research/qualification/held-adaptive-0-2-72/ORIGINS.md)
+binds each retained artifact to its original commit. This checkpoint introduces no
+interactive licensing commands or selected reusable clauses.
 
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
