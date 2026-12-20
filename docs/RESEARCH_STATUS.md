@@ -1,10 +1,6 @@
 # Research status
 
-**Active registry selection remains 0.2.71.** The 2,019 selected claims support registry lookup.
-The additional normalization claims remain recorded and unselected. The older source predates the adaptive
-catalogs. Choose and Generate examples describe the held candidate. No adaptive projection ships in
-the registry-only ZIP pending qualification of a corrected successor.
-
+**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
 
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.

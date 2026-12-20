@@ -1,5 +1,7 @@
 # Software Commons License Index
 
+**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
+
 Find software licenses and exceptions by identifier or name, retrieve exact pinned text, install selected license documents, and inspect the sources behind plain-language explanations.
 
 The development catalog accounts for all 740 licenses and 86 exceptions listed in pinned SPDX 3.29.0. Canonical admissions and publication require SCES qualification. Current profiles and comparisons are provisional educational research.
