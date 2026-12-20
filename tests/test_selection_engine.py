@@ -727,6 +727,19 @@ class FrameworkTests(unittest.TestCase):
         from hashlib import sha256
         from tools.distribution import licensing_projection_artifacts
         from tools.records import decode
+        from tools.qualification import _canonical, _claim_value
+        identity = {"kind": "claim", "id": "synthetic-identity", "revision": 1}
+        fields = {"name": "Fixture", "state": "active", "kind": "license"}
+        export["entities"][0].update(identity_claim=identity, aliases=[], relations=[], candidate_ids=[identifier])
+        for row in export["claims"]:
+            row["claim"]["kind"] = "claim"
+        export["claims"].insert(0, {"claim": {
+            **identity, "subject": "e-" + identifier, "predicate": "instrument-identity",
+            "modality": "descriptive", "polarity": "affirmative", "conditions": [],
+            "scope": {"edition": "fixture"}, "value": _claim_value(fields)}})
+        export["release"].update(claims=[identity, source_ref, mapping_ref], artifacts=[{
+            "path": "sces/releases/fixture/claims.json",
+            "sha256": sha256(_canonical(export["claims"])).hexdigest()}])
         clause_header = encode({"schema_version": "1.0.0", "knowledge_revision": "fixture",
                                 "clauses": [], "rules": [], "equivalences": []})
         catalogs = {"licensing/attributes/v1.json":
@@ -780,6 +793,7 @@ class FrameworkTests(unittest.TestCase):
             archived_fact = restored.candidates[0].facts["commercial_use"][0]
             self.assertEqual(archived_fact.qualification, "archive-observation")
             self.assertEqual(archived_fact.projection["mapping_claim"], mapping_ref)
+        export["claims"].pop(0)
         source_only = {**export, "claims": [export["claims"][0]]}
         self.assertFalse(KnowledgeSnapshot._from_pinned_export(
             source_only, (definition("commercial_use"),)).candidates[0].facts)
@@ -916,6 +930,66 @@ class FrameworkTests(unittest.TestCase):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_scoped_fact_can_prompt_without_generalizing_it(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": {
+                "state": "conditional", "conditions": ["covered source use"],
+                "applicability": {"activity": "redistribute-source",
+                                  "material": "covered-source"}}}},
+            {"id": "b", "name": "B"},
+        ])
+        session = SelectionSession(snapshot)
+        question = session.next_question()
+        self.assertEqual(question["id"], "use")
+        self.assertEqual(question["scoped_candidates"], 1)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "conditional")  # The newer interview requests missing context.
+        session.revise("use", "permit", context={"material": "software"})
+        self.assertEqual(session.inspect_candidates()[0]["evaluations"]["use"]["outcome"],
+                         "inapplicable")
+        progress = session.revise("use", "permit", strength="mandatory", context={})
+        self.assertEqual(progress["candidate_count"], 2)
+        self.assertEqual({item["tier"] for item in session.inspect_candidates()},
+                         {"conditional", "unresolved"})
+        self.assertIsNone(session.result()["recommended"])
+
+    def test_conflict_only_preference_is_an_alternative_without_support(self):
+        snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+            {"id": "a", "name": "A", "facts": {"use": "prohibit"}},
+        ])
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="preference")
+        result = session.result()
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["tiers"]["preference_conflict"], 1)
+        self.assertEqual(result["alternatives"][0]["preference_conflicts"], 1)
+        self.assertFalse(result["unique"])
+        self.assertIsNone(result["recommended"])
+        self.assertEqual(result["front_runners"], [])
+        self.assertEqual(result["best_supported"], [])
+        self.assertEqual(result["uncertain_alternatives_count"], 0)
+
+    def test_contradictions_precede_missing_context_across_scope_and_applicability(self):
+        dimensions = {"activity": "copy", "material": "source"}
+        for keys in ((), ("activity",), ("material",), tuple(dimensions)):
+            fact = {"state": "permit",
+                    "applicability": {k: v for k, v in dimensions.items() if k in keys},
+                    "scope": {k: v for k, v in dimensions.items() if k not in keys}}
+            snapshot = KnowledgeSnapshot.from_fixture((definition("use"),), [
+                {"id": "a", "name": "A", "facts": {"use": fact}},
+            ])
+            for context, expected in (({"material": "binary"}, "inapplicable"),
+                                      ({"activity": "modify"}, "inapplicable"),
+                                      ({"activity": "copy"}, "conditional"),
+                                      (dimensions, "supported")):
+                with self.subTest(keys=keys, context=context):
+                    session = SelectionSession(snapshot)
+                    session.answer("use", "permit", strength="mandatory", context=context)
+                    row = session.inspect_candidates()[0]
+                    self.assertEqual(row["evaluations"]["use"]["outcome"], expected)
+                    self.assertNotEqual(row["tier"], "excluded")
+
     def test_explicit_omission_preserves_conditioned_requirement(self):
         snapshot = KnowledgeSnapshot.from_fixture((definition("notice", options=(
             "require", "explicit_absence", "no_preference")),), [{

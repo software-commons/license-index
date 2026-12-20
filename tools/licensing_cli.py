@@ -49,9 +49,45 @@ def _checked_offline_clause_provenance(manifest, clauses_raw, entities_raw=None,
     # A matching digest proves byte consistency, not that the catalog header
     # is parseable or has the supported structure.
     assemble_clause_catalog(clauses_raw, records or {})
-    entities = json.loads(entities_raw)
+    entities = json.loads(entities_raw, object_pairs_hook=unique_fields)
     require(isinstance(entities, list), "invalid offline qualified entities")
     return entities
+
+
+def _replay_archive(manifest, entities, claims, definitions, bindings, raw):
+    """Replay every entity and claim binding without granting policy authority."""
+    from .qualification import _bind_payload, _canonical
+
+    report = manifest.get("qualification_report")
+    require(isinstance(report, dict) and report.get("release") == manifest["release"]
+            and report.get("source_commit") == manifest["source_commit"]
+            and report.get("outcome") == "structure-and-recorded-review-qualified"
+            and isinstance(report.get("artifacts"), list)
+            and isinstance(claims, list) and claims and entities,
+            "offline replay requires a complete qualification report, claims and entities")
+    expected = {"path": f"sces/releases/{report['release']}/claims.json",
+                "sha256": sha256(_canonical(claims)).hexdigest()}
+    require(expected in report["artifacts"], "archived claim artifact differs from the release report")
+    by_id = {row["id"]: row for row in entities}
+    require(len(by_id) == len(entities), "duplicate archived qualified entity")
+    bound = _bind_payload(by_id, claims)
+    references = [{k: row["claim"][k] for k in ("kind", "id", "revision")} for row in bound]
+    require(references == report["claims"], "archived claim selection differs from the release report")
+    snapshot = KnowledgeSnapshot._project_export(
+        {"release": report, "claims": bound, "entities": entities},
+        definitions, bindings=bindings, bindings_reviewed=True,
+        qualification="archive-observation", question_vocabulary_qualification="archive-observation")
+    # Compare against the builder's serialized labels only. Never return them
+    # as policy-verified facts just because adjacent archive files agree.
+    expected_snapshot = snapshot.to_dict()
+    expected_snapshot["qualification"] = "selected-sces"
+    expected_snapshot["question_vocabulary_qualification"] = "frozen-source-unselected"
+    for candidate in expected_snapshot["candidates"]:
+        for facts in candidate["facts"].values():
+            for fact in facts:
+                fact["qualification"] = "selected-sces"
+    require(encode(expected_snapshot) == raw, "offline snapshot differs from its claim and entity projection")
+    return snapshot
 
 
 def load_knowledge(catalog, policy):
@@ -105,7 +141,7 @@ def load_knowledge(catalog, policy):
     claims_raw = archived_bytes[ARCHIVED_CLAIMS]
     definitions_raw = archived_bytes[DEFINITIONS]
     bindings_raw = archived_bytes[BINDINGS]
-    manifest = json.loads(archived_bytes[ARCHIVED_MANIFEST])
+    manifest = json.loads(archived_bytes[ARCHIVED_MANIFEST], object_pairs_hook=unique_fields)
     clause_header = archived_bytes["licensing/clauses/v1.json"]
     entities_raw = archived_bytes[ARCHIVED_ENTITIES]
     entities = _checked_offline_clause_provenance(manifest, clause_header, entities_raw,
@@ -115,7 +151,7 @@ def load_knowledge(catalog, policy):
     require(isinstance(manifest, dict) and manifest.keys() == {
                 "schema_version", "status", "release", "source_commit", "sha256",
                 "definitions_sha256", "bindings_sha256", "selected_claims_sha256",
-                "qualified_entities_sha256", "clauses_sha256"}
+                "qualified_entities_sha256", "clauses_sha256", "qualification_report"}
             and manifest.get("schema_version") == "1.0.0"
             and manifest.get("status") == "checked-development-projection"
             and manifest.get("sha256") == sha256(raw).hexdigest()
@@ -125,22 +161,27 @@ def load_knowledge(catalog, policy):
             and manifest.get("bindings_sha256")
             == sha256(bindings_raw).hexdigest(),
             "offline qualified snapshot integrity check failed")
-    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw), verified_manifest=True)
+    snapshot = KnowledgeSnapshot.from_dict(json.loads(raw, object_pairs_hook=unique_fields), verified_manifest=True)
     definitions = load_definitions(definitions_raw)
     load_category_prompts(definitions_raw)
-    load_attribute_bindings(bindings_raw, snapshot.revision)
+    claims = json.loads(claims_raw, object_pairs_hook=unique_fields)
     require(json.loads(clause_header).get("knowledge_revision") == snapshot.revision,
             "offline clause catalog release mismatch")
     require(snapshot.qualification == "archive-observation" and snapshot.revision == manifest.get("release")
             and snapshot.source_commit == manifest.get("source_commit")
             and snapshot.definitions == definitions
-            and isinstance(json.loads(claims_raw), list),
+            and isinstance(claims, list),
             "offline qualified snapshot release mismatch")
+    try:
+        bindings = load_attribute_bindings(bindings_raw, snapshot.revision, selected_claims=claims)
+        snapshot = _replay_archive(manifest, entities, claims, definitions, bindings, raw)
+    except (KeyError, AttributeError, TypeError, IndexError) as error:
+        raise DataError("invalid offline projection input") from error
     return snapshot, {"release": {"release": snapshot.revision},
                       "claims": [], "entities": [],
                       "definitions_bytes": definitions_raw,
                       "clauses_bytes": clause_bytes,
-                      "archived_claims_count": len(json.loads(claims_raw)),
+                      "archived_claims_count": len(claims),
                       "archived_bytes": archived_bytes}
 
 

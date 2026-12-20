@@ -19,6 +19,36 @@ from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, 
 
 
 class DistributionTests(unittest.TestCase):
+    def test_qualified_projection_uses_only_exact_frozen_inputs(self):
+        from types import SimpleNamespace
+        from tools.distribution import licensing_catalog_bytes
+
+        names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                 "licensing/clauses/v1.json")
+        frozen = {name: encode({"id": name}) for name in names}
+        report = {"source_commit": "a" * 40}
+        with TemporaryDirectory() as directory, patch("tools.distribution._git_blobs") as blobs, \
+                patch("tools.distribution._git") as git:
+            root = Path(directory).resolve()
+            for name in names:
+                (root / name).parent.mkdir(parents=True)
+                (root / name).write_bytes(frozen[name])
+            blobs.return_value = {name: str(i) for i, name in enumerate(names)}
+            git.side_effect = lambda root, command, kind, oid: frozen[names[int(oid)]]
+            inputs = licensing_catalog_bytes(SimpleNamespace(root=root), report)
+            self.assertEqual(blobs.call_args.args[:2], (root, report["source_commit"]))
+            for name in names:
+                with self.subTest(name=name):
+                    (root / name).write_bytes(frozen[name] + b" ")
+                    self.assertEqual(inputs[name], frozen[name])
+                    with self.assertRaisesRegex(DataError, "frozen qualified source"):
+                        licensing_catalog_bytes(SimpleNamespace(root=root), report)
+                    (root / name).write_bytes(frozen[name])
+                    oid = blobs.return_value.pop(name)
+                    with self.assertRaisesRegex(DataError, "frozen qualified source"):
+                        licensing_catalog_bytes(SimpleNamespace(root=root), report)
+                    blobs.return_value[name] = oid
+
     def test_validate_extracted_adaptive_archive_checks_snapshot_manifest(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()

@@ -36,6 +36,94 @@ TEST_GENERATION_PROVENANCE = {
 
 
 class LicensingCliTests(unittest.TestCase):
+    @staticmethod
+    def _archive_fixture(key):
+        from tools.licensing_framework import ATTRIBUTE_SCHEMA
+        from tools.qualification import _canonical, _claim_value
+
+        identity = "0" * 12 + "40008000" + "0" * 12
+        ref = {"kind": "claim", "id": "fixture-identity", "revision": 1}
+        grant = dict(ref, id="fixture-use")
+        fields = {"kind": "license", "name": "Fixture", "state": "active"}
+        entity = dict(fields, id=identity, identity_claim=ref, aliases=[], relations=[],
+                      candidate_ids=[identity], crosswalks=[])
+        base = dict(subject="e-" + identity, polarity="affirmative", conditions=[], scope={})
+        claims = [
+            {"claim": {**base, **ref, "predicate": "instrument-identity", "modality": "descriptive",
+                       "value": _claim_value(fields)}},
+            {"claim": {**base, **grant, "predicate": "permission", "category": "normative", "modality": "permitted",
+                       "scope": {"licensing-attribute": key}, "statement": "Fixture permits use.",
+                       "value": _claim_value({"schema": ATTRIBUTE_SCHEMA, "state": "permit"})}},
+        ]
+        definition = AttributeDefinition(key, "example", "Use?", 1, ("permit", "no_preference"))
+        report = {"repository": "software-commons/license-index", "synthetic": False,
+                  "outcome": "structure-and-recorded-review-qualified", "release": REVISION,
+                  "source_commit": "a" * 40, "claims": [ref, grant],
+                  "artifacts": [{"path": f"sces/releases/{REVISION}/claims.json",
+                                 "sha256": sha256(_canonical(claims)).hexdigest()}]}
+        manifest = dict(qualification_report=report, release=REVISION, source_commit="a" * 40)
+        export = {"release": report, "entities": [entity], "claims": claims}
+        return export, manifest, definition
+
+    def test_archive_replays_claims_and_entities_without_policy_authority(self):
+        from tools.licensing_cli import _replay_archive
+
+        export, manifest, definition = self._archive_fixture("use")
+        entity, = export["entities"]
+        claims = export["claims"]
+        payload = encode(KnowledgeSnapshot._from_pinned_export(
+            export, (definition,), question_vocabulary_qualification="frozen-source-unselected").to_dict())
+
+        def replay(items, raw=payload, row=entity):
+            return _replay_archive(manifest, [row], items, (definition,), (), raw)
+
+        snapshot = replay(claims)
+        self.assertEqual(snapshot.qualification, "archive-observation")
+        self.assertEqual(snapshot.candidates[0].facts["use"][0].qualification, "archive-observation")
+        session = SelectionSession(snapshot)
+        session.answer("use", "permit", strength="mandatory")
+        self.assertIsNone(session.result()["recommended"])
+        self.assertEqual(session.result()["status"], "unverified_archive")
+        for items in ([], claims[:1]):
+            with self.assertRaises(DataError):
+                replay(items)
+        with self.assertRaises(DataError):
+            replay(claims, row=dict(entity, name="Changed"))
+        with self.assertRaises(DataError):
+            replay(claims, payload.replace(b"Fixture permits", b"Fixture prohibits"))
+
+    def test_openldap_notice_requires_evidence_for_requested_context(self):
+        release = ROOT / "sces/releases/adaptive-attribute-reference-0-2-72"
+        row, = [item for item in json.loads((release / "claims.json").read_bytes())
+                if item["claim"]["id"] == "oldap-2-8-source-notice-normalized-attribute"]
+        claim = row["claim"]
+        self.assertEqual(claim["revision"], 1)
+        entity = claim["subject"][2:]
+        key = claim["scope"]["licensing-attribute"]
+        export = {
+            "release": json.loads((release / "qualification.json").read_bytes()),
+            "claims": [row],
+            "entities": [json.loads((ROOT / "registry/entities" / entity[:2] / (entity + ".json")).read_bytes())],
+        }
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, load_definitions(ROOT / "licensing/attributes/v1.json"))
+        self.assertNotEqual(claim["scope"]["revision"], export["entities"][0]["identity_scope"]["revision"])
+        self.assertNotIn(key, snapshot.candidates[0].facts)
+        value = json.loads(claim["value"])
+        for extra in ({}, {"representation": "unbound"}):
+            with self.subTest(extra=extra), TemporaryDirectory() as directory:
+                answers = Path(directory) / "answers.json"
+                answers.write_text(json.dumps([{
+                    "attribute_id": key, "state": "conditional", "strength": "mandatory",
+                    "conditions": value["conditions"], "context": {**value["applicability"], **extra},
+                }]), encoding="utf-8")
+                with patch("tools.licensing_cli.load_knowledge", return_value=(snapshot, {})):
+                    result, _ = choose_command(SimpleNamespace(root=ROOT), Namespace(
+                        policy=None, answers=answers, json=True))
+                evaluation = result["best_supported"][0]["evaluations"][key]
+                self.assertEqual(evaluation["outcome"], "unknown")
+                self.assertIsNone(result["recommended"])
+
     def test_digest_matching_malformed_offline_clause_header_is_rejected(self):
         clause_bytes = b"{malformed"
         entity_bytes = b"[]"
@@ -306,16 +394,9 @@ class LicensingCliTests(unittest.TestCase):
     def test_rehashed_offline_projection_cannot_claim_selected_sces(self):
         # A modified projected permission can have a self-consistent sibling manifest.
         definitions = load_definitions(ROOT / "licensing/attributes/v1.json")
-        fact = AttributeFact(
-            state="prohibit", claim={"kind": "claim", "id": "archived-source", "revision": 1},
-            statement="Altered archive observation", qualification="selected-sces",
-            projection={"kind": "direct-tagged-claim", "schema": "licensing-attribute/v1",
-                        "source_predicate": "restriction"})
-        snapshot = KnowledgeSnapshot(
-            REVISION, definitions, (LicenseCandidate(
-                id="00000000000040008000000000000000", name="Archive candidate",
-                edition="1", identifiers=(), facts={"use_software": (fact,)}),),
-            "selected-sces", "a" * 40)
+        export, _, _ = self._archive_fixture("use_software")
+        snapshot = KnowledgeSnapshot._from_pinned_export(
+            export, definitions, question_vocabulary_qualification="frozen-source-unselected")
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             licensing = root / "licensing"
@@ -324,13 +405,17 @@ class LicensingCliTests(unittest.TestCase):
                 target = licensing / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((ROOT / "licensing" / name).read_bytes())
+            (licensing / "attribute-bindings/v1.json").write_bytes(encode({
+                "schema_version": "1.0.0", "knowledge_revision": REVISION, "bindings": [],
+            }))
             payload = encode(snapshot.to_dict())
-            claims = b"[]"
-            entities = b"[]"
+            claims = encode(export["claims"])
+            entities = encode(export["entities"])
             (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
             (licensing / "selected-claims-v1.json").write_bytes(claims)
             (licensing / "qualified-entities-v1.json").write_bytes(entities)
             manifest = {
+                "qualification_report": export["release"],
                 "schema_version": "1.0.0", "status": "checked-development-projection",
                 "release": REVISION, "source_commit": "a" * 40,
                 "sha256": sha256(payload).hexdigest(),
@@ -342,6 +427,15 @@ class LicensingCliTests(unittest.TestCase):
             }
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             loaded, provenance = load_knowledge(SimpleNamespace(root=root), policy=None)
+            altered = payload.replace(b"Fixture permits", b"Fixture forbids")
+            self.assertNotEqual(altered, payload)
+            (licensing / "qualified-snapshot-v1.json").write_bytes(altered)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                encode(dict(manifest, sha256=sha256(altered).hexdigest())))
+            with self.assertRaisesRegex(DataError, "differs from its claim"):
+                load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "qualified-snapshot-v1.json").write_bytes(payload)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             source_name = "research/sources/offline.json"
             coverage_name = "registry/coverage/snapshots/offline.json"
             for name in (source_name, coverage_name):
@@ -372,6 +466,16 @@ class LicensingCliTests(unittest.TestCase):
                 generated, _ = generate_command(SimpleNamespace(root=root), Namespace(
                     policy=None, answers=Path("synthetic.json"), json=True,
                     write=False, archive=None))
+            for invalid in ([None], [{"claim": None}], []):
+                with self.subTest(invalid=invalid):
+                    corrupt = encode(invalid)
+                    (licensing / "selected-claims-v1.json").write_bytes(corrupt)
+                    (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
+                        encode(dict(manifest, selected_claims_sha256=sha256(corrupt).hexdigest())))
+                    with self.assertRaises(DataError):
+                        load_knowledge(SimpleNamespace(root=root), policy=None)
+            (licensing / "selected-claims-v1.json").write_bytes(claims)
+            (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(encode(manifest))
             original_clauses = (licensing / "clauses/v1.json").read_bytes()
             altered_clauses = json.loads(original_clauses)
             altered_clauses["knowledge_revision"] = "different-release"
@@ -397,7 +501,7 @@ class LicensingCliTests(unittest.TestCase):
             (licensing / "attributes/v1.json").write_bytes(original_definitions)
             (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
                 encode(manifest))
-            for omitted in ("qualified_entities_sha256", "clauses_sha256"):
+            for omitted in ("qualified_entities_sha256", "clauses_sha256", "qualification_report"):
                 incomplete = {key: value for key, value in manifest.items() if key != omitted}
                 (licensing / "qualified-snapshot-manifest-v1.json").write_bytes(
                     encode(incomplete))

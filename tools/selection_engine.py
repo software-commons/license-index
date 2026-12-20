@@ -762,7 +762,8 @@ class SelectionSession:
             "recommended": recommended,
             "unique": unique,
             "front_runners": front_runners,
-            "best_supported": sorted(eligible, key=_evidence_rank_key)[:10] if substantive else [],
+            "best_supported": (sorted(eligible, key=_evidence_rank_key)[:10]
+                               if substantive and (demonstrated or uncertain) else []),
             "uncertain_alternatives_count": len(uncertain),
             "alternatives": sorted((item for item in eligible
                                     if recommended is None or item["id"] != recommended["id"]),
