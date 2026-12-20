@@ -19,10 +19,13 @@ def snapshot(attribute="redistribute_binary"):
     tail = "binary" if attribute == "redistribute_binary" else "source"
     stem = f"polyform-free-trial-1-0-0-redistribute-{tail}"
     premise = json.loads((ROOT / f"sces/records/claim/{stem}--1.json").read_bytes())
-    mapping = json.loads((ROOT / f"sces/records/claim/{stem}-attribute-mapping--1.json").read_bytes())
-    dependency = json.loads((ROOT / f"sces/records/dependency/{stem}-attribute-mapping-premise--1.json").read_bytes())
-    binding = next(row for row in json.loads((ROOT / "sces/artifacts/attribute-mapping-v1/polyform-free-trial-distribution-bindings-candidate.json").read_bytes())["bindings"]
-                   if row["attribute_id"] == attribute)
+    # These later mapping records exercise projection only. They do not
+    # belong to the active registry at this checkpoint.
+    fixture = json.loads((ROOT / "tests/fixtures/conditioned-prohibition-mappings.json").read_bytes())
+    mapping = fixture[f"sces/records/claim/{stem}-attribute-mapping--1.json"]
+    dependency = fixture[f"sces/records/dependency/{stem}-attribute-mapping-premise--1.json"]
+    bindings = fixture["sces/artifacts/attribute-mapping-v1/polyform-free-trial-distribution-bindings-candidate.json"]
+    binding = next(row for row in bindings["bindings"] if row["attribute_id"] == attribute)
     definition = AttributeDefinition(attribute, "synthetic", "Share copies?", 1,
                                      ("permit", "prohibit", "conditional", "no_preference"))
     export = {"release": {"repository": "software-commons/license-index", "synthetic": False,

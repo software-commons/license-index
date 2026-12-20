@@ -325,9 +325,7 @@ class FrameworkTests(unittest.TestCase):
         manifest = json.loads(path.read_text(encoding="utf-8"))
         bindings = load_attribute_bindings(path, manifest["knowledge_revision"])
         self.assertEqual(bindings, tuple(manifest["bindings"]))
-        self.assertTrue(all(binding["state"] == "prohibit" for binding in bindings))
-        self.assertEqual({row["attribute_id"] for row in bindings},
-                         {"redistribute_binary", "redistribute_source"})
+        self.assertEqual(bindings, ())
         with self.assertRaisesRegex(DataError, "mismatched"):
             load_attribute_bindings(path, "another-release")
         revision = json.loads(path.read_bytes())["knowledge_revision"]
