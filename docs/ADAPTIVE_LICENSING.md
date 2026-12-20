@@ -123,6 +123,6 @@ Qualification of this target requires an independently reviewed per-license deci
 
 ## Proposed qualification boundary
 
-The active registry is still 0.2.71. In the proposed corrected 0.2.78 candidate the offline projection covers 542 active canonical licenses and 32 questions. Of 17,344 possible license–attribute cells, 72 contain at least one finding across 15 licenses and 15 attributes. The other 17,272 cells have no projected finding. Multiple scoped findings may occupy one cell, and a populated cell can still require additional information. The catalog has no selected composable clauses at this checkpoint. Synthetic fixtures exercise engine behavior and never enter production knowledge.
+The corrected direct selection adds 63 findings to the 2,019 predecessor claims. The question catalog has 32 attributes. The mapping vocabulary is defined, but no mapping or reusable clause is selected. Unresolved evidence must remain visible.
 
 The [provisional research packet](../research/adaptive-engines/README.md) preserves the census, source challenges, and candidate clause work separately from production knowledge.
