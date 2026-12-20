@@ -1,5 +1,7 @@
 # Software Commons License Index
 
+**Local selection (2,147 claims).** The corrected mapping candidate adds 65 scoped findings to the direct candidate. Choose has evidence for 72 of 17,344 license–attribute cells. No reusable clause is selected. Generate cannot produce a complete license from this selection.
+
 Find software licenses and exceptions by identifier or name, retrieve exact pinned text, install selected license documents, and inspect the sources behind plain-language explanations.
 
 The development catalog accounts for all 740 licenses and 86 exceptions listed in pinned SPDX 3.29.0. Canonical admissions and publication require SCES qualification. Current profiles and comparisons are provisional educational research.
