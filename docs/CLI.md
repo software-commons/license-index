@@ -1,5 +1,7 @@
 # CLI and offline data
 
+**Local selection (2,082 claims).** The additional mapping research remains unselected. Choose uses the same 63 scoped findings and 32 questions as the direct candidate. No reusable clause is selected. Generate cannot produce a complete license from this selection.
+
 Use the launcher from the project where you want to create a license file. Use `--output` with an explicit filename when invoking it from another directory. `text` writes source bytes to stdout. `add --dry-run` writes the preview to stdout. `--json` returns structured UTF-8 to stdout, including the representation, source and output checksums for text operations. CLI errors return exit code 1. Argument errors return 2. Successful calls return 0.
 
 | Command | Result |
