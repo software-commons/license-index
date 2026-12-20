@@ -1,0 +1,42 @@
+{
+  "kind": "claim",
+  "id": "isc-reference-modify-software-normalized-attribute",
+  "revision": 1,
+  "subject": "e-805b3e0d1c624f0b8d7067ede5cd7896",
+  "category": "derived",
+  "modality": "descriptive",
+  "polarity": "affirmative",
+  "predicate": "condition",
+  "scope": {
+    "activity": "use-copy-modify-and-or-distribute",
+    "edition": "isc-publisher-reference-and-or",
+    "material": "software-under-exact-captured-isc-terms",
+    "licensing-attribute": "modify_software"
+  },
+  "statement": "For the shared modify_software question, the selected ISC publisher-reference grant supports a conditional finding within its exact scope and notice condition. The captured ISC software grant permits use, copying, modification and/or distribution of covered software for any purpose and with or without a fee, subject to the stated notice condition.",
+  "value": "{\"applicability\":{\"activity\":\"use-copy-modify-and-or-distribute\",\"material\":\"software-under-exact-captured-isc-terms\"},\"conditions\":[\"The software is within an actual grant on these exact terms.\",\"The indicated copyright notice and permission notice appear in all copies.\"],\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}",
+  "conditions": [
+    "The software is within an actual grant on these exact terms.",
+    "The indicated copyright notice and permission notice appear in all copies."
+  ],
+  "limitations": [
+    "This does not establish that a particular work is governed by the exact captured ISC reference terms.",
+    "No broader activity, material, enforceability, or compatibility finding is implied."
+  ],
+  "risks": [
+    "normative-semantics"
+  ],
+  "corroboration_required": false,
+  "derivation": "Candidate ISC source-group mapping rule v1 retains exact premise scope and conditions.",
+  "method": {
+    "path": "sces/artifacts/attribute-mapping-v1/isc-five-attribute-rule.json",
+    "sha256": "9c8ebfa230012b0ce370b80cc23f28f3897c319b0a3090d1fc2bd5e113a82aa2"
+  },
+  "revalidation": {
+    "due": "2027-12-11T00:00:00Z",
+    "triggers": [
+      "The selected ISC premise or publisher page changes.",
+      "The vocabulary, mapping rule, or consumer semantics changes."
+    ]
+  }
+}

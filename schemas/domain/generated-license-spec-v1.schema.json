@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/software-commons/license-index/schemas/domain/generated-license-spec-v1.schema.json",
+  "title": "License Index custom license specification",
+  "description": "Contract for generated license.json. Decisions express user intent and do not assert legal effect.",
+  "type": "object",
+  "required": ["schema_version", "kind", "knowledge_revision", "context", "category_decisions", "decisions", "relationships", "unanswered_categories"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"const": "custom-license-draft"},
+    "knowledge_revision": {"type": "string", "minLength": 1},
+    "context": {"$ref": "#/$defs/stringMap"},
+    "category_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["category", "decision"],
+        "additionalProperties": false,
+        "properties": {
+          "category": {"type": "string", "minLength": 1},
+          "decision": {"enum": ["specify", "no_preference", "explicit_absence"]}
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["attribute", "category", "decision", "parameters"],
+        "additionalProperties": false,
+        "properties": {
+          "attribute": {"type": "string", "minLength": 1},
+          "category": {"type": "string", "minLength": 1},
+          "decision": {"enum": ["permit", "prohibit", "require", "conditional", "explicit_absence"]},
+          "parameters": {"$ref": "#/$defs/parameterMap"}
+        }
+      }
+    },
+    "relationships": {
+      "type": "object",
+      "required": ["grants", "restrictions", "requirements", "conditional_terms", "explicit_omissions", "definitions", "conditions", "exceptions", "remedies"],
+      "additionalProperties": false,
+      "properties": {
+        "grants": {"$ref": "#/$defs/stringArray"},
+        "restrictions": {"$ref": "#/$defs/stringArray"},
+        "requirements": {"$ref": "#/$defs/stringArray"},
+        "conditional_terms": {"$ref": "#/$defs/stringArray"},
+        "explicit_omissions": {"$ref": "#/$defs/stringArray"},
+        "exceptions": {"$ref": "#/$defs/stringArray"},
+        "remedies": {"$ref": "#/$defs/stringArray"},
+        "definitions": {
+          "type": "array", "items": {
+            "type": "object", "required": ["term", "value", "used_by"],
+            "additionalProperties": false,
+            "properties": {
+              "term": {"type": "string", "minLength": 1},
+              "value": {"$ref": "#/$defs/parameterValue"},
+              "used_by": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "conditions": {
+          "type": "array", "items": {
+            "type": "object", "required": ["term"], "additionalProperties": false,
+            "properties": {
+              "term": {"type": "string", "minLength": 1},
+              "parameters": {"$ref": "#/$defs/parameterMap"},
+              "qualifies": {"type": "string", "minLength": 1}
+            },
+            "anyOf": [{"required": ["parameters"]}, {"required": ["qualifies"]}]
+          }
+        }
+      }
+    },
+    "unanswered_categories": {"$ref": "#/$defs/stringArray"}
+  },
+  "$defs": {
+    "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "stringMap": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+    "parameterValue": {"oneOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}]},
+    "parameterMap": {"type": "object", "additionalProperties": {"$ref": "#/$defs/parameterValue"}}
+  }
+}

@@ -1,11 +1,5 @@
 # Software Commons License Index
 
-**Active registry selection restored to 0.2.71.** The 2,019 selected claims support registry lookup.
-The two additional 0.2.72 claims remain recorded and unselected. The older source predates the adaptive
-catalogs. Choose and Generate examples describe the held candidate. No adaptive projection ships in
-the registry-only ZIP pending qualification of a corrected successor.
-
-
 Find software licenses and exceptions by identifier or name, retrieve exact pinned text, install selected license documents, and inspect the sources behind plain-language explanations.
 
 The development catalog accounts for all 740 licenses and 86 exceptions listed in pinned SPDX 3.29.0. Canonical admissions and publication require SCES qualification. Current profiles and comparisons are provisional educational research.
