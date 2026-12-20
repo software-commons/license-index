@@ -1,0 +1,67 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-40f825b5-96ee-4fca-870a-03608557662f",
+      "dependency": {
+        "id": "polyform-nc-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T07:50:47Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-use-software-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The pinned publisher Markdown identifies PolyForm Noncommercial 1.0.0 and matches the governing source record. The shared publisher acquisition ae93e33bf0cc49abb0a3e05550b8c96a, retrieved at 2026-12-11T07:50:47Z, matched the working-tree and frozen artifacts byte for byte. The 4563-byte [0,4563) citation hashes to c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5. The frozen claim digests and dependency references matched the requested cohort."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-use-software-normalized-attribute",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4a3666c06bc9c7bb03906050d5138e2a502686c194b03394d550816a30fae43a",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-use-software-normalized-attribute-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The finding covers the exact form for software actually offered under it and a recipient who agrees to its terms. Adoption by a particular work and legal effect remain unassessed.",
+    "This research execution provides no independent-review or publication qualification."
+  ],
+  "phase": "research",
+  "reasoning": "Copyright License and Definitions support a conditional answer to whether recipients may run and use the covered software. Noncommercial Purposes permits any noncommercial purpose. Personal Uses separately covers listed personal activities without anticipated commercial application. Noncommercial Organizations separately covers charitable organizations, educational institutions, public research organizations, public safety or health organizations, environmental protection organizations, and government institutions regardless of funding source or resulting obligations. Acceptance conditions the licenses, and Fair Use preserves rights available under law.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:52:46Z",
+    "execution": "01a26415-38d0-7f80-aca8-a91292eddb14",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:50:42Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-source-group/01a26415-38d0-7f80-aca8-a91292eddb14-publisher-receipt.jsonl",
+      "sha256": "9f0cc7a582eea47ac6034dd40eacdc39fbea938c42431e5a412f592505007034"
+    }
+  }
+}

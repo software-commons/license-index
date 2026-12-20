@@ -1,0 +1,20 @@
+{
+  "kind": "dependency",
+  "id": "isc-reference-use-software-normalized-attribute-publisher",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "isc-reference-use-software-normalized-attribute",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "source",
+    "id": "isc-reference-covered-software-terms",
+    "revision": 1
+  },
+  "relation": "context",
+  "citation": {
+    "locator": "ISC publisher reference text, captured SHA-256 04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+    "modality": "descriptive"
+  }
+}

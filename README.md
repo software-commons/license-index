@@ -1,11 +1,5 @@
 # Software Commons License Index
 
-**Active registry selection restored to 0.2.71.** The 2,019 selected claims support registry lookup.
-The two additional 0.2.72 claims remain recorded and unselected. The older source predates the adaptive
-catalogs. Choose and Generate examples describe the held candidate. No adaptive projection ships in
-the registry-only ZIP pending qualification of a corrected successor.
-
-
 Find software licenses and exceptions by identifier or name, retrieve exact pinned text, install selected license documents, and inspect the sources behind plain-language explanations.
 
 The development catalog accounts for all 740 licenses and 86 exceptions listed in pinned SPDX 3.29.0. Canonical admissions and publication require SCES qualification. Current profiles and comparisons are provisional educational research.
@@ -25,11 +19,6 @@ Use Python 3.11 or newer. Clone the repository at the revision you want or unpac
 .\license-index.cmd expression "GPL-2.0-only WITH Classpath-exception-2.0"
 .\license-index.cmd sources MIT --json
 .\license-index.cmd coverage --json
-```
-
-Choose and Generate are unavailable on 0.2.71. These examples belong to the held 0.2.72 candidate.
-
-```powershell
 .\license-index.cmd choose --policy "D:\Path\To\Pinned\SCES"
 .\license-index.cmd generate --policy "D:\Path\To\Pinned\SCES" --json
 ```
@@ -38,4 +27,4 @@ MIT requires a verified pinned SPDX text input and explicit holder and year when
 
 See [CLI and offline data](docs/CLI.md), [scope and identity](docs/SCOPE.md), [maintenance](docs/MAINTENANCE.md), [source assessment](research/sources/predecessor-assessment.md), [research status](docs/RESEARCH_STATUS.md), and [publication controls](docs/PUBLICATION.md). The repository adopts [SCES-1.0](https://github.com/software-commons/.github/blob/ab26f278422772f2d9e5d4dd016407d14372a710/docs/standards/EVIDENCE_STANDARD.md) and [SCIRS-1.0](https://github.com/software-commons/.github/blob/f23ffb93c5ad8d6b96d8652186ba20befee3bca8/docs/standards/INDEX_REPOSITORY_STANDARD.md).
 
-The [adaptive licensing guide](docs/ADAPTIVE_LICENSING.md) explains the held candidate’s question model, evidence requirements and coverage limits.
+The adaptive `choose` and `generate` engines share [versioned questions and evidence gates](docs/ADAPTIVE_LICENSING.md). Current qualified term coverage is incomplete, so selection may report unresolved alternatives and generation may report that a requested clause is unavailable. An unqualified profile is never treated as an authoritative answer.

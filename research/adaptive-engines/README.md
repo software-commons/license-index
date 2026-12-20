@@ -9,7 +9,7 @@ manifest, and the qualified clause catalog.
 - `attribute-coverage-30.json` enumerates 542 active canonical license entities
   across 30 question IDs. A zero cell means unresolved, never permission or
   prohibition. `attribute-coverage-30-summary.md` explains the census and
-  research priorities.
+  research priorities. This retained census predates the two distribution-duty questions in shared framework 1.1.0; current engine coverage uses 32 attributes.
 - `attribute-coverage-independent-review.md` independently recomputes the
   census and challenges six new provisional pairings. `attribute-coverage-review-response.md`
   records the resulting framework fix and remaining research prerequisites.
@@ -19,9 +19,9 @@ manifest, and the qualified clause catalog.
   independent reviews document proposed text and unresolved rights, scope,
   legal review, and SCES qualification gates.
 
-The [archived provisional question vocabulary](attribute-vocabulary-v1-snapshot.json) preserves the exact 11,877 bytes used to build this research census (SHA-256 `514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921`; Git blob `9028fbee795499252b9a023b66407f67b8e2487c` at PR #129 commit `41ed853bf27362e2568e2d62691ef656464ec114`). The engines load the byte-identical `licensing/attributes/v1.json`, not this research snapshot. Earlier review notes name the worktree path where these same bytes were inspected.
+The [archived provisional question vocabulary](attribute-vocabulary-v1-snapshot.json) preserves the exact 11,877 bytes used to build this research census (SHA-256 `514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921`; Git blob `9028fbee795499252b9a023b66407f67b8e2487c` at PR #129 commit `41ed853bf27362e2568e2d62691ef656464ec114`). The engines load the current question catalog from `licensing/attributes/v1.json`. Use the archived vocabulary to reproduce the original census. Earlier review notes name the worktree path where these same bytes were inspected.
 
-The 0.2.72 selection separately qualifies two scoped normalized attribute claims. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts.
+The 0.2.74 selection qualifies nine scoped normalized attribute claims. The [CDDL 1.0 research result](../campaigns/foundational-three-v2-result-20261211.md) passed independent review and receipt audit, then entered the selected successor with its Executable-form conditions. A separately reviewed PolyForm published-text reuse-rights claim remains unselected because its legacy subject is not a canonical registry identity. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts. The [seven-claim checkpoint](unselected-seven-20261210.md) preserves their earlier unselected state; the text-rights claim is not a composable clause qualification.
 
 No packet is promoted by its presence here. A future production attribute
 binding requires a separately selected affirmative SCES `attribute-mapping`

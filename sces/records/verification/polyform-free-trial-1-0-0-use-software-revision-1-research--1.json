@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-ba5fe925-7f00-4292-966c-e5a570719013",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T07:16:30Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The publisher's versioned HTTPS response identifies the operative Free Trial 1.0.0 form and matches the registered full digest. The revision 2 dependency matched the pinned Git bytes, and [94,3130) matched the locator digest. Acceptance, Copyright License, Free Trial, and Definitions support the stated evaluation activity within the exact edition and material scope."
+    }
+  ],
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-use-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "c2ee0e7d1d6af4ff9191afc87ad9b6d4986fd55267c93c911cd77f7905019371",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-use-software-revision-1-research",
+  "kind": "verification",
+  "limitations": [
+    "The finding is bounded to evaluation requiring permission under the form. General commercial use, patent-only coverage outside evaluation, specific adoption, and enforceability remain outside the supported finding."
+  ],
+  "phase": "research",
+  "reasoning": "The form expressly makes the described evaluation a permitted purpose. Use is defined by the need for one of the licenses, and Fair Use preserves rights available independently under law.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:19:15Z",
+    "execution": "01a263f5-d95a-7fa0-b2a9-47b2e4c10fab",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T07:16:26Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263f5-d95a-7fa0-b2a9-47b2e4c10fab-publisher-receipt.jsonl",
+      "sha256": "b2ab2db95cc1f4a0a9b45da7b6994dfc25009714445f50c6d6b57519b79d73c8"
+    }
+  }
+}
