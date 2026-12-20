@@ -6,11 +6,13 @@ catalogs. Choose and Generate examples describe the held candidate. No adaptive 
 the registry-only ZIP pending qualification of a corrected successor.
 
 
-`license-index choose` and `license-index generate` share a versioned licensing vocabulary and the same pinned, qualified knowledge revision. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
+The held 0.2.72 candidate used a shared vocabulary for Choose and Generate. The following examples describe that candidate. Missing evidence establishes neither permission nor prohibition.
 
 ## Commands
 
-From a source checkout with an active SCES publication, supply the exact pinned policy checkout:
+On the active 0.2.71 baseline, both commands are unavailable. Even with the correct pinned policy, loading stops before either session starts. The diagnostic reads “0.2.71 supports registry lookup only. Adaptive publication is on hold.”
+
+The held 0.2.72 examples use these invocations with a pinned policy checkout.
 
 ```text
 license-index choose --policy PATH_TO_SCES_POLICY
@@ -48,7 +50,7 @@ Example machine input for generation:
 }
 ```
 
-An excerpt from the current qualified `choose` session illustrates the knowledge boundary:
+The following Choose transcript illustrates the held 0.2.72 candidate.
 
 ```text
 $ license-index choose --policy PATH_TO_SCES_POLICY
@@ -76,7 +78,7 @@ Should recipients be allowed to run and use the software?
   4. No preference; skip
 ```
 
-With the current empty qualified clause catalog, choosing an operative provision leads to an `unsupported` preview identifying the missing qualified clause. No legal text is invented.
+The held 0.2.72 candidate had no qualified composable clauses. Requesting an operative provision produced an `unsupported` preview identifying the missing clause.
 
 Use `license-index generate --policy PATH --answers decisions.json --json` to preview every package member. A ready draft can be installed in an existing directory with `--write --output DIR`. The five directory files are preflighted and each uses the existing protected writer; a failure after a successful earlier file can leave a partial package, which the error names. `--write --archive PATH.zip` writes one deterministic ZIP through the protected writer and provides a single-target atomic option. Existing files require explicit `--force`. An incomplete or unsupported package cannot be written.
 
@@ -118,6 +120,12 @@ The machine interfaces are `KnowledgeSnapshot`, `SelectionSession`, `ClauseLibra
 
 ## Current qualification boundary
 
-This checkout's active publication has 542 active canonical licenses and 30 questions, or 16,260 possible license–attribute cells. Two cells now have selected, narrowly conditional normalized findings: the GNU GPLv3 contributor essential-patent grant and OpenLDAP Public License 2.8 source-redistribution notice duty. The other 16,258 cells remain unresolved at the normalized layer; 540 licenses have no selected normalized attribute fact. Only 83 licenses have any selected term claim. A research census records 157 provisional candidate pairings across 35 entities, with the other 48 term-claim entities awaiting material-scope review. Those provisional leads are not production facts. The clause catalog has no selected composable text. The engines therefore report uncertainty or unsupported construction; they cannot establish a unique choice among the 542 licenses or produce an arbitrary custom legal draft. Synthetic fixtures test algorithm behavior only and never enter production knowledge.
+The active 0.2.71 publication selects 2,019 registry claims. It selects neither of the two normalized findings discussed below.
+
+### Held 0.2.72 candidate only
+
+The held candidate evaluated 542 active canonical licenses against 30 questions. Of its 16,260 possible cells, two had conditional findings covering the GNU GPLv3 contributor essential-patent grant and the OpenLDAP Public License 2.8 source-redistribution notice duty. The remaining 16,258 cells were unresolved at this layer. Of the 542 licenses, 540 lacked a normalized finding.
+
+Within that candidate, 83 licenses had a selected term claim. The research census identified 157 provisional pairings across 35 entities. The other 48 needed material-scope review. These leads and synthetic test fixtures supply no production facts. The held candidate could neither establish a unique choice across the population nor compose a custom license.
 
 The [provisional research packet](../research/adaptive-engines/README.md) preserves the census, source challenges, and candidate clause work separately from production knowledge.
