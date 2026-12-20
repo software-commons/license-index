@@ -4,6 +4,7 @@
 
 **Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
 has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
+The [offline path proof](../research/qualification/held-adaptive-0-2-72/ORIGINS.md) verifies the five historical bindings.
 The [archive manifest](../research/qualification/held-adaptive-0-2-72/manifest.json) identifies the held report, its exact selection, claims and both superseded coverage records. The selection counts below describe the historical validator output. They do not establish release approval.
 
 In the [0.2.71 predecessor](../sces/releases/bulk-protected-integration-0-2-71/qualification.json),
