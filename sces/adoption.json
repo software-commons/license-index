@@ -1,6 +1,6 @@
 {
   "policy": "SCES-1.0",
-  "policy_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+  "policy_sha256": "2a4572c033c4179e5e68b8bdac5c5a4639b024c2598a69b556f88d00937debcc",
   "repository": "software-commons/license-index",
   "mode": "index",
   "predicates": {

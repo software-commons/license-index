@@ -46,7 +46,7 @@ jobs:
         with:
           repository: software-commons/.github
           path: policy
-          ref: ab26f278422772f2d9e5d4dd016407d14372a710
+          ref: 0b5e87eb479440d533db59c59d1cdcdde5ffb040
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:

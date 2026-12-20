@@ -12,8 +12,8 @@ from time import time
 from .records import DATA_COMMIT, OPAQUE_ID, DataError, decode, require
 
 
-POLICY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
-POLICY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+POLICY_COMMIT = "0b5e87eb479440d533db59c59d1cdcdde5ffb040"
+POLICY_DIGEST = "2a4572c033c4179e5e68b8bdac5c5a4639b024c2598a69b556f88d00937debcc"
 REPOSITORY = "software-commons/license-index"
 DATASET = "license-index"
 SCHEMA_VERSION = "1.0.0"
@@ -153,7 +153,7 @@ def _pinned_validator(policy):
     manifest = decode(_exact_file(manifest_path))
     files = manifest.get("files")
     require(
-        manifest.get("policy") == "SCES-1.0" and manifest.get("revision_tag") == "sces-v1.0"
+        manifest.get("policy") == "SCES-1.0" and manifest.get("revision_tag") == "sces-v1.0-claim-parts-proposal"
         and manifest.get("sha256") == POLICY_DIGEST and isinstance(files, dict)
         and sha256(_canonical(files)).hexdigest() == POLICY_DIGEST,
         "SCES policy manifest does not match the adopted bundle digest",
