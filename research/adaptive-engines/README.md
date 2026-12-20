@@ -15,15 +15,18 @@ manifest, and the qualified clause catalog.
   records the resulting framework fix and remaining research prerequisites.
 - `attribute-priority-and-bindings.*` and the independent review document
   record provisional claim-to-question candidates and semantic challenges.
+- The two original clause packets, composition matrix, checklist, and two
+  independent reviews document proposed text and unresolved rights, scope,
+  legal review, and SCES qualification gates.
 
-The [archived provisional question vocabulary](attribute-vocabulary-v1-snapshot.json) preserves the exact 11,877 bytes used to build this research census (SHA-256 `514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921`; Git blob `9028fbee795499252b9a023b66407f67b8e2487c` at PR #129 commit `41ed853bf27362e2568e2d62691ef656464ec114`). The engines do not load this research snapshot. Earlier review notes name the worktree path where these same bytes were inspected.
+The [archived provisional question vocabulary](attribute-vocabulary-v1-snapshot.json) preserves the exact 11,877 bytes used to build this research census (SHA-256 `514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921`; Git blob `9028fbee795499252b9a023b66407f67b8e2487c` at PR #129 commit `41ed853bf27362e2568e2d62691ef656464ec114`). The engines load the byte-identical `licensing/attributes/v1.json`, not this research snapshot. Earlier review notes name the worktree path where these same bytes were inspected.
 
-The candidate in this pull request retains the 0.2.71 selection on `main`, which has no selected normalized attribute claims. This pull request makes no selection or qualification claim about later, unmerged candidates. Further provisional pilot findings remain outside this pull request pending their own evidence and selection gates.
+The 0.2.72 selection separately qualifies two scoped normalized attribute claims. Their exact SCES records, independent reviews, and release artifacts, rather than this research packet, supply the production facts.
 
 No packet is promoted by its presence here. A future production attribute
-binding requires a selected qualified claim and an exact supported mapping
-under a predicate adopted by that candidate's pinned SCES policy. This research-only PR changes no SCES predicate adoption and contains no
-selected normalized attribute claim or mapping.
+binding requires a separately selected affirmative SCES `attribute-mapping`
+claim that cites its source claim and binds the exact normalized output.
 Production clauses require selected meaning, reuse, and composition claims,
-including exact text and interaction checks. This pull request contains no
-proposed clause text or clause qualification record.
+including exact text and interaction checks.
+
+The owner's scoped grant is preserved at `sces/artifacts/adaptive-six-original-clauses-v2/owner-grant--1.json` and two unselected SCES source records pin the exact grant and v2 packet bytes. `clause-rights-formal-handoff.md` summarizes fresh Codex research/review captures. Rights chain, clause meaning, and admission remain unresolved; none of these files enters the production clause catalog.

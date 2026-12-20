@@ -16,6 +16,53 @@ from tools.records import COVERAGE_VERSION_V3, Catalog, DataError, NoRedirects, 
 
 
 class DistributionTests(unittest.TestCase):
+    def test_restored_registry_cannot_project_held_adaptive_catalogs(self):
+        from tools.distribution import _registry_only, validate_licensing_inputs
+        from tools.licensing_cli import load_knowledge
+        catalog = MagicMock(root=Path(__file__).resolve().parents[1])
+        report = {"release": "bulk-protected-integration-0-2-71",
+                  "source_commit": "7ac62f4e75751d06e0f58e79c55f87c6349d154e"}
+        with patch("tools.distribution._git_blobs", return_value={}) as frozen:
+            self.assertTrue(_registry_only(catalog.root, report))
+            self.assertFalse(_registry_only(catalog.root, dict(report, release="other")))
+            with self.assertRaisesRegex(DataError, "unexpected frozen"):
+                _registry_only(catalog.root, dict(report, source_commit="a" * 40))
+            with patch("tools.distribution.validate", return_value=(report, [])):
+                with self.assertRaisesRegex(DataError, "registry lookup only"):
+                    load_knowledge(catalog, Path("policy"))
+            frozen.return_value = {"licensing/attributes/v1.json": "b" * 40}
+            with self.assertRaisesRegex(DataError, "unexpected frozen"):
+                validate_licensing_inputs(catalog, report, [])
+
+    def test_qualified_projection_uses_only_exact_frozen_inputs(self):
+        from tools.distribution import _projection_inputs
+
+        names = ("licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
+                 "licensing/clauses/v1.json")
+        frozen = {name: encode({"id": name}) for name in names}
+        report = {"source_commit": "a" * 40}
+        with TemporaryDirectory() as directory, patch("tools.distribution._git_blobs") as blobs, \
+                patch("tools.distribution._git") as git:
+            root = Path(directory).resolve()
+            for name in names:
+                (root / name).parent.mkdir(parents=True)
+                (root / name).write_bytes(frozen[name])
+            blobs.return_value = {name: str(i) for i, name in enumerate(names)}
+            git.side_effect = lambda root, command, kind, oid: frozen[names[int(oid)]]
+            inputs = _projection_inputs(root, report)
+            blobs.assert_called_once_with(root, report["source_commit"], *names)
+            for name in names:
+                with self.subTest(name=name):
+                    (root / name).write_bytes(frozen[name] + b" ")
+                    self.assertEqual(inputs[name], frozen[name])
+                    with self.assertRaisesRegex(DataError, "frozen qualified source"):
+                        _projection_inputs(root, report)
+                    (root / name).write_bytes(frozen[name])
+                    oid = blobs.return_value.pop(name)
+                    with self.assertRaisesRegex(DataError, "frozen qualified source"):
+                        _projection_inputs(root, report)
+                    blobs.return_value[name] = oid
+
     def test_bundle_rejects_nested_registry_inputs_before_validation_or_writes(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()

@@ -23,7 +23,8 @@ _INDEX = re.compile(r"software-commons/[a-z0-9]+(?:-[a-z0-9]+)*-index")
 _GIT_ORIGIN = re.compile(r"git\+https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
 _CONTENT_REVISION = re.compile(r"sha256:[0-9a-f]{64}")
 _SCOPE_VALUE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+:-]*")
-_KINDS = {"license", "exception", "related-instrument", "family"}
+_KINDS = {"license", "exception", "related-instrument", "family",
+          "clause", "composition-profile"}
 _STATES = {"active", "historical", "retired"}
 _LINEAGE = {"edition-of", "member-of", "derived-from", "supersedes", "merged-from", "split-from"}
 _RELATIONS = _LINEAGE | {"exception-for", "related-to"}
@@ -181,7 +182,14 @@ def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None):
 
 def _binding_specs(entity):
     identity = {key: entity[key] for key in ("kind", "name", "state")}
-    yield entity["identity_claim"], "instrument-identity", _claim_value(identity), entity.get("identity_scope", {})
+    if entity["kind"] == "clause":
+        identity["clause_key"] = entity["clause_key"]
+    elif entity["kind"] == "composition-profile":
+        identity["profile_key"] = entity["profile_key"]
+    predicate = ("clause-identity" if entity["kind"] == "clause" else
+                 "composition-profile-identity" if entity["kind"] == "composition-profile" else
+                 "instrument-identity")
+    yield entity["identity_claim"], predicate, _claim_value(identity), entity.get("identity_scope", {})
     for alias in entity["aliases"]:
         yield alias["claim"], "instrument-identity", alias["name"], alias.get("scope", {})
     for item in entity["crosswalks"]:
@@ -233,11 +241,16 @@ def _validate_target(target, owner, relation, entities):
 def _validate_entities(entities):
     lineage = {}
     crosswalk_owners = {}
+    clause_keys = set()
+    profile_keys = set()
     for identity, entity in entities.items():
+        kind = entity.get("kind") if isinstance(entity, dict) else None
+        extra = ({"clause_key"} if kind == "clause" else
+                 {"profile_key"} if kind == "composition-profile" else set())
         require(
             _scoped_fields(
                 entity, {"id", "kind", "name", "state", "identity_claim", "candidate_ids",
-                         "aliases", "crosswalks", "relations"}, "identity_scope",
+                         "aliases", "crosswalks", "relations"} | extra, "identity_scope",
             )
             and identity == entity["id"] and _matches(OPAQUE_ID, identity)
             and _text(entity["kind"]) and entity["kind"] in _KINDS
@@ -245,11 +258,19 @@ def _validate_entities(entities):
             and all(isinstance(entity[field], list) for field in ("aliases", "crosswalks", "relations")),
             f"{identity}: invalid canonical record",
         )
+        if kind in {"clause", "composition-profile"}:
+            key_name = "clause_key" if kind == "clause" else "profile_key"
+            seen = clause_keys if kind == "clause" else profile_keys
+            key = entity[key_name]
+            require(_matches(_KEY, key) and key not in seen,
+                    f"{identity}: invalid or duplicate {key_name}")
+            seen.add(key)
         candidate_ids = entity["candidate_ids"]
-        require(isinstance(candidate_ids, list) and candidate_ids
+        require(isinstance(candidate_ids, list)
+                and (candidate_ids or kind in {"clause", "composition-profile"})
                 and all(_matches(OPAQUE_ID, candidate) for candidate in candidate_ids)
                 and len(set(candidate_ids)) == len(candidate_ids),
-                f"{identity}: canonical provenance requires unique discovery candidate IDs")
+                f"{identity}: canonical provenance requires unique discovery candidate IDs for instruments")
         _claim_key(entity["identity_claim"])
         labels = {entity["name"].casefold()}
         for alias in entity["aliases"]:
