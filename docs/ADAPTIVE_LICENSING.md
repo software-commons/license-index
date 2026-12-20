@@ -1,8 +1,6 @@
 # Adaptive license selection and draft generation
 
-**Local selection (2,019 claims).** This checkout uses the 0.2.71 registry. Choose and Generate can collect answers using an unqualified question vocabulary. Neither command has selected attribute facts or composable clauses. The registry-only ZIP omits the adaptive projection. Generate cannot produce a complete license from this selection.
-
-`license-index choose` and `license-index generate` share a versioned licensing vocabulary. The examples below use a source checkout with the pinned policy. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
+`license-index choose` and `license-index generate` share a versioned licensing vocabulary and the same pinned, qualified knowledge revision. Both can run without network access. They expose uncertainty explicitly; a missing attribute is neither permission nor prohibition.
 
 ## Commands
 
@@ -72,7 +70,7 @@ Should recipients be allowed to run and use the software?
   4. No preference; skip
 ```
 
-With no selected clause, choosing an operative provision leads to an `unsupported` preview identifying the missing qualified clause. No legal text is invented.
+With the current empty qualified clause catalog, choosing an operative provision leads to an `unsupported` preview identifying the missing qualified clause. No legal text is invented.
 
 Use `license-index generate --policy PATH --answers decisions.json --json` to preview every package member. A ready draft can be installed as one deterministic ZIP with `--write --output PACKAGE.zip` (default `license-index-package.zip`) or `--write --archive PACKAGE.zip`. The ZIP contains all five files and is published through the existing protected atomic file writer. An existing output requires explicit `--force` and follows the platform-specific replacement safeguards described in [CLI.md](CLI.md). Directory publication is refused because a portable directory rename cannot bind the verified source object against substitution. An incomplete or unsupported package cannot be written.
 
@@ -125,6 +123,6 @@ Qualification of this target requires an independently reviewed per-license deci
 
 ## Proposed qualification boundary
 
-The current selection supports registry lookup. Candidate mappings and synthetic tests do not establish any selected normalized facts.
+The corrected direct selection adds 63 findings to the 2,019 predecessor claims. The question catalog has 32 attributes. The mapping vocabulary is defined, but no mapping or reusable clause is selected. Unresolved evidence must remain visible.
 
 The [provisional research packet](../research/adaptive-engines/README.md) preserves the census, source challenges, and candidate clause work separately from production knowledge.
