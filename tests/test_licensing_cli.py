@@ -115,7 +115,7 @@ class LicensingCliTests(unittest.TestCase):
             def run(*args):
                 return choose_command(SimpleNamespace(root=ROOT), parser().parse_args(["choose", *args]))[0]
 
-            saved = Path(tmp) / "saved.json"
+            saved = Path(tmp).resolve() / "saved.json"
             actions = Path(tmp) / "actions.json"
             actions.write_bytes(encode([{"action": "skip_topics", "attributes": ["share", "modify"]}]))
             with patch("tools.licensing_cli._read_line", side_effect=["skip topics", "2 3", "done"]), \
@@ -141,7 +141,7 @@ class LicensingCliTests(unittest.TestCase):
                 return choose_command(SimpleNamespace(root=ROOT),
                                       parser().parse_args(["choose", "--json", *args]))[0]
 
-            path = Path(tmp) / "selection.json"
+            path = Path(tmp).resolve() / "selection.json"
             actions = Path(tmp) / "actions.json"
             actions.write_bytes(encode([{"attribute_id": "use_software", "state": "permit",
                                          "strength": "mandatory"}]))
@@ -203,7 +203,7 @@ class LicensingCliTests(unittest.TestCase):
             def run(*args):
                 return generate_command(SimpleNamespace(root=ROOT),
                                         parser().parse_args(["generate", "--json", *args]))[0]
-            path = Path(tmp) / "session.json"
+            path = Path(tmp).resolve() / "session.json"
             actions = Path(tmp) / "actions.json"
             actions.write_bytes(encode([{"question_id": "category:commercial", "decision": "specify"},
                                         {"question_id": "commercial_use", "decision": "conditional"},
@@ -1113,7 +1113,7 @@ class LicensingCliTests(unittest.TestCase):
             load_definitions(ROOT / "licensing/attributes/v1.json"), (), revision=REVISION)
         with TemporaryDirectory() as tmp, patch("tools.licensing_cli.load_knowledge",
                 return_value=(snapshot, TEST_GENERATION_PROVENANCE)):
-            path = Path(tmp) / "session.json"
+            path = Path(tmp).resolve() / "session.json"
             actions = Path(tmp) / "actions.json"
             actions.write_bytes(encode([
                 {"question_id": "category:commercial", "decision": "specify"},
@@ -1140,7 +1140,7 @@ class LicensingCliTests(unittest.TestCase):
             self.assertIn('"measurement_period": "Previous fiscal year"', active)
             self.assertIn('"condition": "Under 50 staff"', active)
             self.assertEqual(path.read_bytes(), before)
-            resumed = Path(tmp) / "active.json"
+            resumed = path.with_name("active.json")
             actions.write_bytes(encode([{"question_id": "category:commercial", "action": "revise",
                                          "decision": "specify"}]))
             run("--json", "--resume", str(path), "--answers", str(actions), "--save-session", str(resumed))
