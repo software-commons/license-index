@@ -38,3 +38,10 @@ class EntityKeyAgreementTests(unittest.TestCase):
                         with self.assertRaises(DataError):
                             _validate_entities({identity: record})
                     self.assertEqual(validator.is_valid(record), expected)
+                    if expected and kind in owners:
+                        for ending in ("\n", "\r", "\r\n", "\u2028", "\u2029"):
+                            with self.subTest(ending=ending):
+                                invalid = {**record, owners[kind]: "synthetic-key" + ending}
+                                with self.assertRaises(DataError):
+                                    _validate_entities({identity: invalid})
+                                self.assertFalse(validator.is_valid(invalid))

@@ -107,8 +107,8 @@
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "kind": {"enum": ["license", "exception", "related-instrument", "family", "clause", "composition-profile"]},
-        "clause_key": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
-        "profile_key": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+        "clause_key": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])"},
+        "profile_key": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])"},
         "name": {"$ref": "#/$defs/text"},
         "state": {"enum": ["active", "historical", "retired"]},
         "identity_claim": {"$ref": "#/$defs/claim"},
