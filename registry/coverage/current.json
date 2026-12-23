@@ -8,15 +8,15 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 792,
+      "accepted_entities": 825,
       "beyond_spdx_dispositions": {
-        "accepted": 12,
+        "accepted": 13,
         "excluded": 1,
         "non-license": 1
       },
-      "beyond_spdx_leads": 14,
+      "beyond_spdx_leads": 15,
       "candidate_dispositions": {
-        "accepted": 830,
+        "accepted": 831,
         "excluded": 2,
         "historical": 6,
         "non-license": 2
@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 10435,
-      "recorded_independently_reviewed_claims": 9345,
+      "recorded_claim_revisions": 39732,
+      "recorded_independently_reviewed_claims": 38548,
       "recorded_invalidated_claim_revisions": 962,
-      "selected_claims": 2019,
+      "selected_claims": 38183,
       "status": "qualified-selection"
     },
     "research": {
@@ -120,11 +120,11 @@
     "scope": "SPDX discovery and publisher leads"
   },
   "cutoff": "2026-12-22",
-  "method": "Count the additional retained evidence at this revision. The 0.2.71 selection still contains 2,019 claims. Unselected records do not establish license terms.",
+  "method": "Reconcile the retained SPDX and publisher discovery inventory with the SCES v1.0.1 candidate. Count 38,183 selected claims separately from all recorded revisions. An assessment may remain conditional or unresolved.",
   "predecessor": {
-    "commit": "654fbf12327d39c0380b8696a60a60b5d41539a5",
-    "sha256": "62a9f0cba17144580e8874f8b3220994cf608ab987918c8cfa3762036cb514a5",
-    "snapshot": "registry/coverage/snapshots/2026-12-07-bulk-protected-integration-qualified-0-2-71.json"
+    "commit": "f1d8a62a9bc1201303b8ceb335fcb17737690802",
+    "sha256": "dfb2812e1c8efac680d341167e25d1b79a907fc84d4491561052b32aa0fa8765",
+    "snapshot": "registry/coverage/snapshots/2026-12-22-retained-review-inputs.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -263,6 +263,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-22-retained-review-inputs.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-22-adaptive-license-index-0-2-107-rc1.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
