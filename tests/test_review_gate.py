@@ -1947,9 +1947,11 @@ class ReviewGateTests(unittest.TestCase):
                             # to flush a file handle, even after the writer closed it.
                             # Keep real fsync calls on the two synthetic audit files.
                             original_open = Path.open
+                            # The issuer canonicalizes state_dir before writing.
+                            audit_root = root.resolve(strict=True)
 
                             def open_audit(path, mode="r", *args, **kwargs):
-                                if (mode == "rb" and path.parent.parent == root
+                                if (mode == "rb" and path.parent.parent == audit_root
                                         and path.name in ("decision.json", "issued-check.json")):
                                     mode = "r+b"
                                 return original_open(path, mode, *args, **kwargs)
