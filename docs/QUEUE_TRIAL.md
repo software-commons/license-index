@@ -10,3 +10,5 @@ with the reviewed candidate. A successful trial grants no production
 or publication authority.
 
 A check from a different source cannot replace the required App decision.
+
+Discard the prior decision whenever either candidate identity changes.
