@@ -12,6 +12,6 @@ permissions:
 jobs:
   validate:
     name: Evidence
-    uses: software-commons/.github/.github/workflows/sces-validate.yml@ab26f278422772f2d9e5d4dd016407d14372a710
+    uses: software-commons/.github/.github/workflows/sces-validate.yml@71bd4a3e651253ede1e4506e4db6781043ff4837
     with:
       policy-ref: ab26f278422772f2d9e5d4dd016407d14372a710
