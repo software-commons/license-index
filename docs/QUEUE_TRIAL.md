@@ -8,3 +8,5 @@ recorded base and head, in that order. Require fresh CI and a separate
 technical review on that commit. Compare the landed tree and parents
 with the reviewed candidate. A successful trial grants no production
 or publication authority.
+
+A check from a different source cannot replace the required App decision.
