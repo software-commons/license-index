@@ -1,0 +1,43 @@
+{
+  "category": "normative",
+  "conditions": [
+    "The licensor must actually make the software available under this exact publisher form.",
+    "The recipient must agree to the terms as strict obligations and conditions of the licenses.",
+    "Use must be for a permitted purpose as defined in the form."
+  ],
+  "corroboration_required": false,
+  "id": "polyform-nc-100-use-software-normalized-attribute",
+  "kind": "claim",
+  "limitations": [
+    "The form preserves any fair-use rights available under law and grants no other implied licenses.",
+    "Applicability to a particular software work and legal enforceability are unproven.",
+    "This is a bounded direct mapping to the named shared question."
+  ],
+  "modality": "conditional",
+  "polarity": "affirmative",
+  "predicate": "permission",
+  "revalidation": {
+    "due": "2027-05-23T00:00:00Z",
+    "triggers": [
+      "The publisher corrects the edition, terms, or archived source bytes.",
+      "New evidence changes source authority, applicability, or question interpretation."
+    ]
+  },
+  "revision": 2,
+  "risks": [
+    "normative-semantics"
+  ],
+  "scope": {
+    "activity": "using-covered-software",
+    "authority": "polyform-project",
+    "edition": "polyform-noncommercial-1.0.0",
+    "licensing-attribute": "use_software",
+    "material": "software-actually-offered-under-the-publisher-form",
+    "provenance": "sha256:c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+    "representation": "publisher-source-markdown",
+    "revision": "a2316cfa35d3947fdc5af4bcc1f321662bfd79d8"
+  },
+  "statement": "For the exact PolyForm Noncommercial 1.0.0 publisher form, use_software maps to the scoped state recorded in value: The form grants rights to use the covered software for permitted purposes, including noncommercial purposes, listed personal uses without anticipated commercial application, and listed organizations regardless of funding.",
+  "subject": "e-776a6840a9d64289bc4b401c9f312d5f",
+  "value": "{\"applicability\":{\"edition\":\"polyform-noncommercial-1.0.0\",\"material\":\"software-actually-offered-under-the-publisher-form\"},\"schema\":\"software-commons/license-attribute-v1\",\"state\":\"conditional\"}"
+}

@@ -96,9 +96,9 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3186,
-      "recorded_independently_reviewed_claims": 2133,
-      "recorded_invalidated_claim_revisions": 959,
+      "recorded_claim_revisions": 10435,
+      "recorded_independently_reviewed_claims": 9345,
+      "recorded_invalidated_claim_revisions": 962,
       "selected_claims": 2019,
       "status": "qualified-selection"
     },
@@ -119,12 +119,12 @@
     },
     "scope": "SPDX discovery and publisher leads"
   },
-  "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,019-claim SCES selection at research cutoff 2026-12-06T19:07:32Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts; this checkpoint reports the active qualified selection.",
+  "cutoff": "2026-12-22",
+  "method": "Count the additional retained evidence at this revision. The 0.2.71 selection still contains 2,019 claims. Unselected records do not establish license terms.",
   "predecessor": {
-    "commit": "a2e182203b71c9c41e8b92f01bfe80e6e873fb5b",
-    "sha256": "67a4ec321698b75133d6c0434d4b39365b2e768103a0ce13e82ac4f8a9d32f44",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json"
+    "commit": "654fbf12327d39c0380b8696a60a60b5d41539a5",
+    "sha256": "62a9f0cba17144580e8874f8b3220994cf608ab987918c8cfa3762036cb514a5",
+    "snapshot": "registry/coverage/snapshots/2026-12-07-bulk-protected-integration-qualified-0-2-71.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -263,6 +263,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-07-bulk-protected-integration-qualified-0-2-71.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-22-retained-review-inputs.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }
