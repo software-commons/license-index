@@ -61,6 +61,16 @@ For the separately authorized License Index validation performance work after bu
 
 The separate scope `license-index-v1-integration` covers only License Index [PR #159](https://github.com/software-commons/license-index/pull/159) under ruleset 27875276. It requires an active, GitHub-verified owner grant for protected-control review, revised-candidate review and protected queue integration. It cannot authorize issuer activation, any other repository or pull request, or publication. Each phase still requires its own exact protected record, successful CI and independent decision. The historical validation-performance grant alone cannot authorize the combined product change.
 
+The issuer verifies the signed grant at `refs/heads/codex-owner/license-index-v1-integration-159` in `software-commons/language-index` against the protected owner record. A moved or missing ref blocks either review phase.
+
+## Replaying the retained cutoff
+
+Use the published SCES v1.0.1 checkout at `71bd4a3e651253ede1e4506e4db6781043ff4837` for current validation. When the incoming history includes the December 22 retained cutoff, place the original SCES checkout at `ab26f278422772f2d9e5d4dd016407d14372a710` beside it in a directory named `policy-sces-v1.0`. Both Domain validation jobs prepare these inputs. Pass the current checkout to `--policy` as usual.
+
+Only commit `f1d8a62a9bc1201303b8ceb335fcb17737690802` on predecessor `654fbf12327d39c0380b8696a60a60b5d41539a5` uses the old validator. Replay checks the original 0.2.71 report and single claims file at the recorded commit time. A missing or changed bundle stops verification. Current sessions and new selections always use the adopted policy.
+
+Count independently reviewed claims using the coverage code at each cutoff. For the retained snapshot, 9,359 latest dispositions carry the review label. Six were superseded, one was refuted and seven had overlapping research and review runs. The supported independent count is 9,345. Of these, the historical release selected 2,019.
+
 ## Owner activation
 
 1. Register a private Software Commons GitHub App, install it on the owner-authorized Index repositories, and configure the isolated runner and signing-key custody. Mint each License Index issuance token with only License Index's repository ID in `repository_ids`. Grant repository Checks and Commit statuses write for the App check and its expected-source ruleset binding. Grant the default Metadata read permission. The App needs no code-write, administration, release, merge, or bypass authorization. [GitHub App registration](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app), [repository-scoped tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app), [expected check source](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging).

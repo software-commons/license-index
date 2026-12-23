@@ -18,7 +18,12 @@ from .records import DATA_COMMIT, OPAQUE_ID, DataError, decode, require, unique_
 POLICY_REVISION_TAG = "sces-v1.0.1"
 POLICY_COMMIT = "71bd4a3e651253ede1e4506e4db6781043ff4837"
 POLICY_DIGEST = "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
-# Offline preflight only. The adopted digest above still controls issuance.
+# The legacy validator is restricted to the retained, pre-migration cutoff.
+_RETAINED_CUTOFF = "f1d8a62a9bc1201303b8ceb335fcb17737690802"
+_RETAINED_BASE = "654fbf12327d39c0380b8696a60a60b5d41539a5"
+_LEGACY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
+_LEGACY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+_RETAINED_REPORT = "4a31780d61d8b1d89e2ac5bcd34feaaf4e8831d43f2639083aa0534c0b8b6bf6"
 PROPOSED_PARTS_POLICY = "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
 REPOSITORY = "software-commons/license-index"
 DATASET = "license-index"
@@ -149,9 +154,13 @@ def _exact_file(path):
 
 
 def _pinned_validator(policy):
+    return _verify_bundle(policy, POLICY_COMMIT, POLICY_REVISION_TAG, POLICY_DIGEST)
+
+
+def _verify_bundle(policy, commit, tag, digest):
     root = Path(policy).resolve()
     if (root / ".git").exists():
-        require(_git(root, "rev-parse", "HEAD").decode().strip() == POLICY_COMMIT,
+        require(_git(root, "rev-parse", "HEAD").decode().strip() == commit,
                 "SCES checkout is outside the pinned policy commit")
 
     # Verify all pinned bytes before running supplied Python code, including for
@@ -160,12 +169,12 @@ def _pinned_validator(policy):
     manifest = decode(_exact_file(manifest_path))
     require(isinstance(manifest, dict) and manifest.get("policy") == "SCES-1.0",
             "SCES policy manifest must identify SCES-1.0")
-    require(manifest.get("revision_tag") == POLICY_REVISION_TAG,
-            f"SCES policy manifest does not match the required revision tag {POLICY_REVISION_TAG}")
+    require(manifest.get("revision_tag") == tag,
+            f"SCES policy manifest does not match the required revision tag {tag}")
     files = manifest.get("files")
     require(
-        manifest.get("sha256") == POLICY_DIGEST and isinstance(files, dict)
-        and sha256(_canonical(files)).hexdigest() == POLICY_DIGEST,
+        manifest.get("sha256") == digest and isinstance(files, dict)
+        and sha256(_canonical(files)).hexdigest() == digest,
         "SCES policy manifest does not match the adopted bundle digest",
     )
     for relative, expected in files.items():
@@ -178,6 +187,10 @@ def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None, l
     if base is not None:
         require(_matches(DATA_COMMIT, base), "use a full Git commit for the history base")
     validator = _pinned_validator(policy)
+    return _run_validator(catalog_root, validator, POLICY_DIGEST, base, historical_timestamp, live_session)
+
+
+def _run_validator(catalog_root, validator, digest, base, historical_timestamp, live_session):
     if historical_timestamp is not None:
         require(type(historical_timestamp) is int and 0 <= historical_timestamp <= time(),
                 "invalid or future SCES historical commit time")
@@ -185,7 +198,7 @@ def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None, l
     # reader changes only how its exact commit:path blob bytes are retrieved.
     runner = Path(__file__).with_name("sces_batched_git.py")
     output = _run([sys.executable, "-I", "-B", str(runner), str(validator), str(catalog_root),
-                   REPOSITORY, POLICY_DIGEST, base or "",
+                   REPOSITORY, digest, base or "",
                    str(historical_timestamp) if historical_timestamp is not None else "-",
                    *(["--session-deadline"] if live_session else [])])
     if live_session:
@@ -644,6 +657,14 @@ def _qualified_historical(catalog, policy: Path, *, base: str, commit: str) -> t
             "historical SCES checkout is outside the exact coverage commit")
     timestamp = _git(root, "show", "-s", "--format=%ct", commit).decode("ascii").strip()
     require(timestamp.isdecimal(), f"{commit}: invalid historical Git commit time")
+    if commit == _RETAINED_CUTOFF:
+        require(base == _RETAINED_BASE and policy is not None,
+                "retained cutoff requires its protected predecessor and both pinned policies")
+        _pinned_validator(policy)
+        archive = Path(policy).resolve().parent / "policy-sces-v1.0"
+        validator = _verify_bundle(archive, _LEGACY_COMMIT, "sces-v1.0", _LEGACY_DIGEST)
+        _run_validator(root, validator, _LEGACY_DIGEST, base, int(timestamp), False)
+        return _checked_selection(catalog, root, retained=True)
     return _qualified(catalog, policy, base=base, historical_timestamp=int(timestamp))
 
 
@@ -685,18 +706,30 @@ def _qualified(catalog, policy, *, base=None, historical_timestamp=None, live_se
         return None, []
     require(policy is not None, "active SCES publication requires --policy with the pinned bundle")
 
-    selected = _exact_file(selection)
+    return _checked_selection(catalog, root, live_session=live_session,
+                              session_receipt=receipt if live_session else None)
+
+
+def _checked_selection(catalog, root, *, live_session=False, session_receipt=None, retained=False):
+    selected = _exact_file(root / "sces/publication.json")
     name = decode(selected)["release"]
     report = _report(root, name)
     if live_session:
-        deadline = _session_deadline(receipt, selected, report)
+        deadline = _session_deadline(session_receipt, selected, report)
     require(catalog.entities, "a License Index release must include a canonical entity")
     expected = _git_blobs(root, report["source_commit"], "registry/entities")
     current = _entity_blobs(root, catalog.entities)
     require(expected.keys() == current.keys(), "canonical entity paths differ from the frozen SCES source")
     require(expected == current, "canonical record bytes differ from the frozen SCES source")
     require(report.get("release") == name, "SCES report does not match the selected release")
-    payload = _read_pinned_claims(report, lambda path: _exact_file(root / path))
+    if retained:
+        require(not live_session and session_receipt is None and report.get("policy_sha256") == _LEGACY_DIGEST
+                and sha256(_exact_file(root / "sces/releases" / name / "qualification.json")).hexdigest()
+                == _RETAINED_REPORT, "unexpected report at the retained cutoff")
+        payload = _read_claim_artifacts(report, _claim_paths(name, 1), lambda path: _exact_file(root / path),
+                                        canonical=False, limit_single=True)
+    else:
+        payload = _read_pinned_claims(report, lambda path: _exact_file(root / path))
     bound = _bind_payload(catalog.entities, payload)
     _validate_frozen_provenance(root, report["source_commit"], catalog.entities, catalog.candidates)
     return (report, bound, deadline) if live_session else (report, bound)

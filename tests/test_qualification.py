@@ -79,10 +79,56 @@ class PolicyAlignmentTests(unittest.TestCase):
                 for line in section.splitlines():
                     if line.strip() and not line.startswith("    "):
                         break
-                    if line.strip().startswith(("repository:", "ref:")) or line.strip() == "path: policy":
+                    if line.strip().startswith(("repository:", "ref:", "path: policy")):
                         steps.append(line.strip())
                 self.assertEqual(steps, ["repository: software-commons/.github", "path: policy",
-                                         "ref: " + POLICY_COMMIT])
+                                         "ref: " + POLICY_COMMIT, "repository: software-commons/.github",
+                                         "path: policy-sces-v1.0",
+                                         "ref: ab26f278422772f2d9e5d4dd016407d14372a710"])
+
+    def test_retained_cutoff_replays_only_against_its_exact_predecessor(self):
+        from tools import qualification as q
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            catalog = SimpleNamespace(root=root)
+            policy = root / "policy"
+            old = root / "policy-sces-v1.0"
+            commit = "f1d8a62a9bc1201303b8ceb335fcb17737690802"
+            base = "654fbf12327d39c0380b8696a60a60b5d41539a5"
+            digest = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+            with (patch.object(q, "_git", side_effect=[commit.encode(), b"123"] * 3),
+                  patch.object(q, "_pinned_validator") as current,
+                  patch.object(q, "_verify_bundle", return_value=old / "validator") as verify,
+                  patch.object(q, "_run_validator") as run,
+                  patch.object(q, "_checked_selection") as selection):
+                with self.assertRaisesRegex(DataError, "protected predecessor"):
+                    q._qualified_historical(catalog, policy, base="1" * 40, commit=commit)
+                run.assert_not_called()
+                q._qualified_historical(catalog, policy, base=base, commit=commit)
+                current.assert_called_once_with(policy)
+                verify.assert_called_once_with(old, "ab26f278422772f2d9e5d4dd016407d14372a710",
+                                               "sces-v1.0", digest)
+                run.assert_called_once_with(root, old / "validator", digest, base, 123, False)
+                selection.assert_called_once_with(catalog, root, retained=True)
+                verify.side_effect = DataError("altered legacy bundle")
+                with self.assertRaisesRegex(DataError, "altered legacy bundle"):
+                    q._qualified_historical(catalog, policy, base=base, commit=commit)
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(selection.call_count, 1)
+
+    def test_ordinary_history_and_active_reads_reject_legacy_policy(self):
+        from tools import qualification as q
+        with self.assertRaisesRegex(DataError, "active report"):
+            q._read_pinned_claims({"policy_sha256": q._LEGACY_DIGEST, "artifacts": []}, None)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            catalog = SimpleNamespace(root=root)
+            commit = "2" * 40
+            with (patch.object(q, "_git", side_effect=[commit.encode(), b"123"]),
+                  patch.object(q, "_qualified") as normal, patch.object(q, "_verify_bundle") as verify):
+                q._qualified_historical(catalog, root, base="3" * 40, commit=commit)
+                normal.assert_called_once_with(catalog, root, base="3" * 40, historical_timestamp=123)
+                verify.assert_not_called()
 
     def test_bundle_digest_alone_cannot_authorize_a_different_revision_tag(self):
         with TemporaryDirectory() as tmp:
