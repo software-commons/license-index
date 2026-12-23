@@ -161,7 +161,7 @@ class SelectedScopeIntegrationTests(unittest.TestCase):
         for name, value in fields.items():
             expected = expected.replace(("{{" + name + "}}").encode(), value.encode())
         with TemporaryDirectory() as directory:
-            path = Path(directory) / "draft.zip"
+            path = Path(directory).resolve(strict=True) / "draft.zip"
             session.install_archive(path, expected_sha256=digest)
             self.assertEqual(sha256(path.read_bytes()).hexdigest(), digest)
             with ZipFile(path) as archive:

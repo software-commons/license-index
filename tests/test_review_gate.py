@@ -153,7 +153,7 @@ class CheckHistoryTests(unittest.TestCase):
                      "target_file", "target_directory", "inventory_file", "inventory_directory",
                      "rollback_legacy", "rollback_malformed", "rollback_unknown", "rollback_interrupted"):
             with self.subTest(case=case), TemporaryDirectory() as directory:
-                state = Path(directory)
+                state = Path(directory).resolve(strict=True)
                 args = SimpleNamespace(state_dir=state, mode="review", pull=1, app_id=5893334,
                                        reviewer=Reviewer(4001, 4002, state), queue_admission=True,
                                        revoke_only=True, expected_head=SNAPSHOT.head)
@@ -1760,7 +1760,8 @@ class ReviewGateTests(unittest.TestCase):
         from tools.review_payload import CapturedFile
 
         with TemporaryDirectory() as directory:
-            root = Path(directory)
+            # Use the real state path for both the writer and fault injection.
+            root = Path(directory).resolve(strict=True)
             reviewer = Reviewer(4001, 4002, root / "reviewer-home")
             config = root / "rehearsal.json"
             github = Mock()
@@ -1947,11 +1948,9 @@ class ReviewGateTests(unittest.TestCase):
                             # to flush a file handle, even after the writer closed it.
                             # Keep real fsync calls on the two synthetic audit files.
                             original_open = Path.open
-                            # The issuer canonicalizes state_dir before writing.
-                            audit_root = root.resolve(strict=True)
 
                             def open_audit(path, mode="r", *args, **kwargs):
-                                if (mode == "rb" and path.parent.parent == audit_root
+                                if (mode == "rb" and path.parent.parent == root
                                         and path.name in ("decision.json", "issued-check.json")):
                                     mode = "r+b"
                                 return original_open(path, mode, *args, **kwargs)

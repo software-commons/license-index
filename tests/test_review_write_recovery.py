@@ -16,7 +16,7 @@ class WriteRecoveryTests(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.state = Path(tmp.name)
+        self.state = Path(tmp.name).resolve(strict=True)
         self.audit = self.state / "review"
         self.audit.mkdir()
         self.publisher = Mock(return_value={"id": 17, "status": "in_progress"})
