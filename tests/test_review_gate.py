@@ -1942,6 +1942,19 @@ class ReviewGateTests(unittest.TestCase):
                         from tools.review_gate import _save_trial_admission
                         if os.name != "posix":
                             stack.enter_context(patch("tools.review_gate._sync_directory"))
+                        if os.name == "nt" and production:
+                            # The real issuer is POSIX-only. Windows needs write access
+                            # to flush a file handle, even after the writer closed it.
+                            # Keep real fsync calls on the two synthetic audit files.
+                            original_open = Path.open
+
+                            def open_audit(path, mode="r", *args, **kwargs):
+                                if (mode == "rb" and path.parent.parent == root
+                                        and path.name in ("decision.json", "issued-check.json")):
+                                    mode = "r+b"
+                                return original_open(path, mode, *args, **kwargs)
+
+                            stack.enter_context(patch.object(Path, "open", open_audit))
                         from tools.records import encode
                         prior = {"binding": {**asdict(SNAPSHOT), "base_ref": branch, "repository": REPOSITORY,
                                              "trial_controls_sha256": sha256(encode(
