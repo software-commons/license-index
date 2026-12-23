@@ -1,0 +1,24 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "clause_key": "trial-education-grant",
+  "crosswalks": [],
+  "id": "5b3ffd61c98b40bfb0872838b05a67e4",
+  "identity_claim": {
+    "id": "trial-education-grant-identity",
+    "kind": "claim",
+    "revision": 2
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "clause-id": "trial-education-grant",
+    "clause-version": "0.2.0",
+    "provenance": "sha256:7b48e93e99fb53f50d0643fb7a1406d4d2f819b1bc7af5b263058ec67477edfc",
+    "representation": "controlled-git-source-candidate",
+    "revision": "c53549b3925fd411648df8f93926496cbc3a519a"
+  },
+  "kind": "clause",
+  "name": "trial-education-grant",
+  "relations": [],
+  "state": "active"
+}

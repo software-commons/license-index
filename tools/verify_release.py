@@ -11,12 +11,14 @@ import re
 import sys
 from zipfile import BadZipFile, ZIP_STORED, ZipFile
 
-from .qualification import DATASET, POLICY_COMMIT, POLICY_DIGEST, REPOSITORY, SCHEMA_VERSION
+from .qualification import (
+    DATASET, POLICY_COMMIT, POLICY_DIGEST, REPOSITORY, SCHEMA_VERSION, _pinned_claim_paths, _read_pinned_claims,
+)
 from .records import DATA_COMMIT, HEX_256, DataError, decode, encode, require
 from .release_download import _valid_tag, fetch_public_archive
 from .review_snapshot import GitHub
 from .stage_release import (
-    CHECKSUMS, CONTRACTS_ASSET, CONTRACTS_SHA256, RELEASE_ASSETS, REPORT_FIELDS, REQUEST_STATUS,
+    CHECKSUMS, CONTRACTS_ASSET, CONTRACTS_SHA256, FIXED_ASSETS, REPORT_FIELDS, REQUEST_STATUS,
     checksum_listing, valid_archive_name, valid_archive_size,
 )
 
@@ -57,10 +59,11 @@ def load_request(raw, expected_digest):
     archive = descriptor(request["archive"], "name")
     require(valid_archive_name(archive["name"]), "staged archive must have a GitHub-safe ZIP filename")
     require(valid_archive_size(archive["bytes"]), "staged archive exceeds the GitHub attachment size limit")
-    require(isinstance(request["assets"], list) and len(request["assets"]) == len(RELEASE_ASSETS),
-            "unexpected staged release asset list")
+    require(isinstance(request["assets"], list), "unexpected staged release asset list")
+    paths = _pinned_claim_paths(request["release"], len(request["assets"]) - len(FIXED_ASSETS))
+    expected = FIXED_ASSETS | {path.rsplit("/", 1)[1] for path in paths}
     assets = {item["path"]: item for item in (descriptor(row, "path") for row in request["assets"])}
-    require(assets.keys() == RELEASE_ASSETS, "staged asset names are missing, duplicated or unexpected")
+    require(assets.keys() == expected, "staged asset names are missing, duplicated or unexpected")
     require(assets[CONTRACTS_ASSET]["sha256"] == CONTRACTS_SHA256, "staged SCES schema differs from the policy pin")
     return request, assets
 
@@ -107,16 +110,20 @@ def verify_report(request, assets):
             and report.get("review_kind") == "separate-codex-executions"
             and report.get("outcome") == "structure-and-recorded-review-qualified"
             and report.get("gates") == GATES, "qualification report differs from the staged release or policy result")
-    path = f"sces/releases/{request['release']}/claims.json"
-    require(report.get("artifacts") == [{"path": path, "sha256": sha256(assets["claims.json"]).hexdigest()}],
-            "qualification report does not bind the staged claim payload")
-    claims = decode(assets["claims.json"])
+
+    def read_claims(path):
+        name = path.rsplit("/", 1)[1]
+        require(name in assets, "missing staged claim payload")
+        return assets[name]
+
+    require(isinstance(report.get("artifacts"), list)
+            and len(report["artifacts"]) == len(assets) - len(FIXED_ASSETS),
+            "qualification report does not bind all staged claim files")
+    claims = _read_pinned_claims(report, read_claims)
     coverage = report.get("coverage")
     require(isinstance(claims, list) and claims and isinstance(coverage, dict)
             and type(coverage.get("selected")) is int and coverage["selected"] == len(claims),
             "qualification coverage does not match the staged claim payload")
-    selected = [{key: row["claim"][key] for key in ("kind", "id", "revision")} for row in claims]
-    require(report.get("claims") == selected, "qualification selection differs from the staged claim revisions")
     return report
 
 

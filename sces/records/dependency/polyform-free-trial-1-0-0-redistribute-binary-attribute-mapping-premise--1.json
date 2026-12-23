@@ -1,0 +1,16 @@
+{
+  "kind": "dependency",
+  "id": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping-premise",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "polyform-free-trial-1-0-0-redistribute-binary-attribute-mapping",
+    "revision": 1
+  },
+  "basis": {
+    "kind": "claim",
+    "id": "polyform-free-trial-1-0-0-redistribute-binary",
+    "revision": 1
+  },
+  "relation": "premise"
+}

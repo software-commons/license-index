@@ -1,0 +1,62 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "7af9af3c5c7f4c29af116b0056f8f50d",
+  "excludes": [],
+  "expresses": [],
+  "id": "original-noncommercial-v1-coverage",
+  "order": 9,
+  "qualifications": {
+    "composition": {
+      "id": "original-noncommercial-v1-coverage-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-noncommercial-v1-coverage-statement-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-noncommercial-v1-coverage-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "7b12715e6bc1dbc3fff4ae131af24849e8bebc44",
+    "frozen_id": "coverage",
+    "path": "coverage.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "supporting": true,
+  "text": "Coverage statement\nOfferor: {{OFFEROR_NAME}}\nRelease: {{RELEASE_ID}}\nCovered entire files (paths begin at the release root):\n{{COVERED_ROWS}}\nUnlisted files are outside this offer.\n",
+  "text_sha256": "23270894a44f88501c1fba4fe7942a4be2861611c64cb1b0b0beca6e1cc4aa91",
+  "variable_contracts": {
+    "COVERED_ROWS": {
+      "kind": "root-path-list",
+      "max_path_length": 1024,
+      "max_rows": 10000
+    },
+    "OFFEROR_NAME": {
+      "kind": "identifier-token",
+      "max_length": 80
+    },
+    "RELEASE_ID": {
+      "kind": "identifier-token",
+      "max_length": 80
+    }
+  },
+  "variables": [
+    "OFFEROR_NAME",
+    "RELEASE_ID",
+    "COVERED_ROWS"
+  ],
+  "version": "0.1.0"
+}

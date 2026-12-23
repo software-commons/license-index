@@ -1,0 +1,28 @@
+{
+  "id": "trial-education-authority",
+  "kind": "require_attestation",
+  "message": "When making this offer, will the named offeror give the recipient the complete displayed coverage statement identifying the named offeror, release and whole files for this exact release, listing only entire files in which the offeror holds all copyright? Only listed contents, including retained portions in changed versions, are covered. Later contributions, unlisted files, third-party material, patents and trademarks receive no grant. Independent rights remain unaffected.",
+  "profile_entity_id": "dbfb721ac47240bab460841cd9ddb69f",
+  "profile_key": "trial-education-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-education-authority-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "provide_coverage_statement",
+    "copyright_grant"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "copyright_grant",
+      "decision": "permit"
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "decision": "require"
+    }
+  ]
+}

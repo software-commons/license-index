@@ -1,0 +1,64 @@
+{
+  "manifest_verified": true,
+  "v2_to_v3_diff_exact": {
+    "verified": true,
+    "changed": "Seven claim files and the manifest",
+    "added": "context/independent-review-v2.json",
+    "removed": 0
+  },
+  "independent_acquisition": {
+    "bytes": 4529,
+    "sha256": "5c7a5ccd847fcc285dda039e511ba013693fe979dfc5faee47f6fb59c7add337",
+    "result": "matched using curl.exe after this turn began"
+  },
+  "corrected_rows": [
+    {
+      "attribute": "commercial_use",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "Permission predicate matches the bounded commercial-use finding; the permitted-purpose condition remains."
+    },
+    {
+      "attribute": "competing_product_use",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "Restriction predicate matches the excluded purpose, with factual competition and conduct conditions retained."
+    },
+    {
+      "attribute": "redistribute_source",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "Conditions distinguish the distributor's agreement and notice duty from recipient acceptance, and preserve the separate distribution grant."
+    },
+    {
+      "attribute": "redistribute_binary",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "Conditions make the same distributor-recipient distinction and retain the permitted-changes boundary."
+    },
+    {
+      "attribute": "reinstatement_after_cure",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "The statement now distinguishes conditional continuation from the textual absence of express reinstatement after termination."
+    }
+  ],
+  "other_26_rows_remain_accepted": true,
+  "full_33_cell_projection": {
+    "verified": true,
+    "unique_cells": 33,
+    "proposed_mappings_matching_matrix": 31,
+    "retained_baseline_cells": 2,
+    "states": {
+      "conditional": 16,
+      "not_addressed": 11,
+      "unresolved": 5,
+      "require": 1
+    }
+  },
+  "residual_uncertainties": [
+    "Competition and actual Required Notice contents require case-specific facts. The separate distribution grant requires conduct-specific consideration.",
+    "Unresolved compound questions and textual omissions remain bounded; the review does not establish work-specific adoption or legal effect."
+  ],
+  "overall_verdict": "pass"
+}

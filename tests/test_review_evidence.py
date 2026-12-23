@@ -10,10 +10,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
 
-from tools.qualification import POLICY_DIGEST, _blob_hash, _canonical
+from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError, NoRedirects, decode, encode
 from tools.review_evidence import (
-    _RecordBudget, _fetch_frozen_records, _frozen_inputs, _record_blobs,
+    _RecordBudget, _SINGLE_FILE_POLICY, _fetch_frozen_records, _frozen_inputs, _record_blobs,
     _retrieve_frozen_records, capture_selected_evidence,
 )
 from tools.review_snapshot import REPOSITORY, SnapshotError, _GIT_TIMEOUT, _git, _isolated_git_environment
@@ -36,8 +36,8 @@ def digest(blob):
     return sha256(blob).hexdigest()
 
 
-def fixture(*, reused_execution_for=None):
-    inputs = {"sces/adoption.json": _canonical({"policy": "SCES-1.0", "policy_sha256": POLICY_DIGEST,
+def fixture(*, reused_execution_for=None, policy=POLICY_DIGEST):
+    inputs = {"sces/adoption.json": _canonical({"policy": "SCES-1.0", "policy_sha256": policy,
                                                "mode": "index", "repository": REPOSITORY}),
               SOURCE_ARTIFACT: b"Exact inherited citation bytes.\n"}
 
@@ -90,7 +90,7 @@ def fixture(*, reused_execution_for=None):
             selection["previous_report"] = previous_report
         selection_bytes = _canonical(selection)
         claims_bytes = _canonical([{"claim": selected_row, "dependencies": [selected_dependency]}])
-        report = {**selection, "policy": "SCES-1.0", "policy_sha256": POLICY_DIGEST, "synthetic": False,
+        report = {**selection, "policy": "SCES-1.0", "policy_sha256": policy, "synthetic": False,
                   "repository": REPOSITORY, "selection_sha256": digest(selection_bytes), "verifications": summaries,
                   "artifacts": [{"path": release_path + "claims.json", "sha256": digest(claims_bytes)}],
                   "inputs_sha256": digest(_canonical({path: digest(raw) for path, raw in inputs.items()}))}
@@ -98,6 +98,30 @@ def fixture(*, reused_execution_for=None):
                 release_path + "qualification.json": _canonical(report)}
 
     return inputs, publication
+
+
+class ArchivePolicyTests(unittest.TestCase):
+    def test_legacy_pin_only_applies_to_an_inherited_single_file_bundle(self):
+        from tools.review_evidence import _check_archived_claims, _claim_files, _qualification_identity
+        _, publish = fixture(policy=_SINGLE_FILE_POLICY)
+        bundle = publish("1" * 40)
+        path = RELEASE + "qualification.json"
+        old = decode(bundle[path])
+        with (patch("tools.review_evidence.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY)):
+            _qualification_identity(old, "test-release", inherited=True)
+            _check_archived_claims(old, path, bundle, _claim_files(path, bundle))
+            with self.assertRaisesRegex(DataError, "invalid protected"):
+                _qualification_identity(old, "test-release")
+            with self.assertRaisesRegex(DataError, "invalid protected"):
+                _qualification_identity(dict(old, policy_sha256="0" * 64), "test-release", inherited=True)
+            numbered = [RELEASE + f"claims-{n:04d}.json" for n in (1, 2)]
+            with self.assertRaisesRegex(DataError, "archived claims"):
+                _check_archived_claims(old, path, bundle, numbered)
+            for unexpected in (numbered[:1], numbered + [RELEASE + "claims.json"],
+                               [numbered[0], RELEASE + "claims-0003.json"]):
+                with self.assertRaisesRegex(DataError, "mixed"):
+                    _claim_files(path, [path, *unexpected])
 
 
 class CaptureSelectedEvidenceTests(unittest.TestCase):
@@ -129,6 +153,258 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         staged = capture_selected_evidence(self.root, candidate, REPOSITORY, base=baseline)
         self.assertEqual(staged, {**inputs, **publication})
         self.assertNotIn(UNSELECTED, staged)
+
+    def test_numbered_claims_survive_successor_withdrawal_and_reactivation(self):
+        # Import before mocking qualification so the module retains the installed
+        # policy when the temporary proposal pin is restored.
+        from tools import preflight_review_graph
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture(policy=_SINGLE_FILE_POLICY)
+        original = self.commit(inputs, "freeze single-file policy")
+        legacy = publish(original)
+        base = self.commit(legacy, "legacy report")
+        adoption = "sces/adoption.json"
+        inputs[adoption] = _canonical(dict(decode(inputs[adoption]), policy_sha256=PROPOSED_PARTS_POLICY))
+        source = self.commit(inputs, "freeze the proposed policy separately")
+        path = RELEASE + "qualification.json"
+        previous = {"path": path, "sha256": digest(legacy[path])}
+        stem = "sces/releases/numbered/"
+        current = publish(source, previous_report=previous, release="numbered")
+        selection = decode(current[SELECTION])
+        selection["claims"].insert(0, ref("claim", "premise"))
+        current[SELECTION] = _canonical(selection)
+        first = _canonical([{"claim": decode(inputs["sces/records/claim/premise--1.json"]),
+                             "dependencies": [decode(inputs["sces/records/dependency/premise-origin--1.json"])]}])
+        second = current.pop(stem + "claims.json")
+        parts = {stem + "claims-0001.json": first, stem + "claims-0002.json": second}
+        current.update(parts)
+        report_path = stem + "qualification.json"
+        current[report_path] = _canonical(dict(
+            decode(current[report_path]), claims=selection["claims"], policy_sha256=PROPOSED_PARTS_POLICY,
+            selection_sha256=digest(current[SELECTION]),
+            artifacts=[{"path": name, "sha256": digest(blob)} for name, blob in parts.items()]))
+        active = self.commit(current, "numbered release linked to single-file predecessor")
+        with (patch("tools.qualification.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+              patch("tools.review_evidence.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+              self.assertRaisesRegex(DataError, "multipart policy pin")):
+            capture_selected_evidence(self.root, active, REPOSITORY, base=base)
+        with (patch("tools.review_evidence.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification._CLAIM_PART_BYTES", max(len(first), len(second)))):
+            staged = capture_selected_evidence(self.root, active, REPOSITORY, base=base)
+            self.assertEqual(staged, {**inputs, **current, path: legacy[path],
+                                      RELEASE + "claims.json": legacy[RELEASE + "claims.json"]})
+            with (patch.object(preflight_review_graph, "POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+                  patch.object(preflight_review_graph, "_CLAIM_PART_BYTES", max(len(first), len(second)))):
+                receipt = inspect(self.root, base, active, check_selection=True)
+                self.assertEqual(receipt["selection"]["claim_files"], 2)
+                self.assertFalse(receipt["selection"]["proposed_parts"])
+            link = {"path": report_path, "sha256": digest(current[report_path])}
+            advisory = "sces/advisories/numbered.json"
+            advice = _canonical(dict(report=link, affected=selection["claims"], reason="Fixture withdrawal",
+                                     recorded="2026-10-02T00:00:00Z"))
+            old = _canonical(dict(report=previous, affected=[ref("claim", "selected")],
+                                  reason="Withdraw predecessor", recorded="2026-10-01T00:00:00Z"))
+            (self.root / SELECTION).unlink()
+            withdrawn = self.commit({advisory: advice, "sces/advisories/test-release.json": old}, "withdraw both")
+            evidence = capture_selected_evidence(self.root, withdrawn, REPOSITORY, base=active)
+            self.assertEqual(evidence["base:sces/publication.json"], current[SELECTION])
+            restored = publish(source, release="reactivated", previous_report=link)
+            next_path = "sces/releases/reactivated/qualification.json"
+            restored[next_path] = _canonical(dict(decode(restored[next_path]), policy_sha256=PROPOSED_PARTS_POLICY))
+            tip = self.commit(restored, "successor of withdrawn multipart publication")
+            revived = capture_selected_evidence(self.root, tip, REPOSITORY, base=withdrawn)
+            for name, blob in {**parts, advisory: advice, report_path: current[report_path]}.items():
+                self.assertEqual(evidence[name], blob)
+                self.assertEqual(revived[name], blob)
+            self.assertNotIn(path, revived)
+
+    def test_stream_preflight_recomputes_the_entire_selected_graph(self):
+        from tools.preflight_review_stream import inspect, open_capture
+        from tools.review_snapshot import capture_candidate_patch
+        inputs, make_publication = fixture()
+        source = self.commit({**inputs, UNSELECTED: _canonical(ref("claim", "unselected"))}, "freeze evidence")
+        publication = make_publication(source)
+        candidate = self.commit(publication, "select claim and premise")
+        expected = capture_selected_evidence(self.root, candidate, REPOSITORY, base=source)
+        snapshot = SimpleNamespace(base=source, merge=candidate)
+        with open_capture(self.root, source, candidate, check_selection=True) as (result, files, diff):
+            self.assertNotIn(UNSELECTED, files)
+            hashes = {path: digest(data) for path, data in expected.items()}
+            self.assertEqual({path: item.transfer() for path, item in files.items()}, hashes)
+            self.assertEqual(result["handoff"]["sces_evidence_sha256"], digest(encode(hashes)))
+            self.assertEqual(diff.transfer(), digest(capture_candidate_patch(snapshot, self.root)))
+        with self.assertRaises(ValueError):
+            diff.transfer()
+        with self.assertRaises(ValueError):
+            files[CLAIM].transfer()
+        self.assertFalse(result["authoritative"])
+        selection = result["selection"]
+        self.assertEqual(selection["selected"], 1)
+        self.assertEqual(selection["reviewed"], 2)
+        self.assertEqual(selection["input_bytes"], sum(map(len, inputs.values())))
+        report_path = RELEASE + "qualification.json"
+        report = decode(publication[report_path])
+        self.assertEqual(selection["inputs_sha256"], report["inputs_sha256"])
+        report["verifications"][0]["record"]["revision"] = True
+        changed = self.commit({report_path: _canonical(report)}, "alter review reference")
+        with self.assertRaisesRegex(DataError, "selected verification records"):
+            capture_selected_evidence(self.root, changed, REPOSITORY, base=source)
+        with self.assertRaisesRegex(DataError, "review summary"):
+            inspect(self.root, source, changed, check_selection=True)
+
+    def test_publication_directory_in_base_rejected_by_both_captures(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        base = self.commit({"sces/publication.json/child": b"invalid"}, "invalid publication")
+        _git(self.root, "rm", "-r", "sces/publication.json")
+        candidate = self.commit(publish(source), "replace directory")
+        with self.assertRaises(DataError):
+            capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        with self.assertRaisesRegex(DataError, "not a regular"):
+            inspect(self.root, base, candidate, check_selection=True)
+
+    def test_empty_publication_tree_in_base_rejected_by_both_captures(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        tree = _git(self.root, "mktree", input_data=b"").strip()
+        for name in (b"publication.json", b"sces"):
+            tree = _git(self.root, "mktree", input_data=b"040000 tree " + tree + b"\t" + name + b"\n").strip()
+        base = _git(self.root, "commit-tree", tree.decode(), "-p", source, "-m", "empty selection tree",
+                    config=("user.name=Synthetic review fixture", "user.email=fixture@example.invalid",
+                            "commit.gpgsign=false")).decode().strip()
+        candidate = self.commit(publish(source), "select evidence")
+        with self.assertRaisesRegex(DataError, "not a regular"):
+            capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        with self.assertRaisesRegex(DataError, "not a regular"):
+            inspect(self.root, base, candidate, check_selection=True)
+
+    def test_reserved_history_root_blob_rejected_by_both_captures(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        candidate = self.commit({**publish(source), "sces/advisories": b"unexpected"}, "invalid history")
+        with self.assertRaises(DataError):
+            capture_selected_evidence(self.root, candidate, REPOSITORY, base=source)
+        with self.assertRaisesRegex(DataError, "reserved SCES"):
+            inspect(self.root, source, candidate, check_selection=True)
+
+    def test_stream_preflight_retains_base_and_requires_its_exact_predecessor(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        first = publish(source)
+        base = self.commit(first, "select original release")
+        path = RELEASE + "qualification.json"
+        previous = {"path": path, "sha256": digest(first[path])}
+        candidate = self.commit(publish(source, previous_report=previous, release="successor"), "advance")
+        from tools.qualification import _read_claim_artifacts
+        report = decode(first[path])
+        names = [a["path"] for a in report["artifacts"]]
+        charges = []
+        _read_claim_artifacts(report, names, first.__getitem__, retain=False, charge=charges.append)
+        self.assertEqual(charges[:2], [0, len(first[names[0]])])
+        self.assertGreater(sum(charges), len(first[names[0]]))
+        # A single claims.json can belong to either policy. Its report
+        # determines which ceiling applies, even before the first split.
+        if report["policy_sha256"] == _SINGLE_FILE_POLICY:
+            with (patch("tools.preflight_review_graph._CLAIM_PART_BYTES", 1),
+                  patch("tools.qualification._CLAIM_PART_BYTES", 1)):
+                receipt = inspect(self.root, base, candidate, check_selection=True)
+            active_limit = "_MAX_SINGLE_BYTES"
+        else:
+            self.assertEqual(report["policy_sha256"], PROPOSED_PARTS_POLICY)
+            with patch("tools.preflight_review_graph._MAX_SINGLE_BYTES", 1):
+                receipt = inspect(self.root, base, candidate, check_selection=True)
+            active_limit = "_CLAIM_PART_BYTES"
+        with patch("tools.preflight_review_graph." + active_limit, 1):
+            for older, newer in ((source, base), (base, candidate)):
+                with self.assertRaisesRegex(DataError, "oversized"):
+                    inspect(self.root, older, newer, check_selection=True)
+        self.assertEqual(receipt["selection"]["retained_files"], 2)
+        checks = receipt["issuer_size_checks"]
+        for label, commit, paths in (
+                ("base_history_inventory", base, ("sces/releases", "sces/advisories")),
+                ("candidate_history_inventory", candidate, ("sces/releases", "sces/advisories")),
+                ("frozen_input_inventory", source, ("sces/adoption.json", "sces/records", "sces/artifacts"))):
+            raw = _git(self.root, "ls-tree", "-r", "-z", commit, "--", *paths)
+            self.assertEqual(checks[label]["bytes"], len(raw))
+        budget = _RecordBudget()
+        initial = budget.remaining
+        with patch("tools.review_evidence._RecordBudget", return_value=budget):
+            expected = capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        self.assertEqual(checks["registry_processing"]["bytes"], initial - budget.remaining)
+        sizes = [len(blob) for path, blob in expected.items()
+                 if path == "sces/adoption.json" or path.startswith(("sces/records/", "sces/artifacts/"))]
+        self.assertEqual(receipt["selection"]["input_bytes"], sum(sizes))
+        self.assertEqual(checks["selected_inputs"]["bytes"], sum(sizes))
+        self.assertEqual(checks["largest_selected_input"]["bytes"], max(sizes))
+        self.assertLess(sum(sizes), checks["selected_evidence"]["bytes"])
+        hashes = {path: digest(data) for path, data in expected.items()}
+        self.assertEqual(receipt["handoff"]["sces_evidence_sha256"], digest(encode(hashes)))
+        unlinked = self.commit(publish(source, release="successor"), "omit predecessor")
+        with self.assertRaisesRegex(DataError, "wrong active predecessor"):
+            inspect(self.root, base, unlinked, check_selection=True)
+        changed = self.commit({RELEASE + "claims.json": b"[]\n"}, "replace archived payload")
+        with self.assertRaisesRegex(DataError, "inherited SCES"):
+            inspect(self.root, base, changed, check_selection=True)
+
+    def test_stream_preflight_proposal_requires_opt_in_and_matching_pins(self):
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture(policy=_SINGLE_FILE_POLICY)
+        path = "sces/adoption.json"
+        inputs[path] = _canonical(dict(decode(inputs[path]), policy_sha256=PROPOSED_PARTS_POLICY))
+        source = self.commit(inputs, "freeze proposed policy")
+        publication = make_publication(source)
+        mismatch = self.commit(publication, "inconsistent report pin")
+        with self.assertRaisesRegex(DataError, "invalid proposal report"):
+            inspect(self.root, source, mismatch, check_selection=True, proposed_parts=True)
+        path = RELEASE + "qualification.json"
+        report = dict(decode(publication[path]), policy_sha256=PROPOSED_PARTS_POLICY)
+        candidate = self.commit({path: _canonical(report)}, "consistent proposed report")
+        with (patch("tools.preflight_review_graph.POLICY_DIGEST", _SINGLE_FILE_POLICY),
+              self.assertRaisesRegex(DataError, "foreign or unpinned")):
+            inspect(self.root, source, candidate, check_selection=True)
+        with self.assertRaisesRegex(DataError, "require a selection"):
+            inspect(self.root, source, candidate, proposed_parts=True)
+        result = inspect(self.root, source, candidate, check_selection=True, proposed_parts=True)
+        self.assertFalse(result["authoritative"])
+        self.assertTrue(result["selection"]["proposed_parts"])
+        self.assertEqual(result["selection"]["claim_files"], 1)
+
+    def test_stream_preflight_rejects_changed_adoption_bytes(self):
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture()
+        source = self.commit(inputs, "freeze adoption")
+        path = "sces/adoption.json"
+        candidate = self.commit({**make_publication(source), path: inputs[path] + b" "}, "change adoption")
+        with self.assertRaisesRegex(DataError, "adoption manifest differs"):
+            inspect(self.root, source, candidate, check_selection=True)
+
+    def test_stream_reuses_only_an_identical_complete_registry(self):
+        from tools import preflight_review_graph as graph
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        candidate = self.commit(publish(source), "select frozen evidence")
+        with patch.object(graph, "_Graph", wraps=graph._Graph) as builds:
+            first = inspect(self.root, source, candidate, check_selection=True)
+            self.assertEqual(builds.call_count, 1)
+            builds.reset_mock()
+            changed = self.commit({UNSELECTED: _canonical(ref("claim", "unselected"))}, "add unrelated claim")
+            second = inspect(self.root, source, changed, check_selection=True)
+            self.assertEqual(builds.call_count, 2)
+            self.assertEqual(first["handoff"], second["handoff"])
+
+    def test_stream_preflight_rejects_different_frozen_sources(self):
+        from tools.preflight_review_stream import inspect
+        inputs, make_publication = fixture()
+        source = self.commit({**inputs, SOURCE_ARTIFACT: b"something else"}, "different frozen text")
+        candidate = self.commit({**inputs, **make_publication(source)}, "inconsistent source pin")
+        with self.assertRaisesRegex(DataError, "differs from frozen tree"):
+            inspect(self.root, source, candidate, check_selection=True)
 
     def test_large_candidate_and_frozen_registries_stage_only_the_small_selected_closure(self):
         inputs, make_publication = fixture()
@@ -512,7 +788,9 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                                "recorded": "2026-10-01T00:00:00Z"})
         base = self.commit({**archive, "sces/advisories/corrupt.json": advisory}, "seed malformed protected archive")
         candidate = self.commit(publication, "try a separate dataset bootstrap without a lineage pointer")
-        with self.assertRaisesRegex(DataError, "archived claims payload does not match the exact qualification artifact"):
+        mismatch = ("SCES claims artifact digest mismatch" if POLICY_DIGEST == PROPOSED_PARTS_POLICY
+                    else "archived claims payload does not match the exact qualification artifact")
+        with self.assertRaisesRegex(DataError, mismatch):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
 
     def test_pairs_reject_changed_claim_digest_shared_traces_and_shared_capture(self):
@@ -605,6 +883,10 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         candidate = self.commit(make_publication(frozen), "omit conflict and rebuild report digests")
         with self.assertRaisesRegex(DataError, "selected record membership differs from the frozen source commit"):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=frozen)
+
+        from tools.preflight_review_stream import inspect
+        with self.assertRaisesRegex(DataError, "selected graph differs from frozen source"):
+            inspect(self.root, frozen, candidate, check_selection=True)
 
     def test_rebuilt_report_cannot_hide_a_frozen_dependency(self):
         inputs, make_publication = fixture()

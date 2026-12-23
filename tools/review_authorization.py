@@ -14,6 +14,8 @@ GRANT_PATH = "docs/standing-commissioning-authorization.json"
 GRANT_KIND = "standing-commissioning-owner-authorization"
 GRANT_SCOPE = "commissioning-and-existing-integration"
 VALIDATION_SCOPE = "license-index-validation-performance"
+V1_SCOPE = "license-index-v1-integration"
+V1_ACTIONS = ["review-protected-controls", "review-revised-candidates", "merge-through-protected-queue"]
 LICENSE_REPOSITORY = "software-commons/license-index"
 REPOSITORY_RULESETS = {
     "software-commons/language-index": 27874363,
@@ -109,6 +111,9 @@ def _grant_applies(grant, repository, number):
     elif scope == VALIDATION_SCOPE:
         repositories = [LICENSE_REPOSITORY]
         actions = VALIDATION_ACTIONS
+    elif scope == V1_SCOPE:
+        repositories = [LICENSE_REPOSITORY]
+        actions = V1_ACTIONS
     else:
         raise DataError("the signed owner grant does not cover this protected integration scope")
     expected = {
@@ -127,6 +132,8 @@ def _grant_applies(grant, repository, number):
                     and numbers == sorted(set(numbers)) for numbers in integration.values())
             and _positive_integer(number) and number in integration[repository],
             "the exact pull request is outside the signed owner integration scope")
+    if scope == V1_SCOPE:
+        require(integration == {LICENSE_REPOSITORY: [159]}, "v1 integration is restricted to License Index PR 159")
     issued = grant["issued_on"]
     require(_matches(re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}"), issued)
             and date.fromisoformat(issued) <= datetime.now(timezone.utc).date(),
@@ -162,6 +169,15 @@ def validate_control_authorization(github, binding, record_path, state_path, che
             and _positive_integer(state["owner_id"]) and _matches(_LOGIN, state["owner_login"])
             and _positive_integer(state["signer_id"]) and state["signer_login"] == "web-flow",
             "the protected standing owner grant is absent, inactive, or mismatched")
-    _grant_applies(_verified_grant(github, state), candidate["repository"], candidate["number"])
+    grant = _verified_grant(github, state)
+    _grant_applies(grant, candidate["repository"], candidate["number"])
+    if candidate["repository"] == LICENSE_REPOSITORY and candidate["number"] == 159:
+        require(grant["scope"] == V1_SCOPE and candidate["repository_id"] == 1468281504,
+                "combined v1 integration requires the dedicated owner grant")
+        ref = "heads/codex-owner/license-index-v1-integration-159"
+        live = github._get_json(f"/repos/{GRANT_REPOSITORY}/git/ref/{ref}")
+        require(isinstance(live, dict) and live.get("ref") == f"refs/{ref}"
+                and isinstance(live.get("object"), dict) and live["object"].get("type") == "commit"
+                and live["object"].get("sha") == state["commit"], "v1 owner grant ref changed")
     return {"grant_commit": state["commit"], "grant_sha256": state["sha256"],
             "record_sha256": record_digest, "state_sha256": state_digest}

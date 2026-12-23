@@ -122,6 +122,46 @@ class OwnerAuthorizationTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, "outside the signed"):
                     self.verify()
 
+    def test_v1_owner_grant_is_exclusive_to_the_named_integration(self):
+        grant = {
+            "kind": GRANT_KIND, "scope": "license-index-v1-integration", "repositories": [LICENSE_REPOSITORY],
+            "rulesets": [27875276], "expiry": "completion-or-owner-revocation",
+            "actions": ["review-protected-controls", "review-revised-candidates", "merge-through-protected-queue"],
+            "publication_authorization": "required-separately",
+            "integration_prs": {LICENSE_REPOSITORY: [159]},
+            "issued_on": datetime.now(timezone.utc).date().isoformat(),
+        }
+        self.binding["number"] = 159
+        ref = "heads/codex-owner/license-index-v1-integration-159"
+        target = {"type": "commit", "sha": GRANT_COMMIT}
+        self.responses[f"/repos/{GRANT_REPOSITORY}/git/ref/{ref}"] = {"ref": "refs/" + ref, "object": target}
+        for phase in ("queue-admission", "queue-merge"):
+            self.binding["phase"] = phase
+            self.set_grant(grant)
+            self.verify()
+        target["sha"] = "9" * 40
+        with self.assertRaisesRegex(DataError, "ref changed"):
+            self.verify()
+        target["sha"] = GRANT_COMMIT
+        self.set_grant({**grant, "scope": VALIDATION_SCOPE, "actions": VALIDATION_ACTIONS})
+        with self.assertRaisesRegex(DataError, "dedicated owner grant"):
+            self.verify()
+        for changed in (
+            {"publication_authorization": "included"}, {"actions": GRANT_ACTIONS},
+            {"actions": VALIDATION_ACTIONS}, {"scope": VALIDATION_SCOPE},
+            {"repositories": list(REPOSITORY_RULESETS)}, {"rulesets": [27874363]},
+            {"integration_prs": {LICENSE_REPOSITORY: [159, 160]}},
+            {"integration_prs": {LICENSE_REPOSITORY: [True]}},
+        ):
+            self.set_grant({**grant, **changed})
+            with self.subTest(changed=changed), self.assertRaises(DataError):
+                self.verify()
+        for repo, number in ((LICENSE_REPOSITORY, 160), (GRANT_REPOSITORY, 159)):
+            self.binding.update(repository=repo, number=number)
+            self.set_grant(grant)
+            with self.subTest(repo=repo, number=number), self.assertRaises(DataError):
+                self.verify()
+
     def test_narrow_validation_grant_keeps_exact_candidate_and_release_boundaries(self):
         grant = {
             "kind": GRANT_KIND, "scope": VALIDATION_SCOPE, "repositories": [LICENSE_REPOSITORY],

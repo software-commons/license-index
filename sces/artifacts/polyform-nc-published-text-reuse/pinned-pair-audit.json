@@ -1,0 +1,11 @@
+{
+  "claim_sha256": "01516b63b2b9b05d72bc8ca72fb1eda5f1ad2cd63515dc34d568c94b73b80f23",
+  "closed_subset_file_count": 15,
+  "full_repository_or_release_validation": "not-run-in-this-audit",
+  "index_independent_pair_check": "passed",
+  "pinned_claim_eligibility": "passed",
+  "pinned_registry_structure_and_receipts": "passed",
+  "policy_commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+  "policy_sha256": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+  "unselected": true
+}

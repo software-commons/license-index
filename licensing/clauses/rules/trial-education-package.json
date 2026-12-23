@@ -1,0 +1,32 @@
+{
+  "id": "trial-education-package",
+  "kind": "package_profile",
+  "member_clause_ids": [
+    "trial-education-grant",
+    "trial-education-risk",
+    "trial-education-coverage"
+  ],
+  "message": "Use the complete research and education package in order, including the grant, risk terms and coverage statement.",
+  "profile_entity_id": "dbfb721ac47240bab460841cd9ddb69f",
+  "profile_key": "trial-education-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-education-package-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "commercial_use",
+    "copyright_grant",
+    "liability_limit",
+    "modify_software",
+    "provide_coverage_statement",
+    "redistribute_binary",
+    "redistribute_source",
+    "share_modifications",
+    "use_software",
+    "warranty_disclaimer"
+  ],
+  "version": "0.3.0",
+  "when": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "trial-group-operations-boundary",
+  "kind": "require_attestation",
+  "message": "Allow the recipient's employees acting for it on systems it exclusively controls to conduct its own and related organizations' internal operations, including ordinary commercial operations, without scheduled expiry? A related organization must control the recipient, be controlled by it, or share control by the same person or organization. Control means direct or indirect ownership of substantially all assets or power to determine management and policies through voting, agreement or another source. Stop relying on a relationship when it ends. For qualifying internal operations the recipient may send the related organization the results alone, without software or application access. This alone is not running a service for others.",
+  "profile_entity_id": "12510cddb9bb4067b862c207cdbf566c",
+  "profile_key": "trial-group-operations-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-group-operations-boundary-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "use_software",
+    "commercial_use",
+    "modify_software"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

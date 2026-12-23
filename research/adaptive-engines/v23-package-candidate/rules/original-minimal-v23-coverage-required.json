@@ -1,0 +1,12 @@
+{
+  "id": "original-minimal-v23-coverage-required",
+  "version": "0.1.0",
+  "kind": "require_answer",
+  "when": [{"attribute": "copyright_grant", "decision": "permit"}],
+  "message": "The bounded whole-file grant needs an explicit coverage-statement decision and populated release-root file rows.",
+  "question_ids": ["provide_coverage_statement"],
+  "profile_key": "original-minimal-v23-profile",
+  "profile_version": "0.1.0",
+  "profile_entity_id": "4b1c0fc6b7b54783beff7b2e4de32707",
+  "qualification": {"kind": "claim", "id": "original-minimal-v23-coverage-rule-composition", "revision": 1}
+}

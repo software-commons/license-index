@@ -1,0 +1,23 @@
+{
+  "id": "trial-source-confirm-scope",
+  "kind": "require_attestation",
+  "message": "Apply the listed-portion duties even to partial distributions? Identify edits to distributed content. Extraction alone needs no change notice. Supply editable source with each compiled copy at no separate charge, including edits and editable generation inputs. A link alone is insufficient. This duty alone does not require a complete rebuild. Check any additional duties for changed files or the combined program.",
+  "profile_entity_id": "8384aea98b38490684399ff6c09cae31",
+  "profile_key": "original-distribution-v2-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-source-confirm-scope-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "source_disclosure"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "source_disclosure",
+      "decision": "require"
+    }
+  ]
+}

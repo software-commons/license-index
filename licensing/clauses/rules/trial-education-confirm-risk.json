@@ -1,0 +1,28 @@
+{
+  "id": "trial-education-confirm-risk",
+  "kind": "require_attestation",
+  "message": "Include both limits for the named offeror and listed software? Supply the listed software as it is and, as far as law allows, make no promises about quality, fitness for a purpose or freedom from defects. As far as law allows, exclude offeror liability for loss connected to the software or its use, copying, modification or distribution.",
+  "profile_entity_id": "dbfb721ac47240bab460841cd9ddb69f",
+  "profile_key": "trial-education-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-education-confirm-risk-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "warranty_disclaimer",
+    "liability_limit"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ]
+}

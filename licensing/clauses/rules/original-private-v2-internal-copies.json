@@ -1,0 +1,31 @@
+{
+  "id": "original-private-v2-internal-copies",
+  "kind": "require_attestation",
+  "message": "Confirm employees only on exclusively controlled systems, with internal handling only. No external transfers, affiliate or contractor access, sublicensing or hosting for others, including modified copies.",
+  "profile_entity_id": "b638fa5067e143dda7864e337cb4d220",
+  "profile_key": "original-private-v2-internal-package-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-private-v2-internal-copies-composition-requirement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "share_modifications",
+    "redistribute_source",
+    "redistribute_binary",
+    "commercial_redistribution",
+    "hosted_service_use"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

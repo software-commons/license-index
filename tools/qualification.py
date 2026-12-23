@@ -1,5 +1,8 @@
 """Validate SCIRS domain records before projecting a checked SCES release."""
 
+from codecs import utf_8_decode
+from contextlib import closing
+from datetime import datetime, timezone
 from hashlib import new as new_hash, sha256
 import json
 import os
@@ -9,11 +12,14 @@ import subprocess
 import sys
 from time import time
 
-from .records import DATA_COMMIT, OPAQUE_ID, DataError, decode, require
+from .records import DATA_COMMIT, OPAQUE_ID, DataError, decode, require, unique_fields
 
 
-POLICY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
-POLICY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+POLICY_REVISION_TAG = "sces-v1.0.1"
+POLICY_COMMIT = "71bd4a3e651253ede1e4506e4db6781043ff4837"
+POLICY_DIGEST = "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
+# Offline preflight only. The adopted digest above still controls issuance.
+PROPOSED_PARTS_POLICY = "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
 REPOSITORY = "software-commons/license-index"
 DATASET = "license-index"
 SCHEMA_VERSION = "1.0.0"
@@ -23,7 +29,8 @@ _INDEX = re.compile(r"software-commons/[a-z0-9]+(?:-[a-z0-9]+)*-index")
 _GIT_ORIGIN = re.compile(r"git\+https://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
 _CONTENT_REVISION = re.compile(r"sha256:[0-9a-f]{64}")
 _SCOPE_VALUE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+:-]*")
-_KINDS = {"license", "exception", "related-instrument", "family"}
+_KINDS = {"license", "exception", "related-instrument", "family",
+          "clause", "composition-profile"}
 _STATES = {"active", "historical", "retired"}
 _LINEAGE = {"edition-of", "member-of", "derived-from", "supersedes", "merged-from", "split-from"}
 _RELATIONS = _LINEAGE | {"exception-for", "related-to"}
@@ -151,10 +158,13 @@ def _pinned_validator(policy):
     # a clean policy archive without Git metadata.
     manifest_path = root / "evidence/v1/policy.json"
     manifest = decode(_exact_file(manifest_path))
+    require(isinstance(manifest, dict) and manifest.get("policy") == "SCES-1.0",
+            "SCES policy manifest must identify SCES-1.0")
+    require(manifest.get("revision_tag") == POLICY_REVISION_TAG,
+            f"SCES policy manifest does not match the required revision tag {POLICY_REVISION_TAG}")
     files = manifest.get("files")
     require(
-        manifest.get("policy") == "SCES-1.0" and manifest.get("revision_tag") == "sces-v1.0"
-        and manifest.get("sha256") == POLICY_DIGEST and isinstance(files, dict)
+        manifest.get("sha256") == POLICY_DIGEST and isinstance(files, dict)
         and sha256(_canonical(files)).hexdigest() == POLICY_DIGEST,
         "SCES policy manifest does not match the adopted bundle digest",
     )
@@ -164,7 +174,7 @@ def _pinned_validator(policy):
     return root / "tools/sces/validate.py"
 
 
-def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None):
+def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None, live_session=False):
     if base is not None:
         require(_matches(DATA_COMMIT, base), "use a full Git commit for the history base")
     validator = _pinned_validator(policy)
@@ -174,14 +184,27 @@ def _validate_policy(catalog_root, policy, base, *, historical_timestamp=None):
     # The pinned Registry still performs every check. A persistent Git batch
     # reader changes only how its exact commit:path blob bytes are retrieved.
     runner = Path(__file__).with_name("sces_batched_git.py")
-    _run([sys.executable, "-I", "-B", str(runner), str(validator), str(catalog_root),
-          REPOSITORY, POLICY_DIGEST, base or "",
-          str(historical_timestamp) if historical_timestamp is not None else "-"])
+    output = _run([sys.executable, "-I", "-B", str(runner), str(validator), str(catalog_root),
+                   REPOSITORY, POLICY_DIGEST, base or "",
+                   str(historical_timestamp) if historical_timestamp is not None else "-",
+                   *(["--session-deadline"] if live_session else [])])
+    if live_session:
+        try:
+            return decode(output)
+        except ValueError as exc:
+            raise DataError("invalid live validation receipt") from exc
 
 
 def _binding_specs(entity):
     identity = {key: entity[key] for key in ("kind", "name", "state")}
-    yield entity["identity_claim"], "instrument-identity", _claim_value(identity), entity.get("identity_scope", {})
+    if entity["kind"] == "clause":
+        identity["clause_key"] = entity["clause_key"]
+    elif entity["kind"] == "composition-profile":
+        identity["profile_key"] = entity["profile_key"]
+    predicate = ("clause-identity" if entity["kind"] == "clause" else
+                 "composition-profile-identity" if entity["kind"] == "composition-profile" else
+                 "instrument-identity")
+    yield entity["identity_claim"], predicate, _claim_value(identity), entity.get("identity_scope", {})
     for alias in entity["aliases"]:
         yield alias["claim"], "instrument-identity", alias["name"], alias.get("scope", {})
     for item in entity["crosswalks"]:
@@ -233,11 +256,16 @@ def _validate_target(target, owner, relation, entities):
 def _validate_entities(entities):
     lineage = {}
     crosswalk_owners = {}
+    clause_keys = set()
+    profile_keys = set()
     for identity, entity in entities.items():
+        kind = entity.get("kind") if isinstance(entity, dict) else None
+        extra = ({"clause_key"} if kind == "clause" else
+                 {"profile_key"} if kind == "composition-profile" else set())
         require(
             _scoped_fields(
                 entity, {"id", "kind", "name", "state", "identity_claim", "candidate_ids",
-                         "aliases", "crosswalks", "relations"}, "identity_scope",
+                         "aliases", "crosswalks", "relations"} | extra, "identity_scope",
             )
             and identity == entity["id"] and _matches(OPAQUE_ID, identity)
             and _text(entity["kind"]) and entity["kind"] in _KINDS
@@ -245,11 +273,19 @@ def _validate_entities(entities):
             and all(isinstance(entity[field], list) for field in ("aliases", "crosswalks", "relations")),
             f"{identity}: invalid canonical record",
         )
+        if kind in {"clause", "composition-profile"}:
+            key_name = "clause_key" if kind == "clause" else "profile_key"
+            seen = clause_keys if kind == "clause" else profile_keys
+            key = entity[key_name]
+            require(_matches(_KEY, key) and key not in seen,
+                    f"{identity}: invalid or duplicate {key_name}")
+            seen.add(key)
         candidate_ids = entity["candidate_ids"]
-        require(isinstance(candidate_ids, list) and candidate_ids
+        require(isinstance(candidate_ids, list)
+                and (candidate_ids or kind in {"clause", "composition-profile"})
                 and all(_matches(OPAQUE_ID, candidate) for candidate in candidate_ids)
                 and len(set(candidate_ids)) == len(candidate_ids),
-                f"{identity}: canonical provenance requires unique discovery candidate IDs")
+                f"{identity}: canonical provenance requires unique discovery candidate IDs for instruments")
         _claim_key(entity["identity_claim"])
         labels = {entity["name"].casefold()}
         for alias in entity["aliases"]:
@@ -374,7 +410,17 @@ def _matches_discovery_crosswalk(crosswalk, candidate_id, origin, list_kind):
 
 def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
     """Resolve canonical links against the source snapshot and retained discovery history."""
+    from .sces_batched_git import BatchGit
+
     candidate_blobs = _git_blobs(root, frozen, "registry/candidates")
+    try:
+        with closing(BatchGit(root, _git)) as reader:
+            _validate_discovery_links(candidate_blobs, entities, retained_candidates, reader)
+    except (OSError, RuntimeError) as error:
+        raise DataError(f"cannot read frozen discovery records: {error}") from error
+
+
+def _validate_discovery_links(candidate_blobs, entities, retained_candidates, reader):
     candidates = {}
     for identity, entity in entities.items():
         for candidate_id in entity["candidate_ids"]:
@@ -382,7 +428,11 @@ def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
                 path = f"registry/candidates/{candidate_id[:2]}/{candidate_id}.json"
                 require(path in candidate_blobs,
                         f"{identity}: discovery candidate {candidate_id} is absent from the frozen SCES source")
-                candidate = decode(_git(root, "cat-file", "blob", candidate_blobs[path]))
+                oid = candidate_blobs[path]
+                require(_matches(DATA_COMMIT, oid), f"{path}: invalid frozen Git object ID")
+                payload = reader.blob(oid)
+                require(_blob_hash(payload, "sha1") == oid, f"{path}: frozen discovery blob differs")
+                candidate = decode(payload)
                 require(isinstance(candidate, dict) and candidate.get("id") == candidate_id
                         and isinstance(candidate.get("origin"), dict) and isinstance(candidate.get("history"), list),
                         f"{path}: invalid frozen discovery record")
@@ -422,6 +472,126 @@ def _validate_frozen_provenance(root, frozen, entities, retained_candidates):
             unmatched.difference_update(matched)
         require(not unmatched,
                 f"{identity}: discovery candidate {', '.join(sorted(unmatched))} has no qualified crosswalk for its frozen origin")
+
+
+# Proposed multipart layout. The pinned policy remains the production gate.
+_CLAIM_PART_BYTES = 96 * 1024 * 1024
+
+
+def _claim_paths(name, count):
+    require(_matches(_KEY, name) and 1 <= count <= 9999, "invalid SCES claim file set")
+    stem = f"sces/releases/{name}/claims"
+    if count == 1:
+        return [stem + ".json"]
+    return [f"{stem}-{n:04d}.json" for n in range(1, count + 1)]
+
+
+def _pinned_claim_paths(name, count):
+    # Only the compiled policy pin can enable numbered release artifacts.
+    require(count == 1 or POLICY_DIGEST == PROPOSED_PARTS_POLICY,
+            "numbered claims require the multipart policy pin")
+    return _claim_paths(name, count)
+
+
+def _canonical_claim_rows(data, *, window=256 * 1024):
+    """Verify a nonempty canonical array one object at a time against its exact bytes."""
+    error = "noncanonical SCES claim payload"
+    require(window > 0 and data.startswith(b"[{") and data.endswith(b"}]\n"), error)
+    decoder = json.JSONDecoder(object_pairs_hook=unique_fields)
+    offset, end = 1, len(data) - 2
+    size = window
+    while offset < end:
+        # Resume at the unfinished object. Decode only complete UTF-8 code
+        # points, growing geometrically for a single unusually large row.
+        stop = min(end, offset + size)
+        text, _ = utf_8_decode(data[offset:stop], "strict", stop == end)
+        pos = 0
+        while pos < len(text):
+            require(data[offset] == ord("{"), error)
+            try:
+                row, next_pos = decoder.raw_decode(text, pos)
+            except json.JSONDecodeError:
+                require(stop < end, error)
+                break
+            encoded = _canonical(row)[:-1]
+            require(data.startswith(encoded, offset), error)
+            offset += len(encoded)
+            require(offset == end or (offset + 1 < end and data[offset] == ord(",")), error)
+            yield row
+            if offset == end:
+                return
+            offset += 1
+            pos = next_pos + 1
+            if pos >= len(text):
+                break
+        size = window if pos else size * 2
+
+
+def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_single=False, retain=True, charge=None):
+    """Read only expected paths. Verify all parts before returning any rows."""
+    def canonical_bytes(value):
+        data = _canonical(value)
+        if charge is not None:
+            charge(len(data))
+        return data
+
+    artifacts = report.get("artifacts")
+    require(isinstance(artifacts, list) and len(artifacts) == len(paths),
+            "incomplete SCES claim descriptors")
+    rows = []
+    refs = report.get("claims")
+    require(isinstance(refs, list), "SCES claim identity mismatch")
+    position, last_id = 0, None
+    previous = None
+    for path, item in zip(paths, artifacts, strict=True):
+        require(isinstance(item, dict) and item.get("path") == path,
+                "SCES claim artifacts missing or out of order")
+        data = read_blob(path)
+        require(item == {"path": path, "sha256": sha256(data).hexdigest()},
+                "SCES claims artifact digest mismatch")
+        if canonical and not retain:
+            if charge is not None:
+                charge(0)
+                charge(len(data))
+            group = _canonical_claim_rows(data)
+        else:
+            group = decode(data)
+            if charge is not None:
+                charge(0)
+            require(isinstance(group, list) and group and (not canonical or data == canonical_bytes(group)),
+                    "noncanonical SCES claim payload")
+        for index, row in enumerate(group):
+            if index == 0 and (len(paths) > 1 or limit_single):
+                # The comma plus the first row takes its canonical length including LF.
+                require(len(data) <= _CLAIM_PART_BYTES and (
+                    previous is None or previous + len(canonical_bytes(row)) > _CLAIM_PART_BYTES),
+                    "SCES claims have noncanonical part boundaries")
+            require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"}
+                    and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
+                    "invalid SCES claim payload")
+            claim = row["claim"]
+            require(claim.get("kind") == "claim" and _matches(_KEY, claim.get("id"))
+                    and type(claim.get("revision")) is int and claim["revision"] > 0
+                    and (last_id is None or last_id < claim["id"]), "invalid or unordered claim")
+            ref = {key: claim[key] for key in ("kind", "id", "revision")}
+            require(position < len(refs) and canonical_bytes(ref) == canonical_bytes(refs[position]),
+                    "SCES claim identity mismatch")
+            position += 1
+            last_id = claim["id"]
+        previous = len(data)
+        if retain:
+            rows.extend(group)
+        del group, data
+    require(position == len(refs), "SCES claim identity mismatch")
+    return rows
+
+
+def _read_pinned_claims(report, read_blob):
+    require(report.get("policy_sha256") == POLICY_DIGEST and isinstance(report.get("artifacts"), list),
+            "active report differs from the policy pin")
+    paths = _pinned_claim_paths(report["release"], len(report["artifacts"]))
+    numbered = POLICY_DIGEST == PROPOSED_PARTS_POLICY
+    return _read_claim_artifacts(report, paths, read_blob, canonical=numbered, limit_single=numbered)
 
 
 def _report(root, name):
@@ -477,10 +647,32 @@ def _qualified_historical(catalog, policy: Path, *, base: str, commit: str) -> t
     return _qualified(catalog, policy, base=base, historical_timestamp=int(timestamp))
 
 
-def _qualified(catalog, policy, *, base=None, historical_timestamp=None):
+def _session_deadline(receipt, selected, report):
+    require(isinstance(receipt, dict)
+            and receipt.get("selection") == sha256(selected).hexdigest()
+            and receipt.get("report") == sha256(_canonical(report)).hexdigest(),
+            "live validation receipt differs from selected publication")
+    stamp = receipt.get("deadline")
+    require(isinstance(stamp, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp),
+            "invalid supporting evidence deadline")
+    try:
+        return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError as exc:
+        raise DataError("invalid supporting evidence deadline") from exc
+
+
+def qualified_session(catalog, policy, *, base=None):
+    return _qualified(catalog, policy, base=base, live_session=True)
+
+
+def _qualified(catalog, policy, *, base=None, historical_timestamp=None, live_session=False):
     root = catalog.root.resolve()
     selection = root / "sces/publication.json"
-    if policy is not None:
+    if live_session:
+        require(policy is not None and historical_timestamp is None, "live session requires current pinned policy")
+        receipt = _validate_policy(root, policy, base, live_session=True)
+        require(selection.is_file(), "no active SCES-qualified release")
+    elif policy is not None:
         if historical_timestamp is None:
             _validate_policy(root, policy, base)
         else:
@@ -493,17 +685,21 @@ def _qualified(catalog, policy, *, base=None, historical_timestamp=None):
         return None, []
     require(policy is not None, "active SCES publication requires --policy with the pinned bundle")
 
-    name = decode(_exact_file(selection))["release"]
+    selected = _exact_file(selection)
+    name = decode(selected)["release"]
     report = _report(root, name)
+    if live_session:
+        deadline = _session_deadline(receipt, selected, report)
     require(catalog.entities, "a License Index release must include a canonical entity")
     expected = _git_blobs(root, report["source_commit"], "registry/entities")
     current = _entity_blobs(root, catalog.entities)
     require(expected.keys() == current.keys(), "canonical entity paths differ from the frozen SCES source")
     require(expected == current, "canonical record bytes differ from the frozen SCES source")
-    payload = decode(_exact_file(root / "sces/releases" / name / "claims.json"))
+    require(report.get("release") == name, "SCES report does not match the selected release")
+    payload = _read_pinned_claims(report, lambda path: _exact_file(root / path))
     bound = _bind_payload(catalog.entities, payload)
     _validate_frozen_provenance(root, report["source_commit"], catalog.entities, catalog.candidates)
-    return report, bound
+    return (report, bound, deadline) if live_session else (report, bound)
 
 
 def _check_candidate_history(root, previous, candidates, algorithm):

@@ -2,6 +2,22 @@
 
 Canonical publication uses the exact selected SCES artifacts and an authorized release decision on a protected source revision. Every additional consumer format needs a reviewed claim-to-output mapping. The index includes no workflow with repository write permissions to publish releases.
 
+## Offline validation
+
+From a complete checkout, run the following with the protected base commit,
+the pinned policy directory, the retained SPDX archive and the retained
+publisher rights directory.
+
+    python -I -B tools/run_isolated.py index validate --schema --base BASE_SHA --policy POLICY_DIR --spdx-archive SPDX_FILE --rights-root RIGHTS_DIR --parallel-sces
+
+The optional `--parallel-sces` overlaps active and historical evidence
+validation. Both checks must succeed. Use it when there is enough memory
+for two validators. Omit it to run them sequentially. Only historical
+snapshots with the exact same SPDX manifest can use the current local
+archive. A different manifest needs its own replay to establish that
+snapshot as an SPDX baseline. Local verification does not refresh
+publisher evidence or replace required hosted checks.
+
 ## Candidate release
 
 1. Freeze a source commit containing the exact registry entities, source revisions, claims, dependency links, acquisition evidence, and verification records used in the release.
@@ -21,6 +37,18 @@ The local qualified export assembles the exact SCES claims and the entity record
 Use `license-index coverage --policy PATH` to check the pinned policy and any active release. It reports zero selected claims if the registry has no active release. `license-index export --qualified --policy PATH` requires an active, validated release. A checkout with active publication also requires the pinned policy for discovery export and offline ZIP creation. The extracted ZIP reports the archived selection counts as unverified snapshot observations alongside its own discovery coverage.
 
 ## Stage the exact release candidate
+
+Create the output directories first and choose unused filenames. Staging
+checks the requested paths before qualification, including both ZIP paths
+and the separate request for a reproduction run. This check reserves no
+files. Each write still refuses to replace an output that appeared later.
+
+Replica staging runs the pinned qualification once and collects the committed
+bytes twice. Both ZIPs and the separate reproduction request must be staged
+within the earliest revalidation deadline of the selected claims and their
+supporting evidence. If staging stops after writing one replica, discard the
+incomplete run. Revalidate the evidence and start a fresh run in new output
+directories. No validation receipt carries over to another run.
 
 From a trusted checkout of the checked publication commit, run `python -I -B tools/run_isolated.py stage_release /path/to/new-candidate.zip --policy /path/to/pinned-policy --base TRUSTED_PREDECESSOR_SHA`. Substitute paths appropriate to the operating system. Keep the archive and the captured staging request outside the checkout's `sces`, `registry`, `research`, and `legal-texts` directories. Staging and the pinned validator read the recorded Git objects and parent links with local replacements and grafts disabled. The command requires the evidence and registry data used in validation to match the commit. It stages only the exact SCES payload and qualification report, the pinned SCES schema and their checksums. Discovery records, extra entity projections, raw source captures and verification traces stay outside the ZIP.
 

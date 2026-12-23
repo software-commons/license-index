@@ -1,5 +1,6 @@
 """Test candidate packaging with synthetic artifacts and a mocked policy boundary."""
 
+from datetime import datetime, timezone
 from hashlib import sha256
 from contextlib import redirect_stderr
 from io import BytesIO, StringIO
@@ -12,7 +13,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.li_install import InstallError
-from tools.qualification import POLICY_DIGEST
+from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _canonical
 from tools.records import DataError, encode
 from tools.stage_release import stage, stage_pair
 from tools.stage_reproduce import main as reproduce
@@ -33,6 +34,8 @@ class ReleaseStageTests(unittest.TestCase):
         self.claims = [{"claim": claim, "dependencies": []}]
         self.selection_file = self.write("sces/publication.json", self.selection)
         self.payload = self.write(f"{self.stem}/claims.json", self.claims)
+        if POLICY_DIGEST == PROPOSED_PARTS_POLICY:
+            self.payload.write_bytes(_canonical(self.claims))
         self.report = {
             **self.selection, "repository": "software-commons/license-index", "dataset": "license-index",
             "dataset_version": "fixture", "schema_version": "1.0.0", "policy_sha256": POLICY_DIGEST,
@@ -52,9 +55,13 @@ class ReleaseStageTests(unittest.TestCase):
         self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                  "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic release artifacts")
         self.commit = self.git("rev-parse", "HEAD").strip()
-        policy_boundary = patch("tools.stage_release.validate", return_value=(self.report, self.claims))
+        self.deadline = datetime(2099, 1, 1, tzinfo=timezone.utc)
+        policy_boundary = patch("tools.stage_release.validate", return_value=(self.report, self.claims, self.deadline))
         self.validate = policy_boundary.start()
         self.addCleanup(policy_boundary.stop)
+        pin = patch("tools.stage_release._pinned_validator")
+        self.recheck = pin.start()
+        self.addCleanup(pin.stop)
         schema_bytes = b"synthetic schema\n"
         schema = patch("tools.stage_release.policy_schema", return_value=schema_bytes)
         schema.start()
@@ -73,13 +80,190 @@ class ReleaseStageTests(unittest.TestCase):
         return subprocess.run(["git", "-C", str(self.root), *arguments], check=True,
                               capture_output=True, text=True).stdout
 
+    def test_numbered_payloads_round_trip_only_with_the_matching_policy(self):
+        self.payload.unlink()
+        second = {"kind": "claim", "id": "second", "revision": 1}
+        self.claims.append({"claim": second, "dependencies": []})
+        self.report["claims"].append(second)
+        self.report["coverage"]["selected"] = 2
+        self.report["artifacts"] = []
+        parts = {}
+        for number, row in enumerate(self.claims, 1):
+            name = f"claims-{number:04d}.json"
+            data = parts[name] = _canonical([row])
+            path = f"{self.stem}/{name}"
+            (self.root / path).write_bytes(data)
+            self.report["artifacts"].append({"path": path, "sha256": sha256(data).hexdigest()})
+        self.report["policy_sha256"] = PROPOSED_PARTS_POLICY
+        self.report_file.write_bytes(encode(self.report))
+        self.git("add", "sces")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic multipart candidate")
+        legacy = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+        with (patch("tools.qualification.POLICY_DIGEST", legacy),
+              patch("tools.stage_release.POLICY_DIGEST", legacy),
+              self.assertRaisesRegex(DataError, "policy pin")):
+            stage(self.catalog, self.root, self.output, base=self.base)
+        self.assertFalse(self.output.exists())
+        with (patch("tools.qualification.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.stage_release.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.verify_release.POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+              patch("tools.qualification._CLAIM_PART_BYTES", max(map(len, parts.values())))):
+            request = stage(self.catalog, self.root, self.output, base=self.base)
+            with ZipFile(self.output) as archive:
+                self.assertEqual(set(archive.namelist()), {*parts, "SHA256SUMS", "qualification.json",
+                                                          "sces-contracts.schema.json"})
+                for name, data in parts.items():
+                    self.assertEqual(archive.read(name), data)
+            raw = encode(request)
+            checked = verify(raw, sha256(raw).hexdigest(), archive_path=self.output)
+            self.assertEqual(checked["selected_claims"], 2)
+        with (patch("tools.qualification.POLICY_DIGEST", legacy),
+              patch("tools.verify_release.POLICY_DIGEST", legacy),
+              self.assertRaisesRegex(DataError, "policy pin")):
+            verify(raw, sha256(raw).hexdigest(), archive_path=self.output)
+
+    def test_expiry_at_zip_publication_preserves_destination(self):
+        from tools.li_install import write_license
+        with patch("tools.stage_release.datetime") as clock:
+            clock.now.return_value = self.deadline
+
+            def expire_before_write(*args, **kwargs):
+                if not kwargs.get("dry_run"):
+                    clock.now.return_value = datetime.max.replace(tzinfo=timezone.utc)
+                return write_license(*args, **kwargs)
+
+            with patch("tools.stage_release.write_license", side_effect=expire_before_write) as writer:
+                with self.assertRaisesRegex(DataError, "revalidation deadline"):
+                    stage(self.catalog, self.root, self.output, base=self.base)
+        self.assertEqual([call.kwargs.get("dry_run", False) for call in writer.call_args_list], [True, False])
+        self.assertFalse(self.output.exists())
+
+    def test_standalone_expiry_after_zip_blocks_request(self):
+        from tools.li_install import write_license
+        with patch("tools.stage_release.datetime") as clock:
+            clock.now.return_value = self.deadline
+
+            def expire_after_write(*args, **kwargs):
+                write_license(*args, **kwargs)
+                if not kwargs.get("dry_run"):
+                    clock.now.return_value = datetime.max.replace(tzinfo=timezone.utc)
+
+            with patch("tools.stage_release.write_license", side_effect=expire_after_write):
+                with self.assertRaisesRegex(DataError, "revalidation deadline"):
+                    stage(self.catalog, self.root, self.output, base=self.base)
+        self.assertTrue(self.output.is_file())
+        self.validate.assert_called_once()
+
+    def test_policy_change_after_replica_collection_blocks_requests(self):
+        from tools.stage_release import collect
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+
+        def change_policy(*args, **kwargs):
+            result = collect(*args, **kwargs)
+            if "checked" in kwargs:
+                self.recheck.side_effect = DataError("late policy change")
+            return result
+
+        with patch("tools.stage_release.collect", side_effect=change_policy):
+            with self.assertRaisesRegex(DataError, "late policy change"):
+                stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.validate.assert_called_once()
+
+    def test_changed_first_zip_blocks_replica_requests(self):
+        from tools.stage_release import collect
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+
+        def change_archive(*args, **kwargs):
+            if "checked" in kwargs:
+                with first.open("r+b") as stream:
+                    stream.write(b"XX")
+            return collect(*args, **kwargs)
+
+        with patch("tools.stage_release.collect", side_effect=change_archive):
+            with self.assertRaisesRegex(DataError, "staged ZIP"):
+                stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.validate.assert_called_once()
+
+    def test_changed_policy_blocks_second_replica(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        self.recheck.side_effect = DataError("policy file failed the pinned digest")
+        with self.assertRaisesRegex(DataError, "pinned digest"):
+            stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.recheck.assert_called_once_with(self.root)
+        self.validate.assert_called_once()
+        self.assertTrue(first.is_file())
+        self.assertFalse(second.exists())
+
+    def test_expiry_during_replica_collection_stops_reuse(self):
+        from tools.stage_release import collect
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        with patch("tools.stage_release.datetime") as clock:
+            clock.now.return_value = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+            def advance(*args, **kwargs):
+                result = collect(*args, **kwargs)
+                if "checked" in kwargs:
+                    clock.now.return_value = datetime.max.replace(tzinfo=timezone.utc)
+                return result
+
+            with patch("tools.stage_release.collect", side_effect=advance):
+                with self.assertRaisesRegex(DataError, "revalidation deadline"):
+                    stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.validate.assert_called_once()
+        self.assertTrue(first.is_file())
+        self.assertFalse(second.exists())
+
+    def test_unavailable_replica_destination_prevents_qualification_and_partial_staging(self):
+        first = self.root / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        second.parent.mkdir()
+        second.write_bytes(b"preserve")
+        with self.assertRaises(InstallError):
+            stage_pair(self.catalog, self.root, first, second, base=self.base)
+        self.assertEqual(second.read_bytes(), b"preserve")
+        self.assertFalse(first.exists())
+        self.validate.assert_not_called()
+        missing = self.root / "absent" / "candidate.zip"
+        with self.assertRaises((InstallError, OSError)):
+            stage_pair(self.catalog, self.root, first, missing, base=self.base)
+        self.assertFalse(first.exists())
+        self.assertFalse(missing.parent.exists())
+        self.validate.assert_not_called()
+        with self.assertRaises(InstallError):
+            stage(self.catalog, self.root, second, base=self.base)
+        self.validate.assert_not_called()
+
+    def test_new_destination_after_preflight_is_preserved(self):
+        def qualify(*args, **kwargs):
+            self.output.write_bytes(b"arrived during qualification")
+            return self.report, self.claims, self.deadline
+
+        self.validate.side_effect = qualify
+        with self.assertRaises(InstallError):
+            stage(self.catalog, self.root, self.output, base=self.base)
+        self.validate.assert_called_once()
+        self.assertEqual(self.output.read_bytes(), b"arrived during qualification")
+
     def test_two_replicas_match_standalone_staging_after_one_qualification(self):
         first = self.root / "first" / "candidate.zip"
         second = self.root / "second" / "candidate.zip"
         first.parent.mkdir()
         second.parent.mkdir()
         request, repeated = stage_pair(self.catalog, self.root, first, second, base=self.base)
-        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root)
+        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root, live_session=True)
         self.assertEqual(first.read_bytes(), second.read_bytes())
         self.assertEqual(request, repeated)
         standalone = self.root / "third" / "candidate.zip"
@@ -108,7 +292,7 @@ class ReleaseStageTests(unittest.TestCase):
         with patch("tools.stage_release._schema_gate", side_effect=DataError("schema rejected")) as check:
             with self.assertRaisesRegex(DataError, "schema rejected"):
                 stage_pair(self.catalog, self.root, first, second, base=self.base, schema=True)
-        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root)
+        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root, live_session=True)
         check.assert_called_once_with(self.root, self.base, (self.report, self.claims), self.catalog)
         self.assertFalse(first.exists())
         self.assertFalse(second.exists())
@@ -165,7 +349,7 @@ class ReleaseStageTests(unittest.TestCase):
 
     def test_exact_bytes_and_checksums_are_reproducible(self):
         request = stage(self.catalog, self.root, self.output, base=self.base)
-        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root)
+        self.validate.assert_called_once_with(self.catalog, base=self.base, policy=self.root, live_session=True)
         self.assertEqual(request["status"], "awaiting-separate-release-authorization")
         self.assertEqual(request["publication_candidate_commit"], self.commit)
         self.assertEqual(request["history_base_commit"], self.base)
@@ -191,7 +375,7 @@ class ReleaseStageTests(unittest.TestCase):
             stage(self.catalog, self.root, self.output, base=self.base)
 
     def test_no_active_release_or_policy_failure_preserves_no_output(self):
-        self.validate.return_value = (None, [])
+        self.validate.return_value = (None, [], None)
         with self.assertRaisesRegex(DataError, "no active SCES"):
             stage(self.catalog, self.root, self.output, base=self.base)
         self.validate.side_effect = DataError("fixture policy rejection")
@@ -251,7 +435,7 @@ class ReleaseStageTests(unittest.TestCase):
         self.assertFalse(output.exists())
 
     def test_output_under_validated_input_directory_is_rejected_before_collection(self):
-        for section in ("sces", "registry", "research", "legal-texts"):
+        for section in ("sces", "registry", "research", "legal-texts", "licensing"):
             with self.subTest(section=section):
                 parent = self.root / section / "staging"
                 parent.mkdir(parents=True)
@@ -271,7 +455,7 @@ class ReleaseStageTests(unittest.TestCase):
             self.assertEqual(list(destination.iterdir()), [])
 
     def test_checked_views_cannot_be_replaced_with_a_different_payload(self):
-        self.validate.return_value = (self.report, [{"claim": {"id": "different"}}])
+        self.validate.return_value = (self.report, [{"claim": {"id": "different"}}], self.deadline)
         with self.assertRaisesRegex(DataError, "differ from the checked release"):
             stage(self.catalog, self.root, self.output, base=self.base)
         self.assertFalse(self.output.exists())

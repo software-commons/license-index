@@ -1,0 +1,56 @@
+{
+  "applicability": {
+    "activity": "private-evaluation",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "e7a3734dccd941eb8be6941c3f947c35",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ],
+  "id": "original-private-v2-evaluation-risk",
+  "order": 2,
+  "qualifications": {
+    "composition": {
+      "id": "original-private-v2-evaluation-risk-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-private-v2-evaluation-risk-warranty-disclaimer-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "original-private-v2-evaluation-risk-liability-limit-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-private-v2-evaluation-risk-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "133e22a9cc1fd2f88486331e02b28143bda4a0b8",
+    "frozen_id": "original-private-v2-evaluation-risk",
+    "path": "original-private-v2-evaluation-risk.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "To the extent the law allows, the offeror gives no warranty, express or implied, about the software, including its quality, suitability or freedom from infringement. To the same extent the offeror accepts no liability for loss or damage arising from the software or its use. These limits continue after the permissions end.",
+  "text_sha256": "36e731e7562ef90ee32b27eb42f5448a295c5c88158f986a07aa9e64624e3403",
+  "variables": [],
+  "version": "0.1.0"
+}

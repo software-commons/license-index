@@ -1,0 +1,72 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-use-software-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The PolyForm Project's versioned HTTPS text identifies the operative 1.0.0 terms. The whole-body fingerprint, frozen claim hash, and citation digest for bytes [94,3130) matched on recomputation. Free Trial expressly establishes the evaluation permission and Definitions supplies the covered software, Use, and company boundaries."
+    }
+  ],
+  "challenge": {
+    "method": "Test evaluation over 31 and 32 consecutive calendar days, ordinary production, and evaluation for an organization under indirect common control. Read Free Trial with Acceptance, Fair Use, and Definitions.",
+    "results": "Thirty-one consecutive calendar days meets the duration criterion. Thirty-two does not. The activity must evaluate suitability for a particular application on behalf of the recipient or their company. The definition extends beyond the immediate organization to control relationships, including indirect control through ownership of substantially all assets or power to direct management and policies.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-use-software",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "c2ee0e7d1d6af4ff9191afc87ad9b6d4986fd55267c93c911cd77f7905019371",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-use-software-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "The finding covers the affirmative evaluation permission. The reach of the separate patent grant outside evaluation remains unresolved.",
+    "The form preserves any fair-use rights available under law. Work-specific adoption and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The Free Trial clause expressly identifies the stated evaluation as a permitted purpose, with a strict duration limit and defined beneficiaries.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}

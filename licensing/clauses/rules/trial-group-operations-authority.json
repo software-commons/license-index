@@ -1,0 +1,28 @@
+{
+  "id": "trial-group-operations-authority",
+  "kind": "require_attestation",
+  "message": "When offering the software, will the offeror give the recipient organization the complete offer, readable coverage statement and written delivery record unambiguously linking the identifiers to the offeror, recipient organization, release and any evaluation workflow identified in the record? Confirm that the offeror has complete copyright authority over each listed whole file. No third-party rights, patents or trademarks are supplied. Independent rights remain unaffected. To the extent the law allows, the offeror gives no warranty, express or implied, about the software, including its quality, suitability or freedom from infringement. To the same extent the offeror accepts no liability for loss or damage arising from the software or its use. These limits continue after the permissions end.",
+  "profile_entity_id": "12510cddb9bb4067b862c207cdbf566c",
+  "profile_key": "trial-group-operations-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-group-operations-authority-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "modify_software",
+    "provide_coverage_statement"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

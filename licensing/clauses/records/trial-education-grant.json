@@ -1,0 +1,124 @@
+{
+  "applicability": {
+    "activity": "individual-hobby-and-institutional-education-only",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "5b3ffd61c98b40bfb0872838b05a67e4",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "use_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_use",
+      "decision": "conditional",
+      "direction": "grant"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "share_modifications",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "permit"
+    },
+    {
+      "attribute": "copyright_grant",
+      "decision": "permit"
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "decision": "require"
+    }
+  ],
+  "id": "trial-education-grant",
+  "order": 1,
+  "qualifications": {
+    "composition": {
+      "id": "trial-education-grant-composition",
+      "kind": "claim",
+      "revision": 2
+    },
+    "meaning": [
+      {
+        "id": "trial-education-grant-use-software-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-commercial-use-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-modify-software-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-share-modifications-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-redistribute-source-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-redistribute-binary-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-copyright-grant-meaning",
+        "kind": "claim",
+        "revision": 2
+      },
+      {
+        "id": "trial-education-grant-provide-coverage-statement-meaning",
+        "kind": "claim",
+        "revision": 2
+      }
+    ],
+    "reuse": {
+      "id": "trial-education-grant-reuse",
+      "kind": "claim",
+      "revision": 2
+    }
+  },
+  "requires": [
+    "trial-education-risk",
+    "trial-education-coverage"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "c53549b3925fd411648df8f93926496cbc3a519a",
+    "frozen_id": "trial-education-grant",
+    "path": "trial-education-grant-v2.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "Research and educational use\n\nThe offeror gives each eligible recipient permission under the offeror's copyright to run, study, copy, change and distribute the listed software, in whole or part, as source or compiled code, with or without changes. These permissions apply only to the following recipients and activities.\n\nAn individual may act on their own behalf for hobby research with no anticipated commercial application. An educational institution, including a school, college or university, may act through its staff and students for {{COMMERCIAL_USE_CONDITION}}. Neither permission extends to a sponsor's own use. This offer gives no permission for ordinary paid consulting, including modifying or operating the software for a consulting client. An individual working for a business cannot rely on the hobby permission for that work.\n\nWhen making this offer, provide the coverage statement below. List only entire files in which you hold all copyright. This offer covers the contents of those files, including portions retained in changed versions. It grants no rights to later contributions, third-party material, patents or trademarks. It does not restrict rights held independently.\n\nWhen sharing any copy, give each recipient either these complete terms including the original coverage statement or a working URL where that recipient can read and save those exact terms and statement without payment. In either case also give the recipient every supplied plain-text line beginning exactly with \"Required Notice:\" at the start of the line. Preserve each such line unchanged. A link alone cannot replace those lines. Apply both requirements to source and compiled copies, including changed versions. Every recipient needs their own permission to use the software. Before sharing changes make sure you have authority to distribute them and identify the terms for your contributions separately.\n",
+  "text_sha256": "55c6a492fc16d2212e40df73ab7700e16a6eebc42a5de6a17905474cc5b919d9",
+  "variable_contracts": {
+    "COMMERCIAL_USE_CONDITION": {
+      "kind": "enum",
+      "values": [
+        "its own teaching and research, including commercially sponsored research even when the institution owes results to a commercial funder"
+      ]
+    }
+  },
+  "variables": [
+    "COMMERCIAL_USE_CONDITION"
+  ],
+  "version": "0.2.0"
+}

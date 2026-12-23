@@ -1,0 +1,28 @@
+{
+  "id": "original-noncommercial-v1-payment",
+  "kind": "require_attestation",
+  "message": "Exclude payment or barter requested or received by you, your agent or whoever commissions the activity in exchange for copies, access, support or work, including sponsored deliverables, unpaid requests and recipient cost recovery? Internal wages, reimbursement of actual staff or volunteer expenses, unconditional donations, grants requiring only spending reports and ordinary independent infrastructure costs alone do not count. Payment alone does not exclude the buyer commissioning work or later using it. Paid contractors need separate permission.",
+  "profile_entity_id": "0b14fe84b7d7443eba0c065bf6e6886c",
+  "profile_key": "original-noncommercial-v1-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-noncommercial-v1-payment-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "commercial_use",
+    "commercial_redistribution"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "commercial_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    }
+  ]
+}

@@ -23,6 +23,9 @@ class ApprovalRule:
 class CommissioningPolicy:
     phase: str
     approval: ApprovalRule
+    stream_trial: bool = False
+    stream_history: bool = False
+    stream_production: bool = False
 
     def matches(self, observed):
         return (isinstance(observed, ApprovalRule)

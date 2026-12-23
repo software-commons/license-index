@@ -1,0 +1,291 @@
+{
+  "execution": "01a2779f-5547-77f1-bbef-2f2c5cdddafa",
+  "method": "Recompute normalized binding against its exact premise, scope, attribute ID, and question meaning.",
+  "rows": [
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-carry-notice-attributions-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-carry-notice-attributions",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 7(b) permits an authorized additional attribution-preservation term for added material. A work-specific term must be established before applying the conditional answer. Exact questionnaire: Should distributors pass on applicable attribution notices supplied with the software?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-commercial-use-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-commercial-use",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "rejected",
+      "reason": "Exact questionnaire: Should recipients be allowed to use the software for commercial purposes? Governing FSF AGPLv3 publisher plaintext section 2 retained bytes [6957,8308) SHA-256 3a4f4b37054b9e60ac35e2d4f6b3df71eb183f23c4138e4359e81e64673826b6. The question asks whether recipients may use software for commercial purposes. Section 2 establishes unmodified running, but this mapping supplies only that narrow activity; it does not answer the full commercial-use question across modification, conveyance, and hosted operation.",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-hosted-service-use-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-hosted-service-use",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "rejected",
+      "reason": "Exact questionnaire: Should recipients be allowed to run the software as a service for others? Governing FSF AGPLv3 publisher plaintext section 13 retained bytes [28224,29402) SHA-256 834a6e80febc77968e0edb867ae0cdcb96d45b96e48be9e7d5c7898ecbde2430. The question asks whether recipients may run software as a service. Section 13 imposes a Corresponding Source offer on a modified network-interacting version; that duty does not establish a conditional permission to offer a hosted service.",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-liability-limit-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-liability-limit",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 16 limits liability subject to law and written agreement; section 7(a) permits different terms for authorized added material. Exact questionnaire: Should the draft expressly limit the licensor's liability for losses?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-mark-changes-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-mark-changes",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 5(a) requires prominent modification notices with a relevant date when modified source is conveyed; private modifications do not trigger it. Exact questionnaire: Should people identify the changes they made when sharing a modified version?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-modify-software-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-modify-software",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 2 permits making and running a non-conveyed covered work while the license remains in force; section 13 may impose a separate network offer on a modified version. Exact questionnaire: Should recipients be allowed to change the software?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-patent-grant-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-patent-grant",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 11 grants each contributor\u2019s essential claims only for its contributor version and listed acts; claims infringed only by later modification are excluded. Exact questionnaire: Should contributors expressly grant patent rights needed to use their contributions?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-preserve-copyright-notice-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-preserve-copyright-notice",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 4 expressly requires an appropriate copyright notice on each conveyed verbatim source copy and intact notices. Exact questionnaire: Should people keep existing copyright notices when they share the software?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-provide-license-text-with-copies-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-provide-license-text-with-copies",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 4 expressly requires a license copy for recipients of conveyed verbatim source; sections 5 and 6 import relevant duties. Exact questionnaire: When people share a copy, should they provide the complete license text with it?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-reciprocity-file-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-reciprocity-file",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "rejected",
+      "reason": "Exact questionnaire: When changed files are shared, should those files remain under the same license? Governing FSF AGPLv3 publisher plaintext section 5 retained bytes [9717,11593) SHA-256 bde016e66aa44e1da903a06814e982ee0bc1e2fdd155885133f20cc30465fdd3. The question asks whether changed files, when shared, remain under the same license. Section 5(c) licenses the entire modified work and all its parts, with aggregate exclusions; it does not define a file-level trigger or boundary.",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-redistribute-binary-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-redistribute-binary",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 6 permits object-code conveyance with Corresponding Source by one of the stated routes, subject to sections 4 and 5 and applicable User Product rules. Exact questionnaire: Should recipients be allowed to share compiled software?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-reinstatement-after-cure-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-reinstatement-after-cure",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 8 distinguishes provisional reinstatement upon cessation, permanent reinstatement after 60-day silence, and first-notice cure within 30 days. Exact questionnaire: Should rights return after the recipient fixes a violation?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-special-exception-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-special-exception",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "rejected",
+      "reason": "Exact questionnaire: Should the draft add a specific exception to one of its restrictions? Governing FSF AGPLv3 publisher plaintext section 13 retained bytes [28224,29402) SHA-256 834a6e80febc77968e0edb867ae0cdcb96d45b96e48be9e7d5c7898ecbde2430. The question asks for a specific draft exception with affected restriction and exception scope. Section 13 is a specific GPLv3 combination permission, but the proposed normalized value has neither required parameter and cannot stand as a generic exception answer.",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-termination-for-breach-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-termination-for-breach",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 8 automatically terminates rights upon attempted unauthorized propagation or modification, subject to separate reinstatement routes and downstream continuity. Exact questionnaire: Should license rights end when a recipient breaks the terms?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    },
+    {
+      "binding_attribute_matches": true,
+      "binding_premise_matches": true,
+      "mapping_claim": {
+        "id": "gnu-agpl-v3-profile-warranty-disclaimer-attribute-mapping",
+        "kind": "claim",
+        "revision": 1
+      },
+      "premise_claim": {
+        "id": "gnu-agpl-v3-profile-warranty-disclaimer",
+        "kind": "claim",
+        "revision": 1
+      },
+      "question_semantics": "supported",
+      "reason": "Section 15 disclaims warranty within law and written-agreement exceptions; section 7(a) permits authorized different terms for added material. Exact questionnaire: Should the draft expressly say the software comes without warranties?",
+      "same_activity": true,
+      "same_material": true,
+      "same_subject": true
+    }
+  ]
+}

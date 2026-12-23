@@ -1,0 +1,36 @@
+{
+  "matrix_sha256_verified": true,
+  "exact_prior_corrections": {
+    "competing_product_use": {
+      "proposed_value": "unresolved",
+      "predicate": "partial-coverage",
+      "activity": "Using covered software in a product that competes with the covered software",
+      "all_three_applied": true
+    },
+    "warranty_disclaimer": "The matrix records the required baseline predicate correction from condition to warranty-disclaimer."
+  },
+  "five_baseline_retentions": {
+    "verified": true,
+    "attributes": [
+      "use_software",
+      "modify_software",
+      "redistribute_source",
+      "redistribute_binary",
+      "termination_for_breach"
+    ],
+    "detail": "All five embedded selected baselines match the handoff, including their conditions and dependencies."
+  },
+  "warranty_replacement_needed": true,
+  "sixteen_not_addressed_predicates_valid": true,
+  "other_rows_unchanged": {
+    "verified": true,
+    "detail": "All 33 row IDs and scopes were checked. Apart from the three competing-product corrections, the 16 predicate-carrier changes and their added limitations, the original research fields are unchanged."
+  },
+  "ready_for_claim_assembly": true,
+  "residual_issues": [
+    "The warranty baseline must be replaced with a claim whose predicate is warranty-disclaimer; the matrix instruction alone does not change the existing claim.",
+    "The explicit-absence carrier is acceptable for these 16 rows only with the recorded not_addressed state and textual-omission limits preserved through assembly and consumption. It must not be interpreted as an express denial, permission or waiver.",
+    "The distribution rule's embedded premise hashes still need verification using their canonical hashing method. The rule file itself matched its recorded hash, and the premises and scope were inspected.",
+    "No additional row corrections identified."
+  ]
+}

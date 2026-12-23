@@ -14,7 +14,7 @@ For the final stage, the issuer requires successful genuine `merge_group` SCES a
 
 A new Codex process must return a structured decision after actual diff inspection. The issuer records the run identity, UTC interval, exact snapshot and patch SHA-256, and original trace digest. It verifies a fresh token bound to the verdict, a SHA-256 proof computed from the token and all captured bytes, and actual patch body or mode lines in successful command events. These are mechanical checks. The technical rationale and trusted review process establish the scope of the substantive review. The issuer accepts only the stream from its pinned launcher. A sufficient technical review covers the exact changes, including workflows, evidence controls, and the integrity of generated records. The issuer records bound findings and inconclusive decisions alongside the original trace and exits with a failure.
 
-When reactivating an inactive publication, the issuer reads and checks each inherited qualification, claims payload, and withdrawal advisory within a per-release byte limit. It follows the exact qualification ancestry and stages only the predecessor at its tip. The staged evidence also has a byte limit. SCES requires a withdrawal advisory for every retained release while the publication is inactive. [Pinned SCES publication validator](https://github.com/software-commons/.github/blob/ab26f278422772f2d9e5d4dd016407d14372a710/tools/sces/validate.py#L747)
+When reactivating an inactive publication, the issuer reads and checks each inherited qualification, claims payload, and withdrawal advisory within a per-release byte limit. It follows the exact qualification ancestry and stages only the predecessor at its tip. The staged evidence also has a byte limit. SCES requires a withdrawal advisory for every retained release while the publication is inactive. [Pinned SCES publication validator](https://github.com/software-commons/.github/blob/71bd4a3e651253ede1e4506e4db6781043ff4837/tools/sces/validate.py#L945-L956)
 
 ## Run before activation
 
@@ -59,6 +59,8 @@ During this authorization, the issuer operator may pin each exact current test-m
 
 For the separately authorized License Index validation performance work after bulk integration, the issuer also accepts the exact grant scope `license-index-validation-performance`. This grant can name only `software-commons/license-index` and ruleset `27875276`; its only actions are `review-protected-controls` and `merge-through-protected-queue`. It must enumerate the authorized pull request numbers. The same verified owner web-flow commit, protected state, exact candidate record, App review, merge-group CI, and separate publication decision remain mandatory. The legacy commissioning grant retains its original scope and checks.
 
+The separate scope `license-index-v1-integration` covers only License Index [PR #159](https://github.com/software-commons/license-index/pull/159) under ruleset 27875276. It requires an active, GitHub-verified owner grant for protected-control review, revised-candidate review and protected queue integration. It cannot authorize issuer activation, any other repository or pull request, or publication. Each phase still requires its own exact protected record, successful CI and independent decision. The historical validation-performance grant alone cannot authorize the combined product change.
+
 ## Owner activation
 
 1. Register a private Software Commons GitHub App, install it on the owner-authorized Index repositories, and configure the isolated runner and signing-key custody. Mint each License Index issuance token with only License Index's repository ID in `repository_ids`. Grant repository Checks and Commit statuses write for the App check and its expected-source ruleset binding. Grant the default Metadata read permission. The App needs no code-write, administration, release, merge, or bypass authorization. [GitHub App registration](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app), [repository-scoped tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app), [expected check source](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging).
@@ -74,4 +76,219 @@ Bind each ruleset to the matching numeric App ID. A trial with separate App iden
 
 Seed the protected trial target from the production base before the workflow callers were introduced. Include the reviewed SCES and Domain workflow files in the first trial candidate and observe both checks on its pull-request and merge-group commits. Keep the trial observations separate from the owner's read of the active rules on `main`.
 
-From the reviewed trial issuer copy, run `python -B -m tools.review_commission --gh-owner --pull 1 --commissioning-phase trial` to diagnose the current PR head and test merge. For production, select phase `additive` or `final` and include `--authorized-cutover-ruleset 27875276` for final observations. For the mandatory queue, add `--app-id ID --queue-run RUN_ID --admission-sha256 ADMISSION_DIGEST --decision-sha256 FINAL_DIGEST`. This observes both distinct App decisions and the CI results on the head and exact live queued candidate. To check the installation token's observed repository scope, add `--installation-token-stdin` and stream the short-lived token from the protected provider. GitHub may merge immediately after the final check succeeds. Preserve the issuer's pre-completion observations and check receipt, then compare the landed tree, PR timeline and GitHub check IDs with the retained records if the live ref has disappeared. The owner report and live enforcement trial remain separate commissioning records.
+From the reviewed trial issuer copy, run `python -B -m tools.review_commission --gh-owner --pull 1 --commissioning-phase trial` to diagnose the current PR head and test merge. For trial admission, add `--app-id ID --admission-sha256 ADMISSION_DIGEST` to verify the decision on the PR head. Before issuing either trial decision the issuer records the owner-visible installation, permission and branch controls in `trial-controls.json`. It rechecks these observations before completing the check and requires the same controls for both decisions. GitHub may omit App visibility. An unreported value does not prove privacy or full installation scope. The publisher separately checks the actual token's repository scope. For production, select phase `additive` or `final` and include `--authorized-cutover-ruleset 27875276` for final observations. For the mandatory queue, add `--app-id ID --queue-run RUN_ID --admission-sha256 ADMISSION_DIGEST --decision-sha256 FINAL_DIGEST`. This observes both distinct App decisions and the CI results on the head and exact live queued candidate. To check the installation token's observed repository scope, add `--installation-token-stdin` and stream the short-lived token from the protected provider. GitHub may merge immediately after the final check succeeds. Preserve the issuer's pre-completion observations and check receipt, then compare the landed tree, PR timeline and GitHub check IDs with the retained records if the live ref has disappeared. The owner report and live enforcement trial remain separate commissioning records.
+
+### Bounded capture for an isolated trial
+
+For approval, an independently reviewed trial installation must add
+`"trial_capture": "bounded-stream-v1"` to its protected issuer configuration.
+This requires the trial branch and check pins above and
+`"commissioning_phase": "trial"`. The production branch rejects the option.
+The setting is unavailable in a rehearsal configuration. The public
+`--stream-selection` flag remains restricted to inspection and rehearsal.
+
+To prepare an offline copy from a complete, independently collected Git
+repository, run the trusted tool from a separate reviewed checkout.
+Supply an existing private output directory on a filesystem supporting
+hard links on POSIX, or exclusive rename on Windows. Bind all three Git
+IDs to the observed pull request before running the command.
+
+    python -I -B tools/prepare_review_history.py REPOSITORY OUTPUT BASE_SHA HEAD_SHA HEAD_TREE_SHA
+
+The tool checks the base ancestry, head tree, new snapshot origins and
+every reachable object. It rereads the ZIP and verifies the object graph
+before making `HEAD_SHA.zip` and then `HEAD_SHA.json` available. Existing
+outputs are never replaced. Use a private, single-writer output directory.
+A receipt collision leaves the verified ZIP in place. Discard unreceipted
+outputs and check the receipt digest before consumption. Every new commit
+must retain every parent snapshot with the same bytes and mode, including
+across merges and later reversions. It rejects shallow input, edited or deleted
+snapshots, inventories over 500,000 objects, individual objects over
+256 MiB, expanded Git contents over 8 GiB and archives over 512 MiB.
+Commit and tree objects are limited to 16 MiB each and 512 MiB combined,
+including at most 64 MiB of commits. Graph traversal and snapshot expansion
+also have independent work limits. Snapshot expansion across cached trees
+allows 100,000 paths and 16 MiB of JSON-escaped path data in total, counting
+directories and repeated prefixes. The format rejects submodule entries
+anywhere in reachable history because it cannot verify external objects. Archive reproduction requires the same
+Git object order and compatible compression settings and versions.
+A local receipt provides no authentication. Use the protected collection
+and independent review process for any installation. Do not run candidate
+code as part of that process or place these outputs in a public checkout.
+
+For coverage changes, a non-issuing `--stream-selection` inspection or
+protected rehearsal requires a complete history archive up to 512 MiB.
+Even without an issuer configuration, streamed inspection of a snapshot
+change needs access to the protected archive and its matching receipt.
+Use the offline preflight for local sizing without protected inputs.
+The issuer verifies the protected receipt, ancestry identifiers, length and
+digest before exposing a read-only temporary copy. Staging and proof
+calculation recheck the bytes. Allow space for both the private spool and
+the reviewer's staged copy. The reviewer must still verify Git ancestry
+and the coverage inputs. Default production and `bounded-stream-v1` retain the
+16 MiB history limit.
+
+A separately reviewed isolated trial can opt into `"trial_capture":
+"bounded-stream-history-v1"` in its protected configuration. This permits
+the same 512 MiB history spool during trial admission and merge-group
+review. Both phases require the existing trial branch, check and policy
+pins. The admission binds the capture mode and history digest. Switching
+modes requires a fresh admission, even when the patch is unchanged.
+History proof, exact base and head checks, protected archive custody and
+independent review still apply. This setting cannot enable production
+issuance. No installation is activated by the repository change.
+
+The separate production setting `"production_capture": "bounded-production-history-v1"`
+requires final commissioning on License Index main under ruleset 27875276,
+App 5893334 and installation 185134053. Never combine it with trial settings.
+Only activate a reviewed issuer build after verifying private App visibility,
+selected repositories, target-only token scope, mandatory CI, protected
+control authorization and isolated failure tests. Pin the same build and
+configuration for admission and merge-group review. A change requires a
+new admission. Use the bounded stream limits below and a 512 MiB history
+spool. No diagnostic selection override or fallback is allowed. Both phases
+retain independent review and exact evidence proofs. Shared audit field
+names with a trial prefix describe the retained controls and admission
+index. The production capture field distinguishes the authorization scope.
+Use `review_commission --production-stream` with the protected head admission
+digest and a target-only token. Supply the independent queue decision digest
+and run ID for the second observation. A matching observation cannot establish
+live enforcement. Confirm private visibility and the exact selected repositories
+in the administrator interface when GitHub omits visibility.
+
+Keep the issuer audit directory fixed. A private operator-owned
+`production-stream.json` must bind a new activation ID, the current
+independent review digest and the SHA-256 of the canonical encoded
+`production_build` result. The operator retains the authentic independent
+approval as `review-<digest>.json` in the same protected directory.
+The issuer verifies the review digest, repository, capture mode, execution
+identifier, approval and exact build identity. The operator is responsible
+for authenticating that review, the deployment environment and the App
+observation. A hash alone cannot establish independence. Include the exact installation and private repository
+scope observation, timestamped in UTC epoch seconds. The observation
+expires after 24 hours. Changing any receipt field invalidates admission.
+Do not issue while the installation is changing or if any independent
+prerequisite is missing. Retain the reviewed build, complete receipt,
+operator evidence and controller configuration outside the checkout.
+
+For App 5893334, a protected write records its target, phase and decision
+digest before contacting GitHub. A retirement records the digest of the
+complete set of prior checks. The audit retains each request digest and
+returned check identity. The writer removes `write-unresolved.json` only
+after persisting the verified outcome. A suspended rollback uses a separate
+`rollback-unresolved.json` marker and cannot clear the original incident.
+
+If either marker survives, stop normal scheduling. Use its target SHA to
+enumerate every App suite and matching check run, including pending checks,
+even for closed pulls and vanished queue references. Compare each request,
+response, decision, admission index and issued receipt with GitHub. A missing
+response or an empty listing cannot establish that a write failed. Keep
+issuance suspended while any result remains ambiguous. Under the exclusive
+writer lock, the authenticated operator must retain the incident record,
+remote observations and resolution before archiving the marker outside the
+active marker paths. Never remove a marker merely to retry.
+
+For rollback, stop scheduling reviews and create `issuance-suspended` in
+the protected audit directory. Wait for the serialized writer to exit.
+Inventory head and queue targets from the audit and reconcile them with
+the live checks. Run protected revocation for each exact target, including
+in-progress checks. If any target cannot be confirmed, keep issuance
+suspended until the installation operator reconciles the outstanding checks.
+Verify that no passing or pending check remains. Retain all admission
+records for audit. Mark the deployment inactive and permanently
+retain a private `retired-<activation_id>` marker in the same audit directory.
+An API request already in flight may finish after suspension. Record any
+unresolved targets, including disappeared queue refs, and keep the suspension
+marker until every outstanding write and target is reconciled. Never restart an older
+binary that ignores the suspension marker. Restore a reviewed build only
+after reconciliation, with a fresh activation ID and fresh admissions.
+Removing the capture option with an existing deployment receipt fails closed.
+
+The trial records the exact pull-request workflows, attempts, job IDs and
+linked GitHub Actions checks in `admission-ci.json`. The digest is part of
+the admission and queue review scope. Both reviews require the same base,
+head, source branch and successful checks. A changed attempt requires fresh
+admission. The final review also checks the separate merge-group jobs.
+Revocation remains available without a passing workflow.
+
+These checks do not commission an installation. Before activating a trial,
+verify the workflow pins, installation identity, permissions, repository
+scope and branch rules independently. An inspection has no authority to
+issue a check or enter the merge queue.
+
+For admission, supply `--queue-admission --expected-head HEAD_SHA --expected-merge TEST_MERGE_SHA`.
+For the separate merge-group review, supply
+`--queue-run RUN_ID --expected-merge QUEUE_SHA`. Use the normal protected
+issuer configuration, isolated reviewer, policy and history inputs, and
+repository-scoped token provider in each phase. Every target requires a
+fresh review. A prior passing check is retired under the usual procedure.
+A subsequent queue capture uses a fresh directory and must produce the
+same tree as the revocation observation.
+
+Keep the same private issuer state for both phases. Before completing the
+pending check, the issuer saves a private index of at most 16 KiB linking
+the check ID to the full audit decision. Final review streams the decision
+to verify its digest. It requires one successful admission in the history
+and the same current check under the commissioning freshness rules.
+The App, pull, head, base, test merge, commissioning approval, evidence
+policy and reviewer policy must still match. The final review also requires
+the same Git tree, patch digest, protected paths, selected evidence digest
+and coverage history digest (including whether history was supplied).
+A changed input or a legacy index without these bindings requires fresh
+admission. The queue reviewer uses a distinct execution. The issuer
+rechecks the admission before publishing. Missing records require fresh
+admission. Revocation remains available independently.
+
+Selection processing shares a 4 GiB allowance across graph reads and claim
+reconstruction, with a cooperative 900 second deadline checked during
+processing and before return. Single-file claim payloads have a 128 MiB
+ceiling as both active releases and predecessors. Multipart releases retain
+the 96 MiB part limit. Reserved SCES directory roots cannot be blobs.
+
+The installed policy must verify the active selection. Diagnostic proposal
+overrides, new withdrawals and reactivation of an inactive history are
+unsupported. A failed capture stops the trial. There is no automatic
+fallback. The per-tree inventory limit is 64 MiB, the patch limit is
+640 MiB, the object stream limit is 2 GiB and the selected handoff limit
+is 300,000 files and 1 GiB. Additional graph, proof and runtime limits
+still apply. The combined historical and successor patch exceeds 512 MiB.
+The 640 MiB ceiling applies only to that stream class. Every byte of the
+base-to-candidate patch still enters the review and its digest. The
+history archive retains its separate 512 MiB ceiling. Provide private temporary storage for the verified spool and
+the individual reviewer files.
+
+The receipt records the original issuer's size checks for comparison.
+It carries no approval. The trial binding includes the capture mode and
+receipt digest, and the reviewer must still supply the exact inspection
+proofs and an independent verdict. Retain both trial decisions and the
+live enforcement evidence required above. Passing fixture tests confers
+no deployment, production or publication authority.
+
+### Isolated queue trial on 2026-12-20 UTC
+
+[PR #156](https://github.com/software-commons/license-index/pull/156) exercised
+the positive path on `trial/queue-stream-427`. The isolated issuer used the
+reviewed export from `105dc465e984cd1c57586ffef2900e21988d0643` with trial
+branch, App, check name, ruleset and historical workflow pins. The historical
+Domain workflow runs release staging inside Registry validation. Its job
+inventory applies only to workflow tree `5d8ad5bbbb5d8c486c95a5f3c172881f5af10fa5`.
+
+| Observation | GitHub evidence |
+| --- | --- |
+| Head admission | [Check 156079276755](https://github.com/software-commons/license-index/runs/156079276755) on `a45d2ba1b77f294e021e613148780b3128545846` |
+| Queue CI | [Domain](https://github.com/software-commons/license-index/actions/runs/50582954312) and [SCES](https://github.com/software-commons/license-index/actions/runs/50582954652) |
+| Final review | [Check 156082768575](https://github.com/software-commons/license-index/runs/156082768575) on `0c54380e71436b1e5a99676a7b2bd72541cbda20` |
+| Landed commit | [Queue commit](https://github.com/software-commons/license-index/commit/0c54380e71436b1e5a99676a7b2bd72541cbda20) at 05:03:50 UTC, tree `c3290378e352de6779a095220ec8ee4e44a8640a` |
+
+The protected receipts recorded distinct executions and decision digests.
+The final decision referenced the admission execution. Both recorded the
+same base, head, tree, patch, SCES evidence, review history, admission CI,
+trial controls and review policy. GitHub landed the exact queue commit with
+base `271578957d321eb310b0ec1f7bc00a00486ff5ac` and the reviewed head as its ordered parents.
+
+This result covers one successful isolated merge. The token scope check
+confirmed License Index only. The API omitted App visibility and the full
+installation repository list. Those settings still require owner verification.
+The trial does not establish negative enforcement cases, production capacity
+for a consolidated evidence migration, or authorization to change production
+controls or publish a release.

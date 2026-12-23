@@ -1,0 +1,36 @@
+{
+  "id": "original-noncommercial-v1-limits",
+  "kind": "require_attestation",
+  "message": "Do you accept that these permissions cover only the original material and grant no patent or promotional trademark rights? Others need separate rights for additions. Remote use or private server copying without transfer does not trigger delivery duties. Supplying client or deployment copies does.",
+  "profile_entity_id": "0b14fe84b7d7443eba0c065bf6e6886c",
+  "profile_key": "original-noncommercial-v1-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-noncommercial-v1-limits-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "hosted_service_use",
+    "copyright_grant"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "commercial_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "copyright_grant",
+      "decision": "permit"
+    },
+    {
+      "attribute": "hosted_service_use",
+      "decision": "permit"
+    }
+  ]
+}

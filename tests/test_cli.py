@@ -1,6 +1,9 @@
 """Exercise the installed entry point and development data from the command line."""
 
+from functools import cache
 import hashlib
+from io import BytesIO
+from types import SimpleNamespace
 import json
 import os
 from pathlib import Path
@@ -14,7 +17,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools.distribution import discovery_export, validate_profiles, validate_texts
-from tools.index import comparison, install_target, parser, text_or_add
+from tools.index import comparison, install_target, main, parser, text_or_add
+from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
 from tools.records import ROOT, Catalog, DataError, encode
 from tools.review_plan import admission_packet, build_plan
 
@@ -29,6 +33,15 @@ def command(*args, root=ROOT):
 
 
 class ToolTests(unittest.TestCase):
+    def catalog_for_coverage_edits(self):
+        # These tests edit only in-memory discovery rows or profiles. Read the
+        # unchanged on-disk SCES inventory once per test, never across catalogs.
+        catalog = Catalog(ROOT)
+        recorded = patch.object(catalog, "_recorded_qualification", cache(catalog._recorded_qualification))
+        recorded.start()
+        self.addCleanup(recorded.stop)
+        return catalog
+
     def json_output(self, *args):
         process = command("--json", *args)
         self.assertEqual(process.returncode, 0, process.stderr.decode())
@@ -41,6 +54,27 @@ class ToolTests(unittest.TestCase):
             self.assertIn(b"requires --policy", rejected.stderr)
             return Catalog(ROOT).coverage()
         return self.json_output("coverage")
+
+    def test_choose_replay_error_escapes_terminal_controls(self):
+        with TemporaryDirectory() as temporary:
+            actions = Path(temporary) / "answers.json"
+            actions.write_text(json.dumps([{"action": "invalid\x1b[2J\rforged"}]),
+                               encoding="utf-8")
+            snapshot = KnowledgeSnapshot.from_fixture((
+                AttributeDefinition(id="use", category="usage", question="Use?",
+                                    complexity=1, options=("permit", "no_preference")),
+            ), ())
+            stderr = BytesIO()
+            with patch("tools.licensing_cli.load_knowledge",
+                       return_value=(snapshot, {})), \
+                 patch("tools.index.sys.stderr", SimpleNamespace(buffer=stderr)):
+                result = main(["choose", "--answers", str(actions)])
+        self.assertEqual(result, 1)
+        displayed = stderr.getvalue()
+        self.assertNotIn(b"\x1b", displayed)
+        self.assertNotIn(b"\r", displayed)
+        self.assertIn(b"\\u001b", displayed)
+        self.assertIn(b"\\u000d", displayed)
 
     def test_lgplv3_recipe_cannot_bypass_companion_gate(self):
         catalog = Catalog(ROOT)
@@ -73,7 +107,7 @@ class ToolTests(unittest.TestCase):
                     self.assertFalse(output.exists())
 
     def test_installation_coverage_respects_spdx_lifecycle(self):
-        catalog = Catalog(ROOT)
+        catalog = self.catalog_for_coverage_edits()
         for identifier, coverage_field in (
             ("MIT", "requires_verified_spdx_input"),
             ("Apache-2.0", "offline"),
@@ -143,7 +177,7 @@ class ToolTests(unittest.TestCase):
         validate_texts(catalog)
 
     def test_coverage_binds_individual_dimension_assessments(self):
-        catalog = Catalog(ROOT)
+        catalog = self.catalog_for_coverage_edits()
         permissions = {"state": "unresolved", "text": "Fixture permission", "sources": []}
         restrictions = {"state": "inapplicable", "text": "Fixture restriction", "sources": []}
         catalog.profiles = {

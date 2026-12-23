@@ -1,0 +1,34 @@
+{
+  "completed": "2026-12-15T03:07:43Z",
+  "cpu_limitation": "Full model CPU is not observable; only tool command wall time can be measured.",
+  "execution": "01a2779f-5547-77f1-bbef-2f2c5cdddafa",
+  "fresh_direct_fetch": {
+    "bytes": 34523,
+    "capture": "exec_command:9ac247",
+    "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  },
+  "limitations": [
+    "The exact work adoption and license version election remain unverified.",
+    "Four normalized mappings require narrower or parameterized revisions; term premises remain supported."
+  ],
+  "new_dispositions": 30,
+  "new_review_failed": 4,
+  "new_review_verifications": 30,
+  "new_supported": 26,
+  "no_release_selection": true,
+  "official_fetches": {
+    "failed_dns_attempts": 1,
+    "successful_direct_byte_captures": 1,
+    "successful_web_inspections": 1
+  },
+  "official_url": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+  "prior_dispositions": 10,
+  "prior_reviews_integrated": 10,
+  "prospective_choose": "sces/artifacts/agpl3-full-profile-20261215/prospective-choose-measurement.json",
+  "reviewed_matrix": "sces/artifacts/agpl3-full-profile-20261215/reviewed-33-cell-matrix.json",
+  "started": "2026-12-15T02:55:00Z",
+  "trace": {
+    "path": "sces/artifacts/agpl3-full-profile-20261215/independent-review-source-receipts.jsonl",
+    "sha256": "fed6179218bf2ff37adf2f107a898ebb6bb523a3b614ae45eab676d851f7f174"
+  }
+}

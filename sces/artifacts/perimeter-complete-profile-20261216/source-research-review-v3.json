@@ -1,0 +1,54 @@
+{
+  "manifest_verified": {
+    "result": true,
+    "sha256": "99b6faf4e809631eb1d3e13a5a38c7f2d4680378d64ee4a0a926a2afdbd744d3",
+    "listed_files": 131,
+    "mismatches": 0
+  },
+  "v2_to_v3_diff_exact": {
+    "result": true,
+    "detail": "Exactly seven claim files and the manifest changed; context/independent-review-v2.json was added. No files were removed and no dependencies changed."
+  },
+  "corrected_rows": [
+    {
+      "attribute": "commercial_use",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "The premise now uses a permission predicate for the bounded commercial-use finding."
+    },
+    {
+      "attribute": "competing_product_use",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "The premise now uses a restriction predicate for the excluded purpose."
+    },
+    {
+      "attribute": "redistribute_source",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "Conditions now distinguish the distributor's agreement and notice-delivery duty from each recipient's own agreement."
+    },
+    {
+      "attribute": "redistribute_binary",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "Conditions now distinguish the distributor's agreement and notice-delivery duty from each recipient's own agreement."
+    },
+    {
+      "attribute": "reinstatement_after_cure",
+      "term": "accept",
+      "mapping": "accept",
+      "reason": "The premise now expressly identifies the absence of post-termination reinstatement while distinguishing conditional continuation."
+    }
+  ],
+  "other_26_rows_remain_accepted": true,
+  "source_and_context_unchanged": {
+    "result": true,
+    "detail": "The 4,529-byte source and retained handoff are unchanged. Source citation hashes and all 62 dependency bindings checked out; both retained baseline mappings preserve their conditions."
+  },
+  "material_issues": [
+    "A synthetic reconstruction produced one value for each of the 33 matrix attributes, with no state mismatches. The consumer projection itself was not rerun in this review.",
+    "The prior review's substantive uncertainties remain. Acceptance of this provisional packet does not establish SCES qualification. No files were edited or records emitted."
+  ],
+  "overall_verdict": "pass"
+}

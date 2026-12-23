@@ -1,0 +1,138 @@
+{
+  "applicability": {
+    "activity": "private-recipient-group-operations",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "6496813c43b64c41b3da477db68e4fef",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "use_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_use",
+      "decision": "permit"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "share_modifications",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "hosted_service_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "termination_for_breach",
+      "decision": "require"
+    },
+    {
+      "attribute": "provide_coverage_statement",
+      "decision": "require"
+    }
+  ],
+  "id": "trial-group-operations-grant",
+  "order": 1,
+  "qualifications": {
+    "composition": {
+      "id": "trial-group-operations-grant-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "trial-group-operations-grant-use-software-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-commercial-use-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-modify-software-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-share-modifications-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-redistribute-source-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-redistribute-binary-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-commercial-redistribution-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-hosted-service-use-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-termination-for-breach-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-grant-provide-coverage-statement-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "trial-group-operations-grant-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [
+    "trial-group-operations-coverage"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "a60f9fdf04a18914404aff3a082b260353b6b3e3",
+    "frozen_id": "trial-group-operations-grant",
+    "path": "trial-group-operations-grant.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "The offeror identifies the recipient organization as {{RECIPIENT_ID}}. The identifiers in this offer refer to the parties, release and any evaluation workflow identified in their written delivery record. When offering the software, the offeror must give the organization this complete offer, including the readable coverage statement below and a written delivery record that unambiguously identifies each of these items.\n\nFor the purpose and period below, the offeror gives that organization nonexclusive copyright permission to copy, run and modify the covered software, including compiling and running modified versions. Only the organization's employees acting for it may exercise these permissions, on systems under its exclusive control. Those employees may exchange copies with one another solely for that purpose on those systems. The organization is responsible under this offer for their conduct with the software.\n\nExcept for that internal handling, do not distribute any part of the software or give anyone else access to a copy. Do not sublicense it or run it as a service for others. These limits cover free and paid transfers, inclusion in products, and original or modified material in source, binary or other form. Only the recipient organization receives these permissions. A contractor or another organization, even a related one, may neither receive copies nor operate the software under this offer.\n\nThe offer covers only the offeror's copyright in the listed files. It gives no rights to third-party material, patents or trademarks. It does not limit rights available independently of this offer. For notice, correction and termination, a violation means only a violation by the recipient organization, including conduct of employees acting for it. A failure by the offeror does not count. When permissions end, stop all activities that rely on them.\n\nThe recipient organization may exercise these permissions for its own internal operations and those of a related organization, including ordinary commercial operations, with no scheduled end date. For example, the recipient's employees may plan inventory for a related organization and send it the resulting plans without software or access to the application. Sending those results alone is not running the software as a service for others.\n\nAn organization qualifies as related while it controls the recipient, the recipient controls it, or the same person or organization controls both. For this purpose a person or organization controls another if, directly or through intermediaries, it owns substantially all of the other's assets or can determine how the other is managed and what policies it follows. That power may come from voting rights, an agreement or another source. If the relationship ends, stop relying on it for further activities. The limits on access and distribution apply throughout.\n\nA violation does not by itself end permissions for compliant activities before the organization receives the offeror's first written notice identifying a violation under this offer. No offending activity is authorized. Receipt starts one correction period with a deadline exactly 768 hours later. Further notices cannot restart or extend it.\n\nDuring the period the organization may continue compliant activities. Correction is complete at the first moment at or after receipt when the organization complies with every term and has taken all practicable steps to correct the effects of every violation to that moment. If correction is incomplete at the deadline, all permissions under this offer end then. Completion by the deadline, including at receipt, preserves those permissions but ends the correction period immediately. Any violation after completion ends all permissions under this offer immediately, even before the original deadline, without further notice or another opportunity to correct.",
+  "text_sha256": "6f8625921d249dc3978d21b193a27f81eeb14c3fe1f41b3adfe5039934c2c953",
+  "variable_contracts": {
+    "RECIPIENT_ID": {
+      "kind": "identifier-token",
+      "max_length": 80
+    }
+  },
+  "variables": [
+    "RECIPIENT_ID"
+  ],
+  "version": "0.1.0"
+}

@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
@@ -38,7 +39,7 @@ jobs:
         with:
           repository: software-commons/.github
           path: policy
-          ref: ab26f278422772f2d9e5d4dd016407d14372a710
+          ref: 71bd4a3e651253ede1e4506e4db6781043ff4837
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         if: matrix.os == 'ubuntu-24.04'
@@ -65,17 +66,17 @@ jobs:
             test -z "$untracked"
           }
           require_registry_checkout
-          args=()
-          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
-            args+=(--base "$BASE_SHA")
+          # A snapshot alone cannot prove preservation of committed history.
+          test "$registry_head" = "$GITHUB_SHA"
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || "$BASE_SHA" == "$registry_head" ]] ||
+             ! git merge-base --is-ancestor "$BASE_SHA" "$registry_head"; then
+            echo 'Registry validation requires a distinct event predecessor in the checkout history' >&2
+            exit 1
           fi
-          registry_sces=()
-          if [[ ${#args[@]} -ne 0 ]]; then
-            registry_sces+=(--parallel-sces)
-          fi
+          args=(--base "$BASE_SHA")
           require_registry_checkout
           echo "CI phase: scientific validation start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          python -I -B tools/run_isolated.py index validate --schema --policy ../policy --fetch-spdx-archive --fetch-rights "${args[@]}" "${registry_sces[@]}"
+          python -I -B tools/run_isolated.py index validate --schema --policy ../policy --fetch-spdx-archive --fetch-rights "${args[@]}" --parallel-sces
           echo "CI phase: scientific validation complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           require_registry_checkout
   staging:
@@ -92,7 +93,7 @@ jobs:
         with:
           repository: software-commons/.github
           path: policy
-          ref: ab26f278422772f2d9e5d4dd016407d14372a710
+          ref: 71bd4a3e651253ede1e4506e4db6781043ff4837
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
@@ -116,16 +117,17 @@ jobs:
             test -z "$untracked"
           }
           require_registry_checkout
-          args=()
-          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
-            args+=(--base "$BASE_SHA")
+          # A snapshot alone cannot prove preservation of committed history.
+          test "$registry_head" = "$GITHUB_SHA"
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || "$BASE_SHA" == "$registry_head" ]] ||
+             ! git merge-base --is-ancestor "$BASE_SHA" "$registry_head"; then
+            echo 'Registry validation requires a distinct event predecessor in the checkout history' >&2
+            exit 1
           fi
+          args=(--base "$BASE_SHA")
           # The Ubuntu platform job runs the same commit's schema gate; the
           # required Registry job joins both results.
           require_registry_checkout
-          if [[ ${#args[@]} -eq 0 ]]; then
-            exit 0
-          fi
           staging=$(mktemp -d)
           overlap_pid=
           cleanup_staging() {
@@ -295,9 +297,12 @@ jobs:
             if stage_candidate "$staging/first" 2> "$staging/error"; then
               echo 'Staging succeeded without an active selection' >&2
               exit 1
+            else
+              stage_status=$?
             fi
             cat "$staging/error" >&2
-            grep -Fx 'stage release: no active SCES-qualified release to stage' "$staging/error" >/dev/null
+            test "$stage_status" = 1
+            printf '%s\n' 'stage release: no active SCES-qualified release to stage' | cmp - "$staging/error"
             test ! -e "$staging/first/candidate.zip"
             test ! -s "$staging/first/REQUEST.json"
           fi
@@ -314,10 +319,6 @@ jobs:
           PLATFORM_RESULT: ${{ needs.platform.result }}
           STAGING_RESULT: ${{ needs.staging.result }}
         run: |
+          set -euo pipefail
           test "$PLATFORM_RESULT" = success
           test "$STAGING_RESULT" = success
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          path: index
-          fetch-depth: 0
-          persist-credentials: false
