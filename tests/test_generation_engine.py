@@ -3800,7 +3800,9 @@ class PackageProfileTests(unittest.TestCase):
             self.assertIsNotNone(current.package()["LICENSE"])
             self.assertEqual(current.package()["LICENSE"], confirmed["LICENSE"])
             with TemporaryDirectory() as folder:
-                target = Path(folder) / "draft.zip"
+                # The temporary root can itself be a link on macOS. Exercise
+                # the package digest against the real directory we created.
+                target = Path(folder).resolve(strict=True) / "draft.zip"
                 reviewed = prior.install_archive(target, allow_synthetic=True, dry_run=True)
                 with self.assertRaisesRegex(GenerationError, "reviewed SHA-256"):
                     current.install_archive(target, allow_synthetic=True,

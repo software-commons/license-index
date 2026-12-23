@@ -33,14 +33,15 @@ def command(*args, root=ROOT):
 
 
 class ToolTests(unittest.TestCase):
-    def catalog_for_coverage_edits(self):
-        # These tests edit only in-memory discovery rows or profiles. Read the
-        # unchanged on-disk SCES inventory once per test, never across catalogs.
-        catalog = Catalog(ROOT)
-        recorded = patch.object(catalog, "_recorded_qualification", cache(catalog._recorded_qualification))
-        recorded.start()
-        self.addCleanup(recorded.stop)
-        return catalog
+    @classmethod
+    def setUpClass(cls):
+        # These four discovery tests use one fixed checkout. Only the recorded
+        # SCES counts are constant. Recompute coverage for every in-memory edit
+        # and restore the edited profiles and rows before the next test.
+        cls.coverage_catalog = Catalog(ROOT)
+        cls.enterClassContext(patch.object(
+            cls.coverage_catalog, "_recorded_qualification",
+            cache(cls.coverage_catalog._recorded_qualification)))
 
     def json_output(self, *args):
         process = command("--json", *args)
@@ -52,7 +53,7 @@ class ToolTests(unittest.TestCase):
             rejected = command("coverage")
             self.assertEqual(rejected.returncode, 1)
             self.assertIn(b"requires --policy", rejected.stderr)
-            return Catalog(ROOT).coverage()
+            return self.coverage_catalog.coverage()
         return self.json_output("coverage")
 
     def test_choose_replay_error_escapes_terminal_controls(self):
@@ -107,7 +108,7 @@ class ToolTests(unittest.TestCase):
                     self.assertFalse(output.exists())
 
     def test_installation_coverage_respects_spdx_lifecycle(self):
-        catalog = self.catalog_for_coverage_edits()
+        catalog = self.coverage_catalog
         for identifier, coverage_field in (
             ("MIT", "requires_verified_spdx_input"),
             ("Apache-2.0", "offline"),
@@ -177,13 +178,13 @@ class ToolTests(unittest.TestCase):
         validate_texts(catalog)
 
     def test_coverage_binds_individual_dimension_assessments(self):
-        catalog = self.catalog_for_coverage_edits()
+        catalog = self.coverage_catalog
         permissions = {"state": "unresolved", "text": "Fixture permission", "sources": []}
         restrictions = {"state": "inapplicable", "text": "Fixture restriction", "sources": []}
-        catalog.profiles = {
+        self.enterContext(patch.object(catalog, "profiles", {
             "MIT": {"dimensions": {"permissions": permissions, "restrictions": restrictions},
                     "scenarios": [{"text": "One fixture scenario"}]},
-        }
+        }))
         legacy = catalog.coverage(schema_version="2.0.0")["research"]
         original = catalog.coverage()["research"]
         self.assertEqual(original["dimensions"], 2)
