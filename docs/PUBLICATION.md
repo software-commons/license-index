@@ -8,6 +8,12 @@ From a complete checkout, run the following with the protected base commit,
 the pinned policy directory, the retained SPDX archive and the retained
 publisher rights directory.
 
+When the validation range includes the retained 0.2.71 snapshot, place
+the original SCES checkout in `policy-sces-v1.0` beside the current
+policy directory. Pass the current policy directory to `--policy`. See
+[Replaying the retained cutoff](CODEX_GATE.md#replaying-the-retained-cutoff)
+for both commit pins and the exact historical boundary.
+
     python -I -B tools/run_isolated.py index validate --schema --base BASE_SHA --policy POLICY_DIR --spdx-archive SPDX_FILE --rights-root RIGHTS_DIR --parallel-sces
 
 The optional `--parallel-sces` overlaps active and historical evidence
@@ -49,6 +55,8 @@ within the earliest revalidation deadline of the selected claims and their
 supporting evidence. If staging stops after writing one replica, discard the
 incomplete run. Revalidate the evidence and start a fresh run in new output
 directories. No validation receipt carries over to another run.
+
+Staging uses the [same policy checkouts](#offline-validation) as offline validation.
 
 From a trusted checkout of the checked publication commit, run `python -I -B tools/run_isolated.py stage_release /path/to/new-candidate.zip --policy /path/to/pinned-policy --base TRUSTED_PREDECESSOR_SHA`. Substitute paths appropriate to the operating system. Keep the archive and the captured staging request outside the checkout's `sces`, `registry`, `research`, and `legal-texts` directories. Staging and the pinned validator read the recorded Git objects and parent links with local replacements and grafts disabled. The command requires the evidence and registry data used in validation to match the commit. It stages only the exact SCES payload and qualification report, the pinned SCES schema and their checksums. Discovery records, extra entity projections, raw source captures and verification traces stay outside the ZIP.
 
