@@ -59,7 +59,7 @@ def _responses():
     sces = _run(12, "SCES", SCES_PATH, 1, 1002)
     domain_jobs = [
         _job("Registry validation", 201, domain), _job("Tests on ubuntu-24.04", 202, domain),
-        _job("Tests on windows-2025", 203, domain), _job("Tests on macos-15", 204, domain),
+        _job("Tests on windows-2025", 203, domain), _job("Tests on macos-15-intel", 204, domain),
     ]
     sces_job = _job("Evidence / SCES validation", 301, sces)
     checks = [*(_check(job, 1001) for job in domain_jobs), _check(sces_job, 1002)]

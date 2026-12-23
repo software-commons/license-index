@@ -1,0 +1,7 @@
+# macOS 15 hosted runner pool for protected validation
+
+On 2026-12-07, the required `macos-15` (arm64) job on PR #127 was cancelled twice after 15 minutes without a runner or any executed step (jobs `146839422713` and `146859109703`). GitHub annotated the latter: “The job was not acquired by Runner of type hosted even after multiple attempts,” and reported macOS arm64 capacity constraints. Raising the workflow job timeout to 60 minutes did not prevent the second cancellation.
+
+The production requirement is successful validation on macOS, Windows, and Ubuntu; it does not require a particular macOS CPU architecture (`docs/PUBLICATION.md`). The validation suite has no architecture-specific behavior. Use GitHub's standard `macos-15-intel` pool for the required macOS 15 job, keep the same test command and its 15-minute step limit, and bind protected merge-group review to the new exact job name. No check is skipped or treated as optional.
+
+GitHub runner references: https://docs.github.com/en/actions/reference/runners/github-hosted-runners and https://github.com/actions/runner-images. Reconsider arm64 coverage separately when hosted capacity is reliable; do not silently relabel an Intel run as an arm64 run.
