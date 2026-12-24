@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
+from publication_fixture import withdrawn_report
 from tools.distribution import BUNDLE_SUPPORT, licensing_catalog_bytes, licensing_projection_artifacts
 from tools.qualification import _exact_file, _read_pinned_claims, _report
 from tools.records import Catalog
@@ -17,15 +18,23 @@ from tools.records import Catalog
 class OfflineLauncherTests(unittest.TestCase):
     def test_extracted_adaptive_commands(self):
         source = Path(__file__).resolve().parents[1]
-        release = json.loads((source / "sces/publication.json").read_bytes())["release"]
-        report = _report(source, release)
+        report = withdrawn_report(source)
+        withdrawn = report is not None
+        if not withdrawn:
+            release = json.loads(_exact_file(source / "sces/publication.json"))["release"]
+            report = _report(source, release)
         catalog = Catalog(source)
         inputs = licensing_catalog_bytes(catalog, report)
         if inputs is None:
-            self.skipTest("Pre-engine release without adaptive catalogs")
-        rows = _read_pinned_claims(report, lambda path: _exact_file(source / path))
-        files = licensing_projection_artifacts(catalog, report, rows, catalog_bytes=inputs)
-        files.update(inputs)
+            if not withdrawn:
+                self.skipTest("Pre-engine release without adaptive catalogs")
+            files = {}
+        else:
+            # A previously extracted bundle retains historical observations.
+            # Build only a temporary reader fixture from the immutable bytes.
+            rows = _read_pinned_claims(report, lambda path: _exact_file(source / path))
+            files = licensing_projection_artifacts(catalog, report, rows, catalog_bytes=inputs)
+            files.update(inputs)
         with TemporaryDirectory() as folder:
             work = Path(folder).resolve()
             extracted = work / "offline copy"
@@ -55,6 +64,23 @@ class OfflineLauncherTests(unittest.TestCase):
                 return json.loads(result.stdout) if "--json" in arguments else result.stdout.decode("utf-8")
 
             answers = b'[{"attribute_id":"use_software","state":"permit","strength":"mandatory"}]'
+            if withdrawn:
+                # Point the installed launcher at the actual withdrawn checkout.
+                # It must not reuse its own bundled observations there.
+                flags = ("--root", str(source))
+                target = work / "draft.zip"
+                for args in (("choose", "--answers", "-"),
+                             ("generate", "--write", "--output", str(target))):
+                    with self.subTest(args=args):
+                        error = run(*flags, *args, "--json", stdin=answers, status=1)
+                        self.assertIn("offline bundles need a checked qualified snapshot", error)
+                        self.assertFalse(target.exists())
+                archive = work / "withdrawn.zip"
+                error = run(*flags, "bundle", str(archive), "--json", status=1)
+                self.assertEqual(error, "cannot bundle a withdrawn licensing catalog")
+                self.assertFalse(archive.exists())
+                if inputs is None:
+                    return
             chosen = run("choose", "--answers", "-", "--json", stdin=answers)
             self.assertEqual(chosen["status"], "unverified_archive")
             self.assertIsNone(chosen["recommended"])

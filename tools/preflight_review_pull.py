@@ -1,4 +1,4 @@
-"""Check an exact GitHub test merge or merge group against the active SCES selection.
+"""Check an exact GitHub test merge or merge group against a SCES publication transition.
 
 This diagnostic has no issuer credentials or publication path.
 """
@@ -24,6 +24,10 @@ def _extend_history(root, snapshot, *, queue_ref=None):
     # Engineering work may place the selection many commits behind the PR.
     # Never use a candidate-supplied object ID as the remote fetch target.
     source = frozen_source_id(root, snapshot.merge)
+    if source is None:
+        # No active graph to fetch. The capture must authenticate the withdrawal
+        # against the exact base already fetched with this merge.
+        return
     ref = queue_ref or f"refs/pull/{snapshot.number}/merge"
     for depth in (16, 128, 256):
         _git(root, "fetch", "--quiet", f"--depth={depth}", "--no-tags", "--no-recurse-submodules",

@@ -255,9 +255,23 @@ processing and before return. Single-file claim payloads have a 128 MiB
 ceiling as both active releases and predecessors. Multipart releases retain
 the 96 MiB part limit. Reserved SCES directory roots cannot be blobs.
 
-The installed policy must verify the active selection. Diagnostic proposal
-overrides, new withdrawals and reactivation of an inactive history are
-unsupported. A failed capture stops the trial. There is no automatic
+The installed policy must verify the publication state. Diagnostic proposal
+overrides are prohibited for issuance. The historical active-only trial
+did not commission changes to the withdrawal path. Qualify the revised
+issuer separately before deploying it.
+
+For withdrawal, authenticate the selected base and its exact report,
+require retained release bytes and complete advisory coverage, and check
+the affected references. Hand off the base selection under its review
+alias, new advisories, affected claim records and corresponding archived
+bundles. A verified inactive state has no selected claims or frozen
+selection. A later inactive change must preserve the advised archive.
+For reactivation, require the new selection to identify the unique
+withdrawn tip for its dataset, include that tip's evidence and verify
+the full active graph against the frozen source. Each transition requires
+fresh admission and separate final review bound to the exact candidate.
+
+A failed capture stops the trial. There is no automatic
 fallback. The per-tree inventory limit is 64 MiB, the patch limit is
 640 MiB, the object stream limit is 2 GiB and the selected handoff limit
 is 300,000 files and 1 GiB. Additional graph, proof and runtime limits

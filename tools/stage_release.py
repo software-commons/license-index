@@ -113,9 +113,19 @@ def collect(catalog, policy, base, *, checked=None):
             "use a full trusted predecessor SHA distinct from the candidate commit")
     _git(root, "merge-base", "--is-ancestor", base, publication_commit)
     verify_candidate_data(root, publication_commit)
+    if SELECTION_PATH not in _git_blobs(root, publication_commit, SELECTION_PATH):
+        # Only a fully validated inactive registry may produce the exact refusal
+        # accepted by CI. A live session always requires supporting deadlines.
+        require(checked is None, "active selection disappeared between replicas")
+        report, claims = validate(catalog, base=base, policy=policy)
+        require(report is None and not claims, "unexpected active qualification without a selection")
+        require(_git(root, "rev-parse", "--verify", "HEAD").decode().strip() == publication_commit,
+                "the candidate commit changed during withdrawal validation")
+        verify_candidate_data(root, publication_commit)
+        raise DataError("no active SCES-qualified release to stage")
     report, claims, deadline = (checked if checked is not None else
                                 validate(catalog, base=base, policy=policy, live_session=True))
-    require(report, "no active SCES-qualified release to stage")
+    require(report, "no active SCES-qualified release in live staging session")
     _require_current(deadline)
 
     selection_bytes = committed_file(root, publication_commit, SELECTION_PATH)

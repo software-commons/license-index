@@ -89,6 +89,9 @@ def _inventory(stream, objects, paths=None):
             require(match is not None, "expected regular SCES Git blob")
             name = match[2].decode("ascii")
             folded = name.casefold()
+            require(folded != "sces/publication.json" or name == folded, "invalid SCES publication path")
+            require(not folded.startswith(("sces/releases/", "sces/advisories/")) or
+                    name.startswith(("sces/releases/", "sces/advisories/")), "invalid SCES history path")
             require(not folded.startswith("sces/publication.json/"), "SCES publication must be a file")
             require(folded not in {"sces/releases", "sces/advisories", "sces/records", "sces/artifacts"},
                     "reserved SCES directory occupied by a blob")
@@ -153,7 +156,8 @@ def _registry_charges(trees, index, evidence):
     frozen = sum(index[oid][1] for path, oid in trees["frozen"].items()
                  if path.startswith("sces/records/") and oid not in scanned)
     # _SelectedRecords.load charges both closures, including cached frozen
-    # bytes. Selection preflight has checked identical membership and blobs.
+    # bytes. The staged set conservatively counts any extra affected claims
+    # included for review alongside the two identical selected closures.
     selected = sum(file.size for path, file in evidence.items() if path.startswith("sces/records/"))
     return {"candidate_scan": candidate, "frozen_scan": frozen,
             "candidate_closure": selected, "frozen_closure": selected}
@@ -209,7 +213,7 @@ def _issuer_size_checks(streams, evidence, registry_charges=None, *, trees=None)
         for name in ("base", "candidate"):
             measurements.append((name + "_history_inventory", _inventory_bytes(trees[name], history),
                                  _MAX_INVENTORY))
-        frozen = trees["frozen"]
+        frozen = trees.get("frozen", {})
         # The issuer retrieves the adoption file, records and artifacts only.
         inputs = (p for p in frozen if p == "sces/adoption.json" or
                   p.startswith(("sces/records/", "sces/artifacts/")))
@@ -246,13 +250,15 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
     streams = {}
     trees = {}
     revisions = [("base", base), ("candidate", candidate)]
+    source = None
     if check_selection:
         from .preflight_review_graph import frozen_source, inspect_selection
         from .review_evidence import _selection_tree
         # Recursive listings omit empty trees at the exact selection path.
-        for revision in (base, candidate):
-            _selection_tree(root, revision)
-        revisions.append(("frozen", frozen_source(root, candidate)))
+        _selection_tree(root, base)
+        source = frozen_source(root, candidate)
+        if source is not None:
+            revisions.append(("frozen", source))
     for label, revision in revisions:
         paths = {} if check_selection else None
         streams[label] = _tree_receipt(root, revision, objects, paths)
@@ -279,9 +285,10 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
         extra = {}
         if check_selection:
             objects_map = stack.enter_context(mmap(spool.fileno(), 0, access=ACCESS_READ))
-            extra["selection"], evidence = inspect_selection(objects_map, index, trees, revisions[-1][1],
+            extra["selection"], evidence = inspect_selection(objects_map, index, trees, source,
                                                              proposed_parts=proposed_parts)
-            extra["registry_charges"] = _registry_charges(trees, index, evidence)
+            if source is not None:
+                extra["registry_charges"] = _registry_charges(trees, index, evidence)
             del index
             extra["handoff"] = {"files": len(evidence), "bytes": sum(blob.size for blob in evidence.values()),
                                 "sces_evidence_sha256": _handoff_digest(evidence)}
@@ -308,6 +315,8 @@ def _capture_inputs(stack, root, base, candidate, check_selection, proposed_part
                 _MAX_PATCH_BYTES if name == "patch" else _MAX_STREAM_BYTES if name == "objects" else _MAX_TREE_BYTES)}
                         for name, item in streams.items()}}
     scope = "local byte transport and active selection" if check_selection else "local byte transport only"
+    if check_selection and source is None:
+        scope = "local byte transport and withdrawal"
     return {"authoritative": False, "scope": scope,
             "base": base, "candidate": candidate, "distinct_blobs": distinct_blobs, "streams": streams,
             "issuer_size_check_basis": "local review_evidence and review_snapshot constants only",
@@ -330,7 +339,7 @@ def main():
                         help="measure the active candidate listing only, without a base, patch or evidence review")
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--check-selection", action="store_true",
-                        help="compare active evidence against the committed frozen source")
+                        help="check a withdrawal or compare active evidence against its committed source")
     parser.add_argument("--proposed-parts", action="store_true",
                         help="rehearse only the pinned multipart proposal with --check-selection")
     args = parser.parse_args()

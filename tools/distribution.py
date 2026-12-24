@@ -497,6 +497,8 @@ def _bundle_recorded_selection(snapshot):
 
 def check_archive_selection(catalog, claims, entities):
     """Reconcile a distribution's licensing inventory with recorded coverage."""
+    require(not (catalog.root / "sces/advisories").exists(),
+            "a source checkout with SCES advisories cannot use an offline licensing projection")
     if not any((catalog.root / name).exists() for name in (DISCOVERY_EXPORT, COVERAGE)):
         return  # Standalone licensing projection without a discovery ledger.
     recorded = _bundle_recorded_selection(_current_snapshot(catalog))
@@ -712,7 +714,8 @@ def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=T
     alternate = object_store.as_posix()
     require(object_store.is_dir() and "\n" not in alternate and "\r" not in alternate,
             "invalid historical Git object store")
-    inventory = _git_blobs(root, commit, "sces", "registry/candidates", "registry/entities")
+    retained = ("licensing",) if not active and (recorded or withdrawal) else ()
+    inventory = _git_blobs(root, commit, "sces", "registry/candidates", "registry/entities", *retained)
     blobs = _read_git_blobs(root, inventory, cache)
 
     # The pinned validator sees a private, data-only checkout with the exact original HEAD.
@@ -1180,6 +1183,13 @@ def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_a
     result = _validate_registry(catalog, base, policy, spdx_archive=spdx_archive,
                                 fetch_spdx_archive=fetch_spdx_archive, rights_reader=rights_reader,
                                 parallel_sces=parallel_sces, live_session=live_session)
+    if result[0] is None and any((catalog.root / "sces/advisories").glob("*.json")):
+        # Qualification already checked every retained byte against the
+        # trusted baseline and the frozen tip. Never project a withdrawn
+        # library against an empty set of selected claims.
+        require(policy is not None and catalog.entities and not result[1],
+                "withdrawn licensing inputs require a checked inactive registry")
+        return result
     archived = result[0] is None and any(
         (catalog.root / name).exists() for name in ARCHIVED_LICENSING_PROJECTION)
     if archived:
@@ -1546,6 +1556,8 @@ def validate_build_destination(root, output):
 
 def bundle(catalog, output, *, policy=None):
     validate_build_destination(catalog.root, output)
+    require(_has_active_selection(catalog) or not any((catalog.root / "sces/advisories").glob("*.json")),
+            "cannot bundle a withdrawn licensing catalog")
     report, checked_claims = (qualified(catalog, policy) if _has_active_selection(catalog)
                               else (None, ()))
     archived = report is None and any(

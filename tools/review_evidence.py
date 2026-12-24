@@ -658,6 +658,16 @@ def _withdrawn_predecessor(directory, inherited, selection):
         require("previous_report" not in selection,
                 "SCES archived predecessor requires an unchanged withdrawal advisory for the dataset on the verified pull-request base")
         return {}
+    tip = _withdrawn_tip(digests, predecessors)
+    expected = {"path": tip, "sha256": digests[tip]}
+    require(requested == expected,
+            "SCES reactivation must identify the verified dataset's latest withdrawn qualification report")
+    require(tip != f"sces/releases/{selection['release']}/qualification.json", "invalid SCES previous report path")
+    return staged
+
+
+def _withdrawn_tip(digests, predecessors):
+    """Return the unique tip of a nonempty dataset's authenticated report chain."""
     parents = {}
     for path, (parent, parent_digest) in predecessors.items():
         require(digests.get(parent) == parent_digest,
@@ -673,11 +683,7 @@ def _withdrawn_predecessor(directory, inherited, selection):
         seen.add(cursor)
         cursor = parents.get(cursor)
     require(seen == digests.keys(), "SCES withdrawn qualification lineage is disconnected or cyclic")
-    expected = {"path": tip, "sha256": digests[tip]}
-    require(requested == expected,
-            "SCES reactivation must identify the verified dataset's latest withdrawn qualification report")
-    require(tip != f"sces/releases/{selection['release']}/qualification.json", "invalid SCES previous report path")
-    return staged
+    return tip
 
 
 def _previous_report(directory, paths, base, base_selection_tree, inherited, selection, selection_bytes):

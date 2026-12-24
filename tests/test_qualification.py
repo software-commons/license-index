@@ -1127,6 +1127,131 @@ class GitHistoryTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "exact trusted baseline bytes"):
                 qualified(self.catalog, self.root, base=self.base)
 
+    def test_withdrawn_catalog_uses_the_only_linked_tip_and_trusted_selection(self):
+        first = self.write("sces/releases/first/qualification.json", {
+            "repository": "software-commons/license-index", "dataset": "license-index",
+            "schema_version": "1.0.0", "synthetic": False, "source_commit": self.base,
+        })
+        path = "sces/releases/second/qualification.json"
+        report = json.loads(first.read_bytes())
+        self.write(path, report)
+        self.write("sces/advisories/first.json", {"fixture": True})
+        self.write("sces/advisories/second.json", {"fixture": True})
+        with patch("tools.qualification._validate_policy"):
+            with self.assertRaisesRegex(DataError, "one archived release tip"):
+                qualified(self.catalog, self.root, base=self.base)
+            link = {"path": first.relative_to(self.root).as_posix(), "sha256": "0" * 64}
+            report["previous_report"] = link
+            self.write(path, report)
+            with self.assertRaisesRegex(DataError, "predecessor"):
+                qualified(self.catalog, self.root, base=self.base)
+            link["sha256"] = sha256(first.read_bytes()).hexdigest()
+            self.write(path, report)
+            self.assertEqual(qualified(self.catalog, self.root, base=self.base), (None, []))
+            selection = self.write("sces/publication.json", {"release": "first"})
+            self.commit("Simulate trusted selection disagreeing with the archived tip")
+            selection.unlink()
+            with self.assertRaisesRegex(DataError, "trusted active selection"):
+                qualified(self.catalog, self.root)
+
+    def test_reactivation_must_link_the_exact_withdrawn_tip(self):
+        report = self.write("sces/releases/prior/qualification.json", {
+            "repository": "software-commons/license-index", "dataset": "license-index",
+            "schema_version": "1.0.0", "synthetic": False, "source_commit": self.base,
+        })
+        self.write("sces/advisories/prior.json", {"fixture": True})
+        self.commit("Preserve inactive qualification")
+        base = self.git("rev-parse", "HEAD").strip()
+        link = {"path": "sces/releases/prior/qualification.json",
+                "sha256": sha256(report.read_bytes()).hexdigest()}
+        with patch("tools.qualification._validate_policy"), patch("tools.qualification._checked_selection") as check:
+            for invalid in ({}, {"previous_report": dict(link, sha256="0" * 64)},
+                            {"previous_report": dict(link, path="sces/releases/other/qualification.json")}):
+                self.write("sces/publication.json", invalid)
+                with self.assertRaisesRegex(DataError, "exact withdrawn predecessor"):
+                    qualified(self.catalog, self.root, base=base)
+            check.assert_not_called()
+            self.write("sces/publication.json", {"previous_report": link})
+            qualified(self.catalog, self.root, base=base)
+            check.assert_called_once()
+
+    def test_advised_catalog_is_preserved_but_dormant_in_validation_and_staging(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+
+        from tools.distribution import bundle, check_archive_selection
+        from tools.licensing_cli import load_knowledge
+        from tools.stage_release import main as stage_release
+
+        # These inert fixture bytes deliberately cannot be interpreted by a
+        # live engine. The only mocked boundary is the external SCES policy.
+        rule = self.write("licensing/clauses/rules/retained.json", {"id": "retained"})
+        self.write("licensing/clauses/v1.json", {"knowledge_revision": "retained"})
+        self.write("licensing/attributes/v1.json", {"attributes": []})
+        self.write("licensing/attribute-bindings/v1.json", {"bindings": []})
+        source = "research/sources/fixture.json"
+        self.write(source, {"data_commit": SOURCE, "xml_commit": SOURCE, "manifests": {},
+                            "population": dict.fromkeys((
+                                "licenses", "exceptions", "deprecated_licenses", "deprecated_exceptions",
+                                "missing_text", "missing_template",
+                            ), 0)})
+        self.commit("Freeze synthetic catalog")
+        frozen = self.git("rev-parse", "HEAD").strip()
+        self.select_fixture(frozen, [identity_claim(self.row)])
+        self.commit("Select synthetic release")
+        active = self.git("rev-parse", "HEAD").strip()
+        (self.root / "sces/publication.json").unlink()
+        self.write("sces/advisories/synthetic-fixture.json", {"fixture": True})
+        snapshot = "registry/coverage/snapshots/withdrawn.json"
+        saved = {"schema_version": COVERAGE_VERSION_V3, "source_manifest": source, "snapshot": snapshot,
+                 "assessment": self.catalog.coverage([])}
+        self.write(snapshot, saved)
+        self.write(COVERAGE, saved)
+        self.commit("Withdraw synthetic release")
+        output = self.root / "candidate.zip"
+
+        def stage_error():
+            stdout, stderr = StringIO(), StringIO()
+            with redirect_stderr(stderr), redirect_stdout(stdout), self.assertRaises(SystemExit) as exit:
+                stage_release([str(output), "--root", str(self.root), "--base", active, "--policy", str(self.root)])
+            self.assertEqual(exit.exception.code, 1)
+            self.assertEqual(stdout.getvalue(), "")
+            self.assertFalse(output.exists())
+            return stderr.getvalue()
+
+        with patch("tools.qualification._validate_policy") as policy:
+            self.assertEqual(stage_error(), "stage release: no active SCES-qualified release to stage\n")
+            self.assertTrue(policy.called)
+            self.assertFalse(any(call.kwargs.get("live_session") for call in policy.call_args_list))
+            args = parser().parse_args(["coverage", "--policy", str(self.root)])
+            coverage = execute(self.catalog, args)[0]
+            self.assertEqual(coverage["qualification"]["selected_claims"], 0)
+            self.assertEqual(coverage["catalog"]["accepted_entities"], 0)
+            with self.assertRaisesRegex(DataError, "no active SCES-qualified release"):
+                load_knowledge(self.catalog, self.root)
+            with self.assertRaisesRegex(DataError, "offline licensing projection"):
+                check_archive_selection(self.catalog, [], [])
+            with self.assertRaisesRegex(DataError, "withdrawn licensing catalog"):
+                bundle(self.catalog, output, policy=self.root)
+            with self.assertRaisesRegex(DataError, "no active SCES-qualified release"):
+                execute(self.catalog, parser().parse_args(["export", "--qualified", "--policy", str(self.root)]))
+            policy.side_effect = DataError("invalid advisory")
+            self.assertEqual(stage_error(), "stage release: invalid advisory\n")
+            policy.side_effect = None
+            original = rule.read_bytes()
+            rule.write_bytes(original + b"\n")
+            with self.assertRaisesRegex(DataError, "withdrawn licensing catalog differs"):
+                validate(self.catalog, policy=self.root)
+            rule.unlink()
+            with self.assertRaisesRegex(DataError, "withdrawn licensing catalog differs"):
+                validate(self.catalog, policy=self.root)
+            rule.write_bytes(original)
+            self.write("licensing/qualified-snapshot-v1.json", {})
+            with self.assertRaisesRegex(DataError, "withdrawn licensing catalog differs"):
+                validate(self.catalog, policy=self.root)
+            self.commit("Attempt to add a projection to the inactive catalog")
+            self.assertIn("withdrawn licensing catalog differs", stage_error())
+
     def test_mocked_policy_boundary_accepts_only_frozen_exact_registry_bytes(self):
         crosswalk = self.publisher_crosswalk()
         row = {**self.row, "crosswalks": [crosswalk]}

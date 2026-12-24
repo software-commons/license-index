@@ -48,6 +48,29 @@ class PullPreflightTests(TestCase):
         self.git.assert_not_called()
         self.capture.assert_not_called()
 
+    def test_withdrawal_checks_exact_base_and_live_pull_without_a_frozen_fetch(self):
+        self.source.return_value = None
+        self.inspect()
+        self.git.assert_not_called()
+        self.capture.assert_called_once_with(self.tree.call_args.args[1], self.snapshot.base,
+                                             self.snapshot.merge, check_selection=True)
+        self.github.get_pull.side_effect = [self.snapshot, replace(self.snapshot, base="6" * 40)]
+        with self.assertRaisesRegex(DataError, "pull request changed"):
+            self.inspect()
+
+    def test_withdrawal_still_captures_exact_group_and_rechecks_queue_ci(self):
+        self.source.return_value = None
+        group = {"merge": "6" * 40, "queue_ref": "refs/heads/queue", "observed_run_id": 101}
+        changed = dict(group, observed_run_id=102)
+        with patch.object(pull, "_queue_observation", side_effect=[group, group, group, changed]):
+            result = pull.inspect_queue(self.github, 144, group["merge"], 101)
+            self.assertEqual(result["queue"], group)
+            self.capture.assert_called_once_with(self.tree.call_args.args[1], self.snapshot.base,
+                                                 group["merge"], check_selection=True)
+            with self.assertRaisesRegex(DataError, "queue identity or CI changed"):
+                pull.inspect_queue(self.github, 144, group["merge"], 101)
+        self.git.assert_not_called()
+
     def test_wrong_pin_never_fetches(self):
         with self.assertRaisesRegex(DataError, "unexpected GitHub"):
             pull.inspect_pull(self.github, 144, self.snapshot.head)

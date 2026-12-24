@@ -16,8 +16,9 @@ from tools.distribution import licensing_catalog_bytes, qualified_export
 from tools.generation_engine import GenerationError, GenerationSession
 from tools.licensing_framework import KnowledgeSnapshot, load_attribute_bindings, load_definitions
 from tools.qualification import _exact_file, _read_pinned_claims, _report
-from tools.records import Catalog
+from tools.records import Catalog, DataError
 from tools.selection_engine import SelectionSession
+from publication_fixture import withdrawn_report
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,11 @@ CLAIM_IDS = {
 
 class ActiveReleaseBoundaryTests(unittest.TestCase):
     def test_pre_engine_publication_selects_no_licensing_fact(self):
+        if withdrawn_report(ROOT) is not None:
+            from tools.licensing_cli import load_knowledge
+            with self.assertRaisesRegex(DataError, "offline bundles need a checked qualified snapshot"):
+                load_knowledge(Catalog(ROOT), None)
+            return
         publication = json.loads((ROOT / "sces/publication.json").read_bytes())
         report = _report(ROOT, publication["release"])
         self.assertEqual(len(publication["claims"]), report["coverage"]["selected"])
@@ -43,13 +49,17 @@ class ActiveReleaseBoundaryTests(unittest.TestCase):
 class SelectedScopeIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        publication = json.loads((ROOT / "sces/publication.json").read_bytes())
-        report = _report(ROOT, publication["release"])
+        # Keep exercising the same immutable observations after withdrawal.
+        # Only the active path reads a selection.
+        report = withdrawn_report(ROOT)
+        if report is None:
+            publication = json.loads((ROOT / "sces/publication.json").read_bytes())
+            report = _report(ROOT, publication["release"])
         rows = _read_pinned_claims(report, lambda path: _exact_file(ROOT / path))
         selected = [row for row in rows if row["claim"]["id"] in CLAIM_IDS]
         cls.legacy = {row["claim"]["id"] for row in selected} == CLAIM_IDS
         if not cls.legacy:
-            if publication["release"] == "bulk-protected-integration-0-2-71":
+            if report["release"] == "bulk-protected-integration-0-2-71":
                 raise unittest.SkipTest("pre-engine publication has no licensing facts")
             # Resolve the editions through the same reviewed mappings used in
             # production. A replacement claim ID must not disable these tests.

@@ -141,6 +141,17 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
              config=("user.name=Synthetic review fixture", "user.email=fixture@example.invalid", "commit.gpgsign=false"))
         return _git(self.root, "rev-parse", "HEAD").decode("ascii").strip()
 
+    def check_stream(self, base, candidate, expected):
+        from tools.preflight_review_stream import open_capture
+        with open_capture(self.root, base, candidate, check_selection=True) as (receipt, files, diff):
+            hashes = {path: digest(blob) for path, blob in expected.items()}
+            self.assertEqual({path: item.transfer() for path, item in files.items()}, hashes)
+            self.assertEqual(receipt["handoff"]["sces_evidence_sha256"], digest(encode(hashes)))
+            self.assertEqual(receipt["capacity_v1"]["handoff_bytes"], sum(map(len, expected.values())))
+            self.assertEqual(receipt["streams"]["patch"]["sha256"], diff.transfer())
+            self.assertFalse(receipt["authoritative"])
+            return receipt
+
     def test_selection_only_commit_stages_unchanged_closure_but_no_unrelated_records(self):
         inputs, make_publication = fixture()
         baseline = self.commit({**inputs, UNSELECTED: _canonical(ref("claim", "unselected"))}, "inherited evidence")
@@ -218,6 +229,26 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                 self.assertEqual(evidence[name], blob)
                 self.assertEqual(revived[name], blob)
             self.assertNotIn(path, revived)
+            premise = "sces/records/claim/premise--1.json"
+            with (patch.object(preflight_review_graph, "POLICY_DIGEST", PROPOSED_PARTS_POLICY),
+                  patch.object(preflight_review_graph, "_CLAIM_PART_BYTES", max(len(first), len(second)))):
+                result = self.check_stream(active, withdrawn, {**evidence, CLAIM: inputs[CLAIM], premise: inputs[premise]})
+                self.assertEqual(result["selection"]["withdrawals"], [advisory, "sces/advisories/test-release.json"])
+                self.assertNotIn("frozen", result["streams"])
+                result = self.check_stream(withdrawn, tip, revived)
+                self.assertEqual(result["selection"]["source"], source)
+                self.assertIn("frozen", result["streams"])
+                for extra in (False, True):
+                    _git(self.root, "switch", "--quiet", "--detach", active)
+                    if not extra:
+                        (self.root / (stem + "claims-0002.json")).unlink()
+                    malformed = self.commit({stem + "claims.json": second} if extra else {},
+                                            "seed mixed or incomplete multipart archive")
+                    (self.root / SELECTION).unlink()
+                    candidate = self.commit({advisory: advice, "sces/advisories/test-release.json": old},
+                                            "try withdrawing a malformed multipart archive")
+                    with self.assertRaisesRegex(DataError, "incomplete or mixed"):
+                        inspect(self.root, malformed, candidate, check_selection=True)
 
     def test_stream_preflight_recomputes_the_entire_selected_graph(self):
         from tools.preflight_review_stream import inspect, open_capture
@@ -558,6 +589,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
             capture_selected_evidence(self.root, wrong_lineage, REPOSITORY, base=base)
 
     def test_removing_active_selection_binds_exact_protected_qualification_and_matching_advice(self):
+        from tools import preflight_review_graph as graph
+        from tools.preflight_review_stream import inspect
         inputs, make_publication = fixture()
         source = self.commit(inputs, "freeze evidence")
         publication = make_publication(source)
@@ -585,6 +618,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                 candidate = self.commit(files, "try removing the active selection")
                 with self.assertRaisesRegex(DataError, message):
                     capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+                with self.assertRaises(DataError):
+                    inspect(self.root, base, candidate, check_selection=True)
 
         _git(self.root, "switch", "--quiet", "--detach", base)
         (self.root / SELECTION).unlink()
@@ -594,6 +629,23 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                     RELEASE + "claims.json": publication[RELEASE + "claims.json"],
                     path: report, advice_path: _canonical(advice)}
         limit = sum(map(len, expected.values()))
+        streamed = {**expected, CLAIM: inputs[CLAIM]}
+        with (patch.object(graph, "_MAX_HANDOFF_BYTES", limit + len(inputs[CLAIM])),
+              patch.object(graph, "_MAX_HANDOFF_FILES", len(streamed))):
+            result = self.check_stream(base, candidate, streamed)
+        self.assertEqual(result["selection"]["withdrawals"], [advice_path])
+        for field in ("records", "reviewed", "selected", "artifacts", "input_bytes", "claim_files"):
+            self.assertEqual(result["selection"][field], 0)
+        for field in ("release", "source", "inputs_sha256"):
+            self.assertIsNone(result["selection"][field])
+        for field, value, message in (("_MAX_HANDOFF_BYTES", limit + len(inputs[CLAIM]), "review bytes"),
+                                      ("_MAX_HANDOFF_FILES", len(streamed), "file count"),
+                                      ("_MAX_GRAPH_BYTES", result["capacity_v1"]["graph_bytes"], "processing budget")):
+            with (self.subTest(field=field), patch.object(graph, field, value - 1),
+                  self.assertRaisesRegex(DataError, message)):
+                inspect(self.root, base, candidate, check_selection=True)
+        with self.assertRaisesRegex(DataError, "installed policy"):
+            inspect(self.root, base, candidate, check_selection=True, proposed_parts=True)
         with patch("tools.review_evidence._MAX_EVIDENCE", limit):
             self.assertEqual(capture_selected_evidence(self.root, candidate, REPOSITORY, base=base), expected)
         with patch("tools.review_evidence._MAX_EVIDENCE", limit - 1):
@@ -610,6 +662,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                 erased = self.commit({}, "try erasing inherited withdrawal history while inactive")
                 with self.assertRaisesRegex(DataError, "must preserve exact verified base release and withdrawal"):
                     capture_selected_evidence(self.root, erased, REPOSITORY, base=candidate)
+                with self.assertRaisesRegex(DataError, "inherited SCES release or advisory changed"):
+                    inspect(self.root, candidate, erased, check_selection=True)
 
         _git(self.root, "switch", "--quiet", "--detach", candidate)
         replay = self.commit({SELECTION: publication[SELECTION]}, "try reselecting the already advised release")
@@ -619,10 +673,60 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         _git(self.root, "switch", "--quiet", "--detach", candidate)
         kept = self.commit({"sces/artifacts/idle.txt": b"unrelated review"}, "keep withdrawal history while inactive")
         self.assertEqual(capture_selected_evidence(self.root, kept, REPOSITORY, base=candidate), {})
+        del streamed["base:sces/publication.json"]
+        idle = self.check_stream(candidate, kept, streamed)
+        self.assertEqual(idle["selection"]["withdrawals"], [])
         revived = self.commit(make_publication(source, release="revived", previous_report=link),
                               "reactivate using the retained withdrawal")
         self.assertEqual(capture_selected_evidence(self.root, revived, REPOSITORY, base=kept)[advice_path],
                          _canonical(advice))
+
+    def test_stream_withdrawal_checks_claims_of_the_removed_base_selection(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        publication = publish(source)
+        path = RELEASE + "qualification.json"
+        publication[SELECTION] = _canonical(dict(decode(publication[SELECTION]), claims=[ref("claim", "premise")]))
+        publication[path] = _canonical(dict(decode(publication[path]), selection_sha256=digest(publication[SELECTION])))
+        base = self.commit(publication, "bind selection hash to a report for another claim")
+        (self.root / SELECTION).unlink()
+        advice = _canonical({"report": {"path": path, "sha256": digest(publication[path])},
+                             "affected": [ref("claim", "selected")], "reason": "Synthetic withdrawal",
+                             "recorded": "2026-10-02T00:00:00Z"})
+        candidate = self.commit({"sces/advisories/test-release.json": advice}, "advise the mismatched release")
+        with self.assertRaisesRegex(DataError, "inconsistent selected claims"):
+            inspect(self.root, base, candidate, check_selection=True)
+
+    def test_stream_withdrawal_handles_large_advice_and_rejects_missing_claims_or_empty_history(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture()
+        source = self.commit(inputs, "freeze evidence")
+        idle = self.commit({"sces/artifacts/idle.txt": b"unrelated"}, "no archived history")
+        with self.assertRaisesRegex(DataError, "requires verified withdrawal history"):
+            inspect(self.root, source, idle, check_selection=True)
+        publication = publish(source)
+        base = self.commit(publication, "active release")
+        path = RELEASE + "qualification.json"
+        advice = "sces/advisories/test-release.json"
+        # Exercise the real old per-blob ceiling without creating 38,183 Git records.
+        blob = _canonical({"report": {"path": path, "sha256": digest(publication[path])},
+                           "affected": [ref("claim", "selected")], "reason": "x" * (4 * 1024**2),
+                           "recorded": "2026-10-02T00:00:00Z"})
+        (self.root / SELECTION).unlink()
+        candidate = self.commit({advice: blob}, "large withdrawal")
+        expected = {advice: blob, CLAIM: inputs[CLAIM], "sces/adoption.json": inputs["sces/adoption.json"],
+                    "base:sces/publication.json": publication[SELECTION], path: publication[path],
+                    RELEASE + "claims.json": publication[RELEASE + "claims.json"]}
+        result = self.check_stream(base, candidate, expected)
+        self.assertGreater(result["issuer_size_checks"]["largest_selected_blob"]["excess"], 0)
+        with (patch("tools.review_evidence._MAX_EVIDENCE", len(blob) - 1),
+              self.assertRaisesRegex(DataError, "oversized preflight input")):
+            inspect(self.root, base, candidate, check_selection=True)
+        (self.root / CLAIM).unlink()
+        missing = self.commit({}, "erase affected record")
+        with self.assertRaisesRegex(DataError, "missing or invalid claim"):
+            inspect(self.root, base, missing, check_selection=True)
 
     def test_reactivation_requires_an_exact_withdrawal_advisory(self):
         inputs, make_publication = fixture()
@@ -683,6 +787,7 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
 
     def test_inactive_predecessor_follows_verified_lineage_independently_of_advisory_time(self):
+        from tools.preflight_review_stream import inspect
         inputs, make_publication = fixture()
         frozen = self.commit(inputs, "freeze evidence")
 
@@ -700,6 +805,7 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         replaces_first = self.commit({**latest, **first_advice}, "replace and withdraw the old active release")
         staged = capture_selected_evidence(self.root, replaces_first, REPOSITORY, base=initial)
         self.assertEqual(staged["base:sces/publication.json"], first[SELECTION])
+        self.check_stream(initial, replaces_first, staged)
 
         _git(self.root, "switch", "--quiet", "--detach", initial)
         unadvised = self.commit(latest, "replace without withdrawing the prior release yet")
@@ -708,11 +814,14 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         # The pinned SCES unadvised-withdrawal gate applies to every retained release.
         with self.assertRaisesRegex(DataError, "inactive publication retains a qualification without a withdrawal advisory"):
             capture_selected_evidence(self.root, partial, REPOSITORY, base=unadvised)
+        with self.assertRaisesRegex(DataError, "without a withdrawal advisory"):
+            inspect(self.root, unadvised, partial, check_selection=True)
         _git(self.root, "switch", "--quiet", "--detach", unadvised)
         active = self.commit(first_advice, "append historical withdrawal without changing active selection")
         staged = capture_selected_evidence(self.root, active, REPOSITORY, base=unadvised)
         first_advisory_path, = first_advice
         self.assertEqual(staged[first_advisory_path], first_advice[first_advisory_path])
+        self.check_stream(unadvised, active, staged)
 
         successor = make_publication(frozen, previous_report=latest_link)
         for timestamp in ("2026-10-01T00:00:00Z", "2026-10-02T00:00:00Z"):
@@ -723,14 +832,18 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                 withdrawn = self.commit(latest_advice, "withdraw the newer release")
                 staged = capture_selected_evidence(self.root, withdrawn, REPOSITORY, base=active)
                 self.assertIn("sces/advisories/newest.json", staged)
+                self.check_stream(active, withdrawn, {**staged, CLAIM: inputs[CLAIM]})
                 older_selection = make_publication(frozen, previous_report=first_link)
                 previous = self.commit(older_selection, "select an older ancestor")
                 with self.assertRaisesRegex(DataError, "reactivation must identify the verified dataset's latest withdrawn"):
                     capture_selected_evidence(self.root, previous, REPOSITORY, base=withdrawn)
+                with self.assertRaisesRegex(DataError, "latest withdrawn"):
+                    inspect(self.root, withdrawn, previous, check_selection=True)
                 _git(self.root, "switch", "--quiet", "--detach", withdrawn)
                 candidate = self.commit(successor, "link to the newest qualified descendant")
                 staged = capture_selected_evidence(self.root, candidate, REPOSITORY, base=withdrawn)
                 self.assertEqual(staged[latest_link["path"]], latest[latest_link["path"]])
+                self.check_stream(withdrawn, candidate, staged)
 
         _git(self.root, "switch", "--quiet", "--detach", withdrawn)
         unrelated, _, advice = archive("disconnected", "2026-10-03T00:00:00Z")
@@ -739,6 +852,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         candidate = self.commit(successor, "attempt reactivation with multiple protected lineage tips")
         with self.assertRaisesRegex(DataError, "no unique successor tip"):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=ambiguous)
+        with self.assertRaisesRegex(DataError, "no unique successor tip"):
+            inspect(self.root, ambiguous, candidate, check_selection=True)
 
     def test_reactivation_checks_large_archive_without_staging_its_entire_history(self):
         inputs, make_publication = fixture()
@@ -770,6 +885,8 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         self.assertEqual(captured[report_path], history[report_path])
         self.assertEqual(captured[advisory_path], history[advisory_path])
         self.assertNotIn("sces/releases/archive-0/qualification.json", captured)
+        with patch("tools.preflight_review_graph._MAX_HANDOFF_BYTES", staging_limit):
+            self.check_stream(base, candidate, captured)
         with (patch("tools.review_evidence._MAX_BLOB", max(map(len, history.values())) - 1),
               self.assertRaisesRegex(DataError, "incomplete or oversized SCES Git blob")):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
@@ -792,6 +909,9 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
                     else "archived claims payload does not match the exact qualification artifact")
         with self.assertRaisesRegex(DataError, mismatch):
             capture_selected_evidence(self.root, candidate, REPOSITORY, base=base)
+        from tools.preflight_review_stream import inspect
+        with self.assertRaisesRegex(DataError, "claims artifact digest mismatch"):
+            inspect(self.root, base, candidate, check_selection=True)
 
     def test_pairs_reject_changed_claim_digest_shared_traces_and_shared_capture(self):
         baseline = self.commit({"sces/artifacts/fixture.txt": b"fixture\n"}, "prepare independent fixtures")

@@ -628,22 +628,81 @@ def _entity_blobs(root, entities):
     return blobs
 
 
+def _withdrawn_tip(root, advisories, baseline):
+    """Find the one archived tip, even on later reads without an active base."""
+    reports = {}
+    parents = set()
+    for advisory in advisories:
+        path = f"sces/releases/{advisory.stem}/qualification.json"
+        report = _report(root, advisory.stem)
+        previous = report.get("previous_report")
+        if previous is not None:
+            parents.add(previous["path"])
+        reports[path] = (report["source_commit"], previous)
+    tips = reports.keys() - parents
+    require(len(tips) == 1, "withdrawal requires one archived release tip")
+    path = tips.pop()
+    tip = path
+    selection = "sces/publication.json"
+    active = _git_blobs(root, baseline, selection).get(selection)
+    if active:
+        release = decode(_git(root, "cat-file", "blob", active))["release"]
+        require(path == f"sces/releases/{release}/qualification.json",
+                "withdrawn tip differs from the trusted active selection")
+    source = reports[path][0]
+    while True:
+        _, previous = reports.pop(path)
+        if previous is None:
+            break
+        path = previous["path"]
+        require(path in reports and sha256(_exact_file(root / path)).hexdigest() == previous["sha256"],
+                "withdrawn release predecessor is missing, cyclic or changed")
+    require(not reports, "withdrawn release history is disconnected")
+    return tip, source
+
+
+def _check_reactivation(root, base, selection):
+    # SCES checks the link to an active base. With an inactive base the
+    # domain must still require the last withdrawn report. The pinned policy
+    # already enforces byte retention of inherited advisories and reports.
+    inherited = _git_blobs(root, base, "sces/publication.json", "sces/advisories")
+    if not inherited or "sces/publication.json" in inherited:
+        return
+    tip, _ = _withdrawn_tip(root, (root / name for name in inherited), base)
+    expected = {"path": tip, "sha256": sha256(_exact_file(root / tip)).hexdigest()}
+    require(decode(_exact_file(selection)).get("previous_report") == expected,
+            "reactivation requires the exact withdrawn predecessor")
+
+
 def _check_withdrawn_entities(root, entities, base):
-    """Allow retained files only after the pinned policy has validated the withdrawal."""
+    """Keep inactive entities and adaptive inputs inert and byte-exact after policy validation."""
     advisories = sorted((root / "sces/advisories").glob("*.json"))
     require(advisories, "canonical identities require an active SCES qualification or a checked withdrawal")
     _validate_entities(entities)
     baseline = base or _git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     current = _entity_blobs(root, entities)
-    require(current == _git_blobs(root, baseline, "registry/entities"),
+    require(current and current == _git_blobs(root, baseline, "registry/entities"),
             "withdrawn canonical records must retain the exact trusted baseline bytes")
-    for advisory in advisories:
-        report = _report(root, advisory.stem)
-        frozen = report["source_commit"]
-        if current == _git_blobs(root, frozen, "registry/entities"):
-            _git(root, "merge-base", "--is-ancestor", frozen, baseline)
-            return
-    raise DataError("withdrawn canonical records do not match an archived SCES release")
+    _, frozen = _withdrawn_tip(root, advisories, baseline)
+    require(_matches(DATA_COMMIT, frozen), "invalid withdrawn source revision")
+    _git(root, "merge-base", "--is-ancestor", frozen, baseline)
+    require(current == _git_blobs(root, frozen, "registry/entities"),
+            "withdrawn canonical records do not match the archived SCES tip")
+
+    # An unchanged entity registry alone cannot identify a version of its
+    # clause library. Bind the entire licensing tree to that same source.
+    expected = _git_blobs(root, frozen, "licensing")
+    directory = root / "licensing"
+    require(directory.resolve() == directory and (not directory.exists() or directory.is_dir()),
+            "invalid withdrawn licensing directory")
+    paths = {item.relative_to(root).as_posix() for item in directory.rglob("*")
+             if item.is_symlink() or not item.is_dir()}
+    require(expected == _git_blobs(root, baseline, "licensing") and paths == expected.keys(),
+            "withdrawn licensing catalog differs from the frozen or trusted inventory")
+    algorithm = _git(root, "rev-parse", "--show-object-format").decode().strip()
+    for path, oid in expected.items():
+        require(_blob_hash(_exact_file(root / path), algorithm) == oid,
+                f"withdrawn licensing catalog differs from frozen source: {path}")
 
 
 def qualified(catalog, policy: Path | None, *, base: str | None = None) -> tuple[dict | None, list]:
@@ -700,11 +759,13 @@ def _qualified(catalog, policy, *, base=None, historical_timestamp=None, live_se
             _validate_policy(root, policy, base, historical_timestamp=historical_timestamp)
 
     if not selection.exists() and not selection.is_symlink():
-        if catalog.entities:
+        if catalog.entities or any((root / "sces/advisories").glob("*.json")):
             require(policy is not None, "canonical identities require an active SCES qualification or a checked withdrawal")
             _check_withdrawn_entities(root, catalog.entities, base)
         return None, []
     require(policy is not None, "active SCES publication requires --policy with the pinned bundle")
+    if base and (root / "sces/advisories").is_dir():
+        _check_reactivation(root, base, selection)
 
     return _checked_selection(catalog, root, live_session=live_session,
                               session_receipt=receipt if live_session else None)

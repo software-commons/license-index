@@ -14,8 +14,9 @@ from tools.distribution import (licensing_projection_artifacts,
 from tools.licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                        load_definitions)
 from tools.qualification import _exact_file, _read_pinned_claims, _report
-from tools.records import Catalog
+from tools.records import Catalog, DataError
 from tools.selection_engine import SelectionSession
+from publication_fixture import withdrawn_report
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,12 +61,19 @@ def _historical_inputs(number):
 
 class ActiveLicensingProjectionTests(unittest.TestCase):
     def test_selected_claims_form_a_consumable_projection(self):
-        publication = json.loads((ROOT / "sces/publication.json").read_bytes())
-        report = _report(ROOT, publication["release"])
+        report = withdrawn_report(ROOT)
+        if report is None:
+            publication = json.loads((ROOT / "sces/publication.json").read_bytes())
+            report = _report(ROOT, publication["release"])
+            self.assertEqual(report["release"], publication["release"])
+            self.assertEqual(report["claims"], publication["claims"])
+        else:
+            # No active export. Still exercise consumer compatibility on the
+            # archived payload, just as for the frozen profile fixtures below.
+            with self.assertRaisesRegex(DataError, "no active SCES-qualified release"):
+                qualified_export(Catalog(ROOT), None, [])
         claims = _read_pinned_claims(report, lambda path: _exact_file(ROOT / path))
-        self.assertEqual(report["release"], publication["release"])
         self.assertEqual(report["outcome"], "structure-and-recorded-review-qualified")
-        self.assertEqual(report["claims"], publication["claims"])
 
         # This is a consumer compatibility test, not a replacement for pinned
         # SCES validation of the report and its source evidence.
@@ -78,7 +86,7 @@ class ActiveLicensingProjectionTests(unittest.TestCase):
             item["kind"] == "license" and item["state"] == "active"
             for item in entities
         ))
-        self.assertEqual(snapshot["revision"], publication["release"])
+        self.assertEqual(snapshot["revision"], report["release"])
 
     def test_frozen_profile_scopes_distinguish_editions_without_inventing_support(self):
         # Consumer behavior on an immutable selected release. The pinned SCES

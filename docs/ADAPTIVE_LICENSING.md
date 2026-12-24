@@ -3364,12 +3364,14 @@ For large changes, run `python -m tools.preflight_review_stream --base BASE --ca
 with two full local commit IDs. This reads committed SCES trees, verifies Git blob
 identities and records chunk digests for inventories, objects and the patch.
 Allow temporary disk space for Git objects and the patch together. Add `--check-selection` to
-compare the active single-file release, its reviews and its evidence dependencies
-with the frozen source. Choose the immediate predecessor as the base. The check
-requires existing release files and advisories to remain byte-identical and a
-successor to link to the active base report. It does not replay historical releases,
-issue approval or change the limits of protected review. New withdrawals and
-reactivations require separate review and are outside this diagnostic.
+check an active single-file or multipart release, its reviews and its evidence
+dependencies against the frozen source. Choose the immediate predecessor as
+the base. Existing release files and advisories must remain byte-identical.
+A successor links to the active report or, on reactivation, to the unique
+withdrawn tip of its dataset. An inactive tree must retain a fully advised
+archive. The diagnostic checks the affected records and payloads without
+granting approval, replaying historical releases or changing the limits of
+the installed issuer. See [withdrawal and reactivation](PUBLICATION.md#withdraw-a-release).
 
 With selection checking enabled, the receipt includes the file count, byte
 count and evidence digest under `handoff`. The limit is 300,000 selected files

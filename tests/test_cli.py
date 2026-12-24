@@ -16,6 +16,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from publication_fixture import withdrawn_report
 from tools.distribution import discovery_export, validate_profiles, validate_texts
 from tools.index import comparison, install_target, main, parser, text_or_add
 from tools.licensing_framework import AttributeDefinition, KnowledgeSnapshot
@@ -35,6 +36,7 @@ def command(*args, root=ROOT):
 class ToolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.withdrawn = withdrawn_report(ROOT) is not None
         # These four discovery tests use one fixed checkout. Only the recorded
         # SCES counts are constant. Recompute coverage for every in-memory edit
         # and restore the edited profiles and rows before the next test.
@@ -351,11 +353,25 @@ class ToolTests(unittest.TestCase):
         first = command("export")
         second = command("export")
         self.assertEqual(first.returncode, 0, first.stderr.decode())
+        self.assertEqual(second.returncode, 0, second.stderr.decode())
         self.assertEqual(first.stdout, second.stdout)
-        self.assertEqual(json.loads(first.stdout)["status"], "development-discovery")
+        discovery = json.loads(first.stdout)
+        self.assertEqual(discovery["status"], "development-discovery")
         rejected = command("export", "--qualified")
         self.assertEqual(rejected.returncode, 1)
-        self.assertIn(b"no active SCES-qualified release", rejected.stderr)
+        self.assertEqual(rejected.stdout, b"")
+        if self.withdrawn:
+            assessment = discovery["coverage"]["assessment"]
+            self.assertEqual(assessment["catalog"]["accepted_entities"], 0)
+            self.assertEqual(assessment["qualification"]["selected_claims"], 0)
+            self.assertEqual(assessment["qualification"]["status"], "development")
+            # Without a pinned policy the retained identities cannot be
+            # treated as a checked withdrawal, even with complete advisories.
+            self.assertEqual(rejected.stderr,
+                             b"license-index: canonical identities require an active SCES qualification "
+                             b"or a checked withdrawal\n")
+        else:
+            self.assertIn(b"no active SCES-qualified release", rejected.stderr)
 
     def test_review_plan_is_deterministic_and_keeps_uncertainty(self):
         first = self.json_output("review-plan", "MIT")
@@ -436,6 +452,16 @@ class ToolTests(unittest.TestCase):
                 self.assertEqual(rejected.returncode, 1)
                 self.assertIn(b"requires --policy", rejected.stderr)
                 self.assertFalse(archive.exists())
+                return
+            if self.withdrawn:
+                for path, flags in ((archive, ()), (duplicate, ("--policy", folder))):
+                    with self.subTest(flags=flags):
+                        rejected = command("bundle", path, "--json", *flags)
+                        self.assertEqual(rejected.returncode, 1)
+                        self.assertEqual(rejected.stdout, b"")
+                        self.assertEqual(json.loads(rejected.stderr),
+                                         {"error": "cannot bundle a withdrawn licensing catalog"})
+                        self.assertFalse(path.exists())
                 return
             for path in (archive, duplicate):
                 result = command("bundle", path)

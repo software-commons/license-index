@@ -229,6 +229,8 @@ class ReviewStreamTests(TestCase):
         valid = header + b"sces/records/one.json\0"
         self.assertEqual(stream._inventory(BytesIO(valid), set()), 1)
         for bad in (valid[:-1], valid * 2, valid + valid.replace(b"one", b"ONE"),
+                    header + b"sces/Publication.json\0", header + b"sces/Advisories/one.json\0",
+                    header + b"sces/Releases/one/qualification.json\0",
                     valid.replace(b"100644", b"120000"), header + b"sces/../out\0"):
             with self.subTest(bad=bad), self.assertRaises(DataError):
                 stream._inventory(BytesIO(bad), set())

@@ -1,4 +1,4 @@
-"""Read the active evidence graph from the local preflight spool. No approval path."""
+"""Read publication transitions and active graphs from the verified spool. No approval path."""
 
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -33,6 +33,8 @@ class _GraphBudget:
 
 
 def frozen_source_id(root, candidate):
+    if not review._selection_tree(root, candidate):
+        return None
     raw = review._git(root, "cat-file", "blob", candidate + ":sces/publication.json",
                       limit=review._MAX_EVIDENCE)
     commit = decode(raw)["source_commit"]
@@ -42,6 +44,8 @@ def frozen_source_id(root, candidate):
 
 def frozen_source(root, candidate):
     commit = frozen_source_id(root, candidate)
+    if commit is None:
+        return None
     review._git(root, "merge-base", "--is-ancestor", commit, candidate)
     # A clean Git merge can drop a predicate even when the policy digest
     # survives. Reject that before spooling the registry. The full graph
@@ -204,41 +208,145 @@ def _check_reviews(graph, summaries, fields):
     require(count == len(summaries), "extra verification summary")
 
 
+def _withdrawals(base, current, inherited, new, *, inactive):
+    """Check every bundle on either side of inactivity, or just new advice while active."""
+    groups = review._archive_members(inherited)
+    paths = {review._archived_report_path(advice)[1] for advice in new}
+    require(paths <= groups.keys(), "new withdrawal must identify an inherited release")
+    chains, staged = {}, set()
+    for path in sorted(groups if inactive else paths):
+        members = groups[path]
+        require(path in members, "incomplete archived release bundle")
+        slug = path.split("/")[2]
+        require(review._SLUG.fullmatch(slug) and path == f"sces/releases/{slug}/qualification.json",
+                "invalid archived report path")
+        advice = f"sces/advisories/{slug}.json"
+        require(advice in current.paths, "inactive publication retains a qualification without a withdrawal advisory")
+        parts = review._claim_files(path, members)
+        report = decode(base.read(path, 64 * 1024**2))
+        review._qualification_identity(report, slug, inherited=True)
+        require(isinstance(report["dataset"], str) and review._SLUG.fullmatch(report["dataset"]),
+                "invalid archived dataset")
+        _archived_payload(base, report, parts)
+        advisory = decode(current.read(advice, review._MAX_EVIDENCE))
+        require(isinstance(advisory, dict) and advisory.keys() == {"report", "affected", "reason", "recorded"}
+                and isinstance(advisory["affected"], list), "invalid withdrawal advisory")
+        review._check_withdrawal(advisory, path, base.digest(path), report)
+        for ref in advisory["affected"]:
+            identity = review._key(ref, "claim")
+            record = review._record_path(identity)
+            require(ref.keys() == {"kind", "id", "revision"} and record in current.paths and
+                    review._key(decode(current[record]), "claim") == identity,
+                    "withdrawal names a missing or invalid claim")
+            if advice in new:
+                staged.add(record)
+        if advice in new:
+            staged.update({advice, *members})
+        if inactive:
+            digests, predecessors = chains.setdefault(report["dataset"], ({}, {}))
+            digests[path] = base.digest(path)
+            if "previous_report" in report:
+                prior = report["previous_report"]
+                require(isinstance(prior, dict) and prior.keys() == {"path", "sha256"}
+                        and isinstance(prior["path"], str) and prior["path"] in groups,
+                        "invalid archived predecessor")
+                predecessors[path] = prior["path"], prior["sha256"]
+    tips = {dataset: review._withdrawn_tip(*chain) for dataset, chain in chains.items()}
+    return staged, tips
+
+
+def _withdrawn_tip_files(current, groups, tip):
+    # Re-read just the verified advisory from the spool, avoiding retention of
+    # every historic affected list while discovering the actual tip.
+    advice = f"sces/advisories/{tip.split('/')[2]}.json"
+    advisory = decode(current.read(advice, review._MAX_EVIDENCE))
+    records = {review._record_path(review._key(ref, "claim")) for ref in advisory["affected"]}
+    return {advice, *groups[tip], *records}
+
+
+def _selected_claims(selection, report):
+    selected = [review._key(row, "claim") for row in selection["claims"]]
+    require(selected and len({item[:2] for item in selected}) == len(selected)
+            and sorted(selected) == [review._key(row, "claim") for row in report["claims"]],
+            "inconsistent selected claims")
+    return selected
+
+
 def _check_history(base, current, selection):
     # Retain the exact historical bytes even if replacement descriptors are
     # internally consistent. Only a new active bundle may add release files.
     inherited = {k: v for k, v in base.paths.items() if k != review._SELECTION}
     require(all(current.paths.get(k) == oid for k, oid in inherited.items()),
             "inherited SCES release or advisory changed")
-    require(not any(k.startswith("sces/advisories/") and k not in inherited for k in current.paths),
-            "new withdrawals require separate review capture")
     require(all(review._archived_report_path(k)[1] in inherited for k in inherited
                 if k.startswith("sces/advisories/")), "advisory lacks an archived report")
-    stem = f"sces/releases/{selection['release']}/"
+    new = {k for k in current.paths if k.startswith("sces/advisories/") and k not in inherited}
     additions = {k for k in current.paths if k.startswith("sces/releases/") and k not in inherited}
-    require(all(k.startswith(stem) for k in additions)
-            and not (additions and any(k.startswith(stem) for k in inherited)),
-            "unexpected SCES release additions")
+    if selection is None:
+        require(not additions, "inactive candidate introduces release files")
+    else:
+        stem = f"sces/releases/{selection['release']}/"
+        require(all(k.startswith(stem) for k in additions)
+                and not (additions and any(k.startswith(stem) for k in inherited)),
+                "unexpected SCES release additions")
+    staged = set()
     if review._SELECTION in base.paths:
         raw = base.read(review._SELECTION, review._MAX_EVIDENCE)
         previous = decode(raw)
         slug = previous["release"]
-        require(review._SLUG.fullmatch(slug), "invalid base selection")
-        require(selection["dataset"] == previous["dataset"], "different base dataset")
+        require(isinstance(slug, str) and review._SLUG.fullmatch(slug), "invalid base selection")
         path = f"sces/releases/{slug}/qualification.json"
         require(path in inherited, "missing base qualification")
         report = decode(base.read(path, 64 * 1024**2))
         review._bind_base_qualification(report, previous, raw)
-        if slug == selection["release"]:
-            require(base.paths[review._SELECTION] == current.paths[review._SELECTION],
-                    "changed existing release selection")
-        else:
-            require(additions and selection.get("previous_report") ==
-                    {"path": path, "sha256": base.digest(path)}, "wrong active predecessor")
+        require(("previous_report" in report) == ("previous_report" in previous)
+                and report.get("previous_report") == previous.get("previous_report"),
+                "inconsistent base predecessor")
+        active_advice = f"sces/advisories/{slug}.json"
+        require(active_advice not in inherited, "base selection is already withdrawn")
+        if selection is not None:
+            require(selection["dataset"] == previous["dataset"], "different base dataset")
+            if slug == selection["release"]:
+                require(base.paths[review._SELECTION] == current.paths[review._SELECTION],
+                        "changed existing release selection")
+            else:
+                require(additions and selection.get("previous_report") ==
+                        {"path": path, "sha256": base.digest(path)}, "wrong active predecessor")
+        if new or selection is None:
+            if active_advice in new:
+                _selected_claims(previous, report)
+            staged, tips = _withdrawals(base, current, inherited, new, inactive=selection is None)
+            if selection is None:
+                require(active_advice in new and tips.get(previous["dataset"]) == path,
+                        "withdrawal must advise the active dataset tip")
+            if active_advice in new:
+                # This review-only alias cannot collide with a Git path under sces/.
+                current.paths[review._BASE_SELECTION_REVIEW_PATH] = base.paths[review._SELECTION]
+                staged.add(review._BASE_SELECTION_REVIEW_PATH)
     else:
-        require(not inherited and "previous_report" not in selection,
-                "inactive history requires separate reactivation capture")
-    return len(inherited)
+        require(not new, "inactive base must have previously advised history")
+        _, tips = _withdrawals(base, current, inherited, new, inactive=True)
+        groups = review._archive_members(inherited)
+        if selection is None:
+            require(tips, "inactive review requires verified withdrawal history")
+            for tip in tips.values():
+                staged.update(_withdrawn_tip_files(current, groups, tip))
+        elif selection["dataset"] not in tips:
+            require("previous_report" not in selection, "no matching archived predecessor")
+        else:
+            tip = tips[selection["dataset"]]
+            require(selection.get("previous_report") == {"path": tip, "sha256": base.digest(tip)},
+                    "reactivation must identify the verified dataset's latest withdrawn qualification report")
+            staged.update(_withdrawn_tip_files(current, groups, tip))
+    return len(inherited), staged, sorted(new)
+
+
+def _archived_payload(base, report, paths):
+    numbered = report["policy_sha256"] == PROPOSED_PARTS_POLICY
+    require(numbered or len(paths) == 1, "legacy predecessor must have one payload")
+    ceiling = _CLAIM_PART_BYTES if numbered else _MAX_SINGLE_BYTES
+    _read_claim_artifacts(report, paths, lambda name: base.read(name, ceiling),
+                          limit_single=numbered, retain=False, charge=base.processing.charge)
 
 
 def _predecessor(base, selection, policy):
@@ -265,10 +373,7 @@ def _predecessor(base, selection, policy):
     # The first multipart successor inherits a single-file report. Check that
     # payload against the ordered claim references too, before staging it.
     _handoff(base, {path, *paths})
-    numbered = prior["policy_sha256"] == PROPOSED_PARTS_POLICY
-    ceiling = _CLAIM_PART_BYTES if numbered else _MAX_SINGLE_BYTES
-    _read_claim_artifacts(prior, paths, lambda name: base.read(name, ceiling),
-                          limit_single=numbered, retain=False, charge=base.processing.charge)
+    _archived_payload(base, prior, paths)
     return {path, *paths}
 
 
@@ -280,10 +385,31 @@ def _handoff(current, paths):
     return {path: CapturedFile(current.spool, *current.index[current.paths[path]]) for path in sorted(paths)}
 
 
+def _capacity(processing):
+    processing.charge(0)
+    return {"graph_bytes": processing.used, "graph_limit": _MAX_GRAPH_BYTES,
+            "handoff_files_limit": _MAX_HANDOFF_FILES, "handoff_bytes_limit": _MAX_HANDOFF_BYTES,
+            "single_limit": _MAX_SINGLE_BYTES, "numbered_limit": _CLAIM_PART_BYTES}
+
+
 def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     processing = _GraphBudget()
     base = _Files(spool, index, trees["base"], processing)
     current = _Files(spool, index, trees["candidate"], processing)
+    require(review._ADOPTION in current.paths, "missing SCES adoption manifest")
+    adoption = decode(current[review._ADOPTION])
+    policy = PROPOSED_PARTS_POLICY if proposed_parts else POLICY_DIGEST
+    require(adoption["repository"] == REPOSITORY and adoption["mode"] == "index"
+            and adoption["policy"] == "SCES-1.0" and adoption["policy_sha256"] == policy,
+            "foreign or unpinned evidence")
+    if review._SELECTION not in current.paths:
+        require(source is None and not proposed_parts, "withdrawal requires the installed policy")
+        retained, withdrawn, new = _check_history(base, current, None)
+        evidence = _handoff(current, withdrawn | {review._ADOPTION})
+        return {"release": None, "source": None, "selected": 0, "reviewed": 0,
+                "policy_sha256": policy, "proposed_parts": False, "claim_files": 0,
+                "records": 0, "artifacts": 0, "retained_files": retained, "withdrawals": new,
+                "capacity_v1": _capacity(processing), "input_bytes": 0, "inputs_sha256": None}, evidence
     frozen = _Files(spool, index, trees["frozen"], processing)
     raw = current.read(review._SELECTION, review._MAX_EVIDENCE)
     selection = decode(raw)
@@ -291,15 +417,9 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     require(review._SLUG.fullmatch(slug) and selection["source_commit"] == source,
             "selection or frozen source changed")
     require(f"sces/advisories/{slug}.json" not in current.paths, "active release withdrawn")
-    retained = _check_history(base, current, selection)
-    require(review._ADOPTION in current.paths
-            and current.paths[review._ADOPTION] == frozen.paths.get(review._ADOPTION),
+    retained, withdrawn, new = _check_history(base, current, selection)
+    require(current.paths[review._ADOPTION] == frozen.paths.get(review._ADOPTION),
             "SCES adoption manifest differs from frozen source")
-    adoption = decode(current[review._ADOPTION])
-    policy = PROPOSED_PARTS_POLICY if proposed_parts else POLICY_DIGEST
-    require(adoption["repository"] == REPOSITORY and adoption["mode"] == "index"
-            and adoption["policy"] == "SCES-1.0" and adoption["policy_sha256"] == policy,
-            "foreign or unpinned evidence")
     stem = f"sces/releases/{slug}/"
     report = decode(current.read(stem + "qualification.json", 64 * 1024**2))
     if proposed_parts:
@@ -313,13 +433,10 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
             and report.get("previous_report") == selection.get("previous_report"),
             "inconsistent predecessor")
     history = _predecessor(base, selection, policy) if "previous_report" in selection else set()
-    selected = [review._key(row, "claim") for row in selection["claims"]]
-    require(selected and len({item[:2] for item in selected}) == len(selected)
-            and sorted(selected) == [review._key(row, "claim") for row in report["claims"]],
-            "inconsistent selected claims")
+    selected = _selected_claims(selection, report)
     claims = _claim_paths(slug, len(report["artifacts"]))
     metadata = {review._SELECTION, stem + "qualification.json", *claims}
-    fixed = metadata | history | {review._ADOPTION}
+    fixed = metadata | history | withdrawn | {review._ADOPTION}
     _handoff(current, fixed)
     reverse = {}
     now = datetime.now(timezone.utc)
@@ -349,12 +466,9 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
         require(graph.used == original.used and graph.artifacts == original.artifacts,
                 "selected graph differs from frozen source")
     input_bytes = sum(index[current.paths[path]][1] for path in inputs)
-    processing.charge(0)
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
             "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
             "records": len(graph.used), "artifacts": len(graph.artifacts), "retained_files": retained,
-            "capacity_v1": {"graph_bytes": processing.used, "graph_limit": _MAX_GRAPH_BYTES,
-                            "handoff_files_limit": _MAX_HANDOFF_FILES, "handoff_bytes_limit": _MAX_HANDOFF_BYTES,
-                            "single_limit": _MAX_SINGLE_BYTES, "numbered_limit": _CLAIM_PART_BYTES},
+            **({"withdrawals": new} if new else {}), "capacity_v1": _capacity(processing),
             "input_bytes": input_bytes,
             "inputs_sha256": report["inputs_sha256"]}, evidence
