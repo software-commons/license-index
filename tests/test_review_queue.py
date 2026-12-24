@@ -96,7 +96,7 @@ class AdmissionObservationTests(unittest.TestCase):
         self.api = FixtureGitHub()
         self.api.get_pull = Mock(return_value=PULL)
         rows = self.api.responses
-        self.endpoint = f"{ROOT}/actions/runs?event=pull_request&head_sha={PULL.head}&per_page=100"
+        self.endpoint = f"{ROOT}/actions/runs?event=pull_request&branch=candidate&head_sha={PULL.head}&per_page=100"
         rows[self.endpoint] = rows.pop(RUN_LIST)
         request = {"number": PULL.number,
                    "head": {"sha": PULL.head, "ref": "candidate", "repo": REPOSITORY_DATA},
@@ -119,6 +119,21 @@ class AdmissionObservationTests(unittest.TestCase):
         self.assertEqual(observed["workflows"][DOMAIN_PATH]["run_attempt"], 2)
         self.assertEqual(observed["workflows"][SCES_PATH]["jobs"]["Evidence / SCES validation"]["job_id"], 301)
         self.assertEqual(self.api.calls.count(self.endpoint), 2)
+
+    def test_shared_commit_scopes_both_reads_and_refuses_mixed_results(self):
+        foreign = deepcopy(self.runs[0])
+        foreign.update(id=913, head_branch="other", run_number=6, check_suite_id=914)
+        foreign["pull_requests"][0]["number"] += 1
+        foreign["pull_requests"][0]["head"]["ref"] = "other"
+        shared = _rows("workflow_runs", [foreign, *self.runs])
+        self.api.responses[self.endpoint.replace("&branch=candidate", "")] = shared
+
+        self.assertEqual(self.observe()["workflows"][DOMAIN_PATH]["id"], 11)
+        self.assertEqual(self.api.calls.count(self.endpoint), 2)
+        self.api.calls.clear()
+        self.api.later[self.endpoint] = shared
+        with self.assertRaises(SnapshotError):
+            self.observe()
 
     def test_rejects_stale_and_mixed_evidence(self):
         for mutation in ("base", "head", "number", "attempt", "app", "event", "changed"):

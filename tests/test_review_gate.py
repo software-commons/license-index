@@ -569,10 +569,12 @@ class ReviewGateTests(unittest.TestCase):
                               for name, raw in sorted(files.items()))
             return f"{label} 0 {sha256(entries.encode()).hexdigest()}"
 
-        def result(echo, inspected, label="history-proof"):
+        def result(echo, inspected, label="history-proof", *, inner_only=False):
             events = make_trace(token, verdict={**other_digests, **echo}, evidence=evidence).splitlines()
             outputs = [proof("policy-proof", policies)]
-            if inspected is not None:
+            if inner_only:
+                outputs.append(f"{label} 0 {sha256(token.encode() + inspected).hexdigest()}")
+            elif inspected is not None:
                 outputs.append(proof(label, {history_name: inspected}))
             events.insert(-2, json.dumps({"type": "item.completed", "item": {
                 "type": "command_execution", "status": "completed", "exit_code": 0,
@@ -584,6 +586,8 @@ class ReviewGateTests(unittest.TestCase):
 
         execution, approved = result(history_digest, history)
         self.assertEqual((execution, approved["decision"]), (EXECUTION, "approve"))
+        with self.assertRaisesRegex(DataError, "lacks.*histor"):
+            result(history_digest, history, inner_only=True)
         for echo in ({}, {"review_history_sha256": "3" * 64}):
             with self.subTest(echo=echo), self.assertRaisesRegex(DataError, "does not bind"):
                 result(echo, history)

@@ -174,14 +174,16 @@ def capture_admission_observation(github, pull, *, actions_app_id):
     """Bind both current PR workflows and their individual jobs to the exact head and base."""
     _require(isinstance(pull, PullSnapshot) and _positive_id(actions_app_id), "Invalid admission identity")
     _require(github.get_pull(pull.number) == pull, "Pull changed before admission CI collection")
-    query = urlencode({"event": "pull_request", "head_sha": pull.head, "per_page": 100})
-    listing = f"{_REPO_PATH}/actions/runs?{query}"
+
     def observe():
         data = github._get_json(f"{_REPO_PATH}/pulls/{pull.number}")
         head = data.get("head") if isinstance(data, dict) else None
         branch = head.get("ref") if isinstance(head, dict) else None
         _require(isinstance(branch, str) and branch and head.get("sha") == pull.head,
                  "Invalid pull request head during admission CI collection")
+        # Multiple PR branches may point at one commit. Still verify every returned run.
+        query = urlencode({"event": "pull_request", "branch": branch, "head_sha": pull.head, "per_page": 100})
+        listing = f"{_REPO_PATH}/actions/runs?{query}"
         return branch, _selected_runs(github, listing, pull, branch, pull.head, admission=True)
 
     branch, runs = observe()
