@@ -14,3 +14,7 @@ complete patch in both reviews. Verify that a patch exactly at the limit
 is accepted and that one extra byte stops capture. This small trial checks
 delivery and enforcement. Measure capacity on the full integration input
 separately, including the historical coverage archive and selected claims.
+
+## Incident wrapper qualification
+
+This isolated change exercises admission and final queue review for the PR 159 incident wrapper. A successful trial grants no production or publication authority.
