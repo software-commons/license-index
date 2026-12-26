@@ -10,7 +10,9 @@ from commons_engine.algorithms import dependency_order
 
 from .atomic_file import write_license
 from .distribution import bundle_members, validate_build_destination, validate_discovery, write_bundle
-from .knowledge import ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, finding_claims
+from .knowledge import (
+    ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, finding_claims, load_knowledge,
+)
 from .licensing_framework import ATTRIBUTE_STATES, _exact_claim_ref
 from .qualification import _exact_file
 from .records import Catalog, DataError, SCHEMA_ROOT, decode, require
@@ -224,9 +226,25 @@ def product_bytes(members, report_raw):
     return package_bytes(document, payload), identity
 
 
+def _replay(engine, payload):
+    with observation_catalog(engine, payload) as (_, _, document):
+        return engine, payload, document
+
+
 def open_product(path, *, sha256=None):
-    """Bind adapter inputs to the same product as the Engine view, without elevation."""
+    """Replay claim bindings and return the same checked bytes, without elevation."""
+    return _replay(*Engine.open_product(path, sha256=sha256))
+
+
+def open_interpreter(path, *, sha256=None):
+    """Use the scoped reader for this Index, preserving the generic contract for other domains."""
     engine, payload = Engine.open_product(path, sha256=sha256)
+    if engine.identity["dataset"] == "license-index" or engine.identity["schema"] == SCHEMA:
+        _replay(engine, payload)
+    return engine
+
+
+def _checked_document(engine, payload):
     identity = engine.identity
     require(identity["dataset"] == "license-index" and identity["schema"] == SCHEMA
             and identity["schema_edition"] == "1.0.0", "incompatible License Index observation schema")
@@ -239,12 +257,14 @@ def open_product(path, *, sha256=None):
             require(raw == _exact_file(SCHEMA_ROOT / member), f"adapter schema differs: {name}")
     document = encode(projection(payload))
     require(identity["sha256"] == digest(document), "common view does not match the scoped observations")
-    return engine, payload, document
+    require("LICENSE" in payload and "catalog.json" in payload, "missing rights or discovery records")
+    return document
 
 
 @contextmanager
-def observation_catalog(payload):
-    """Materialize only inert, checked files in an isolated directory for legacy readers."""
+def observation_catalog(engine, payload):
+    """Verify one frozen package and share its scoped observations for a single operation."""
+    document = _checked_document(engine, payload)
     with TemporaryDirectory(prefix="license-observations-") as folder:
         root = Path(folder).resolve()
         for name, data in payload.items():
@@ -257,7 +277,9 @@ def observation_catalog(payload):
                 stream.write(data)
         catalog = Catalog(root)
         validate_discovery(catalog)
-        yield catalog
+        # A projector can recompute both the common view and sibling checksums.
+        # Replay the recorded claims and bindings before returning any result.
+        yield catalog, load_knowledge(catalog, None), document
 
 
 def build(catalog, output, *, policy, development=None):

@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from commons_engine import Engine, digest, encode, package_bytes, parse
 from tools import product
@@ -90,14 +91,19 @@ class ProjectionTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "observations.zip"
             path.write_bytes(archive)
-            engine, payload, canonical = product.open_product(path, sha256=digest(encode(doc)))
+            engine, payload = Engine.open_product(path, sha256=digest(encode(doc)))
             self.assertEqual(engine.describe()["records"], 1)
             self.assertEqual(files, payload)
-            self.assertEqual(canonical, encode(doc))
+            # The small structural fixture intentionally lacks the governed source
+            # catalog. Even a matching digest cannot substitute for domain replay.
+            for reader in (product.open_product, product.open_interpreter):
+                with self.assertRaisesRegex(DataError, "missing rights or discovery records"):
+                    reader(path, sha256=digest(encode(doc)))
             doc["records"][0]["facts"]["state.open"]["value"] = ["permit"]
             path.write_bytes(package_bytes(doc, files))
-            with self.assertRaisesRegex(DataError, "common view"):
-                product.open_product(path)
+            for reader in (product.open_product, product.open_interpreter):
+                with self.assertRaisesRegex(DataError, "common view"):
+                    reader(path)
 
     def test_mapping_and_transitive_premises_can_veto_an_assessment(self):
         doc = product.projection(example())
@@ -118,6 +124,20 @@ class ProjectionTests(unittest.TestCase):
                 self.assertIn(key, answer["trace"][0]["evidence"])
                 compared = engine.run("compare", left="example", right="example")
                 self.assertIsNone(compared["value"]["state.absent"]["equal"])
+
+    def test_rehashed_license_view_cannot_skip_scoped_replay(self):
+        files = {**example(), "catalog.json": b"{}", "LICENSE": b"sample"}
+        document = product.projection(files)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "observations.zip"
+            path.write_bytes(package_bytes(document, files))
+            for reader in (product.open_product, product.open_interpreter):
+                with self.subTest(reader=reader.__name__), patch.object(product, "Catalog") as catalog, \
+                        patch.object(product, "validate_discovery"), \
+                        patch.object(product, "load_knowledge", side_effect=DataError("invalid scoped findings")) as replay:
+                    with self.assertRaisesRegex(DataError, "invalid scoped findings"):
+                        reader(path)
+                    replay.assert_called_once_with(catalog.return_value, None)
 
     def test_missing_or_stale_mapping_cannot_be_replaced_by_the_source(self):
         for mapping in (None, ref("mapping", 2), ref("outside", 7), ref("fixture-open"), ref("fixture-explicit")):

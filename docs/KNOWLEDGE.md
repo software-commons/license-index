@@ -17,6 +17,19 @@ The original SCIRS and SCES adoptions remain part of their respective histories.
 
 ## What an offline reader receives
 
+Choose the verification appropriate to the question. For a frozen edition, compare the software and ZIP checksums with an independent trusted inventory. Supply the expected canonical document digest from that inventory. A digest supplied only by the archive cannot establish its origin.
+
+```python
+from license_index.product import open_product
+
+reader, files, document = open_product("knowledge.zip", sha256=expected_document_sha256)
+result = reader.run("lookup", id="MIT")
+```
+
+The adapter checks the common view and reconstructs the scoped observations from the attached claims and reviewed mappings, including for unpinned packages. It validates the accompanying discovery and clause records in an isolated directory. This detects a changed state even if someone recalculates the projection and all sibling checksums. The standalone Commons Engine reader checks the common contract and attachment integrity. It cannot independently verify an Index's specific claim semantics. Neither reader can grant approval to a development package.
+
+Treat an exception link as a pointer to an identity. A target can have several crosswalks, including separate `-only` and `-or-later` identifiers. Check the exact base license expression, activity and conditions in the supporting evidence before applying an exception. Sharing an identifier or alias does not transfer scope.
+
 Start with `knowledge.json` in the ZIP. It names every attachment by relative path and SHA-256, declares required capabilities and supplies schema, operation definitions, coverage limits, records and evidence. Use `Engine.open_product` for checked bytes. Consume the canonical IDs in `records` as opaque strings. Resolve a unique crosswalk or label when available. Ambiguous or unknown identities fail. Preserve the identities, per-operation digest, input digest, cited entries, explicit unknowns and status returned with each answer.
 
 `selection/qualification.json` is a copy of the selection report. It lists exact claim IDs and revisions. Join an evidence entry's `sces:claim/ID` and revision to `licensing/selected-claims-v1.json` and the corresponding SCES source records at the frozen source. Consult the verification, conditions, permitted representation, scopes and dependencies before use. The complete qualification ledger stays in Git. The common view summarizes the observations in `licensing/qualified-snapshot-v1.json`. Its manifest binds the original definitions, clauses, mappings, claims and entities. Discovery leads in `catalog.json` remain provisional.
