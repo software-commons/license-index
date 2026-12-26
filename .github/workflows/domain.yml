@@ -234,7 +234,7 @@ jobs:
             for replica in first second; do
               python -I -B ../action-policy/tools/qualification/knowledge.py \
                 "$target/$replica/knowledge.zip" knowledge/cases.json --index . \
-                --report-sha256 3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20
+                --report-sha256 06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c
             done
             python -I -B -m zipfile -e "$target/first/development.zip" "$target/offline"
             (

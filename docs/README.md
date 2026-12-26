@@ -2,6 +2,8 @@
 
 Use this page to reproduce the combination checked in [License Index #168](https://github.com/software-commons/license-index/pull/168) and [License Tools #1](https://github.com/software-commons/license-tools/pull/1). It records development results for `0.2.107-rc1`. The proposed selection and its interpretation have no publication or recommendation approval.
 
+For the RC2 development selection, follow the [current build instructions](../README.md#development). The hashes and commands below apply only to the archived RC1 combination.
+
 ## Choose a starting point
 
 | Goal | Instructions |
@@ -12,7 +14,7 @@ Use this page to reproduce the combination checked in [License Index #168](https
 | Add or correct a finding | [Research status](RESEARCH_STATUS.md), [qualification](PROFILE_QUALIFICATION.md) and [maintenance](MAINTENANCE.md) |
 | Reproduce a historical release | [Retained cutoff](CODEX_GATE.md#replaying-the-retained-cutoff) and [publication procedure](PUBLICATION.md) |
 
-## Reproduce the tested combination
+## Reproduce the historical RC1 combination
 
 Use these exact Git objects. Retain the full Index history when checking evidence. The consumer can read the resulting data ZIP offline. The [application dependency file](https://github.com/software-commons/license-tools/blob/37fc0ac426e8713ab2a019aa8c43dd61afa7523c/docs/revisions.json) pins the interpreter and adapter. This page records the corresponding application revision to make replay possible without consulting a moving branch.
 

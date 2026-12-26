@@ -1,6 +1,8 @@
 # Research status
 
-The [candidate qualification report](../sces/releases/adaptive-license-index-0-2-107-rc1/qualification.json) covers 38,183 selected claims. The [coverage ledger](../registry/coverage/current.json) distinguishes retained records from active findings. The inventory covers 543 editions and 33 questions per edition. Some of the 17,919 assessments are conditional or unresolved. Silence alone establishes no permission or prohibition.
+The [candidate qualification report](../sces/releases/adaptive-license-index-0-2-107-rc2/qualification.json) covers 38,183 selected claims. The [coverage ledger](../registry/coverage/current.json) distinguishes retained records from active findings. The inventory covers 543 editions and 33 questions per edition. Some of the 17,919 assessments are conditional or unresolved. Silence alone establishes no permission or prohibition.
+
+The December 26 review covers 88 controlled findings. It replaces 86 selected revisions and two premises. Other evidence retains its original dates. The project accepted bounded internal risk for ten identified units using two dated searches of project records. External rights remain uncertain. Stop affected use if an adverse claim arises or if wording, provenance, terms or authority change.
 
 The candidate links directly to the protected 0.2.71 selection. Its 25 clauses and 34 composition rules support bounded drafts. Users must still confirm applicability, ownership and reuse conditions. The following historical counts describe earlier checkpoints. Protected integration and public release remain pending.
 
@@ -8,7 +10,7 @@ The RC1 discovery census includes 841 candidates. The 740 licenses and 86 except
 
 ### Reading the v23 selection
 
-The RC1 scope retains an earlier checkpoint at which eight v23 composition and coverage findings were pending. The [RC1 selection](../sces/publication.json) includes three clause composition claims, four rule composition claims and one [coverage statement meaning](../sces/records/claim/original-minimal-v23-full-coverage-statement-meaning--1.json).
+The RC1 scope retains an earlier checkpoint at which eight v23 composition and coverage findings were pending. The [RC1 selection](https://github.com/software-commons/license-index/blob/99ef059ae2386b04b1a03aecea61007ea4bcc51a/sces/publication.json) includes three clause composition claims, four rule composition claims and one [coverage statement meaning](../sces/records/claim/original-minimal-v23-full-coverage-statement-meaning--1.json).
 
 Three of the rules use the v23 profile key. The fourth, the [whole-package rule](../licensing/clauses/rules/original-distribution-v2-whole-package.json), uses the distribution profile key and lists the v23 grant, risk and coverage clauses in order. The selection does not grant authority to use a draft for a particular work. The applicable evidence, rights and confirmation requirements still apply.
 

@@ -1,6 +1,7 @@
 """Exercise the applicability boundaries of the edition-specific reading aids."""
 
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import unittest
 
@@ -31,8 +32,10 @@ class GuidanceTests(unittest.TestCase):
     def test_frozen_references_and_actual_scope(self):
         # A historical integrity check, independent of the currently active selection.
         sces = Path(__file__).resolve().parents[1] / "sces"
-        report = sces / "releases/adaptive-license-index-0-2-107-rc1/qualification.json"
-        selected = {r["id"]: r["revision"] for r in parse(report.read_bytes())["claims"]}
+        report = sces / "releases/adaptive-license-index-0-2-107-rc2/qualification.json"
+        raw = report.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), "06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c")
+        selected = {r["id"]: r["revision"] for r in parse(raw)["claims"]}
         for rule in guidance_bindings(RULES):
             key = rule["id"]
             with self.subTest(key=key):

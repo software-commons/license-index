@@ -8,7 +8,7 @@
 | Current SCES reader | [71bd4a3e](https://github.com/software-commons/.github/tree/71bd4a3e651253ede1e4506e4db6781043ff4837), bundle `94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d` |
 | Common interpreter | [1.2.0 at 952e8911](https://github.com/software-commons/commons-engine/tree/952e8911911aaa45cebe2c49ef5007d22978e91f) |
 | Domain adapter | `software-commons-license-index 1.0.0.dev6`, Python 3.11+ |
-| Proposed selection | `0.2.107-rc1`, source `95f35b16457f7a526da9a2d4df0488fc74ceeaa2`, report SHA-256 `3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20` |
+| Proposed selection | `0.2.107-rc2`, source `39ede20c12c5fc0c1ea915471788493593bf990f`, report SHA-256 `06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c` |
 | Common schema and rules | `software-commons/license-observations` 1.0.0 and [operations 1.0.0](../tools/operations-v1.json) |
 | Interpretation policy | [Version 1.2.0](../tools/interpretation-v1.json), SHA-256 `5a2287d856091d898b2193f158c0c81937d2a09557b3dfd826a4facc72ebcd21` |
 | Expected common cases | [28 cases](../knowledge/cases.json), canonical SHA-256 `29713d0614625f126ec09ee019d4bdfbda5fe729ef70966bdede17c9a076f571` |

@@ -2,7 +2,7 @@
 
 License Index supplies versioned observations, license text references, questions, relationships and composition constraints. [License Tools](https://github.com/software-commons/license-tools) provides search, comparison, adaptive selection, drafting and installation. [Commons Engine](https://github.com/software-commons/commons-engine) reads the common dataset using only Python.
 
-**Development candidate.** The selected inputs for `0.2.107-rc1` cover 825 entities, including 543 active license editions. The 33 questions yield 17,919 assessed cells. A recorded finding can be unresolved, conditional or silent. Neither a catalog entry nor a text match establishes a right to use a work. See [research status](docs/RESEARCH_STATUS.md) for the evidence boundary.
+**Development candidate.** The selected inputs for `0.2.107-rc2` cover 825 entities, including 543 active license editions. The 33 questions yield 17,919 assessed cells. A recorded finding can be unresolved, conditional or silent. Neither a catalog entry nor a text match establishes a right to use a work. See [research status](docs/RESEARCH_STATUS.md) for the evidence boundary.
 
 ## Use an existing dataset
 
@@ -49,7 +49,7 @@ Use a clean checkout and a fresh output directory. These commands evaluate the p
 
 ```sh
 python -I -B tools/run_isolated.py index knowledge ../knowledge.zip --policy ../policy --also-development ../development.zip
-python -I -B ../action-policy/tools/qualification/knowledge.py ../knowledge.zip knowledge/cases.json --index . --report-sha256 3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20
+python -I -B ../action-policy/tools/qualification/knowledge.py ../knowledge.zip knowledge/cases.json --index . --report-sha256 06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c
 ```
 
 `development.zip` includes maintenance code and needs Commons Engine. `knowledge.zip` contains data only. Both remain development artifacts. The [release procedure](docs/PUBLICATION.md) requires separate history, source, rights, staging, independent review and authorization checks. A local build does not issue a release or refresh an expired observation.
