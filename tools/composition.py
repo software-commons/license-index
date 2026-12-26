@@ -6,9 +6,12 @@ import math
 import re
 from typing import Mapping, Sequence
 
+from commons_engine.algorithms import active as matches_conditions
+
 from .clause_library import ClauseLibrary, _plain
 from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, DEFAULT_DECISION_LABELS
 from .records import DataError, encode
+from .vocabulary import POLICY
 
 
 class GenerationError(DataError):
@@ -27,66 +30,61 @@ def _summary_inline(value):
 
 
 _ALIASES = {"restrict": "prohibit", "omit": "explicit_absence", "skip": "no_preference"}
-_CATEGORY_CHOICES = {"specify", "no_preference", "explicit_absence"}
+CATEGORY_CHOICES = {"specify", "no_preference", "explicit_absence"}
 
 
-def _check(condition, message):
+def require_generation(condition, message):
     if not condition:
         raise GenerationError(message)
 
 
-def _normalize(value):
+def normalize_decision(value):
     return _ALIASES.get(value, value)
 
 
-def _parameter_applies(rule, choice):
+def parameter_applies(rule, choice):
     allowed = rule.get("required_when", ())
     return choice not in {"no_preference", "explicit_absence"} and (
         not allowed or choice in allowed)
 
 
-def _validate_parameter(value, rule, label, *, trusted_pattern=True):
+def validate_parameter(value, rule, label, *, trusted_pattern=True):
     kind = rule["type"]
     if kind == "string":
-        _check(isinstance(value, str) and value.strip() == value and bool(value)
+        require_generation(isinstance(value, str) and value.strip() == value and bool(value)
                and value.isprintable(),
                f"{label} needs nonempty, single-line text")
-        _check("min" not in rule or len(value) >= rule["min"],
+        require_generation("min" not in rule or len(value) >= rule["min"],
                f"{label} is shorter than the minimum length")
-        _check("max" not in rule or len(value) <= rule["max"],
+        require_generation("max" not in rule or len(value) <= rule["max"],
                f"{label} exceeds the maximum length")
         if "pattern" in rule:
-            _check(trusted_pattern,
+            require_generation(trusted_pattern,
                    f"{label} has an unverified format constraint; use --policy with the pinned SCES checkout")
-            _check(re.fullmatch(rule["pattern"], value) is not None,
+            require_generation(re.fullmatch(rule["pattern"], value) is not None,
                    f"{label} does not match the required format")
         return value
-    _check(type(value) in {int, float}
+    require_generation(type(value) in {int, float}
            and (type(value) is int or math.isfinite(value)),
            f"{label} requires a finite number")
     if kind == "integer":
-        _check(type(value) is int, f"{label} requires an integer")
-    _check("min" not in rule or value >= rule["min"],
+        require_generation(type(value) is int, f"{label} requires an integer")
+    require_generation("min" not in rule or value >= rule["min"],
            f"{label} is below the minimum")
-    _check("max" not in rule or value <= rule["max"],
+    require_generation("max" not in rule or value <= rule["max"],
            f"{label} exceeds the maximum")
     return value
 
 
-def _authority_notice(context, rule):
+def authority_notice(context, rule):
     """Surface a party mismatch without amending the attestation being confirmed."""
-    expected = {
-        "private-evaluation": "original-private-v2-evaluation-authority",
-        "private-internal": "original-private-v2-internal-authority",
-        "private-recipient-group-operations": "trial-group-operations-authority",
-    }.get(context.get("activity"))
+    policy = POLICY["partyMismatch"]
+    expected = policy["activities"].get(context.get("activity"))
     if (not expected or rule.get("id") != expected
-            or context.get("rights-holder") != "requesting-individual-owner-to-rights-held"
-            or "both organizations" not in rule.get("message", "")):
+            or context.get("rights-holder") != policy["holder"]
+            or policy["wording"] not in rule.get("message", "")):
         return ""
-    return ("You selected an individual rights holder. This confirmation refers to both organizations. "
-            "Check the offeror, the recipient organization and who has authority to grant rights. "
-            "If the statement is inaccurate or uncertain, choose 'cannot_confirm'.")
+    return policy["notice"]
 
 
 def _available_package_cores(library, context):
@@ -153,17 +151,17 @@ class Composition:
             vocabulary_qualification = snapshot.question_vocabulary_qualification
             if vocabulary_qualification == "selected-sces" and not snapshot._validated_export:
                 vocabulary_qualification = "unverified"
-            _check(question_vocabulary_qualification is None or
+            require_generation(question_vocabulary_qualification is None or
                    question_vocabulary_qualification == vocabulary_qualification,
                    "explicit question vocabulary qualification differs from snapshot")
             question_vocabulary_qualification = vocabulary_qualification
-            _check(knowledge_revision is None or knowledge_revision == snapshot.revision,
+            require_generation(knowledge_revision is None or knowledge_revision == snapshot.revision,
                    "explicit knowledge revision differs from snapshot")
             knowledge_revision = snapshot.revision
             catalog_revision = snapshot._catalog_revision
         self.definitions = tuple(definitions)
         self.by_id = {definition.id: definition for definition in self.definitions}
-        _check(len(self.by_id) == len(self.definitions) and bool(self.definitions),
+        require_generation(len(self.by_id) == len(self.definitions) and bool(self.definitions),
                "generation requires unique shared attribute definitions")
         variable_sources = {}
         for definition in self.definitions:
@@ -173,7 +171,7 @@ class Composition:
             for name in names:
                 variable = f"{definition.id}_{name}".upper()
                 source = (definition.id, name)
-                _check(variable not in variable_sources or variable_sources[variable] == source,
+                require_generation(variable not in variable_sources or variable_sources[variable] == source,
                        f"ambiguous license text variable {variable}: "
                        f"{variable_sources.get(variable)} and {source}")
                 variable_sources[variable] = source
@@ -181,9 +179,9 @@ class Composition:
         self._parameter_variable_sources = tuple(sorted(variable_sources.items()))
         # A successor selection can retain its predecessor’s frozen catalog.
         # The validated claim and entity digests still bind the active release.
-        _check(library.knowledge_revision == (catalog_revision or knowledge_revision),
+        require_generation(library.knowledge_revision == (catalog_revision or knowledge_revision),
                "clause library and attribute knowledge revisions differ")
-        _check(not library.synthetic or allow_synthetic,
+        require_generation(not library.synthetic or allow_synthetic,
                "synthetic clause library cannot be used as production knowledge")
         self.library = library
         self._validated_library_records = (
@@ -200,7 +198,7 @@ class Composition:
         if (self.question_vocabulary_qualification == "synthetic"
                 and not (allow_synthetic and self.knowledge_qualification == "synthetic")):
             self.question_vocabulary_qualification = "unverified"
-        _check(self.question_vocabulary_qualification in {
+        require_generation(self.question_vocabulary_qualification in {
             "selected-sces", "archive-observation", "synthetic", "unverified",
             "unqualified-working-tree", "frozen-source-unselected"
         }, "invalid question vocabulary qualification")
@@ -210,7 +208,7 @@ class Composition:
         self.context = self._checked_context({"material": "software"} if context is None else context)
         self.category_prompts = {} if category_prompts is None else dict(category_prompts)
         defined_categories = {item.category for item in self.definitions}
-        _check(set(self.category_prompts) <= defined_categories
+        require_generation(set(self.category_prompts) <= defined_categories
                and all(isinstance(value, str) and value.strip()
                        for value in self.category_prompts.values()),
                "invalid category question prompts")
@@ -236,13 +234,13 @@ class Composition:
         if self._snapshot is not None:
             self._snapshot.require_current_selection()
         if self.knowledge_qualification == "selected-sces":
-            _check(self._validated_inventory is not None
+            require_generation(self._validated_inventory is not None
                    and self._validated_inventory == (
                        self.library.selected_claims_digest,
                        self.library.eligible_entities_digest),
                    "clause library evidence is not from the same validated selection")
         bound = self._validated_library_records
-        _check(self.library is bound[0]
+        require_generation(self.library is bound[0]
                and self.library.clauses is bound[1]
                and self.library.rules is bound[2]
                and self.library.equivalences is bound[3]
@@ -253,7 +251,7 @@ class Composition:
 
     def _current_attestation_basis(self, rule_id):
         rule = next(row for row in self.library.rules if row["id"] == rule_id)
-        notice = _authority_notice(self.context, rule)
+        notice = authority_notice(self.context, rule)
         return sha256(encode({
             "rule_id": rule_id, "rule_sha256": rule["rule_sha256"],
             **({"authority_notice": notice} if notice else {}),
@@ -307,45 +305,22 @@ class Composition:
                 decisions[definition.id] = "explicit_absence"
         return decisions
 
-    def _structural_issues(self):
-        """Catch intent conflicts that follow from the choices themselves."""
-        decisions = self._effective_decisions()
-        recorded = self._active_answers()
+    @staticmethod
+    def intent_conflicts(decisions):
+        """Return explicit contradictions among effective choices, without inferring terms."""
         rows = []
-        patterns = (
-            ("use-commercial", "use_software", {"prohibit"}, "commercial_use",
-             {"permit", "conditional"},
-             "Commercial use is a form of use, but general use is prohibited."),
-            ("use-competing-product", "use_software", {"prohibit"},
-             "competing_product_use", {"permit", "conditional"},
-             "Use in a competing product is allowed while general use is prohibited."),
-            ("use-hosted-service", "use_software", {"prohibit"},
-             "hosted_service_use", {"permit", "conditional"},
-             "Running the software as a service is allowed while general use is prohibited."),
-            ("modify-share", "modify_software", {"prohibit"},
-             "share_modifications", {"permit", "conditional"},
-             "Sharing modified versions is allowed while modification is prohibited."),
-            ("copyright-modification", "copyright_grant", {"permit"},
-             "modify_software", {"prohibit"},
-             "The combined copyright grant allows modification while modification is prohibited."),
-            ("copyright-source-sharing", "copyright_grant", {"permit"},
-             "redistribute_source", {"prohibit"},
-             "The combined copyright grant allows distribution while source sharing is prohibited."),
-            ("copyright-binary-sharing", "copyright_grant", {"permit"},
-             "redistribute_binary", {"prohibit"},
-             "The combined copyright grant allows distribution while binary sharing is prohibited."),
-            ("binary-source", "redistribute_binary", {"prohibit"},
-             "source_disclosure", {"require", "conditional"},
-             "Source disclosure is required for binary sharing while binary sharing is prohibited."),
-            ("termination-reinstatement", "termination_for_breach", {"explicit_absence"},
-             "reinstatement_after_cure", {"permit", "require", "conditional"},
-             "Reinstatement is requested but termination is deliberately omitted."),
-        )
-        for identifier, left, left_states, right, right_states, message in patterns:
-            if decisions.get(left) in left_states and decisions.get(right) in right_states:
-                rows.append({"id": identifier, "kind": "contradiction",
-                             "message": message, "question_ids": [left, right],
+        for rule in POLICY["contradictions"]:
+            terms = {term["attribute"]: term["states"] for term in rule["terms"]}
+            if matches_conditions(terms, {}, decisions):
+                rows.append({"id": rule["id"], "kind": "contradiction",
+                             "message": rule["message"], "question_ids": list(terms),
                              "qualification": "structural-logic"})
+        return rows
+
+    def _structural_issues(self):
+        """Also detect earlier decisions suspended by a revised prerequisite."""
+        rows = self.intent_conflicts(self._effective_decisions())
+        recorded = self._active_answers()
         effective = set(self._active_records())
         for identifier in sorted(recorded.keys() - effective):
             # A skipped follow-up has no operative term to contradict its
@@ -362,6 +337,11 @@ class Composition:
                 "qualification": "structural-logic",
             })
         return rows
+
+    @staticmethod
+    def exception_parameter(identifier, name):
+        """Recognize the structured target parameter of the generated-specification schema."""
+        return (identifier, name) == ("special_exception", "affected_restriction")
 
     def _exception_targets(self, active):
         return {key: row["decision"] for key, row in sorted(active.items())
@@ -385,7 +365,7 @@ class Composition:
                 if (record["decision"] in rule.get("required_when", ())
                         and name not in record["parameters"]):
                     yield identifier, name, rule
-                elif (identifier, name) == ("special_exception", "affected_restriction"):
+                elif self.exception_parameter(identifier, name):
                     target = self._exception_reference(active)
                     if target is not None and target not in self._exception_targets(active):
                         yield identifier, name, {**rule, "reason": (
@@ -471,9 +451,9 @@ class Composition:
 
     @staticmethod
     def _checked_context(context):
-        _check(isinstance(context, Mapping), "invalid generation context")
+        require_generation(isinstance(context, Mapping), "invalid generation context")
         result = dict(context)
-        _check(all(isinstance(key, str) and key.strip() and isinstance(value, str) and value.strip()
+        require_generation(all(isinstance(key, str) and key.strip() and isinstance(value, str) and value.strip()
                    for key, value in result.items()), "invalid generation context")
         return result
 
@@ -704,78 +684,15 @@ class Composition:
     @staticmethod
     def _scope_reviews(decisions):
         """Ask about overlapping actors and activities without inferring a conflict."""
-        duties = {"require", "conditional"}
-        allowed = {"permit", "conditional"}
-        # A ban on either making or sharing changes affects downstream duties.
-        # Distribution in general is barred here only if both forms are barred.
-        changed = ("modify_software", "share_modifications")
-        sharing = ("redistribute_source", "redistribute_binary")
-        checks = (
-            ("hosting", ("hosted_service_use",), 1, "network_source_offer", duties,
-             "You barred hosted use but requested a network source offer. Which operators "
-             "may host the software, and when should they offer source to users?"),
-            ("network-sharing", ("redistribute_source", "share_modifications"), 1,
-             "network_source_offer", duties,
-             "You restricted sharing source or changed versions but requested a network source offer. "
-             "Which version should remote users receive, and who may supply it under those limits?"),
-            ("commercial", ("commercial_use",), 1, "commercial_redistribution", allowed,
-             "You barred commercial use but allowed some commercial distribution. "
-             "May a distributor sell copies even when customers cannot use them commercially?"),
-            ("source", ("redistribute_source",), 1, "source_disclosure", duties,
-             "You barred source sharing but requested source access for recipients of binaries. "
-             "Who can provide the source, and how may recipients obtain it?"),
-            ("changes", changed, 1, "mark_changes", duties,
-             "You restricted making or sharing changes but requested a change notice. "
-             "Who may share a changed version and when should the notice accompany it?"),
-            ("changed-files", changed, 1, "reciprocity_file", duties,
-             "You restricted making or sharing changes but requested same-license terms for "
-             "changed files. Which distributions should trigger that duty?"),
-            ("commercial-copies", sharing, 2, "commercial_redistribution", allowed,
-             "You barred both source and binary sharing. What form of the software should "
-             "recipients be able to distribute in a commercial product?"),
-            ("modified-copies", sharing, 2, "share_modifications", allowed,
-             "You barred both source and binary sharing. How should recipients be able "
-             "to share a changed version?"),
-            ("copyright-notices", sharing, 2, "preserve_copyright_notice", duties,
-             "You barred both source and binary sharing. On which permitted copies should "
-             "recipients keep the original copyright notices?"),
-            ("author-credit", sharing, 2, "give_attribution", duties,
-             "You barred both source and binary sharing. When may recipients share the "
-             "software and where should they credit the authors?"),
-            ("notice-attributions", sharing, 2, "carry_notice_attributions", duties,
-             "You barred both source and binary sharing. Which distributors may pass on "
-             "copies with the supplied attribution notices?"),
-            ("distributed-changes", sharing, 2, "mark_changes", duties,
-             "You barred both source and binary sharing. What form of a changed version "
-             "may recipients share with a description of their changes?"),
-            ("distributed-files", sharing, 2, "reciprocity_file", duties,
-             "You barred both source and binary sharing. How may recipients distribute "
-             "changed files under the same license?"),
-            ("combined-work", sharing, 2, "reciprocity_work", duties,
-             "You barred both source and binary sharing. Which recipients can share a combined "
-             "program, and when must they apply the same license to the whole program?"),
-            ("training", ("use_software",), 1, "ai_training", allowed,
-             "You barred ordinary use but allowed some AI training. May trainers run the software, "
-             "or may they only process its contents as training material?"),
-            ("promotion-marks", ("promotional_name_use",), 1, "trademark_use", allowed,
-             "You barred promotion using authors’ or copyright holders’ names. Which other names "
-             "or marks may recipients use to promote a derived product?"),
-            ("promotion-names", ("trademark_use",), 1, "promotional_name_use", allowed,
-             "You barred use of names or marks to promote a derived product. May recipients use "
-             "authors’ names only for the original software, or also for derived products?"),
-            ("copyright-changes", ("share_modifications",), 1, "copyright_grant", allowed,
-             "You barred sharing changed versions. Does the right to distribute under your "
-             "copyright grant cover only unmodified copies?"),
-        )
-        for key, restrictions, minimum_bans, target, states, message in checks:
-            if decisions.get(target) not in states:
+        for rule in POLICY["scopeReviews"]:
+            target = rule["target"]
+            if decisions.get(target) not in rule["states"]:
                 continue
-            barred = [k for k in restrictions if decisions.get(k) == "prohibit"]
-            if len(barred) < minimum_bans:
-                continue
-            yield {"id": "scope-review-" + key, "kind": "risk",
-                   "qualification": "procedural-uncertainty",
-                   "question_ids": [*barred, target], "message": message}
+            barred = [key for key in rule["restrictions"] if decisions.get(key) == "prohibit"]
+            if len(barred) >= rule["minimum"]:
+                yield {"id": "scope-review-" + rule["id"], "kind": "risk",
+                       "qualification": "procedural-uncertainty",
+                       "question_ids": [*barred, target], "message": rule["message"]}
 
     def analyze(self):
         self._require_selected_library()
@@ -913,15 +830,7 @@ class Composition:
             risks.append({"id": "omitted-termination", "kind": "risk",
                           "message": termination_message,
                           "qualification": "procedural-uncertainty"})
-        conditional_reviews = {
-            "commercial_use": "Specify who qualifies for commercial use, how recipients can check eligibility, and what happens if they stop qualifying.",
-            "patent_grant": "Identify whose patent claims are covered, which uses qualify, and when recipients could lose permission.",
-            "trademark_use": "Name the marks, who can authorize their use, and which uses need separate permission.",
-            "reciprocity_file": "Identify which changed files must keep these terms and check for conflicting obligations on those files.",
-            "reciprocity_work": "Define the boundary of the combined work and check whether other components can be distributed on the requested terms.",
-            "ai_training": "Clarify whether the condition covers code, data, or both and how recipients can tell which training activities qualify.",
-            "termination_for_breach": "Describe the breach, how recipients receive notice, when rights end, and whether a correction can preserve them.",
-        }
+        conditional_reviews = POLICY["conditionalReviews"]
         for identifier, record in self._active_records().items():
             if record["decision"] == "conditional" and identifier in conditional_reviews:
                 risks.append({"id": f"conditional-scope-{identifier}", "kind": "risk",
@@ -1127,3 +1036,32 @@ class Composition:
                 for row in composition["clauses"]):
             return self._package_locked()
         return package
+
+    def _package_options(self):
+        """Map each in-scope profile to exact extra IDs and its ordered wording."""
+        available, matched = _available_package_cores(self.library, self.context)
+        options = {}
+        for rule in matched:
+            core = rule["member_clause_ids"]
+            options[rule["id"]] = {
+                tuple(key for key in sequence if key not in core): tuple(available[key] for key in sequence)
+                for sequence in (core, *rule.get("package_extensions", ()))
+                if set(sequence) <= available.keys()
+            }
+        return options
+
+    @staticmethod
+    def review_bundled_decisions(preview, changes):
+        # A bundled decision can bypass the individual question. Keep this
+        # prompt local to the preview, without adding a new confirmation.
+        covered = {key for item in preview.get("required_confirmations", ())
+                   for key in item["question_ids"]}
+        reviews = {item["attribute"]: item["concern"] for item in POLICY["packageReview"]}
+        pending = [key for key in reviews if changes.get(key) == "require" and key not in covered]
+        if pending:
+            preview["risks"].append({
+                "id": "package-risk-allocation", "kind": "risk", "question_ids": pending,
+                "qualification": "procedural-uncertainty",
+                "message": "Check " + " and ".join(reviews[key] for key in pending)
+                           + ". Review the exact wording and applicable law before relying on these terms.",
+            })

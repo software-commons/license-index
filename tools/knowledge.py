@@ -7,7 +7,7 @@ from datetime import datetime
 from hashlib import sha256
 import re
 
-from .licensing_framework import (KnowledgeSnapshot, _licensing_json, _declared_attribute_bindings,
+from .licensing_framework import (KnowledgeSnapshot, read_licensing_json, _declared_attribute_bindings,
                                   choice_notices, load_category_prompts, load_definitions)
 from .records import DataError, decode, encode, require
 
@@ -503,7 +503,7 @@ def load_knowledge(catalog, policy):
     check_archive_selection(catalog, selected_claims, entities)
     catalog_revision = decode(clause_header)["knowledge_revision"]
     snapshot = _checked_archived_projection(
-        _licensing_json(raw), selected_claims, entities,
+        read_licensing_json(raw), selected_claims, entities,
         binding_catalog=(bindings_raw, catalog_revision))
     definitions = load_definitions(definitions_raw, compile_patterns=False)
     load_category_prompts(definitions_raw, compile_patterns=False)

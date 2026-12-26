@@ -6,40 +6,21 @@ from copy import deepcopy
 from dataclasses import replace as dataclass_replace
 from collections import Counter
 
+from commons_engine.adaptive import Question, choose_question
 from commons_engine.algorithms import compare_observations, question_score, tied_leaders
 from commons_engine.expressions import evaluate
 
-from .vocabulary import POLICY, QUESTION_WEIGHTS
-
-from .licensing_framework import (
-    AttributeDefinition, KnowledgeSnapshot, SUBSTANTIVE_STATES,
-)
-from .records import require
-
-
 from .criteria import (
-    SelectionAnswer,
-    _NETWORK_REFERENCES,
-    _condition_signature,
-    _confirmed_terms,
-    _context_comparisons,
-    _edition_words,
-    _evaluate_one,
-    _evidence_rank_key,
-    _evidence_score,
-    _fact_outcome,
-    _focus_context,
-    _isolated_findings,
-    _mandatory_gap,
-    _match_score,
-    _question_direction,
-    _rank_key,
-    _rejected_grant,
-    _required_context,
-    _term_decision,
+    NEGATIVE_PREDICATES, SelectionAnswer, comparison_class, confirmed_scope, context_comparisons,
+    edition_words, evaluate_answer, evidence_score, fact_outcome, focus_context, isolated_findings,
+    mandatory_gap, question_direction, rejected_grant, requested_term, required_context,
+    _EVIDENCE_FIELDS, _NETWORK_REFERENCES, _condition_signature, _confirmed_terms,
+    _evidence_rank_key, _grant_or_restriction, _match_score, _rank_key, _term_decision,
     _usable_for_default_question,
-    comparison_class,
 )
+from .licensing_framework import AttributeDefinition, KnowledgeSnapshot, SUBSTANTIVE_STATES
+from .records import require
+from .vocabulary import FOLLOWUP_WEIGHTS, POLICY, QUESTION_WEIGHTS
 
 
 class Assessment:
@@ -76,7 +57,7 @@ class Assessment:
             cached = self._answer_outcomes.get(key)
             if cached is None or cached[0] != answer:
                 # A frozen SelectionAnswer can hold caller-owned nested mappings.
-                column = {item.id: _evaluate_one(item, answer, include_evidence=False)
+                column = {item.id: evaluate_answer(item, answer, include_evidence=False)
                           for item in population if item.facts}
                 cached = deepcopy(answer), column
                 self._answer_outcomes[key] = cached
@@ -111,7 +92,7 @@ class Assessment:
         cells = []
         for definition in self.snapshot.definitions:
             facts = candidate.facts.get(definition.id, ())
-            contexts = sorted({key for fact in facts for key in _required_context(fact)})
+            contexts = sorted({key for fact in facts for key in required_context(fact)})
             cells.append({
                 "attribute_id": definition.id,
                 "question": definition.question,
@@ -155,7 +136,7 @@ class Assessment:
             return cached
 
         if split == "conditions":
-            observations = tuple((fact.state, tuple(sorted(_required_context(fact).items())),
+            observations = tuple((fact.state, tuple(sorted(required_context(fact).items())),
                                   _condition_signature(candidate, fact))
                                  for fact in candidate.facts.get(key, ()))
             self._comparison_observations[cache_key] = observations
@@ -166,10 +147,10 @@ class Assessment:
                 return value
             # Splitting preserves the number and position of every label.
             labels = candidate.identifiers if split == "identifier" else (candidate.name,)
-            return _edition_words(labels, value)
+            return edition_words(labels, value)
 
         observations = tuple(
-            (fact.state, tuple(sorted(_required_context(fact).items())),
+            (fact.state, tuple(sorted(required_context(fact).items())),
              tuple(map(wording, fact.conditions)), wording(fact.statement),
              tuple(map(wording, fact.limitations)),
              fact.projection.get("source_predicate") if split else None)
@@ -229,7 +210,7 @@ class Assessment:
         context_only = attribute_id is not None and attribute_id not in self.definitions
         field = "context_terms"
         if context_only:
-            left, right, field = _focus_context(left, right, attribute_id)
+            left, right, field = focus_context(left, right, attribute_id)
         candidates = {item.id: item for item in self.snapshot.candidates}
         active = self._active_answers()
         rows = []
@@ -255,12 +236,12 @@ class Assessment:
                 assessment["requirement"] = answer.to_dict()
                 for side, candidate_id in (("left", left_id), ("right", right_id)):
                     candidate = candidates[candidate_id]
-                    evaluation = _evaluate_one(candidate, answer, include_evidence=False)
+                    evaluation = evaluate_answer(candidate, answer, include_evidence=False)
                     # A second potentially applicable finding can leave the result
                     # open. Keep the actual decision tied to this side and scope.
                     if answer.applicability_confirmation:
                         rejected = [deepcopy(_term_decision(fact, answer))
-                                    for fact in candidate.facts.get(key, ()) if _rejected_grant(fact, answer)]
+                                    for fact in candidate.facts.get(key, ()) if rejected_grant(fact, answer)]
                         if rejected:
                             evaluation["rejected_grants"] = rejected
                         confirmations = [detail for _, detail in _confirmed_terms(candidate, answer)]
@@ -274,8 +255,8 @@ class Assessment:
                          "left": a, "right": b, **assessment})
         identity = ("candidate_id", "name", "edition", "identifiers", "version_elections", "context_terms",
                     "related_context_terms")
-        contexts = _context_comparisons(left, right, field=field) if attribute_id is None or context_only else []
-        elections = (_context_comparisons(left, right, field="version_elections")
+        contexts = context_comparisons(left, right, field=field) if attribute_id is None or context_only else []
+        elections = (context_comparisons(left, right, field="version_elections")
                      if attribute_id is None and (left.get("version_elections") or right.get("version_elections"))
                      else [])
         rule = POLICY["related"]
@@ -344,7 +325,7 @@ class Assessment:
                 records.append({"id": candidate.id,
                                 "tier": "unresolved" if substantive else "unassessed"})
                 continue
-            evaluations = ({key: _evaluate_one(candidate, answer, include_evidence=include_evidence)
+            evaluations = ({key: evaluate_answer(candidate, answer, include_evidence=include_evidence)
                             for key, answer in active.items()} if include_evidence or not candidate.facts else
                            {key: column[candidate.id] for key, column in columns.items()})
             mandatory = [(active[key], evaluation) for key, evaluation in evaluations.items()
@@ -358,7 +339,7 @@ class Assessment:
                                   for key in substantive)
             has_supported = any(evaluations[key]["outcome"] == "supported"
                                 for key in substantive)
-            gap_count = sum(_mandatory_gap(item) for _, item in mandatory)
+            gap_count = sum(mandatory_gap(item) for _, item in mandatory)
             tier = evaluate(POLICY["tier"], None, {
                 "conflict": has_conflict, "substantive": bool(substantive),
                 "unknown": has_unknown, "mandatoryGap": bool(gap_count),
@@ -406,7 +387,7 @@ class Assessment:
                             continue
                         answer = dataclass_replace(probe, context=dict(scope),
                                                    conditions=tuple(fact.conditions))
-                        if _fact_outcome(fact, answer) == "supported":
+                        if fact_outcome(fact, answer) == "supported":
                             matched[frozenset(fact.conditions)] += 1
                     total = sum(matched.values())
                     for count in matched.values():
@@ -419,7 +400,7 @@ class Assessment:
                 if len(relevant) < 2:
                     continue
                 scoped = dataclass_replace(probe, context=dict(scope))
-                counts = Counter(_fact_outcome(fact, scoped) for fact in relevant)
+                counts = Counter(fact_outcome(fact, scoped) for fact in relevant)
                 pairs = counts["supported"] * counts["conflict"]
                 # A still-conditional candidate survives the filter, but
                 # contributes less signal than a supported match.
@@ -434,7 +415,7 @@ class Assessment:
         scoped_candidates = 0
         scopes = {}
         by_id = {item.id: item for item in self.snapshot.candidates}
-        direction = _question_direction(definition)
+        direction = question_direction(definition)
         simple_probes = tuple(SelectionAnswer(definition.id, option, direction=direction)
                               for option in definition.options if option != "no_preference")
         conditional = next((p for p in simple_probes if p.state == "conditional"), None)
@@ -444,7 +425,7 @@ class Assessment:
             facts = candidate.facts.get(definition.id, ())
             qualified = [fact for fact in facts
                          if fact.state not in {"unresolved", "not_addressed", "inapplicable"}]
-            single_scope = (_required_context(facts[0]) if qualified and len(facts) == 1 else None)
+            single_scope = (required_context(facts[0]) if qualified and len(facts) == 1 else None)
             if single_scope:
                 # A lone finding is already isolated. Keep the computed
                 # scope instead of decoding its documentary metadata twice.
@@ -457,12 +438,12 @@ class Assessment:
                 # scoped finding contributes signal here, never a known vote.
                 scoped_candidates += bool(qualified)
                 if qualified:
-                    for scope, fact in _isolated_findings(facts):
+                    for scope, fact in isolated_findings(facts):
                         if scope:
                             scopes.setdefault(scope, []).append(fact)
                 states.append(None)
                 continue
-            outcomes = [_evaluate_one(candidate, answer, include_evidence=False)["outcome"]
+            outcomes = [evaluate_answer(candidate, answer, include_evidence=False)["outcome"]
                         for answer in simple_probes]
             if conditional is not None:
                 # With no confirmations or scope, a conditional probe can
@@ -480,7 +461,7 @@ class Assessment:
                         key = frozenset(fact.conditions)
                         if key not in overrides:
                             probe = dataclass_replace(conditional, conditions=tuple(fact.conditions))
-                            overrides[key] = _evaluate_one(candidate, probe, include_evidence=False)["outcome"]
+                            overrides[key] = evaluate_answer(candidate, probe, include_evidence=False)["outcome"]
                 outcomes.extend(overrides.get(key, default) for key in condition_keys)
             outcomes = tuple(outcomes)
             state = outcomes if any(
@@ -512,10 +493,472 @@ class Assessment:
         # A group consisting only of known preference conflicts has no
         # supported leader to break a tie between. Keep it available to Compare.
         if substantive and (demonstrated or uncertain):
-            top_count = len(tied_leaders(eligible, _evidence_score))
+            top_count = len(tied_leaders(eligible, evidence_score))
         status = ("no_substantive_answers" if not substantive
                   else "unverified_archive" if self.snapshot.qualification == "archive-observation"
                   else "no_candidate" if not eligible else "unique_supported" if unique
                   else "supported_with_uncertainty" if len(front_runners) == 1
                   else "unresolved_or_tied")
         return eligible, uncertain, front_runners, recommended, top_count, status
+
+    def rejected_grant_evidence(self, attribute_id):
+        """Resolve rejected offers on the active answer against this exact inventory."""
+        return self._decision_evidence(attribute_id, rejected=True)
+
+    def opposing_term_evidence(self, attribute_id):
+        """Resolve recorded applicability choices without assuming they excluded an edition."""
+        return self._decision_evidence(attribute_id, rejected=False)
+
+    def _decision_evidence(self, attribute_id, *, rejected):
+        answer = self._active_answers().get(attribute_id)
+        if not answer or not answer.applicability_confirmation:
+            return []
+        offers = []
+        for candidate in self.snapshot.candidates:
+            if candidate.kind != "license" or candidate.state != "active":
+                continue
+            if rejected:
+                facts = [fact.to_dict() for fact in candidate.facts.get(attribute_id, ())
+                         if rejected_grant(fact, answer)]
+            else:
+                facts = [{**fact.to_dict(), "evaluation_outcome": detail["evaluation_outcome"],
+                          "matches_confirmation": detail["matches_confirmation"]}
+                         for fact, detail in _confirmed_terms(candidate, answer)]
+            if facts:
+                evaluation = evaluate_answer(candidate, answer, include_evidence=False)
+                offers.append({"candidate_id": candidate.id, "name": candidate.name,
+                               "edition": candidate.edition, "facts": facts,
+                               "outcome": evaluation["outcome"], "reason": evaluation["reason"]})
+        return offers
+
+    def inspect_candidates(self):
+        return self._candidate_records(include_evidence=True)
+
+    def remaining_ids(self):
+        """Check eligibility without constructing every edition's evidence."""
+        return {row["id"] for row in self._candidate_records(include_evidence=False)
+                if row["tier"] != "excluded"}
+
+    @staticmethod
+    def _scope_previews(candidate, answer):
+        """Try each compatible finding's missing details against the entire edition."""
+        if answer.context_actions:
+            return []
+        resets = bool(answer.applicability_confirmation)
+        if resets:
+            if not any(rejected_grant(f, answer) for f in candidate.facts.get(answer.attribute_id, ())):
+                return []
+            # A real scope edit invalidates every prior decision on this answer.
+            answer = dataclass_replace(answer, applicability_confirmation=None)
+        previews = []
+        seen = set()
+        for fact in candidate.facts.get(answer.attribute_id, ()):
+            if (fact.qualification not in {"synthetic", "selected-sces"}
+                    or fact.state in {"unresolved", "not_addressed"}
+                    or fact_outcome(fact, answer) == "inapplicable"):
+                continue
+            required = required_context(fact)
+            missing = tuple(sorted((k, v) for k, v in required.items() if k not in answer.context))
+            if not missing or missing in seen:
+                continue
+            seen.add(missing)
+            trial = dataclass_replace(answer, context={**answer.context, **dict(missing)})
+            evaluation = evaluate_answer(candidate, trial, include_evidence=False)
+            remaining = []
+            if evaluation["outcome"] in {"conditional", "unknown"}:
+                for finding in candidate.facts[answer.attribute_id]:
+                    if (finding.conditions and required_context(finding).keys() <= trial.context.keys()
+                            and fact_outcome(finding, trial) == "conditional"):
+                        remaining.append({"claim": dict(finding.claim) if finding.claim else None,
+                                          "conditions": list(finding.conditions)})
+            previews.append({"details": dict(missing), "outcome": evaluation["outcome"],
+                             **({"clears_term_decisions": True} if resets else {}),
+                             "reason": evaluation["reason"], "remaining_terms": remaining})
+        return previews
+
+    def _conditional_revisions(self, candidate, answer, active, *, answers=None):
+        """Offer only same-direction choices supported by this edition as a whole."""
+        answers = self.answers if answers is None else answers
+        key = answer.attribute_id
+        negative = answer.state in NEGATIVE_PREDICATES
+        target = answer.state if negative else "conditional"
+        if target not in self.definitions[key].options or answer.context_actions:
+            return []
+        if not negative and (
+                answer.direction not in {"grant", "duty"}
+                or answer.state not in {"conditional", requested_term("conditional", answer.direction)}):
+            return []
+        revisions = []
+        for fact in candidate.facts.get(key, ()):
+            if (fact.qualification not in {"synthetic", "selected-sces"} or not fact.conditions
+                    or (fact.state != target if negative else fact.state not in {"conditional", "permit", "require"})
+                    or (fact.state == "permit" and answer.direction != "grant")
+                    or (fact.state == "require" and answer.direction != "duty")):
+                continue
+            context = {**required_context(fact), **answer.context}
+            # A different requirement needs fresh claim-specific review. Never
+            # reuse confirmations or offer clearing them as the only change.
+            trial = dataclass_replace(answer, state=target, conditions=tuple(fact.conditions),
+                                      context=context, applicability_confirmation=None)
+            if (answer.state == trial.state and answer.context == context
+                    and set(answer.conditions) == set(trial.conditions)):
+                continue
+            if (fact_outcome(fact, trial) != "supported"
+                    or evaluate_answer(candidate, trial, include_evidence=False)["outcome"] != "supported"
+                    or self._active_answers({**answers, key: trial}).keys() != active.keys()):
+                continue
+            action = {"action": "revise", "attribute_id": key, "state": target,
+                      "strength": answer.strength, "conditions": list(trial.conditions), "context": context}
+            option = {"claim": dict(fact.claim) if fact.claim else None, "action": action}
+            prior = answer.applicability_confirmation
+            if prior:
+                option["clears_confirmations"] = [dict(item["claim"])
+                                                  for item in (prior if isinstance(prior, list) else [prior])]
+            revisions.append(option)
+        return revisions
+
+    def comparison_eligibility(self, candidate_id):
+        """Explain mandatory exclusions even when Compare focuses on another topic."""
+        active = self._active_answers()
+        records = self._candidate_records(include_evidence=True, candidate_id=candidate_id)
+        require(len(records) == 1, "expected one active license")
+        record = records[0]
+        conflicts = []
+        for key, evaluation in sorted(record["evaluations"].items()):
+            answer = active[key]
+            if answer.strength != "mandatory" or evaluation["outcome"] != "conflict":
+                continue
+            evidence = [row for row in evaluation["evidence"] if row["evaluation_outcome"] == "conflict"]
+            prior = answer.applicability_confirmation
+            decisions = prior if isinstance(prior, list) else [prior] if prior else []
+            claims = [row["claim"] for row in evidence if row.get("claim")]
+            if any(item.get("confirmed") for item in decisions):
+                candidate = next(c for c in self.snapshot.candidates if c.id == candidate_id)
+                confirmed = [detail["claim"] for _, detail in _confirmed_terms(candidate, answer)
+                             if detail["matches_confirmation"] and detail["evaluation_outcome"] == "conflict"]
+            else:
+                confirmed = []
+            conflicts.append({"attribute_id": key, "requested": answer.state,
+                              "conditions": list(answer.conditions), "reason": evaluation["reason"],
+                              **({"confirmed_claims": confirmed} if confirmed else {}),
+                              "claims": claims, "rejected_grants": [
+                                  dict(item["claim"]) for item in decisions
+                                  if item.get("reject_grant") and item["claim"] in claims]})
+        return {"candidate_id": candidate_id, "tier": record["tier"], "mandatory_conflicts": conflicts}
+
+    def comparison_candidates(self):
+        remaining, leaders, _ = self.comparison_standings()
+        return remaining, leaders
+
+    def comparison_standings(self):
+        """Resolve remaining editions and evidence leaders in a single ranking pass."""
+        active = self._active_answers()
+        if not any(answer.state != "no_preference" for answer in active.values()):
+            return self.remaining_ids(), [], {}
+        records = self._candidate_records(include_evidence=False, summary=True)
+        eligible, _, _, _, count, _ = self._ranking(records, active)
+        scores = {r["id"]: evidence_score(r) for r in eligible}
+        return set(scores), eligible[:count] if count > 1 else [], scores
+
+    @staticmethod
+    def comparison_ranking(scores, left, right):
+        """Describe only the requested pair, without implying overall leadership."""
+        a, b = scores[left], scores[right]
+        basis = next((field for field, x, y in zip(_EVIDENCE_FIELDS, a, b, strict=True)
+                      if x != y), None)
+        return {"ahead": None if a == b else left if a < b else right, "ranking_basis": basis}
+
+    def example_tied_pair(self, leaders):
+        require(len(leaders) > 1, "No tied leaders to inspect. Use compare FIRST SECOND for a specific pair.")
+        contrast = self._tie_comparison(leaders, self._active_answers())
+        examples = contrast["examples"] if contrast else leaders[:2]
+        return [row["id"] for row in examples]
+
+    def tied_requirement(self, leaders, *, attribute=None):
+        """Return an inspection example, never a score or an inferred answer."""
+        # An unrelated evidence gap can leave the whole edition unresolved.
+        # Require conditional outcomes on the actual topic for every leader.
+        if len(leaders) > 1 and leaders[0]["tier"] in {"conditional", "unresolved"}:
+            return self._tie_comparison(leaders, self._active_answers(), conditional_requirement=True,
+                                        attribute=attribute)
+        return None
+
+    @staticmethod
+    def _answer_contrast(definition, scope, entries):
+        """Look for a supported or conditional alternative to a conflict, with or without scope."""
+        best = None
+        for state in definition.options:
+            if state in {"conditional", "no_preference"}:
+                continue
+            probe = SelectionAnswer(definition.id, state, context=dict(scope),
+                                    direction=question_direction(definition))
+            groups = {}
+            for candidate, fact in entries:
+                groups.setdefault(fact_outcome(fact, probe), []).append((candidate, fact))
+            if not groups.get("conflict"):
+                continue
+            alternative = groups.get("supported") or groups.get("conditional")
+            if not alternative:
+                continue
+            priority = ("supported" not in groups, -len(groups["conflict"]) * len(alternative))
+            if best is None or priority < best[0]:
+                best = priority, probe, [alternative, groups["conflict"]]
+        return best
+
+    def _tie_comparison(self, leaders, active, *, conditional_requirement=False, attribute=None):
+        """Pick an evidence contrast for inspection only, after ranking is final."""
+        by_id = {item.id: item for item in self.snapshot.candidates}
+        evaluations = {row["id"]: row["evaluations"] for row in leaders}
+        states = {key: answer.state for key, answer in active.items()}
+        best = None
+        for definition in self.snapshot.definitions:
+            key = definition.id
+            if attribute is not None and attribute != key:
+                continue
+            answer = active.get(key)
+            if conditional_requirement and (
+                    answer is None or answer.strength != "mandatory" or answer.state == "no_preference"
+                    or not all(row["evaluations"][key]["outcome"] == "conditional" for row in leaders)):
+                continue
+            if answer is None:
+                if not definition.applies(states, self.definitions):
+                    continue
+            elif answer.state == "no_preference":
+                continue
+            groups = {}
+            for row in leaders:
+                candidate = by_id[row["id"]]
+                facts = candidate.facts.get(key, ())
+                if answer and row["evaluations"][key]["outcome"] in {"unknown", "inapplicable"}:
+                    continue
+                for scope, fact in isolated_findings(facts):
+                    if answer and len(facts) > 1 and dict(scope) != answer.context:
+                        continue
+                    groups.setdefault(scope, []).append((candidate, fact))
+            for scope, entries in groups.items():
+                if len(entries) < 2:
+                    continue
+                labels = Counter(fact.state for _, fact in entries)
+                subjects = Counter(_grant_or_restriction(fact) for _, fact in entries)
+                directional = len(labels) == 1 and {"permission", "restriction"} <= subjects.keys()
+                buckets = {}
+                for candidate, fact in entries:
+                    if directional:
+                        signature = _grant_or_restriction(fact)
+                        if not signature:
+                            continue
+                    else:
+                        signature = fact.state if len(labels) > 1 else _condition_signature(candidate, fact)
+                    buckets.setdefault(signature, []).append((candidate, fact))
+                if len(buckets) < 2:
+                    continue
+                # A different predicate can still produce the same evaluation
+                # for everyone. Prefer an actual difference on an answer, then
+                # an unanswered question with a demonstrated conflict.
+                contrast = (self._answer_contrast(definition, scope, entries)
+                            if key not in self.answers and len(labels) > 1 else None)
+                outcomes = ({c.id: evaluations[c.id][key]["outcome"]
+                             for group in buckets.values() for c, _ in group} if answer else {})
+                different = len(set(outcomes.values())) > 1
+                priority = (0 if different else 1 if contrast else 2,
+                            len(labels) == 1 and not directional,
+                            2 if answer is None else int(answer.strength != "mandatory"),
+                            contrast[0] if contrast else (2, 0), len(scope) if contrast else 0,
+                            -len(entries), definition.complexity, key, scope)
+                if best is not None and priority >= best[0]:
+                    continue
+                groups_by_size = contrast[2] if contrast else sorted(buckets.values(), key=lambda group: -len(group))
+                first, second = groups_by_size[0][0], groups_by_size[1][0]
+                if different:
+                    # A third group may contain the only supported answer.
+                    # If all other groups agree with the first representative,
+                    # the differing outcome must occur within the first group.
+                    other = next((entry for group in groups_by_size[1:] for entry in group
+                                  if outcomes[entry[0].id] != outcomes[first[0].id]), None)
+                    if other is not None:
+                        second = other
+                    else:
+                        first = next(entry for entry in groups_by_size[0]
+                                     if outcomes[entry[0].id] != outcomes[second[0].id])
+                if (len(labels) == 1 and not directional
+                        and sorted(first[1].conditions) == sorted(second[1].conditions)):
+                    continue
+                examples = [{"id": candidate.id, "name": candidate.name,
+                             "edition": candidate.edition, "state": fact.state,
+                             **({"answer_outcome": outcomes[candidate.id]} if answer else {}),
+                             **({"source_predicate": _grant_or_restriction(fact)} if directional else {}),
+                             "conditions": list(fact.conditions), **candidate.documentary_fields()}
+                            for candidate, fact in (first, second)]
+                best = priority, {"attribute_id": key, "question": definition.question,
+                                  "comparison": ("different_states" if len(labels) > 1 else
+                                                 "different_source_predicates" if directional else "different_conditions"),
+                                  "required_context": dict(scope), "compared_count": len(entries),
+                                  "state_counts": dict(sorted(labels.items())), "examples": examples}, entries
+        if best is None:
+            return None
+        _, comparison, entries = best
+        # Group only the chosen scope. Labels alone can conceal hundreds of
+        # different conditions. This is a reading aid, never a ranking input.
+        groups = {}
+        for candidate, fact in entries:
+            signature = (fact.state, _grant_or_restriction(fact), _condition_signature(candidate, fact))
+            groups.setdefault(signature, []).append(candidate.id)
+        shown = {item["id"] for item in comparison["examples"]}
+        comparison["wording_groups"] = [
+            {"representative": next((i for i in ids if i in shown), ids[0]),
+             "edition_count": len(ids), "edition_ids": ids}
+            for ids in sorted(groups.values(), key=lambda ids: -len(ids))]
+        compared = {candidate.id for candidate, _ in entries}
+        comparison["uncompared_leader_ids"] = [row["id"] for row in leaders if row["id"] not in compared]
+        return comparison
+
+    @staticmethod
+    def _partial_answer(evaluation):
+        return evaluation["outcome"] == "unknown" and any(
+            fact["evaluation_outcome"] == "unknown" and fact["state"] == "unresolved"
+            and fact.get("projection", {}).get("source_predicate") == "partial-coverage"
+            for fact in evaluation["evidence"])
+
+    @staticmethod
+    def _open_reason(evaluation):
+        """Describe the edition's open answer without resolving it or guessing intent."""
+        if evaluation["outcome"] != "unknown":
+            return evaluation["outcome"]
+        if not evaluation["evidence"]:
+            return "no_finding"
+        states = {fact["state"] for fact in evaluation["evidence"]
+                  if fact["evaluation_outcome"] != "inapplicable"}
+        if states == {"not_addressed"}:
+            return "textual_silence"
+        if states == {"unresolved"}:
+            return "unresolved_finding"
+        return "other_uncertainty"
+
+    @staticmethod
+    def _uncertainty_review(uncertain, active):
+        """Count open comparisons across the population, before display truncation."""
+        rows = {}
+        findings = {}
+        partial_ids = {}
+        for item in uncertain:
+            pending = [(key, evaluation["outcome"])
+                       for key, evaluation in item["evaluations"].items()
+                       if evaluation["outcome"] in {"unknown", "conditional", "inapplicable"}]
+            gaps = [key for key, outcome in pending if active[key].strength == "mandatory"
+                    and mandatory_gap(item["evaluations"][key])]
+            for key, outcome in pending:
+                row = rows.setdefault(key, {
+                    "attribute": key, "strength": active[key].strength,
+                    "unknown": 0, "conditional": 0, "inapplicable": 0,
+                    "edition_count": 0, "only_open_answer": 0, "example_id": item["id"],
+                })
+                row[outcome] += 1
+                row["edition_count"] += 1
+                if gaps == [key] and Assessment._partial_answer(item["evaluations"][key]):
+                    partial_ids.setdefault(key, []).append(item["id"])
+                reason = Assessment._open_reason(item["evaluations"][key])
+                detail = findings.setdefault(key, {}).setdefault(reason, {
+                    "count": 0, "example_id": item["id"], "only_open_answer": 0})
+                detail["count"] += 1
+                if len(pending) == 1:
+                    if not detail["only_open_answer"]:
+                        detail["example_id"] = item["id"]
+                    detail["only_open_answer"] += 1
+                    if not row["only_open_answer"]:
+                        row["example_id"] = item["id"]
+                    row["only_open_answer"] += 1
+        ordered = sorted(rows.values(), key=lambda row: (
+            row["strength"] != "mandatory", -row["only_open_answer"],
+            -row["edition_count"], row["attribute"]))
+        return ordered, [{**row, "reasons": findings[row["attribute"]],
+                          **({"single_partial_gap_ids": partial_ids[row["attribute"]]}
+                             if row["attribute"] in partial_ids else {})} for row in ordered]
+
+    def _rank_comparison(self, first, alternative):
+        """Explain an existing ranking with the same observations as standalone Compare."""
+        pair = self.compare_profiles(first["id"], alternative["id"])
+        differences = []
+        for row in pair["rows"]:
+            if "requirement" not in row:
+                continue
+            left, right = row["left_evaluation"], row["right_evaluation"]
+            if (left["outcome"] == right["outcome"]
+                    and left.get("possible_conflict") == right.get("possible_conflict")
+                    and left.get("grant_evidence_gap") == right.get("grant_evidence_gap")
+                    and left.get("restriction_evidence_gap") == right.get("restriction_evidence_gap")
+                    and left.get("duty_evidence_gap") == right.get("duty_evidence_gap")):
+                continue
+            # Each candidate's evaluations already carry the complete evidence.
+            # Link to those records without duplicating the full profiles.
+            difference = {field: row[field] for field in (
+                "attribute_id", "question", "relevance", "classification", "comparison",
+                "left_evaluation", "right_evaluation")}
+            difference["requested"] = row["requirement"]["state"]
+            for side, candidate in (("left", first), ("right", alternative)):
+                evidence = candidate["evaluations"][row["attribute_id"]]["evidence"]
+                difference[side + "_claims"] = [fact["claim"] for fact in evidence
+                                               if fact.get("claim") and fact["evaluation_outcome"] != "inapplicable"]
+                outside = [fact["claim"] for fact in evidence
+                           if fact.get("claim") and fact["evaluation_outcome"] == "inapplicable"]
+                if outside:
+                    difference[side + "_outside_scope_claims"] = outside
+            differences.append(difference)
+        scores = {item["id"]: evidence_score(item) for item in (first, alternative)}
+        basis = self.comparison_ranking(scores, first["id"], alternative["id"])["ranking_basis"]
+        return {"left": first["id"], "right": alternative["id"], "ranking_basis": basis,
+                "left_tier": first["tier"], "right_tier": alternative["tier"],
+                "differences": differences}
+
+    def _conditional_review_counts(self, leaders, active, keys):
+        """Explain unresolved scope and terms once per edition, without rescoring."""
+        candidates = {candidate.id: candidate for candidate in self.snapshot.candidates}
+        counts = {}
+        for key in sorted(keys):
+            answer = active[key]
+            missing = Counter()
+            terms = conflicts = 0
+            for leader in leaders:
+                evaluation = leader["evaluations"][key]
+                if evaluation["outcome"] != "conditional":
+                    continue
+                conflicts += bool(evaluation.get("possible_conflict"))
+                dimensions = set()
+                conditional = False
+                facts = candidates[leader["id"]].facts[key]
+                for fact, evidence in zip(facts, evaluation["evidence"], strict=True):
+                    if evidence["evaluation_outcome"] != "conditional":
+                        continue
+                    scope = confirmed_scope(fact, answer)
+                    context = answer.context if scope is None else scope
+                    dimensions.update(required_context(fact, answer.context_actions).keys() - context.keys())
+                    conditional |= bool(fact.conditions) or fact.state == "conditional"
+                missing.update(dimensions)
+                terms += conditional
+            counts[key] = {"missing_scope": dict(sorted(missing.items())),
+                           "conditional_terms": terms, "possible_conflicts": conflicts}
+        return counts
+
+    def answer_records(self):
+        """Serialize only active and suspended user inputs without evaluating another interview."""
+        active = self._active_answers()
+        return {"answers": [answer.to_dict() for answer in active.values()],
+                "inactive_answers": [answer.to_dict() for key, answer in self.answers.items()
+                                     if key not in active]}
+
+    def prioritize(self, score, split):
+        """Apply the reviewed interpretation of states before resolving joint prerequisites."""
+        self.snapshot.require_current_selection()
+
+        def usable(child, group):
+            return {key: frozenset(option for option in self.definitions[key].options
+                                   if child.prerequisite_matches(key, option, self.definitions,
+                                                                 states=states))
+                    for key, states in group.items()}
+
+        questions = {key: Question(frozenset(item.options), item.complexity,
+                                   usable(item, item.activate_when), usable(item, item.activate_any))
+                     for key, item in self.definitions.items()}
+        answers = {key: item.state for key, item in self.answers.items()}
+        return choose_question(questions, answers, score, split=split,
+                               difficulty_weight=QUESTION_WEIGHTS["difficulty_weight"],
+                               **FOLLOWUP_WEIGHTS)

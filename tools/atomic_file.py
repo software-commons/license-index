@@ -30,7 +30,7 @@ def _unsafe_character(character):
     return unicodedata.category(character) in _UNSAFE_CATEGORIES and character not in _JOINERS
 
 
-def _validate_path(output):
+def validate_output_path(output):
     if not output.name or (output.anchor and not output.is_absolute()):
         raise InstallError("Supply a filename or a fully qualified output path")
     if output.anchor.startswith(("\\\\?\\", "\\\\.\\")):
@@ -48,7 +48,7 @@ def _validate_path(output):
     return output.absolute()
 
 
-def _is_link(info):
+def is_link(info):
     return stat.S_ISLNK(info.st_mode) or bool(
         getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
     )
@@ -59,7 +59,7 @@ def _check_target(get_stat, output, force, dry_run):
         info = get_stat()
     except FileNotFoundError:
         return
-    if _is_link(info) or not stat.S_ISREG(info.st_mode):
+    if is_link(info) or not stat.S_ISREG(info.st_mode):
         raise InstallError(f"Output must be a regular file path: {output}")
     if not force and not dry_run:
         raise InstallError(f"Output already exists: {output}. Use --force to replace it.")
@@ -73,7 +73,7 @@ def _complete_file(descriptor, content):
         os.fsync(stream.fileno())
 
 
-def _open_posix_parent(path):
+def open_posix_parent(path):
     # Walk no-follow directory handles so replacing a path component cannot
     # redirect a subsequent operation to a different directory.
     directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -128,7 +128,7 @@ def _posix_staging_parent(directory, output_parent, handles):
     for name in filter(None, candidates):
         try:
             path = Path(name).resolve(strict=True)
-            staging_parent = _open_posix_parent(path / "unused")
+            staging_parent = open_posix_parent(path / "unused")
         except (OSError, RuntimeError):
             continue
         with ExitStack() as candidate:
@@ -220,7 +220,7 @@ class _PinnedPosixTarget(NamedTuple):
 
 def _posix_path_matches(path, directory, entry):
     try:
-        parent = _open_posix_parent(path)
+        parent = open_posix_parent(path)
         try:
             return (os.path.samestat(os.fstat(parent), os.fstat(directory))
                     and os.path.samestat(os.stat(path.name, dir_fd=parent, follow_symlinks=False), entry))
@@ -304,7 +304,7 @@ def _pin_posix_target(directory, name, output, handles):
 
 def _write_posix(output, content, force, dry_run, before_publish):
     with ExitStack() as handles:
-        directory = _open_posix_parent(output)
+        directory = open_posix_parent(output)
         handles.callback(os.close, directory)
 
         def stat_target():
@@ -371,10 +371,10 @@ def _write_posix(output, content, force, dry_run, before_publish):
                         pass
 
 
-def _check_windows_parent(output):
+def check_windows_parent(output):
     for parent in reversed(output.parents):
         info = parent.lstat()
-        if _is_link(info) or not stat.S_ISDIR(info.st_mode):
+        if is_link(info) or not stat.S_ISDIR(info.st_mode):
             raise InstallError(f"Output parent must be a regular directory path: {parent}")
     return info.st_dev, info.st_ino
 
@@ -592,7 +592,7 @@ def _write_windows(output, content, force, dry_run, before_publish):
 def write_license(output: Path, content: bytes, *, force: bool = False, dry_run: bool = False,
                   before_publish=None) -> Path | None:
     """Write the selected target and return the preserved previous POSIX file, if any."""
-    output = _validate_path(output)
+    output = validate_output_path(output)
     writer = _write_windows if os.name == "nt" else _write_posix
     try:
         if before_publish is not None:

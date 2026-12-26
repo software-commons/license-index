@@ -87,7 +87,7 @@ class PolicyAlignmentTests(unittest.TestCase):
                             "path: policy-sces-v1.0",
                             "ref: ab26f278422772f2d9e5d4dd016407d14372a710"]
                 engine = ["repository: software-commons/commons-engine",
-                          "ref: a86b40ced8a6c064b47033a14bcfcbd16f16a35f", "path: interpreter"]
+                          "ref: 952e8911911aaa45cebe2c49ef5007d22978e91f", "path: interpreter"]
                 actions = ["repository: software-commons/.github",
                            "ref: 352adb420c9ab828152de38b939b110aaab925ad", "path: action-policy"]
                 self.assertEqual(steps, engine + evidence if job == "platform" else evidence + engine + actions)

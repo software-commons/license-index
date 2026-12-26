@@ -57,7 +57,7 @@ def exact_json_number(raw: str):
     return approximate
 
 
-_PREDICATE_STATES = {name: frozenset(values) for name, values in POLICY["predicateStates"].items()}
+PREDICATE_STATES = {name: frozenset(values) for name, values in POLICY["predicateStates"].items()}
 
 
 _NORMATIVE_MODALITIES_BY_STATE = {name: frozenset(values) for name, values in POLICY["modalities"].items()}
@@ -136,7 +136,7 @@ def _plain(value):
     return value
 
 
-def _question_direction(definition):
+def question_direction(definition):
     if definition.direction is not None:
         return definition.direction
     options = set(definition.options)
@@ -293,7 +293,7 @@ class AttributeDefinition:
             return bool({"permit", "require"} & set(states))
         if key not in parents:
             return False
-        direction = _question_direction(parents[key])
+        direction = question_direction(parents[key])
         return ((direction == "grant" and "permit" in states)
                 or (direction == "duty" and "require" in states))
 
@@ -304,7 +304,7 @@ class AttributeDefinition:
                           key, value, parents, states=states))
 
 
-def _licensing_json(source: Path | bytes):
+def read_licensing_json(source: Path | bytes):
     try:
         return json.loads(source if isinstance(source, bytes)
                           else Path(source).read_bytes(),
@@ -336,7 +336,7 @@ def _check_activation_graph(definitions):
 
 def load_definitions(path: Path | bytes, *,
                      compile_patterns: bool = True) -> tuple[AttributeDefinition, ...]:
-    data = _licensing_json(path)
+    data = read_licensing_json(path)
     require(isinstance(data, dict) and data.get("version") in {"1.0.0", "1.1.0", "1.2.0"}
             and isinstance(data.get("attributes"), list),
             "unsupported licensing attribute definitions")
@@ -352,7 +352,7 @@ def load_definitions(path: Path | bytes, *,
         for parent, states in (*definition.activate_when.items(),
                                *definition.activate_any.items()):
             options = set(by_id[parent].options)
-            direction = _question_direction(by_id[parent])
+            direction = question_direction(by_id[parent])
             require(bool(options & set(states))
                     or ("conditional" in options and
                         ((direction == "grant" and "permit" in states)
@@ -363,7 +363,7 @@ def load_definitions(path: Path | bytes, *,
 
 def load_category_prompts(path: Path | bytes, *, compile_patterns: bool = True) -> dict[str, str]:
     """Read versioned category gates from the same question framework."""
-    data = _licensing_json(path)
+    data = read_licensing_json(path)
     prompts = data.get("categories", {})
     require(isinstance(prompts, dict) and prompts,
             "missing licensing category questions")
@@ -384,7 +384,7 @@ def load_attribute_bindings(path: Path | bytes, revision: str, *,
 
 def _declared_attribute_bindings(path, revision, *, selected_claims):
     """Read only the manifest. The projector expands the selected mappings itself."""
-    data = _licensing_json(path)
+    data = read_licensing_json(path)
     require(isinstance(data, dict) and data.keys() == {
         "schema_version", "knowledge_revision", "bindings"
     } and data["schema_version"] == "1.0.0"
@@ -496,7 +496,7 @@ class AttributeFact:
                     and self.claim["revision"] > 0,
                     "invalid selected claim reference")
             require(self.projection.get("kind") in {"direct-tagged-claim", "reviewed-binding"}
-                    and self.projection.get("source_predicate") in _PREDICATE_STATES,
+                    and self.projection.get("source_predicate") in PREDICATE_STATES,
                     "selected fact requires an identified source term direction")
             require(all(isinstance(edge, Mapping)
                         and isinstance(edge.get("owner_claim"), Mapping)
@@ -1024,7 +1024,7 @@ class KnowledgeSnapshot:
             attribute_id = scope["licensing-attribute"]
             require(attribute_id in by_id,
                     f"unknown selected licensing attribute: {claim.get('id')}: {attribute_id}")
-            require(claim.get("predicate") in _PREDICATE_STATES,
+            require(claim.get("predicate") in PREDICATE_STATES,
                     f"unsupported normalized predicate: {claim.get('id')}")
             require(claim.get("category") in {"normative", "derived"}
                     and claim.get("polarity") == "affirmative",
@@ -1041,7 +1041,7 @@ class KnowledgeSnapshot:
             except (ValueError, KeyError, TypeError) as error:
                 raise DataError(f"invalid normalized claim value: {claim.get('id')}: {error}") from error
             require(isinstance(value, dict) and value.get("schema") == ATTRIBUTE_SCHEMA
-                    and value.get("state") in _PREDICATE_STATES[claim["predicate"]]
+                    and value.get("state") in PREDICATE_STATES[claim["predicate"]]
                     and _modality_supports_state(claim, value.get("state")),
                     f"invalid normalized claim state or modality: {claim.get('id')}")
             require(value.keys() <= {"schema", "state", "conditions", "applicability"},
@@ -1095,8 +1095,8 @@ class KnowledgeSnapshot:
             claim_item = selected_claims[key]
             claim = claim_item.get("claim", claim_item)
             state = binding["state"]
-            require(claim.get("predicate") in _PREDICATE_STATES
-                    and state in _PREDICATE_STATES[claim["predicate"]]
+            require(claim.get("predicate") in PREDICATE_STATES
+                    and state in PREDICATE_STATES[claim["predicate"]]
                     and claim.get("category") in {"normative", "derived"}
                     and claim.get("polarity") == "affirmative"
                     and _modality_supports_state(claim, state),

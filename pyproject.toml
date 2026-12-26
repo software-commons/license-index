@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "software-commons-license-index"
-version = "1.0.0.dev1"
+version = "1.0.0.dev2"
 description = "License Index domain adapter and qualification tools"
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.11"
-dependencies = ["software-commons-engine==1.1.1"]
+dependencies = ["software-commons-engine==1.2.0"]
 
 [project.scripts]
 license-data = "license_index.index:data_main"

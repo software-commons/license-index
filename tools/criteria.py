@@ -11,7 +11,7 @@ from typing import Mapping
 
 from commons_engine.algorithms import score_tuple
 
-from .licensing_framework import AttributeFact, LicenseCandidate, _question_direction as _question_direction
+from .licensing_framework import AttributeFact, LicenseCandidate, question_direction
 from .records import require
 from .vocabulary import POLICY
 
@@ -20,10 +20,10 @@ STRENGTHS = frozenset({"mandatory", "preference"})
 # Only these reviewed source-term revisions explicitly refer to the other
 # instrument. An unresolved network answer alone is not a cross-reference.
 _NETWORK_REFERENCES = POLICY["networkReferences"]
-_NUMBERED_PERIOD = re.compile(
+NUMBERED_PERIOD = re.compile(
     r"\b[0-9]+(?:[ -]+(?:consecutive|calendar|business|working)){0,2}[ -]+"
     r"(?:hours?|days?|weeks?|months?|years?)\b", re.IGNORECASE)
-_OUTCOMES = frozenset({"supported", "conflict", "conditional", "unknown", "inapplicable"})
+OUTCOMES = frozenset({"supported", "conflict", "conditional", "unknown", "inapplicable"})
 _CONDITIONAL_SUPPORT_PREDICATES = {name: frozenset(values) for name, values in POLICY["conditionalSupport"].items()}
 
 
@@ -84,7 +84,7 @@ def _scope_fields(fact: AttributeFact):
     return fields
 
 
-def _required_context(fact: AttributeFact, supplied=()) -> dict[str, str]:
+def required_context(fact: AttributeFact, supplied=()) -> dict[str, str]:
     """Return the qualified applicability dimensions a user must answer."""
     # Edition is already bound to the exact canonical candidate. Asking a
     # chooser to name it before discovery cannot add decision information.
@@ -130,36 +130,34 @@ def _conditional_supports(fact: AttributeFact, answer: SelectionAnswer) -> bool:
         return True
     # These questions ask for an express provision. Match the specific
     # required text category only, never its effectiveness in a dispute.
-    if predicate in {"warranty-disclaimer", "liability-limitation"}:
+    if predicate in POLICY["expressDuties"].values():
         return (fact.state == "require" and answer.direction == "duty"
                 and fact.qualification in {"selected-sces", "synthetic"}
-                and (answer.attribute_id, predicate) in {
-                    ("warranty_disclaimer", "warranty-disclaimer"),
-                    ("liability_limit", "liability-limitation")})
+                and POLICY["expressDuties"].get(answer.attribute_id) == predicate)
     return predicate in _CONDITIONAL_SUPPORT_PREDICATES.get(answer.direction, ())
 
 
-_NEGATIVE_PREDICATES = POLICY["negativePredicates"]
+NEGATIVE_PREDICATES = POLICY["negativePredicates"]
 
 
-def _exact_negative_term(fact, state, conditions):
-    return (state in _NEGATIVE_PREDICATES and fact.state == state
+def exact_negative_term(fact, state, conditions):
+    return (state in NEGATIVE_PREDICATES and fact.state == state
             and fact.qualification in {"selected-sces", "synthetic"}
-            and fact.projection.get("source_predicate") == _NEGATIVE_PREDICATES[state]
+            and fact.projection.get("source_predicate") == NEGATIVE_PREDICATES[state]
             and frozenset(fact.conditions) == frozenset(conditions))
 
 
-def _requested_term(state, direction):
+def requested_term(state, direction):
     """A conditional answer alone does not tell us whether it asks for a grant or duty."""
     return {"grant": "permit", "duty": "require"}.get(direction) if state == "conditional" else state
 
 
-def _express_grant(attribute_id, state):
+def express_grant(attribute_id, state):
     # These v1 questions ask for express wording, not permission under applicable law.
-    return state == "permit" and attribute_id in {"patent_grant", "trademark_use"}
+    return state == "permit" and attribute_id in POLICY["expressGrants"]
 
 
-def _confirmable_conflict(fact, state, *, express=False):
+def confirmable_conflict(fact, state, *, express=False):
     """An omission can oppose a requirement for specific text only."""
     if not fact.conditions or fact.claim is None:
         return False
@@ -169,7 +167,7 @@ def _confirmable_conflict(fact, state, *, express=False):
         return (fact.qualification in {"synthetic", "selected-sces"}
                 and fact.state in {"permit", "require", "prohibit", "conditional"})
     if state == "permit":
-        return fact.state == "prohibit" or (express and _confirmable_conflict(fact, "require"))
+        return fact.state == "prohibit" or (express and confirmable_conflict(fact, "require"))
     if state == "prohibit":
         return (fact.state in {"permit", "conditional"}
                 and fact.qualification in {"synthetic", "selected-sces"}
@@ -179,10 +177,10 @@ def _confirmable_conflict(fact, state, *, express=False):
             and fact.projection.get("source_predicate") == "explicit-absence")
 
 
-def _opposing_terms(candidates, attribute_id, state, context, previous=(), *, conditional=False):
+def opposing_terms(candidates, attribute_id, state, context, previous=(), *, conditional=False):
     """List exact terms for review without asserting any user confirmation."""
     prior_context = context or {}
-    express = not conditional and _express_grant(attribute_id, state)
+    express = not conditional and express_grant(attribute_id, state)
     packages = []
     seen = {(row["claim"]["id"], row["claim"]["revision"]) for row in previous}
     for candidate in candidates:
@@ -190,9 +188,9 @@ def _opposing_terms(candidates, attribute_id, state, context, previous=(), *, co
             continue
         for fact in candidate.facts.get(attribute_id, ()):
             if (fact.qualification not in {"selected-sces", "synthetic"}
-                    or not _confirmable_conflict(fact, state, express=express)):
+                    or not confirmable_conflict(fact, state, express=express)):
                 continue
-            context = _required_context(fact, prior_context)
+            context = required_context(fact, prior_context)
             # A revision retains scope. Offer only confirmations that can
             # satisfy the engine's existing context without overriding it.
             if any(context.get(k) != v for k, v in prior_context.items()):
@@ -218,10 +216,10 @@ def _term_decision(fact, answer):
     return confirmation if confirmation and confirmation["claim"] == fact.claim else None
 
 
-def _rejected_grant(fact, answer):
+def rejected_grant(fact, answer):
     """Reject the recorded term itself, without assuming any actual use."""
     if (answer.strength != "mandatory" or answer.context_actions
-            or not _confirmable_conflict(fact, "prohibit")):
+            or not confirmable_conflict(fact, "prohibit")):
         return False
     decision = _term_decision(fact, answer)
     if answer.state in {"permit", "conditional"}:
@@ -233,17 +231,17 @@ def _rejected_grant(fact, answer):
         return False
     return (decision is not None and decision.get("reject_grant") is True
             and decision["conditions"] == list(fact.conditions)
-            and decision["context"] == _required_context(fact, decision["context"])
+            and decision["context"] == required_context(fact, decision["context"])
             and all(decision["context"].get(k) == v for k, v in answer.context.items()))
 
 
-def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
+def confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
     confirmation = _term_decision(fact, answer)
     if not confirmation or confirmation.get("confirmed") is not True:
         return None
-    requested = _requested_term(answer.state, answer.direction)
-    express = _express_grant(answer.attribute_id, answer.state)
-    confirmed = (_confirmable_conflict(fact, requested, express=express)
+    requested = requested_term(answer.state, answer.direction)
+    express = express_grant(answer.attribute_id, answer.state)
+    confirmed = (confirmable_conflict(fact, requested, express=express)
                  and answer.strength == "mandatory"
                  and (not answer.conditions or (
                      bool(answer.conditions) and confirmation.get("overlap") == {
@@ -255,7 +253,7 @@ def _confirmed_scope(fact: AttributeFact, answer: SelectionAnswer):
         confirmed = (not answer.context_actions
                      and all(confirmation["context"].get(k) == v for k, v in answer.context.items())
                      and (answer.state == "permit"
-                          or dict(confirmation["context"]) == _required_context(fact, confirmation["context"])))
+                          or dict(confirmation["context"]) == required_context(fact, confirmation["context"])))
     return confirmation["context"] if confirmed else None
 
 
@@ -264,14 +262,14 @@ def _confirmed_terms(candidate, answer):
     for fact in candidate.facts.get(answer.attribute_id, ()):
         decision = _term_decision(fact, answer)
         if decision and decision.get("confirmed"):
-            yield fact, {**deepcopy(decision), "evaluation_outcome": _fact_outcome(fact, answer),
-                         "matches_confirmation": _confirmed_scope(fact, answer) is not None}
+            yield fact, {**deepcopy(decision), "evaluation_outcome": fact_outcome(fact, answer),
+                         "matches_confirmation": confirmed_scope(fact, answer) is not None}
 
 
-def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
-    if answer.applicability_confirmation and _rejected_grant(fact, answer):
+def fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
+    if answer.applicability_confirmation and rejected_grant(fact, answer):
         return "conflict"
-    scope = _confirmed_scope(fact, answer)
+    scope = confirmed_scope(fact, answer)
     confirmed = scope is not None
     comparison_context = scope if confirmed else answer.context
     # Documentary metadata alone is not required for a generic answer. When
@@ -290,7 +288,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
             return "inapplicable"
     # The selected claim binds edition metadata to the candidate. An exact
     # activity or material in SCES scope still requires the user's context.
-    required = _required_context(fact, answer.context_actions)
+    required = required_context(fact, answer.context_actions)
     # A different situation rejects only the exact values offered at the
     # time. Newly eligible values remain unresolved after another answer changes.
     for key, rejected in answer.context_actions.items():
@@ -328,12 +326,12 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
                     and frozenset(answer.conditions) == frozenset(fact.conditions)
                     else "conditional")
         return "opposing_inapplicable"
-    if answer.state in _NEGATIVE_PREDICATES and answer.conditions:
+    if answer.state in NEGATIVE_PREDICATES and answer.conditions:
         # A scoped ban and a request for absent wording are different decisions.
         # Neither can be inferred from silence or a differently scoped term.
         if confirmed:
             return "conflict"
-        if _exact_negative_term(fact, answer.state, answer.conditions):
+        if exact_negative_term(fact, answer.state, answer.conditions):
             return "supported"
         return "conditional" if fact.conditions else "unknown"
     if answer.state == "explicit_absence" and fact.state in {
@@ -357,7 +355,7 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         if (answer.state == "conditional"
                 and frozenset(answer.conditions) == frozenset(fact.conditions)
                 and fact.state in {"permit", "require"}
-                and fact.state == _requested_term("conditional", answer.direction)
+                and fact.state == requested_term("conditional", answer.direction)
                 and (_conditional_supports(fact, answer)
                      or (fact.state == "require" and answer.direction == "duty"
                          and fact.projection.get("source_predicate") == "condition"))):
@@ -367,15 +365,15 @@ def _fact_outcome(fact: AttributeFact, answer: SelectionAnswer) -> str:
         # Absence can contradict a demand for express wording. It cannot
         # decide whether a practical use is permitted, even conditionally.
         if (answer.state == "prohibit"
-                or (_requested_term(answer.state, answer.direction) == "permit"
-                    and not _express_grant(answer.attribute_id, answer.state))):
+                or (requested_term(answer.state, answer.direction) == "permit"
+                    and not express_grant(answer.attribute_id, answer.state))):
             return "unknown"
     if fact.state == answer.state:
         return "supported"
     return "conflict"
 
 
-def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, include_evidence=True):
+def evaluate_answer(candidate: LicenseCandidate, answer: SelectionAnswer, *, include_evidence=True):
     if answer.state == "no_preference":
         return {"outcome": "skipped", "evidence": [], "reason": "No preference does not filter licenses."}
     facts = candidate.facts.get(answer.attribute_id, ())
@@ -386,7 +384,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         else "synthetic fixture" if any(fact.qualification == "synthetic" for fact in facts)
         else "selected claim")
     evidence_article = "An" if evidence_label.startswith("archived") else "A"
-    outcomes = [_fact_outcome(fact, answer) for fact in facts]
+    outcomes = [fact_outcome(fact, answer) for fact in facts]
     # Divergent qualified facts may have different scopes. Without a checked
     # scope implication rule the result cannot be collapsed to one legal fact.
     material = {outcome for outcome in outcomes if outcome not in {"inapplicable", "unknown"}}
@@ -412,15 +410,15 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         outcome = "conflict"
         reason = ("You judged the recorded offer insufficient for your required permission. "
                   "This does not establish a prohibition."
-                  if answer.state == "permit" and any(_rejected_grant(fact, answer) for fact in facts) else
+                  if answer.state == "permit" and any(rejected_grant(fact, answer) for fact in facts) else
                   "You rejected the recorded grant itself. Whether its conditions apply remains open."
-                  if any(_rejected_grant(fact, answer) for fact in facts) else
+                  if any(rejected_grant(fact, answer) for fact in facts) else
                   "The confirmed scope lacks the express grant you requested. Legal permission remains open."
-                  if _express_grant(answer.attribute_id, answer.state) and any(
+                  if express_grant(answer.attribute_id, answer.state) and any(
                       f.state == "explicit_absence" and result == "conflict"
                       for f, result in zip(facts, outcomes)) else
                   "Under your confirmed applicability and conditions, a selected term conflicts with this choice."
-                  if any(_confirmed_scope(fact, answer) is not None
+                  if any(confirmed_scope(fact, answer) is not None
                          for fact, result in zip(facts, outcomes) if result == "conflict")
                   else f"{evidence_article} {evidence_label} conflicts with this choice.")
     elif "opposing_inapplicable" in outcomes:
@@ -429,7 +427,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     elif "inapplicable" in outcomes and "unknown" not in outcomes:
         outcome, reason = "inapplicable", f"The {evidence_label} does not apply in this context."
     elif all(fact.state == "explicit_absence" for fact in facts) and (
-            answer.state == "prohibit" or _requested_term(answer.state, answer.direction) == "permit"):
+            answer.state == "prohibit" or requested_term(answer.state, answer.direction) == "permit"):
         outcome, reason = "unknown", (
             f"The {evidence_label} concerns the absence of an express provision; "
             "practical permission or prohibition remains unresolved.")
@@ -440,13 +438,13 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
     else:
         outcome, reason = "unknown", f"The {evidence_label} does not resolve this choice."
     rejected = outcome == "unknown" and "conflict" in outcomes and any(
-        _rejected_grant(fact, answer) for fact in facts)
+        rejected_grant(fact, answer) for fact in facts)
     if rejected:
         reason += (" You rejected a specific grant. Another finding may apply, so this answer "
                    "has not excluded the license. Check the activity and material for each finding.")
     # The question's direction can identify an opposing term for review.
     # It cannot establish that the user's requested conditions are met.
-    requested = _requested_term(answer.state, answer.direction)
+    requested = requested_term(answer.state, answer.direction)
     # The applicability of an omission may still need confirmation. That
     # cannot supply positive evidence of the duty the user wants included.
     absence_only = (
@@ -476,11 +474,11 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
         reason = ("Only conditional restrictions are recorded for this request. "
                   "They establish neither the requested permission nor a blanket prohibition. "
                   "Check for a grant covering your activity and material.")
-    express = _express_grant(answer.attribute_id, answer.state)
+    express = express_grant(answer.attribute_id, answer.state)
     possible_conflict = (
         outcome in {"conditional", "unknown"} and answer.strength == "mandatory"
         and any(result == "conditional" and fact.qualification in {"selected-sces", "synthetic"}
-                and _confirmable_conflict(fact, requested, express=express)
+                and confirmable_conflict(fact, requested, express=express)
                 for fact, result in zip(facts, outcomes)))
     # A second finding may prevent exclusion without removing the
     # opposition already established for an individual term.
@@ -500,7 +498,7 @@ def _evaluate_one(candidate: LicenseCandidate, answer: SelectionAnswer, *, inclu
             term = "a missing express grant"
         reason += (f" Check whether {term} applies to your situation. "
                    "It could conflict with your requirement. This answer has not excluded the license.")
-    assert outcome in _OUTCOMES
+    assert outcome in OUTCOMES
     evidence = ([{**fact.to_dict(), "evaluation_outcome": (
         "inapplicable" if fact_outcome == "opposing_inapplicable" else fact_outcome)}
                  for fact, fact_outcome in zip(facts, outcomes)] if include_evidence else [])
@@ -517,7 +515,7 @@ def _identifier_token(label):
     return re.compile(r"(?<![\w.+-])" + re.escape(label) + r"(?![\w+-]|\.\w)")
 
 
-def _edition_words(labels, value):
+def edition_words(labels, value):
     """Compare exact standalone identifier positions without rewriting evidence."""
     if len(labels) != 1 or not labels[0] or labels[0] not in value:
         return (value,)
@@ -530,9 +528,9 @@ def _condition_signature(candidate, fact):
     labels = (edition,) if edition and edition == fact.applicability.get("edition") else ()
 
     def wording(text):
-        return tuple(tuple(_edition_words(labels, fragment)
-                           for fragment in _edition_words(candidate.identifiers, part))
-                     for part in _edition_words((candidate.name,), text))
+        return tuple(tuple(edition_words(labels, fragment)
+                           for fragment in edition_words(candidate.identifiers, part))
+                     for part in edition_words((candidate.name,), text))
 
     return tuple(sorted(map(wording, fact.conditions)))
 
@@ -546,7 +544,7 @@ def _grant_or_restriction(fact):
     return None
 
 
-def _focus_context(left, right, topic):
+def focus_context(left, right, topic):
     """Filter activity evidence without changing either profile or any score."""
     fields = ("version_elections", "context_terms")
     field = next((key for key in fields if any(term["topic"] == topic
@@ -574,7 +572,7 @@ def _focus_context(left, right, topic):
     return project(left), project(right), field
 
 
-def _matching_descriptions(pair, topic, *, field="context_terms"):
+def matching_descriptions(pair, topic, *, field="context_terms"):
     # Compare descriptions only. Never equate legal effects across edition scopes.
     descriptions = []
     for side in ("left", "right"):
@@ -589,7 +587,7 @@ def _matching_descriptions(pair, topic, *, field="context_terms"):
     return descriptions[0] == descriptions[1]
 
 
-def _context_comparisons(left, right, *, field="context_terms"):
+def context_comparisons(left, right, *, field="context_terms"):
     """Compare contextual evidence separately from scored catalog attributes."""
     sides = [profile.get(field, ()) for profile in (left, right)]
     results = []
@@ -633,18 +631,17 @@ def comparison_class(key, left, right, pattern, *, verified):
         return "unresolved" if pattern == "same_recorded_pattern" else "textual_treatment"
     if pattern == "same_recorded_pattern":
         def predicates(facts):
-            return Counter((f.state, tuple(sorted(_required_context(f).items())), tuple(f.conditions),
+            return Counter((f.state, tuple(sorted(required_context(f).items())), tuple(f.conditions),
                             f.statement, tuple(f.limitations), f.projection.get("source_predicate"))
                            for f in facts)
         return "equivalent_findings" if predicates(left) == predicates(right) else "unresolved"
     if pattern == "different_statements_or_limits":
         return "textual_treatment"
-    if len(left) != 1 or len(right) != 1 or _required_context(left[0]) != _required_context(right[0]):
+    if len(left) != 1 or len(right) != 1 or required_context(left[0]) != required_context(right[0]):
         return "scope_difference"
     if "conditional" in states or left[0].conditions or right[0].conditions:
         return "conditional_difference"
-    if key in {"warranty_disclaimer", "liability_limit", "patent_grant", "termination_for_breach",
-               "reinstatement_after_cure"}:
+    if key in POLICY["protectionTopics"]:
         return "protection_difference"
     if "prohibit" in states:
         return "restriction_difference"
@@ -657,7 +654,7 @@ _MATCH_FIELDS = ("mandatory_matches", "preference_matches", "preference_conflict
                  "unknown_count", "possible_conflicts")
 
 
-def _mandatory_gap(evaluation):
+def mandatory_gap(evaluation):
     return (evaluation["outcome"] in {"unknown", "inapplicable"}
             or bool(evaluation.get("grant_evidence_gap") or evaluation.get("restriction_evidence_gap")
                     or evaluation.get("duty_evidence_gap")))
@@ -677,12 +674,12 @@ def _rank_key(item):
 
 _TIER_ORDER = POLICY["tierOrder"]
 
-_CONTEXT_QUESTIONS = POLICY["contextQuestions"]
+CONTEXT_QUESTIONS = POLICY["contextQuestions"]
 _CONTEXT_LABELS = POLICY["contextLabels"]
-_CONTEXT_ORDER = POLICY["contextOrder"]
+CONTEXT_ORDER = POLICY["contextOrder"]
 
 
-def _applicability_actions(values):
+def applicability_actions(values):
     """Allocate action tokens outside the finite set of evidence values."""
     occupied = set(values)
     actions = {}
@@ -697,7 +694,7 @@ def _applicability_actions(values):
     return actions
 
 
-def _plain_context(value: str) -> str:
+def plain_context(value: str) -> str:
     return _CONTEXT_LABELS.get(value, value.replace("-", " ").replace("_", " "))
 
 
@@ -705,7 +702,7 @@ _EVIDENCE_FIELDS = ("tier", "mandatory_evidence_gap", "mandatory_matches",
                     "mandatory_gap_count", "tier", *_MATCH_FIELDS[1:])
 
 
-def _evidence_score(item):
+def evidence_score(item):
     # A gap on an optional preference can make the overall tier unresolved.
     # Within the provisional pool, prioritize coverage of mandatory answers
     # before comparing the overall tier. Never promote missing permission evidence.
@@ -716,17 +713,17 @@ def _evidence_score(item):
 
 
 def _evidence_rank_key(item):
-    return (*_evidence_score(item), item["name"].casefold(), item["edition"], item["id"])
+    return (*evidence_score(item), item["name"].casefold(), item["edition"], item["id"])
 
 
-def _isolated_findings(facts):
+def isolated_findings(facts):
     """Yield one substantive term per scope that excludes every sibling."""
     if len(facts) == 1:
         fact = facts[0]
         if fact.state not in {"unresolved", "not_addressed", "inapplicable"}:
-            yield tuple(sorted(_required_context(fact).items())), fact
+            yield tuple(sorted(required_context(fact).items())), fact
         return
-    contexts = [_required_context(fact) for fact in facts]
+    contexts = [required_context(fact) for fact in facts]
     for index, (fact, context) in enumerate(zip(facts, contexts)):
         if fact.state in {"unresolved", "not_addressed", "inapplicable"}:
             continue
@@ -740,4 +737,4 @@ def _usable_for_default_question(fact: AttributeFact) -> bool:
     # finding can count only after the user states its material and activity.
     default_context = {}
     return all(default_context.get(key) == value
-               for key, value in _required_context(fact).items())
+               for key, value in required_context(fact).items())

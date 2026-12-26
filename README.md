@@ -28,7 +28,7 @@ Use Python 3.11 or later, Git and a clean virtual environment. CI uses Python 3.
 
 ```sh
 git clone https://github.com/software-commons/commons-engine.git ../commons-engine
-git -C ../commons-engine checkout --detach a86b40ced8a6c064b47033a14bcfcbd16f16a35f
+git -C ../commons-engine checkout --detach 952e8911911aaa45cebe2c49ef5007d22978e91f
 git clone https://github.com/software-commons/.github.git ../policy
 git -C ../policy checkout --detach 71bd4a3e651253ede1e4506e4db6781043ff4837
 git -C ../policy worktree add --detach ../policy-sces-v1.0 ab26f278422772f2d9e5d4dd016407d14372a710

@@ -30,14 +30,14 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: software-commons/commons-engine
-          ref: a86b40ced8a6c064b47033a14bcfcbd16f16a35f
+          ref: 952e8911911aaa45cebe2c49ef5007d22978e91f
           path: interpreter
           persist-credentials: false
       - name: Install the reviewed offline interpreter
         run: |
           python -I -m pip install --disable-pip-version-check setuptools==80.9.0 wheel==0.45.1
           python -I -m pip install --no-index --no-build-isolation --no-deps ./interpreter
-          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.1.1'"
+          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.2.0'"
       - run: python -I -B tools/run_isolated.py tests
         timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 30 || 15 }}
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -126,14 +126,14 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: software-commons/commons-engine
-          ref: a86b40ced8a6c064b47033a14bcfcbd16f16a35f
+          ref: 952e8911911aaa45cebe2c49ef5007d22978e91f
           path: interpreter
           persist-credentials: false
       - name: Install the reviewed offline interpreter
         run: |
           python -I -m pip install --disable-pip-version-check setuptools==80.9.0 wheel==0.45.1
           python -I -m pip install --no-index --no-build-isolation --no-deps ./interpreter
-          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.1.1'"
+          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.2.0'"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: software-commons/.github

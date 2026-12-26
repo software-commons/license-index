@@ -6,11 +6,11 @@
 | --- | --- |
 | Contract, SCIRS-2.0 and action review | [Organization 352adb42](https://github.com/software-commons/.github/tree/352adb420c9ab828152de38b939b110aaab925ad/docs) |
 | Current SCES reader | [71bd4a3e](https://github.com/software-commons/.github/tree/71bd4a3e651253ede1e4506e4db6781043ff4837), bundle `94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d` |
-| Common interpreter | [1.1.1 at a86b40ce](https://github.com/software-commons/commons-engine/tree/a86b40ced8a6c064b47033a14bcfcbd16f16a35f) |
-| Domain adapter | `software-commons-license-index 1.0.0.dev1`, Python 3.11+ |
+| Common interpreter | [1.2.0 at 952e8911](https://github.com/software-commons/commons-engine/tree/952e8911911aaa45cebe2c49ef5007d22978e91f) |
+| Domain adapter | `software-commons-license-index 1.0.0.dev2`, Python 3.11+ |
 | Proposed selection | `0.2.107-rc1`, source `95f35b16457f7a526da9a2d4df0488fc74ceeaa2`, report SHA-256 `3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20` |
 | Common schema and rules | `software-commons/license-observations` 1.0.0 and [operations 1.0.0](../tools/operations-v1.json) |
-| Interpretation policy | [Version 1](../tools/interpretation-v1.json), SHA-256 `014d527ff34e77fa7130fa56bc0849e18240c8f771064f71348e9aed5326a9c7` |
+| Interpretation policy | [Version 1.1.0](../tools/interpretation-v1.json), SHA-256 `b531c9ff99d062c297a62afeb82e395141b28918824c94b4712f3151c401401c` |
 | Expected common cases | [28 cases](../knowledge/cases.json), canonical SHA-256 `29713d0614625f126ec09ee019d4bdfbda5fe729ef70966bdede17c9a076f571` |
 
 The original SCIRS and SCES adoptions remain part of their respective histories. The interpretation contract adds typed operations, independent packaging and evidence-bound results. It leaves frozen claims and the selected SCES format intact. The installer and interpreter can evolve separately from the knowledge edition. A software or rule change needs fresh checks even when its data is unchanged.
@@ -59,6 +59,34 @@ Each row uses the universe, reader and source above. Input names refer to string
 The 28 expectations were derived from the prior checked identity and observation exports, without using interpreter responses as the oracle. The shared validator repeats each case with reversed input-key order, checks its output or canonical digest and verifies selected evidence references. It also checks the copy of the report against the active selection. The tests in [test_product.py](../tests/test_product.py) cover incomplete attachments, selection revisions, development policy separation, loss of uncertainty and relabelled data with recomputed hashes.
 
 **Review state.** The expected cases and their meaning require independent review of the exact protected candidate. This record does not attest that review, issue a receipt or confer publication authority. A withdrawn or expired selection cannot be reused. Retain run IDs, actual output digests and decisions separately for each reviewed build. See [release controls](PUBLICATION.md).
+
+## Adapter interface and historical pins
+
+The adapter is a separate Python distribution. It reads a validated snapshot and exposes domain operations without importing an application. Use `license_index` in installed code. The protected source checkout imports the same modules as `tools`. A synthetic example needs neither the research tree nor License Tools.
+
+```python
+from license_index.assessment import Assessment
+from license_index.licensing_framework import AttributeDefinition, KnowledgeSnapshot
+
+field = AttributeDefinition("option", "example", "Choose?", 1,
+                            ("permit", "prohibit", "no_preference"))
+snapshot = KnowledgeSnapshot.from_fixture([field], [
+    {"id": "a", "name": "First", "facts": {"option": "permit"}},
+    {"id": "b", "name": "Second", "facts": {"option": "prohibit"}},
+])
+comparison = Assessment(snapshot).compare_profiles("a", "b")
+assert comparison["knowledge_qualification"] == "synthetic"
+```
+
+- Use `knowledge.load_knowledge` with the original checkout and pinned policy for live work. Retain the selection deadline. Recheck it for each use. Archive observations are read-only and cannot authorize an install.
+- `assessment.Assessment` exposes `inspect_profile`, `compare_profiles`, `remaining_ids`, `answer_records` and `prioritize`. The last method passes the direction-aware prerequisite sets and policy weights to Commons Engine. It accepts a score callback and an optional callback for ties. No preference, suspended input and missing evidence are distinct.
+- `criteria.SelectionAnswer` holds caller input. `criteria.evaluate_answer` compares a single edition against that input and retains the supporting observations. `composition.Composition.intent_conflicts` checks the supplied effective choices. `draft_comparison.DraftAssessment` relates an in-progress specification or the rendered terms to the same knowledge snapshot. A label match can guide inspection only.
+- `terms.parse_expression` checks syntax against the caller's identifiers. `terms.render` returns bytes for an already authorized mode. The caller still verifies the actual text, permitted representation and any companion, chooses a location and controls the write.
+- The session subclasses in License Tools depend on protected methods of `Assessment` and `DraftAssessment` at the exact adapter revision. These methods can change between development builds. Independent clients should use the documented public methods. A compatibility test rejects application imports of private adapter functions.
+
+Policy 1.1.0 preserves the prior decision tables while recording the nine explicit contradictions, 18 scope-review thresholds, seven conditional prompts, express-grant and duty criteria, comparison order and explanations, notice template, attestation warning and literal wording searches as checked data. A scope warning has no effect on a grant. Text supplied by an author cannot create a wording match. Review these policy changes separately from factual research. The implementation validates the pinned policy before use and never evaluates template or regular expression source from a dataset.
+
+The previous development adapter at [f5acb4bf](https://github.com/software-commons/license-index/tree/f5acb4bff1c16a9c61e234f16a6e516a08e881a5) expects profile SHA-256 `014d527ff34e77fa7130fa56bc0849e18240c8f771064f71348e9aed5326a9c7` and [Engine 1.1.1](https://github.com/software-commons/commons-engine/tree/a86b40ced8a6c064b47033a14bcfcbd16f16a35f). Its canonical document was `17b2e30ce586cb77938480e92da94c3d171f655a7857a352192bbdc9b3899aed`. Retain that adapter and its policy together for scoped replay. Engine 1.2 retains the common 1.0 document contract. The new domain reader rejects a substituted policy, including one from an earlier development revision.
 
 ## Domain extensions and evolution
 
