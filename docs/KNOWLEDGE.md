@@ -7,7 +7,7 @@
 | Contract, SCIRS-2.0 and action review | [Organization 352adb42](https://github.com/software-commons/.github/tree/352adb420c9ab828152de38b939b110aaab925ad/docs) |
 | Current SCES reader | [71bd4a3e](https://github.com/software-commons/.github/tree/71bd4a3e651253ede1e4506e4db6781043ff4837), bundle `94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d` |
 | Common interpreter | [1.2.0 at 952e8911](https://github.com/software-commons/commons-engine/tree/952e8911911aaa45cebe2c49ef5007d22978e91f) |
-| Domain adapter | `software-commons-license-index 1.0.0.dev5`, Python 3.11+ |
+| Domain adapter | `software-commons-license-index 1.0.0.dev6`, Python 3.11+ |
 | Proposed selection | `0.2.107-rc1`, source `95f35b16457f7a526da9a2d4df0488fc74ceeaa2`, report SHA-256 `3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20` |
 | Common schema and rules | `software-commons/license-observations` 1.0.0 and [operations 1.0.0](../tools/operations-v1.json) |
 | Interpretation policy | [Version 1.2.0](../tools/interpretation-v1.json), SHA-256 `5a2287d856091d898b2193f158c0c81937d2a09557b3dfd826a4facc72ebcd21` |
@@ -100,6 +100,8 @@ Policy 1.2.0 adds the comparison rules in `comparisonGuidance`. The adapter uses
 - `guidance.attribute_differences` accepts a scoped pair from `Assessment.compare_profiles`. It returns complete contrasting rows in their original order and counts each omitted classification. Wording or scope alone can account for a contrast. Missing, unresolved and label-only rows cannot establish a difference in legal effect. Read activity and version terms in the full pair.
 - A version note needs both specified claim revisions, activities, editions and source links. A library note requires the cited edition and revision with its source and any required condition. The four risk findings keep their separate topics and citations. Reject a changed identifier, Boolean revision, substituted edition, missing source, incomplete pair or extra finding whenever the rule requires it. Question labels in the scoped observation come from the reviewed mappings.
 - Verify the [binding tests](../tests/test_guidance.py) and check the same pairs in both orders against the frozen selection. Keep uncertainty and any withheld text visible in the comparison. A change in eligibility, wording, scope or evidence calls for fresh review. The adapter validates a package through one private catalog and one complete discovery and claim replay per invocation.
+
+Dev6 freezes selected claims and clause inputs through the same adapter functions. Each export gives the caller a detached copy. Replay the [dev5 adapter](https://github.com/software-commons/license-index/tree/cde99752b9266f95b35acc6a1c4ecbf2b3c9ed64) with [Tools dev5](https://github.com/software-commons/license-tools/tree/fa272295c7af6ce39d04eb56fa03a6ea49fc1a12) and document SHA-256 `e8ceadc4ed367b2b5599c8afb9a3afee5af5d2b88546d0b3d1225aa40d07f0c9`.
 
 For the earlier policy 1.2.0 implementation, pair [Index dev4](https://github.com/software-commons/license-index/tree/5036c3cefaf6dc5260f50842e5f44d31f8cf7b7c) with [Tools dev4](https://github.com/software-commons/license-tools/tree/6069ecad76216fb40862e3809494d97e025893b9). Dev5 checks the number of findings before matching the two distinct editions. The underlying records, cases and rules are the same. The common document also binds the packaged guides. Rebuild it and verify the digest for the exact adapter. For dev4 the document SHA-256 was `27daf344ab7c9ef9988e2a069d9fc71da3e47635a9c8c67bc188c5254e6c6c39`.
 

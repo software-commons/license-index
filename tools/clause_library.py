@@ -15,12 +15,11 @@ from hashlib import sha256
 import json
 import re
 from threading import RLock
-from types import MappingProxyType
 from collections.abc import Mapping
 
 from .clause_records import (_CLAUSE_FIELDS, _RULE_FIELDS, _OPTIONAL_RULE_FIELDS,
                              _WINDOWS_DEVICE_STEMS)
-from .licensing_framework import checked_inventory_keys, selected_inventory_digest
+from .licensing_framework import _freeze, _plain, checked_inventory_keys, selected_inventory_digest
 from .records import DataError, OPAQUE_ID, unique_fields
 
 
@@ -124,24 +123,6 @@ def _fingerprint(value):
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
                          ensure_ascii=False, allow_nan=False).encode("utf-8")
     return sha256(payload).hexdigest()
-
-
-def _freeze(value):
-    if type(value) in (str, int, bool, float) or value is None:
-        return value
-    if isinstance(value, Mapping):
-        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
-    if isinstance(value, (list, tuple)):
-        return tuple(_freeze(item) for item in value)
-    return value
-
-
-def _plain(value):
-    if isinstance(value, Mapping):
-        return {key: _plain(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_plain(item) for item in value]
-    return value
 
 
 def _root_path_problem(rows, contract):

@@ -4,6 +4,7 @@ import ast
 from pathlib import Path
 import unittest
 
+from tools import clause_library, licensing_framework
 from tools.assessment import Assessment
 from tools.atomic_file import InstallError
 from tools.composition import Composition
@@ -30,6 +31,19 @@ def fixture():
 
 
 class AdapterTests(unittest.TestCase):
+    def test_clauses_and_findings_share_immutable_inputs_and_detached_exports(self):
+        self.assertIs(clause_library._freeze, licensing_framework._freeze)
+        self.assertIs(clause_library._plain, licensing_framework._plain)
+        record = {"authority": [{"claim": "a", "revision": 1, "limits": ["first", None, False]}]}
+        frozen = clause_library._freeze(record)
+        record["authority"][0]["claim"] = "changed"
+        with self.assertRaises(TypeError):
+            frozen["authority"][0]["limits"][0] = "changed"
+        exported = licensing_framework._plain(frozen)
+        exported["authority"][0]["limits"].append("changed")
+        self.assertEqual(clause_library._plain(frozen), {
+            "authority": [{"claim": "a", "revision": 1, "limits": ["first", None, False]}]})
+
     def test_domain_package_does_not_import_the_application(self):
         for file in (ROOT / "tools").glob("*.py"):
             tree = ast.parse(file.read_bytes())

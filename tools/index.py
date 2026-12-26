@@ -59,7 +59,7 @@ def configure(sub, command):
 
 def parser(prog="license-index"):
     cli = argparse.ArgumentParser(prog=prog, description=__doc__)
-    version = "1.0.0.dev5" if prog == "license-data" else VERSION
+    version = "1.0.0.dev6" if prog == "license-data" else VERSION
     cli.add_argument("--version", action="version", version=f"%(prog)s {version}")
     cli.add_argument("--json", action="store_true", help="return structured JSON")
     cli.add_argument("--root", type=Path, default=ROOT, required=prog == "license-data",
