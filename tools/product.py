@@ -6,11 +6,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from commons_engine import CONTRACT, Engine, digest, encode, package_bytes, parse
+from commons_engine.algorithms import dependency_order
 
 from .atomic_file import write_license
 from .distribution import bundle_members, validate_build_destination, validate_discovery, write_bundle
-from .knowledge import ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT
-from .licensing_framework import ATTRIBUTE_STATES
+from .knowledge import ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, finding_claims
+from .licensing_framework import ATTRIBUTE_STATES, _exact_claim_ref
 from .qualification import _exact_file
 from .records import Catalog, DataError, SCHEMA_ROOT, decode, require
 from .vocabulary import PROFILE, PROFILE_SHA256
@@ -45,24 +46,78 @@ def _selection(report):
     return ledger
 
 
-def _record(entity, profile, questions, ledger):
-    def evidence(ref):
-        key = ref["id"]
-        require(ref["kind"] == "claim" and key in ledger and ledger[key]["status"] == "supported"
-                and type(ref["revision"]) is int
-                and ledger[key]["revision"] == str(ref["revision"]), f"unselected projection {key}")
-        return key
+def _selected(ref, ledger):
+    require(_exact_claim_ref(ref), "invalid selected claim reference")
+    key = ref["id"]
+    require(key in ledger and ledger[key]["status"] == "supported"
+            and ledger[key]["revision"] == str(ref["revision"]), f"unselected projection {key}")
+    return key
+
+
+def _premises(raw, ledger):
+    """Bind each term to its selected prerequisites and keep external cutoffs visible."""
+    graph = {}
+    expected = {key for key, item in ledger.items() if item["status"] == "supported"}
+    for row in decode(raw):
+        claim = row["claim"]
+        owner = {field: claim[field] for field in ("kind", "id", "revision")}
+        key = _selected(owner, ledger)
+        require(key not in graph, f"duplicate claim in observation archive: {key}")
+        direct = graph[key] = set()
+        for edge in row["dependencies"]:
+            require(edge["claim"] == owner and _exact_claim_ref(edge["claim"]), "wrong dependency owner")
+            if edge["relation"] != "premise":
+                continue
+            basis = edge["basis"]
+            require(_exact_claim_ref(basis), "invalid claim premise")
+            name, revision = basis["id"], str(basis["revision"])
+            if name in expected and ledger[name]["revision"] == revision:
+                direct.add(name)
+            else:
+                # A checked premise need not itself be in the publication selection.
+                # An outside pointer cannot issue a supported assertion.
+                pointer = f"premise:{name}@{revision}"
+                require(pointer not in expected, "premise identifier collision")
+                ledger[pointer] = {"revision": revision, "status": "provisional",
+                                   "locator": "sces:claim/" + name}
+                direct.add(pointer)
+    require(graph.keys() == expected, "selected claim archive differs from the report")
+    graph.update({key: set() for key in ledger.keys() - expected})
+    total = 0
+    for key in dependency_order(graph):
+        direct = graph[key]
+        closure = {key}
+        for child in direct:
+            closure.update(graph[child])
+            require(len(closure) <= 4096, "claim premise closure exceeds the projection limit")
+        graph[key] = closure
+        total += len(closure)
+        require(total <= 2_000_000, "combined premise inventory exceeds the projection limit")
+    return graph
+
+
+def _record(entity, profile, questions, ledger, premises):
+    def evidence(*references):
+        return {key for ref in references for key in premises[_selected(ref, ledger)]}
+
+    def finding_evidence(fact):
+        refs = finding_claims(fact)
+        keys = [_selected(ref, ledger) for ref in refs]
+        if len(keys) == 2:
+            source, mapping = keys
+            require(source != mapping and source in premises[mapping],
+                    "attribute mapping must depend on its source claim")
+        return {key for owner in keys for key in premises[owner]}
 
     identity = evidence(entity["identity_claim"])
     aliases = {item["key"] for item in entity["crosswalks"]}
     aliases.update(item["name"] for item in entity["aliases"])
-    record_support = {identity, *(evidence(item["claim"]) for item in entity["crosswalks"]),
-                      *(evidence(item["claim"]) for item in entity["aliases"])}
+    record_support = identity | evidence(*(item["claim"] for item in entity["crosswalks"] + entity["aliases"]))
     links = defaultdict(set)
     for relation in entity["relations"]:
         target = relation["target"]
         require("index" not in target, "a cross-index edge needs a pinned target edition and digest")
-        links[relation["type"], target["id"]].add(evidence(relation["claim"]))
+        links[relation["type"], target["id"]].update(evidence(relation["claim"]))
     edition = entity["identity_scope"].get("edition")
     if profile is not None:
         require(profile["edition"] == edition and profile["kind"] == entity["kind"]
@@ -70,12 +125,12 @@ def _record(entity, profile, questions, ledger):
                 f"inconsistent identity for {entity['id']}")
     findings = profile["facts"] if profile else {}
     require(set(findings) <= set(questions), "unknown question in source selection")
-    facts = {key: {"value": value, "evidence": [identity]} for key, value in (
+    facts = {key: {"value": value, "evidence": sorted(identity)} for key, value in (
         ("kind", entity["kind"]), ("lifecycle", entity["state"]), ("edition", edition))}
-    assessed, unresolved, basis = [], [], {identity, "index:operations"}
+    assessed, unresolved, basis = [], [], identity | {"index:operations"}
     for question in questions:
         rows = findings.get(question, [])
-        keys = sorted({evidence(fact["claim"]) for fact in rows})
+        keys = sorted({key for fact in rows for key in finding_evidence(fact)})
         basis.update(keys)
         # An explicit omission is a recorded textual finding. It is never a denial.
         # The source attachment also carries every condition, scope, limitation and premise.
@@ -87,7 +142,7 @@ def _record(entity, profile, questions, ledger):
             unresolved.append(question)
             states = None
         facts["state." + question] = {"value": states,
-                                      "evidence": keys or sorted([identity, "index:operations"])}
+                                      "evidence": keys or sorted(identity | {"index:operations"})}
     facts["assessed"] = {"value": assessed, "evidence": sorted(basis)}
     facts["openQuestions"] = {"value": unresolved if profile else None, "evidence": sorted(basis)}
     return {"id": entity["id"], "label": entity["name"], "aliases": sorted(aliases),
@@ -112,10 +167,12 @@ def _projection(members):
     require(manifest["status"] == "checked-development-projection"
             and manifest["sha256"] == digest(members[ARCHIVED_SNAPSHOT])
             and manifest["qualified_entities_sha256"] == digest(members[ARCHIVED_ENTITIES])
+            and manifest["selected_claims_sha256"] == digest(members[ARCHIVED_CLAIMS])
             and snapshot["revision"] == manifest["release"] == report["release"]
             and snapshot["source_commit"] == manifest["source_commit"] == report["source_commit"]
             and snapshot["qualification"] == "selected-sces",
             "the snapshot, identities and selection do not match")
+    premises = _premises(members[ARCHIVED_CLAIMS], ledger)
     require(digest(members[PROFILE_NAME]) == PROFILE_SHA256, "unexpected domain interpretation profile")
     rules = parse(members[RULES_NAME])
     fields = sorted(definition["id"] for definition in snapshot["definitions"])
@@ -127,7 +184,7 @@ def _projection(members):
             set(profiles) == {item["id"] for item in entities
                               if item["state"] == "active" and item["kind"] == "license"},
             "the assessed population differs from the selected active editions")
-    records = [_record(item, profiles.get(item["id"]), fields, ledger)
+    records = [_record(item, profiles.get(item["id"]), fields, ledger, premises)
                for item in sorted(entities, key=lambda item: item["id"])]
     return {
         "contract": CONTRACT, "dataset": report["dataset"], "edition": report["dataset_version"],
@@ -142,6 +199,8 @@ def _projection(members):
                 "Use each claim only in its stated edition, material, activity, scope and source revision.",
                 "State labels describe the record. Missing and unresolved findings leave an open question.",
                 "Open licensing/qualified-snapshot-v1.json for the complete scoped observations and conditions.",
+                "Premises outside the selection are revision-pinned pointers only. Review the frozen SCES records.",
+                "The question vocabulary is frozen source policy. Check recorded choice notices in the scoped snapshot.",
                 "The detailed selection and composition profiles require the License Index adapter.",
                 "This is a reproducible development projection. The embedded SCES report grants no release authority.",
             ],

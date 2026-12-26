@@ -20,23 +20,32 @@ def example():
     report = {"outcome": "structure-and-recorded-review-qualified",
               "repository": "software-commons/license-index", "dataset": "license-index",
               "dataset_version": "0.0.1-test", "synthetic": False, "release": "test",
-              "source_commit": "d" * 40, "coverage": {"selected": 3},
-              "claims": [ref("fixture-identity"), ref("fixture-open"), ref("fixture-explicit")]}
+              "source_commit": "d" * 40, "coverage": {"selected": 4},
+              "claims": [ref("fixture-identity"), ref("fixture-open"), ref("fixture-explicit"), ref("mapping")]}
+    claims = [{"claim": item, "dependencies": []} for item in report["claims"]]
+    for position, target in ((3, ref("fixture-explicit")), (2, ref("outside", 7))):
+        claims[position]["dependencies"].append(
+            {"claim": claims[position]["claim"], "relation": "premise", "basis": target})
+    claims_bytes = encode(claims)
     identity = {"kind": "license", "name": "Test observation", "state": "active", "id": "example"}
     row = {**identity, "aliases": [], "crosswalks": [], "relations": [],
            "identity_claim": ref("fixture-identity"), "identity_scope": {"edition": "sample"}}
     entity_bytes = encode([row])
     profile = {**identity, "edition": "sample",
-               "facts": {"open": [{"state": "unresolved", "claim": ref("fixture-open")}],
-                         "absent": [{"state": "explicit_absence", "claim": ref("fixture-explicit")}]}}
+               "facts": {"open": [{"state": "unresolved", "claim": ref("fixture-open"),
+                                   "projection": {"kind": "direct-tagged-claim"}}],
+                         "absent": [{"state": "explicit_absence", "claim": ref("fixture-explicit"),
+                                     "projection": {"kind": "reviewed-binding", "mapping_claim": ref("mapping")}}]}}
     snapshot = encode({"definitions": [{"id": key} for key in ("open", "absent", "missing")],
                        "revision": "test", "source_commit": report["source_commit"],
                        "qualification": "selected-sces", "candidates": [profile]})
     manifest = {"status": "checked-development-projection", "release": "test",
                 "source_commit": report["source_commit"],
-                "sha256": digest(snapshot), "qualified_entities_sha256": digest(entity_bytes)}
+                "sha256": digest(snapshot), "qualified_entities_sha256": digest(entity_bytes),
+                "selected_claims_sha256": digest(claims_bytes)}
     adapter = Path(product.__file__).parent
     return {product.ARCHIVED_MANIFEST: encode(manifest), product.ARCHIVED_SNAPSHOT: snapshot,
+            product.ARCHIVED_CLAIMS: claims_bytes,
             product.ARCHIVED_ENTITIES: entity_bytes, product.REPORT: encode(report),
             product.PROFILE_NAME: (adapter / PROFILE).read_bytes(),
             product.RULES_NAME: (adapter / product.OPERATIONS).read_bytes()}
@@ -90,6 +99,39 @@ class ProjectionTests(unittest.TestCase):
             with self.assertRaisesRegex(DataError, "common view"):
                 product.open_product(path)
 
+    def test_mapping_and_transitive_premises_can_veto_an_assessment(self):
+        doc = product.projection(example())
+        facts = doc["records"][0]["facts"]
+        support = {"fixture-explicit", "mapping", "premise:outside@7"}
+        self.assertEqual(set(facts["state.absent"]["evidence"]), support)
+        for key in ("assessed", "openQuestions"):
+            self.assertTrue(support.issubset(facts[key]["evidence"]))
+        self.assertEqual(doc["evidence"]["premise:outside@7"]["status"], "provisional")
+        for key in support:
+            for reason in ("withdrawn", "conflicting"):
+                altered = deepcopy(doc)
+                altered["evidence"][key]["status"] = reason
+                engine = Engine(altered)
+                answer = engine.run("has-assessment", id="example", attribute="absent")
+                self.assertIsNone(answer["value"])
+                self.assertEqual(answer["status"], "unresolved" if reason == "withdrawn" else reason)
+                self.assertIn(key, answer["trace"][0]["evidence"])
+                compared = engine.run("compare", left="example", right="example")
+                self.assertIsNone(compared["value"]["state.absent"]["equal"])
+
+    def test_missing_or_stale_mapping_cannot_be_replaced_by_the_source(self):
+        for mapping in (None, ref("mapping", 2), ref("outside", 7), ref("fixture-open"), ref("fixture-explicit")):
+            files = example()
+            snapshot = parse(files[product.ARCHIVED_SNAPSHOT])
+            fact = snapshot["candidates"][0]["facts"]["absent"][0]
+            fact["projection"]["mapping_claim"] = mapping
+            files[product.ARCHIVED_SNAPSHOT] = encode(snapshot)
+            manifest = parse(files[product.ARCHIVED_MANIFEST])
+            manifest["sha256"] = digest(files[product.ARCHIVED_SNAPSHOT])
+            files[product.ARCHIVED_MANIFEST] = encode(manifest)
+            with self.subTest(mapping=mapping), self.assertRaises(DataError):
+                product.projection(files)
+
     def test_selection_must_pin_real_revisions(self):
         files = example()
         base = parse(files[product.REPORT])
@@ -106,7 +148,7 @@ class ProjectionTests(unittest.TestCase):
             elif change == "duplicate":
                 report["claims"][-1] = report["claims"][0]
             elif change == "count":
-                report["coverage"]["selected"] = 4
+                report["coverage"]["selected"] = 5
             else:
                 report["claims"][0]["id"] = "index:operations"
             with self.subTest(change=change), self.assertRaises(DataError):

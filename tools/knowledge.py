@@ -251,6 +251,16 @@ def _checked_archived_claim_graph(dependencies_by_claim):
                 stack.append((child, iter(graph[child])))
 
 
+def finding_claims(fact):
+    """Return the exact selected claims needed to interpret a recorded finding."""
+    binding = fact["projection"]
+    if binding.get("kind") == "reviewed-binding":
+        return fact["claim"], binding.get("mapping_claim")
+    require(binding.get("kind") == "direct-tagged-claim" and "mapping_claim" not in binding,
+            "invalid projection for a directly tagged claim")
+    return (fact["claim"],)
+
+
 def _check_archived_evidence(raw_snapshot, raw_claims, raw_entities):
     """Validate the archive graph and release its temporary indexes before replay."""
     require(isinstance(raw_snapshot, dict) and raw_snapshot.keys() == {
@@ -366,17 +376,14 @@ def _check_archived_evidence(raw_snapshot, raw_claims, raw_entities):
                         and isinstance(fact["projection"], dict)
                         and isinstance(fact["sources"], list),
                         "invalid offline snapshot fact contract")
-                references = [fact["claim"]]
-                if fact["projection"].get("kind") == "reviewed-binding":
-                    references.append(fact["projection"].get("mapping_claim"))
+                term_refs = finding_claims(fact)
+                references = list(term_refs)
                 references.extend(edge.get("owner_claim") if isinstance(edge, dict) else None
                                   for edge in fact["sources"])
                 for reference in references:
                     require(isinstance(reference, dict)
                             and (reference.get("id"), reference.get("revision")) in selected,
                             "offline projection refers to a missing selected claim")
-                term_refs = references[:2 if fact["projection"].get("kind") ==
-                                       "reviewed-binding" else 1]
                 expected_edges = [
                     {**dependency, "owner_claim": reference}
                     for reference in term_refs
@@ -387,8 +394,7 @@ def _check_archived_evidence(raw_snapshot, raw_claims, raw_entities):
                         "offline projection sources differ from selected claim dependencies")
                 # The term and its reviewed mapping must describe this exact
                 # canonical entity, not merely exist somewhere in the archive.
-                for reference in references[:2 if fact["projection"].get("kind")
-                                           == "reviewed-binding" else 1]:
+                for reference in term_refs:
                     key = reference["id"], reference["revision"]
                     require(selected[key].get("subject") == "e-" + candidate["id"],
                             "offline projection claim subject differs from candidate")

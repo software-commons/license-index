@@ -11,7 +11,7 @@
 | Proposed selection | `0.2.107-rc1`, source `95f35b16457f7a526da9a2d4df0488fc74ceeaa2`, report SHA-256 `3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20` |
 | Common schema and rules | `software-commons/license-observations` 1.0.0 and [operations 1.0.0](../tools/operations-v1.json) |
 | Interpretation policy | [Version 1](../tools/interpretation-v1.json), SHA-256 `014d527ff34e77fa7130fa56bc0849e18240c8f771064f71348e9aed5326a9c7` |
-| Expected common cases | [28 cases](../knowledge/cases.json), canonical SHA-256 `ab3c70f46aa2720bbd1f025e5cc5c6b7949002966fe7945b658469001b9ee280` |
+| Expected common cases | [28 cases](../knowledge/cases.json), canonical SHA-256 `29713d0614625f126ec09ee019d4bdfbda5fe729ef70966bdede17c9a076f571` |
 
 The original SCIRS and SCES adoptions remain part of their respective histories. The interpretation contract adds typed operations, independent packaging and evidence-bound results. It leaves frozen claims and the selected SCES format intact. The installer and interpreter can evolve separately from the knowledge edition. A software or rule change needs fresh checks even when its data is unchanged.
 
@@ -20,6 +20,14 @@ The original SCIRS and SCES adoptions remain part of their respective histories.
 Start with `knowledge.json` in the ZIP. It names every attachment by relative path and SHA-256, declares required capabilities and supplies schema, operation definitions, coverage limits, records and evidence. Use `Engine.open_product` for checked bytes. Consume the canonical IDs in `records` as opaque strings. Resolve a unique crosswalk or label when available. Ambiguous or unknown identities fail. Preserve the identities, per-operation digest, input digest, cited entries, explicit unknowns and status returned with each answer.
 
 `selection/qualification.json` is a copy of the selection report. It lists exact claim IDs and revisions. Join an evidence entry's `sces:claim/ID` and revision to `licensing/selected-claims-v1.json` and the corresponding SCES source records at the frozen source. Consult the verification, conditions, permitted representation, scopes and dependencies before use. The complete qualification ledger stays in Git. The common view summarizes the observations in `licensing/qualified-snapshot-v1.json`. Its manifest binds the original definitions, clauses, mappings, claims and entities. Discovery leads in `catalog.json` remain provisional.
+
+### Evidence needed for a finding
+
+The selected snapshot contains 17,962 findings. Of these, 61 directly identify the assessed question and 17,901 require a separate reviewed attribute mapping. The latter cite both the original term and the mapping that establishes the question and state. A reviewed mapping must depend on the correct source. The same evidence appears in assessment coverage and open-question summaries. The question vocabulary itself is frozen source policy. The separately recorded choice notice stays in the scoped snapshot.
+
+Follow the claim premise edges transitively through the selected inventory. Fourteen distinct premise references, each identified by ID and revision, fall outside the selection. These entries use `premise:ID@REVISION` as a local key and `provisional` as their status in this projection. They point to the exact SCES records for independent review and add no selected facts. Read source citations, contexts, counterevidence and other edge roles from the attached claims. They retain their original roles. The reader refuses cycles, a single closure over 4,096 references or a combined inventory over two million references.
+
+When a selected binding is invalidated, withdraw the affected package and its receipt. Rebuild from a new authorized selection. Local tests mark a source, mapping or outside premise as withdrawn or conflicting and verify that the affected result loses its definite value. The first development projection omitted the mapping references from the common view. Its two affected lookup expectations were recomputed from original records. Never rely on that development view to confer authority.
 
 ## Operation review record
 
