@@ -1,0 +1,23 @@
+{
+  "id": "original-distribution-v2-confirm-notice",
+  "kind": "require_attestation",
+  "message": "Do you choose to apply all distribution duties to partial distributions, with changed-file notices for edits to distributed content and no trigger from extraction alone? Keep or restore applicable received source headers even in extracts, include applicable separate notices and place notices alongside the license for compiled copies.",
+  "profile_entity_id": "8384aea98b38490684399ff6c09cae31",
+  "profile_key": "original-distribution-v2-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-distribution-v2-confirm-notice-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "preserve_copyright_notice"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "preserve_copyright_notice",
+      "decision": "require"
+    }
+  ]
+}

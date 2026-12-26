@@ -8,15 +8,15 @@
       "spdx_text_references": 826
     },
     "catalog": {
-      "accepted_entities": 792,
+      "accepted_entities": 825,
       "beyond_spdx_dispositions": {
-        "accepted": 12,
+        "accepted": 13,
         "excluded": 1,
         "non-license": 1
       },
-      "beyond_spdx_leads": 14,
+      "beyond_spdx_leads": 15,
       "candidate_dispositions": {
-        "accepted": 830,
+        "accepted": 831,
         "excluded": 2,
         "historical": 6,
         "non-license": 2
@@ -96,10 +96,10 @@
       ]
     },
     "qualification": {
-      "recorded_claim_revisions": 3186,
-      "recorded_independently_reviewed_claims": 2133,
-      "recorded_invalidated_claim_revisions": 959,
-      "selected_claims": 2019,
+      "recorded_claim_revisions": 39732,
+      "recorded_independently_reviewed_claims": 38548,
+      "recorded_invalidated_claim_revisions": 962,
+      "selected_claims": 38183,
       "status": "qualified-selection"
     },
     "research": {
@@ -119,12 +119,12 @@
     },
     "scope": "SPDX discovery and publisher leads"
   },
-  "cutoff": "2026-11-25",
-  "method": "Reconcile the exact 2026-11-25 SPDX and publisher discovery census with the independently reviewed 2,019-claim SCES selection at research cutoff 2026-12-06T19:07:32Z. The pinned SCES-1.0 policy verifies immutable source inputs, exact review records, and release artifacts; this checkpoint reports the active qualified selection.",
+  "cutoff": "2026-12-22",
+  "method": "Reconcile the retained SPDX and publisher discovery inventory with the SCES v1.0.1 candidate. Count 38,183 selected claims separately from all recorded revisions. An assessment may remain conditional or unresolved.",
   "predecessor": {
-    "commit": "a2e182203b71c9c41e8b92f01bfe80e6e873fb5b",
-    "sha256": "67a4ec321698b75133d6c0434d4b39365b2e768103a0ce13e82ac4f8a9d32f44",
-    "snapshot": "registry/coverage/snapshots/2026-12-04-gnu-edition-variant-provisional-explanations.json"
+    "commit": "f1d8a62a9bc1201303b8ceb335fcb17737690802",
+    "sha256": "dfb2812e1c8efac680d341167e25d1b79a907fc84d4491561052b32aa0fa8765",
+    "snapshot": "registry/coverage/snapshots/2026-12-22-retained-review-inputs.json"
   },
   "research_scope": {
     "discovery_paths": [
@@ -263,6 +263,6 @@
     ]
   },
   "schema_version": "4.0.0",
-  "snapshot": "registry/coverage/snapshots/2026-12-07-bulk-protected-integration-qualified-0-2-71.json",
+  "snapshot": "registry/coverage/snapshots/2026-12-22-adaptive-license-index-0-2-107-rc1.json",
   "source_manifest": "research/sources/spdx-3.29.0.json"
 }

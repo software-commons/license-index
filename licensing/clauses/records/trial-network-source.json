@@ -1,0 +1,58 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "a3f5aa8ed847498084aee243b3e50f85",
+  "excludes": [
+    "original-distribution-v2-notice",
+    "original-distribution-v2-source",
+    "original-distribution-v2-joint",
+    "trial-no-source-duty",
+    "trial-file",
+    "trial-whole"
+  ],
+  "expresses": [
+    {
+      "attribute": "network_source_offer",
+      "decision": "require"
+    }
+  ],
+  "id": "trial-network-source",
+  "order": 7,
+  "qualifications": {
+    "composition": {
+      "id": "trial-network-source-composition-v2",
+      "kind": "claim",
+      "revision": 2
+    },
+    "meaning": [
+      {
+        "id": "trial-network-source-network-source-offer-meaning-v2",
+        "kind": "claim",
+        "revision": 2
+      }
+    ],
+    "reuse": {
+      "id": "trial-network-source-reuse-v2",
+      "kind": "claim",
+      "revision": 2
+    }
+  },
+  "requires": [
+    "original-minimal-v23-grant",
+    "original-minimal-v23-risk",
+    "original-minimal-v23-coverage"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "891f9e6a8d6c29a048f954b05e1ab10d4694b5f8",
+    "frozen_id": "trial-network-source",
+    "path": "trial-network-source-v3.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "Source for a modified network service\nIf you rely on this offer to operate a changed version for users who interact with it over a network, directly or through an intermediary, you must prominently offer every such user the source of the exact version serving that user throughout the interaction. This applies whether access is free or paid and even when no copy of the running software is delivered. A version is changed for this purpose if you or anyone else alters a listed portion or adds or replaces code as part of the running program that uses the listed software. This includes integrated modifications in new files even if every listed file stays unchanged. A separate program that communicates with the server through its ordinary public interface and does not form part of the server itself is independent. Connecting such a program alone is not a change to the server. Merely compiling, installing or running the unaltered release does not trigger this duty.\nShow a prominent source download link in each user-facing interface through which users interact with that version. For interactions through software-only interfaces, prominently communicate the source download address to every interacting user by a customary means appropriate to that interface. Supplying the address only to an intermediary is insufficient if the interacting users do not receive the offer. Provide a working network download by a means customarily used to obtain software source, at no charge and without requiring any additional purchase, registration or separate agreement.\nSupply the form used to edit the complete changed program as deployed, including all listed portions it uses, every modification and integrated addition even in new or renamed files, the editable inputs to generated code, and the instructions, scripts, configuration files, dependency manifests and other materials used to build, install, deploy and run that version. Include this license and its coverage statement and identify changed files as required for distribution. This duty does not extend to independent programs, user data or secret credentials. Describe how to supply any needed credentials separately without revealing them.\nThis offer supplies no rights in others' contributions. Secure all rights needed to provide the required download before operating the changed service. If you cannot supply the required source, this offer does not permit that operation.",
+  "text_sha256": "d726eecd273ea879088ef78573463fb8534dcb0994801db18e9dd8b3073956ef",
+  "variables": [],
+  "version": "0.3.0"
+}

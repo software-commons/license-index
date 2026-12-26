@@ -1,0 +1,34 @@
+{
+  "id": "trial-group-operations-package",
+  "kind": "package_profile",
+  "member_clause_ids": [
+    "trial-group-operations-grant",
+    "trial-group-operations-risk",
+    "trial-group-operations-coverage"
+  ],
+  "message": "Use the complete grant, risk terms and coverage statement in order for the recipient organization alone, subject to all employee, relationship, access, correction and termination terms.",
+  "profile_entity_id": "12510cddb9bb4067b862c207cdbf566c",
+  "profile_key": "trial-group-operations-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-group-operations-package-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "commercial_redistribution",
+    "commercial_use",
+    "hosted_service_use",
+    "liability_limit",
+    "modify_software",
+    "provide_coverage_statement",
+    "redistribute_binary",
+    "redistribute_source",
+    "share_modifications",
+    "termination_for_breach",
+    "use_software",
+    "warranty_disclaimer"
+  ],
+  "version": "0.3.0",
+  "when": []
+}

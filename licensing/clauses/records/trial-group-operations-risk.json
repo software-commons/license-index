@@ -1,0 +1,56 @@
+{
+  "applicability": {
+    "activity": "private-recipient-group-operations",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "f9da413f04c24e708e232e7bb4a34d98",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ],
+  "id": "trial-group-operations-risk",
+  "order": 2,
+  "qualifications": {
+    "composition": {
+      "id": "trial-group-operations-risk-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "trial-group-operations-risk-warranty-disclaimer-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-group-operations-risk-liability-limit-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "trial-group-operations-risk-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "a60f9fdf04a18914404aff3a082b260353b6b3e3",
+    "frozen_id": "trial-group-operations-risk",
+    "path": "trial-group-operations-risk.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "To the extent the law allows, the offeror gives no warranty, express or implied, about the software, including its quality, suitability or freedom from infringement. To the same extent the offeror accepts no liability for loss or damage arising from the software or its use. These limits continue after the permissions end.",
+  "text_sha256": "36e731e7562ef90ee32b27eb42f5448a295c5c88158f986a07aa9e64624e3403",
+  "variables": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "trial-education-delivery",
+  "kind": "require_attestation",
+  "message": "For every whole or partial source or compiled copy, changed or unchanged, will the distributor give each recipient the complete terms including the original coverage statement, or a working URL where that recipient can read and save both exact items without payment? In either case, separately supply every supplied plain-text line beginning exactly with \"Required Notice:\" at the start of the line, unchanged. A link alone cannot replace those lines. Each recipient needs their own permission to use the software. Before sharing changes, secure authority to distribute them and identify contribution terms separately.",
+  "profile_entity_id": "dbfb721ac47240bab460841cd9ddb69f",
+  "profile_key": "trial-education-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-education-delivery-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "share_modifications",
+    "redistribute_source",
+    "redistribute_binary"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "share_modifications",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_binary",
+      "decision": "permit"
+    }
+  ]
+}

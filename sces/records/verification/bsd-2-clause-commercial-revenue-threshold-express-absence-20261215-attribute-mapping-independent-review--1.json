@@ -1,0 +1,55 @@
+{
+  "kind": "verification",
+  "id": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-attribute-mapping-independent-review",
+  "revision": 1,
+  "claim": {
+    "kind": "claim",
+    "id": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-attribute-mapping",
+    "revision": 1
+  },
+  "claim_sha256": "6ec9013733e1367a4874bfb487be8dec3155b67c45e9af89d06dbfdb28e44407",
+  "phase": "independent-review",
+  "conclusion": "supported",
+  "acquisitions": [],
+  "assessments": [
+    {
+      "dependency": {
+        "kind": "dependency",
+        "id": "bsd-2-clause-commercial-revenue-threshold-express-absence-20261215-mapping-premise",
+        "revision": 1
+      },
+      "checks": {
+        "authenticity": "pass",
+        "integrity": "pass",
+        "relevance": "pass",
+        "interpretation": "pass",
+        "applicability": "pass",
+        "contradiction": "pass"
+      },
+      "outcome": "supports",
+      "reasoning": "Complete OSI notice lines 11-18: broad redistribution/use grant and two notice conditions. No recipient income or revenue gate, amount, or measurement period; 'loss of business' in liability exclusion is not a grant threshold. Mapping checked against exact consumer question and term premise; state means only omission of the named express provision."
+    }
+  ],
+  "challenge": {
+    "targeted": true,
+    "method": "Independently read the whole official notice/text; search direct and synonymous expressions; test contrary grant, price, fee, local-law and additional-term passages; compare exact consumer question, edition, material, activity and conditions.",
+    "results": "Complete OSI notice lines 11-18: broad redistribution/use grant and two notice conditions. No recipient income or revenue gate, amount, or measurement period; 'loss of business' in liability exclusion is not a grant threshold. Mapping checked against exact consumer question and term premise; state means only omission of the named express provision."
+  },
+  "reasoning": "Supported solely as absence of a named express provision in the exact publisher edition. No legal permission, duty or applicable-law conclusion follows.",
+  "limitations": [
+    "Work-specific adoption and additional terms remain unproved.",
+    "OSI API bytes were not freshly reacquired; the complete current publisher renderings were reopened. No new byte-identical API claim is made."
+  ],
+  "run": {
+    "agent": "codex",
+    "harness": "codex-desktop",
+    "model": "GPT-6",
+    "execution": "01a277be-3e77-7e93-8ff2-0331b446c06f",
+    "started": "2026-12-15T03:30:17Z",
+    "completed": "2026-12-15T03:34:40Z",
+    "trace": {
+      "path": "sces/artifacts/full-profile-absence-independent-review-20261215/01a277be-3e77-7e93-8ff2-0331b446c06f-source-receipts.jsonl",
+      "sha256": "f259f273fa3ad85b462a626fae9615b6fae8be13be1e53bf180a9b1b54a0fe64"
+    }
+  }
+}

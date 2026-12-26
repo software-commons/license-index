@@ -1,0 +1,1 @@
+{"kind":"agplv3-full-profile-normalization-v1","rule":"Map one exact FSF-edition term premise to a questionnaire cell only within its stated activity, material, conditions and boundary.","selection":"none","source":{"id":"gnu-agpl-v3-publisher-terms","kind":"source","revision":1},"source_sha256":"0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"}

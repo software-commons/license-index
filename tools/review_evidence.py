@@ -10,9 +10,12 @@ import re
 import subprocess
 import sys
 from time import monotonic
+from types import SimpleNamespace
 from urllib.request import ProxyHandler, Request, build_opener
 
-from .qualification import POLICY_DIGEST, _blob_hash, _canonical
+from .qualification import (
+    POLICY_DIGEST, PROPOSED_PARTS_POLICY, _blob_hash, _canonical, _pinned_claim_paths, _read_pinned_claims,
+)
 from .records import DataError, NoRedirects, decode, encode, require
 from .review_snapshot import REPOSITORY, SnapshotError, _GIT_TIMEOUT, _REMOTE_URL, _git
 
@@ -36,6 +39,7 @@ _MAX_FROZEN_BYTES = 64 * 1024 * 1024
 _MAX_FROZEN_REQUESTS = 256
 _REGISTRY_SECONDS = 300
 _SELECTION = "sces/publication.json"
+_SINGLE_FILE_POLICY = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
 _BASE_SELECTION_REVIEW_PATH = "base:sces/publication.json"
 _ADOPTION = "sces/adoption.json"
 _RAW_HOST = "https://raw.githubusercontent.com"
@@ -293,6 +297,11 @@ def _registry(directory, paths, reverse_cache, budget, *, frozen_source=None):
     uncached = [path for path in registry if paths[path] not in reverse_cache]
     for path, blob in _record_blobs(directory, paths, uncached, budget, frozen_source=frozen_source):
         reverse_cache[paths[path]] = _reverse_record(blob)
+    return _registry_links(registry, paths, reverse_cache)
+
+
+def _registry_links(registry, paths, reverse_cache):
+    """Resolve reverse links after the caller has verified and indexed each record."""
     edges = defaultdict(list)
     reviews = {}
     dispositions, conflicts = {}, {}
@@ -460,9 +469,12 @@ def _selection_tree(directory, commit):
     return {_SELECTION: match[1].decode("ascii")}
 
 
-def _qualification_identity(report, slug):
+def _qualification_identity(report, slug, *, inherited=False):
+    pinned = (report["policy_sha256"] == POLICY_DIGEST or
+              (inherited and POLICY_DIGEST == PROPOSED_PARTS_POLICY
+               and report["policy_sha256"] == _SINGLE_FILE_POLICY))
     require(report["release"] == slug and report["repository"] == REPOSITORY
-            and report["policy"] == "SCES-1.0" and report["policy_sha256"] == POLICY_DIGEST
+            and report["policy"] == "SCES-1.0" and pinned
             and report["synthetic"] is False, "invalid protected SCES qualification report")
 
 
@@ -477,6 +489,44 @@ def _timestamp(recorded, context):
     require(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", recorded),
             f"invalid SCES {context} timestamp")
     return datetime.strptime(recorded, "%Y-%m-%dT%H:%M:%S%z")
+
+
+def _revalidation_time(value):
+    require(isinstance(value, str) and value.isascii(), "invalid SCES revalidation timestamp")
+    try:
+        return _timestamp(value, "revalidation")
+    except ValueError as error:
+        raise DataError("invalid SCES revalidation timestamp") from error
+
+
+def require_current_evidence(due):
+    """SCES accepts the deadline itself. A later instant requires revalidation."""
+    require(datetime.now(timezone.utc) <= _revalidation_time(due), "SCES evidence revalidation overdue")
+
+
+def _selection_deadline(files, rows, edges, active, used):
+    """Apply the session's support traversal to already verified records, including spooled ones."""
+    from .sces_batched_git import session_receipt
+
+    class Records:
+        def __getitem__(self, identity):
+            require(identity in used, "revalidation record outside captured evidence")
+            row = rows[identity]
+            window = row.get("revalidation")
+            require(isinstance(window, dict), "missing SCES revalidation window")
+            # Validate every date before the fixed-width minimum, even a malformed
+            # value that would sort after the earliest valid one.
+            _revalidation_time(window.get("due"))
+            return row
+
+    class Edges:
+        def __getitem__(self, identity):
+            return (rows[edge] for edge in edges[identity])
+
+    registry = SimpleNamespace(files=files, records=Records(), edges=Edges(), active_reviews=active)
+    due = session_receipt(registry, {"key": _key, "SUPPORT": _SUPPORT})["deadline"]
+    require_current_evidence(due)
+    return due
 
 
 def _assert_retained_history(directory, commit, base, selection_tree):
@@ -494,7 +544,10 @@ def _assert_retained_history(directory, commit, base, selection_tree):
         require(isinstance(active, str) and _SLUG.fullmatch(active), "invalid SCES release name")
         require(f"sces/advisories/{active}.json" not in candidate,
                 "SCES active publication is already withdrawn")
-    allowed = {f"sces/releases/{active}/{name}" for name in ("claims.json", "qualification.json")} if active else set()
+    allowed = set()
+    if active:
+        path = f"sces/releases/{active}/qualification.json"
+        allowed = {path, *_claim_files(path, candidate)}
     require(all(path.startswith("sces/advisories/") or path in allowed for path in new),
             "SCES candidate introduces release files outside the active qualification")
     return inherited, candidate, sorted(path for path in new if path.startswith("sces/advisories/"))
@@ -507,13 +560,32 @@ def _archived_report_path(advisory_path):
     return slug, f"sces/releases/{slug}/qualification.json"
 
 
-def _claims_path(report_path):
-    return report_path.removesuffix("qualification.json") + "claims.json"
+def _claim_files(report_path, inventory):
+    """Derive trusted names from the complete tree, never from a report path list."""
+    stem = report_path.removesuffix("qualification.json")
+    members = {path for path in inventory if path.startswith(stem) and path != report_path}
+    require(members, "incomplete archived release bundle")
+    paths = _pinned_claim_paths(stem.split("/")[2], len(members))
+    require(members == set(paths), "incomplete or mixed SCES claim files")
+    return paths
 
 
-def _check_archived_claims(report, report_path, blobs):
-    path = _claims_path(report_path)
-    require(path in blobs and report["artifacts"] == [{"path": path, "sha256": _digest(blobs[path])}],
+def _archive_members(inventory):
+    groups = defaultdict(set)
+    for path in inventory:
+        if path.startswith("sces/releases/"):
+            groups[path.rsplit("/", 1)[0] + "/qualification.json"].add(path)
+    return groups
+
+
+def _check_archived_claims(report, report_path, blobs, paths):
+    if report["policy_sha256"] == PROPOSED_PARTS_POLICY:
+        require(len(report["artifacts"]) == len(paths), "incomplete archived SCES descriptors")
+        _read_pinned_claims(report, blobs.__getitem__)
+        return
+    path = report_path.removesuffix("qualification.json") + "claims.json"
+    require(paths == [path] and path in blobs
+            and report["artifacts"] == [{"path": path, "sha256": _digest(blobs[path])}],
             "SCES archived claims payload does not match the exact qualification artifact descriptor")
 
 
@@ -547,13 +619,16 @@ def _new_withdrawals(directory, commit, selection_tree, base_selection_tree, inh
     if not new:
         return {}
     reports = {}
+    groups = _archive_members(inherited)
     for advisory in new:
         slug, path = _archived_report_path(advisory)
-        require(path in inherited and _claims_path(path) in inherited,
+        require(path in inherited,
                 "SCES new withdrawal advisory must identify an inherited qualified release")
-        reports[advisory] = (slug, path)
+        reports[advisory] = (slug, path, _claim_files(path, groups[path]))
     adoption_paths = _inventory(directory, commit, _ADOPTION)
-    ordered = [_ADOPTION, *new, *(artifact for _, path in reports.values() for artifact in (path, _claims_path(path)))]
+    ordered = [_ADOPTION, *new]
+    for _, path, parts in reports.values():
+        ordered.extend([path, *parts])
     base_advisory = f"sces/advisories/{base_selection['release']}.json" if base_selection is not None else None
     remaining = _MAX_EVIDENCE - (len(base_bytes) if base_advisory in reports else 0)
     require(remaining >= 0, "SCES selected evidence exceeds the review capture limit")
@@ -565,11 +640,11 @@ def _new_withdrawals(directory, commit, selection_tree, base_selection_tree, inh
     require(adoption["policy"] == "SCES-1.0" and adoption["policy_sha256"] == POLICY_DIGEST
             and adoption["repository"] == REPOSITORY and adoption["mode"] == "index",
             "invalid protected SCES adoption for a withdrawal")
-    for advisory, (slug, report_path) in reports.items():
+    for advisory, (slug, report_path, parts) in reports.items():
         report_bytes = staged[report_path]
         report = decode(report_bytes)
-        _qualification_identity(report, slug)
-        _check_archived_claims(report, report_path, staged)
+        _qualification_identity(report, slug, inherited=True)
+        _check_archived_claims(report, report_path, staged, parts)
         _check_withdrawal(decode(staged[advisory]), report_path, _digest(report_bytes), report)
         if advisory == base_advisory:
             _bind_base_qualification(report, base_selection, base_bytes)
@@ -577,20 +652,20 @@ def _new_withdrawals(directory, commit, selection_tree, base_selection_tree, inh
     return staged
 
 
-def _read_withdrawn_archive(directory, inherited, report_path):
+def _read_withdrawn_archive(directory, inherited, report_path, parts):
     match = re.fullmatch(r"sces/releases/([a-z][a-z0-9-]*)/qualification\.json", report_path)
     require(match is not None and _SLUG.fullmatch(match[1]), "invalid protected SCES qualification report path")
     slug = match[1]
     advisory = f"sces/advisories/{slug}.json"
     require(advisory in inherited, "SCES inactive base contains a qualification without its withdrawal advisory")
-    # Bound each independently validated triplet, including Git's small per-blob header.
-    blobs = _blobs(directory, inherited, [report_path, _claims_path(report_path), advisory],
-                   limit=3 * (_MAX_BLOB + 64))
+    ordered = [report_path, *parts, advisory]
+    blobs = _blobs(directory, inherited, ordered,
+                   limit=min(_MAX_EVIDENCE, len(ordered) * _MAX_BLOB) + 64 * len(ordered))
     report = decode(blobs[report_path])
-    _qualification_identity(report, slug)
+    _qualification_identity(report, slug, inherited=True)
     require(isinstance(report["dataset"], str) and _SLUG.fullmatch(report["dataset"]),
             "invalid protected SCES qualification dataset")
-    _check_archived_claims(report, report_path, blobs)
+    _check_archived_claims(report, report_path, blobs, parts)
     report_digest = _digest(blobs[report_path])
     _check_withdrawal(decode(blobs[advisory]), report_path, report_digest, report)
     return blobs, report, report_digest
@@ -598,21 +673,21 @@ def _read_withdrawn_archive(directory, inherited, report_path):
 
 def _withdrawn_predecessor(directory, inherited, selection):
     """Follow exact qualification parent links; advisory timestamps do not order releases."""
-    release_paths = {path for path in inherited if path.startswith("sces/releases/")}
-    report_paths = sorted(path for path in release_paths if path.endswith("/qualification.json"))
-    expected_paths = {artifact for path in report_paths for artifact in (path, _claims_path(path))}
-    require(release_paths == expected_paths, "SCES inactive base contains an incomplete archived release bundle")
+    groups = _archive_members(inherited)
+    require(all(path in files and len(files) >= 2 for path, files in groups.items()),
+            "SCES inactive base contains an incomplete archived release bundle")
     requested = selection.get("previous_report")
     digests, predecessors, staged = {}, {}, {}
-    for path in report_paths:
-        blobs, report, report_digest = _read_withdrawn_archive(directory, inherited, path)
+    for path in sorted(groups):
+        parts = _claim_files(path, groups[path])
+        blobs, report, report_digest = _read_withdrawn_archive(directory, inherited, path, parts)
         if report["dataset"] != selection["dataset"]:
             continue
         digests[path] = report_digest
         if "previous_report" in report:
             previous = report["previous_report"]
             require(isinstance(previous, dict) and previous.keys() == {"path", "sha256"}
-                    and previous["path"] in release_paths and re.fullmatch(r"[0-9a-f]{64}", previous["sha256"]),
+                    and previous["path"] in groups and re.fullmatch(r"[0-9a-f]{64}", previous["sha256"]),
                     "SCES withdrawn qualification lineage has a broken predecessor")
             predecessors[path] = (previous["path"], previous["sha256"])
         # The request only selects bytes to retain. The lineage below independently authorizes the tip.
@@ -622,6 +697,16 @@ def _withdrawn_predecessor(directory, inherited, selection):
         require("previous_report" not in selection,
                 "SCES archived predecessor requires an unchanged withdrawal advisory for the dataset on the verified pull-request base")
         return {}
+    tip = _withdrawn_tip(digests, predecessors)
+    expected = {"path": tip, "sha256": digests[tip]}
+    require(requested == expected,
+            "SCES reactivation must identify the verified dataset's latest withdrawn qualification report")
+    require(tip != f"sces/releases/{selection['release']}/qualification.json", "invalid SCES previous report path")
+    return staged
+
+
+def _withdrawn_tip(digests, predecessors):
+    """Return the unique tip of a nonempty dataset's authenticated report chain."""
     parents = {}
     for path, (parent, parent_digest) in predecessors.items():
         require(digests.get(parent) == parent_digest,
@@ -637,11 +722,7 @@ def _withdrawn_predecessor(directory, inherited, selection):
         seen.add(cursor)
         cursor = parents.get(cursor)
     require(seen == digests.keys(), "SCES withdrawn qualification lineage is disconnected or cyclic")
-    expected = {"path": tip, "sha256": digests[tip]}
-    require(requested == expected,
-            "SCES reactivation must identify the verified dataset's latest withdrawn qualification report")
-    require(tip != f"sces/releases/{selection['release']}/qualification.json", "invalid SCES previous report path")
-    return staged
+    return tip
 
 
 def _previous_report(directory, paths, base, base_selection_tree, inherited, selection, selection_bytes):
@@ -667,14 +748,15 @@ def _previous_report(directory, paths, base, base_selection_tree, inherited, sel
     match = re.fullmatch(r"sces/releases/([a-z][a-z0-9-]*)/qualification\.json", path)
     require(match is not None and _SLUG.fullmatch(match[1]) and match[1] != selection["release"],
             "invalid SCES previous report path")
-    claims = _claims_path(path)
-    require(all(artifact in paths and inherited.get(artifact) == paths[artifact] for artifact in (path, claims)),
+    parts = _claim_files(path, inherited)
+    ordered = [path, *parts]
+    require(all(artifact in paths and inherited.get(artifact) == paths[artifact] for artifact in ordered),
             "SCES previous report path or blob differs from the verified pull-request base")
-    history = _blobs(directory, paths, [path, claims], limit=_MAX_EVIDENCE)
+    history = _blobs(directory, paths, ordered, limit=_MAX_EVIDENCE)
     require(_digest(history[path]) == predecessor["sha256"], "SCES previous report digest mismatch")
     report = decode(history[path])
-    _qualification_identity(report, match[1])
-    _check_archived_claims(report, path, history)
+    _qualification_identity(report, match[1], inherited=True)
+    _check_archived_claims(report, path, history, parts)
     require(report["dataset"] == selection["dataset"], "SCES previous report names a different dataset")
     if selection["release"] != base_slug:
         _bind_base_qualification(report, base_selection, base_bytes)
@@ -688,8 +770,8 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
     slug = selection["release"]
     require(isinstance(slug, str) and _SLUG.fullmatch(slug), "invalid SCES release name")
     report_path = f"sces/releases/{slug}/qualification.json"
-    claims_path = f"sces/releases/{slug}/claims.json"
-    metadata.update(_blobs(directory, paths, [claims_path, report_path], limit=_MAX_EVIDENCE))
+    claim_paths = _claim_files(report_path, paths)
+    metadata.update(_blobs(directory, paths, [*claim_paths, report_path], limit=_MAX_EVIDENCE))
     report = decode(metadata[report_path])
     require(adoption["policy"] == report["policy"] == "SCES-1.0"
             and adoption["policy_sha256"] == report["policy_sha256"] == POLICY_DIGEST
@@ -700,7 +782,7 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
             and report["source_commit"] == selection["source_commit"]
             and re.fullmatch(r"[0-9a-f]{40}", selection["source_commit"])
             and report["selection_sha256"] == _digest(metadata[_SELECTION])
-            and report["artifacts"] == [{"path": claims_path, "sha256": _digest(metadata[claims_path])}],
+            and report["artifacts"] == [{"path": path, "sha256": _digest(metadata[path])} for path in claim_paths],
             "SCES selection and qualification do not bind the exact publication")
     require(("previous_report" in report) == ("previous_report" in selection)
             and report.get("previous_report") == selection.get("previous_report"), "SCES previous report mismatch")
@@ -720,7 +802,11 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
     expected_claims = [{"claim": records[identity],
                         "dependencies": [records[edge] for edge in sorted(edges[identity])]}
                        for identity in sorted(selected)]
-    require(metadata[claims_path] == _canonical(expected_claims), "SCES claims payload omits or changes selected evidence")
+    if POLICY_DIGEST == PROPOSED_PARTS_POLICY:
+        exact = _canonical(_read_pinned_claims(report, metadata.__getitem__))
+    else:
+        exact = metadata[claim_paths[0]]
+    require(exact == _canonical(expected_claims), "SCES claims payload omits or changes selected evidence")
     expected_reviews = []
     for identity in sorted(active):
         for key in active[identity]:
@@ -728,7 +814,8 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
             expected_reviews.append({"record": dict(zip(("kind", "id", "revision"), key, strict=True)),
                                      "phase": row["phase"], "execution": row["run"]["execution"],
                                      "result": row["conclusion"], "record_sha256": _digest(record_blobs[_record_path(key)])})
-    require(report["verifications"] == expected_reviews, "SCES report omits or changes selected verification records")
+    require(_canonical(report["verifications"]) == _canonical(expected_reviews),
+            "SCES report omits or changes selected verification records")
 
     evidence = {**{_record_path(key): record_blobs[_record_path(key)] for key in used},
                 **_blobs(directory, paths, sorted(artifacts), limit=captured.remaining + 64 * len(artifacts))}
@@ -752,11 +839,11 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
 
     staged = {**metadata, **evidence}
     require(sum(map(len, staged.values())) <= _MAX_EVIDENCE, "SCES selected evidence exceeds the review capture limit")
-    return dict(sorted(staged.items()))
+    return staged, _selection_deadline(metadata, records, edges, active, used)
 
 
-def capture_selected_evidence(directory, commit, repository, *, base=None):
-    """Return exact active-publication or withdrawal inputs for the verified Git transition."""
+def capture_publication(directory, commit, repository, *, base=None):
+    """Return verified Git inputs and the active support deadline, if any."""
     try:
         selection_tree = _selection_tree(directory, commit)
         require(repository == REPOSITORY, "SCES review repository is outside the allowlist")
@@ -765,12 +852,19 @@ def capture_selected_evidence(directory, commit, repository, *, base=None):
         base_selection_tree = _selection_tree(directory, base)
         inherited, candidate, new = _assert_retained_history(directory, commit, base, selection_tree)
         staged = _new_withdrawals(directory, commit, selection_tree, base_selection_tree, inherited, candidate, new)
+        due = None
         if selection_tree:
             paths = _inventory(directory, commit, "sces")
-            staged.update(_selected_evidence(directory, paths, base, base_selection_tree, inherited))
+            selected, due = _selected_evidence(directory, paths, base, base_selection_tree, inherited)
+            staged.update(selected)
         require(sum(map(len, staged.values())) <= _MAX_EVIDENCE, "SCES selected evidence exceeds the review capture limit")
-        return dict(sorted(staged.items()))
+        return dict(sorted(staged.items())), due
     except (KeyError, TypeError, ValueError, UnicodeError, RecursionError) as error:
         if isinstance(error, DataError):
             raise
         raise DataError(f"could not capture the SCES publication evidence: {error}") from error
+
+
+def capture_selected_evidence(directory, commit, repository, *, base=None):
+    """Return exact active-publication or withdrawal inputs for the verified Git transition."""
+    return capture_publication(directory, commit, repository, base=base)[0]

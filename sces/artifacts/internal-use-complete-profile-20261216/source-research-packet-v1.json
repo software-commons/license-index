@@ -1,0 +1,69 @@
+{
+  "manifest_verified": {
+    "result": true,
+    "sha256": "1e759378bfc3342c258e87334c384cc0061d395543d260d9156efb103a68e977",
+    "records_verified": 133,
+    "note": "All listed record hashes match. The manifest does not itself hash matrix-33.json."
+  },
+  "source_verified": {
+    "result": true,
+    "bytes": 3314,
+    "sha256": "120ae34213c742ce7e844ce534e383c42c900b688b1061e4b2c08e1840ceacf2",
+    "note": "The packet source matches the independently retrieved immutable publisher bytes from this execution. Cited byte-span hashes match."
+  },
+  "rows_checked": 33,
+  "row_results": [
+    {"attribute":"use_software","term":"accept","mapping":"accept","reason":"Purpose-bounded internal use and fair-use counterpoint are retained."},
+    {"attribute":"commercial_use","term":"accept","mapping":"accept","reason":"Conditional internal business use does not imply unrestricted commercial distribution."},
+    {"attribute":"commercial_revenue_threshold","term":"accept","mapping":"accept","reason":"No threshold is stated; silence remains unresolved."},
+    {"attribute":"commercial_redistribution","term":"accept","mapping":"accept","reason":"The software distribution prohibition supports prohibit."},
+    {"attribute":"competing_product_use","term":"accept","mapping":"accept","reason":"Internal purpose is addressed, but the complete competing-product question remains unresolved."},
+    {"attribute":"provide_competing_product","term":"accept","mapping":"accept","reason":"Offering a competing product is not generally addressed; distribution remains restricted."},
+    {"attribute":"modify_software","term":"accept","mapping":"accept","reason":"The changes grant is limited to permitted purposes."},
+    {"attribute":"share_modifications","term":"accept","mapping":"accept","reason":"The changes grant and no-distribution term do not resolve every sharing scenario."},
+    {"attribute":"redistribute_source","term":"accept","mapping":"accept","reason":"The express prohibition covers distribution of the software, subject to the fair-use counterpoint."},
+    {"attribute":"redistribute_binary","term":"accept","mapping":"accept","reason":"The express prohibition is not limited to source form."},
+    {"attribute":"provide_coverage_statement","term":"accept","mapping":"accept","reason":"Definitions do not impose the requested statement obligation."},
+    {"attribute":"provide_license_text_with_copies","term":"accept","mapping":"accept","reason":"No copy-notice obligation is stated; silence is not distribution permission."},
+    {"attribute":"pass_on_original_offer_notice","term":"accept","mapping":"accept","reason":"No pass-through offer-notice obligation is stated."},
+    {"attribute":"source_disclosure","term":"accept","mapping":"accept","reason":"No binary-sharing source disclosure condition is stated, and distribution is barred."},
+    {"attribute":"reciprocity_file","term":"accept","mapping":"accept","reason":"The source states no file-level same-license obligation."},
+    {"attribute":"reciprocity_work","term":"accept","mapping":"accept","reason":"The source states no whole-work same-license obligation."},
+    {"attribute":"preserve_copyright_notice","term":"accept","mapping":"accept","reason":"Notice preservation is not specified; sharing is not thereby authorized."},
+    {"attribute":"give_attribution","term":"accept","mapping":"accept","reason":"No author-credit obligation is stated."},
+    {"attribute":"carry_notice_attributions","term":"accept","mapping":"accept","reason":"No attribution-notice pass-through obligation is stated."},
+    {"attribute":"mark_changes","term":"accept","mapping":"accept","reason":"The changes grant does not prescribe marking changes."},
+    {"attribute":"copyright_grant","term":"accept","mapping":"accept","reason":"Purpose-bounded copyright and changes grants do not supply the compound question's distribution grant."},
+    {"attribute":"patent_grant","term":"accept","mapping":"accept","reason":"The licensor-only, use-infringement-bounded grant does not establish grants from all contributors; patent-defense limits are retained."},
+    {"attribute":"trademark_use","term":"accept","mapping":"accept","reason":"No express promotional grant appears; no implied licenses is not an express trademark prohibition."},
+    {"attribute":"promotional_name_use","term":"accept","mapping":"accept","reason":"Promotional name use is not specifically resolved."},
+    {"attribute":"hosted_service_use","term":"accept","mapping":"accept","reason":"Internal business use does not establish a general service-for-others grant."},
+    {"attribute":"network_source_offer","term":"accept","mapping":"accept","reason":"No network source-offer obligation is stated."},
+    {"attribute":"ai_training","term":"accept","mapping":"accept","reason":"Training is not specifically addressed; purpose and fair-use boundaries remain relevant."},
+    {"attribute":"warranty_disclaimer","term":"accept","mapping":"accept","reason":"The as-is warranty disclaimer is expressly qualified by law."},
+    {"attribute":"liability_limit","term":"accept","mapping":"accept","reason":"The limitation is law-qualified, consistent with the packet's conditional consumer mapping."},
+    {"attribute":"termination_for_breach","term":"accept","mapping":"accept","reason":"First-notice continuation is conditional on compliance and corrective steps; patent defense is separate."},
+    {"attribute":"reinstatement_after_cure","term":"accept","mapping":"accept","reason":"Continuation after first notice is not an express reinstatement of ended rights."},
+    {"attribute":"governing_law","term":"accept","mapping":"accept","reason":"No governing-law jurisdiction is named; the reference to law is not a choice-of-law clause."},
+    {"attribute":"special_exception","term":"accept","mapping":"accept","reason":"Fair Use preserves independent rights without clearly creating an additional license exception."}
+  ],
+  "material_issues": [
+    {
+      "field": "matrix-33.json:material_issues",
+      "issue": "The statement that independent acquisition of the immutable URL remains unverified is stale. This execution retrieved 3,314 bytes matching the source hash.",
+      "correction": "Update or explicitly date that statement as the independent review's historical limitation, while preserving the historical review unchanged."
+    },
+    {
+      "field": "matrix-33.json:independent_review.path",
+      "issue": "The referenced independent review is outside the candidate packet, although its file in the workspace matches the stated hash. Its historical pass and ready-for-assembly fields are false because it preceded corrections and independent acquisition.",
+      "correction": "Provide a verifiable closure reference in the packet or identify the external review as historical and record the subsequent closure separately."
+    },
+    {
+      "field": "frozen-record-manifest.json",
+      "issue": "The manifest verifies the 133 records but does not bind the matrix, method, source artifact, or independent-review closure directly. The method and source artifact match hashes referenced by records; the matrix is not frozen by this manifest.",
+      "correction": "If the intended freeze includes the complete packet, include hashes for those supporting artifacts and any closure in a revised manifest."
+    },
+    "The accepted row assessments concern the reference edition and do not establish adoption, legal effect, or SCES qualification. Synthetic consumer projection is not qualification."
+  ],
+  "overall_verdict": "corrections_required"
+}

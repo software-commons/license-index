@@ -2,6 +2,28 @@
 
 Canonical publication uses the exact selected SCES artifacts and an authorized release decision on a protected source revision. Every additional consumer format needs a reviewed claim-to-output mapping. The index includes no workflow with repository write permissions to publish releases.
 
+## Offline validation
+
+From a complete checkout, run the following with the protected base commit,
+the pinned policy directory, the retained SPDX archive and the retained
+publisher rights directory.
+
+When the validation range includes the retained 0.2.71 snapshot, place
+the original SCES checkout in `policy-sces-v1.0` beside the current
+policy directory. Pass the current policy directory to `--policy`. See
+[Replaying the retained cutoff](CODEX_GATE.md#replaying-the-retained-cutoff)
+for both commit pins and the exact historical boundary.
+
+    python -I -B tools/run_isolated.py index validate --schema --base BASE_SHA --policy POLICY_DIR --spdx-archive SPDX_FILE --rights-root RIGHTS_DIR --parallel-sces
+
+The optional `--parallel-sces` overlaps active and historical evidence
+validation. Both checks must succeed. Use it when there is enough memory
+for two validators. Omit it to run them sequentially. Only historical
+snapshots with the exact same SPDX manifest can use the current local
+archive. A different manifest needs its own replay to establish that
+snapshot as an SPDX baseline. Local verification does not refresh
+publisher evidence or replace required hosted checks.
+
 ## Candidate release
 
 1. Freeze a source commit containing the exact registry entities, source revisions, claims, dependency links, acquisition evidence, and verification records used in the release.
@@ -22,9 +44,25 @@ Use `license-index coverage --policy PATH` to check the pinned policy and any ac
 
 ## Stage the exact release candidate
 
+Create the output directories first and choose unused filenames. Staging
+checks the requested paths before qualification, including both ZIP paths
+and the separate request for a reproduction run. This check reserves no
+files. Each write still refuses to replace an output that appeared later.
+
+Replica staging runs the pinned qualification once and collects the committed
+bytes twice. Both ZIPs and the separate reproduction request must be staged
+within the earliest revalidation deadline of the selected claims and their
+supporting evidence. If staging stops after writing one replica, discard the
+incomplete run. Revalidate the evidence and start a fresh run in new output
+directories. No validation receipt carries over to another run.
+
+Staging uses the [same policy checkouts](#offline-validation) as offline validation.
+
 From a trusted checkout of the checked publication commit, run `python -I -B tools/run_isolated.py stage_release /path/to/new-candidate.zip --policy /path/to/pinned-policy --base TRUSTED_PREDECESSOR_SHA`. Substitute paths appropriate to the operating system. Keep the archive and the captured staging request outside the checkout's `sces`, `registry`, `research`, and `legal-texts` directories. Staging and the pinned validator read the recorded Git objects and parent links with local replacements and grafts disabled. The command requires the evidence and registry data used in validation to match the commit. It stages only the exact SCES payload and qualification report, the pinned SCES schema and their checksums. Discovery records, extra entity projections, raw source captures and verification traces stay outside the ZIP.
 
-Registry CI exercises staging against the trusted predecessor. With an active selection it builds both distributions twice, compares the exact bytes, verifies the staged archive and pinned schema digest, and validates the extracted development ZIP offline. Without a selection it checks that qualified staging refuses to produce an archive. The workflow writes its test artifacts to a temporary directory. Production staging and owner authorization follow integration on the protected branch.
+Registry CI exercises staging against the trusted predecessor. With an active selection it builds the SCES archive, the development ZIP and the [code-free knowledge package](KNOWLEDGE.md) twice. It compares the exact bytes, verifies the staged archive and pinned schema digest, and validates the extracted development ZIP offline. Both knowledge replicas must pass the organization's operation cases and active SCES binding checks. Without a selection it checks that qualified staging refuses to produce an archive. The workflow writes its test artifacts to a temporary directory. Production staging and owner authorization follow integration on the protected branch.
+
+The existing SCES staging request covers the original SCES payload and report only. Before authorizing any additional knowledge package, freeze its exact ZIP and document digests, attachment hashes, rules, schema, case results and interpreter revision. Require a separate operation review, a protected decision and a trusted receipt under the [action evidence supplement](https://github.com/software-commons/.github/blob/352adb420c9ab828152de38b939b110aaab925ad/docs/standards/ACTION_EVIDENCE_1.md). Record a withdrawal or expiry in the external trust inventory. Preserve old reader pins for replay. An SCES authorization cannot be transferred to application code or to a changed package.
 
 Preserve the exact UTF-8 output as `REQUEST.json` using byte-preserving redirection, such as native command redirection in PowerShell 7.4 or later. It binds the publication candidate commit, trusted history base, frozen source commit, dataset and policy versions, exact asset hashes and the archive digest. It carries no approval. A second build from the same inputs and the pinned policy produces identical ZIP bytes without fetching sources. Compare the hash and use the pinned `sces-contracts.schema.json` definitions for the payload claim, dependency and qualification structures.
 
@@ -69,7 +107,11 @@ Research-only notes and candidate catalogs carry provisional status. Empty regis
 
 ## Withdraw a release
 
-Add the required SCES advisory and remove the active selection in the same protected change when there is no qualified successor. Retain the archived report, payload, evidence, and canonical entity files at their exact trusted baseline bytes. The pinned policy validates the withdrawal and the domain validator checks that the retained entity bytes match an archived release. The CLI reports zero selected claims and refuses qualified export until a new checked selection becomes active. Use the previous report when preparing a successor and correct the affected downstream publication surfaces.
+When no qualified successor is available, inventory every retained qualification against the trusted predecessor. Preserve existing advisories. In one protected change add an advisory for **each** unadvised report and remove `sces/publication.json`. Each advisory must bind the exact report path and SHA-256, identify affected claim revisions and state the actual reason and recording time. In the 51-report RC1 tree, 49 reports already have advisories. The outstanding releases are `bulk-protected-integration-0-2-71` and `adaptive-license-index-0-2-107-rc1`. Recompute the set for the revision under review.
+
+Keep all archived reports, payload parts, records, artifacts, canonical entities and licensing files byte-exact. Retain the connected chain through its last active report. The entity and licensing trees must also match the frozen source of that tip. Record a new coverage snapshot with its exact first-parent predecessor, preserve all older snapshots and select the new snapshot in the current ledger. Run the pinned policy and domain checks. Verify that `index coverage --policy POLICY` reports zero selected claims and preserves recorded research counts. Qualified export, live generation and release staging must be unavailable. Only the exact validated inactive refusal satisfies the staging check. A broken policy, missing advisory or changed archive is an error.
+
+Use the [protected review procedure](CODEX_GATE.md) for each transition. Confirm that the installed issuer has independently qualified support for that transition before relying on it. Correct the affected downstream publication surfaces under their separate authority. To resume, prepare a new release identity with a `previous_report` link to the exact path and digest of the last withdrawn qualification. Keep its advisory and all earlier history. Revalidate the frozen source, current evidence, selected claims, coverage and deterministic artifacts against the inactive predecessor. Obtain fresh admission and final group review. A withdrawal or reactivation grants no publication authority.
 
 ## Licensing
 

@@ -1,0 +1,10 @@
+{
+  "manifest_verified": true,
+  "claims_diff_limited_to_requested_corrections": true,
+  "sixteen_textual_omissions_supported": true,
+  "row_specific_conditions_supported": true,
+  "warranty_replacement_supported": true,
+  "other_prior_row_findings_retained": true,
+  "overall_verdict": "pass",
+  "residual_issue": "This pass covers the source-research corrections, not SCES qualification. The packet does not include or hash the selected consumer's tools/licensing_framework.py, so I could not independently verify its claimed compatibility change or unknown-state behavior. The two framework copies found in the workspace do not contain that change; I could not establish that either is the selected consumer. The inherited distribution rule is present as a record in the unchanged baseline context, but its original standalone file remains unavailable for independent byte verification."
+}

@@ -1,6 +1,7 @@
 """Synthetic observations for the read-only commissioning check."""
 
 from copy import deepcopy
+from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 import unittest
 from unittest.mock import patch
@@ -94,6 +95,21 @@ class CommissionTests(unittest.TestCase):
                    "scope_github": github, "now": NOW, "phase": "additive", **options}
         return preflight(github, pull=1, **options)
 
+    def test_issuer_checks_owner_controls_before_a_decision_exists(self):
+        from tools.review_commission import trial_controls, commissioning_policy, REPOSITORY, BASE_REF, SnapshotError
+        policy = commissioning_policy(REPOSITORY, BASE_REF, "additive", None)
+        values = responses()
+        del values[CHECKS_HEAD], values[CHECKS_MERGE]
+        github = FixtureGitHub(values)
+        self.assertEqual(trial_controls(github, APP_ID, policy)["installation"]["installation_id"], 781)
+        values[INSTALLATIONS]["installations"][0]["suspended_at"] = "2026-12-01"
+        with self.assertRaisesRegex(SnapshotError, "installation"):
+            trial_controls(github, APP_ID, policy)
+        values[INSTALLATIONS] = responses()[INSTALLATIONS]
+        values[RULESET_PATH]["bypass_actors"] = [{}]
+        with self.assertRaisesRegex(SnapshotError, "Branch control"):
+            trial_controls(github, APP_ID, policy)
+
     def test_match_reports_observations_only_and_distinguishes_head_and_merge(self):
         result = self.inspect()
         self.assertEqual(result["status"], "matching-observations")
@@ -104,6 +120,109 @@ class CommissionTests(unittest.TestCase):
         self.assertEqual(result["checks"]["head"]["contexts"][CHECK_NAME]["classification"], "missing")
         self.assertEqual(result["checks"]["test_merge"]["contexts"][CHECK_NAME]["classification"], "matching-success")
         self.assertEqual(result["checks"]["head"]["contexts"][CI_CONTEXTS[0]]["classification"], "matching-success")
+
+    def test_streamed_production_admission_checks_live_head_and_policy(self):
+        from tools.qualification import POLICY_DIGEST
+        with patch(__name__ + ".APP_ID", 5893334):
+            values = responses()
+        values[INSTALLATIONS]["installations"][0]["id"] = 185134053
+        values[BRANCH_RULES][2]["parameters"].update(required_approving_review_count=0,
+                                                      require_code_owner_review=False)
+        jobs = {name: {"check_run_id": 432 + i} for i, name in enumerate(CI_CONTEXTS)}
+        for row in values[CHECKS_HEAD]["check_runs"]:
+            row["id"] = jobs[row["name"]]["check_run_id"]
+        values[CHECKS_HEAD]["check_runs"].append(run(CHECK_NAME, 5893334, SNAPSHOT.head))
+        values[CHECKS_HEAD]["total_count"] += 1
+        values[CHECKS_MERGE] = rows("check_runs", [])
+        evidence = {"workflows": {"fixture": {"jobs": jobs}}}
+        opts = dict(phase="final", app_id=5893334, decision=None, admission=DECISION,
+                    authorized_cutover_ruleset=RULESET, production_stream=True)
+        receipt = {"tree": "f" * 40, "snapshot": asdict(SNAPSHOT),
+                   "selection": {"policy_sha256": POLICY_DIGEST, "proposed_parts": False}}
+        with (patch("tools.review_commission.require_queue_rules"),
+              patch("tools.review_commission.capture_admission_observation", return_value=evidence),
+              patch("tools.preflight_review_pull.inspect_pull", return_value=receipt)):
+            result = self.inspect(values, **opts)
+            self.assertEqual(result["mode"], "production-head")
+            self.assertEqual(result["status"], "matching-observations", result["findings"])
+            values[CHECKS_HEAD]["check_runs"].append(run(CHECK_NAME, 451, SNAPSHOT.head))
+            values[CHECKS_HEAD]["total_count"] += 1
+            self.assertEqual(self.inspect(values, **opts)["status"], "blocked")
+            receipt["selection"]["proposed_parts"] = True
+            with self.assertRaisesRegex(SnapshotError, "selection policy"):
+                self.inspect(values, **opts)
+
+    def test_trial_checks_admission_on_head_and_requires_the_verified_capture(self):
+        values = responses()
+        branch = "codex-gate-trial"
+        rules = values.pop(BRANCH_RULES)
+        values[BRANCH_RULES.replace(BASE_REF, branch)] = rules
+        rules[2]["parameters"].update(required_approving_review_count=0, require_code_owner_review=False)
+        receipt = {"tree": "f" * 40, "snapshot": asdict(SNAPSHOT)}
+        opts = dict(phase="trial", decision=None, admission=DECISION)
+        jobs = {name: {"check_run_id": 432 + i} for i, name in enumerate(CI_CONTEXTS)}
+        for row in values[CHECKS_HEAD]["check_runs"]:
+            row["id"] = jobs[row["name"]]["check_run_id"]
+        evidence = {"workflows": {"fixture": {"jobs": jobs}}}
+        with (patch("tools.review_commission.BASE_REF", branch),
+              patch("tools.review_commission.require_queue_rules"),
+              patch("tools.review_commission.capture_admission_observation", return_value=evidence) as ci,
+              patch("tools.preflight_review_pull.inspect_pull", return_value=receipt) as capture):
+            self.assertEqual(self.inspect(values, **opts)["status"], "blocked")
+            values[CHECKS_HEAD]["check_runs"].append(run(CHECK_NAME, APP_ID, SNAPSHOT.head))
+            values[CHECKS_HEAD]["total_count"] += 1
+            values[CHECKS_MERGE] = rows("check_runs", [])
+            result = self.inspect(values, **opts)
+            self.assertEqual(result["status"], "matching-observations")
+            self.assertEqual(result["mode"], "trial-head")
+            self.assertEqual(result["trial_candidate_tree"], receipt["tree"])
+            self.assertEqual(capture.call_count, 2)
+            values[CHECKS_HEAD]["check_runs"].append(run(CHECK_NAME, 451, SNAPSHOT.head, id=987))
+            values[CHECKS_HEAD]["total_count"] += 1
+            self.assertEqual(self.inspect(values, **opts)["status"], "blocked")
+            values[CHECKS_HEAD]["check_runs"].pop()
+            values[CHECKS_HEAD]["total_count"] -= 1
+            current = values[CHECKS_HEAD]["check_runs"][0]
+            current["id"] += 100
+            with self.assertRaisesRegex(SnapshotError, "exact current job"):
+                self.inspect(values, **opts)
+            current["id"] -= 100
+            values[CHECKS_HEAD]["check_runs"].append(dict(current, app={"id": APP_ID}))
+            values[CHECKS_HEAD]["total_count"] += 1
+            with self.assertRaisesRegex(SnapshotError, "exact current job"):
+                self.inspect(values, **opts)
+            values[CHECKS_HEAD]["check_runs"].pop()
+            values[CHECKS_HEAD]["total_count"] -= 1
+            ci.side_effect = [evidence, {"attempt": 2}]
+            with self.assertRaisesRegex(SnapshotError, "workflows changed"):
+                self.inspect(values, **opts)
+            ci.side_effect = None
+            capture.return_value = dict(receipt, snapshot={})
+            with self.assertRaisesRegex(SnapshotError, "capture differs"):
+                self.inspect(values, **opts)
+
+    def test_trial_queue_checks_must_match_their_own_jobs_without_status_conflicts(self):
+        from tools.review_commission import require_trial_ci
+        evidence = {"workflows": {"fixture": {"jobs": {
+            name: {"check_run_id": i} for i, name in enumerate(CI_CONTEXTS, 1)}}}}
+        queue = deepcopy(evidence)
+        queue["merge"] = "d" * 40
+        checks = {}
+        for target, capture, offset in (("head", evidence, 0), ("queue", queue, 10)):
+            contexts = {}
+            for name, job in capture["workflows"]["fixture"]["jobs"].items():
+                job["check_run_id"] += offset
+                contexts[name] = observe_check([run(name, ACTIONS_APP_ID, target, id=job["check_run_id"])],
+                                               [], target, name, ACTIONS_APP_ID, NOW)
+            checks[target] = {"contexts": contexts}
+        require_trial_ci(None, SNAPSHOT.head, evidence, queue, checks=checks)
+        name = CI_CONTEXTS[0]
+        for conflict in (checks["head"]["contexts"][name],
+                         observe_check([run(name, ACTIONS_APP_ID, "queue", id=11)],
+                                       [{"context": name.upper()}], "queue", name, ACTIONS_APP_ID, NOW)):
+            checks["queue"]["contexts"][name] = conflict
+            with self.assertRaisesRegex(SnapshotError, "Required queue CI"):
+                require_trial_ci(None, SNAPSHOT.head, evidence, queue, checks=checks)
 
     def test_queue_commission_requires_distinct_admission_and_final_checks(self):
         values = responses()
@@ -124,10 +243,43 @@ class CommissionTests(unittest.TestCase):
             self.assertEqual(result["status"], "matching-observations")
             self.assertEqual(result["mode"], "mandatory-merge-queue")
             self.assertFalse(result["approval_cutover_authorized"])
+            for check_path, sha in ((CHECKS_HEAD, SNAPSHOT.head), (candidate_checks, candidate)):
+                values[check_path]["check_runs"].append(run(CHECK_NAME, 451, sha, id=987))
+                values[check_path]["total_count"] += 1
+                self.assertEqual(self.inspect(values, **options)["status"], "blocked")
+                values[check_path]["check_runs"].pop()
+                values[check_path]["total_count"] -= 1
             values[candidate_checks]["check_runs"][0]["external_id"] = admission
             result = self.inspect(values, **options)
             self.assertEqual(result["status"], "blocked")
             self.assertEqual(result["checks"]["queue"]["contexts"][CHECK_NAME]["classification"], "wrong-decision")
+
+    def test_queue_replacement_or_retry_during_commissioning_is_rejected(self):
+        original = {"merge": "d" * 40, "workflows": {"domain": {"run_attempt": 1}}}
+        for later in (dict(original, merge="e" * 40), dict(original, workflows={"domain": {"run_attempt": 2}})):
+            with (self.subTest(later=later), patch("tools.review_commission.require_queue_rules"),
+                  patch("tools.review_commission.capture_queue_observation", side_effect=[original, later]),
+                  patch("tools.review_commission.read_checks", return_value={}) as checks,
+                  self.assertRaisesRegex(SnapshotError, "queue candidate or workflow changed")):
+                self.inspect(queue_run=321, admission="1" * 64)
+            checks.assert_called_once()
+
+    def test_queue_size_change_during_commissioning_is_rejected(self):
+        from tools.records import DataError
+        values = responses()
+        parameters = dict(merge_method="MERGE", grouping_strategy="ALLGREEN", max_entries_to_build=1,
+                          min_entries_to_merge=1, max_entries_to_merge=1)
+        values[BRANCH_RULES].append(rule("merge_queue", parameters))
+
+        def change_queue(*args, **kwargs):
+            parameters["max_entries_to_build"] = 2
+            return {}
+
+        with (patch("tools.review_commission.capture_queue_observation", return_value={"merge": "d" * 40}),
+              patch("tools.review_commission.read_checks", side_effect=change_queue) as checks,
+              self.assertRaisesRegex(DataError, "single-entry merge queue")):
+            self.inspect(values, queue_run=321, admission="1" * 64)
+        checks.assert_called_once()
 
     def test_no_unprovisioned_or_misconfigured_installation_counts_as_verified(self):
         empty = responses()
@@ -237,6 +389,12 @@ class CommissionTests(unittest.TestCase):
         result = self.inspect(values)
         self.assertEqual(result["checks"]["test_merge"]["contexts"][CHECK_NAME]["classification"], "missing")
         self.assertEqual(result["status"], "blocked")
+
+    def test_matching_check_requires_positive_integer_identifiers(self):
+        for app, identifier in ((1.0, 1), (True, 1), (1, True), (1, 1.0), (1, 0), (1, -1)):
+            check = run(CHECK_NAME, app, SNAPSHOT.head, id=identifier)
+            result = observe_check([check], [], SNAPSHOT.head, CHECK_NAME, 1, NOW)
+            self.assertEqual(result["classification"], "wrong-source-or-commit")
 
     def test_ambiguous_results_and_classic_status_remain_visible(self):
         checks = [run(CHECK_NAME, APP_ID, SNAPSHOT.merge), run(CHECK_NAME, APP_ID, SNAPSHOT.merge, id=781)]

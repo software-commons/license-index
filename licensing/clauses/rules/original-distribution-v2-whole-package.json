@@ -1,0 +1,78 @@
+{
+  "id": "original-distribution-v2-whole-package",
+  "kind": "package_profile",
+  "member_clause_ids": [
+    "original-minimal-v23-grant",
+    "original-minimal-v23-risk",
+    "original-minimal-v23-coverage"
+  ],
+  "message": "Use a single listed sequence. The combined program option adds broader source and build duties than those for listed portions alone.",
+  "package_extensions": [
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "original-distribution-v2-notice"
+    ],
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "original-distribution-v2-source"
+    ],
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "original-distribution-v2-joint"
+    ],
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "original-distribution-v2-notice",
+      "trial-no-source-duty"
+    ],
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "original-distribution-v2-source",
+      "trial-file"
+    ],
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "original-distribution-v2-source",
+      "trial-whole"
+    ],
+    [
+      "original-minimal-v23-grant",
+      "original-minimal-v23-risk",
+      "original-minimal-v23-coverage",
+      "trial-network-source"
+    ]
+  ],
+  "profile_entity_id": "8384aea98b38490684399ff6c09cae31",
+  "profile_key": "original-distribution-v2-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-distribution-v2-whole-package-revised-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "copyright_grant",
+    "warranty_disclaimer",
+    "liability_limit",
+    "provide_coverage_statement",
+    "preserve_copyright_notice",
+    "source_disclosure",
+    "reciprocity_file",
+    "reciprocity_work",
+    "network_source_offer"
+  ],
+  "version": "0.2.0",
+  "when": []
+}

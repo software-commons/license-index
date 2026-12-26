@@ -1,0 +1,221 @@
+"""Projection invariants, explicit uncertainty, and separation of data from authority."""
+
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from commons_engine import Engine, digest, encode, package_bytes, parse
+from tools import product
+from tools.records import DataError
+from tools.vocabulary import PROFILE, load_policy
+
+
+def ref(key, revision=1):
+    return {"kind": "claim", "id": key, "revision": revision}
+
+
+def example():
+    """Small structural stand-in for testing the projection. No review or authority."""
+    report = {"outcome": "structure-and-recorded-review-qualified",
+              "repository": "software-commons/license-index", "dataset": "license-index",
+              "dataset_version": "0.0.1-test", "synthetic": False, "release": "test",
+              "source_commit": "d" * 40, "coverage": {"selected": 4},
+              "claims": [ref("fixture-identity"), ref("fixture-open"), ref("fixture-explicit"), ref("mapping")]}
+    claims = [{"claim": item, "dependencies": []} for item in report["claims"]]
+    for position, target in ((3, ref("fixture-explicit")), (2, ref("outside", 7))):
+        claims[position]["dependencies"].append(
+            {"claim": claims[position]["claim"], "relation": "premise", "basis": target})
+    claims_bytes = encode(claims)
+    identity = {"kind": "license", "name": "Test observation", "state": "active", "id": "example"}
+    row = {**identity, "aliases": [], "crosswalks": [], "relations": [],
+           "identity_claim": ref("fixture-identity"), "identity_scope": {"edition": "sample"}}
+    entity_bytes = encode([row])
+    profile = {**identity, "edition": "sample",
+               "facts": {"open": [{"state": "unresolved", "claim": ref("fixture-open"),
+                                   "projection": {"kind": "direct-tagged-claim"}}],
+                         "absent": [{"state": "explicit_absence", "claim": ref("fixture-explicit"),
+                                     "projection": {"kind": "reviewed-binding", "mapping_claim": ref("mapping")}}]}}
+    snapshot = encode({"definitions": [{"id": key} for key in ("open", "absent", "missing")],
+                       "revision": "test", "source_commit": report["source_commit"],
+                       "qualification": "selected-sces", "candidates": [profile]})
+    manifest = {"status": "checked-development-projection", "release": "test",
+                "source_commit": report["source_commit"],
+                "sha256": digest(snapshot), "qualified_entities_sha256": digest(entity_bytes),
+                "selected_claims_sha256": digest(claims_bytes)}
+    adapter = Path(product.__file__).parent
+    return {product.ARCHIVED_MANIFEST: encode(manifest), product.ARCHIVED_SNAPSHOT: snapshot,
+            product.ARCHIVED_CLAIMS: claims_bytes,
+            product.ARCHIVED_ENTITIES: entity_bytes, product.REPORT: encode(report),
+            product.PROFILE_NAME: (adapter / PROFILE).read_bytes(),
+            product.RULES_NAME: (adapter / product.OPERATIONS).read_bytes()}
+
+
+class ProjectionTests(unittest.TestCase):
+    def test_workflow_runs_two_replicas_of_the_reviewed_projection(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/domain.yml").read_text(encoding="utf-8")
+        active = parse((root / "sces/publication.json").read_bytes()) if (root / "sces/publication.json").exists() else None
+        self.assertIn('cmp "$target/first/knowledge.zip" "$target/second/knowledge.zip"', workflow)
+        self.assertIn('for replica in first second; do', workflow)
+        self.assertIn('../action-policy/tools/qualification/knowledge.py', workflow)
+        self.assertIn('"$target/$replica/knowledge.zip" knowledge/cases.json --index .', workflow)
+        if active:
+            report = root / "sces/releases" / active["release"] / "qualification.json"
+            self.assertIn("--report-sha256 " + digest(report.read_bytes()), workflow)
+
+    def test_evidence_and_three_distinct_states(self):
+        members = example()
+        doc = product.projection(members)
+        row = doc["records"][0]
+        self.assertEqual(row["facts"]["state.absent"]["value"], ["explicit_absence"])
+        self.assertEqual(row["facts"]["state.open"], {"value": None, "evidence": ["fixture-open"]})
+        self.assertIsNone(row["facts"]["state.missing"]["value"])
+        self.assertEqual(row["facts"]["assessed"]["value"], ["absent", "open"])
+        self.assertEqual(row["facts"]["openQuestions"]["value"], ["missing", "open"])
+        engine = Engine(doc)
+        self.assertEqual(engine.run("lookup", id="example")["status"], "unresolved")
+        for question, expected in (("open", True), ("missing", False)):
+            result = engine.run("has-assessment", id="example", attribute=question)
+            self.assertIs(result["value"], expected)
+            self.assertEqual(result["status"], "unqualified")
+            self.assertIsNone(result["identity"]["approval"])
+
+    def test_projection_and_attachments_are_bound_even_after_rehash(self):
+        files = example()
+        doc = product.projection(files)
+        archive = package_bytes(doc, files)
+        other = dict(reversed(list(files.items())))
+        self.assertEqual(archive, package_bytes(product.projection(other), other))
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "observations.zip"
+            path.write_bytes(archive)
+            engine, payload = Engine.open_product(path, sha256=digest(encode(doc)))
+            self.assertEqual(engine.describe()["records"], 1)
+            self.assertEqual(files, payload)
+            # The small structural fixture intentionally lacks the governed source
+            # catalog. Even a matching digest cannot substitute for domain replay.
+            for reader in (product.open_product, product.open_interpreter):
+                with self.assertRaisesRegex(DataError, "missing rights or discovery records"):
+                    reader(path, sha256=digest(encode(doc)))
+            doc["records"][0]["facts"]["state.open"]["value"] = ["permit"]
+            path.write_bytes(package_bytes(doc, files))
+            for reader in (product.open_product, product.open_interpreter):
+                with self.assertRaisesRegex(DataError, "common view"):
+                    reader(path)
+
+    def test_mapping_and_transitive_premises_can_veto_an_assessment(self):
+        doc = product.projection(example())
+        facts = doc["records"][0]["facts"]
+        support = {"fixture-explicit", "mapping", "premise:outside@7"}
+        self.assertEqual(set(facts["state.absent"]["evidence"]), support)
+        for key in ("assessed", "openQuestions"):
+            self.assertTrue(support.issubset(facts[key]["evidence"]))
+        self.assertEqual(doc["evidence"]["premise:outside@7"]["status"], "provisional")
+        for key in support:
+            for reason in ("withdrawn", "conflicting"):
+                altered = deepcopy(doc)
+                altered["evidence"][key]["status"] = reason
+                engine = Engine(altered)
+                answer = engine.run("has-assessment", id="example", attribute="absent")
+                self.assertIsNone(answer["value"])
+                self.assertEqual(answer["status"], "unresolved" if reason == "withdrawn" else reason)
+                self.assertIn(key, answer["trace"][0]["evidence"])
+                compared = engine.run("compare", left="example", right="example")
+                self.assertIsNone(compared["value"]["state.absent"]["equal"])
+
+    def test_rehashed_license_view_cannot_skip_scoped_replay(self):
+        files = {**example(), "catalog.json": b"{}", "LICENSE": b"sample"}
+        document = product.projection(files)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "observations.zip"
+            path.write_bytes(package_bytes(document, files))
+            for reader in (product.open_product, product.open_interpreter):
+                with self.subTest(reader=reader.__name__), patch.object(product, "Catalog") as catalog, \
+                        patch.object(product, "validate_discovery"), \
+                        patch.object(product, "load_knowledge", side_effect=DataError("invalid scoped findings")) as replay:
+                    with self.assertRaisesRegex(DataError, "invalid scoped findings"):
+                        reader(path)
+                    replay.assert_called_once_with(catalog.return_value, None)
+
+    def test_product_validator_keeps_exactly_one_complete_scoped_replay(self):
+        from types import SimpleNamespace
+        from tools import distribution, index, knowledge
+
+        files = {**example(), "catalog.json": b"{}", "LICENSE": b"sample"}
+        engine = Engine(product.projection(files))
+        args = index.parser().parse_args(["validate", "--json"])
+        # Retain the actual product binding, private directory and archived branch.
+        # The fixture has no real discovery tree or legal findings.
+        with (patch.object(product, "Catalog", side_effect=lambda root: SimpleNamespace(root=root)),
+              patch.object(distribution, "qualified", return_value=(None, ())),
+              patch.object(distribution, "_validate_discovery", return_value=({}, {})) as discovery,
+              patch.object(distribution, "coverage_assessment", return_value={}),
+              patch.object(knowledge, "load_knowledge") as replay):
+            result, _ = index.validate_product(engine, files, args)
+            self.assertTrue(result["valid"])
+            self.assertIsNone(result["qualification"])
+            discovery.assert_called_once()
+            replay.assert_called_once_with(discovery.call_args.args[0], None)
+            self.assertFalse(discovery.call_args.args[0].root.exists())
+            replay.side_effect = DataError("invalid scoped findings")
+            with self.assertRaisesRegex(DataError, "invalid scoped findings"):
+                index.validate_product(engine, files, args)
+            with self.assertRaisesRegex(DataError, "common view"):
+                index.validate_product(engine, {**files, "LICENSE": b"changed"}, args)
+            for request in (["show", "MIT"], ["validate", "--policy", "policy"]):
+                with self.assertRaisesRegex(DataError, "expected offline validation"):
+                    index.validate_product(engine, files, index.parser().parse_args(request))
+            self.assertEqual(replay.call_count, 2)
+
+    def test_missing_or_stale_mapping_cannot_be_replaced_by_the_source(self):
+        for mapping in (None, ref("mapping", 2), ref("outside", 7), ref("fixture-open"), ref("fixture-explicit")):
+            files = example()
+            snapshot = parse(files[product.ARCHIVED_SNAPSHOT])
+            fact = snapshot["candidates"][0]["facts"]["absent"][0]
+            fact["projection"]["mapping_claim"] = mapping
+            files[product.ARCHIVED_SNAPSHOT] = encode(snapshot)
+            manifest = parse(files[product.ARCHIVED_MANIFEST])
+            manifest["sha256"] = digest(files[product.ARCHIVED_SNAPSHOT])
+            files[product.ARCHIVED_MANIFEST] = encode(manifest)
+            with self.subTest(mapping=mapping), self.assertRaises(DataError):
+                product.projection(files)
+
+    def test_selection_must_pin_real_revisions(self):
+        files = example()
+        base = parse(files[product.REPORT])
+        for change in ("synthetic", "revision", "boolean", "authority", "duplicate", "count", "reserved"):
+            report = deepcopy(base)
+            if change == "synthetic":
+                report["synthetic"] = True
+            elif change == "revision":
+                report["claims"][0]["revision"] = 2
+            elif change == "boolean":
+                report["claims"][0]["revision"] = True
+            elif change == "authority":
+                report["outcome"] = "provisional"
+            elif change == "duplicate":
+                report["claims"][-1] = report["claims"][0]
+            elif change == "count":
+                report["coverage"]["selected"] = 5
+            else:
+                report["claims"][0]["id"] = "index:operations"
+            with self.subTest(change=change), self.assertRaises(DataError):
+                product.projection({**files, product.REPORT: encode(report)})
+
+    def test_profile_operations_and_evidence_are_required(self):
+        original = example()
+        for name in original:
+            files = dict(original)
+            del files[name]
+            with self.subTest(missing=name), self.assertRaises(DataError):
+                product.projection(files)
+        raw = original[product.PROFILE_NAME]
+        self.assertEqual(load_policy(raw)["authority"], "implementation-policy")
+        with self.assertRaisesRegex(DataError, "pinned"):
+            load_policy(raw + b" ")
+        with self.assertRaisesRegex(DataError, "manifest|selection|snapshot"):
+            product.projection({**original, product.ARCHIVED_ENTITIES: b"[]"})
+        with self.assertRaisesRegex(DataError, "interpretation profile"):
+            product.projection({**original, product.PROFILE_NAME: raw + b" "})

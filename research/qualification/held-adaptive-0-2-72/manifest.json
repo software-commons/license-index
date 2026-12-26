@@ -1,0 +1,46 @@
+{
+  "registry_base": "654fbf12327d39c0380b8696a60a60b5d41539a5",
+  "retained": [
+    {
+      "blob": "c8c51c2435aa04cceda48be16f497da4aec5f845",
+      "bytes": 5477647,
+      "commit": "3ed1ad863bdbd0d4e5f6e0135e64a99a91761b92",
+      "original": "sces/releases/adaptive-attribute-reference-0-2-72/claims.json",
+      "path": "research/qualification/held-adaptive-0-2-72/claims.json",
+      "sha256": "68256b335e390c3e10e3e95e865b366fbf196e8580d6c9e2aeef72ace54157d8"
+    },
+    {
+      "blob": "b768acbe4ddb826dea43af4cad8666051ce8065a",
+      "bytes": 1428131,
+      "commit": "3ed1ad863bdbd0d4e5f6e0135e64a99a91761b92",
+      "original": "sces/releases/adaptive-attribute-reference-0-2-72/qualification.json",
+      "path": "research/qualification/held-adaptive-0-2-72/qualification.json",
+      "sha256": "788d664cb03c41689ad3164a7a1c3ab00a8c837c142a23a11e0ece5268d4cf00"
+    },
+    {
+      "blob": "5172b0bbe8bb767e8271fc8fef100d6ee89d509c",
+      "bytes": 263483,
+      "commit": "3ed1ad863bdbd0d4e5f6e0135e64a99a91761b92",
+      "original": "sces/publication.json",
+      "path": "research/qualification/held-adaptive-0-2-72/publication.json",
+      "sha256": "cab77831f6e3f0f124924c933c7ffe184385e94b3908c0543468723372c862f9"
+    },
+    {
+      "blob": "e5c4b6012108e251bb5273f568558c13f2bf5e2b",
+      "bytes": 22900,
+      "commit": "3ed1ad863bdbd0d4e5f6e0135e64a99a91761b92",
+      "original": "registry/coverage/snapshots/2026-12-10-adaptive-attribute-reference-qualified-0-2-72.json",
+      "path": "research/qualification/held-adaptive-0-2-72/held-coverage.json",
+      "sha256": "791912b72b9068251fe8688995e81359b68c5853e20b55f2d2ec5426f71af3c2"
+    },
+    {
+      "blob": "662bdd395db8d09e7356abdf77a649a13fa501b6",
+      "bytes": 22890,
+      "commit": "57c070106756d93843183f4cfe619bc16ec9b527",
+      "original": "registry/coverage/snapshots/2026-12-19-restore-0-2-71-selection.json",
+      "path": "research/qualification/held-adaptive-0-2-72/rejected-rollback-coverage.json",
+      "sha256": "53c8cc40fd6298a9898acb2c215d992436ea50932cb945cf1397f0cd10950afa"
+    }
+  ],
+  "status": "Historical only. Never use as an active qualification."
+}

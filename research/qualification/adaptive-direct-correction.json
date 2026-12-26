@@ -1,0 +1,38 @@
+{
+  "metadata_sha256": "b8b801fe02ffa2aa0c3aa9ace0491d4c51d2ca2813a7f8a2f29e40634d01fcb7",
+  "previous_report": {
+    "path": "sces/releases/bulk-protected-integration-0-2-71/qualification.json",
+    "sha256": "4a31780d61d8b1d89e2ac5bcd34feaaf4e8831d43f2639083aa0534c0b8b6bf6"
+  },
+  "prior_selection_sha256": "fe5c4d56a1118ffa0574eb8a1d759c8e325af215f6e528970c7fa9554298f819",
+  "reference": "docs/decisions/five-project-notices-lifecycle-2026-11-28.md",
+  "retained_reports": [
+    {
+      "path": "sces/releases/adaptive-attribute-reference-0-2-72/qualification.json",
+      "sha256": "788d664cb03c41689ad3164a7a1c3ab00a8c837c142a23a11e0ece5268d4cf00",
+      "version": "0.2.72"
+    },
+    {
+      "path": "sces/releases/adaptive-attribute-reference-0-2-73/qualification.json",
+      "sha256": "997d835d5631b5532c794d80f9a6b83263800266842196613a806e4f1f4f7a20",
+      "version": "0.2.73"
+    },
+    {
+      "path": "sces/releases/adaptive-attribute-reference-0-2-74/qualification.json",
+      "sha256": "2d2b9143fe828daff390f0c20d69426792977bb7c1f181f046b5de8626c43181",
+      "version": "0.2.74"
+    },
+    {
+      "path": "sces/releases/adaptive-source-group-0-2-75/qualification.json",
+      "sha256": "1b5093309b62b4f0ec7f0629fd20c343e507782115cfdcd173bf792915493830",
+      "version": "0.2.75"
+    },
+    {
+      "path": "sces/releases/adaptive-isc-reference-0-2-76/qualification.json",
+      "sha256": "54f332f5a25d8f53c2cf949a76072d4296e58f7a9f01c90a56f31c2e5c3114e5",
+      "version": "0.2.76"
+    }
+  ],
+  "scope": "Restore prior scope and exclusion text and the possessive in the ngrep limitation. Preserve the direct findings and their stated conditions. Define the mapping predicate before admitting mapping records.",
+  "status": "Source for a corrected selection pending independent acceptance."
+}

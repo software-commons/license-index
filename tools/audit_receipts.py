@@ -155,14 +155,20 @@ def execution(events_path, session_path):
     rows = parsed.get("claims", [parsed])
     require(isinstance(rows, list) and rows and all(isinstance(row, dict) for row in rows),
             "Codex claim assessments are incomplete")
+    structured = any("dependencies" in row for row in rows)
     assessments = {}
     for row in rows:
         digest = row.get("claim_sha256")
+        if "sha256" in row:
+            require("claim_sha256" not in row or row["sha256"] == digest,
+                    "Codex claim assessment has conflicting digests")
+            require(structured and isinstance(row.get("id"), str) and row["id"],
+                    "Codex alternate digest requires a structured claim identity")
+            digest = row["sha256"]
         require(isinstance(digest, str) and HEX_256.fullmatch(digest)
                 and isinstance(row.get("conclusion"), str) and digest not in assessments,
                 "Codex claim assessments are incomplete or ambiguous")
         assessments[digest] = row
-    structured = any("dependencies" in row for row in rows)
     if structured:
         require(all("dependencies" in row for row in rows), "structured Codex claim assessments are incomplete")
     else:
@@ -414,7 +420,20 @@ def check_byte_acquisition(run, index, row, recorded, dependencies):
             cursor = area["end"]
         require(cursor == observation["bytes"] and sha256(delivered).hexdigest() == observation["sha256"],
                 "excerpt-only source receipt without a cited range omits source bytes")
-    require(not required_range or required_range in observed["ranges"],
+    verified_from_full_body = False
+    if required_range and required_range not in observed["ranges"] and raw is not None:
+        # The authenticated complete response can verify a cited span that was
+        # not separately requested as an observation range. Excerpt-only
+        # deliveries still require their exact recorded span.
+        start, end = required_range.get("start"), required_range.get("end")
+        require(required_range.keys() == {"start", "end", "sha256"}
+                and type(start) is int and type(end) is int
+                and 0 <= start < end <= len(raw),
+                "invalid SCES dependency citation range")
+        require(sha256(raw[start:end]).hexdigest() == required_range["sha256"],
+                "SCES dependency citation range digest differs from retained bytes")
+        verified_from_full_body = True
+    require(not required_range or required_range in observed["ranges"] or verified_from_full_body,
             "source-byte tool result lacks the exact SCES dependency citation range")
     return native["id"], observation["acquisition_id"], excerpts
 
@@ -437,10 +456,14 @@ def check_acquisition(run, recorded, dependencies, byte_bindings=None):
     return "web-open"
 
 
-def check_assessment(run, review):
+def check_assessment(run, review, claim_ref=None):
     assessment = run["assessments"].get(review["claim_sha256"])
     require(assessment is not None and assessment["conclusion"] == review["conclusion"],
             "Codex final assessment differs from the recorded claim or conclusion")
+    if "id" in assessment:
+        target = claim_ref if claim_ref is not None else review.get("claim")
+        require(isinstance(target, dict) and assessment["id"] == target.get("id"),
+                "Codex final assessment differs from the recorded claim identity")
     structured = run["structured"]
     require(all(field in review and assessment.get(field) == review[field]
                 for field in ("reasoning", "limitations") if structured or field in assessment),
@@ -474,14 +497,29 @@ def check_assessment(run, review):
                 and all(row["checks"] == checks for row in recorded.values()),
                 "Codex claim-level checks differ from the recorded dependency checks")
 
-    # Research output without a recorded SCES challenge has no corresponding challenge to match.
+    # Match the reviewer's native challenge exactly. New structured runs may
+    # emit either the historical flat fields or the SCES-shaped nested object.
     if review["phase"] == "independent-review" or "challenge" in review:
         challenge = review.get("challenge")
-        require(all(challenge is not None and recorded_field in challenge
-                    and assessment.get(native_field) == challenge[recorded_field]
-                    for native_field, recorded_field in (("challenge_method", "method"), ("challenge_result", "results"))
-                    if structured or native_field in assessment),
-                "Codex challenge method or results differ from the recorded assessment")
+        error = "Codex challenge method or results differ from the recorded assessment"
+        nested = structured and "challenge" in assessment
+        if nested:
+            native = assessment["challenge"]
+            # An explicit null is invalid even alongside a complete flat pair.
+            # JSON numbers 0 and 1 compare equal to Python booleans.
+            require(isinstance(native, dict) and isinstance(challenge, dict)
+                    and native.keys() == challenge.keys() == {"method", "results", "targeted"}
+                    and type(native["targeted"]) is bool
+                    and all(type(value) is type(challenge[key]) and value == challenge[key]
+                            for key, value in native.items()), error)
+        flat = CHALLENGE_FIELDS.intersection(assessment)
+        if structured and (flat or not nested):
+            require(flat == CHALLENGE_FIELDS, error)
+        for field, key in (("challenge_method", "method"), ("challenge_result", "results")):
+            if field in flat:
+                require(isinstance(challenge, dict) and key in challenge
+                        and type(assessment[field]) is type(challenge[key])
+                        and assessment[field] == challenge[key], error)
     return [] if has_dependency_findings else sorted(recorded)
 
 
@@ -515,7 +553,7 @@ def audit_receipts(registry, executions):
                     and recorded["started"] == seconds(run["started"])
                     and recorded["completed"] == seconds(run["completed"]),
                     "recorded execution metadata differs from the Codex session")
-            unverified = check_assessment(run, review)
+            unverified = check_assessment(run, review, row["claim"])
             if unverified:
                 unverified_dependency_findings.append({
                     "claim": row["claim"],

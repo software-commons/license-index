@@ -1,0 +1,41 @@
+{
+  "id": "original-noncommercial-v1-copies",
+  "kind": "require_attestation",
+  "message": "Require the license and original coverage in or delivered with every distributed copy, including internal transfers, client code, extracts and compiled copies? No link alone. Include original file identities, earlier change notices and separate-terms disclosures for the distributed portions even if unchanged. This adds no general copyright-notice or attribution duty. Describe edits including formatting and edits to covered inputs or outputs. Extraction without edits, moving, renaming or compilation alone do not count. Require authority for additions and modifications and disclose their terms or absence of permission.",
+  "profile_entity_id": "0b14fe84b7d7443eba0c065bf6e6886c",
+  "profile_key": "original-noncommercial-v1-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-noncommercial-v1-copies-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "provide_license_text_with_copies",
+    "pass_on_original_offer_notice",
+    "mark_changes"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "commercial_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "provide_license_text_with_copies",
+      "decision": "require"
+    },
+    {
+      "attribute": "mark_changes",
+      "decision": "require"
+    },
+    {
+      "attribute": "pass_on_original_offer_notice",
+      "decision": "require"
+    }
+  ]
+}

@@ -1,0 +1,658 @@
+{
+  "status": "bounded-research-priority-not-qualified",
+  "selection_release": "bulk-protected-integration-0-2-71",
+  "selection_source_commit": "7ac62f4e75751d06e0f58e79c55f87c6349d154e",
+  "vocabulary_sha256": "514f88ed795ed13825ba52f2ba39e7eb9da37c86286a64871b2a49606f25e921",
+  "excluded_concurrent_work": [
+    "GPLv3 patent_grant",
+    "mark_changes"
+  ],
+  "candidate_count": 10,
+  "candidates": [
+    {
+      "priority": 1,
+      "attribute": "network_source_offer",
+      "proposed_option": "conditional",
+      "license_entity_id": "1714ff59fbf8472db36867fe95786a84",
+      "license_name": "GNU Affero General Public License version 3",
+      "spdx_identifiers": [
+        "AGPL-3.0-only",
+        "AGPL-3.0-or-later"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "gnu-agpl-v3-section-13-remote-source-offer",
+        "revision": 1
+      },
+      "claim_predicate": "source-disclosure",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "remote-network-interaction",
+        "authority": "free-software-foundation",
+        "edition": "gnu-agpl-3.0",
+        "material": "modified-program-version",
+        "provenance": "sha256:0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+        "representation": "publisher-plain-text",
+        "revision": "gnu-agpl-3.0-2007-11-19"
+      },
+      "claim_conditions": [
+        "The licensee modifies the Program under this edition.",
+        "The modified version supports interaction through a computer network and the users in scope interact with it remotely."
+      ],
+      "claim_limitations": [
+        "Section 1 defines Corresponding Source. A particular deployment or collection of components requires its own applicability facts.",
+        "Conveying copies and the section 13 combination and inclusion rules each have separate conditions."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "gnu-agpl-v3-section-0-modification-definition",
+            "revision": 1
+          },
+          "relation": "support",
+          "basis": {
+            "id": "gnu-agpl-v3-publisher-terms",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "end": 3594,
+            "locator": "Section 0 definition of modify",
+            "modality": "required",
+            "sha256": "a560428f561b507af161550d263d9974ea21f4ce222333c341e51fb4138b4f4c",
+            "start": 3327
+          },
+          "source_locator": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+          "source_release": "gnu-agpl-3.0-2007-11-19",
+          "source_preservation_limit": null
+        },
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "gnu-agpl-v3-section-1-source-definition",
+            "revision": 1
+          },
+          "relation": "support",
+          "basis": {
+            "id": "gnu-agpl-v3-publisher-terms",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "end": 6955,
+            "locator": "Section 1 Corresponding Source context and definitions",
+            "modality": "required",
+            "sha256": "9a57696ab41ecdbbe25629bbbe790c44e41cc63149fadf825dd8caf04c850996",
+            "start": 5264
+          },
+          "source_locator": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+          "source_release": "gnu-agpl-3.0-2007-11-19",
+          "source_preservation_limit": null
+        },
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "gnu-agpl-v3-section-13-offer-sentence",
+            "revision": 1
+          },
+          "relation": "support",
+          "basis": {
+            "id": "gnu-agpl-v3-publisher-terms",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "end": 28765,
+            "locator": "Section 13 first paragraph, network source offer",
+            "modality": "required",
+            "sha256": "790bf1055bd423fa95903826559a12f5cb4b0ffc733af5af02975d3c9f528edf",
+            "start": 28300
+          },
+          "source_locator": "https://ftp.gnu.org/pub/gnu/Licenses/agpl-3.0.txt",
+          "source_release": "gnu-agpl-3.0-2007-11-19",
+          "source_preservation_limit": null
+        }
+      ],
+      "source_custody": "local-exact-source",
+      "bounded_interpretation": "Section 13 is triggered by modification plus a modified version supporting remote interaction and actual remote users. Include the selected incorporated-GPL source claim if that route applies; do not claim every hosted deployment.",
+      "evidentiary_gap": "gnu-agpl-v3-section-13-incorporated-gpl-source@1 is a separate selected premise; exact application and combined-work context need fresh review.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 1,
+      "attribute": "reciprocity_file",
+      "proposed_option": "conditional",
+      "license_entity_id": "b931f9c4b12647b687f442bf11d72bc7",
+      "license_name": "Mozilla Public License 2.0",
+      "spdx_identifiers": [
+        "MPL-2.0",
+        "MPL-2.0-no-copyleft-exception"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "mozilla-mpl-20-section-3-1-covered-source-distribution",
+        "revision": 2
+      },
+      "claim_predicate": "reciprocity",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "distributing-covered-software-in-source-code-form",
+        "authority": "mozilla-foundation",
+        "edition": "mozilla-public-license-2.0",
+        "material": "covered-software-in-source-code-form",
+        "provenance": "sha256:3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+        "representation": "publisher-english-plaintext",
+        "revision": "mozilla-public-license-2.0"
+      },
+      "claim_conditions": [
+        "The material is Covered Software under section 1.4 and is distributed in Source Code Form.",
+        "Section 1.10 includes a Source Code Form file resulting from changing the contents of Covered Software and a new Source Code Form file containing any Covered Software."
+      ],
+      "claim_limitations": [
+        "A separate file containing only other material needs its own scope assessment under sections 1.7 and 3.3. Section 3.3 also supplies a distinct route for additional licensing.",
+        "Project-specific applicability depends on its actual files, notices, licensing history, and distribution facts."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "mozilla-mpl-20-section-3-1-covered-source-distribution-basis-1",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "mozilla-mpl-20-publisher-terms",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Sections 1.4, 1.7, 1.10, 1.13, 3.1 and 3.3 | controlled capture ranges [485,751) sha256:f8ba14134a164268045d26d123e0f1baf438187ef7aaa9b1eb0062c0b019d3b7, [1192,1344) sha256:afb86cb2bc1883143aafbb5ac0a7dd51d7133b9725272e030be9116a0c8b79a4, [1591,1891) sha256:9b7e660001446922a9ec6cde853316b966ff2b8f78162d314da5925df4df42dc, [2540,2633) sha256:1c5dc7685a6343db92fdb94dcdf6565eb1fa34b260074c26f0a7c05b2556dcdc, [5762,6224) sha256:99fe13ba6ffe56a65b2a9b6f5e4149582a2bcdaf4386d25fae20ed875e251f4e, [6944,7146) sha256:f21abd56681f4a21652260c815755d123ac139fe0fc878082f1858b26c009fc7, [7146,7621) sha256:83018cf6d32aa910227b826b9cc4b88a6611927dcec7eae1ba59d0aedf104c1c",
+            "modality": "required"
+          },
+          "source_locator": "https://www.mozilla.org/media/MPL/2.0/index.f75d2927d3c1.txt",
+          "source_release": "mozilla-public-license-2.0",
+          "source_preservation_limit": "The publisher plaintext is inspectable at this official HTTPS media URL. Controlled custody retains the complete response and verifies its digest. Reproduce by reopening the registered locator or the byte-matched pinned Bedrock file at https://raw.githubusercontent.com/mozilla/bedrock/07afef807fb14a7db6eb817e141431ae11e4c5c4/media/MPL/2.0/index.txt. Standalone public redistribution of the publisher document remains unresolved."
+        }
+      ],
+      "source_custody": "web-source-byte-custody-open",
+      "bounded_interpretation": "Covered Software in Source Code Form, including defined Modifications, remains under MPL 2.0. Separate files of other material are outside this inference.",
+      "evidentiary_gap": "Registered publisher plaintext digest was not recomputed in this execution; exact source file/byte-capture and 1.7/1.10/3.3 boundary review needed. Do not auto-apply to the no-copyleft-exception identifier.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 1,
+      "attribute": "source_disclosure",
+      "proposed_option": "conditional",
+      "license_entity_id": "b931f9c4b12647b687f442bf11d72bc7",
+      "license_name": "Mozilla Public License 2.0",
+      "spdx_identifiers": [
+        "MPL-2.0",
+        "MPL-2.0-no-copyleft-exception"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "mozilla-mpl-20-section-3-2-a-executable-source-access",
+        "revision": 2
+      },
+      "claim_predicate": "source-disclosure",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "making-covered-source-available-to-executable-recipients",
+        "authority": "mozilla-foundation",
+        "edition": "mozilla-public-license-2.0",
+        "material": "covered-software-distributed-in-executable-form",
+        "provenance": "sha256:3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+        "representation": "publisher-english-plaintext",
+        "revision": "mozilla-public-license-2.0"
+      },
+      "claim_conditions": [
+        "The distributor distributes Covered Software in Executable Form as defined in sections 1.4 and 1.6."
+      ],
+      "claim_limitations": [
+        "The source availability requirement addresses the Covered Software. Whether a particular means, schedule or charge meets the clause depends on the actual distribution.",
+        "Project-specific applicability depends on its actual files, notices, licensing history, and distribution facts."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "mozilla-mpl-20-section-3-2-a-executable-source-access-basis-1",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "mozilla-mpl-20-publisher-terms",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Sections 1.4, 1.6, 1.13, 3.1 and 3.2(a) | controlled capture ranges [485,751) sha256:f8ba14134a164268045d26d123e0f1baf438187ef7aaa9b1eb0062c0b019d3b7, [1108,1192) sha256:037b9eb7a4e9810267e7f8f1dcb160e0714b544459c8b5ca9a375af28c357fae, [2540,2633) sha256:1c5dc7685a6343db92fdb94dcdf6565eb1fa34b260074c26f0a7c05b2556dcdc, [5762,6224) sha256:99fe13ba6ffe56a65b2a9b6f5e4149582a2bcdaf4386d25fae20ed875e251f4e, [6224,6323) sha256:1e3af2e35dd9c2fc24bfa8a72cc5d3b2d20e12198382f10df402e78fdde0dbba, [6323,6662) sha256:60f0084956cd09c021a2c8d3273b56d264912522ec202a43af469b2963b8172d",
+            "modality": "required"
+          },
+          "source_locator": "https://www.mozilla.org/media/MPL/2.0/index.f75d2927d3c1.txt",
+          "source_release": "mozilla-public-license-2.0",
+          "source_preservation_limit": "The publisher plaintext is inspectable at this official HTTPS media URL. Controlled custody retains the complete response and verifies its digest. Reproduce by reopening the registered locator or the byte-matched pinned Bedrock file at https://raw.githubusercontent.com/mozilla/bedrock/07afef807fb14a7db6eb817e141431ae11e4c5c4/media/MPL/2.0/index.txt. Standalone public redistribution of the publisher document remains unresolved."
+        }
+      ],
+      "source_custody": "web-source-byte-custody-open",
+      "bounded_interpretation": "Executable distribution of Covered Software requires Source Code Form availability and timely, reasonable recipient access information at no more than distribution cost.",
+      "evidentiary_gap": "Registered publisher plaintext digest was not recomputed in this execution; Source Code Form, Larger Work, mechanism/timing/charge and recipient facts need review.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 1,
+      "attribute": "preserve_copyright_notice",
+      "proposed_option": "conditional",
+      "license_entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "license_name": "OpenLDAP Public License v2.8",
+      "spdx_identifiers": [
+        "OLDAP-2.8"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "oldap-2-8-source-redistribution-notices",
+        "revision": 2
+      },
+      "claim_predicate": "notice-obligation",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "redistribute-source",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "claim_conditions": [
+        "You redistribute covered software in source form under this edition."
+      ],
+      "claim_limitations": [
+        "Binary redistribution has separate notice triggers. The claim addresses the exact printed source condition and the copy clause within its stated scope."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-source-redistribution-notices-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE conditions 1 and 3 (passage 1) bytes [235,319), SHA-256 567ec3593a2bcae87920f20a6b19f799485ea612891061d7ce28f8d0df753ab8; Exact publisher LICENSE conditions 1 and 3 (passage 2) bytes [557,622), SHA-256 a540d7b8d2a5dd01bff469af75df1736ae0f73956702b96857301abae398db40",
+            "modality": "required"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "source_custody": "local-exact-source",
+      "bounded_interpretation": "Source redistribution of covered software retains copyright statements and notices and includes a verbatim license copy under the selected claim.",
+      "evidentiary_gap": "Notice duty does not itself prove permission to redistribute; work-specific covered software and source-form facts remain outside claim.",
+      "status": "private-sces-audit-eligible-not-selected"
+    },
+    {
+      "priority": 1,
+      "attribute": "preserve_copyright_notice",
+      "proposed_option": "conditional",
+      "license_entity_id": "b28666f096444aae84a9c2e5a200ce17",
+      "license_name": "OpenLDAP Public License v2.8",
+      "spdx_identifiers": [
+        "OLDAP-2.8"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "oldap-2-8-binary-redistribution-notices",
+        "revision": 2
+      },
+      "claim_predicate": "notice-obligation",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "redistribute-binaries",
+        "authority": "openldap-foundation",
+        "edition": "oldap-2-8-publisher-reference",
+        "material": "covered-software-and-associated-documentation",
+        "revision": "sha256:310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569"
+      },
+      "claim_conditions": [
+        "You redistribute covered software in binary form under this edition."
+      ],
+      "claim_limitations": [
+        "The binary notice obligations and the general verbatim-copy condition both apply to binary redistribution under this edition."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "oldap-2-8-binary-redistribution-notices-publisher",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "oldap-2-8-verbatim-document-copy-publisher-mirror",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Exact publisher LICENSE conditions 2 and 3 (passage 1) bytes [319,557), SHA-256 be7d7676f21bf471c3b0c957635097d9152b1a9099c83124960c00b6e26260b3; Exact publisher LICENSE conditions 2 and 3 (passage 2) bytes [557,622), SHA-256 a540d7b8d2a5dd01bff469af75df1736ae0f73956702b96857301abae398db40",
+            "modality": "required"
+          },
+          "source_locator": "https://raw.githubusercontent.com/openldap/openldap/22fe35c6b4098e3ad166469f9574c79832c42952/LICENSE",
+          "source_release": "22fe35c6b4098e3ad166469f9574c79832c42952",
+          "source_preservation_limit": "Preserve the complete file with its exact edition wording and notices."
+        }
+      ],
+      "source_custody": "local-exact-source",
+      "bounded_interpretation": "Binary redistribution reproduces applicable copyright statements/notices, conditions, disclaimer in supplied materials and a verbatim license copy.",
+      "evidentiary_gap": "Keep source and binary activities separate; document/material placement and work-specific applicability require review.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 1,
+      "attribute": "warranty_disclaimer",
+      "proposed_option": "conditional",
+      "license_entity_id": "1a07620194554b8db89bfcbfc70c3e05",
+      "license_name": "LaTeX Project Public License 1.3c",
+      "spdx_identifiers": [
+        "LPPL-1.3c"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "lppl-1-3c-warranty-disclaimer",
+        "revision": 1
+      },
+      "claim_predicate": "explicit-absence",
+      "claim_modality": "conditional",
+      "exact_claim_scope": {
+        "activity": "provide-material-under-default-warranty-terms",
+        "authority": "latex3-project",
+        "edition": "lppl-1-3c-publisher-reference",
+        "material": "covered-work",
+        "revision": "sha256:c1ae6e179a6d28bbd5c483fbacc744acc75e922d598281dc3390aab26126e163"
+      },
+      "claim_conditions": [
+        "The work is governed by this exact LPPL edition and a warranty has not been separately stated in writing."
+      ],
+      "claim_limitations": [
+        "The separate damages-liability paragraph and the effect of any specific written warranty or applicable law require their own examination."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "lppl-1-3c-warranty-disclaimer-publisher",
+            "revision": 1
+          },
+          "relation": "support",
+          "basis": {
+            "id": "lppl-1-3c-latex-project",
+            "kind": "source",
+            "revision": 4
+          },
+          "citation": {
+            "end": 9784,
+            "locator": "Publisher warranty paragraph bytes [9309,9784)",
+            "modality": "conditional",
+            "sha256": "524b8282f5f73eca7e705832593a347770adc526e51464f593e5b0201367e506",
+            "start": 9309
+          },
+          "source_locator": "https://www.latex-project.org/lppl/lppl-1-3c.txt",
+          "source_release": "1.3c",
+          "source_preservation_limit": "The complete unmodified publisher original is retained in the digest-bound SCES evidence artifact. The public publisher URL remains the source locator."
+        }
+      ],
+      "source_custody": "local-exact-source",
+      "bounded_interpretation": "Work supplied as-is without warranty unless otherwise stated in writing; applicable law remains a boundary.",
+      "evidentiary_gap": "The direct-tagged consumer disallows conditional for the premise's explicit-absence predicate; choose a separately reviewed mapping route. Do not infer legal enforceability, all-warranty absence, or a damages limit.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 2,
+      "attribute": "source_disclosure",
+      "proposed_option": "conditional",
+      "license_entity_id": "ce4194c058924a3cb40deb3481e9ab3d",
+      "license_name": "Common Development and Distribution License 1.0",
+      "spdx_identifiers": [
+        "CDDL-1.0"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "cddl-1-0-executable-source",
+        "revision": 2
+      },
+      "claim_predicate": "source-disclosure",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "distribute-or-make-executable-available",
+        "authority": "oracle-open-source",
+        "edition": "cddl-1-0",
+        "material": "covered-software-in-executable-form",
+        "revision": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e"
+      },
+      "claim_conditions": [
+        "You distribute or otherwise make Covered Software available in Executable form."
+      ],
+      "claim_limitations": [
+        "The claim covers Covered Software. The adequacy of a particular access method depends on the circumstances."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "cddl-1-0-executable-source-oracle-clause",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "cddl-1-0-oracle-governing-text",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Publisher text from heading 3.1. up to heading 3.2. bytes [6252,6909), SHA-256 fbcd648951cd1d3deaafa9e64b3b4dae911a4d53c8713194e78675a84797406d",
+            "modality": "required"
+          },
+          "source_locator": "https://oss.oracle.com/licenses/CDDL",
+          "source_release": "sha256:80de54194ec451800a2568d908b2320b14f1d058073ac774dd5e65ba8688f42e",
+          "source_preservation_limit": "Full publisher response is used under controlled inspection."
+        }
+      ],
+      "source_custody": "registered-source-unavailable",
+      "bounded_interpretation": "Covered Software made available in Executable form triggers Source Code availability under the edition and recipient instructions.",
+      "evidentiary_gap": "Exact registered oss.oracle.com response SHA-256 and cited byte ranges must be reacquired; Larger Work boundary and access method need review.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 2,
+      "attribute": "source_disclosure",
+      "proposed_option": "conditional",
+      "license_entity_id": "8e9f11d369f54e8c91db782b6c146b25",
+      "license_name": "Common Development and Distribution License 1.1",
+      "spdx_identifiers": [
+        "CDDL-1.1"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "cddl-1-1-executable-source",
+        "revision": 2
+      },
+      "claim_predicate": "source-disclosure",
+      "claim_modality": "required",
+      "exact_claim_scope": {
+        "activity": "distribute-or-make-executable-available",
+        "authority": "oracle-open-source",
+        "edition": "cddl-1-1",
+        "material": "covered-software-in-executable-form",
+        "revision": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59"
+      },
+      "claim_conditions": [
+        "You distribute or otherwise make Covered Software available in Executable form."
+      ],
+      "claim_limitations": [
+        "The claim covers Covered Software. The adequacy of a particular access method depends on the circumstances."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "cddl-1-1-executable-source-oracle-clause",
+            "revision": 2
+          },
+          "relation": "support",
+          "basis": {
+            "id": "cddl-1-1-oracle-governing-text",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Publisher text from heading 3.1. up to heading 3.2. bytes [6097,6770), SHA-256 661db7193d63135bde2861e20412b0fd6977151c472597e6381ca9bc83e987ee",
+            "modality": "required"
+          },
+          "source_locator": "https://oss.oracle.com/licenses/CDDL-1.1",
+          "source_release": "sha256:d7465eca7c78ca9487757afdaa2c4ff328470590c8cd288b6f0a4c06484d5d59",
+          "source_preservation_limit": "Full publisher response is used under controlled inspection."
+        }
+      ],
+      "source_custody": "registered-source-unavailable",
+      "bounded_interpretation": "Same clause structure for attached CDDL 1.1 edition, separate from 1.0 and its own registered source revision.",
+      "evidentiary_gap": "Exact registered oss.oracle.com response SHA-256 and cited byte ranges must be reacquired; do not substitute another Oracle page as byte-identical evidence.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 2,
+      "attribute": "commercial_use",
+      "proposed_option": "permit",
+      "license_entity_id": "805b3e0d1c624f0b8d7067ede5cd7896",
+      "license_name": "ISC License",
+      "spdx_identifiers": [
+        "ISC"
+      ],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "isc-reference-software-grant",
+        "revision": 1
+      },
+      "claim_predicate": "permission",
+      "claim_modality": "conditional",
+      "exact_claim_scope": {
+        "activity": "use-copy-modify-and-or-distribute",
+        "edition": "isc-publisher-reference-and-or",
+        "material": "software-under-exact-captured-isc-terms"
+      },
+      "claim_conditions": [
+        "The software is within an actual grant on these exact terms.",
+        "The indicated copyright notice and permission notice appear in all copies."
+      ],
+      "claim_limitations": [
+        "The claim describes the exact captured and/or grant. Identifying terms for specific software and interpreting a different wording, patent rights or other legal consequences requires separate evidence."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "isc-captured-software-grant-binding",
+            "revision": 1
+          },
+          "relation": "support",
+          "basis": {
+            "id": "isc-reference-covered-software-terms",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "complete software grant and its condition | controlled capture ranges [14285,14501) sha256:200395e33ace27102a8f195e2bdba541aea70bc8482bfd17549f8a8c8d005c57",
+            "modality": "conditional"
+          },
+          "source_locator": "https://www.isc.org/licenses/",
+          "source_release": "sha256:04614458f85b33964830d3d4eeed3cb220c8aa00d2af86675abb3a5b3da5ac55",
+          "source_preservation_limit": "The complete site HTML is retained in controlled research custody. Reacquire the public publisher page directly and verify its captured SHA-256 and the exact clause ranges. The surrounding page has separate reuse rights."
+        }
+      ],
+      "source_custody": "registered-html-custody-open",
+      "bounded_interpretation": "Exact ISC software grant permits the covered software for any purpose with or without a fee, subject to notice condition.",
+      "evidentiary_gap": "The complete registered publisher HTML and exact cited range need reacquisition; a work's actual governing notice and other rights remain separate.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    },
+    {
+      "priority": 2,
+      "attribute": "provide_competing_product",
+      "proposed_option": "conditional",
+      "license_entity_id": "287adfa284d54124a873da34e089eef2",
+      "license_name": "PolyForm Shield License 1.0.0",
+      "spdx_identifiers": [],
+      "selected_claim": {
+        "kind": "claim",
+        "id": "polyform-shield-noncompete-scope",
+        "revision": 1
+      },
+      "claim_predicate": "restriction",
+      "claim_modality": "conditional",
+      "exact_claim_scope": {
+        "activity": "providing-a-product-under-the-license",
+        "edition": "polyform-shield-1.0.0",
+        "material": "software-covered-by-the-particular-publisher-form"
+      },
+      "claim_conditions": [
+        "The work is offered under this exact PolyForm edition, and the actor relies on its permissions for the conduct."
+      ],
+      "claim_limitations": [
+        "The assertion records the license's definition of permitted purpose. A particular product's competitive status, statutory rights and enforceability are separate.",
+        "The other license terms remain relevant. For Shield, review the separate new product, discontinued product and sale-of-business provisions."
+      ],
+      "source_dependencies": [
+        {
+          "dependency": {
+            "kind": "dependency",
+            "id": "polyform-shield-noncompete-scope-shield-live",
+            "revision": 1
+          },
+          "relation": "support",
+          "basis": {
+            "id": "polyform-shield-live",
+            "kind": "source",
+            "revision": 1
+          },
+          "citation": {
+            "locator": "Noncompete through the related competition scope clauses | controlled capture ranges [1708,3497) sha256:97b4cf38b21d924c0545405c201b1d4dd7f30dd61dd27f0c34bc39e941b54e91",
+            "modality": "conditional"
+          },
+          "source_locator": "https://polyformproject.org/licenses/shield/1.0.0.txt",
+          "source_release": "sha256:67530f8e9adfcc5d2e9d72b804500cebb7472ff84c34a6729a80a2a9be901ee6",
+          "source_preservation_limit": "Reopen the exact source and match the SHA-256. The full publisher response stays in controlled custody."
+        }
+      ],
+      "source_custody": "web-source-byte-custody-open",
+      "bounded_interpretation": "Shield 1.0.0 excludes providing a competing product under defined competition scope and stated New Products, Discontinued Products and Sales of Business provisions.",
+      "evidentiary_gap": "The new question was added after the first independent review; registered plaintext bytes/digest and full exception scope need fresh review; a particular product classification is factual and external.",
+      "status": "candidate-not-normalized-or-sces-qualified"
+    }
+  ],
+  "formal_eligibility": {
+    "production_selected_normalized_claims": 0,
+    "private_candidate_eligible_in_isolated_closure": 1,
+    "source-range-recomputed-local-exact": 4,
+    "requires_source_reacquisition_or_question_review": 6,
+    "requires_predicate_state_route": 1
+  },
+  "formal_pilot": {
+    "claim": {
+      "id": "oldap-2-8-source-notice-normalized-attribute",
+      "kind": "claim",
+      "revision": 1
+    },
+    "claim_sha256": "7f3533745b4dc2fe1d492d7e637d0e21f5b73b7caba5178253fb3c6377de966f",
+    "receipt_audit_status": "recorded-source-receipts-match-supplied-codex-logs",
+    "execution_ids": [
+      "01a261be-4da6-75d0-8498-de2070327cf1",
+      "01a261c0-c539-7b00-8ba4-3048211e58d3"
+    ],
+    "receipt_audit_path": "formal-openldap/receipt-audit.json",
+    "claim_audit_path": "formal-openldap/claim-audit.json",
+    "selection_status": "private-provisional-unselected"
+  }
+}

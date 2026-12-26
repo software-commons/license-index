@@ -1,0 +1,25 @@
+{
+  "kind": "disposition",
+  "id": "bsd-2-clause-governing-law-express-absence-20261215-attribute-mapping-reviewed-disposition",
+  "revision": 1,
+  "target": {
+    "kind": "claim",
+    "id": "bsd-2-clause-governing-law-express-absence-20261215-attribute-mapping",
+    "revision": 1
+  },
+  "evidence": "supported",
+  "verification": "independently-reviewed",
+  "finding": "none",
+  "research": {
+    "kind": "verification",
+    "id": "bsd-2-clause-governing-law-express-absence-20261215-attribute-mapping-research",
+    "revision": 1
+  },
+  "review": {
+    "kind": "verification",
+    "id": "bsd-2-clause-governing-law-express-absence-20261215-attribute-mapping-independent-review",
+    "revision": 1
+  },
+  "recorded": "2026-12-15T03:34:40Z",
+  "reason": "Complete OSI notice lines 11-18: liability wording mentions contract and tort theories but chooses no jurisdiction's law for disputes. Mapping checked against exact consumer question and term premise; state means only omission of the named express provision."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "original-noncommercial-v1-boundary",
+  "kind": "require_attestation",
+  "message": "Exclude business use including internal work and preparation for even one sale or barter before revenue? Exclude mixed commercial aims, promotion of sales, paid bundles and ad funding. Separate charitable work is not excluded by common ownership alone. Independent work may interoperate, but commercial use of covered material to develop, test or deliver it is excluded.",
+  "profile_entity_id": "0b14fe84b7d7443eba0c065bf6e6886c",
+  "profile_key": "original-noncommercial-v1-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-noncommercial-v1-boundary-composition",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "commercial_use",
+    "commercial_redistribution"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "commercial_use",
+      "decision": "prohibit"
+    },
+    {
+      "attribute": "commercial_redistribution",
+      "decision": "prohibit"
+    }
+  ]
+}

@@ -281,6 +281,13 @@ def _fetch_ref(directory, ref):
     return _git(directory, "rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
 
 
+def linear_head_tree(directory, head):
+    """Check the single parent and read the tree of an already captured head."""
+    headers = _commit_headers(directory, head)
+    _require_linear_head(headers)
+    return _tree(headers)
+
+
 def capture_admission_head(identity, directory: Path) -> str:
     """Authenticate the live GitHub PR head ref and its single parent for denial-only use."""
     if not isinstance(identity, AdmissionHead):
@@ -288,9 +295,7 @@ def capture_admission_head(identity, directory: Path) -> str:
     fetched = _fetch_ref(directory, f"refs/pull/{identity.number}/head")
     if fetched != identity.head.encode("ascii"):
         raise SnapshotError("GitHub admission head changed during capture")
-    headers = _commit_headers(directory, identity.head)
-    _require_linear_head(headers)
-    return _tree(headers)
+    return linear_head_tree(directory, identity.head)
 
 
 def capture_candidate_tree(snapshot, directory: Path, *, queue_ref=None, linear_head=False) -> str:

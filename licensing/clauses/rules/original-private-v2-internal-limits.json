@@ -1,0 +1,30 @@
+{
+  "id": "original-private-v2-internal-limits",
+  "kind": "require_attestation",
+  "message": "Limit use, modification, compilation and running changed versions to internal operations without fixed expiry? Receipt of the first written violation notice from the offeror starts 768 hours without extension or restart. Require compliance and all practicable corrective steps for all recipient violations by that same deadline, including new ones before completion. The first completed correction uses up that opportunity. Any violation thereafter ends rights immediately, even inside those 768 hours.",
+  "profile_entity_id": "b638fa5067e143dda7864e337cb4d220",
+  "profile_key": "original-private-v2-internal-package-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "original-private-v2-internal-limits-composition-requirement",
+    "kind": "claim",
+    "revision": 1
+  },
+  "question_ids": [
+    "use_software",
+    "modify_software",
+    "commercial_use",
+    "termination_for_breach"
+  ],
+  "version": "0.1.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

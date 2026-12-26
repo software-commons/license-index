@@ -1,0 +1,31 @@
+{
+  "id": "trial-group-operations-copies",
+  "kind": "require_attestation",
+  "message": "Limit copying, running and modification, including compiling and running changes, to recipient employees acting for it on systems under its exclusive control? Employees may exchange copies there solely for permitted operations. The recipient is responsible for their conduct. Do not run the software as a service for others. No sublicensing, other transfers or access to copies. Contractors and related organizations may neither receive copies nor operate the software. Apply this to free or paid transfers, product inclusion and any part, original or modified, in any form.",
+  "profile_entity_id": "12510cddb9bb4067b862c207cdbf566c",
+  "profile_key": "trial-group-operations-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-group-operations-copies-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "share_modifications",
+    "redistribute_source",
+    "redistribute_binary",
+    "commercial_redistribution",
+    "hosted_service_use"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

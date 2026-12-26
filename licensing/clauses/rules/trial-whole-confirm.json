@@ -1,0 +1,24 @@
+{
+  "id": "trial-whole-confirm",
+  "kind": "require_attestation",
+  "message": "When you distribute a program incorporating any listed part, even an unchanged extract, require the entire integrated program under this license? Include integrated additions across files, excluding independent programs merely alongside. These duties override narrower limits while retaining listed-portion duties. With every copy supply complete editable source, generation inputs, build and installation scripts, configuration templates and instructions to produce and run the version at no separate charge. Describe external tools and how to provide credentials separately. Exclude private credentials. Copies may be sold but recipients may share with noncustomers. Preserve original coverage and prior statements, identify yourself, the release and your contributions, grant matching permissions for them and secure all other rights or do not distribute.",
+  "profile_entity_id": "8384aea98b38490684399ff6c09cae31",
+  "profile_key": "original-distribution-v2-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-whole-confirm-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "source_disclosure",
+    "reciprocity_work"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "reciprocity_work",
+      "decision": "require"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "clause_key": "trial-no-source-duty",
+  "crosswalks": [],
+  "id": "32b0288a7cad4129884361be198a4182",
+  "identity_claim": {
+    "id": "trial-no-source-duty-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "clause-id": "trial-no-source-duty",
+    "clause-version": "0.1.0",
+    "provenance": "sha256:e1f5694660a650811f1b8e72bf51aae9119bdc9c4040c559aa02568d60e7f205",
+    "representation": "controlled-git-source-candidate",
+    "revision": "a60f9fdf04a18914404aff3a082b260353b6b3e3"
+  },
+  "kind": "clause",
+  "name": "trial-no-source-duty",
+  "relations": [],
+  "state": "active"
+}

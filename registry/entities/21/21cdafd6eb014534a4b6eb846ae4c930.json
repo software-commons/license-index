@@ -1,0 +1,24 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "clause_key": "trial-education-coverage",
+  "crosswalks": [],
+  "id": "21cdafd6eb014534a4b6eb846ae4c930",
+  "identity_claim": {
+    "id": "trial-education-coverage-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "clause-id": "trial-education-coverage",
+    "clause-version": "0.1.0",
+    "provenance": "sha256:e1f5694660a650811f1b8e72bf51aae9119bdc9c4040c559aa02568d60e7f205",
+    "representation": "controlled-git-source-candidate",
+    "revision": "a60f9fdf04a18914404aff3a082b260353b6b3e3"
+  },
+  "kind": "clause",
+  "name": "trial-education-coverage",
+  "relations": [],
+  "state": "active"
+}

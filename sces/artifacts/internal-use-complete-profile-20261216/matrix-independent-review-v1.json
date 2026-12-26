@@ -1,0 +1,64 @@
+{
+  "source_verified": {
+    "handoff_sha256": true,
+    "retained_text_sha256_and_length": true,
+    "research_sha256_and_length": true,
+    "handoff_span_hashes": true,
+    "independent_immutable_url_bytes": false,
+    "publisher_text_correspondence": "The [publisher’s edition page](https://polyformproject.org/licenses/internal-use/1.0.0) corroborates the retained text’s substantive clauses. The immutable repository URL could not be independently retrieved through the available web tool, so its bytes were not independently verified."
+  },
+  "rows_reviewed": 33,
+  "pass": false,
+  "corrections": [
+    {
+      "id": "use_software",
+      "field": "sections",
+      "current": ["Copyright License", "Internal Business Use", "Acceptance", "Definitions"],
+      "corrected": ["Copyright License", "Internal Business Use", "Acceptance", "Definitions", "Fair Use"],
+      "reason": "The counterpoint that fair use remains unaffected is supported by Fair Use."
+    },
+    {
+      "id": "patent_grant",
+      "field": "proposed_value",
+      "current": "conditional",
+      "corrected": "unresolved",
+      "reason": "The question asks for contributor patent grants. The text grants only rights the licensor can license or later becomes able to license; a conditional value would overstate coverage of the compound question."
+    },
+    {
+      "id": "patent_grant",
+      "field": "scope_and_counterpoints",
+      "current": "This is licensor-only, not an express grant by all contributors; patent defense can terminate the patent license.",
+      "corrected": "The grant covers only claims the licensor can license or becomes able to license that use of the software would infringe; it is not an express grant by all contributors. A written claim by you that the software infringes or contributes to infringement of any patent immediately ends your patent license; a corresponding claim by your company ends it immediately for work on that company's behalf.",
+      "reason": "Patent Defense has distinct recipient and company triggers and different termination scopes."
+    },
+    {
+      "id": "trademark_use",
+      "field": "proposed_value",
+      "current": "explicit_absence",
+      "corrected": "unresolved",
+      "reason": "The text contains no express promotional trademark grant, but it does not expressly declare that such a grant is absent. No Other Rights excludes implied licenses; it does not convert silence into an express absence."
+    },
+    {
+      "id": "trademark_use",
+      "field": "predicate",
+      "current": "explicit-absence",
+      "corrected": "partial-coverage",
+      "reason": "The source supports a bounded observation about silence and implied licenses, not an express absence of trademark permission."
+    },
+    {
+      "id": "termination_for_breach",
+      "field": "sections",
+      "current": ["Violations", "Acceptance"],
+      "corrected": ["Violations", "Acceptance", "Patent Defense"],
+      "reason": "The counterpoint expressly describes the separate Patent Defense termination trigger."
+    }
+  ],
+  "material_uncertainties": [
+    "Independent acquisition of the immutable publisher URL remains unverified; the publisher page corroborates substance but does not establish byte identity with that pin.",
+    "The research uses unresolved for silence and incomplete coverage. Those rows should remain unresolved rather than be converted into permission or express absence without additional support.",
+    "The no-distribution term concerns the software; the changes grant does not by itself resolve every possible sharing of changes that does not distribute the software.",
+    "First-notice compliance can allow licenses to continue; it does not expressly reinstate rights that have already ended. Fair Use preserves rights that may exist under law, rather than clearly adding a license exception to a restriction.",
+    "This review concerns the reference edition, not adoption, enforceability, or legal effect for a particular work."
+  ],
+  "ready_for_frozen_claim_assembly": false
+}

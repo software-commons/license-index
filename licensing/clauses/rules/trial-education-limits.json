@@ -1,0 +1,33 @@
+{
+  "id": "trial-education-limits",
+  "kind": "require_attestation",
+  "message": "Allow individuals acting on their own behalf only for hobby research without anticipated commercial application, never for business work? Allow educational institutions through staff and students only for its own teaching and research, including commercially sponsored research even when the institution owes results to a commercial funder? Neither permission covers sponsor use or ordinary paid consulting, including modifying or operating the software for a consulting client.",
+  "profile_entity_id": "dbfb721ac47240bab460841cd9ddb69f",
+  "profile_key": "trial-education-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-education-limits-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "commercial_use",
+    "use_software",
+    "modify_software"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "use_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "commercial_use",
+      "decision": "conditional"
+    },
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    }
+  ]
+}

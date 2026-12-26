@@ -1,0 +1,30 @@
+{
+  "id": "trial-group-operations-limits",
+  "kind": "require_attestation",
+  "message": "Require the following termination mechanism, including its correction period? Count only recipient violations including acts of employees acting for it, excluding offeror failures? Offending activities are never allowed. Compliant activities may continue before receipt of the offeror's first written notice identifying a violation and during the single correction period. Receipt starts one correction period with a deadline exactly 768 hours later. Further notices cannot restart or extend it. Completion is the first moment at or after receipt with compliance with every term and all practicable steps taken to correct effects of every violation to that moment. Incomplete correction at the deadline ends all permissions then. Completion by the deadline, even at receipt, preserves permissions and ends the period immediately. Any subsequent violation ends all permissions immediately even before the original deadline, without further notice or another opportunity. Stop all activities relying on ended permissions.",
+  "profile_entity_id": "12510cddb9bb4067b862c207cdbf566c",
+  "profile_key": "trial-group-operations-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-group-operations-limits-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "use_software",
+    "modify_software",
+    "commercial_use",
+    "termination_for_breach"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "modify_software",
+      "decision": "permit"
+    },
+    {
+      "attribute": "redistribute_source",
+      "decision": "prohibit"
+    }
+  ]
+}

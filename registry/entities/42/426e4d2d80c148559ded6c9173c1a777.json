@@ -6,35 +6,35 @@
   "crosswalks": [
     {
       "claim": {
-        "id": "dl-de-zero-2-0-spdx-3290-correspondence",
+        "id": "publisher-dl-de-zero-2-0-20261218-correspondence",
         "kind": "claim",
-        "revision": 2
+        "revision": 1
       },
       "key": "DL-DE-ZERO-2.0",
       "origin": "spdx",
       "revision": "31ba1a50e5397e00a304dbadc76531740e89ee48",
       "scope": {
         "authority": "govdata",
+        "decision-set": "publisher-reference-renewal-20261217",
         "edition": "dl-de-zero-2-0",
-        "representation": "publisher-german-documentation-markdown",
-        "revision": "sha256:7d030487c352655939b99fee79ae8a16146ff9eda6fce80b175bdb9f928e19e4",
+        "representation": "publisher-bilingual-html",
+        "revision": "sha256:ca69e0e0f56cd8fbf1288f211b12b71d6ba9951deffbb219d256f1e6c2f52992",
         "upstream-release": "3.29.0"
       }
     }
   ],
   "id": "426e4d2d80c148559ded6c9173c1a777",
   "identity_claim": {
-    "id": "dl-de-zero-2-0-reference-identity",
+    "id": "publisher-dl-de-zero-2-0-20261218-identity",
     "kind": "claim",
-    "revision": 3
+    "revision": 1
   },
   "identity_scope": {
     "authority": "govdata",
+    "decision-set": "publisher-reference-renewal-20261217",
     "edition": "dl-de-zero-2-0",
-    "index-lifecycle-decision": "govdata-zero-reference-reaffirmation-2026-11-26",
-    "representation": "publisher-german-documentation-markdown",
-    "revision": "sha256:7d030487c352655939b99fee79ae8a16146ff9eda6fce80b175bdb9f928e19e4",
-    "taxonomy": "license-index-license"
+    "representation": "publisher-bilingual-html",
+    "revision": "sha256:ca69e0e0f56cd8fbf1288f211b12b71d6ba9951deffbb219d256f1e6c2f52992"
   },
   "kind": "license",
   "name": "Data licence Germany – zero – version 2.0",

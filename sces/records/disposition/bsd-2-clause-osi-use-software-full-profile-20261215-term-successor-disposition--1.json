@@ -1,0 +1,25 @@
+{
+  "id": "bsd-2-clause-osi-use-software-full-profile-20261215-term-successor-disposition",
+  "kind": "disposition",
+  "revision": 1,
+  "target": {
+    "kind": "claim",
+    "id": "bsd-2-clause-osi-use-software-full-profile-20261215-term",
+    "revision": 1
+  },
+  "research": {
+    "kind": "verification",
+    "id": "bsd-2-clause-osi-use-software-full-profile-20261215-term-research",
+    "revision": 1
+  },
+  "review": {
+    "kind": "verification",
+    "id": "bsd-2-clause-osi-use-software-full-profile-20261215-term-successor-independent-review",
+    "revision": 1
+  },
+  "recorded": "2026-12-15T02:50:26Z",
+  "evidence": "supported",
+  "verification": "independently-reviewed",
+  "finding": "none",
+  "reason": "Fresh independent review verified exact source, identity bridge, scope, modality, premise, conditions, and adverse cases. This disposition does not select the claim."
+}

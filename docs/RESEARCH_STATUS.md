@@ -1,5 +1,35 @@
 # Research status
 
+The [candidate qualification report](../sces/releases/adaptive-license-index-0-2-107-rc1/qualification.json) covers 38,183 selected claims. The [coverage ledger](../registry/coverage/current.json) distinguishes retained records from active findings. The inventory covers 543 editions and 33 questions per edition. Some of the 17,919 assessments are conditional or unresolved. Silence alone establishes no permission or prohibition.
+
+The candidate links directly to the protected 0.2.71 selection. Its 25 clauses and 34 composition rules support bounded drafts. Users must still confirm applicability, ownership and reuse conditions. The following historical counts describe earlier checkpoints. Protected integration and public release remain pending.
+
+## Historical selections
+
+**Corrected normalization candidate.** The historical 0.2.78 proposal selects 2,147 claims. Retain all 2,082 selected predecessor claims and add 65 scoped findings at 5da575d00d0196c8cf8a38c23e4d1fa9c389982b. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
+
+The corrected 0.2.76 checkpoint adds 63 scoped findings. Its offline projection
+populates 17 of 17,344 cells across 542 licenses and 32 questions. Multiple
+findings can address the same question. A populated cell can still contain
+conditions or unresolved evidence. Later mapping additions are counted separately.
+
+The [offline path proof](../research/qualification/held-adaptive-0-2-72/ORIGINS.md) verifies the five historical bindings.
+
+**Publication hold for 0.2.72.** The [candidate report](../research/qualification/held-adaptive-0-2-72/qualification.json)
+has an encoding defect in inherited release metadata. Do not use this candidate as a publication baseline.
+The [archive manifest](../research/qualification/held-adaptive-0-2-72/manifest.json) identifies the held report, its exact selection, claims and both superseded coverage records. The selection counts below describe the historical validator output. They do not establish release approval.
+
+In the [0.2.71 predecessor](../sces/releases/bulk-protected-integration-0-2-71/qualification.json),
+the scope contains 13,936 Unicode characters. Encoding that scope as UTF-8 and decoding it as Windows-1252
+exactly reproduces the damaged prefix of the candidate scope. The same transformation reproduces the
+change in the second exclusion and the 29th limitation. For example, the spelling of Stanford Protégé
+changed. The earlier ngrep limitation already contains damaged punctuation and needs separate review.
+
+The [direct correction record](../research/qualification/adaptive-direct-correction.json)
+links the historical inputs. The corrected metadata restores the predecessor scope prefix and second
+exclusion, along with the possessive in the [ngrep attribution](decisions/five-project-notices-lifecycle-2026-11-28.md).
+The later scoped findings retain their limitations. This correction changes no claim disposition.
+
 The frozen discovery census covers all 840 candidates. Their current dispositions are 830 accepted, six historical, two excluded and two non-license, with no unresolved candidate. The [stage 1 completion record](../research/campaigns/stage1/README.md) retains the original ledger, independent audit and custody; later reviewed source cohorts and corrections are reflected in the [current coverage checkpoint](../registry/coverage/current.json).
 
 The discovery census cutoff is 2026-11-25. The inherited SCES research cutoff of 2026-12-04T06:44:53Z applies to its historical checkpoint. The prepared inventory originated at Git commit dac8d384404d11464ed26dd2959e7aa26b974022 and frozen source commit 67e12653ef71835d9c977b66eb3e7c6ce61dbfa2; their exact preparation ancestry and 21 coverage checkpoints are preserved in the [integration history archive](../research/qualification/retained-pr127-integration-history-20261207/manifest.json). One interim 0.2.70 checkpoint is [invalidated](../research/qualification/retained-pr127-integration-history-20261207/INVALIDATED_CUTOFF.md): its original commit lacks the release files named by its publication. Its bytes and predecessor link remain preserved, while its qualification counts are not credited. The [SPDX source manifest](../research/sources/spdx-3.29.0.json) pins the upstream data and archive. The [coverage cutoff correction](DOCUMENTARY_EXCEPTION_CUTOFF_CORRECTION.md) retains the exact cutoffs for four older documentary exception archives.
@@ -10,7 +40,7 @@ The discovery census cutoff is 2026-11-25. The inherited SCES research cutoff of
 | Text coverage | 59 identifiers map to 37 bundled publisher text files. The inventory also has 826 pinned SPDX text references, 826 matching-template references and 93 nonblank header references. |
 | Installation support | 56 identifiers have ordinary offline unchanged-copy recipes. Two LGPLv3 identifiers require a verified GPLv3 companion. MIT requires a verified SPDX input. |
 | Explanatory research depth | 371 provisional profiles contain 1,058 assessed dimensions and 468 scenarios. There are 110 unresolved and two inapplicable dimension assessments. These explanations remain provisional. |
-| Claim qualification | 3,186 claim revisions are recorded; 2,133 claims have an independently reviewed disposition, and 959 claim revisions have invalidated dispositions. The active [0.2.71 qualification](../sces/releases/bulk-protected-integration-0-2-71/qualification.json) selects 2,019 claims from source commit 7ac62f4e75751d06e0f58e79c55f87c6349d154e. The earlier internal 0.2.70 report remains in the [historical release archive](../research/qualification/retained-sces-release-history-20261206/manifest.json). |
+| Claim qualification | 3,347 claim revisions are recorded; 2,283 claims have an independently reviewed disposition, and 959 claim revisions have invalidated dispositions. The held [0.2.72 candidate](../research/qualification/held-adaptive-0-2-72/qualification.json) recorded 2,021 claims from source commit d7a8089ae3d8b9fcfe6e9019ef554eb45497d3f9. The two new direct normalized findings concern only GPLv3 contributor essential patents and OpenLDAP 2.8 source redistribution notices under their stated conditions. The earlier internal 0.2.70 report remains in the [historical release archive](../research/qualification/retained-sces-release-history-20261206/manifest.json). |
 
 The 16 intermediate qualifications and the original 0.2.70 qualification remain byte-for-byte in the [retained release archive](../research/qualification/retained-sces-release-history-20261206/manifest.json), with per-artifact SHA-256 and original Git blob IDs. Its 17-report predecessor chain was checked against the protected base. The [Git history bundle](../research/qualification/retained-pr127-integration-history-20261207/manifest.json) retains both the original 0.2.70 report and the later same-name rewrite. The source checkpoint records claim-bound advisories for all 49 retained earlier reports, including the prior active 0.2.53 selection, before the distinct 0.2.71 successor qualifies the prepared inventory. Their reports and review provenance remain in Git history. No claim research or independent review was repeated for this integration adjustment.
 

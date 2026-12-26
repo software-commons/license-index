@@ -1,0 +1,54 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "0bf106ffda854461b5518da5494a52ed",
+  "excludes": [
+    "original-distribution-v2-joint",
+    "original-distribution-v2-notice"
+  ],
+  "expresses": [
+    {
+      "attribute": "source_disclosure",
+      "decision": "require"
+    }
+  ],
+  "id": "original-distribution-v2-source",
+  "order": 6,
+  "qualifications": {
+    "composition": {
+      "id": "original-distribution-v2-source-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "original-distribution-v2-source-source-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "original-distribution-v2-source-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [
+    "original-minimal-v23-grant",
+    "original-minimal-v23-risk",
+    "original-minimal-v23-coverage"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "d84cc4d7deb142d160b67572f3691837095b2059",
+    "frozen_id": "source",
+    "path": "distribution-source.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "All distribution duties here apply even when you distribute only part of the listed software. They follow the portions you distribute and changes to those portions, including changes by others, through renaming, splitting, and combining files. They do not extend to independent material merely packaged or combined with those portions. Material that incorporates or modifies a listed portion is not independent to that extent.\nFor the changed-file notice, identify each original listed file whose distributed content you changed. Taking an unaltered extract, moving it, or changing only the file name or file boundaries does not by itself count as changing that content. Changes elsewhere in a file that you do not distribute do not count.\nThese duties give you no additional rights in changes or other material. You may distribute under this offer only if you can lawfully meet the applicable duties.\n\nWith every compiled copy you distribute, give that recipient, at the same time and without a separate charge, the editable source for the listed portions in that copy, including changes to those portions as built. A link or offer to supply source later is not enough.\nIf those portions include generated code, provide the editable inputs used to generate those portions and any edits made after generation. Using a listed tool does not by itself bring its output under this duty. You need not supply unchanged generated intermediates, build tools, or build instructions unless they are themselves required editable source or inputs. You need not enable a complete rebuild.\nIndependent additions are outside this duty even in the same file. If required source cannot be separated, supply the combined source only if authorized. If you cannot lawfully supply the required source, you may not distribute that compiled copy under this offer.\n",
+  "text_sha256": "5943266dd06d38fa51270d68e55b408abf3cbaf443b97cf8a66713e6dc8ca3b3",
+  "variables": [],
+  "version": "0.1.0"
+}

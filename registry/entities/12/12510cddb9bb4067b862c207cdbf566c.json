@@ -1,0 +1,24 @@
+{
+  "aliases": [],
+  "candidate_ids": [],
+  "crosswalks": [],
+  "id": "12510cddb9bb4067b862c207cdbf566c",
+  "identity_claim": {
+    "id": "trial-group-operations-profile-proposal1375-identity",
+    "kind": "claim",
+    "revision": 1
+  },
+  "identity_scope": {
+    "authority": "controlled-Git-source",
+    "profile-key": "trial-group-operations-profile",
+    "profile-version": "0.1.0",
+    "provenance": "sha256:67171e076596808e8e2c2bba4a813fbdd7673beee51ffdc5b2672e058d187704",
+    "representation": "controlled-git-source-candidate",
+    "revision": "151718881c49b91edc512063f9b2d0d53c99d622"
+  },
+  "kind": "composition-profile",
+  "name": "trial-group-operations-profile",
+  "profile_key": "trial-group-operations-profile",
+  "relations": [],
+  "state": "active"
+}

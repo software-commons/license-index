@@ -1,0 +1,71 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-27e76e1a-f049-45f7-9eea-4cd2d426ab44",
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-source-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "locator": "https://polyformproject.org/licenses/free-trial/1.0.0.txt",
+      "retrieved_at": "2026-12-11T06:58:45Z",
+      "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+      "source": {
+        "id": "polyform-free-trial-publisher-governing-text",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-free-trial-1-0-0-redistribute-source-publisher",
+        "kind": "dependency",
+        "revision": 1
+      },
+      "outcome": "supports",
+      "reasoning": "The PolyForm Project's versioned 1.0.0 HTTPS form contains the operative prohibition. The whole-body fingerprint, frozen claim hash, and citation digest for bytes [244,3130) matched on recomputation. The prohibition and the definition of covered software apply to a source copy when that source is part of the software actually offered under the form."
+    }
+  ],
+  "challenge": {
+    "method": "Test a source copy within the covered software, source outside the offer, and the proposition that access to source or permission to modify carries permission to distribute it.",
+    "results": "The no-copy clause reaches source copies within the stated scope. Making changes is separately licensed and supplies no permission to distribute covered copies. The text preserves fair use and supplies no evidence that any source code is available.",
+    "targeted": true
+  },
+  "claim": {
+    "id": "polyform-free-trial-1-0-0-redistribute-source",
+    "kind": "claim",
+    "revision": 1
+  },
+  "claim_sha256": "4e354621cd39275ec5112c6b77a25f712f38386a8c6c8083e31dc3a3b386c507",
+  "conclusion": "supported",
+  "id": "polyform-free-trial-1-0-0-redistribute-source-revision-1-independent-review",
+  "kind": "verification",
+  "limitations": [
+    "Source availability, coverage of particular files, work-specific adoption, and enforceability remain unverified."
+  ],
+  "phase": "independent-review",
+  "reasoning": "The express no-copy rule applies to source copies within the frozen claim's material condition.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T07:01:06Z",
+    "execution": "01a263e5-996c-7ac1-8627-aedfa334fc1a",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T06:58:41Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-free-trial-source-group/01a263e5-996c-7ac1-8627-aedfa334fc1a-publisher-receipt.jsonl",
+      "sha256": "824d688b51674d325662f6cd37888e7e4e2c5d103712f27e4e78a6c5859eb497"
+    }
+  }
+}

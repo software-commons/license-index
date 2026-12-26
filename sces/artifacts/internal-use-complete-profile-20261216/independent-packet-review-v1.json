@@ -1,0 +1,50 @@
+{
+  "manifest_verified": true,
+  "independent_source_match": true,
+  "rows_checked": 33,
+  "row_results": [
+    {"attribute":"use_software","term":"accept","mapping":"accept","reason":"Purpose-bounded internal use is preserved."},
+    {"attribute":"commercial_use","term":"accept","mapping":"accept","reason":"Internal commercial operations are covered within the stated scope."},
+    {"attribute":"commercial_revenue_threshold","term":"accept","mapping":"accept","reason":"No threshold is stated; silence remains unresolved."},
+    {"attribute":"commercial_redistribution","term":"accept","mapping":"accept","reason":"Distribution of the software is expressly barred."},
+    {"attribute":"competing_product_use","term":"accept","mapping":"accept","reason":"Competition-specific coverage remains unresolved."},
+    {"attribute":"provide_competing_product","term":"accept","mapping":"accept","reason":"Offering an independent competing product is not generally addressed."},
+    {"attribute":"modify_software","term":"accept","mapping":"accept","reason":"Changes are permitted for a permitted purpose."},
+    {"attribute":"share_modifications","term":"accept","mapping":"accept","reason":"The changes grant does not resolve every sharing scenario."},
+    {"attribute":"redistribute_source","term":"accept","mapping":"accept","reason":"The distribution restriction covers the software without a source-form exception."},
+    {"attribute":"redistribute_binary","term":"accept","mapping":"accept","reason":"The distribution restriction covers the software without a binary exception."},
+    {"attribute":"provide_coverage_statement","term":"accept","mapping":"accept","reason":"Definitions do not establish the proposed statement obligation."},
+    {"attribute":"provide_license_text_with_copies","term":"accept","mapping":"accept","reason":"No copy-of-license obligation is stated."},
+    {"attribute":"pass_on_original_offer_notice","term":"accept","mapping":"accept","reason":"No pass-through notice obligation is stated."},
+    {"attribute":"source_disclosure","term":"accept","mapping":"accept","reason":"No binary-sharing source-disclosure condition is stated."},
+    {"attribute":"reciprocity_file","term":"accept","mapping":"accept","reason":"No file-level same-license obligation is stated."},
+    {"attribute":"reciprocity_work","term":"accept","mapping":"accept","reason":"No whole-work same-license obligation is stated."},
+    {"attribute":"preserve_copyright_notice","term":"accept","mapping":"accept","reason":"No notice-preservation obligation is stated."},
+    {"attribute":"give_attribution","term":"accept","mapping":"accept","reason":"No sharing attribution obligation is stated."},
+    {"attribute":"carry_notice_attributions","term":"accept","mapping":"accept","reason":"No attribution-notice pass-through obligation is stated."},
+    {"attribute":"mark_changes","term":"accept","mapping":"accept","reason":"No change-marking obligation is stated."},
+    {"attribute":"copyright_grant","term":"accept","mapping":"accept","reason":"The compound copy, modify and distribute question remains unresolved."},
+    {"attribute":"patent_grant","term":"accept","mapping":"accept","reason":"Licensor-licensable, use-infringed claims and patent-defense limits are preserved; contributor-wide coverage remains unresolved."},
+    {"attribute":"trademark_use","term":"accept","mapping":"accept","reason":"No express promotional grant is identified; silence remains unresolved."},
+    {"attribute":"promotional_name_use","term":"accept","mapping":"accept","reason":"Promotional name use is not specifically addressed."},
+    {"attribute":"hosted_service_use","term":"accept","mapping":"accept","reason":"The internal-use grant does not resolve every hosted service."},
+    {"attribute":"network_source_offer","term":"accept","mapping":"accept","reason":"No network source-offer obligation is stated."},
+    {"attribute":"ai_training","term":"accept","mapping":"accept","reason":"Training is not specifically addressed; purpose and material remain relevant."},
+    {"attribute":"warranty_disclaimer","term":"accept","mapping":"accept","reason":"The express disclaimer retains its legal qualification."},
+    {"attribute":"liability_limit","term":"accept","mapping":"accept","reason":"The limitation is projected as conditional on what law allows."},
+    {"attribute":"termination_for_breach","term":"accept","mapping":"accept","reason":"First-notice continuation and the separate patent-defense trigger are retained."},
+    {"attribute":"reinstatement_after_cure","term":"accept","mapping":"accept","reason":"Continuation is not treated as reinstatement of ended rights."},
+    {"attribute":"governing_law","term":"accept","mapping":"accept","reason":"No governing-law jurisdiction is named."},
+    {"attribute":"special_exception","term":"accept","mapping":"accept","reason":"Fair use is preserved without asserting an additional distribution exception."}
+  ],
+  "complete_33_cell_projection": {
+    "claim_pairs_and_bindings_checked": true,
+    "reported_synthetic_projection": "33 unambiguous cells",
+    "qualification_established": false
+  },
+  "material_issues": [
+    "Unresolved cells preserve partial coverage or textual silence and must not be interpreted as affirmative permission or express absence.",
+    "The reported synthetic projection is prevalidation, not a qualification finding or a determination of work-specific legal effect."
+  ],
+  "overall_verdict": "pass"
+}

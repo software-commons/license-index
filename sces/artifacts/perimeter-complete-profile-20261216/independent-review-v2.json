@@ -1,0 +1,55 @@
+{
+  "manifest_verified": true,
+  "independent_acquisition": {
+    "bytes": 4529,
+    "sha256": "5c7a5ccd847fcc285dda039e511ba013693fe979dfc5faee47f6fb59c7add337",
+    "result": "matched using curl.exe"
+  },
+  "context_verified": {
+    "listed_files": 130,
+    "listed_file_hashes": "matched",
+    "publisher_citation_hashes": "matched",
+    "baseline": "Two selected mappings retain their qualified conditions. Competition classification and actual licensor-supplied attribution lines remain fact-dependent.",
+    "projection": "33 matrix rows present; 31 proposed pairs and two retained baseline cells. The four revised rows below prevent acceptance of the complete projection."
+  },
+  "rows_checked": 31,
+  "row_results": [
+    {"attribute":"use_software","term":"accept","mapping":"accept","reason":"Permitted-purpose boundary retained."},
+    {"attribute":"commercial_use","term":"revise","mapping":"accept","reason":"The restriction predicate misclassifies the statement that commercial purposes are not categorically excluded; use a predicate matching the bounded permission finding."},
+    {"attribute":"commercial_revenue_threshold","term":"accept","mapping":"accept","reason":"Textual absence does not establish unrestricted commercial use."},
+    {"attribute":"commercial_redistribution","term":"accept","mapping":"accept","reason":"Separate distribution grant and permitted-changes boundary retained."},
+    {"attribute":"competing_product_use","term":"revise","mapping":"accept","reason":"The permission predicate misclassifies a statement excluding a purpose from the permitted-purpose grant; use a restriction predicate."},
+    {"attribute":"modify_software","term":"accept","mapping":"accept","reason":"Changes are licensed for permitted purposes."},
+    {"attribute":"share_modifications","term":"accept","mapping":"accept","reason":"Distribution covers changes permitted by the changes license, subject to notice."},
+    {"attribute":"redistribute_source","term":"revise","mapping":"revise","reason":"Replace the condition that recipients agree to the terms with the distributor's acceptance condition and duty to ensure copy recipients get the terms or URL and supplied Required Notice lines. Recipient agreement is required to obtain a license, not expressly a condition the distributor must ensure for every recipient."},
+    {"attribute":"redistribute_binary","term":"revise","mapping":"revise","reason":"Replace the recipient-agreement condition with the distributor's acceptance condition and duty to ensure copy recipients get the terms or URL and supplied Required Notice lines. Recipient agreement is required to obtain a license, not expressly a condition the distributor must ensure for every recipient."},
+    {"attribute":"provide_coverage_statement","term":"accept","mapping":"accept","reason":"The specified coverage statement is not expressly required."},
+    {"attribute":"provide_license_text_with_copies","term":"accept","mapping":"accept","reason":"The terms or their URL satisfy the specified alternative."},
+    {"attribute":"pass_on_original_offer_notice","term":"accept","mapping":"accept","reason":"Required Notice contents are work-specific; the compound question remains unresolved."},
+    {"attribute":"source_disclosure","term":"accept","mapping":"accept","reason":"No express compiled-copy source disclosure duty."},
+    {"attribute":"reciprocity_file","term":"accept","mapping":"accept","reason":"No express file-level same-license duty; no sublicensing inference."},
+    {"attribute":"reciprocity_work","term":"accept","mapping":"accept","reason":"No express whole-work reciprocity duty."},
+    {"attribute":"preserve_copyright_notice","term":"accept","mapping":"accept","reason":"Conditioned on supplied Required Notice lines containing copyright notices; no blanket preservation duty."},
+    {"attribute":"give_attribution","term":"accept","mapping":"accept","reason":"Actual supplied notice content does not establish general author credit."},
+    {"attribute":"mark_changes","term":"accept","mapping":"accept","reason":"No express change-marking duty."},
+    {"attribute":"copyright_grant","term":"accept","mapping":"accept","reason":"Licensor copyright grants are bounded; distribution is separately worded."},
+    {"attribute":"patent_grant","term":"accept","mapping":"accept","reason":"Licensor-only grant and covered claims do not answer the broader contributor question."},
+    {"attribute":"trademark_use","term":"accept","mapping":"accept","reason":"No express promotional trademark permission; omission is not a universal prohibition."},
+    {"attribute":"promotional_name_use","term":"accept","mapping":"accept","reason":"No express promotional name permission; notice duty is distinct."},
+    {"attribute":"hosted_service_use","term":"accept","mapping":"accept","reason":"A service can compete; hosting alone does not establish competition or copying."},
+    {"attribute":"network_source_offer","term":"accept","mapping":"accept","reason":"No express network source-offer requirement."},
+    {"attribute":"ai_training","term":"accept","mapping":"accept","reason":"Compound question remains unresolved; omission is not general permission."},
+    {"attribute":"warranty_disclaimer","term":"accept","mapping":"accept","reason":"Qualified by what law allows."},
+    {"attribute":"liability_limit","term":"accept","mapping":"accept","reason":"Licensor liability to the recipient is qualified by what law allows."},
+    {"attribute":"termination_for_breach","term":"accept","mapping":"accept","reason":"First written notice and 32-day conditions are preserved without resolving timing beyond the text."},
+    {"attribute":"reinstatement_after_cure","term":"revise","mapping":"accept","reason":"The explicit-absence predicate does not match the affirmative statement about conditional continuation. State the absence of express reinstatement directly or use a predicate describing continuation."},
+    {"attribute":"governing_law","term":"accept","mapping":"accept","reason":"No governing-law jurisdiction is named."},
+    {"attribute":"special_exception","term":"accept","mapping":"accept","reason":"Fair-use preservation and conditional continuation do not settle the broad exception question."}
+  ],
+  "material_issues": [
+    "Predicate-to-statement mismatches require correction for commercial_use, competing_product_use and reinstatement_after_cure.",
+    "Source and binary redistribution conditions should distinguish the distributor's acceptance and notice obligations from a recipient's own acceptance to obtain a license.",
+    "Retain the separate Distribution License, the licensor-only patent grant, actual Required Notice contents, and the distinction between first-notice continuation and reinstatement. Unresolved and not-addressed states must not be projected as general permissions."
+  ],
+  "overall_verdict": "corrections_required"
+}

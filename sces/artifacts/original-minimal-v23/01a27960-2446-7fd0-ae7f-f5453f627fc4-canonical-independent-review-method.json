@@ -1,0 +1,22 @@
+{
+  "assembled_clauses": 3,
+  "assembled_rules": 4,
+  "canonical_transforms": 7,
+  "capture": "exec-e21f7389-16e3-40b4-b49a-09f3807246dd",
+  "execution": "01a27960-2446-7fd0-ae7f-f5453f627fc4",
+  "input_commit": "f231bf3428deebe5498911fcc88c06754791735a",
+  "limits": "Observed synthetic scenarios do not prove all possible inputs or actual offeror authority.",
+  "source_inspections": 240,
+  "source_inspections_sha256": "2291155920cdda4c12897163a3f459ba2f17c263a0ef3b8df3ea0287f4a2ccb1",
+  "test_result": "8 passed in two focused unittest invocations",
+  "tests": [
+    "test_canonical_projection_admits_exact_unchanged_records",
+    "test_authority_assertion_is_revocable_and_not_inferred_from_names",
+    "test_every_partial_v23_unit_set_is_withheld",
+    "test_root_path_list_rejects_injection_and_ambiguity",
+    "test_complete_five_file_preview",
+    "test_single_and_pair_decision_omissions_cannot_leave_a_partial_license",
+    "test_authority_review_rule_requires_the_bounded_grant_choice",
+    "test_successor_supporting_coverage_unit_renders_without_claiming_a_duty"
+  ]
+}

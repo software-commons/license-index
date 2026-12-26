@@ -50,12 +50,23 @@ def _required_workflow(row):
     return path.split("@", 1)[0]
 
 
-def _verify_run(row, path, snapshot, branch, merge):
+def _verify_run(row, path, snapshot, branch, merge, *, admission=False):
     name, _ = _WORKFLOWS[path]
+    event = "pull_request" if admission else "merge_group"
     _require(row.get("path") in (path, f"{path}@{branch}", f"{path}@refs/heads/{branch}")
-             and row.get("name") == name and row.get("event") == "merge_group"
+             and row.get("name") == name and row.get("event") == event
              and row.get("head_branch") == branch and row.get("head_sha") == merge,
-             "GitHub workflow does not bind the exact merge-group event, ref, commit and path")
+             f"GitHub workflow does not bind the exact {event} event, ref, commit and path")
+    if admission:
+        pulls = row.get("pull_requests")
+        _require(isinstance(pulls, list) and len(pulls) == 1 and isinstance(pulls[0], dict)
+                 and _positive_id(pulls[0].get("number")) and pulls[0]["number"] == snapshot.number,
+                 "GitHub workflow does not identify a single matching pull request")
+        for side, ref, sha in (("base", BASE_REF, snapshot.base), ("head", branch, snapshot.head)):
+            item = pulls[0].get(side)
+            _require(isinstance(item, dict) and item.get("ref") == ref and item.get("sha") == sha
+                     and isinstance(item.get("repo"), dict) and item["repo"].get("id") == snapshot.repository_id,
+                     f"GitHub workflow has a different pull request {side}")
     for key in ("repository", "head_repository"):
         repository = row.get(key)
         _require(isinstance(repository, dict) and repository.get("id") == snapshot.repository_id
@@ -66,12 +77,12 @@ def _verify_run(row, path, snapshot, branch, merge):
     return evidence
 
 
-def _selected_runs(github, listing_path, snapshot, branch, merge):
+def _selected_runs(github, listing_path, snapshot, branch, merge, *, admission=False):
     candidates = {path: {} for path in _WORKFLOWS}
     for row in _rows(github._get_json(listing_path), "workflow_runs"):
         path = _required_workflow(row)
         if path in candidates:
-            binding = _verify_run(row, path, snapshot, branch, merge)
+            binding = _verify_run(row, path, snapshot, branch, merge, admission=admission)
             number = binding["run_number"]
             _require(number not in candidates[path], f"GitHub returned ambiguous {path} runs")
             candidates[path][number] = (binding, _successful(row))
@@ -157,6 +168,31 @@ def capture_queue_target(github, pull_snapshot, run_id):
     _, path, branch, merge, anchor = _queue_anchor(github, pull_snapshot, run_id)
     return {"merge": merge, "queue_ref": f"refs/heads/{branch}", "workflow": path,
             "workflow_id": anchor["workflow_id"], "observed_run_id": run_id}
+
+
+def capture_admission_observation(github, pull, *, actions_app_id):
+    """Bind both current PR workflows and their individual jobs to the exact head and base."""
+    _require(isinstance(pull, PullSnapshot) and _positive_id(actions_app_id), "Invalid admission identity")
+    _require(github.get_pull(pull.number) == pull, "Pull changed before admission CI collection")
+
+    def observe():
+        data = github._get_json(f"{_REPO_PATH}/pulls/{pull.number}")
+        head = data.get("head") if isinstance(data, dict) else None
+        branch = head.get("ref") if isinstance(head, dict) else None
+        _require(isinstance(branch, str) and branch and head.get("sha") == pull.head,
+                 "Invalid pull request head during admission CI collection")
+        # Multiple PR branches may point at one commit. Still verify every returned run.
+        query = urlencode({"event": "pull_request", "branch": branch, "head_sha": pull.head, "per_page": 100})
+        listing = f"{_REPO_PATH}/actions/runs?{query}"
+        return branch, _selected_runs(github, listing, pull, branch, pull.head, admission=True)
+
+    branch, runs = observe()
+    checks = set()
+    workflows = {path: {**run, "jobs": _jobs(github, path, run, branch, pull.head, checks, actions_app_id)}
+                 for path, run in runs.items()}
+    _require(observe() == (branch, runs) and github.get_pull(pull.number) == pull,
+             "Pull request or CI changed during admission evidence collection")
+    return {"head": pull.head, "base": pull.base, "branch": branch, "workflows": workflows}
 
 
 def capture_queue_observation(github, pull_snapshot, run_id, *, actions_app_id):

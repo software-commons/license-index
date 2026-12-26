@@ -1,0 +1,62 @@
+{
+  "manifest_verified": {
+    "result": true,
+    "sha256": "39185709c21c4aa304e81cfa62286be5932b3e65b076182f2991bf202419939b",
+    "listed_files": 122,
+    "mismatches": 0
+  },
+  "independent_source_acquisition": {
+    "bytes": 3130,
+    "sha256": "e32379b14bb013715dfad6f65f9c0d2515c5af63137ad2728b8aed1afb698df6",
+    "result": "curl.exe fetch matched the pinned publisher text"
+  },
+  "consumer_semantics_verified": {
+    "result": true,
+    "commit_blob": "aabbece3b8e52940f882b336c6aad27323aceb26",
+    "reproduction": "An in-memory adaptation of the reviewed-binding test using partial-coverage and not_addressed produced an unknown outcome and unresolved candidate tier."
+  },
+  "distribution_rule_verified": {
+    "result": true,
+    "sha256": "68c9a0ddb92d6624d625fab7492d6dc30dae47ff231fd7627b18d0dac4b7c22b",
+    "detail": "The standalone rule matches the packet context and preserves the separate covered-copy conditions. Its embedded premise hashes were not independently reproduced."
+  },
+  "rows_checked": 28,
+  "row_results": [
+    {"attribute":"commercial_use","term":"accept","mapping":"accept","reason":"Time-limited evaluation with acceptance is retained."},
+    {"attribute":"commercial_revenue_threshold","term":"accept","mapping":"accept","reason":"Revenue threshold is not addressed."},
+    {"attribute":"commercial_redistribution","term":"accept","mapping":"accept","reason":"Restriction is bounded to covered copies and preserves fair use."},
+    {"attribute":"competing_product_use","term":"accept","mapping":"accept","reason":"Broader product use remains unresolved."},
+    {"attribute":"provide_competing_product","term":"accept","mapping":"accept","reason":"Independent products and distribution of covered copies differ."},
+    {"attribute":"share_modifications","term":"accept","mapping":"accept","reason":"Changes grant and copy restriction do not settle every sharing scenario."},
+    {"attribute":"provide_coverage_statement","term":"accept","mapping":"accept","reason":"Specific statement duty is not addressed."},
+    {"attribute":"provide_license_text_with_copies","term":"accept","mapping":"accept","reason":"Specific pass-along duty is not addressed."},
+    {"attribute":"pass_on_original_offer_notice","term":"accept","mapping":"accept","reason":"Specific notice duty is not addressed."},
+    {"attribute":"source_disclosure","term":"accept","mapping":"accept","reason":"Source-offer duty is not addressed."},
+    {"attribute":"reciprocity_file","term":"accept","mapping":"accept","reason":"File-level reciprocity is not addressed."},
+    {"attribute":"reciprocity_work","term":"accept","mapping":"accept","reason":"Whole-work reciprocity is not addressed."},
+    {"attribute":"preserve_copyright_notice","term":"accept","mapping":"accept","reason":"Notice-preservation duty is not addressed."},
+    {"attribute":"give_attribution","term":"accept","mapping":"accept","reason":"Author-credit duty is not addressed."},
+    {"attribute":"carry_notice_attributions","term":"accept","mapping":"accept","reason":"Attribution pass-through duty is not addressed."},
+    {"attribute":"mark_changes","term":"accept","mapping":"accept","reason":"Change-marking duty is not addressed."},
+    {"attribute":"copyright_grant","term":"accept","mapping":"accept","reason":"The combined copying, modification and distribution question remains unresolved."},
+    {"attribute":"patent_grant","term":"accept","mapping":"accept","reason":"The licensor-only patent grant does not establish a contributor-wide grant."},
+    {"attribute":"trademark_use","term":"accept","mapping":"accept","reason":"Specific promotional trademark permission is not addressed."},
+    {"attribute":"promotional_name_use","term":"accept","mapping":"accept","reason":"Specific promotional name permission is not addressed."},
+    {"attribute":"hosted_service_use","term":"accept","mapping":"accept","reason":"A qualifying evaluation and an ongoing service are distinct."},
+    {"attribute":"network_source_offer","term":"accept","mapping":"accept","reason":"Network source-offer duty is not addressed."},
+    {"attribute":"ai_training","term":"accept","mapping":"accept","reason":"Activities and materials vary; the broad question remains unresolved."},
+    {"attribute":"warranty_disclaimer","term":"accept","mapping":"accept","reason":"Replacement uses the disclaimer predicate and lawful-extent qualifier."},
+    {"attribute":"liability_limit","term":"accept","mapping":"accept","reason":"The licensor's damages limitation retains the lawful-extent qualifier."},
+    {"attribute":"reinstatement_after_cure","term":"accept","mapping":"accept","reason":"Immediate termination is stated; reinstatement is not addressed."},
+    {"attribute":"governing_law","term":"accept","mapping":"accept","reason":"No governing jurisdiction is selected."},
+    {"attribute":"special_exception","term":"accept","mapping":"accept","reason":"Preservation of fair use does not settle the licensed-exception question."}
+  ],
+  "baseline_and_replacement_verified": "The packet identifies five retained baseline facts and excludes the old warranty mapping alone; the replacement pair carries the warranty disclaimer.",
+  "full_33_cell_projection": "The reported synthetic preflight has 33 unambiguous cells and an unknown attribution outcome. I independently reproduced the narrower partial-coverage/not_addressed unknown behavior, but did not rerun that full-profile preflight.",
+  "material_issues": [
+    "The manifest contains 122 listed files, although the request described 121; all 122 hashes matched.",
+    "The distribution rule's premise-hash serialization remains unresolved. The rule file hash and its substantive correspondence to the packet were verified.",
+    "The 16 non-addressing findings remain textual omissions, not express denials or permissions. Review concerns the reference edition, not work-specific adoption or legal effect."
+  ],
+  "overall_verdict": "pass"
+}

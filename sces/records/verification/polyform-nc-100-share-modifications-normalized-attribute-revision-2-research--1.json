@@ -1,0 +1,66 @@
+{
+  "acquisitions": [
+    {
+      "capture": "exec-c05b3fb6-b4c5-4b86-a33d-468da3d87325",
+      "dependency": {
+        "id": "polyform-nc-100-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "locator": "https://raw.githubusercontent.com/polyformproject/polyform-licenses/a2316cfa35d3947fdc5af4bcc1f321662bfd79d8/PolyForm-Noncommercial-1.0.0.md",
+      "retrieved_at": "2026-12-11T14:29:30Z",
+      "sha256": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+      "source": {
+        "id": "polyform-nc-100-publisher-terms",
+        "kind": "source",
+        "revision": 1
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "checks": {
+        "applicability": "pass",
+        "authenticity": "pass",
+        "contradiction": "pass",
+        "integrity": "pass",
+        "interpretation": "pass",
+        "relevance": "pass"
+      },
+      "dependency": {
+        "id": "polyform-nc-100-share-modifications-normalized-attribute-publisher",
+        "kind": "dependency",
+        "revision": 2
+      },
+      "outcome": "supports",
+      "reasoning": "Revision 2 binds the exact claim to the PolyForm Project's official Markdown and the full range whose digest matches the reacquisition and frozen artifact. All five governing scope values match. Distribution License expressly cross-references the changes grant, and Notices supplies the copy-delivery condition. The full text supports the scoped permission after testing the exceptions."
+    }
+  ],
+  "claim": {
+    "id": "polyform-nc-100-share-modifications-normalized-attribute",
+    "kind": "claim",
+    "revision": 2
+  },
+  "claim_sha256": "afd00ea52cf966e5fa3d4a8b1452fa3311a11b7aa4e98d01195fdc8f7b25b90f",
+  "conclusion": "supported",
+  "id": "polyform-nc-100-share-modifications-normalized-attribute-revision-2-research",
+  "kind": "verification",
+  "limitations": [
+    "The mapping concerns sharing covered changed copies and permitted new works. Particular-work adoption and enforceability remain unassessed."
+  ],
+  "phase": "research",
+  "reasoning": "The frozen hash matches. The shared question asks about sharing changed versions. The express distribution grant covers that activity subject to the permitted changes and notice conditions, supporting the conditional value.",
+  "revision": 1,
+  "run": {
+    "agent": "codex",
+    "completed": "2026-12-11T14:32:05Z",
+    "execution": "01a26582-3f81-7181-9e43-38cf44ea19cf",
+    "harness": "codex-cli 0.177.0-alpha.2.1",
+    "model": "gpt-6.2-sol",
+    "started": "2026-12-11T14:29:24Z",
+    "trace": {
+      "path": "sces/artifacts/polyform-nc-scope-correction/01a26582-3f81-7181-9e43-38cf44ea19cf-publisher-receipt.jsonl",
+      "sha256": "8f79841b83fea27c44487377a2fddf791b197a38b098541a4dbfe6ffa4e81b2e"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "applicability": {
+    "activity": "individual-hobby-and-institutional-education-only",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "028270629562430ea43c1eb7bffe6cde",
+  "excludes": [],
+  "expresses": [
+    {
+      "attribute": "warranty_disclaimer",
+      "decision": "require"
+    },
+    {
+      "attribute": "liability_limit",
+      "decision": "require"
+    }
+  ],
+  "id": "trial-education-risk",
+  "order": 2,
+  "qualifications": {
+    "composition": {
+      "id": "trial-education-risk-composition",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "trial-education-risk-warranty-disclaimer-meaning",
+        "kind": "claim",
+        "revision": 1
+      },
+      {
+        "id": "trial-education-risk-liability-limit-meaning",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "trial-education-risk-reuse",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "a60f9fdf04a18914404aff3a082b260353b6b3e3",
+    "frozen_id": "trial-education-risk",
+    "path": "trial-education-risk.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "The offeror supplies the listed software as it is and, as far as law allows, makes no promise about its quality, fitness for a purpose, or freedom from defects. As far as law allows, the offeror bears no liability for loss connected to the listed software or its use, copying, modification, or distribution.\n",
+  "text_sha256": "185fd1246bcb4f7fe1b278f6a5568305c8c3fc1962cec58a2a3449d92d546521",
+  "variables": [],
+  "version": "0.1.0"
+}

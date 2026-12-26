@@ -1,0 +1,24 @@
+{
+  "id": "trial-omission-confirm",
+  "kind": "require_attestation",
+  "message": "Impose no duty under this offer to provide, make available or offer source, even for changed or compiled copies? Supply the license and original coverage statement with every distribution, including extracts. Preserve applicable received copyright notices, including separate ones, and separately identify edits to distributed content. Other terms may independently require source.",
+  "profile_entity_id": "8384aea98b38490684399ff6c09cae31",
+  "profile_key": "original-distribution-v2-profile",
+  "profile_version": "0.1.0",
+  "qualification": {
+    "id": "trial-omission-confirm-composition",
+    "kind": "claim",
+    "revision": 3
+  },
+  "question_ids": [
+    "source_disclosure",
+    "preserve_copyright_notice"
+  ],
+  "version": "0.3.0",
+  "when": [
+    {
+      "attribute": "source_disclosure",
+      "decision": "explicit_absence"
+    }
+  ]
+}

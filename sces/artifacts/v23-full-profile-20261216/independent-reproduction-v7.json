@@ -1,0 +1,58 @@
+[
+  {
+    "claim": "original-minimal-v23-full-coverage-composition",
+    "target": "original-minimal-v23-coverage",
+    "expected": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+    "computed": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-coverage-statement-meaning",
+    "target": "original-minimal-v23-coverage",
+    "expected": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+    "computed": "a0832d1db2f473463397ada52f201a45658c617db88ae1434dd9d9e84a06cf55",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-grant-composition",
+    "target": "original-minimal-v23-grant",
+    "expected": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+    "computed": "831c754e56b69dace735ee43e439853b9f52f035c80a73a08c65d1a447280fd3",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-original-minimal-v23-authority-attestation-composition",
+    "target": "original-minimal-v23-authority-attestation",
+    "expected": "9022246a35d0e74d4788f74030cc5627953edc736f7a9391861d5ca6debca940",
+    "computed": "9022246a35d0e74d4788f74030cc5627953edc736f7a9391861d5ca6debca940",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-original-minimal-v23-authority-review-composition",
+    "target": "original-minimal-v23-authority-review",
+    "expected": "acdd2853e3e4f92a34bc65f96204100096998779e36ae4be8cb9f9404de60bc2",
+    "computed": "acdd2853e3e4f92a34bc65f96204100096998779e36ae4be8cb9f9404de60bc2",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-original-minimal-v23-coverage-required-composition",
+    "target": "original-minimal-v23-coverage-required",
+    "expected": "0723a4c88fa1a614590321c72d015f2c1ed44529ee1dbcb97e5dddf0d944e2b1",
+    "computed": "0723a4c88fa1a614590321c72d015f2c1ed44529ee1dbcb97e5dddf0d944e2b1",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-original-minimal-v23-whole-package-composition",
+    "target": "original-minimal-v23-whole-package",
+    "expected": "40b0ce3a68b2be1994829bd04915e9dee751ce2524fd100b2eeaf63b08640a73",
+    "computed": "40b0ce3a68b2be1994829bd04915e9dee751ce2524fd100b2eeaf63b08640a73",
+    "match": true
+  },
+  {
+    "claim": "original-minimal-v23-full-risk-composition",
+    "target": "original-minimal-v23-risk",
+    "expected": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+    "computed": "b0d5976e991c5ba7b44e4fff03d8822769e2de0f402a42f1c9a5fed28e29f1b9",
+    "match": true
+  }
+]

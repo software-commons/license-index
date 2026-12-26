@@ -1,0 +1,57 @@
+{
+  "applicability": {
+    "activity": "copyright-use-and-distribution-with-coverage-statement",
+    "material": "one-offeror-entire-file-release-with-complete-copyright-authority"
+  },
+  "entity_id": "164654ff07444ec096f240726725cd3f",
+  "excludes": [
+    "original-distribution-v2-notice",
+    "trial-no-source-duty",
+    "original-distribution-v2-joint",
+    "trial-whole"
+  ],
+  "expresses": [
+    {
+      "attribute": "reciprocity_file",
+      "decision": "require"
+    }
+  ],
+  "id": "trial-file",
+  "order": 8,
+  "qualifications": {
+    "composition": {
+      "id": "trial-file-composition-v2",
+      "kind": "claim",
+      "revision": 1
+    },
+    "meaning": [
+      {
+        "id": "trial-file-reciprocity-file-meaning-v2",
+        "kind": "claim",
+        "revision": 1
+      }
+    ],
+    "reuse": {
+      "id": "trial-file-reuse-v2",
+      "kind": "claim",
+      "revision": 1
+    }
+  },
+  "requires": [
+    "original-minimal-v23-grant",
+    "original-minimal-v23-risk",
+    "original-minimal-v23-coverage",
+    "original-distribution-v2-source"
+  ],
+  "reuse_scope": "compose",
+  "source": {
+    "commit": "f752a6c63dbc57b284912cb6fd9b2737d1860530",
+    "frozen_id": "trial-file",
+    "path": "trial-file-v2.txt",
+    "text_encoding": "UTF-8 with LF"
+  },
+  "text": "Sharing changes to listed files\nIf you distribute all or part of a changed listed file, including in compiled form, give each recipient the complete editable version of that file at the same time under this license. Include this license with the source. Include all changes in the file, even independently written additions in that file. If edits to the listed contents move to another file, provide the editable form of those edits too. Moving implementation code does not remove these duties for that code.\nFor compiled copies, identify the accompanying source files in a readable note to each recipient. Different terms may govern the compiled copy only if every recipient remains free to obtain, use, change and share the covered source on these terms.\nThis additional duty excludes a separate file containing only independently written functionality and interface declarations needed to connect it to the listed software. The exclusion does not extend to additions within a changed listed file.\nFor each change you contribute to the covered source, give recipients the same permissions under this license that the offeror gives for the original material. Identify your contributions in a separate statement with your name, the release and the files affected. Pass that statement and all earlier contribution statements to each recipient with the source. The offeror does not grant rights in those changes. If you lack authority to pass on all required rights and statements, you may not distribute that version under this offer.",
+  "text_sha256": "c63bad7484add72bee0dd3506eeba5eff3f21c746aa6acc3cf3104beb014649f",
+  "variables": [],
+  "version": "0.2.0"
+}
