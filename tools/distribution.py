@@ -11,13 +11,13 @@ from tempfile import TemporaryDirectory
 from urllib.request import Request, build_opener
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
+from .atomic_file import write_license
 from .coverage_context import COVERAGE, SNAPSHOTS, validate_coverage_context
-from .li_install import LGPL_V3_IDS, LGPL_V3_SUPPLEMENT, write_license
 from .qualification import _blob_hash, _exact_file, _git, _git_blobs, _qualified_historical, _validate_policy, check_history, qualified, qualified_session
 from .reconcile import RELEASE
 from .records import (
     COVERAGE_VERSION, COVERAGE_VERSIONS, DATA_COMMIT, DIMENSION_STATES, HEX_256, LEGACY_COVERAGE_VERSION,
-    VERSION, Catalog, DataError,
+    LGPL_V3_IDS, LGPL_V3_SUPPLEMENT, VERSION, Catalog, DataError,
     NoRedirects, checked_bytes, decode, encode, is_removed, local_path, read, require,
 )
 
@@ -227,6 +227,7 @@ RIGHTS_BY_IDENTIFIER = {
 }
 RIGHTS_MAX_BYTES = 64 * 1024
 BUNDLE_SUPPORT = {
+    "docs/KNOWLEDGE.md", "knowledge/cases.json",
     "LICENSE", "README.md", "license-index", "license-index.cmd", COVERAGE,
     "docs/ADAPTIVE_LICENSING.md", "docs/CLI.md", "docs/CODEX_GATE.md", "docs/GOVERNANCE_REVIEW.md", "docs/MAINTENANCE.md",
     "docs/PROFILE_QUALIFICATION.md", "docs/PUBLICATION.md", "docs/RESEARCH_STATUS.md", "docs/SCOPE.md",
@@ -236,13 +237,14 @@ BUNDLE_SUPPORT = {
     "schemas/domain/generated-license-spec-v1.schema.json",
     "schemas/domain/generated-license-provenance-v1.schema.json",
     "schemas/domain/generated-license-review-v1.schema.json",
-    "tools/__init__.py", "tools/coverage_context.py", "tools/distribution.py", "tools/index.py", "tools/li_install.py",
+    "tools/__init__.py", "tools/coverage_context.py", "tools/distribution.py", "tools/index.py", "tools/atomic_file.py",
     "tools/qualification.py", "tools/reconcile.py", "tools/records.py", "tools/review_plan.py",
     "tools/sces_batched_git.py",
     "tools/run_isolated.py", "tools/schema_check.py", "tools/spdx_replay.py",
-    "tools/licensing_framework.py", "tools/selection_engine.py", "tools/generation_engine.py",
-    "tools/clause_library.py", "tools/clause_records.py", "tools/licensing_cli.py",
-    "tools/generated_schema.py",
+    "tools/licensing_framework.py", "tools/criteria.py", "tools/composition.py",
+    "tools/clause_library.py", "tools/clause_records.py", "tools/knowledge.py",
+    "tools/vocabulary.py", "tools/interpretation-v1.json", "tools/assessment.py", "tools/generated_schema.py",
+    "tools/product.py", "tools/operations-v1.json", "tools/draft_comparison.py", "tools/terms.py", "tools/guidance.py",
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
@@ -250,6 +252,7 @@ BUNDLE_SUPPORT = {
 # pre-engine distribution. Preserve the previous producer's support member set
 # when rebundling that validated legacy archive.
 ADAPTIVE_BUNDLE_SUPPORT = set(LICENSING_CATALOGS) | {
+    "docs/KNOWLEDGE.md", "knowledge/cases.json",
     "docs/ADAPTIVE_LICENSING.md",
     "schemas/domain/generated-license-spec-v1.schema.json",
     "schemas/domain/generated-license-provenance-v1.schema.json",
@@ -257,9 +260,10 @@ ADAPTIVE_BUNDLE_SUPPORT = set(LICENSING_CATALOGS) | {
     "schemas/domain/licensing-snapshot-v1.schema.json",
     "schemas/domain/licensing-snapshot-manifest-v1.schema.json",
     "tools/clause_library.py", "tools/clause_records.py",
-    "tools/generated_schema.py", "tools/generation_engine.py",
-    "tools/licensing_cli.py", "tools/licensing_framework.py",
-    "tools/selection_engine.py",
+    "tools/vocabulary.py", "tools/interpretation-v1.json", "tools/assessment.py", "tools/generated_schema.py", "tools/composition.py",
+    "tools/product.py", "tools/operations-v1.json", "tools/draft_comparison.py", "tools/terms.py", "tools/guidance.py",
+    "tools/knowledge.py", "tools/licensing_framework.py",
+    "tools/criteria.py",
 }
 assert ADAPTIVE_BUNDLE_SUPPORT <= BUNDLE_SUPPORT
 
@@ -853,7 +857,9 @@ def _checked_historical_claims(root, base, commit, policy, cache):
             sources = [_read_git_blobs(root, {path: oid}, cache)[path]
                        for path, oid in zip(record["source_paths"], record["origin_source_blobs"])]
             first, second = (decode(source) for source in sources)
-            identity = lambda source: tuple(source[field] for field in ("publisher", "title", "release", "locator"))
+            def identity(source):
+                return tuple(source[field] for field in ("publisher", "title", "release", "locator"))
+
             require(first["id"] != second["id"] and identity(first) == identity(second),
                     f"{revision}: documented duplicate SCES source identity is absent")
             corrected = _read_git_blobs(root, {record["source_paths"][1]: record["correction_source_blobs"][1]}, cache)
@@ -1097,7 +1103,9 @@ def validate_incoming_snapshots(root, base, *, rights_reader=None, replay_spdx=N
         if invalidated:
             # Preserve the frozen file and check its discovery fields, but never credit
             # qualification counts whose named release did not exist at this cutoff.
-            without_claims = lambda row: {key: value for key, value in row.items() if key != "qualification"}
+            def without_claims(row):
+                return {key: value for key, value in row.items() if key != "qualification"}
+
             recorded = without_claims(archived["assessment"])
             derived = without_claims(expected)
             require(recorded["catalog"]["accepted_entities"] == len(historic.entities),
@@ -1195,7 +1203,7 @@ def validate(catalog, base=None, policy=None, *, spdx_archive=None, fetch_spdx_a
     if archived:
         # Validate an extracted adaptive bundle through its complete sibling
         # manifest and selected-entity archive, while retaining archive status.
-        from .licensing_cli import load_knowledge
+        from .knowledge import load_knowledge
         load_knowledge(catalog, None)
     else:
         validate_licensing_inputs(catalog, result[0], result[1])
@@ -1444,7 +1452,7 @@ def _generation_package_from_frozen_catalog(exported, report, claims, catalog_by
     """Exercise generation against the same frozen bytes as the projection."""
     from .clause_library import ClauseLibrary
     from .clause_records import assemble_clause_catalog
-    from .generation_engine import GenerationSession
+    from .composition import Composition
     from .licensing_framework import (KnowledgeSnapshot, load_attribute_bindings,
                                       load_category_prompts, load_definitions)
 
@@ -1468,7 +1476,7 @@ def _generation_package_from_frozen_catalog(exported, report, claims, catalog_by
          if name.startswith("licensing/clauses/")
          and name != "licensing/clauses/v1.json"}),
         selected_claims=claims, eligible_entities=exported["entities"])
-    return GenerationSession(
+    return Composition(
         snapshot, library, category_prompts=load_category_prompts(vocabulary)).package()
 
 
@@ -1536,7 +1544,7 @@ def qualified_lookup(entities, identifier):
 def archive_entry(archive, name, data):
     info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
     info.create_system = 3
-    info.external_attr = (0o100755 if name == "license-index" else 0o100644) << 16
+    info.external_attr = (0o100755 if name in {"license-index", "license-tools"} else 0o100644) << 16
     archive.writestr(info, data, compress_type=ZIP_STORED)
 
 
@@ -1554,19 +1562,20 @@ def validate_build_destination(root, output):
             "build output must be outside the validated input directories")
 
 
-def bundle(catalog, output, *, policy=None):
-    validate_build_destination(catalog.root, output)
+def bundle_members(catalog, *, policy=None, data_only=False):
+    """Freeze one checked material set for the data product and compatibility producer."""
     require(_has_active_selection(catalog) or not any((catalog.root / "sces/advisories").glob("*.json")),
             "cannot bundle a withdrawn licensing catalog")
     report, checked_claims = (qualified(catalog, policy) if _has_active_selection(catalog)
                               else (None, ()))
+    require(not data_only or report is not None, "a new knowledge edition requires an active SCES selection")
     archived = report is None and any(
         (catalog.root / name).exists() for name in ARCHIVED_LICENSING_PROJECTION)
     catalog_bytes = None
     if archived:
         # Rebundling an offline distribution retains only checked archive
         # observations. Its sibling manifest is an integrity check, not SCES.
-        from .licensing_cli import load_knowledge
+        from .knowledge import load_knowledge
         _, checked = load_knowledge(catalog, None)
         catalog_bytes = checked["archived_bytes"]
     else:
@@ -1603,17 +1612,32 @@ def bundle(catalog, output, *, policy=None):
         files.difference_update(
             name for name in ADAPTIVE_BUNDLE_SUPPORT
             if name in LICENSING_CATALOGS or not (root / name).is_file())
-    data = BytesIO()
     projected = (licensing_projection_artifacts(
         catalog, report, checked_claims, catalog_bytes=catalog_bytes)
         if report is not None and catalog_bytes is not None else {})
     files.update(projected)
+    if data_only:
+        require(projected, "an actionable edition requires the selected licensing catalogs")
+        files = {name for name in files if not name.startswith("tools/")
+                 and name not in ("license-index", "license-index.cmd")}
+    members = {DISCOVERY_EXPORT: encode(discovery_export(catalog))}
+    for name in sorted(files):
+        members[name] = (projected[name] if name in projected else
+                         catalog_bytes[name] if catalog_bytes and name in catalog_bytes else
+                         _exact_file(local_path(root, name)))
+    return members, report
+
+
+def write_bundle(output, members):
+    data = BytesIO()
     with ZipFile(data, "w") as archive:
-        archive_entry(archive, DISCOVERY_EXPORT, encode(discovery_export(catalog)))
-        for name in sorted(files):
-            payload = (projected[name] if name in projected else
-                       catalog_bytes[name] if catalog_bytes and name in catalog_bytes else
-                       _exact_file(local_path(root, name)))
+        for name, payload in members.items():
             archive_entry(archive, name, payload)
     write_license(Path(output), data.getvalue())
     return {"output": str(output), "software_version": VERSION, "status": QUALIFICATION_SCOPE}
+
+
+def bundle(catalog, output, *, policy=None):
+    validate_build_destination(catalog.root, output)
+    members, _ = bundle_members(catalog, policy=policy)
+    return write_bundle(output, members)

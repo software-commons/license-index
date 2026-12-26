@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from .records import Catalog, DataError, ROOT, encode, require
-from .li_install import InstallError, write_license
+from .atomic_file import InstallError, write_license
 from .stage_release import _check_request, _preflight_output, _stage_pair
 
 

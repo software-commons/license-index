@@ -17,7 +17,7 @@ policy directory. Pass the current policy directory to `--policy`. See
 [Replaying the retained cutoff](CODEX_GATE.md#replaying-the-retained-cutoff)
 for both commit pins and the exact historical boundary.
 
-Run `python -B -m tools.index validate --spdx-archive PATH --policy PINNED_SCES_CHECKOUT --base FULL_TRUSTED_BASE`, `python -B -m tools.schema_check --policy PINNED_SCES_CHECKOUT --base FULL_TRUSTED_BASE`, and `python -B -m unittest discover -s tests -v`. Supply the retained archive for the current committed SPDX data pin and the target branch commit used to prepare the change. Schema validation and the pinned policy check use the organizational Python requirements. Normal CLI operations and the development bundle use the Python standard library.
+Follow the [pinned development setup](../README.md#development). Run `python -I -B tools/run_isolated.py index validate --spdx-archive PATH --policy PINNED_SCES_CHECKOUT --base FULL_TRUSTED_BASE --schema` and `python -I -B tools/run_isolated.py tests`. Supply the retained archive for the current committed SPDX data pin and the target branch commit used to prepare the change. Schema validation and the pinned policy check use the organizational Python requirements. The adapter and development archive require Commons Engine. The portable License Tools archive includes its interpreter and adapter code.
 
 Registry CI runs those scientific and schema gates on the same qualified result where possible; see [measured validation performance and equivalence](VALIDATION_PERFORMANCE.md) for the exact workflow, reproduction checks and remaining timing limit.
 

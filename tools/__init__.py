@@ -1,1 +1,1 @@
-"""Software Commons License Index command-line tools."""
+"""License Index adapter, maintenance and evidence validation."""

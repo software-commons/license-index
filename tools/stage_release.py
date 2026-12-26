@@ -14,7 +14,7 @@ import sys
 from zipfile import ZipFile
 
 from .distribution import COVERAGE, DATA_DIRECTORIES, archive_entry, validate, validate_build_destination
-from .li_install import InstallError, write_license
+from .atomic_file import InstallError, write_license
 from .qualification import (
     POLICY_COMMIT, POLICY_DIGEST, _blob_hash, _canonical, _exact_file, _git, _git_blobs,
     _pinned_validator, _read_pinned_claims,

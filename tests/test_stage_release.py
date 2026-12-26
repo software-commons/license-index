@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from tools.li_install import InstallError
+from tools.atomic_file import InstallError
 from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _canonical
 from tools.records import DataError, encode
 from tools.stage_release import stage, stage_pair
@@ -124,7 +124,7 @@ class ReleaseStageTests(unittest.TestCase):
             verify(raw, sha256(raw).hexdigest(), archive_path=self.output)
 
     def test_expiry_at_zip_publication_preserves_destination(self):
-        from tools.li_install import write_license
+        from tools.atomic_file import write_license
         with patch("tools.stage_release.datetime") as clock:
             clock.now.return_value = self.deadline
 
@@ -140,7 +140,7 @@ class ReleaseStageTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_standalone_expiry_after_zip_blocks_request(self):
-        from tools.li_install import write_license
+        from tools.atomic_file import write_license
         with patch("tools.stage_release.datetime") as clock:
             clock.now.return_value = self.deadline
 

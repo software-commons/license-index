@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "software-commons-license-index"
+version = "1.0.0.dev6"
+description = "License Index domain adapter and qualification tools"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["software-commons-engine==1.2.0"]
+
+[project.scripts]
+license-data = "license_index.index:data_main"
+
+[tool.setuptools]
+packages = ["license_index", "license_index.schemas.domain"]
+package-dir = {"license_index" = "tools", "license_index.schemas.domain" = "schemas/domain"}
+
+[tool.setuptools.package-data]
+license_index = ["interpretation-v1.json", "operations-v1.json"]
+"license_index.schemas.domain" = ["*.schema.json"]

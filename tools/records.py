@@ -11,9 +11,13 @@ import re
 from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, build_opener
 
-from .li_install import LGPL_V3_IDS, LGPL_V3_SUPPLEMENT
+LGPL_V3_SUPPLEMENT = "lgpl-v3-supplement"
+LGPL_V3_IDS = frozenset({"LGPL-3.0-only", "LGPL-3.0-or-later"})
 
 ROOT = Path(__file__).resolve().parent.parent
+# Wheel schemas are part of the trusted adapter. Never interpret validator
+# definitions supplied by an untrusted data archive as application policy.
+SCHEMA_ROOT = Path(__file__).resolve().parent if Path(__file__).parent.name == "license_index" else ROOT
 OPAQUE_ID = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")
 HEX_256 = re.compile(r"[0-9a-f]{64}")
 DATA_COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -32,6 +36,8 @@ _SCES_TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9
 _SCES_COVERAGE_KINDS = ("claim", "disposition", "source", "verification")
 
 
+# The protected SCES transport runs with -I -S. Its byte format and error
+# boundary must remain usable without a site directory or interpretation layer.
 class DataError(ValueError):
     """A catalog, input, or artifact failed validation."""
 
@@ -217,19 +223,17 @@ class Catalog:
         return row if row is not None and row["origin"]["identifier"] == identifier else None
 
     def search(self, token="", *, include_history=False, kind=None):
-        target = token.casefold()
-        rows = (self.candidates.values() if include_history
-                else [*self.active_spdx, *self.non_spdx])
-        found = []
-        for row in rows:
+        from commons_engine.algorithms import search
+
+        rows = self.candidates.values() if include_history else (*self.active_spdx, *self.non_spdx)
+
+        def names(row):
             origin = row["origin"]
-            if kind and origin.get("list_kind", "other") != kind:
-                continue
-            names = [row["id"], origin["identifier"], origin["name"], origin.get("spdx_identifier", "")]
-            names.extend(old.get("identifier", "") for old in row.get("history", []))
-            if any(target in name.casefold() for name in names):
-                found.append(row)
-        return sorted(found, key=lambda row: (row["origin"]["identifier"].casefold(), row["id"]))
+            yield from (row["id"], origin["identifier"], origin["name"], origin.get("spdx_identifier", ""))
+            yield from (old.get("identifier", "") for old in row.get("history", ()))
+
+        return search((row for row in rows if not kind or row["origin"].get("list_kind", "other") == kind),
+                      token, names=names, order=lambda row: (row["origin"]["identifier"].casefold(), row["id"]))
 
     def profile_key(self, row):
         origin = row["origin"]

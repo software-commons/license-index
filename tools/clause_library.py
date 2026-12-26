@@ -7,18 +7,19 @@ Synthetic fixtures exercise the mechanism but must be identified as synthetic.
 
 from __future__ import annotations
 
+from commons_engine.algorithms import blocked_by, matches_all, substitute
+
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import re
 from threading import RLock
-from types import MappingProxyType
 from collections.abc import Mapping
 
 from .clause_records import (_CLAUSE_FIELDS, _RULE_FIELDS, _OPTIONAL_RULE_FIELDS,
                              _WINDOWS_DEVICE_STEMS)
-from .licensing_framework import checked_inventory_keys, selected_inventory_digest
+from .licensing_framework import _freeze, _plain, checked_inventory_keys, selected_inventory_digest
 from .records import DataError, OPAQUE_ID, unique_fields
 
 
@@ -35,7 +36,7 @@ _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 def _render_clause_text(clause, variables):
     """Exact unit between separators, after substituting the applied fields."""
-    return _VARIABLE.sub(lambda match: variables[match.group(1)], clause["text"]).rstrip()
+    return substitute(clause["text"], _VARIABLE, variables).rstrip()
 
 
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
@@ -115,31 +116,13 @@ def _pair(row):
 
 
 def _match(conditions, decisions):
-    return all(decisions.get(attribute) == decision for attribute, decision in conditions)
+    return matches_all(conditions, decisions)
 
 
 def _fingerprint(value):
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
                          ensure_ascii=False, allow_nan=False).encode("utf-8")
     return sha256(payload).hexdigest()
-
-
-def _freeze(value):
-    if type(value) in (str, int, bool, float) or value is None:
-        return value
-    if isinstance(value, Mapping):
-        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
-    if isinstance(value, (list, tuple)):
-        return tuple(_freeze(item) for item in value)
-    return value
-
-
-def _plain(value):
-    if isinstance(value, Mapping):
-        return {key: _plain(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_plain(item) for item in value]
-    return value
 
 
 def _root_path_problem(rows, contract):
@@ -1214,19 +1197,9 @@ class ClauseLibrary:
                                      if not self._reuse_current(row))
 
     def _with_dependents(self, blocked):
-        unavailable = set(blocked)
-        if unavailable:
-            parents = {}
-            for key, row in self.clauses.items():
-                for dependency in row["requires"]:
-                    parents.setdefault(dependency, []).append(key)
-            pending = list(unavailable)
-            while pending:
-                for parent in parents.get(pending.pop(), ()):
-                    if parent not in unavailable:
-                        unavailable.add(parent)
-                        pending.append(parent)
-        return unavailable
+        if not blocked:
+            return set()
+        return blocked_by({key: row["requires"] for key, row in self.clauses.items()}, blocked)
 
     def _required_units(self, row):
         pending = [row["id"]]

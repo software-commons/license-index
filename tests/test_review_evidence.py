@@ -4,7 +4,9 @@ from base64 import b64encode
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import subprocess
 from subprocess import CompletedProcess, TimeoutExpired
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -13,6 +15,7 @@ from unittest.mock import MagicMock, patch
 from tools.qualification import POLICY_DIGEST, PROPOSED_PARTS_POLICY, _blob_hash, _canonical
 from tools.records import DataError, NoRedirects, decode, encode
 from tools.review_evidence import (
+    _READ_FROZEN_RECORDS,
     _RecordBudget, _SINGLE_FILE_POLICY, _fetch_frozen_records, _frozen_inputs, _record_blobs,
     _retrieve_frozen_records, capture_selected_evidence,
 )
@@ -1123,6 +1126,17 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
 
 
 class FrozenRecordTransportTests(unittest.TestCase):
+    def test_worker_validates_before_network_without_any_site_packages(self):
+        root = Path(__file__).resolve().parents[1]
+        request = encode({"repository": REPOSITORY, "commit": "b" * 40, "paths": [], "limit": 1})
+        result = subprocess.run(
+            [sys.executable, "-I", "-S", "-B", "-c", _READ_FROZEN_RECORDS, str(root)],
+            input=request, capture_output=True, timeout=20)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"unapproved frozen record retrieval", result.stderr)
+        self.assertNotIn(b"ModuleNotFoundError", result.stderr)
+
     def test_frozen_retrieval_cumulative_budgets_stop_later_batches(self):
         bodies = {f"sces/records/claim/missing-{i}--1.json": b"{}" for i in range(6)}
         paths = {path: "a" * 40 for path in bodies}
