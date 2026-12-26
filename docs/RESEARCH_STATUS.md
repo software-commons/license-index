@@ -6,6 +6,12 @@ The candidate links directly to the protected 0.2.71 selection. Its 25 clauses a
 
 The RC1 discovery census includes 841 candidates. The 740 licenses and 86 exceptions from SPDX are joined by 15 publisher leads. The [zlib v1.4 LICENSE file](../registry/candidates/69/6980f9332f1144c48b9a5f38e851d2f8.json) is the additional publisher lead since the 840-candidate checkpoint. Of the 15 leads, 13 were accepted, one was excluded and one was classified as a non-license. The [corrected snapshot](../registry/coverage/snapshots/2026-12-26-rc1-publisher-scope.json) retains the original RC1 evidence cutoff and selection.
 
+### Reading the v23 selection
+
+The RC1 scope retains an earlier checkpoint at which eight v23 composition and coverage findings were pending. The [RC1 selection](../sces/publication.json) includes three clause composition claims, four rule composition claims and one [coverage statement meaning](../sces/records/claim/original-minimal-v23-full-coverage-statement-meaning--1.json).
+
+Three of the rules use the v23 profile key. The fourth, the [whole-package rule](../licensing/clauses/rules/original-distribution-v2-whole-package.json), uses the distribution profile key and lists the v23 grant, risk and coverage clauses in order. The selection does not grant authority to use a draft for a particular work. The applicable evidence, rights and confirmation requirements still apply.
+
 ## Historical selections
 
 **Corrected normalization candidate.** The historical 0.2.78 proposal selects 2,147 claims. Retain all 2,082 selected predecessor claims and add 65 scoped findings at 5da575d00d0196c8cf8a38c23e4d1fa9c389982b. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
