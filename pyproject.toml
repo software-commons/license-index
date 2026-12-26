@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "software-commons-license-index"
-version = "1.0.0.dev2"
+version = "1.0.0.dev3"
 description = "License Index domain adapter and qualification tools"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["software-commons-engine==1.2.0"]
 

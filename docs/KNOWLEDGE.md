@@ -7,7 +7,7 @@
 | Contract, SCIRS-2.0 and action review | [Organization 352adb42](https://github.com/software-commons/.github/tree/352adb420c9ab828152de38b939b110aaab925ad/docs) |
 | Current SCES reader | [71bd4a3e](https://github.com/software-commons/.github/tree/71bd4a3e651253ede1e4506e4db6781043ff4837), bundle `94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d` |
 | Common interpreter | [1.2.0 at 952e8911](https://github.com/software-commons/commons-engine/tree/952e8911911aaa45cebe2c49ef5007d22978e91f) |
-| Domain adapter | `software-commons-license-index 1.0.0.dev2`, Python 3.11+ |
+| Domain adapter | `software-commons-license-index 1.0.0.dev3`, Python 3.11+ |
 | Proposed selection | `0.2.107-rc1`, source `95f35b16457f7a526da9a2d4df0488fc74ceeaa2`, report SHA-256 `3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20` |
 | Common schema and rules | `software-commons/license-observations` 1.0.0 and [operations 1.0.0](../tools/operations-v1.json) |
 | Interpretation policy | [Version 1.1.0](../tools/interpretation-v1.json), SHA-256 `b531c9ff99d062c297a62afeb82e395141b28918824c94b4712f3151c401401c` |
