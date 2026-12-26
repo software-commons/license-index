@@ -53,6 +53,9 @@ class GuidanceTests(unittest.TestCase):
             for a, b in (pair, pair[::-1]):
                 with self.subTest(topic=topic, side=a["scope"]["edition"]):
                     self.assertEqual(guidance.version_contrast(topic, [a, b]), expected)
+                    self.assertEqual(guidance.version_contrast(topic, iter([a, b])), expected)
+                    for extra in (a, b, dict(a, sources=[])):
+                        self.assertFalse(guidance.version_contrast(topic, iter([extra, a, b])))
                     for other in (*mismatches(a), b, dict(a, scope=dict(a["scope"], activity="other"))):
                         self.assertFalse(guidance.version_contrast(topic, [other, b]))
 

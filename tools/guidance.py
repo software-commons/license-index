@@ -77,8 +77,11 @@ def notice_limit(evidence, limitation):
 def version_contrast(topic, findings):
     """Require both editions, exact activities and source-backed revisions."""
     rule = _RULES["versionPairs"][topic]
+    findings = tuple(findings)
+    if len(findings) != 2:
+        return ""
     items = {(item.get("scope") or {}).get("edition"): item for item in findings}
-    if len(items) == 2 and all(_bound(items.get(r["edition"], {}), r) for r in rule["bindings"]):
+    if all(_bound(items.get(r["edition"], {}), r) for r in rule["bindings"]):
         return rule["text"] + " [" + ", ".join(map(_cite, rule["bindings"])) + "]"
     return ""
 
