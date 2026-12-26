@@ -1,0 +1,567 @@
+{
+  "authority": "implementation-policy",
+  "conditionalSupport": {
+    "duty": [
+      "attribution",
+      "notice-obligation",
+      "reciprocity",
+      "source-disclosure"
+    ],
+    "grant": [
+      "patent-grant",
+      "permission"
+    ]
+  },
+  "contextLabels": {
+    "contributor-version": "A version containing a contributor's changes",
+    "covered-source": "Source code covered by this license",
+    "redistribute-source": "Sharing source code",
+    "use-contributor-version": "Using a version containing a contributor's changes"
+  },
+  "contextOrder": {
+    "activity": 0,
+    "material": 1
+  },
+  "contextQuestions": {
+    "activity": "Which activity does your requirement concern?",
+    "expression": "Which exact license edition concerns your requirement?",
+    "material": "Which material does your requirement concern?"
+  },
+  "contextTerms": {
+    "acceptance-and-sublicensing": [
+      "condition",
+      "conditional"
+    ],
+    "additional-secondary-license-distribution-for-eligible-covered-software-in-a-larger-work": [
+      "permission",
+      "conditional"
+    ],
+    "brand-rights": [
+      "condition",
+      "conditional"
+    ],
+    "choose-larger-work-terms-while-complying-with-mpl-for-covered-software": [
+      "permission",
+      "conditional"
+    ],
+    "combined-work-terms": [
+      "condition",
+      "conditional"
+    ],
+    "contribution-terms": [
+      "condition",
+      "conditional"
+    ],
+    "contributor-identity": [
+      "condition",
+      "conditional"
+    ],
+    "copy-fees-and-recipients": [
+      "condition",
+      "conditional"
+    ],
+    "copyright-duration": [
+      "permission",
+      "conditional"
+    ],
+    "damages-coverage": [
+      "liability-limitation",
+      "conditional"
+    ],
+    "default-warranty": [
+      "warranty-disclaimer",
+      "conditional"
+    ],
+    "derivative-boundary": [
+      "condition",
+      "conditional"
+    ],
+    "designated-place-source-access": [
+      "condition",
+      "conditional"
+    ],
+    "discriminatory-patent-arrangement": [
+      "restriction",
+      "prohibited"
+    ],
+    "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights": [
+      "reciprocity",
+      "required"
+    ],
+    "forward-source-offer": [
+      "condition",
+      "conditional"
+    ],
+    "geographical-distribution-limit": [
+      "permission",
+      "conditional"
+    ],
+    "gplv3-retained-on-gpl-part-and-agpl-network-rules-apply-to-combination": [
+      "condition",
+      "conditional"
+    ],
+    "incidental-peer-receipt": [
+      "permission",
+      "conditional"
+    ],
+    "include-corresponding-source-of-gplv3-work-incorporated-through-section-13": [
+      "source-disclosure",
+      "required"
+    ],
+    "incorporation-permission-request": [
+      "condition",
+      "conditional"
+    ],
+    "installation-information": [
+      "condition",
+      "conditional"
+    ],
+    "knowing-patent-reliance": [
+      "condition",
+      "conditional"
+    ],
+    "legal-impediments": [
+      "condition",
+      "conditional"
+    ],
+    "library-header-material": [
+      "condition",
+      "conditional"
+    ],
+    "library-input-dependency": [
+      "condition",
+      "conditional"
+    ],
+    "library-relinking": [
+      "condition",
+      "conditional"
+    ],
+    "library-version-choice": [
+      "condition",
+      "conditional"
+    ],
+    "license-document": [
+      "condition",
+      "conditional"
+    ],
+    "litigation-forum": [
+      "condition",
+      "conditional"
+    ],
+    "make-covered-source-available-and-inform-executable-recipients-under-section-3-2-a": [
+      "source-disclosure",
+      "required"
+    ],
+    "modified-interface-notices": [
+      "condition",
+      "conditional"
+    ],
+    "modified-source-date-notice": [
+      "notice-obligation",
+      "required"
+    ],
+    "network-interaction-without-copy-transfer-falls-outside-conveying-definition": [
+      "explicit-absence",
+      "conditional"
+    ],
+    "noncompliance-reinstatement": [
+      "condition",
+      "conditional"
+    ],
+    "notice-additions": [
+      "permission",
+      "conditional"
+    ],
+    "notice-content": [
+      "notice-obligation",
+      "conditional"
+    ],
+    "offer-modified-version-corresponding-source-to-interacting-remote-users": [
+      "source-disclosure",
+      "required"
+    ],
+    "organizational-scope": [
+      "condition",
+      "conditional"
+    ],
+    "patent-acts": [
+      "patent-grant",
+      "conditional"
+    ],
+    "patent-arrangement-scope": [
+      "condition",
+      "conditional"
+    ],
+    "patent-litigation-termination": [
+      "condition",
+      "conditional"
+    ],
+    "peer-source-directions": [
+      "condition",
+      "conditional"
+    ],
+    "physical-object-code-source-option": [
+      "source-disclosure",
+      "required"
+    ],
+    "preserve-substance-of-covered-source-license-notices-subject-to-factual-correction": [
+      "restriction",
+      "prohibited"
+    ],
+    "promotional-names": [
+      "condition",
+      "conditional"
+    ],
+    "reuse-and-sale": [
+      "condition",
+      "conditional"
+    ],
+    "running-and-contractors": [
+      "condition",
+      "conditional"
+    ],
+    "secondary-and-later-versions": [
+      "condition",
+      "conditional"
+    ],
+    "selective-patent-extension": [
+      "condition",
+      "conditional"
+    ],
+    "side-by-side-libraries": [
+      "condition",
+      "conditional"
+    ],
+    "source-contents": [
+      "condition",
+      "conditional"
+    ],
+    "source-format": [
+      "condition",
+      "conditional"
+    ],
+    "supplementary-terms": [
+      "condition",
+      "conditional"
+    ],
+    "support-responsibility": [
+      "condition",
+      "conditional"
+    ],
+    "technological-measures": [
+      "condition",
+      "conditional"
+    ],
+    "verbatim-copy-notices": [
+      "condition",
+      "conditional"
+    ],
+    "voluntary-support": [
+      "permission",
+      "conditional"
+    ],
+    "whole-work-and-aggregation": [
+      "condition",
+      "conditional"
+    ],
+    "written-source-offer": [
+      "condition",
+      "conditional"
+    ]
+  },
+  "limitations": [
+    "This policy does not select claims, settle ambiguous applicability, grant rights, or establish compatibility.",
+    "An unknown answer provides no negative evidence. Conditional matches remain separate."
+  ],
+  "modalities": {
+    "conditional": [
+      "conditional"
+    ],
+    "explicit_absence": [
+      "conditional"
+    ],
+    "inapplicable": [
+      "conditional"
+    ],
+    "not_addressed": [
+      "conditional"
+    ],
+    "permit": [
+      "permitted"
+    ],
+    "prohibit": [
+      "prohibited"
+    ],
+    "require": [
+      "required"
+    ],
+    "unresolved": [
+      "conditional"
+    ]
+  },
+  "navigate": {
+    "commercial_use": [
+      "commercial_redistribution",
+      "redistribute_binary"
+    ],
+    "share_modifications": [
+      "modify_software",
+      "redistribute_source",
+      "redistribute_binary"
+    ],
+    "use_software": [
+      "patent_grant"
+    ]
+  },
+  "negativePredicates": {
+    "explicit_absence": "explicit-absence",
+    "prohibit": "restriction"
+  },
+  "networkReferences": {
+    "gnu-gpl-3.0": "gnu-gpl3-complete-20261216-network-source-offer-source-term",
+    "gnu-lgpl-3.0": "prj-src-lgpl-3-0-complete-20261217-network-source-offer-source-term"
+  },
+  "patterns": {
+    "empty": "both_missing",
+    "equal": "same_recorded_pattern",
+    "missing": "evidence_gap",
+    "other": "different_conditions",
+    "scope": "different_scopes",
+    "value": "different_states",
+    "views": [
+      [
+        "name",
+        "candidate_name_only_in_wording"
+      ],
+      [
+        "identifier",
+        "candidate_name_only_in_wording"
+      ],
+      [
+        3,
+        "different_statements_or_limits"
+      ],
+      [
+        "conditions",
+        "different_statements_or_limits"
+      ]
+    ]
+  },
+  "predicateStates": {
+    "attribution": [
+      "conditional",
+      "require"
+    ],
+    "condition": [
+      "conditional",
+      "require"
+    ],
+    "explicit-absence": [
+      "explicit_absence",
+      "inapplicable",
+      "not_addressed"
+    ],
+    "liability-limitation": [
+      "conditional",
+      "require"
+    ],
+    "notice-obligation": [
+      "conditional",
+      "require"
+    ],
+    "partial-coverage": [
+      "not_addressed",
+      "unresolved"
+    ],
+    "patent-grant": [
+      "conditional",
+      "permit"
+    ],
+    "permission": [
+      "conditional",
+      "permit"
+    ],
+    "reciprocity": [
+      "conditional",
+      "require"
+    ],
+    "restriction": [
+      "conditional",
+      "prohibit"
+    ],
+    "source-disclosure": [
+      "conditional",
+      "require"
+    ],
+    "textual-omission": [
+      "not_addressed"
+    ],
+    "warranty-disclaimer": [
+      "conditional",
+      "require"
+    ]
+  },
+  "questionWeightsTenths": {
+    "difficulty_weight": 3,
+    "missing_weight": 2,
+    "scoped_weight": 1,
+    "singleton_weight": 1
+  },
+  "rank": [
+    [
+      "mandatory_matches",
+      -1
+    ],
+    [
+      "preference_matches",
+      -1
+    ],
+    [
+      "preference_conflicts",
+      1
+    ],
+    [
+      "unknown_count",
+      1
+    ]
+  ],
+  "recommend": {
+    "all": [
+      {
+        "input": "substantive"
+      },
+      {
+        "input": "uniqueLeader"
+      },
+      {
+        "not": [
+          {
+            "input": "uncertain"
+          }
+        ]
+      },
+      {
+        "not": [
+          {
+            "input": "archive"
+          }
+        ]
+      }
+    ]
+  },
+  "related": {
+    "attribute": "network_source_offer",
+    "claims": [
+      "gnu-gpl3-context-supplementary-terms",
+      "gnu-gpl3-context-supplementary-terms-permissions"
+    ],
+    "edition": "gnu-gpl-3.0",
+    "identifier": "AGPL-3.0-only",
+    "revision": 1,
+    "topic": "supplementary-terms"
+  },
+  "schema": "software-commons/license-interpretation-1",
+  "scopeMetadata": [
+    "authority",
+    "edition",
+    "licensing-attribute",
+    "provenance",
+    "revision",
+    "source-artifact",
+    "source-commit",
+    "source-revision",
+    "wiki-revision"
+  ],
+  "source": "3c6b6f3dabee56d0333a47b8e7c81a08fcd6d2cd",
+  "tier": {
+    "if": [
+      {
+        "input": "conflict"
+      },
+      {
+        "const": "excluded"
+      },
+      {
+        "if": [
+          {
+            "not": [
+              {
+                "input": "substantive"
+              }
+            ]
+          },
+          {
+            "const": "unassessed"
+          },
+          {
+            "if": [
+              {
+                "any": [
+                  {
+                    "input": "unknown"
+                  },
+                  {
+                    "input": "mandatoryGap"
+                  }
+                ]
+              },
+              {
+                "const": "unresolved"
+              },
+              {
+                "if": [
+                  {
+                    "input": "conditional"
+                  },
+                  {
+                    "const": "conditional"
+                  },
+                  {
+                    "if": [
+                      {
+                        "not": [
+                          {
+                            "input": "supported"
+                          }
+                        ]
+                      },
+                      {
+                        "const": "preference_conflict"
+                      },
+                      {
+                        "const": "demonstrated"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tierOrder": {
+    "conditional": 1,
+    "demonstrated": 0,
+    "excluded": 5,
+    "preference_conflict": 3,
+    "unassessed": 4,
+    "unresolved": 2
+  },
+  "unresolved": [
+    "unknown",
+    "inapplicable"
+  ],
+  "version": "1.0.0",
+  "versionElections": [
+    "choose-gplv2-or-fsf-published-later-version",
+    "elect-agplv3-or-a-later-fsf-published-agpl-version",
+    "proxy-version-acceptance",
+    "software-later-revision-election",
+    "stated-later-edition-election",
+    "stated-later-library-edition-election",
+    "unnumbered-version-choice",
+    "version-election"
+  ]
+}

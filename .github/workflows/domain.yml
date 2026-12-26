@@ -27,6 +27,17 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: software-commons/commons-engine
+          ref: a86b40ced8a6c064b47033a14bcfcbd16f16a35f
+          path: interpreter
+          persist-credentials: false
+      - name: Install the reviewed offline interpreter
+        run: |
+          python -I -m pip install --disable-pip-version-check setuptools==80.9.0 wheel==0.45.1
+          python -I -m pip install --no-index --no-build-isolation --no-deps ./interpreter
+          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.1.1'"
       - run: python -I -B tools/run_isolated.py tests
         timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 30 || 15 }}
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -112,6 +123,23 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: software-commons/commons-engine
+          ref: a86b40ced8a6c064b47033a14bcfcbd16f16a35f
+          path: interpreter
+          persist-credentials: false
+      - name: Install the reviewed offline interpreter
+        run: |
+          python -I -m pip install --disable-pip-version-check setuptools==80.9.0 wheel==0.45.1
+          python -I -m pip install --no-index --no-build-isolation --no-deps ./interpreter
+          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.1.1'"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: software-commons/.github
+          ref: 352adb420c9ab828152de38b939b110aaab925ad
+          path: action-policy
+          persist-credentials: false
       - name: Install pinned evidence-policy dependencies
         run: python -I -m pip install --disable-pip-version-check -r policy/tools/sces/requirements.txt
       - name: Stage candidate and verify deterministic packages
@@ -189,7 +217,8 @@ jobs:
             return 0
           }
           build_development() {
-            python -I -B tools/run_isolated.py index bundle "$1/development.zip" --policy ../policy
+            python -I -B tools/run_isolated.py index knowledge "$1/knowledge.zip" \
+              --also-development "$1/development.zip" --policy ../policy
           }
           stage_candidate() {
             echo "CI phase: candidate replica $1 start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -201,6 +230,12 @@ jobs:
             echo "CI phase: development reproduction start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             build_both "$target" build_development
             cmp "$target/first/development.zip" "$target/second/development.zip"
+            cmp "$target/first/knowledge.zip" "$target/second/knowledge.zip"
+            for replica in first second; do
+              python -I -B ../action-policy/tools/qualification/knowledge.py \
+                "$target/$replica/knowledge.zip" knowledge/cases.json --index . \
+                --report-sha256 3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20
+            done
             python -I -B -m zipfile -e "$target/first/development.zip" "$target/offline"
             (
               cd "$target/offline"

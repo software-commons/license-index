@@ -79,12 +79,18 @@ class PolicyAlignmentTests(unittest.TestCase):
                 for line in section.splitlines():
                     if line.strip() and not line.startswith("    "):
                         break
-                    if line.strip().startswith(("repository:", "ref:", "path: policy")):
+                    if line.strip().startswith(("repository:", "ref:", "path: policy", "path: interpreter",
+                                                "path: action-policy")):
                         steps.append(line.strip())
-                self.assertEqual(steps, ["repository: software-commons/.github", "path: policy",
-                                         "ref: " + POLICY_COMMIT, "repository: software-commons/.github",
-                                         "path: policy-sces-v1.0",
-                                         "ref: ab26f278422772f2d9e5d4dd016407d14372a710"])
+                evidence = ["repository: software-commons/.github", "path: policy",
+                            "ref: " + POLICY_COMMIT, "repository: software-commons/.github",
+                            "path: policy-sces-v1.0",
+                            "ref: ab26f278422772f2d9e5d4dd016407d14372a710"]
+                engine = ["repository: software-commons/commons-engine",
+                          "ref: a86b40ced8a6c064b47033a14bcfcbd16f16a35f", "path: interpreter"]
+                actions = ["repository: software-commons/.github",
+                           "ref: 352adb420c9ab828152de38b939b110aaab925ad", "path: action-policy"]
+                self.assertEqual(steps, engine + evidence if job == "platform" else evidence + engine + actions)
 
     def test_retained_cutoff_replays_only_against_its_exact_predecessor(self):
         from tools import qualification as q
@@ -1180,7 +1186,7 @@ class GitHistoryTests(unittest.TestCase):
         from io import StringIO
 
         from tools.distribution import bundle, check_archive_selection
-        from tools.licensing_cli import load_knowledge
+        from tools.knowledge import load_knowledge
         from tools.stage_release import main as stage_release
 
         # These inert fixture bytes deliberately cannot be interpreted by a

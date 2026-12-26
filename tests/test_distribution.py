@@ -153,7 +153,7 @@ class DistributionTests(unittest.TestCase):
                        return_value=({"source_manifest": "unused"}, ())):
                 with self.assertRaisesRegex(DataError, "offline"):
                     validate(catalog)
-                with patch("tools.licensing_cli.load_knowledge",
+                with patch("tools.knowledge.load_knowledge",
                            return_value=(None, {"archived_bytes": {}})) as checked, \
                      patch("tools.distribution.validate_licensing_inputs") as legacy:
                     self.assertEqual(validate(catalog), (None, ()))
@@ -521,7 +521,7 @@ class DistributionTests(unittest.TestCase):
                          "snapshot": "registry/coverage/snapshots/offline.json"}, ())
 
             with patch("tools.distribution._has_active_selection", return_value=False), \
-                    patch("tools.licensing_cli.load_knowledge",
+                    patch("tools.knowledge.load_knowledge",
                           return_value=(None, {"archived_bytes": frozen})), \
                     patch("tools.distribution._validate_discovery",
                           side_effect=change_after_check), \

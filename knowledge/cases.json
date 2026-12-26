@@ -1,0 +1,353 @@
+[
+  {
+    "operation": "lookup",
+    "case": "positive",
+    "inputs": {
+      "id": "MIT"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "7e9da8052d73a9d916a064c116f1d4b1a41284037fa981be1f7623396743b462"
+    }
+  },
+  {
+    "operation": "lookup",
+    "case": "negative",
+    "inputs": {
+      "id": "031240ea27754592b9bd0f3cb8993555"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "4ce067322b8c005e64fca7ee1ac8fb765f87cd5351386873a638f6f6a7873717"
+    }
+  },
+  {
+    "operation": "lookup",
+    "case": "boundary",
+    "inputs": {
+      "id": "028270629562430ea43c1eb7bffe6cde"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "4d411c29bf839532c491399e6d4d14582686e717d5015b90c677b82d0a8bd3d6"
+    }
+  },
+  {
+    "operation": "lookup",
+    "case": "conflict",
+    "inputs": {
+      "id": "GPL-2.0+"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "e676a534c7940ae26d287911a6b2caf62b1e0772b09f57f653a7c9c0926c663c"
+    }
+  },
+  {
+    "operation": "search",
+    "case": "positive",
+    "inputs": {
+      "query": "Apache"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": [
+        "75684e213ef640c99ef2ca4af6c6323d",
+        "b5637aa8d18240e887bd6455580309b6",
+        "e6509bce87174d758c453c49ef899ed9",
+        "18d20dce900d43fca62ccfc71cb7c26f",
+        "13dedb51fbd54cb09d39b900837a424c",
+        "4920363e2c424caa92ec10884547cd24",
+        "d2c7d11a2c4e4b8fb5173ebfab549b54"
+      ]
+    }
+  },
+  {
+    "operation": "search",
+    "case": "negative",
+    "inputs": {
+      "query": "no-such-id-010101"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": []
+    }
+  },
+  {
+    "operation": "search",
+    "case": "boundary",
+    "inputs": {
+      "query": ""
+    },
+    "expect": {
+      "status": "unqualified",
+      "sha256": "57789e22696c2d24d62d58f8c6b8bd4a17046117f45980ec5bc4db5976beafea"
+    }
+  },
+  {
+    "operation": "search",
+    "case": "conflict",
+    "inputs": {
+      "query": "Standard ML of New Jersey License"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": [
+        "38b134319da140bf82f3375037e7a2ff",
+        "a79f530a992b4878ab0ebca754559737"
+      ]
+    }
+  },
+  {
+    "operation": "classify",
+    "case": "positive",
+    "inputs": {
+      "id": "MIT",
+      "kind": "license",
+      "lifecycle": "active"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  },
+  {
+    "operation": "classify",
+    "case": "negative",
+    "inputs": {
+      "id": "MIT",
+      "kind": "license",
+      "lifecycle": "historical"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": false
+    }
+  },
+  {
+    "operation": "classify",
+    "case": "boundary",
+    "inputs": {
+      "id": "028270629562430ea43c1eb7bffe6cde",
+      "kind": "clause",
+      "lifecycle": "active"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  },
+  {
+    "operation": "classify",
+    "case": "conflict",
+    "inputs": {
+      "id": "CLISP-exception-2.0",
+      "kind": "license",
+      "lifecycle": "active"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": false
+    }
+  },
+  {
+    "operation": "filter",
+    "case": "positive",
+    "inputs": {
+      "kind": "license",
+      "lifecycle": "active"
+    },
+    "expect": {
+      "status": "unqualified",
+      "sha256": "95d39ac9242de659e6f07f3708e25498d0d264bd3f804a338ed38819c66b7113"
+    }
+  },
+  {
+    "operation": "filter",
+    "case": "negative",
+    "inputs": {
+      "kind": "clause",
+      "lifecycle": "historical"
+    },
+    "expect": {
+      "status": "unqualified",
+      "sha256": "2a5a58e02640691d221f737abce245ef67e401b05cd3c995393c89dd0971f843"
+    }
+  },
+  {
+    "operation": "filter",
+    "case": "boundary",
+    "inputs": {
+      "kind": "composition-profile",
+      "lifecycle": "active"
+    },
+    "expect": {
+      "status": "unqualified",
+      "sha256": "9d9955cfbd3b4252a416c627a958d23cc046cec6d27ba3f92beaa635f25247f3"
+    }
+  },
+  {
+    "operation": "filter",
+    "case": "conflict",
+    "inputs": {
+      "kind": "exception",
+      "lifecycle": "historical"
+    },
+    "expect": {
+      "status": "unqualified",
+      "sha256": "1d9963ef29aa629a62eff4806a33ee70a19149b9412088b275a581a17080f27d"
+    }
+  },
+  {
+    "operation": "compare",
+    "case": "positive",
+    "inputs": {
+      "left": "MIT",
+      "right": "Apache-2.0"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "1b950698bcb886dd10d18ae6ea93e34a3783dfb43f6fc8d22ce221cc5ae9b315"
+    }
+  },
+  {
+    "operation": "compare",
+    "case": "negative",
+    "inputs": {
+      "left": "CLISP-exception-2.0",
+      "right": "MIT"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "00bcfbf4541740455067f85eae511be358851387e0ebaba1a51a2108253da5c9"
+    }
+  },
+  {
+    "operation": "compare",
+    "case": "boundary",
+    "inputs": {
+      "left": "MIT-0",
+      "right": "MIT-0"
+    },
+    "expect": {
+      "status": "unqualified",
+      "sha256": "8bc3294ebf16a2deb385fef44307ce4f46c4f3c9347fb45fdebe653abc7f6787"
+    }
+  },
+  {
+    "operation": "compare",
+    "case": "conflict",
+    "inputs": {
+      "left": "GPL-2.0+",
+      "right": "GPL-2.0-only"
+    },
+    "expect": {
+      "status": "unresolved",
+      "sha256": "b24f13744b847d6f2d35c79c03f3e8ee4b20d8833a50bc9f1488394cd2a21220"
+    }
+  },
+  {
+    "operation": "exception-base",
+    "case": "positive",
+    "inputs": {
+      "id": "129ad14748f84175a109042fa3455d0d"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": [
+        {
+          "link": {
+            "id": "c2df69134e8a4f52a44193d8428c00a3",
+            "relation": "exception-for",
+            "evidence": [
+              "gstreamer-exception-2005-documented-base-license"
+            ]
+          },
+          "resolved": true,
+          "label": "GNU General Public License version 2"
+        }
+      ]
+    }
+  },
+  {
+    "operation": "exception-base",
+    "case": "negative",
+    "inputs": {
+      "id": "CLISP-exception-2.0"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": []
+    }
+  },
+  {
+    "operation": "exception-base",
+    "case": "boundary",
+    "inputs": {
+      "id": "GPL-2.0-only"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": []
+    }
+  },
+  {
+    "operation": "exception-base",
+    "case": "conflict",
+    "inputs": {
+      "id": "4fbbe6e3375b4781ac83ef61bfc37d26"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": []
+    }
+  },
+  {
+    "operation": "has-assessment",
+    "case": "positive",
+    "inputs": {
+      "id": "MIT",
+      "attribute": "use_software"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  },
+  {
+    "operation": "has-assessment",
+    "case": "negative",
+    "inputs": {
+      "id": "CLISP-exception-2.0",
+      "attribute": "use_software"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": false
+    }
+  },
+  {
+    "operation": "has-assessment",
+    "case": "boundary",
+    "inputs": {
+      "id": "MIT",
+      "attribute": "warranty_disclaimer"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  },
+  {
+    "operation": "has-assessment",
+    "case": "conflict",
+    "inputs": {
+      "id": "MIT",
+      "attribute": "ai_training"
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  }
+]

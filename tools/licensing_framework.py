@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from collections import Counter, deque
+from collections import Counter
+
 from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
@@ -18,7 +19,11 @@ from pathlib import Path
 import re
 from types import MappingProxyType
 
+from commons_engine import DataError as InterpretationError
+from commons_engine.algorithms import active, dependency_order
+
 from .records import DataError, OPAQUE_ID, decode, encode, require, unique_fields
+from .vocabulary import POLICY
 
 
 ATTRIBUTE_SCHEMA = "software-commons/license-attribute-v1"
@@ -52,42 +57,10 @@ def exact_json_number(raw: str):
     return approximate
 
 
-_PREDICATE_STATES = {
-    "permission": {"permit", "conditional"},
-    "restriction": {"prohibit", "conditional"},
-    "condition": {"require", "conditional"},
-    "warranty-disclaimer": {"conditional", "require"},
-    "liability-limitation": {"conditional", "require"},
-    "notice-obligation": {"require", "conditional"},
-    "source-disclosure": {"require", "conditional"},
-    "reciprocity": {"require", "conditional"},
-    "attribution": {"require", "conditional"},
-    "patent-grant": {"permit", "conditional"},
-    "explicit-absence": {"explicit_absence", "not_addressed", "inapplicable"},
-    # A complete source may address part of a compound question while leaving
-    # the practical answer open. A selected review can preserve that gap.
-    # Textual non-addressing remains unknown to selection; the predicate
-    # describes the bounded source assessment, not an express denial.
-    # A bounded search found no rule for the precise object and act.
-    # This cannot establish permission, a duty, or an explicit exemption.
-    "textual-omission": {"not_addressed"},
-    "partial-coverage": {"unresolved", "not_addressed"},
-}
+_PREDICATE_STATES = {name: frozenset(values) for name, values in POLICY["predicateStates"].items()}
 
 
-_NORMATIVE_MODALITIES_BY_STATE = {
-    "permit": {"permitted"},
-    "prohibit": {"prohibited"},
-    "require": {"required"},
-    "conditional": {"conditional"},
-    # The pinned SCES contract requires normative modalities to differ from
-    # descriptive. Selected explicit-absence findings are conditional and
-    # retain their claim-local conditions when projected.
-    "explicit_absence": {"conditional"},
-    "not_addressed": {"conditional"},
-    "inapplicable": {"conditional"},
-    "unresolved": {"conditional"},
-}
+_NORMATIVE_MODALITIES_BY_STATE = {name: frozenset(values) for name, values in POLICY["modalities"].items()}
 
 
 def _modality_supports_state(claim, state):
@@ -326,13 +299,9 @@ class AttributeDefinition:
 
     def applies(self, answers: Mapping[str, str],
                 parents: Mapping[str, "AttributeDefinition"] | None = None) -> bool:
-        return (all(self.prerequisite_matches(key, answers.get(key), parents,
-                                              states=states)
-                    for key, states in self.activate_when.items())
-                and (not self.activate_any or any(
-                    self.prerequisite_matches(key, answers.get(key), parents,
-                                              states=states)
-                    for key, states in self.activate_any.items())))
+        return active(self.activate_when, self.activate_any, answers,
+                      matches=lambda key, value, states: self.prerequisite_matches(
+                          key, value, parents, states=states))
 
 
 def _licensing_json(source: Path | bytes):
@@ -354,25 +323,15 @@ def _check_activation_graph(definitions):
     require(all(needed <= by_id.keys() and key not in needed
                 for key, needed in parents.items()),
             "unknown or cyclic direct activation prerequisite")
-    children = {key: [] for key in by_id}
-    remaining = {key: len(needed) for key, needed in parents.items()}
-    for child, needed in parents.items():
-        for parent in needed:
-            children[parent].append(child)
-    depths = {key: 1 for key in by_id}
-    ready = deque(sorted(key for key, count in remaining.items() if count == 0))
-    visited = 0
-    while ready:
-        identifier = ready.popleft()
-        visited += 1
-        require(depths[identifier] <= MAX_ACTIVATION_DEPTH,
+    try:
+        ordered = dependency_order(parents)
+    except InterpretationError as error:
+        raise DataError("cyclic licensing question activation") from error
+    depths = {}
+    for key in ordered:
+        depths[key] = 1 + max((depths[dep] for dep in parents[key]), default=0)
+        require(depths[key] <= MAX_ACTIVATION_DEPTH,
                 f"licensing question activation exceeds supported depth {MAX_ACTIVATION_DEPTH}")
-        for child in children[identifier]:
-            depths[child] = max(depths[child], depths[identifier] + 1)
-            remaining[child] -= 1
-            if remaining[child] == 0:
-                ready.append(child)
-    require(visited == len(by_id), "cyclic licensing question activation")
 
 
 def load_definitions(path: Path | bytes, *,
@@ -612,86 +571,11 @@ def choice_notices(entities, claims):
     return notes
 
 
-_VERSION_ELECTIONS = {
-    "version-election", "elect-agplv3-or-a-later-fsf-published-agpl-version",
-    "stated-later-edition-election", "choose-gplv2-or-fsf-published-later-version",
-    "stated-later-library-edition-election", "software-later-revision-election",
-    "unnumbered-version-choice", "proxy-version-acceptance",
-}
+_VERSION_ELECTIONS = frozenset(POLICY["versionElections"])
 
 # Contextual clauses have no catalog state. Only project exact predicate and
 # modality combinations, without giving the clause a vote in selection.
-_CONTEXT_TERMS = {
-    "network-interaction-without-copy-transfer-falls-outside-conveying-definition":
-        ("explicit-absence", "conditional"),
-    "offer-modified-version-corresponding-source-to-interacting-remote-users":
-        ("source-disclosure", "required"),
-    "include-corresponding-source-of-gplv3-work-incorporated-through-section-13":
-        ("source-disclosure", "required"),
-    "gplv3-retained-on-gpl-part-and-agpl-network-rules-apply-to-combination":
-        ("condition", "conditional"),
-    "modified-source-date-notice": ("notice-obligation", "required"),
-    "distribute-covered-source-under-mpl-inform-recipients-and-preserve-source-rights":
-        ("reciprocity", "required"),
-    "make-covered-source-available-and-inform-executable-recipients-under-section-3-2-a":
-        ("source-disclosure", "required"),
-    "choose-larger-work-terms-while-complying-with-mpl-for-covered-software":
-        ("permission", "conditional"),
-    "additional-secondary-license-distribution-for-eligible-covered-software-in-a-larger-work":
-        ("permission", "conditional"),
-    "preserve-substance-of-covered-source-license-notices-subject-to-factual-correction":
-        ("restriction", "prohibited"),
-    "organizational-scope": ("condition", "conditional"),
-    "copyright-duration": ("permission", "conditional"),
-    "patent-litigation-termination": ("condition", "conditional"),
-    "derivative-boundary": ("condition", "conditional"),
-    "contribution-terms": ("condition", "conditional"),
-    "noncompliance-reinstatement": ("condition", "conditional"),
-    "notice-additions": ("permission", "conditional"),
-    "voluntary-support": ("permission", "conditional"),
-    "default-warranty": ("warranty-disclaimer", "conditional"),
-    "damages-coverage": ("liability-limitation", "conditional"),
-    "patent-acts": ("patent-grant", "conditional"),
-    "notice-content": ("notice-obligation", "conditional"),
-    "contributor-identity": ("condition", "conditional"),
-    "designated-place-source-access": ("condition", "conditional"),
-    "source-contents": ("condition", "conditional"),
-    "physical-object-code-source-option": ("source-disclosure", "required"),
-    "written-source-offer": ("condition", "conditional"),
-    "forward-source-offer": ("condition", "conditional"),
-    "source-format": ("condition", "conditional"),
-    "installation-information": ("condition", "conditional"),
-    "acceptance-and-sublicensing": ("condition", "conditional"),
-    "copy-fees-and-recipients": ("condition", "conditional"),
-    "modified-interface-notices": ("condition", "conditional"),
-    "running-and-contractors": ("condition", "conditional"),
-    "verbatim-copy-notices": ("condition", "conditional"),
-    "whole-work-and-aggregation": ("condition", "conditional"),
-    "patent-arrangement-scope": ("condition", "conditional"),
-    "brand-rights": ("condition", "conditional"),
-    "support-responsibility": ("condition", "conditional"),
-    "secondary-and-later-versions": ("condition", "conditional"),
-    "legal-impediments": ("condition", "conditional"),
-    "litigation-forum": ("condition", "conditional"),
-    "license-document": ("condition", "conditional"),
-    "reuse-and-sale": ("condition", "conditional"),
-    "promotional-names": ("condition", "conditional"),
-    "supplementary-terms": ("condition", "conditional"),
-    "library-version-choice": ("condition", "conditional"),
-    "combined-work-terms": ("condition", "conditional"),
-    "library-relinking": ("condition", "conditional"),
-    "library-header-material": ("condition", "conditional"),
-    "library-input-dependency": ("condition", "conditional"),
-    "side-by-side-libraries": ("condition", "conditional"),
-    "geographical-distribution-limit": ("permission", "conditional"),
-    "incorporation-permission-request": ("condition", "conditional"),
-    "discriminatory-patent-arrangement": ("restriction", "prohibited"),
-    "incidental-peer-receipt": ("permission", "conditional"),
-    "knowing-patent-reliance": ("condition", "conditional"),
-    "peer-source-directions": ("condition", "conditional"),
-    "selective-patent-extension": ("condition", "conditional"),
-    "technological-measures": ("condition", "conditional"),
-}
+_CONTEXT_TERMS = {key: tuple(pair) for key, pair in POLICY["contextTerms"].items()}
 
 
 @dataclass(frozen=True)
@@ -1014,8 +898,8 @@ class KnowledgeSnapshot:
                 decision = scope["index-lifecycle-decision"]
                 if not isinstance(decision, str) or not decision.strip():
                     return False
-            for field in ("edition", "authority", "index-lifecycle-decision"):
-                if field in scope and scope[field] != identity.get(field):
+            for dimension in ("edition", "authority", "index-lifecycle-decision"):
+                if dimension in scope and scope[dimension] != identity.get(dimension):
                     # Keep the canonical candidate, but do not project a
                     # selected term about another edition or authority.
                     return False

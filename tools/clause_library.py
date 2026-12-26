@@ -7,6 +7,8 @@ Synthetic fixtures exercise the mechanism but must be identified as synthetic.
 
 from __future__ import annotations
 
+from commons_engine.algorithms import blocked_by, matches_all, substitute
+
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -35,7 +37,7 @@ _VARIABLE = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 def _render_clause_text(clause, variables):
     """Exact unit between separators, after substituting the applied fields."""
-    return _VARIABLE.sub(lambda match: variables[match.group(1)], clause["text"]).rstrip()
+    return substitute(clause["text"], _VARIABLE, variables).rstrip()
 
 
 _DECISIONS = {"permit", "prohibit", "require", "conditional", "explicit_absence"}
@@ -115,7 +117,7 @@ def _pair(row):
 
 
 def _match(conditions, decisions):
-    return all(decisions.get(attribute) == decision for attribute, decision in conditions)
+    return matches_all(conditions, decisions)
 
 
 def _fingerprint(value):
@@ -1214,19 +1216,9 @@ class ClauseLibrary:
                                      if not self._reuse_current(row))
 
     def _with_dependents(self, blocked):
-        unavailable = set(blocked)
-        if unavailable:
-            parents = {}
-            for key, row in self.clauses.items():
-                for dependency in row["requires"]:
-                    parents.setdefault(dependency, []).append(key)
-            pending = list(unavailable)
-            while pending:
-                for parent in parents.get(pending.pop(), ()):
-                    if parent not in unavailable:
-                        unavailable.add(parent)
-                        pending.append(parent)
-        return unavailable
+        if not blocked:
+            return set()
+        return blocked_by({key: row["requires"] for key, row in self.clauses.items()}, blocked)
 
     def _required_units(self, row):
         pending = [row["id"]]

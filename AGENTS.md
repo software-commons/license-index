@@ -8,4 +8,8 @@ This index adopts **SCES-1.0** at `71bd4a3e651253ede1e4506e4db6781043ff4837` wit
 - Keep unsupported or unresolved findings provisional. Run the pinned validator for all publication candidates. Apply all gates and retain exact verification and artifact records for each release.
 - Use repository-specific predicate, scope, and authority guidance in addition to SCES.
 
-This index adopts SCIRS-1.0 at f23ffb93c5ad8d6b96d8652186ba20befee3bca8. See docs/SCOPE.md and docs/PUBLICATION.md for local procedures.
+Historical SCIRS-1.0 records retain f23ffb93c5ad8d6b96d8652186ba20befee3bca8. See docs/SCOPE.md and docs/PUBLICATION.md for local procedures.
+
+This index adopts SCIRS-2.0, the evidence supplement and Software Commons interpretation contract 1.0 at organization commit `352adb420c9ab828152de38b939b110aaab925ad`. Apply the action review protocol and complete an operation brief before claiming qualification. Preserve typed unknowns, scope, explanations, evidence and independently versioned rule definitions. Verify the exact SCES and interpretation checks against the same review candidate. Retain previous artifacts for replay.
+
+The knowledge and release workflows use Commons Engine 1.1.1 at `a86b40ced8a6c064b47033a14bcfcbd16f16a35f`. Keep licensing knowledge and its evidence in the Index. Changes to the common evaluator belong in Commons Engine. Application behavior, installation, interviews and session files belong in License Tools.
