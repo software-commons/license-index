@@ -4,6 +4,8 @@ The [candidate qualification report](../sces/releases/adaptive-license-index-0-2
 
 The candidate links directly to the protected 0.2.71 selection. Its 25 clauses and 34 composition rules support bounded drafts. Users must still confirm applicability, ownership and reuse conditions. The following historical counts describe earlier checkpoints. Protected integration and public release remain pending.
 
+The RC1 discovery census includes 841 candidates. The 740 licenses and 86 exceptions from SPDX are joined by 15 publisher leads. The [zlib v1.4 LICENSE file](../registry/candidates/69/6980f9332f1144c48b9a5f38e851d2f8.json) is the additional publisher lead since the 840-candidate checkpoint. Of the 15 leads, 13 were accepted, one was excluded and one was classified as a non-license. The [corrected snapshot](../registry/coverage/snapshots/2026-12-26-rc1-publisher-scope.json) retains the original RC1 evidence cutoff and selection.
+
 ## Historical selections
 
 **Corrected normalization candidate.** The historical 0.2.78 proposal selects 2,147 claims. Retain all 2,082 selected predecessor claims and add 65 scoped findings at 5da575d00d0196c8cf8a38c23e4d1fa9c389982b. No reusable clause, compatibility rule or license equivalence is selected. Protected integration remains separate.
