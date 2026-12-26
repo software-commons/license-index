@@ -158,6 +158,10 @@ def _queue_anchor(github, pull_snapshot, run_id):
     _require(isinstance(merge, str) and re.fullmatch(r"[0-9a-f]{40}", merge)
              and merge not in (pull_snapshot.base, pull_snapshot.head),
              "GitHub workflow does not name a distinct merge-group commit")
+    # A head-only QueuePull can locate a run for revocation. Approval needs a
+    # full PullSnapshot and must not reuse its test merge as the final target.
+    if isinstance(pull_snapshot, PullSnapshot):
+        _require(merge != pull_snapshot.merge, "GitHub merge group reuses the pull request test merge")
     verified_anchor = _verify_run(anchor, path, pull_snapshot, branch, merge)
     _verify_ref(github, branch, merge)
     return anchor, path, branch, merge, verified_anchor

@@ -65,6 +65,7 @@ def _open_merge_capture(github, pull, root, *, observation=None, proposed_parts=
     options = {}
     snapshot = pull
     if observation is not None:
+        require(observation["merge"] != pull.merge, "queue capture reuses the pull request test merge")
         snapshot = replace(pull, merge=observation["merge"])
         options["queue_ref"] = observation["queue_ref"]
     # A test merge with a multi-parent PR head cannot enter admission.

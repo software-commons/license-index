@@ -195,6 +195,10 @@ class StreamedQueueInspectionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "unexpected GitHub merge group"):
             with preflight.open_queue_capture(self.github, PULL, None, PULL.merge, observed):
                 self.fail("test merge must not substitute for a queue commit")
+        reused = dict(observed, merge=PULL.merge)
+        with self.assertRaisesRegex(DataError, "reuses the pull request test merge"):
+            with preflight.open_queue_capture(self.github, PULL, None, PULL.merge, reused):
+                self.fail("a matching observation cannot authorize test merge reuse")
         with self.assertRaises(TypeError):
             with preflight.open_queue_capture(self.github, PULL, None, QUEUE_SHA, observed, proposed_parts=True):
                 self.fail("queue rehearsal must use the installed policy")
@@ -296,6 +300,16 @@ class QueueObservationTests(unittest.TestCase):
         with self.assertRaisesRegex(SnapshotError, "validated pull-request snapshot"):
             capture_queue_observation(github, identity, 11, actions_app_id=APP)
         self.assertEqual(github.calls, [])
+
+    def test_successful_group_cannot_reuse_the_admission_test_commit(self):
+        # Keep the run, ref, jobs and checks mutually consistent.
+        same_commit = replace(PULL, merge=QUEUE_SHA)
+        for capture, options in ((capture_queue_target, {}), (capture_queue_observation, {"actions_app_id": APP})):
+            with self.subTest(capture=capture.__name__):
+                github = FixtureGitHub()
+                with self.assertRaisesRegex(SnapshotError, "reuses the pull request test merge"):
+                    capture(github, same_commit, 11, **options)
+                self.assertEqual(github.calls, [DOMAIN_RUN])
 
     def test_rejects_bad_anchor(self):
         for changes in ({"id": 19}, {"event": "push"}, {"path": ".github/workflows/other.yml"},
