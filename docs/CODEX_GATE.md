@@ -255,6 +255,16 @@ processing and before return. Single-file claim payloads have a 128 MiB
 ceiling as both active releases and predecessors. Multipart releases retain
 the 96 MiB part limit. Reserved SCES directory roots cannot be blobs.
 
+The active review deadline is the earliest UTC revalidation date among
+the selected claims, supporting premises, supporting sources and their
+upstream sources. Both capture paths check it. A streamed active receipt
+records it as `selection.revalidation_due`. Context links and withdrawn
+archives do not set a live deadline. The issuer rechecks the deadline
+before review, after verifying the target and immediately before each
+approval write. The exact instant is inclusive. If it passes while a
+check is pending, stop and reconcile the pending check. A completed check
+does not extend the evidence lifetime.
+
 The installed policy must verify the publication state. Diagnostic proposal
 overrides are prohibited for issuance. The historical active-only trial
 did not commission changes to the withdrawal path. Qualify the revised

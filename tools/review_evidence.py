@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from time import monotonic
+from types import SimpleNamespace
 from urllib.request import ProxyHandler, Request, build_opener
 
 from .qualification import (
@@ -490,6 +491,44 @@ def _timestamp(recorded, context):
     return datetime.strptime(recorded, "%Y-%m-%dT%H:%M:%S%z")
 
 
+def _revalidation_time(value):
+    require(isinstance(value, str) and value.isascii(), "invalid SCES revalidation timestamp")
+    try:
+        return _timestamp(value, "revalidation")
+    except ValueError as error:
+        raise DataError("invalid SCES revalidation timestamp") from error
+
+
+def require_current_evidence(due):
+    """SCES accepts the deadline itself. A later instant requires revalidation."""
+    require(datetime.now(timezone.utc) <= _revalidation_time(due), "SCES evidence revalidation overdue")
+
+
+def _selection_deadline(files, rows, edges, active, used):
+    """Apply the session's support traversal to already verified records, including spooled ones."""
+    from .sces_batched_git import session_receipt
+
+    class Records:
+        def __getitem__(self, identity):
+            require(identity in used, "revalidation record outside captured evidence")
+            row = rows[identity]
+            window = row.get("revalidation")
+            require(isinstance(window, dict), "missing SCES revalidation window")
+            # Validate every date before the fixed-width minimum, even a malformed
+            # value that would sort after the earliest valid one.
+            _revalidation_time(window.get("due"))
+            return row
+
+    class Edges:
+        def __getitem__(self, identity):
+            return (rows[edge] for edge in edges[identity])
+
+    registry = SimpleNamespace(files=files, records=Records(), edges=Edges(), active_reviews=active)
+    due = session_receipt(registry, {"key": _key, "SUPPORT": _SUPPORT})["deadline"]
+    require_current_evidence(due)
+    return due
+
+
 def _assert_retained_history(directory, commit, base, selection_tree):
     prefixes = ("sces/releases", "sces/advisories")
     inherited = _inventory(directory, base, *prefixes)
@@ -800,11 +839,11 @@ def _selected_evidence(directory, paths, base, base_selection_tree, inherited):
 
     staged = {**metadata, **evidence}
     require(sum(map(len, staged.values())) <= _MAX_EVIDENCE, "SCES selected evidence exceeds the review capture limit")
-    return dict(sorted(staged.items()))
+    return staged, _selection_deadline(metadata, records, edges, active, used)
 
 
-def capture_selected_evidence(directory, commit, repository, *, base=None):
-    """Return exact active-publication or withdrawal inputs for the verified Git transition."""
+def capture_publication(directory, commit, repository, *, base=None):
+    """Return verified Git inputs and the active support deadline, if any."""
     try:
         selection_tree = _selection_tree(directory, commit)
         require(repository == REPOSITORY, "SCES review repository is outside the allowlist")
@@ -813,12 +852,19 @@ def capture_selected_evidence(directory, commit, repository, *, base=None):
         base_selection_tree = _selection_tree(directory, base)
         inherited, candidate, new = _assert_retained_history(directory, commit, base, selection_tree)
         staged = _new_withdrawals(directory, commit, selection_tree, base_selection_tree, inherited, candidate, new)
+        due = None
         if selection_tree:
             paths = _inventory(directory, commit, "sces")
-            staged.update(_selected_evidence(directory, paths, base, base_selection_tree, inherited))
+            selected, due = _selected_evidence(directory, paths, base, base_selection_tree, inherited)
+            staged.update(selected)
         require(sum(map(len, staged.values())) <= _MAX_EVIDENCE, "SCES selected evidence exceeds the review capture limit")
-        return dict(sorted(staged.items()))
+        return dict(sorted(staged.items())), due
     except (KeyError, TypeError, ValueError, UnicodeError, RecursionError) as error:
         if isinstance(error, DataError):
             raise
         raise DataError(f"could not capture the SCES publication evidence: {error}") from error
+
+
+def capture_selected_evidence(directory, commit, repository, *, base=None):
+    """Return exact active-publication or withdrawal inputs for the verified Git transition."""
+    return capture_publication(directory, commit, repository, base=base)[0]

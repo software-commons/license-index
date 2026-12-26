@@ -421,7 +421,9 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     require(current.paths[review._ADOPTION] == frozen.paths.get(review._ADOPTION),
             "SCES adoption manifest differs from frozen source")
     stem = f"sces/releases/{slug}/"
-    report = decode(current.read(stem + "qualification.json", 64 * 1024**2))
+    report_path = stem + "qualification.json"
+    report_bytes = current.read(report_path, 64 * 1024**2)
+    report = decode(report_bytes)
     if proposed_parts:
         require(report["release"] == slug and report["repository"] == REPOSITORY
                 and report["policy"] == "SCES-1.0" and report["policy_sha256"] == policy
@@ -435,7 +437,7 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
     history = _predecessor(base, selection, policy) if "previous_report" in selection else set()
     selected = _selected_claims(selection, report)
     claims = _claim_paths(slug, len(report["artifacts"]))
-    metadata = {review._SELECTION, stem + "qualification.json", *claims}
+    metadata = {review._SELECTION, report_path, *claims}
     fixed = metadata | history | withdrawn | {review._ADOPTION}
     _handoff(current, fixed)
     reverse = {}
@@ -466,7 +468,10 @@ def inspect_selection(spool, index, trees, source, *, proposed_parts=False):
         require(graph.used == original.used and graph.artifacts == original.artifacts,
                 "selected graph differs from frozen source")
     input_bytes = sum(index[current.paths[path]][1] for path in inputs)
+    due = review._selection_deadline({review._SELECTION: raw, report_path: report_bytes},
+                                     graph.rows, graph.edges, graph.active, graph.used)
     return {"release": slug, "source": source, "selected": len(selected), "reviewed": len(graph.active),
+            "revalidation_due": due,
             "policy_sha256": policy, "proposed_parts": proposed_parts, "claim_files": len(digests),
             "records": len(graph.used), "artifacts": len(graph.artifacts), "retained_files": retained,
             **({"withdrawals": new} if new else {}), "capacity_v1": _capacity(processing),

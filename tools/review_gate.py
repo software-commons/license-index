@@ -28,7 +28,7 @@ from uuid import UUID, uuid4
 
 from .records import DataError, NoRedirects, decode, encode, require
 from .review_authorization import validate_control_authorization
-from .review_evidence import capture_selected_evidence
+from .review_evidence import _SELECTION, _SLUG, capture_publication, require_current_evidence
 from .review_payload import (
     capture_history, check_staging_capacity,
     EVIDENCE_PROOF_BATCH, MAX_TRACE_BYTES, patch_body_inspected, payload_digest, payload_view, reviewer_files, write_payload,
@@ -1015,11 +1015,21 @@ def _run(args, github, captures, *, token_input, publisher):
                 require("queue" not in receipt and "pull" not in receipt,
                         "streamed capture unexpectedly includes a merge group")
             tree, controls = receipt["tree"], receipt["protected_paths"]
+            selection = receipt.get("selection")
+            require(isinstance(selection, dict) and type(selection.get("selected")) is int,
+                    "missing streamed selection status")
+            due = selection.get("revalidation_due")
+            if _SELECTION in evidence:
+                require(isinstance(selection.get("release"), str) and _SLUG.fullmatch(selection["release"])
+                        and selection["selected"] > 0 and isinstance(due, str),
+                        "invalid streamed active selection or revalidation deadline")
+            else:
+                require("release" in selection and selection["release"] is None and selection["selected"] == 0
+                        and "revalidation_due" not in selection, "invalid streamed inactive selection")
             if issued_stream:
                 from .qualification import POLICY_DIGEST
                 from .review_evidence import POLICY_DIGEST as issuer_digest
 
-                selection = receipt["selection"]
                 require(selection["proposed_parts"] is False
                         and selection["policy_sha256"] == issuer_digest == POLICY_DIGEST
                         and (prior_tree is None or prior_tree == tree),
@@ -1037,7 +1047,7 @@ def _run(args, github, captures, *, token_input, publisher):
             else:
                 diff = capture_candidate_patch(snapshot, checkout)
             controls = capture_control_paths(checkout, snapshot)
-            evidence = capture_selected_evidence(checkout, snapshot.merge, REPOSITORY, base=snapshot.base)
+            evidence, due = capture_publication(checkout, snapshot.merge, REPOSITORY, base=snapshot.base)
     control_required = bool(controls) and args.app_id is not None and BASE_REF == "main"
     authorized = getattr(args, "authorized_control_merge", None)
     binding = {**asdict(snapshot), "repository": REPOSITORY, "base_ref": BASE_REF,
@@ -1120,6 +1130,12 @@ def _run(args, github, captures, *, token_input, publisher):
             binding["protected_control_authorization"].update(authorization)
     finally:
         save(audit / "binding.json", encode(binding))
+
+    def verify_deadline():
+        if due is not None:
+            require_current_evidence(due)
+
+    verify_deadline()
     if args.mode == "inspect":
         return {"audit": str(audit), "binding": binding, "status": "inspection-only"}
 
@@ -1170,6 +1186,7 @@ def _run(args, github, captures, *, token_input, publisher):
         if issued_stream:
             _require_trial_target(github, snapshot.head if admission else snapshot.merge, args.app_id, pending,
                                   evidence=admission_ci if admission else observation)
+        verify_deadline()
 
     token = secrets.token_hex(32)
     bound_fields = bound_review_verdict_fields(binding)
@@ -1200,6 +1217,7 @@ def _run(args, github, captures, *, token_input, publisher):
         save(schema, schema_bytes)
         if reviewer is not None:
             share_reviewer_inputs(input_dir, reviewer.gid)
+        verify_deadline()
         started_at = datetime.now(timezone.utc).isoformat()
         trace = launch_review(args.codex, args.model, input_dir, schema, audit, reviewer=reviewer)
         completed_at = datetime.now(timezone.utc).isoformat()
@@ -1211,6 +1229,8 @@ def _run(args, github, captures, *, token_input, publisher):
     # target before retaining a result, including inconclusive verdicts.
     if stream_rehearsal:
         verify_fresh()
+    elif verdict["decision"] == "approve":
+        verify_deadline()
     decision = {"binding": binding, "execution": execution, "model": args.model,
                 "started_at": started_at, "completed_at": completed_at,
                 "trace_sha256": sha256(trace).hexdigest(), "decision": verdict["decision"],
@@ -1251,6 +1271,7 @@ def _run(args, github, captures, *, token_input, publisher):
                 _publication_history(github, snapshot, target, args.app_id, result["decision_sha256"],
                                      keywords.get("check_id"))
             require(not _marker_present(state / "issuance-suspended"), "issuance suspended before write")
+            verify_deadline()
             return publisher(*values, **keywords)
 
         journal = None

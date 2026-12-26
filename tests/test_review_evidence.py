@@ -1,6 +1,7 @@
 """Synthetic Git-object fixtures for the protected SCES review inputs."""
 
 from base64 import b64encode
+from datetime import datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -39,7 +40,7 @@ def digest(blob):
     return sha256(blob).hexdigest()
 
 
-def fixture(*, reused_execution_for=None, policy=POLICY_DIGEST):
+def fixture(*, reused_execution_for=None, policy=POLICY_DIGEST, windows=None):
     inputs = {"sces/adoption.json": _canonical({"policy": "SCES-1.0", "policy_sha256": policy,
                                                "mode": "index", "repository": REPOSITORY}),
               SOURCE_ARTIFACT: b"Exact inherited citation bytes.\n"}
@@ -47,6 +48,8 @@ def fixture(*, reused_execution_for=None, policy=POLICY_DIGEST):
     def record(identity, **data):
         path = f"sces/records/{identity['kind']}/{identity['id']}--1.json"
         row = {**identity, **data}
+        if identity["kind"] in ("claim", "source"):
+            row["revalidation"] = (windows or {}).get(identity["id"], {"due": "2099-01-01T00:00:00Z"})
         inputs[path] = _canonical(row)
         return row
 
@@ -104,6 +107,32 @@ def fixture(*, reused_execution_for=None, policy=POLICY_DIGEST):
 
 
 class ArchivePolicyTests(unittest.TestCase):
+    def test_support_due_dates_are_strict_even_after_an_earlier_valid_date(self):
+        from tools.review_evidence import _key, _selection_deadline
+        key = _key(ref("claim", "root"))
+        source = ref("source", "direct")
+        other = ref("source", "unrelated")
+        files = {SELECTION: _canonical({"release": "test-release", "claims": [ref("claim", "root")]}),
+                 RELEASE + "qualification.json": b"{}"}
+        rows = {key: {"revalidation": {"due": "2090-01-01T00:00:00Z"}},
+                1: {"relation": "corroboration", "basis": source},
+                2: {"relation": "context", "basis": other},
+                _key(other): {"revalidation": {"due": "2000-01-01T00:00:00Z"}, "upstream": []}}
+
+        def capture():
+            return _selection_deadline(files, rows, {key: [1, 2]}, {key}, rows.keys())
+
+        rows[_key(source)] = {"revalidation": {"due": "2091-01-01T00:00:00Z"}, "upstream": []}
+        self.assertEqual(capture(), "2090-01-01T00:00:00Z")
+        for value in (None, True, 0, "", "2099-02-29T00:00:00Z", "2099-01-01T00:00:00+00:00",
+                      "2099-01-01T00:00:00.0Z", "2099-01-01T00:00:00Z ", "２099-01-01T00:00:00Z"):
+            rows[_key(source)]["revalidation"]["due"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(DataError, "revalidation timestamp"):
+                capture()
+        del rows[_key(source)]["revalidation"]
+        with self.assertRaisesRegex(DataError, "missing SCES revalidation"):
+            capture()
+
     def test_legacy_pin_only_applies_to_an_inherited_single_file_bundle(self):
         from tools.review_evidence import _check_archived_claims, _claim_files, _qualification_identity
         _, publish = fixture(policy=_SINGLE_FILE_POLICY)
@@ -167,6 +196,39 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
         staged = capture_selected_evidence(self.root, candidate, REPOSITORY, base=baseline)
         self.assertEqual(staged, {**inputs, **publication})
         self.assertNotIn(UNSELECTED, staged)
+
+    def test_capture_expires_with_an_indirect_source_on_both_review_paths(self):
+        from tools.preflight_review_stream import inspect
+        from tools.review_evidence import capture_publication
+        stamp = "2035-02-28T23:59:59Z"
+        instant = datetime.fromisoformat(stamp)
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz):
+                return instant.astimezone(tz)
+
+        inputs, publish = fixture(windows={"upstream": {"due": stamp}})
+        source = self.commit(inputs, "freeze premise with inherited source")
+        candidate = self.commit(publish(source), "select evidence")
+        with patch("tools.review_evidence.datetime", Clock), patch("tools.preflight_review_graph.datetime", Clock):
+            _, due = capture_publication(self.root, candidate, REPOSITORY, base=source)
+            self.assertEqual(due, stamp)
+            result = inspect(self.root, source, candidate, check_selection=True)
+            self.assertEqual(result["selection"]["revalidation_due"], stamp)
+            instant += timedelta(microseconds=1)
+            with self.assertRaisesRegex(DataError, "revalidation overdue"):
+                capture_selected_evidence(self.root, candidate, REPOSITORY, base=source)
+            with self.assertRaisesRegex(DataError, "revalidation overdue"):
+                inspect(self.root, source, candidate, check_selection=True)
+
+    def test_capture_rejects_an_expired_supporting_premise(self):
+        from tools.preflight_review_stream import inspect
+        inputs, publish = fixture(windows={"premise": {"due": "2026-10-01T00:02:00Z"}})
+        source = self.commit(inputs, "freeze stale premise")
+        candidate = self.commit(publish(source), "select claim with stale premise")
+        with self.assertRaisesRegex(DataError, "revalidation overdue"):
+            inspect(self.root, source, candidate, check_selection=True)
 
     def test_numbered_claims_survive_successor_withdrawal_and_reactivation(self):
         # Import before mocking qualification so the module retains the installed
@@ -637,6 +699,7 @@ class CaptureSelectedEvidenceTests(unittest.TestCase):
               patch.object(graph, "_MAX_HANDOFF_FILES", len(streamed))):
             result = self.check_stream(base, candidate, streamed)
         self.assertEqual(result["selection"]["withdrawals"], [advice_path])
+        self.assertNotIn("revalidation_due", result["selection"])
         for field in ("records", "reviewed", "selected", "artifacts", "input_bytes", "claim_files"):
             self.assertEqual(result["selection"][field], 0)
         for field in ("release", "source", "inputs_sha256"):

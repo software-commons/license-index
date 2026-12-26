@@ -382,7 +382,7 @@ class CheckHistoryTests(unittest.TestCase):
 
 class ReviewGateTests(unittest.TestCase):
     def setUp(self):
-        capture = patch("tools.review_gate.capture_selected_evidence", return_value={})
+        capture = patch("tools.review_gate.capture_publication", return_value=({}, None))
         self.capture_evidence = capture.start()
         self.addCleanup(capture.stop)
         checks = patch("tools.review_gate.passing_checks", return_value=[])
@@ -643,7 +643,7 @@ class ReviewGateTests(unittest.TestCase):
     def test_stages_exact_selected_bytes_and_requires_them_in_review(self):
         evidence = {"sces/releases/r/claims.json": b"published bytes",
                     "sces/records/verification/example--1.json": b"unchanged verification"}
-        self.capture_evidence.return_value = evidence
+        self.capture_evidence.return_value = evidence, None
         github = Mock(get_pull=Mock(return_value=SNAPSHOT), get_admission_head=Mock(return_value=ADMISSION))
         with TemporaryDirectory() as directory:
             args = SimpleNamespace(state_dir=Path(directory), mode="review", pull=1, model="fixture",
@@ -1148,7 +1148,8 @@ class ReviewGateTests(unittest.TestCase):
                       patch("tools.review_gate.capture_candidate_tree", return_value="e" * 40) as tree,
                       patch("tools.review_gate.capture_candidate_patch", return_value=PATCH),
                       patch("tools.review_gate.capture_control_paths", return_value=["tools/review_gate.py"]),
-                      patch("tools.review_gate.capture_selected_evidence", side_effect=reject if failure == "evidence" else None),
+                      patch("tools.review_gate.capture_publication", return_value=({}, None),
+                            side_effect=reject if failure == "evidence" else None),
                       patch("tools.review_gate.validate_control_authorization", side_effect=reject),
                       patch("tools.review_gate.capture_queue_observation", side_effect=reject),
                       patch("tools.review_gate.token_is_target_only", return_value=True),
@@ -1603,7 +1604,8 @@ class ReviewGateTests(unittest.TestCase):
 
     def test_streamed_rehearsal_rejects_mismatched_receipt_before_launch(self):
         for queue in (False, True):
-            for field in ("snapshot", "base", "candidate", "digest", "size"):
+            for field in ("snapshot", "base", "candidate", "digest", "size", "selection", "missing_due",
+                          "false_count", "inactive", "unselected_deadline"):
                 with self.subTest(queue=queue, field=field):
                     self._exercise_protected_rehearsal(stream=True, queue=queue, mismatch=field)
         self._exercise_protected_rehearsal(stream=True, mismatch="queue")
@@ -1732,7 +1734,8 @@ class ReviewGateTests(unittest.TestCase):
 
     def test_production_stream(self):
         for queue in (False, True):
-            for case in ("expanded", "bad_archive", "missing_proof", "wrong_nonce", "foreign_policy", "proposal",
+            for case in ("expanded", "withdrawn", "expired_during_review", "bad_archive", "missing_proof", "wrong_nonce",
+                         "foreign_policy", "proposal",
                          "unauthorized", "pending_before", "pending_after"):
                 with self.subTest(queue=queue, case=case):
                     self._exercise_protected_rehearsal(stream=True, queue=queue, trial=case, production=True)
@@ -1748,7 +1751,7 @@ class ReviewGateTests(unittest.TestCase):
                          "index_sync", "receipt_sync", "response_sync", "suspend_patch", "suspend_post",
                          "suspend_finish", "denied_after_retire", "suspend_before_patch", "second_sync",
                          "terminal_failure", "head_pending", "head_unknown", "head_malformed",
-                         "head_terminal", "head_late", "head_completion"):
+                         "head_terminal", "head_late", "head_completion", "expiry_pending", "expiry_patch"):
                 if case.startswith("head_") and not queue:
                     continue
                 if queue and case in ("index", "index_sync"):
@@ -1794,7 +1797,8 @@ class ReviewGateTests(unittest.TestCase):
             if trial and not production:
                 observed["queue_ref"] = QUEUE["queue_ref"].replace("/main/", "/codex-gate-trial/")
             target = observed["merge"] if queue else SNAPSHOT.merge
-            path = "sces/records/claim/sample--1.json"
+            withdrawn = trial == "withdrawn" or mismatch == "unselected_deadline"
+            path = "base:sces/publication.json" if withdrawn else "sces/publication.json"
             hashes = {path: sha256(evidence["sces-00001.data"]).hexdigest()}
             evidence_digest = sha256(encode(hashes)).hexdigest()
 
@@ -1811,12 +1815,21 @@ class ReviewGateTests(unittest.TestCase):
                                streams={"patch": {"bytes": len(diff), "sha256": sha256(diff).hexdigest()}})
                 if queue:
                     receipt.update(pull=asdict(snapshot), queue=observed)
-                if trial:
-                    from tools.qualification import POLICY_DIGEST
-                    receipt["selection"] = {"proposed_parts": trial == "proposal",
-                                            "policy_sha256": "0" * 64 if trial == "foreign_policy" else POLICY_DIGEST}
+                from tools.qualification import POLICY_DIGEST
+                receipt["selection"] = {"release": "sample", "selected": 1, "revalidation_due": "2099-01-01T00:00:00Z",
+                                        "proposed_parts": trial == "proposal",
+                                        "policy_sha256": "0" * 64 if trial == "foreign_policy" else POLICY_DIGEST}
+                if trial == "withdrawn":
+                    receipt["selection"].update(release=None, selected=0)
+                    del receipt["selection"]["revalidation_due"]
                 if mismatch in ("size", "digest"):
                     receipt["streams"]["patch"]["bytes" if mismatch == "size" else "sha256"] = 0
+                elif mismatch == "missing_due":
+                    del receipt["selection"]["revalidation_due"]
+                elif mismatch == "false_count":
+                    receipt["selection"]["selected"] = True
+                elif mismatch in ("inactive", "unselected_deadline"):
+                    receipt["selection"].update(release=None, selected=0)
                 elif mismatch and mismatch != "capacity":
                     receipt[mismatch] = None
                 opened.append(True)
@@ -1945,6 +1958,16 @@ class ReviewGateTests(unittest.TestCase):
                         from datetime import datetime, timezone
                         from tools.qualification import POLICY_DIGEST
                         from tools.review_gate import _save_trial_admission
+                        if trial == "expired_during_review" or fault in ("expiry_pending", "expiry_patch"):
+                            class Clock(datetime):
+                                @classmethod
+                                def now(cls, tz):
+                                    late = ((trial == "expired_during_review" and launch.called)
+                                            or (fault == "expiry_pending" and remote)
+                                            or (fault == "expiry_patch" and list(root.glob("*/*-2-request.json"))))
+                                    return datetime(2100 if late else 2098, 1, 1, tzinfo=tz)
+
+                            stack.enter_context(patch("tools.review_evidence.datetime", Clock))
                         if os.name != "posix":
                             stack.enter_context(patch("tools.review_gate._sync_directory"))
                         if os.name == "nt" and production:
@@ -2163,7 +2186,22 @@ class ReviewGateTests(unittest.TestCase):
                             self.assertGreater(observe.call_count, 1)
                             issuer.assert_not_called()
                             return
+                        if trial == "expired_during_review":
+                            with self.assertRaisesRegex(DataError, "revalidation overdue"):
+                                run(args, github, token_input=credential)
+                            launch.assert_called_once()
+                            issuer.assert_not_called()
+                            self.assertEqual(len(list(root.glob("*/decision.json"))), int(queue))
+                            return
                         if fault:
+                            if fault in ("expiry_pending", "expiry_patch"):
+                                with self.assertRaisesRegex(DataError, "revalidation overdue"):
+                                    gate.run_serialized(args, github, credential)
+                                self.assertEqual([row["status"] for row in remote], ["in_progress"])
+                                self.assertIsNone(remote[0]["conclusion"])
+                                self.assertTrue((root / "write-unresolved.json").exists())
+                                self.assertFalse(list(root.glob("*/issued-check.json")))
+                                return
                             if fault == "denied_after_retire":
                                 with self.assertRaisesRegex(DataError, "review unavailable after retirement"):
                                     gate.run_serialized(args, github, credential)
@@ -2246,7 +2284,7 @@ class ReviewGateTests(unittest.TestCase):
                             self.assertEqual(launch.called, trial in ("missing_proof", "wrong_nonce"))
                             issuer.assert_not_called()
                             return
-                        if trial not in ("valid", "retire", "expanded"):
+                        if trial not in ("valid", "retire", "expanded", "withdrawn"):
                             with self.assertRaisesRegex(DataError, "streamed trial"):
                                 run(args, github, token_input=credential)
                             if retire:
