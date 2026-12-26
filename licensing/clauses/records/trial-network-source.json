@@ -24,19 +24,19 @@
     "composition": {
       "id": "trial-network-source-composition-v2",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     "meaning": [
       {
         "id": "trial-network-source-network-source-offer-meaning-v2",
         "kind": "claim",
-        "revision": 2
+        "revision": 3
       }
     ],
     "reuse": {
       "id": "trial-network-source-reuse-v2",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     }
   },
   "requires": [

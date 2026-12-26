@@ -21,24 +21,24 @@
     "composition": {
       "id": "trial-education-risk-composition",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     "meaning": [
       {
         "id": "trial-education-risk-warranty-disclaimer-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-education-risk-liability-limit-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       }
     ],
     "reuse": {
       "id": "trial-education-risk-reuse",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     }
   },
   "requires": [],

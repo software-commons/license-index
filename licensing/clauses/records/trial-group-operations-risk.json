@@ -21,24 +21,24 @@
     "composition": {
       "id": "trial-group-operations-risk-composition",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     "meaning": [
       {
         "id": "trial-group-operations-risk-warranty-disclaimer-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-risk-liability-limit-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       }
     ],
     "reuse": {
       "id": "trial-group-operations-risk-reuse",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     }
   },
   "requires": [],

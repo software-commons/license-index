@@ -8,7 +8,7 @@
   "qualification": {
     "id": "trial-education-confirm-risk-composition",
     "kind": "claim",
-    "revision": 3
+    "revision": 4
   },
   "question_ids": [
     "warranty_disclaimer",

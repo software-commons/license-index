@@ -8,7 +8,7 @@
   "qualification": {
     "id": "trial-network-confirm-composition-v2",
     "kind": "claim",
-    "revision": 4
+    "revision": 5
   },
   "question_ids": [
     "network_source_offer",

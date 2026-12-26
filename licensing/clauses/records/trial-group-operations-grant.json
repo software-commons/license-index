@@ -53,64 +53,64 @@
     "composition": {
       "id": "trial-group-operations-grant-composition",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     "meaning": [
       {
         "id": "trial-group-operations-grant-use-software-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-commercial-use-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-modify-software-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-share-modifications-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-redistribute-source-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-redistribute-binary-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-commercial-redistribution-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-hosted-service-use-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-termination-for-breach-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       },
       {
         "id": "trial-group-operations-grant-provide-coverage-statement-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       }
     ],
     "reuse": {
       "id": "trial-group-operations-grant-reuse",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     }
   },
   "requires": [

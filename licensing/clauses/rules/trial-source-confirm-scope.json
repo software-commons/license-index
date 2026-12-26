@@ -8,7 +8,7 @@
   "qualification": {
     "id": "trial-source-confirm-scope-composition",
     "kind": "claim",
-    "revision": 1
+    "revision": 2
   },
   "question_ids": [
     "source_disclosure"

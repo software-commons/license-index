@@ -22,19 +22,19 @@
     "composition": {
       "id": "trial-whole-composition",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     },
     "meaning": [
       {
         "id": "trial-whole-reciprocity-work-meaning",
         "kind": "claim",
-        "revision": 2
+        "revision": 3
       }
     ],
     "reuse": {
       "id": "trial-whole-reuse",
       "kind": "claim",
-      "revision": 2
+      "revision": 3
     }
   },
   "requires": [

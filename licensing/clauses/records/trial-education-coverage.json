@@ -12,19 +12,19 @@
     "composition": {
       "id": "trial-education-coverage-composition",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     "meaning": [
       {
         "id": "trial-education-coverage-statement-meaning",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       }
     ],
     "reuse": {
       "id": "trial-education-coverage-reuse",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     }
   },
   "requires": [],

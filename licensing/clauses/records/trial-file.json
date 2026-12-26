@@ -22,19 +22,19 @@
     "composition": {
       "id": "trial-file-composition-v2",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     },
     "meaning": [
       {
         "id": "trial-file-reciprocity-file-meaning-v2",
         "kind": "claim",
-        "revision": 1
+        "revision": 2
       }
     ],
     "reuse": {
       "id": "trial-file-reuse-v2",
       "kind": "claim",
-      "revision": 1
+      "revision": 2
     }
   },
   "requires": [

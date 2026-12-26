@@ -7,7 +7,7 @@
   "identity_claim": {
     "id": "trial-education-grant-identity",
     "kind": "claim",
-    "revision": 2
+    "revision": 3
   },
   "identity_scope": {
     "authority": "controlled-Git-source",

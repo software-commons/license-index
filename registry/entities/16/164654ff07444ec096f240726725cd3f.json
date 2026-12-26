@@ -7,7 +7,7 @@
   "identity_claim": {
     "id": "trial-file-identity-v2",
     "kind": "claim",
-    "revision": 1
+    "revision": 2
   },
   "identity_scope": {
     "authority": "controlled-Git-source",
