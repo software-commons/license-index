@@ -501,16 +501,25 @@ def check_assessment(run, review, claim_ref=None):
     # emit either the historical flat fields or the SCES-shaped nested object.
     if review["phase"] == "independent-review" or "challenge" in review:
         challenge = review.get("challenge")
-        native = assessment.get("challenge") if structured else None
-        if native is not None:
-            require(isinstance(native, dict) and native.keys() == {"method", "results", "targeted"}
-                    and native == challenge,
-                    "Codex challenge method or results differ from the recorded assessment")
-        require(all(challenge is not None and recorded_field in challenge
-                    and assessment.get(native_field) == challenge[recorded_field]
-                    for native_field, recorded_field in (("challenge_method", "method"), ("challenge_result", "results"))
-                    if (structured and native is None) or native_field in assessment),
-                "Codex challenge method or results differ from the recorded assessment")
+        error = "Codex challenge method or results differ from the recorded assessment"
+        nested = structured and "challenge" in assessment
+        if nested:
+            native = assessment["challenge"]
+            # An explicit null is invalid even alongside a complete flat pair.
+            # JSON numbers 0 and 1 compare equal to Python booleans.
+            require(isinstance(native, dict) and isinstance(challenge, dict)
+                    and native.keys() == challenge.keys() == {"method", "results", "targeted"}
+                    and type(native["targeted"]) is bool
+                    and all(type(value) is type(challenge[key]) and value == challenge[key]
+                            for key, value in native.items()), error)
+        flat = CHALLENGE_FIELDS.intersection(assessment)
+        if structured and (flat or not nested):
+            require(flat == CHALLENGE_FIELDS, error)
+        for field, key in (("challenge_method", "method"), ("challenge_result", "results")):
+            if field in flat:
+                require(isinstance(challenge, dict) and key in challenge
+                        and type(assessment[field]) is type(challenge[key])
+                        and assessment[field] == challenge[key], error)
     return [] if has_dependency_findings else sorted(recorded)
 
 

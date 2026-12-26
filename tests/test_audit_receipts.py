@@ -196,27 +196,32 @@ class ReceiptAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "conflicting digests"):
             audit_receipts(self.registry, [self.first, self.second])
 
-    def test_matches_native_nested_challenge_and_rejects_altered_result(self):
-        messages = self.use_structured_assessments()
-        review = self.registry["claims"][0]["recorded_reviews"][1]
-        native = messages[1]["claims"][0]
-        native.pop("challenge_method")
-        native.pop("challenge_result")
-        native["challenge"] = review["challenge"].copy()
-        self.write_final_assessment(self.second, messages[1])
-        self.assertEqual(audit_receipts(self.registry, [self.first, self.second])["claims"], [CLAIM])
-        for field, changed in (("method", "Other test."), ("results", "Other result."),
-                               ("targeted", False)):
-            altered = deepcopy(messages[1])
-            altered["claims"][0]["challenge"][field] = changed
-            self.write_final_assessment(self.second, altered)
-            with self.subTest(field=field), self.assertRaisesRegex(DataError, "challenge method or results"):
-                audit_receipts(self.registry, [self.first, self.second])
-        altered = deepcopy(messages[1])
-        altered["claims"][0]["challenge"].pop("targeted")
-        self.write_final_assessment(self.second, altered)
-        with self.assertRaisesRegex(DataError, "challenge method or results"):
-            audit_receipts(self.registry, [self.first, self.second])
+    def test_matches_native_challenge_and_requires_exact_types_and_complete_duplicates(self):
+        _, message = self.use_structured_assessments()
+        challenge = self.registry["claims"][0]["recorded_reviews"][1]["challenge"]
+        native = message["claims"][0]
+        flat = {field: native.pop(field) for field in ("challenge_method", "challenge_result")}
+
+        def check(fields):
+            candidate = deepcopy(message)
+            candidate["claims"][0].update(fields)
+            self.write_final_assessment(self.second, candidate)
+            return audit_receipts(self.registry, [self.first, self.second])["claims"]
+
+        nested = {"challenge": challenge}
+        for fields in (flat, nested, {**nested, **flat}):
+            with self.subTest(valid=fields):
+                self.assertEqual(check(fields), [CLAIM])
+        invalid = [{}, {"challenge": None, **flat}, {"challenge": []},
+                   {"challenge": {"method": challenge["method"], "results": challenge["results"]}}]
+        for field, value in (("method", "Changed"), ("results", "Changed"), ("targeted", False),
+                             ("targeted", 1), ("targeted", 1.0), ("other", True)):
+            invalid.append({"challenge": {**challenge, field: value}})
+        for field, value in flat.items():
+            invalid.extend(({field: value}, {**nested, field: value}, {**nested, **flat, field: "Changed"}))
+        for fields in invalid:
+            with self.subTest(invalid=fields), self.assertRaisesRegex(DataError, "challenge method or results"):
+                check(fields)
 
     def test_preserves_archived_batched_assessments_with_claim_level_checks(self):
         legacy = {"claim_sha256": CLAIM_DIGEST, "conclusion": "supported", "reasoning": "Claim reasoning.",
