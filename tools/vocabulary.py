@@ -12,7 +12,7 @@ from commons_engine.expressions import infer
 from .records import require
 
 PROFILE = "interpretation-v1.json"
-PROFILE_SHA256 = "b531c9ff99d062c297a62afeb82e395141b28918824c94b4712f3151c401401c"
+PROFILE_SHA256 = "5a2287d856091d898b2193f158c0c81937d2a09557b3dfd826a4facc72ebcd21"
 
 
 def load_policy(raw):
@@ -28,7 +28,7 @@ def load_policy(raw):
     require(all(type(value) is int and value >= 0 for value in policy["questionWeightsTenths"].values()),
             "invalid question weights")
     weights = policy["followupPercent"]
-    require(policy["edition"] == "1.1.0" and set(weights) == {"unlock_weight", "proximity"}
+    require(policy["edition"] == "1.2.0" and set(weights) == {"unlock_weight", "proximity"}
             and all(type(value) is int and 0 < value <= 100 for value in weights.values()),
             "invalid follow-up policy")
     for item in policy["wordingSearch"].values():
@@ -50,7 +50,37 @@ def load_policy(raw):
                 and rule["target"] not in restrictions and rule["states"], "invalid scope review")
     for entries in policy["comparisonPrompts"].values():
         require(len({row["topic"] for row in entries}) == len(entries), "duplicate comparison topic")
+    _check_guidance(policy["comparisonGuidance"])
     return policy
+
+
+def _check_guidance(rules):
+    """Validate exact revision references before any specialized note can be used."""
+    for pair in (*rules["versionPairs"].values(), rules["sourceDelivery"]):
+        require(len(pair["bindings"]) == len({r["edition"] for r in pair["bindings"]}) == 2,
+                "a comparison note needs two distinct editions")
+    require(len({r["topic"] for r in rules["libraryTopics"]}) == len(rules["libraryTopics"]),
+            "duplicate library question")
+    require(len({r["id"] for r in rules["sharedRisk"]["bindings"]}) == 4,
+            "incomplete shared risk comparison")
+    require(len(set(rules["contrasts"])) == len(rules["contrasts"]) and
+            not set(rules["contrasts"]).intersection({"insufficient_evidence", "unresolved",
+                                                     "edition_label_only", "same_provisional_description",
+                                                     "equivalent_findings"}), "invalid attribute contrasts")
+    for rule in guidance_bindings(rules):
+        require(all(isinstance(rule.get(name), str) and rule[name].strip() for name in ("id", "edition"))
+                and type(rule.get("revision")) is int and rule["revision"] > 0, "invalid explanation binding")
+
+
+def guidance_bindings(rules):
+    """Enumerate every exact claim used by the versioned comparison notes."""
+    for pair in (*rules["versionPairs"].values(), rules["sourceDelivery"], rules["notices"], rules["sharedRisk"]):
+        yield from pair["bindings"]
+    yield from rules["libraryFacts"].values()
+    yield from rules["libraryTopics"]
+    yield from rules["grants"]
+    for key in ("chargeNote", "noticeBoundary", "automaticTermination", "reinstatement"):
+        yield rules[key]
 
 
 POLICY = load_policy(Path(__file__).with_name(PROFILE).read_bytes())

@@ -262,8 +262,8 @@ def _checked_document(engine, payload):
 
 
 @contextmanager
-def observation_catalog(engine, payload):
-    """Verify one frozen package and share its scoped observations for a single operation."""
+def _materialize(engine, payload):
+    """Bind a private catalog to the exact common document before domain validation."""
     document = _checked_document(engine, payload)
     with TemporaryDirectory(prefix="license-observations-") as folder:
         root = Path(folder).resolve()
@@ -275,7 +275,13 @@ def observation_catalog(engine, payload):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as stream:
                 stream.write(data)
-        catalog = Catalog(root)
+        yield Catalog(root), document
+
+
+@contextmanager
+def observation_catalog(engine, payload):
+    """Verify one frozen package and share its scoped observations for a single operation."""
+    with _materialize(engine, payload) as (catalog, document):
         validate_discovery(catalog)
         # A projector can recompute both the common view and sibling checksums.
         # Replay the recorded claims and bindings before returning any result.

@@ -7,10 +7,10 @@
 | Contract, SCIRS-2.0 and action review | [Organization 352adb42](https://github.com/software-commons/.github/tree/352adb420c9ab828152de38b939b110aaab925ad/docs) |
 | Current SCES reader | [71bd4a3e](https://github.com/software-commons/.github/tree/71bd4a3e651253ede1e4506e4db6781043ff4837), bundle `94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d` |
 | Common interpreter | [1.2.0 at 952e8911](https://github.com/software-commons/commons-engine/tree/952e8911911aaa45cebe2c49ef5007d22978e91f) |
-| Domain adapter | `software-commons-license-index 1.0.0.dev3`, Python 3.11+ |
+| Domain adapter | `software-commons-license-index 1.0.0.dev4`, Python 3.11+ |
 | Proposed selection | `0.2.107-rc1`, source `95f35b16457f7a526da9a2d4df0488fc74ceeaa2`, report SHA-256 `3ea279eda5b881c62fa635fb786fb3fd4c7f195c50b55e20d6d0f401366bbc20` |
 | Common schema and rules | `software-commons/license-observations` 1.0.0 and [operations 1.0.0](../tools/operations-v1.json) |
-| Interpretation policy | [Version 1.1.0](../tools/interpretation-v1.json), SHA-256 `b531c9ff99d062c297a62afeb82e395141b28918824c94b4712f3151c401401c` |
+| Interpretation policy | [Version 1.2.0](../tools/interpretation-v1.json), SHA-256 `5a2287d856091d898b2193f158c0c81937d2a09557b3dfd826a4facc72ebcd21` |
 | Expected common cases | [28 cases](../knowledge/cases.json), canonical SHA-256 `29713d0614625f126ec09ee019d4bdfbda5fe729ef70966bdede17c9a076f571` |
 
 The original SCIRS and SCES adoptions remain part of their respective histories. The interpretation contract adds typed operations, independent packaging and evidence-bound results. It leaves frozen claims and the selected SCES format intact. The installer and interpreter can evolve separately from the knowledge edition. A software or rule change needs fresh checks even when its data is unchanged.
@@ -76,6 +76,11 @@ snapshot = KnowledgeSnapshot.from_fixture([field], [
 ])
 comparison = Assessment(snapshot).compare_profiles("a", "b")
 assert comparison["knowledge_qualification"] == "synthetic"
+
+from license_index.guidance import attribute_differences
+
+view = attribute_differences(comparison)
+assert [r["attribute_id"] for r in view["rows"]] == ["option"]
 ```
 
 - Use `knowledge.load_knowledge` with the original checkout and pinned policy for live work. Retain the selection deadline. Recheck it for each use. Archive observations are read-only and cannot authorize an install.
@@ -87,6 +92,16 @@ assert comparison["knowledge_qualification"] == "synthetic"
 Policy 1.1.0 preserves the prior decision tables while recording the nine explicit contradictions, 18 scope-review thresholds, seven conditional prompts, express-grant and duty criteria, comparison order and explanations, notice template, attestation warning and literal wording searches as checked data. A scope warning has no effect on a grant. Text supplied by an author cannot create a wording match. Review these policy changes separately from factual research. The implementation validates the pinned policy before use and never evaluates template or regular expression source from a dataset.
 
 The previous development adapter at [f5acb4bf](https://github.com/software-commons/license-index/tree/f5acb4bff1c16a9c61e234f16a6e516a08e881a5) expects profile SHA-256 `014d527ff34e77fa7130fa56bc0849e18240c8f771064f71348e9aed5326a9c7` and [Engine 1.1.1](https://github.com/software-commons/commons-engine/tree/a86b40ced8a6c064b47033a14bcfcbd16f16a35f). Its canonical document was `17b2e30ce586cb77938480e92da94c3d171f655a7857a352192bbdc9b3899aed`. Retain that adapter and its policy together for scoped replay. Engine 1.2 retains the common 1.0 document contract. The new domain reader rejects a substituted policy, including one from an earlier development revision.
+
+### Comparison guidance and historical replay
+
+Policy 1.2.0 adds the comparison rules in `comparisonGuidance`. The adapter uses them for attribute contrasts and edition-specific reading aids. These rules retain the evidence status of their inputs. They have no effect on ranking, recommendation, eligibility or draft authorization.
+
+- `guidance.attribute_differences` accepts a scoped pair from `Assessment.compare_profiles`. It returns complete contrasting rows in their original order and counts each omitted classification. Wording or scope alone can account for a contrast. Missing, unresolved and label-only rows cannot establish a difference in legal effect. Read activity and version terms in the full pair.
+- A version note needs both specified claim revisions, activities, editions and source links. A library note requires the cited edition and revision with its source and any required condition. The four risk findings keep their separate topics and citations. Reject a changed identifier, Boolean revision, substituted edition, missing source or incomplete pair whenever the rule requires it. Question labels in the scoped observation come from the reviewed mappings.
+- Verify the [binding tests](../tests/test_guidance.py) and check the same pairs in both orders against the frozen selection. Keep uncertainty and any withheld text visible in the comparison. A change in eligibility, wording, scope or evidence calls for fresh review. The adapter validates a package through one private catalog and one complete discovery and claim replay per invocation.
+
+For policy 1.1.0, use [Index dev3](https://github.com/software-commons/license-index/tree/3c8b2ef81a20a1a3cf158d70c39554ca0641285a) with [Tools dev3](https://github.com/software-commons/license-tools/tree/b67fe4dfe0ce8082035d2b496d25ec05722236fd) and Engine 1.2.0. The policy digest is `b531c9ff99d062c297a62afeb82e395141b28918824c94b4712f3151c401401c` and the canonical document digest is `affef7a9ca0bb305c1a6fc00e572e54d4752df529242d8e76b1bd6fc85bb4d50`. Use the matching adapter for each historical edition.
 
 ## Domain extensions and evolution
 

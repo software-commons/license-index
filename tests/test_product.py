@@ -139,6 +139,36 @@ class ProjectionTests(unittest.TestCase):
                         reader(path)
                     replay.assert_called_once_with(catalog.return_value, None)
 
+    def test_product_validator_keeps_exactly_one_complete_scoped_replay(self):
+        from types import SimpleNamespace
+        from tools import distribution, index, knowledge
+
+        files = {**example(), "catalog.json": b"{}", "LICENSE": b"sample"}
+        engine = Engine(product.projection(files))
+        args = index.parser().parse_args(["validate", "--json"])
+        # Retain the actual product binding, private directory and archived branch.
+        # The fixture has no real discovery tree or legal findings.
+        with (patch.object(product, "Catalog", side_effect=lambda root: SimpleNamespace(root=root)),
+              patch.object(distribution, "qualified", return_value=(None, ())),
+              patch.object(distribution, "_validate_discovery", return_value=({}, {})) as discovery,
+              patch.object(distribution, "coverage_assessment", return_value={}),
+              patch.object(knowledge, "load_knowledge") as replay):
+            result, _ = index.validate_product(engine, files, args)
+            self.assertTrue(result["valid"])
+            self.assertIsNone(result["qualification"])
+            discovery.assert_called_once()
+            replay.assert_called_once_with(discovery.call_args.args[0], None)
+            self.assertFalse(discovery.call_args.args[0].root.exists())
+            replay.side_effect = DataError("invalid scoped findings")
+            with self.assertRaisesRegex(DataError, "invalid scoped findings"):
+                index.validate_product(engine, files, args)
+            with self.assertRaisesRegex(DataError, "common view"):
+                index.validate_product(engine, {**files, "LICENSE": b"changed"}, args)
+            for request in (["show", "MIT"], ["validate", "--policy", "policy"]):
+                with self.assertRaisesRegex(DataError, "expected offline validation"):
+                    index.validate_product(engine, files, index.parser().parse_args(request))
+            self.assertEqual(replay.call_count, 2)
+
     def test_missing_or_stale_mapping_cannot_be_replaced_by_the_source(self):
         for mapping in (None, ref("mapping", 2), ref("outside", 7), ref("fixture-open"), ref("fixture-explicit")):
             files = example()

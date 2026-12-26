@@ -244,7 +244,7 @@ BUNDLE_SUPPORT = {
     "tools/licensing_framework.py", "tools/criteria.py", "tools/composition.py",
     "tools/clause_library.py", "tools/clause_records.py", "tools/knowledge.py",
     "tools/vocabulary.py", "tools/interpretation-v1.json", "tools/assessment.py", "tools/generated_schema.py",
-    "tools/product.py", "tools/operations-v1.json", "tools/draft_comparison.py", "tools/terms.py",
+    "tools/product.py", "tools/operations-v1.json", "tools/draft_comparison.py", "tools/terms.py", "tools/guidance.py",
     "licensing/attributes/v1.json", "licensing/attribute-bindings/v1.json",
     "licensing/clauses/v1.json",
 }
@@ -261,7 +261,7 @@ ADAPTIVE_BUNDLE_SUPPORT = set(LICENSING_CATALOGS) | {
     "schemas/domain/licensing-snapshot-manifest-v1.schema.json",
     "tools/clause_library.py", "tools/clause_records.py",
     "tools/vocabulary.py", "tools/interpretation-v1.json", "tools/assessment.py", "tools/generated_schema.py", "tools/composition.py",
-    "tools/product.py", "tools/operations-v1.json", "tools/draft_comparison.py", "tools/terms.py",
+    "tools/product.py", "tools/operations-v1.json", "tools/draft_comparison.py", "tools/terms.py", "tools/guidance.py",
     "tools/knowledge.py", "tools/licensing_framework.py",
     "tools/criteria.py",
 }

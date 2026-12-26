@@ -59,7 +59,7 @@ def configure(sub, command):
 
 def parser(prog="license-index"):
     cli = argparse.ArgumentParser(prog=prog, description=__doc__)
-    version = "1.0.0.dev3" if prog == "license-data" else VERSION
+    version = "1.0.0.dev4" if prog == "license-data" else VERSION
     cli.add_argument("--version", action="version", version=f"%(prog)s {version}")
     cli.add_argument("--json", action="store_true", help="return structured JSON")
     cli.add_argument("--root", type=Path, default=ROOT, required=prog == "license-data",
@@ -70,6 +70,18 @@ def parser(prog="license-index"):
         sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
         configure(sub, command)
     return cli
+
+
+def validate_product(engine, payload, args):
+    """Validate the common package and run the complete archive checks exactly once."""
+    from .product import _materialize
+    require(args.command == "validate" and args.policy is None,
+            "expected offline validation without a live policy")
+    # The common projection requires the archive manifest and scoped snapshot.
+    # The regular validator replays discovery, archived claims and clause bindings,
+    # including the caller's optional source, rights and schema checks.
+    with _materialize(engine, payload) as (catalog, _):
+        return execute(catalog, args)
 
 
 def execute(catalog, args):

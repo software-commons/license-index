@@ -1,5 +1,414 @@
 {
   "authority": "implementation-policy",
+  "comparisonGuidance": {
+    "automaticTermination": {
+      "edition": "mozilla-public-license-2.0",
+      "id": "mpl2-complete-20261216-termination-for-breach-source-term",
+      "predicate": "condition",
+      "revision": 1,
+      "scopeAttribute": "termination_for_breach",
+      "state": "require"
+    },
+    "chargeNote": {
+      "attribute": "commercial_use",
+      "edition": "osi-mit-reference-form",
+      "id": "osi-mit-context-copyright-duration",
+      "revision": 1,
+      "text": "MIT grants permission free of charge.",
+      "topic": "copyright-duration"
+    },
+    "companionEdition": "gnu-gpl-3.0",
+    "contrasts": [
+      "textual_treatment",
+      "scope_difference",
+      "conditional_difference",
+      "protection_difference",
+      "restriction_difference",
+      "obligation_difference",
+      "permission_difference"
+    ],
+    "grantConclusions": {
+      "ai_training": "Both address use of the covered software. Applying either grant to using code as training input is an interpretation. Training-specific coverage remains unresolved for both, including rights in separate data, models and outputs.",
+      "commercial_use": "Both grants support commercial reuse and redistribution of modified covered material under their respective conditions. Check the particular business model and rights outside each grant separately for both.",
+      "provide_competing_product": "Both address distribution of covered software. Applying either grant to a component of a competing product is an interpretation. Neither finding resolves permission for the entire product or other material."
+    },
+    "grants": [
+      {
+        "edition": "osi-mit-reference-form",
+        "id": "osi-mit-context-reuse-and-sale",
+        "revision": 1,
+        "text": "express use, modification, distribution and sale subject to notice preservation"
+      },
+      {
+        "edition": "apache-2.0-january-2004",
+        "id": "apache20-context-reuse-and-sale",
+        "revision": 1,
+        "text": "reproduction, preparation of defined Derivative Works and distribution under the license conditions"
+      },
+      {
+        "edition": "mozilla-public-license-2.0",
+        "id": "mpl20-context-reuse-and-sale",
+        "revision": 1,
+        "text": "express use, modification and distribution of Contributions subject to the source and other conditions"
+      },
+      {
+        "edition": "bsd-2-clause-documentary-notice",
+        "id": "osi-bsd2-context-reuse-and-sale",
+        "revision": 1,
+        "text": "use and redistribution subject to the applicable source or binary notice conditions"
+      }
+    ],
+    "libraryFacts": {
+      "source_disclosure": {
+        "condition": "§4e",
+        "edition": "gnu-lgpl-3.0",
+        "id": "prj-src-lgpl-3-0-complete-20261217-source-disclosure-source-term",
+        "revision": 1,
+        "text": "Installing a modified Combined Work? LGPLv3 §4(e) requires only the information otherwise required by GPLv3 §6 and needed to install and run the recombined or relinked work. Supply it with §4(d)(0) materials or by §6 methods for §4(d)(1). Check the User Product trigger and whether anyone retains installation ability."
+      },
+      "special_exception": {
+        "condition": "GPL3 §7",
+        "edition": "gnu-lgpl-3.0",
+        "id": "prj-src-lgpl-3-0-complete-20261217-special-exception-source-term",
+        "revision": 1,
+        "text": "LGPLv3 incorporates GPLv3. The Library stays covered and ordinary GPL duties continue unless displaced. Check whether additional permissions were removed under GPLv3 §7. With every Combined Work copy, prominently identify Library use and LGPL coverage and supply both licenses. If the work displays copyright notices at runtime, include the Library copyright and direct users to both texts. This is separate from GPL interface notices."
+      }
+    },
+    "libraryTopics": [
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-verbatim-copy-notices",
+        "revision": 1,
+        "text": "For verbatim GPLv3 source copies publish copyright notices, preserve license, applicable §7 nonpermissive-term and no-warranty notices, and supply the license.",
+        "topic": "verbatim-copy-notices"
+      },
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-modified-interface-notices",
+        "revision": 1,
+        "text": "When conveying modified source under GPLv3 §5, prominently mark the changes and relevant date and state release under GPLv3 and applicable §7 conditions. On GPLv3 §5 conveyance each interactive interface must display Appropriate Legal Notices. Inherited interfaces lacking such notices need not be changed for that reason alone. Check newly added interfaces separately.",
+        "topic": "modified-interface-notices"
+      },
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-source-contents-specific",
+        "revision": 1,
+        "text": "For GPLv3 object code, Corresponding Source includes source of specifically required linked libraries and subprograms. Dynamic linking alone does not decide scope. Check System Libraries, qualifying tools, unmodified free programs and automatically regenerable material for exclusions.",
+        "topic": "source-contents"
+      },
+      {
+        "edition": "gnu-gpl-3.0",
+        "id": "gnu-gpl3-context-whole-work-and-aggregation",
+        "revision": 1,
+        "text": "Check controlled service arrangements and independent works in an aggregate separately.",
+        "topic": "whole-work-and-aggregation"
+      }
+    ],
+    "noticeBoundary": {
+      "edition": "apache-2.0-january-2004",
+      "id": "apache20-context-notice-content-scope",
+      "revision": 1,
+      "text": "Apache §4(b) requires prominent change notices on modified files. The derivative Source limitation in §4(c) concerns preserving upstream notices. The narrower assessment below establishes no Object exemption.",
+      "topic": "notice-content"
+    },
+    "notices": {
+      "authority": "open-source-initiative",
+      "bindings": [
+        {
+          "edition": "bsd-2-clause-documentary-notice",
+          "id": "bsd-2-clause-osi-source-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_source",
+          "text": "This finding covers only the OSI BSD-2-Clause record and source redistribution."
+        },
+        {
+          "edition": "bsd-2-clause-documentary-notice",
+          "id": "bsd-2-clause-osi-binary-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_binary",
+          "text": "This finding covers only the OSI BSD-2-Clause record and binary redistribution."
+        },
+        {
+          "edition": "bsd-3-clause-documentary-notice",
+          "id": "bsd-3-clause-osi-source-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_source",
+          "text": "This finding covers only the OSI BSD-3-Clause record and source redistribution."
+        },
+        {
+          "edition": "bsd-3-clause-documentary-notice",
+          "id": "bsd-3-clause-osi-binary-redistribution-term-20261215",
+          "revision": 2,
+          "scopeAttribute": "redistribute_binary",
+          "text": "This finding covers only the OSI BSD-3-Clause record and binary redistribution."
+        }
+      ],
+      "text": "The claim is confined to the exact 2-Clause or 3-Clause OSI publication record and the named distribution form."
+    },
+    "privateDelivery": "MIT has no equivalent express delivery duty. Its copyright and permission notices still apply to copies or substantial portions. Actual delivery, adequacy of the record and authority remain unverified.",
+    "reinstatement": {
+      "edition": "mozilla-public-license-2.0",
+      "id": "mpl20-context-noncompliance-reinstatement-scope",
+      "revision": 1,
+      "text": "Read ‘permanent’ in the record above as ongoing reinstatement for this breach. It does not rule out later termination.",
+      "topic": "noncompliance-reinstatement"
+    },
+    "relatedNetwork": {
+      "attribute": "network_source_offer",
+      "identifier": "AGPL-3.0-only",
+      "label": "AGPLv3 §13"
+    },
+    "riskProvisions": {
+      "liability_limit": {
+        "predicates": [
+          "condition",
+          "liability-limitation"
+        ],
+        "text": "limit on liability"
+      },
+      "warranty_disclaimer": {
+        "predicates": [
+          "condition",
+          "warranty-disclaimer"
+        ],
+        "text": "warranty disclaimer"
+      }
+    },
+    "sharedRisk": {
+      "bindings": [
+        {
+          "edition": "apache-2.0-january-2004",
+          "id": "apache20-context-damages-coverage",
+          "revision": 1,
+          "topic": "damages-coverage"
+        },
+        {
+          "edition": "apache-2.0-january-2004",
+          "id": "apache20-context-default-warranty",
+          "revision": 1,
+          "topic": "default-warranty"
+        },
+        {
+          "edition": "mozilla-public-license-2.0",
+          "id": "mpl20-context-damages-coverage",
+          "revision": 1,
+          "topic": "damages-coverage"
+        },
+        {
+          "edition": "mozilla-public-license-2.0",
+          "id": "mpl20-context-default-warranty",
+          "revision": 1,
+          "topic": "default-warranty"
+        }
+      ],
+      "text": "Both supply software as is by default. MPL §7 limits liability for Contributors and permitted distributors. Apache §8 names Contributors. Distribution alone does not establish Contributor status."
+    },
+    "sourceDelivery": {
+      "attribute": "source_disclosure",
+      "bindings": [
+        {
+          "edition": "osi-mit-reference-form",
+          "id": "mit-osi-complete-20261216-source-disclosure-source-term",
+          "revision": 1
+        },
+        {
+          "edition": "apache-2.0-january-2004",
+          "id": "apache2-complete-20261216-source-disclosure-bounded-absence",
+          "revision": 1
+        }
+      ],
+      "text": "Neither the complete MIT form nor Apache §§1–9 expressly requires corresponding source delivery for binary redistribution. Notice duties still apply. This shared omission establishes no further permission."
+    },
+    "versionPairs": {
+      "acceptance-and-sublicensing": {
+        "bindings": [
+          {
+            "activity": "acceptance-and-sublicensing",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-acceptance-and-sublicensing",
+            "revision": 1
+          },
+          {
+            "activity": "acceptance-and-sublicensing",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-acceptance-and-sublicensing",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 modification or distribution indicates acceptance. Under GPLv3, receiving or running a copy needs no acceptance, including ancillary propagation solely from peer-to-peer receipt. Otherwise modification or propagation signals acceptance. GPLv2 bars sublicensing except as expressly provided. GPLv3 bars sublicensing. Under both versions, recipients get licenses directly from the original licensors on redistribution (v2) or conveyance (v3)."
+      },
+      "copy-fees-and-recipients": {
+        "bindings": [
+          {
+            "activity": "copy-fees-and-recipients",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-copy-fees-and-recipients",
+            "revision": 1
+          },
+          {
+            "activity": "copy-fees-and-recipients",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-copy-fees-and-recipients",
+            "revision": 1
+          }
+        ],
+        "text": "Charging for copies? GPLv2 allows a physical transfer fee despite no-charge licensing of the covered whole. GPLv3 §4 allows any copy price, but §10 bars charging to exercise licensed rights. Both provide automatic downstream licensing and bar further restrictions. Recipients get rights directly from original licensors. GPLv2 permits paid warranty protection and GPLv3 also permits paid support. When propagation results from a qualifying GPLv3 entity transaction, each party receiving a copy also gets its predecessor’s licenses held or grantable under §10 and a right to obtain Corresponding Source from that predecessor if it has or can obtain it with reasonable efforts. Check which transactions qualify."
+      },
+      "damages-coverage": {
+        "bindings": [
+          {
+            "activity": "allocate-damages",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-damages-coverage",
+            "revision": 1
+          },
+          {
+            "activity": "allocate-damages",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-damages-coverage",
+            "revision": 1
+          }
+        ],
+        "text": "If local law cannot give the disclaimer and liability limit effect as written, GPLv3 §17 directs courts to approximate an absolute waiver of civil liability connected with the Program under local law, unless a warranty or liability undertaking accompanies a copy for a fee. Check protected parties, enforceability and separate service contracts."
+      },
+      "geographical-distribution-limit": {
+        "bindings": [
+          {
+            "activity": "limit-distribution-geographically",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-geographical-distribution-limit",
+            "revision": 1
+          },
+          {
+            "activity": "geographical-distribution-limit",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-geographical-distribution-limit",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 §8 lets the original licensing copyright holder expressly exclude countries where patents or copyrighted interfaces restrict distribution or use. GPLv3 has no equivalent express option. External territorial limits may still apply."
+      },
+      "modified-interface-notices": {
+        "bindings": [
+          {
+            "activity": "modified-interface-notices",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-modified-interface-notices",
+            "revision": 1
+          },
+          {
+            "activity": "modified-interface-notices",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-modified-interface-notices",
+            "revision": 1
+          }
+        ],
+        "text": "Sharing modifications? On distribution under GPLv2, prominently state on changed files that you changed them and give each change date. At ordinary interactive startup check the announcement duty for programs normally reading commands interactively. An interactive original that normally prints no announcement qualifies for an exception. On conveyance under GPLv3 §5 prominently state you modified the work, give a relevant date and identify the license and applicable §7 terms. Each interactive interface needs Appropriate Legal Notices. The exception for inherited interfaces lacking notices does not automatically cover newly added interfaces."
+      },
+      "patent-arrangement-scope": {
+        "bindings": [
+          {
+            "activity": "patent-arrangement-scope",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-patent-arrangement-scope",
+            "revision": 1
+          },
+          {
+            "activity": "patent-arrangement-scope",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-patent-arrangement-scope",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 §7 prevents distribution if obligations cannot be met together. It lacks GPLv3’s three express mechanisms below. For these, a patent license is an express agreement or commitment not to enforce a patent."
+      },
+      "running-and-contractors": {
+        "bindings": [
+          {
+            "activity": "running-and-contractors",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-running-and-contractors",
+            "revision": 1
+          },
+          {
+            "activity": "running-and-contractors",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-running-and-contractors",
+            "revision": 1
+          }
+        ],
+        "text": "Running a service? GPLv2 leaves running unrestricted and contractor treatment open. GPLv3 imposes no conditions on making, running or propagating without conveyance while rights remain in force. Network interaction without transferring a copy is not conveyance. Check output and contractor conditions separately."
+      },
+      "source-format": {
+        "bindings": [
+          {
+            "activity": "source-format",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-source-format",
+            "revision": 1
+          },
+          {
+            "activity": "source-format",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-source-format",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv2 requires machine-readable source for the object-code source routes. GPLv3 §6 requires publicly documented formats with publicly available source implementations for Corresponding Source and Installation Information. No special password or key may be needed to unpack, read or copy them. Installation authorization is separate."
+      },
+      "supplementary-terms": {
+        "bindings": [
+          {
+            "activity": "supplementary-terms",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-supplementary-terms",
+            "revision": 1
+          },
+          {
+            "activity": "supplementary-terms",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-supplementary-terms-permissions",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv3 §7 treats legally valid whole-Program exceptions as included. A part can be used separately under its own exceptions, which do not extend to the whole. When conveying a copy, you may remove additional permissions from that copy or any part. Some require removal on specified modifications. For material you add, extra permissions require copyright permission you hold or can grant. Supplementary terms require the copyright holders’ authorization. Separately, a further restriction in a received GPLv3 notice may be removed. A restriction on incoming material under a license permitting GPLv3 relicensing or conveyance must not survive that step. State added terms or where to find them in relevant source files. See the focused evidence for permitted categories and limits. GPLv2 has no express AGPLv3 combination permission. GPLv3 §13 permits combining with AGPLv3 and conveying the result. GPLv3 stays on its part. AGPLv3 §13 network requirements apply to the combination subject to their own triggers."
+      },
+      "technological-measures": {
+        "bindings": [
+          {
+            "activity": "technological-measures",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-technological-measures-scope",
+            "revision": 1
+          },
+          {
+            "activity": "convey-with-technological-measures",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-technological-measures",
+            "revision": 1
+          }
+        ],
+        "text": "GPLv3 §3 excludes covered works from effective technological measures under specified laws. On conveyance it waives power to forbid circumvention resulting from exercise of GPL rights and disclaims intent to restrict operation or modification to enforce such laws. GPLv2 has no express equivalent. Neither establishes general circumvention rights."
+      },
+      "verbatim-copy-notices": {
+        "bindings": [
+          {
+            "activity": "verbatim-copy-notices",
+            "edition": "gnu-gpl-2.0",
+            "id": "gnu-gpl2-context-verbatim-copy-notices",
+            "revision": 1
+          },
+          {
+            "activity": "verbatim-copy-notices",
+            "edition": "gnu-gpl-3.0",
+            "id": "gnu-gpl3-context-verbatim-copy-notices",
+            "revision": 1
+          }
+        ],
+        "text": "Shipping source? Include the license, publish copyright notices and preserve license and no-warranty notices. GPLv2 requires a warranty disclaimer on each verbatim copy. GPLv3 also protects notices of applicable nonpermissive §7 terms."
+      }
+    }
+  },
   "comparisonPrompts": {
     "comparison_labels": [
       {
@@ -1041,7 +1450,7 @@
       ]
     }
   ],
-  "edition": "1.1.0",
+  "edition": "1.2.0",
   "expressDuties": {
     "liability_limit": "liability-limitation",
     "warranty_disclaimer": "warranty-disclaimer"

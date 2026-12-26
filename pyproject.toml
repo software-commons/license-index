@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "software-commons-license-index"
-version = "1.0.0.dev3"
+version = "1.0.0.dev4"
 description = "License Index domain adapter and qualification tools"
 readme = "README.md"
 license = "Apache-2.0"
