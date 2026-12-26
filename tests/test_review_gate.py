@@ -606,6 +606,29 @@ class ReviewGateTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "lacks exact selected SCES"):
             review_result(make_trace(verdict=verdict, evidence=first_batch), binding, "abc", PATCH, evidence)
 
+    def test_segmented_proofs_require_every_global_batch_from_successful_commands(self):
+        binding = {**BINDING, "sces_evidence_sha256": "e" * 64}
+        evidence = {f"sces-{i:05}.data": str(i).encode() for i in range(64 * 128 + 1)}
+        verdict = {"sces_evidence_sha256": binding["sces_evidence_sha256"]}
+        events = [json.loads(line) for line in make_trace(verdict=verdict, evidence=evidence).splitlines()]
+        command = events[-3]["item"]
+        proofs = command["aggregated_output"].splitlines()
+        self.assertEqual(len(proofs), 65)
+
+        def segmented(middle):
+            groups = [dict(command, aggregated_output="\n".join(proofs[start:start + 32]))
+                      for start in range(0, len(proofs), 32)]
+            groups[1].update(middle)
+            emitted = [{"type": "item.completed", "item": item} for item in groups]
+            return b"".join(json.dumps(e).encode() + b"\n" for e in events[:-3] + emitted + events[-2:])
+
+        review_result(segmented({}), binding, "abc", PATCH, evidence)
+        for bad in ({"aggregated_output": "\n".join(proofs[33:64])},
+                    {"aggregated_output": "\n".join(proofs[:32])},
+                    {"exit_code": 1}, {"command": "unrelated"}):
+            with self.subTest(fault=next(iter(bad))), self.assertRaisesRegex(DataError, "lacks exact selected SCES"):
+                review_result(segmented(bad), binding, "abc", PATCH, evidence)
+
     def test_protected_history_is_required_for_a_single_coverage_snapshot(self):
         coverage_diff = (
             b"diff --git a/registry/coverage/snapshots/new.json b/registry/coverage/snapshots/new.json\n"
@@ -1495,6 +1518,7 @@ class ReviewGateTests(unittest.TestCase):
                                       reviewer=reviewer)
             self.assertEqual(trace, b"fixture trace")
             invocation = process.call_args
+            self.assertIn(b"at most 32 proof lines per command", invocation.args[1])
             self.assertEqual(invocation.kwargs["user"], reviewer.uid)
             self.assertEqual(invocation.kwargs["group"], reviewer.gid)
             self.assertEqual(invocation.kwargs["extra_groups"], ())
