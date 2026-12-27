@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 import json
@@ -86,6 +87,9 @@ def read_protection(github, sources, *, rules=None):
         }
     return {
         "ruleset_ids": sorted(identifiers),
+        "merge_queues": [{"ruleset_id": rule.get("ruleset_id"),
+                          "parameters": deepcopy(rule.get("parameters"))}
+                         for rule in rules if rule.get("type") == "merge_queue"],
         "active_rulesets_explicitly_without_bypass": seal,
         "pull_request_required": "pull_request" in types,
         "deletion_blocked": "deletion" in types,
@@ -359,7 +363,7 @@ def preflight(github, *, pull, app_id=None, decision=None, owner_session=False, 
         current = capture_queue_observation(github, snapshot, queue_run, actions_app_id=ACTIONS_APP_ID)
         if current != queue:
             raise SnapshotError("The merge queue candidate or workflow changed during commissioning")
-        # The control summary omits the queue's grouping and size parameters.
+        # Enforce the queue policy independently of the observed control snapshot.
         require_queue_rules(github, app_id, policy=policy)
 
     if trial_ci is not None:

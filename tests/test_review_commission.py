@@ -277,7 +277,7 @@ class CommissionTests(unittest.TestCase):
 
         with (patch("tools.review_commission.capture_queue_observation", return_value={"merge": "d" * 40}),
               patch("tools.review_commission.read_checks", side_effect=change_queue) as checks,
-              self.assertRaisesRegex(DataError, "single-entry merge queue")):
+              self.assertRaisesRegex(SnapshotError, "live branch rules changed")):
             self.inspect(values, queue_run=321, admission="1" * 64)
         checks.assert_called_once()
 

@@ -13,11 +13,12 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .review_authorization import GRANT_PATH
+from .qualification import ISOLATED_QUEUE
 
 
 REPOSITORY = "software-commons/license-index"
 REPOSITORY_ID = 1468281504
-BASE_REF = "main"
+BASE_REF = "trial/queue-stream-427" if ISOLATED_QUEUE else "main"
 MAX_DIFF_BYTES = 8 * 1024 * 1024
 _MAX_API_BYTES = 2 * 1024 * 1024
 _REMOTE_URL = f"https://github.com/{REPOSITORY}.git"

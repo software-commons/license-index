@@ -23,6 +23,11 @@ _RETAINED_CUTOFF = "f1d8a62a9bc1201303b8ceb335fcb17737690802"
 _RETAINED_BASE = "654fbf12327d39c0380b8696a60a60b5d41539a5"
 _LEGACY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
 _LEGACY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+# A separate, root-owned reviewer installation checks the historical queue
+# fixture. No repository file, command argument or environment selects it.
+ISOLATED_QUEUE = Path(__file__).resolve().parent == Path("/opt/software-commons-review/trial-169-r2/tools")
+if ISOLATED_QUEUE:
+    POLICY_REVISION_TAG, POLICY_COMMIT, POLICY_DIGEST = "sces-v1.0", _LEGACY_COMMIT, _LEGACY_DIGEST
 _RETAINED_REPORT = "4a31780d61d8b1d89e2ac5bcd34feaaf4e8831d43f2639083aa0534c0b8b6bf6"
 PROPOSED_PARTS_POLICY = "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
 REPOSITORY = "software-commons/license-index"

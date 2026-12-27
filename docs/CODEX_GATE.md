@@ -148,6 +148,31 @@ History proof, exact base and head checks, protected archive custody and
 independent review still apply. This setting cannot enable production
 issuance. No installation is activated by the repository change.
 
+### Repeating the isolated trial with the proposed reviewer
+
+The root-owned installation at `/opt/software-commons-review/trial-169-r2/tools`
+selects a single historical fixture. Its allowed head is
+[`60306eec`](https://github.com/software-commons/license-index/commit/60306eecfa9bc236825d2a2965642818c3662e84)
+over [`ed766ba4`](https://github.com/software-commons/license-index/commit/ed766ba4da03536fdc186f3d87eb2f1cea9c6824).
+Use the trial setting `bounded-stream-history-v1`, rule 30011200, the
+independent trial check and a separate `audit/trial-169-r2` directory.
+The installation reads the historical SCES 1.0 selection and five jobs
+from that fixture. The separate release staging job remains mandatory
+for main. Reject a different fixture, check, App or production setting.
+
+Compare all installed Python sources, the reader manifest and the public
+policy manifest byte for byte between roles. The v3 policy manifest binds
+the two SCES revisions, SCIRS 2.0, the action review protocol, validator,
+schemas and interpreter. Retain separate deployment hashes because the
+audit directory and capture role differ. A `commissioning_capture` exercises
+the operator, frozen history and evidence proofs on the isolated target.
+Require independent verification of the trial admission and queue receipts,
+stale-target refusal and signed landing before production activation.
+Keep production suspended during the trial. Preserve those receipts after
+retiring the trial branch.
+
+### Production capture
+
 The separate production setting `"production_capture": "bounded-production-history-v1"`
 requires final commissioning on License Index main under ruleset 27875276,
 App 5893334 and installation 185134053. Never combine it with trial settings.
@@ -181,7 +206,11 @@ its new challenge after inspecting the private, active installation and
 both selected repositories in the authenticated administrator interface.
 Use the actual beginning of that observation in UTC seconds. Never
 reuse a response. Require separate observations before review, check
-creation and completion. No token or key belongs in the operator reply.
+creation and completion. After each blocking confirmation, recheck the
+live pull, queue identity where applicable, workflow attempts, jobs,
+queue parameters and authority before dispatch. Reconcile any interrupted
+write against its journal before retrying. No token or key belongs in the
+operator reply.
 The protected provider must validate the returned credential and supply
 its value and verified scope separately. The only allowed repository is
 License Index with metadata read and checks write. Reconcile previous

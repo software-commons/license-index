@@ -1775,7 +1775,11 @@ class ReviewGateTests(unittest.TestCase):
                          "index_sync", "receipt_sync", "response_sync", "suspend_patch", "suspend_post",
                          "suspend_finish", "denied_after_retire", "suspend_before_patch", "second_sync",
                          "terminal_failure", "head_pending", "head_unknown", "head_malformed",
-                         "head_terminal", "head_late", "head_completion", "expiry_pending", "expiry_patch"):
+                         "head_terminal", "head_late", "head_completion", "expiry_pending", "expiry_patch",
+                         "during_create_ci", "during_complete_ci", "during_create_base", "during_complete_base",
+                         "during_create_group", "during_complete_group"):
+                if case.endswith("_group") and not queue:
+                    continue
                 if case.startswith("head_") and not queue:
                     continue
                 if queue and case in ("index", "index_sync"):
@@ -1965,11 +1969,20 @@ class ReviewGateTests(unittest.TestCase):
                             stack.enter_context(patch("tools.review_gate._qualification_bytes", return_value=b"{}"))
                             stack.enter_context(patch("tools.review_gate._operation_target", return_value={"test": True}))
                             stack.enter_context(patch("tools.review_gate._qualified_candidate"))
-                            args.confirm_operation = lambda request: {
+                            def confirm(request):
+                                if fault and fault.startswith("during_" + request["step"] + "_"):
+                                    if fault.endswith("_ci"):
+                                        ci.return_value = {"attempt": 2}
+                                    elif fault.endswith("_group"):
+                                        observe.return_value = dict(observed, observed_run_id=100099)
+                                    else:
+                                        github.get_pull.return_value = replace(SNAPSHOT, base="9" * 40)
+                                return {
                                 "request": request, "app": 5893334, "installation": 185134053, "private": True,
                                 "active": True, "repositories": [1468265981, 1468281504],
                                 "permissions": {"checks": "write", "metadata": "read", "statuses": "write"},
                                 "observed": request["issued"]}
+                            args.confirm_operation = confirm
                         if production and trial != "unauthorized":
                             args.authorized_control_merge = target
                             args.authorization_paths = SimpleNamespace(record=root / "record", grant_state=root / "grant")
@@ -2257,6 +2270,13 @@ class ReviewGateTests(unittest.TestCase):
                                 credential.assert_not_called()
                                 self.assertFalse(list(root.glob("*/revocation-result.json")))
                                 self.assertFalse(list(root.glob("*/issued-check.json")))
+                                return
+                            if fault.startswith("during_"):
+                                with self.assertRaisesRegex(DataError, "CI changed|pull request changed|CI evidence changed"):
+                                    gate.run_serialized(args, github, credential)
+                                self.assertEqual(len(remote), int("complete" in fault))
+                                self.assertTrue(all(row["status"] == "in_progress" for row in remote))
+                                self.assertTrue((root / "write-unresolved.json").exists())
                                 return
                             if fault.startswith("current_"):
                                 with self.assertRaisesRegex(DataError, "current review check"):

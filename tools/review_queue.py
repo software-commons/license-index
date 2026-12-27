@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlencode
 
 from .review_snapshot import BASE_REF, REPOSITORY, PullSnapshot, QueuePull, SnapshotError
+from .qualification import ISOLATED_QUEUE
 
 
 _REPO_PATH = f"/repos/{REPOSITORY}"
@@ -13,7 +14,8 @@ _QUEUE_BRANCH = re.compile(rf"gh-readonly-queue/{re.escape(BASE_REF)}/pr-([1-9][
 _CHECK_RUN_URL = re.compile(rf"https://api\.github\.com{re.escape(_REPO_PATH)}/check-runs/([1-9][0-9]*)")
 _WORKFLOWS = {
     ".github/workflows/domain.yml": (
-        "Domain", ("Registry validation", "Release staging validation", "Tests on macos-15-intel", "Tests on ubuntu-24.04", "Tests on windows-2025"),
+        "Domain", ("Registry validation", *( () if ISOLATED_QUEUE else ("Release staging validation",)),
+                   "Tests on macos-15-intel", "Tests on ubuntu-24.04", "Tests on windows-2025"),
     ),
     ".github/workflows/sces-ci.yml": ("SCES", ("Evidence / SCES validation",)),
 }

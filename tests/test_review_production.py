@@ -10,6 +10,28 @@ from tools.records import DataError, encode
 
 
 class ProductionHandoffTests(TestCase):
+    def test_signed_merge_reconstructs_exact_commit_and_rejects_drift(self):
+        from hashlib import sha1
+        tree, base, head = "a" * 40, "b" * 40, "c" * 40
+        header = f"tree {tree}\nparent {base}\nparent {head}\ncommitter test <test@example.org> 1 +0000"
+        sig = "-----BEGIN PGP SIGNATURE-----\n\nfixture\n-----END PGP SIGNATURE-----\n"
+        raw = (header + "\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n fixture\n"
+               " -----END PGP SIGNATURE-----\n \n\nmerge\n").encode()
+        digest = sha1(f"commit {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
+        v = dict(payload=header + "\n\nmerge\n", signature=sig, verified=True, reason="valid")
+        commit = dict(verification=v, sha=digest, tree=dict(sha=tree), parents=[dict(sha=base), dict(sha=head)])
+        result = gate._signed_target(commit)
+        self.assertEqual(result["commit_utf8"].encode(), raw)
+        self.assertEqual(result["sha256"], sha256(raw).hexdigest())
+        for change in (dict(verified=False), dict(reason="unsigned"), dict(payload="invalid"),
+                       dict(signature=sig.rstrip()), dict(payload=v["payload"] + "x")):
+            with self.subTest(field=list(change)), self.assertRaises(DataError):
+                gate._signed_target(dict(commit, verification={**v, **change}))
+        with self.assertRaises(DataError):
+            gate._signed_target(dict(commit, parents=commit["parents"][::-1]))
+        with self.assertRaises(DataError):
+            gate._signed_target(dict(commit, tree=dict(sha=head)))
+
     def test_production_admission_requires_history_even_without_coverage_edits(self):
         for digest in (None, "", "1" * 63, "x" * 64):
             with self.subTest(digest=digest), self.assertRaisesRegex(DataError, "frozen history"):

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from .records import require
+from .qualification import ISOLATED_QUEUE
 
 
 PHASES = ("trial", "additive", "final")
@@ -29,7 +30,8 @@ class CommissioningPolicy:
 
     def matches(self, observed):
         return (isinstance(observed, ApprovalRule)
-                and (self.phase == "trial" or self.approval.ruleset_id == observed.ruleset_id)
+                and ((self.phase == "trial" and not ISOLATED_QUEUE)
+                     or self.approval.ruleset_id == observed.ruleset_id)
                 and self.approval.code_owner_review is observed.code_owner_review
                 and self.approval.approving_review_count == observed.approving_review_count)
 
@@ -37,6 +39,11 @@ class CommissioningPolicy:
 def commissioning_policy(repository, base_ref, phase, authorized_cutover_ruleset=None):
     require(repository in PRODUCTION and phase in PHASES, "select an explicit commissioning phase")
     ruleset_id, additive_count = PRODUCTION[repository]
+    if ISOLATED_QUEUE:
+        require(phase == "trial" and repository == "software-commons/license-index"
+                and base_ref == "trial/queue-stream-427" and authorized_cutover_ruleset is None,
+                "isolated installation accepts only the commissioned queue")
+        return CommissioningPolicy(phase, ApprovalRule(30011200, False, 0))
     if phase == "trial":
         require(base_ref == "codex-gate-trial" and authorized_cutover_ruleset is None,
                 "trial commissioning requires the pinned trial branch without cutover authorization")

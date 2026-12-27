@@ -6,7 +6,7 @@ import argparse
 from contextlib import ExitStack, suppress
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
-from hashlib import file_digest, sha256
+from hashlib import file_digest, sha1, sha256
 from itertools import chain
 import json
 import os
@@ -41,7 +41,16 @@ from .review_snapshot import (
     token_is_target_only,
 )
 
-CHECK_NAME = "Software Commons / Codex technical review"
+from .qualification import ISOLATED_QUEUE
+
+CHECK_NAME = ("Software Commons / Independent Codex review trial" if ISOLATED_QUEUE
+              else "Software Commons / Codex technical review")
+_CAPTURE_FIELD = "commissioning_capture" if ISOLATED_QUEUE else "production_capture"
+_STREAM_RECEIPT = "trial-stream.json" if ISOLATED_QUEUE else "production-stream.json"
+_TRIAL_STATE = Path("/var/lib/software-commons-review/audit/trial-169-r2")
+_TRIAL_HEAD = "60306eecfa9bc236825d2a2965642818c3662e84"
+_TRIAL_BASE = "ed766ba4da03536fdc186f3d87eb2f1cea9c6824"
+_TRIAL_TREE = "2c57445a94e9f662aef11ce2650b382962106a5b"
 _PASSING_CHECK_CONCLUSIONS = ("success", "neutral", "skipped")
 _NONPASSING_CHECK_CONCLUSIONS = ("failure", "timed_out", "cancelled", "action_required", "stale", "startup_failure")
 ACTIONS_APP_ID = 15368
@@ -92,17 +101,17 @@ PROTECTED_DISABLED_TOOLS = (
     "in_app_browser", "image_generation", "view_image", "multi_agent", "multi_agent_v2", "goals",
 )
 LOCAL_REVIEW_ITEM_TYPES = {"agent_message", "command_execution", "reasoning", "todo_list"}
-PROTECTED_POLICY_ROOT = Path("/opt/software-commons-review/license-review-policy-v2")
+PROTECTED_POLICY_ROOT = Path("/opt/software-commons-review/license-review-policy-v3")
 PROTECTED_HISTORY_ROOT = Path("/opt/software-commons-review/license-review-history-v1")
 MAX_HISTORY_BYTES = 16 * 1024 * 1024
 _TRIAL_CAPTURE = "bounded-stream-v1"
-_PRODUCTION_CAPTURE = "bounded-production-history-v1"
+_PRODUCTION_CAPTURE = "bounded-commissioning-history-v1" if ISOLATED_QUEUE else "bounded-production-history-v1"
 _TRIAL_HISTORY_CAPTURE = "bounded-stream-history-v1"
 # Streamed inspection, rehearsal, or separately configured isolated history trial.
 _MAX_INSPECTION_HISTORY_BYTES = 512 * 1024 * 1024
 REVIEW_HISTORY_NAME = "review-history.zip"
 _COVERAGE_PATCH_PATH = re.compile(rb'^diff --git "?a/registry/coverage/snapshots/', re.MULTILINE)
-PROTECTED_POLICY_MANIFEST_SHA256 = "e84a3f024dbbab0500ed45067138e3ca0379ef0c21a5a7225ba0ef910912212d"
+PROTECTED_POLICY_MANIFEST_SHA256 = "57c916b842def64214f81a39895c6e0a2d6ed8af01ad0f93495e73732f141c4e"
 
 
 def save(path, data):
@@ -129,7 +138,7 @@ def evidence_proofs(inspection_token, files, *, label="sces-proof"):
 
 def _qualification_bytes(state, deployment, expected=None):
     """Open operator evidence against the same independent assessment as the installed build."""
-    marker = state / "production-stream.json"
+    marker = state / _STREAM_RECEIPT
     protected_path(marker, directory=False)
     require(marker.stat().st_size <= 16384, "oversized production receipt")
     raw = marker.read_bytes()
@@ -237,10 +246,40 @@ def _current_grants(github):
     return results
 
 
+def _signed_target(commit):
+    """Bind GitHub's signature observation and the complete temporary Git commit."""
+    verified = commit.get("verification")
+    require(isinstance(verified, dict) and verified.get("verified") is True
+            and verified.get("reason") == "valid", "missing verified GitHub target signature")
+    payload, signature = verified.get("payload"), verified.get("signature")
+    require(isinstance(payload, str) and "\n\n" in payload and isinstance(signature, str)
+            and signature.startswith("-----BEGIN PGP SIGNATURE-----\n")
+            and signature.rstrip("\n").endswith("-----END PGP SIGNATURE-----")
+            and len(signature) + len(payload) <= 32768, "invalid signed Git target material")
+    header, message = payload.split("\n\n", 1)
+    raw = header + "\ngpgsig " + signature.replace("\n", "\n ") + "\n\n" + message
+    data = raw.encode("utf-8")
+    # GitHub uses SHA-1 object names in this repository. Retain a SHA-256 byte digest as well.
+    oid = sha1(f"commit {len(data)}\0".encode("ascii") + data, usedforsecurity=False).hexdigest()
+    require(oid == commit["sha"], "signed bytes differ from the Git target")
+    parents = [p["sha"] for p in commit["parents"]]
+    expected = ["tree " + commit["tree"]["sha"], *("parent " + p for p in parents)]
+    require([line for line in header.split("\n") if line.startswith(("tree ", "parent "))] == expected,
+            "signed parents or tree differ from observation")
+    return {"verified": True, "reason": "valid", "payload": payload, "signature": signature,
+            "commit_utf8": raw, "sha256": sha256(data).hexdigest()}
+
+
 def _operation_target(github, binding):
-    require(binding["number"] == 159 and binding["repository"] == REPOSITORY
-            and binding["repository_id"] == 1468281504 and binding["base_ref"] == "main",
-            "no production grant profile for this target")
+    require(binding["repository"] == REPOSITORY and binding["repository_id"] == 1468281504,
+            "unexpected review repository")
+    if ISOLATED_QUEUE:
+        require(binding["number"] == 169 and binding["base_ref"] == "trial/queue-stream-427"
+                and binding["head"] == _TRIAL_HEAD and binding["base"] == _TRIAL_BASE
+                and binding["tree"] == _TRIAL_TREE, "different isolated commissioning candidate")
+    else:
+        require(binding["number"] == 159 and binding["base_ref"] == "main",
+                "no production grant profile for this target")
     target = {k: binding[k] for k in ("repository", "repository_id", "number", "phase", "base", "head",
                                       "merge", "tree", "diff_sha256", "deployment_sha256",
                                       "admission_ci_sha256", "review_history_sha256", "trial_controls_sha256",
@@ -250,6 +289,7 @@ def _operation_target(github, binding):
             and [p["sha"] for p in commit["parents"]] == [binding["base"], binding["head"]],
             "production Git target changed")
     target["parents"] = [p["sha"] for p in commit["parents"]]
+    target["signed_merge"] = _signed_target(commit)
     target["grants"] = _current_grants(github)
     return target
 
@@ -292,13 +332,16 @@ def _verify_operation(args, github, binding, raw):
 
 
 def _dispatch_confirmation(args, github, binding, confirmation):
-    from time import time
-    # Complete all remote reads before the final local deadlines.
     record = decode(confirmation)
     require(encode(record["target"]) == encode(_operation_target(github, binding)),
             "production authority changed before dispatch")
     require(production_identity(args) == binding["deployment_sha256"], "deployment changed at dispatch")
     _qualification_bytes(args.state_dir, binding["deployment_sha256"], binding["production_qualification_sha256"])
+    _confirmation_deadline(record)
+
+
+def _confirmation_deadline(record):
+    from time import time
     operator = record["operator"]
     require(operator["request"]["issued"] <= operator["observed"] <= time()
             < min(operator["observed"] + 90, operator["request"]["issued"] + 330),
@@ -307,7 +350,7 @@ def _dispatch_confirmation(args, github, binding, confirmation):
 
 def _production_review_documents(state, audit, binding, admission_ci, controls, receipt):
     """Pass exact live observations to the reviewer and compare their archived bytes first."""
-    require(binding.get("production_capture") == _PRODUCTION_CAPTURE and "trial_capture" not in binding
+    require(binding.get(_CAPTURE_FIELD) == _PRODUCTION_CAPTURE and "trial_capture" not in binding
             and receipt is not None, "production delivery needs a captured target")
     documents = {"admission-ci.json": (encode(admission_ci), "admission_ci_sha256"),
                  "trial-controls.json": (encode(controls), "trial_controls_sha256"),
@@ -327,7 +370,7 @@ def _production_review_documents(state, audit, binding, admission_ci, controls, 
 
 def _require_reviewed_observations(token, documents, binding, observed):
     """Demand a disjoint proof for each evidence class without changing the existing proofs."""
-    require(binding.get("production_capture") == _PRODUCTION_CAPTURE and "trial_capture" not in binding
+    require(binding.get(_CAPTURE_FIELD) == _PRODUCTION_CAPTURE and "trial_capture" not in binding
             and documents and set(documents) == {"admission-ci.json", "trial-controls.json", "capture.json",
                                                 "qualification.json", "operation.json"}, "production observations required")
     for key, field in (("admission-ci.json", "admission_ci_sha256"), ("trial-controls.json", "trial_controls_sha256"),
@@ -402,7 +445,7 @@ def review_result(trace, binding, inspection_token, diff, evidence_files=None, *
         if "review_history_sha256" in bound_fields:
             require(history_files and set(evidence_proofs(inspection_token, history_files, label="history-proof")) <= observed,
                     "review trace lacks exact protected history inspection")
-    if "production_capture" in binding or "production_qualification_sha256" in binding:
+    if _CAPTURE_FIELD in binding or "production_qualification_sha256" in binding:
         require({"review_history_sha256", "production_qualification_sha256", "operation_sha256"} <= bound_fields, "commissioning evidence digest missing")
         _require_reviewed_observations(inspection_token, production_files, binding, observed)
     else:
@@ -603,7 +646,10 @@ def launch_review(codex, model, input_dir, schema, audit_dir, *, reviewer=None):
         "Inspect the contents relevant to material technical findings and take account of the entire selected release. "
         "This is technical review only. You have no authority to verify scientific claims or "
         "authorize a release. "
-        "For production_capture require frozen history regardless of changed paths. Verify the full "
+        "For production_capture or commissioning_capture require frozen history regardless of changed paths. "
+        "A commissioning_capture is an isolated test of the installed reviewer on the frozen trial fixture. "
+        "Check its exact scope, prior history and retained workflow. Never confer production authority on a trial. "
+        "Verify the full "
         "release, payload and advisory lineage against its sources, predecessors, policy and deadlines. "
         "Echo production_qualification_sha256 and operation_sha256 in the verdict. Inspect qualification.json "
         "and operation.json against those respective hashes. Use the same inspection_token and file proof "
@@ -613,6 +659,9 @@ def launch_review(codex, model, input_dir, schema, audit_dir, *, reviewer=None):
         "trial_controls_sha256. Produce live-proof 0 over these three names in lexical order. "
         "Inspect each job, check, commit, App, workflow attempt, grant and operator observation. The Git "
         "capture describes inspection only. Compare its tree and patch with the live signed target. "
+        "For operational reviews use operation.json target.signed_merge for the temporary commit "
+        "outside the head history. Check its Git object ID, tree, parents, signed payload, signature "
+        "and authenticated GitHub verification record. Report the limits of offline authentication. "
         "Check the current phase independently. A later queue decision and write receipts cannot exist "
         "at admission. Do not infer scientific approval from technical inspection."
     )
@@ -724,7 +773,7 @@ def create_check(snapshot, app_id, token, decision, publisher, verify_fresh, *, 
         require(admission, "admission index requires an admission check")
         prepare_admission(check_id, decision_digest)
     if (decision.get("binding", {}).get("trial_capture") in (_TRIAL_CAPTURE, _TRIAL_HISTORY_CAPTURE)
-            or "production_capture" in decision.get("binding", {})):
+            or _CAPTURE_FIELD in decision.get("binding", {})):
         verify_fresh(pending=(check_id, decision_digest))
     else:
         verify_fresh()
@@ -811,13 +860,14 @@ _ADMISSION_INDEX_BYTES = 16 * 1024
 
 
 def _admission_scope(pull, binding):
-    if "production_capture" in binding:
-        require("trial_capture" not in binding and binding["production_capture"] == _PRODUCTION_CAPTURE
-                and BASE_REF == "main" and binding["commissioning"]["phase"] == "final",
+    if _CAPTURE_FIELD in binding:
+        require("trial_capture" not in binding and binding[_CAPTURE_FIELD] == _PRODUCTION_CAPTURE
+                and BASE_REF == ("trial/queue-stream-427" if ISOLATED_QUEUE else "main")
+                and binding["commissioning"]["phase"] == ("trial" if ISOLATED_QUEUE else "final"),
                 "invalid production admission capture")
         require(re.fullmatch(r"[0-9a-f]{64}", binding.get("review_history_sha256") or ""),
                 "production admission requires frozen history")
-        capture = {"production_capture": _PRODUCTION_CAPTURE,
+        capture = {_CAPTURE_FIELD: _PRODUCTION_CAPTURE,
                    "deployment_sha256": binding["deployment_sha256"],
                    "protected_paths_sha256": sha256(encode(binding["protected_paths"])).hexdigest(),
                    "protected_paths_count": len(binding["protected_paths"])}
@@ -856,7 +906,7 @@ def _save_trial_admission(audit, pull, decision, app_id, check_id, digest):
                 if k not in ("protected_paths_sha256", "protected_paths_count"))
             and decision["decision"] == "approve" and "rehearsal" not in decision
             and valid_execution(decision["execution"]), "invalid trial admission")
-    if "production_capture" in scope:
+    if _CAPTURE_FIELD in scope:
         require(decision.get("admission_sha256") == _admission_commitment(scope, decision["execution"]),
                 "production admission commitment mismatch")
     (audit / "decision.json").chmod(0o600)
@@ -921,7 +971,7 @@ def _trial_admission(github, state, pull, app_id, binding, admission_ci):
     decision_path = state / record["audit"] / "decision.json"
     protected_path(decision_path, directory=False)
     with decision_path.open("rb") as source:
-        if "production_capture" in binding:
+        if _CAPTURE_FIELD in binding:
             # Canonical encode sorts this field first. Authenticate the bounded
             # prefix and the complete decision using the same file descriptor.
             value = _admission_commitment(record["scope"], record["execution"])
@@ -1086,6 +1136,12 @@ def _run(args, github, captures, *, token_input, publisher):
             "an expected head requires protected queue admission and an exact SHA, plus an expected merge for approval")
     policy = getattr(args, "commissioning_policy", None)
     production_stream = getattr(policy, "stream_production", False) is True and not revoke_only
+    if ISOLATED_QUEUE and args.app_id is not None:
+        require(args.pull == 169 and args.state_dir == _TRIAL_STATE and args.app_id == 5893334,
+                "isolated trial target required")
+        if not revoke_only:
+            _require_issued_stream(policy, args.app_id)
+            production_stream = True  # Exercise the complete guarded writer on the isolated target.
     issued_stream = production_stream or (getattr(policy, "stream_trial", False) is True and not revoke_only)
     if args.app_id is not None and not revoke_only and (
             BASE_REF != "main" or getattr(policy, "phase", None) == "trial"):
@@ -1298,7 +1354,7 @@ def _run(args, github, captures, *, token_input, publisher):
                "protected_paths": controls,
                "protected_control_authorization": {"required": control_required, "authorized_merge": authorized}}
     if production_stream:
-        binding["production_capture"] = _PRODUCTION_CAPTURE
+        binding[_CAPTURE_FIELD] = _PRODUCTION_CAPTURE
         binding["deployment_sha256"] = production_identity(args)
     elif issued_stream:
         binding["trial_capture"] = _TRIAL_HISTORY_CAPTURE if policy.stream_history else _TRIAL_CAPTURE
@@ -1392,7 +1448,7 @@ def _run(args, github, captures, *, token_input, publisher):
     if args.mode == "inspect":
         return {"audit": str(audit), "binding": binding, "status": "inspection-only"}
 
-    def verify_fresh(*, pending=None):
+    def verify_fresh(*, pending=None, dispatch=False):
         if production_stream:
             require(production_identity(args) == binding["deployment_sha256"], "production deployment changed")
             _qualification_bytes(state, binding["deployment_sha256"], binding["production_qualification_sha256"])
@@ -1420,7 +1476,9 @@ def _run(args, github, captures, *, token_input, publisher):
             if stream_rehearsal or issued_stream:
                 require(github.get_pull(pull.number) == pull,
                         "pull request changed during final queue evidence collection")
-        if args.app_id is not None or stream_rehearsal:
+        # The full pre-confirmation check already fetched the immutable objects.
+        # Repeat every mutable observation after the blocking operator exchange.
+        if not dispatch and (args.app_id is not None or stream_rehearsal):
             phase = "merge queue" if observation is not None else "test merge"
             action = "saving rehearsal" if stream_rehearsal else "issuance"
             with TemporaryDirectory(prefix="fresh-git-", dir=state) as directory:
@@ -1537,7 +1595,11 @@ def _run(args, github, captures, *, token_input, publisher):
                 _publication_history(github, snapshot, target, args.app_id, result["decision_sha256"],
                                      keywords.get("check_id"))
             if production_stream:
+                pending = None if check_id is None else (check_id, result["decision_sha256"])
+                verify_fresh(pending=pending, dispatch=True)
                 _dispatch_confirmation(args, github, binding, confirmation)
+                require(github.get_pull(pull.number) == pull, "pull request changed before dispatch")
+                _confirmation_deadline(decode(confirmation))
             require(not _marker_present(state / "issuance-suspended"), "issuance suspended before write")
             verify_deadline()
             return publisher(*values, **keywords)
@@ -1626,15 +1688,16 @@ def production_identity(args):
     """Verify the operator's private deployment receipt at capture and every freshness check."""
     state = args.state_dir
     require(not _marker_present(state / "issuance-suspended"), "issuance suspended")
-    path = state / "production-stream.json"
+    path = state / _STREAM_RECEIPT
     protected_path(path, directory=False)
     require(path.stat().st_size <= 16384, "oversized deployment receipt")
     receipt = decode(path.read_bytes())
-    require(receipt.get("schema") == "license-index-production-stream-v1"
+    schema = "license-index-trial-stream-v1" if ISOLATED_QUEUE else "license-index-production-stream-v1"
+    require(receipt.get("schema") == schema
             and receipt.get("active") is True and receipt.get("private") is True
             and receipt.get("installation") == 185134053 and receipt.get("app") == args.app_id == 5893334
             and receipt.get("repositories") == ["software-commons/language-index", REPOSITORY]
-            and receipt.get("ruleset") == 27875276
+            and receipt.get("ruleset") == (30011200 if ISOLATED_QUEUE else 27875276)
             and re.fullmatch(r"[0-9a-f]{64}", receipt.get("independent_review_sha256", ""))
             and re.fullmatch(r"[0-9a-f]{64}", receipt.get("activation_id", "")),
             "missing protected deployment or private installation confirmation")
@@ -1658,6 +1721,9 @@ def production_identity(args):
 
 
 def _require_issued_stream(policy, app_id):
+    if ISOLATED_QUEUE:
+        require(type(app_id) is int and app_id == 5893334, "unexpected isolated trial App")
+        return _require_stream_trial(policy)
     if not policy.stream_production:
         return _require_stream_trial(policy)
     from . import review_commission, review_queue, review_snapshot
@@ -1677,6 +1743,15 @@ def _require_stream_trial(policy):
     """Only a separately pinned trial deployment can exercise streamed issuance."""
     from . import review_queue, review_snapshot
 
+    if ISOLATED_QUEUE:
+        from . import review_commission
+        require(BASE_REF == review_snapshot.BASE_REF == review_queue.BASE_REF
+                == review_commission.BASE_REF == "trial/queue-stream-427"
+                and CHECK_NAME == review_commission.CHECK_NAME == "Software Commons / Independent Codex review trial"
+                and policy == replace(commissioning_policy(REPOSITORY, BASE_REF, "trial"),
+                                      stream_trial=True, stream_history=True),
+                "isolated queue requires a history-bearing trial policy")
+        return
     require(BASE_REF == review_snapshot.BASE_REF == review_queue.BASE_REF == "codex-gate-trial"
             and CHECK_NAME == "Software Commons / Codex technical review trial"
             and type(policy.stream_history) is bool
@@ -1771,9 +1846,13 @@ def run_serialized(args, github, token_input):
         except BlockingIOError as error:
             raise DataError("another protected review is active for this repository") from error
         if not getattr(args, "revoke_only", False):
-            marker = args.state_dir / "production-stream.json"
+            marker = args.state_dir / _STREAM_RECEIPT
             require(not _marker_present(args.state_dir / "issuance-suspended"), "issuance suspended")
-            if _marker_present(marker) or getattr(getattr(args, "commissioning_policy", None), "stream_production", False):
+            if ISOLATED_QUEUE:
+                require(args.state_dir == _TRIAL_STATE and args.pull == 169, "different trial state")
+                _require_issued_stream(args.commissioning_policy, args.app_id)
+                production_identity(args)
+            elif _marker_present(marker) or getattr(getattr(args, "commissioning_policy", None), "stream_production", False):
                 require(getattr(getattr(args, "commissioning_policy", None), "stream_production", False),
                         "cannot fall back while production stream is commissioned")
                 production_identity(args)
