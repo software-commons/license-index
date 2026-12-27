@@ -25,7 +25,7 @@ _LEGACY_COMMIT = "ab26f278422772f2d9e5d4dd016407d14372a710"
 _LEGACY_DIGEST = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
 # A separate, root-owned reviewer installation checks the historical queue
 # fixture. No repository file, command argument or environment selects it.
-ISOLATED_QUEUE = Path(__file__).resolve().parent == Path("/opt/software-commons-review/trial-170/tools")
+ISOLATED_QUEUE = Path(__file__).resolve().parent == Path("/opt/software-commons-review/trial-170-r2/tools")
 if ISOLATED_QUEUE:
     POLICY_REVISION_TAG, POLICY_COMMIT, POLICY_DIGEST = "sces-v1.0", _LEGACY_COMMIT, _LEGACY_DIGEST
 _RETAINED_REPORT = "4a31780d61d8b1d89e2ac5bcd34feaaf4e8831d43f2639083aa0534c0b8b6bf6"

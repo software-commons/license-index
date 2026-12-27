@@ -47,7 +47,7 @@ CHECK_NAME = ("Software Commons / Independent Codex review trial" if ISOLATED_QU
               else "Software Commons / Codex technical review")
 _CAPTURE_FIELD = "commissioning_capture" if ISOLATED_QUEUE else "production_capture"
 _STREAM_RECEIPT = "trial-stream.json" if ISOLATED_QUEUE else "production-stream.json"
-_TRIAL_STATE = Path("/var/lib/software-commons-review/audit/trial-170")
+_TRIAL_STATE = Path("/var/lib/software-commons-review/audit/trial-170-r2")
 _TRIAL_HEAD = "be1ccccd77a163dbb3daec0000793ca2929f3762"
 _TRIAL_BASE = "c0d7e62a206c8e6a90933d01c0b5aa06cfa393af"
 _TRIAL_TREE = "5be1571afa21ae6c25fba9ab6215020f14a3c2d6"
