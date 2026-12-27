@@ -16,6 +16,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipIf(Draft202012Validator is None, "jsonschema is not installed")
 class RegistryUniquenessTests(unittest.TestCase):
+    def test_catalog_cannot_replace_validator_schemas(self):
+        from types import SimpleNamespace
+        from tools import schema_check
+        catalog = SimpleNamespace(root=Path("untrusted"))
+        reads = []
+
+        def read(path):
+            if "schemas" not in path.parts:
+                raise StopIteration
+            reads.append(path)
+            return {}
+
+        with patch.object(schema_check, "read", side_effect=read), self.assertRaises(StopIteration):
+            schema_check.main([], catalog=catalog)
+        expected = set(schema_check._GENERATED_SCHEMAS.values()) | {"registry-v1.schema.json"}
+        self.assertEqual(set(reads), {ROOT / "schemas/domain" / name for name in expected})
+
     def test_all_fields_and_json_comparison_semantics(self):
         from tools.schema_check import _RegistryValidator
 

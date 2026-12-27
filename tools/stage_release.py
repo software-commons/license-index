@@ -159,6 +159,7 @@ def collect(catalog, policy, base, *, checked=None):
     metadata = {key: report[key] for key in REPORT_FIELDS}
     metadata.update({
         "status": REQUEST_STATUS,
+        "evidence_deadline": deadline.astimezone(timezone.utc).isoformat(),
         "publication_candidate_commit": publication_commit,
         "history_base_commit": base,
         "policy_commit": POLICY_COMMIT,

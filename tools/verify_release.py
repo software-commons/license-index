@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -22,7 +22,7 @@ from .stage_release import (
     checksum_listing, valid_archive_name, valid_archive_size,
 )
 
-REQUEST_FIELDS = {*REPORT_FIELDS, "archive", "assets", "status", "history_base_commit",
+REQUEST_FIELDS = {*REPORT_FIELDS, "evidence_deadline", "archive", "assets", "status", "history_base_commit",
                   "publication_candidate_commit", "policy_commit"}
 AUTHORIZATION_FIELDS = {"version", "decision", "repository", "principal", "approved_at", "request_sha256",
                         "publication_commit", "tag", "notes", "data_license", "scope"}
@@ -56,6 +56,7 @@ def load_request(raw, expected_digest):
                     ("publication_candidate_commit", "source_commit", "history_base_commit"))
             and request["history_base_commit"] != request["publication_candidate_commit"],
             "invalid staging request identity or policy pin")
+    parse_utc_timestamp(request["evidence_deadline"], "evidence deadline")
     archive = descriptor(request["archive"], "name")
     require(valid_archive_name(archive["name"]), "staged archive must have a GitHub-safe ZIP filename")
     require(valid_archive_size(archive["bytes"]), "staged archive exceeds the GitHub attachment size limit")
@@ -158,7 +159,10 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
             tag = decision["tag"]
             notes_digest = sha256(encode(decision["notes"])).hexdigest()
     request, assets = load_request(raw_request, request_digest)
+    deadline = parse_utc_timestamp(request["evidence_deadline"], "evidence deadline")
     if decision is not None:
+        approved = parse_utc_timestamp(decision["approved_at"], "authorization")
+        require(approved <= deadline, "authorization after evidence deadline")
         require(decision["publication_commit"] == request["publication_candidate_commit"],
                 "publication commit differs from the owner authorization")
     require((archive_path is None) != (tag is None), "select either a local ZIP or a published tag")
@@ -168,9 +172,9 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         require(match(HEX_256, notes_digest), "supply the independently recorded release title and body SHA-256")
         content, public = fetch_public_archive(GitHub(), tag, request["publication_candidate_commit"],
                                                archive, notes_sha256=notes_digest)
+        published = parse_utc_timestamp(public.get("published_at"), "GitHub publication")
+        require(published <= deadline, "publication after evidence deadline")
         if decision is not None:
-            published = parse_utc_timestamp(public.get("published_at"), "GitHub publication")
-            approved = parse_utc_timestamp(decision["approved_at"], "authorization")
             require(published >= approved, "GitHub release was published before the recorded owner approval")
     else:
         require(notes_digest is None and archive_path.is_file(), "supply a local regular ZIP file")
@@ -197,6 +201,8 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         result["authorization_record"] = {"sha256": authorization_digest, "principal": decision["principal"],
                                           "approved_at": decision["approved_at"], "tag": decision["tag"],
                                           "data_license": decision["data_license"], "scope": decision["scope"]}
+    if archive_path is not None and decision is not None:
+        require(datetime.now(timezone.utc) <= deadline, "authorization expired at evidence deadline")
     return result
 
 

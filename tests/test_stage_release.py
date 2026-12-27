@@ -353,6 +353,7 @@ class ReleaseStageTests(unittest.TestCase):
         self.assertEqual(request["status"], "awaiting-separate-release-authorization")
         self.assertEqual(request["publication_candidate_commit"], self.commit)
         self.assertEqual(request["history_base_commit"], self.base)
+        self.assertEqual(request["evidence_deadline"], self.deadline.isoformat())
         self.assertEqual(request["source_commit"], "a" * 40)
         self.assertEqual(request["archive"]["sha256"], sha256(self.output.read_bytes()).hexdigest())
         with ZipFile(self.output) as bundle:

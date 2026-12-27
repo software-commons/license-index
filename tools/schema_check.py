@@ -10,7 +10,7 @@ from .distribution import (COVERAGE, SNAPSHOTS, _generation_package_from_frozen_
                            discovery_export,
                            licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, qualified_lookup)
 from .qualification import qualified
-from .records import Catalog, DataError, ROOT, decode, local_path, read
+from .records import Catalog, DataError, ROOT, SCHEMA_ROOT, decode, local_path, read
 
 
 def _reference_identity(row):
@@ -71,10 +71,10 @@ def _validate_local(schema, instance):
     ).validate(instance)
 
 
-def validate_generated_package(package, root):
+def validate_generated_package(package, root=None):
     """Check every versioned JSON member against its published domain schema."""
     for member, filename in _GENERATED_SCHEMAS.items():
-        schema = read(root / "schemas/domain" / filename)
+        schema = read(SCHEMA_ROOT / "schemas/domain" / filename)
         _validate_local(schema, package[member])
     from .generated_schema import validate_package_consistency
     validate_package_consistency(package)
@@ -88,8 +88,8 @@ def main(argv=None, *, checked=None, catalog=None):
 
     root = catalog.root if catalog is not None else ROOT
     for filename in _GENERATED_SCHEMAS.values():
-        Draft202012Validator.check_schema(read(root / "schemas/domain" / filename))
-    schema = read(root / "schemas/domain/registry-v1.schema.json")
+        Draft202012Validator.check_schema(read(SCHEMA_ROOT / "schemas/domain" / filename))
+    schema = read(SCHEMA_ROOT / "schemas/domain/registry-v1.schema.json")
     Draft202012Validator.check_schema(schema)
     catalog = catalog if catalog is not None else Catalog(root)
     snapshots = [read(root / COVERAGE), *(read(path) for path in sorted((root / SNAPSHOTS).rglob("*.json")))]
@@ -125,11 +125,11 @@ def main(argv=None, *, checked=None, catalog=None):
                     ("licensing/qualified-snapshot-v1.json", "licensing-snapshot-v1.schema.json"),
                     ("licensing/qualified-snapshot-manifest-v1.json",
                      "licensing-snapshot-manifest-v1.schema.json")):
-                output_schema = read(root / "schemas/domain" / schema_name)
+                output_schema = read(SCHEMA_ROOT / "schemas/domain" / schema_name)
                 _validate_local(output_schema, decode(artifacts[name]))
             package = _generation_package_from_frozen_catalog(
                 exported, report, claims, catalog_bytes)
-            validate_generated_package(package, root)
+            validate_generated_package(package)
 
     for name, rows in groups.items():
         entry_schema = {**schema, "$ref": f"#/$defs/{name}"}

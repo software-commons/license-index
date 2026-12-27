@@ -36,6 +36,7 @@ class VerifyReleaseTests(unittest.TestCase):
             "policy_sha256": POLICY_DIGEST, "selection_sha256": "f" * 64,
             "publication_candidate_commit": "b" * 40, "history_base_commit": "c" * 40,
             "policy_commit": POLICY_COMMIT, "status": REQUEST_STATUS,
+            "evidence_deadline": "2099-01-01T00:00:00Z",
         }
         claim = {"kind": "claim", "id": "fixture", "revision": 1}
         serialize = _canonical if POLICY_DIGEST == PROPOSED_PARTS_POLICY else encode
@@ -178,7 +179,8 @@ class VerifyReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "title and body SHA-256"):
             verify(raw, digest, tag="v1.0.0")
         notes = "d" * 64
-        result = {"release_url": "https://github.com/software-commons/license-index/releases/tag/v1.0.0"}
+        result = {"published_at": "2026-11-23T08:00:00Z",
+                  "release_url": "https://github.com/software-commons/license-index/releases/tag/v1.0.0"}
         with patch("tools.verify_release.fetch_public_archive",
                    return_value=(self.zip_path.read_bytes(), result)) as fetch:
             output = verify(raw, digest, tag="v1.0.0", notes_digest=notes)
@@ -205,6 +207,27 @@ class VerifyReleaseTests(unittest.TestCase):
         self.assertEqual(public["authorization_record"], offline["authorization_record"])
         self.assertEqual(fetch.call_args.args[1:3], (decision["tag"], decision["publication_commit"]))
         self.assertEqual(fetch.call_args.kwargs["notes_sha256"], describe(encode(decision["notes"]))["sha256"])
+
+    def test_deadline_binds_approval_and_publication(self):
+        self.request["evidence_deadline"] = "2026-11-23T08:00:00Z"
+        raw = self.pack()
+        decision = self.authorization(raw)
+        receipt = encode(decision)
+        auth = dict(authorization=receipt, authorization_digest=describe(receipt)["sha256"])
+        with self.assertRaisesRegex(DataError, "authorization expired"):
+            verify(raw, archive_path=self.zip_path, **auth)
+        late = "2026-11-23T08:00:01Z"
+        other = encode(dict(decision, approved_at=late))
+        with self.assertRaisesRegex(DataError, "authorization after"):
+            verify(raw, authorization=other, authorization_digest=describe(other)["sha256"])
+        public = {"published_at": decision["approved_at"]}
+        with patch("tools.verify_release.fetch_public_archive", return_value=(self.zip_path.read_bytes(), public)):
+            verify(raw, **auth)
+            public["published_at"] = late
+            with self.assertRaisesRegex(DataError, "publication after"):
+                verify(raw, **auth)
+            with self.assertRaisesRegex(DataError, "publication after"):
+                verify(raw, describe(raw)["sha256"], tag="v1.0.0", notes_digest="d" * 64)
 
     def test_public_release_cannot_precede_its_recorded_approval(self):
         raw = self.pack()
