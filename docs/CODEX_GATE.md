@@ -148,14 +148,25 @@ History proof, exact base and head checks, protected archive custody and
 independent review still apply. This setting cannot enable production
 issuance. No installation is activated by the repository change.
 
+### Verifying large evidence selections
+
+For up to 16,384 selected files, retain the individual SCES proof lines.
+Above this limit, hash the same ordered lines with SHA-256, including one
+ASCII LF after each line. Emit `sces-root-v1 FILECOUNT BATCHCOUNT HEXDIGEST`
+with single spaces, decimal counts and lowercase hex. The issuer rebuilds
+every nonce-bound batch from the exact bytes and checks the entire line
+against output from a successful inspection command. Policy, history,
+operation and qualification proofs remain separate. This verifies input
+coverage. The reviewer must also evaluate the content and release lineage.
+
 ### Repeating the isolated trial with the proposed reviewer
 
-The root-owned installation at `/opt/software-commons-review/trial-169-r2/tools`
+The root-owned installation at `/opt/software-commons-review/trial-170/tools`
 selects a single historical fixture. Its allowed head is
-[`60306eec`](https://github.com/software-commons/license-index/commit/60306eecfa9bc236825d2a2965642818c3662e84)
-over [`ed766ba4`](https://github.com/software-commons/license-index/commit/ed766ba4da03536fdc186f3d87eb2f1cea9c6824).
+[`be1ccccd`](https://github.com/software-commons/license-index/commit/be1ccccd77a163dbb3daec0000793ca2929f3762)
+over [`c0d7e62a`](https://github.com/software-commons/license-index/commit/c0d7e62a206c8e6a90933d01c0b5aa06cfa393af).
 Use the trial setting `bounded-stream-history-v1`, rule 30011200, the
-independent trial check and a separate `audit/trial-169-r2` directory.
+independent trial check and a separate `audit/trial-170` directory.
 The installation reads the historical SCES 1.0 selection and five jobs
 from that fixture. The separate release staging job remains mandatory
 for main. Reject a different fixture, check, App or production setting.

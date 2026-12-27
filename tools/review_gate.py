@@ -47,10 +47,10 @@ CHECK_NAME = ("Software Commons / Independent Codex review trial" if ISOLATED_QU
               else "Software Commons / Codex technical review")
 _CAPTURE_FIELD = "commissioning_capture" if ISOLATED_QUEUE else "production_capture"
 _STREAM_RECEIPT = "trial-stream.json" if ISOLATED_QUEUE else "production-stream.json"
-_TRIAL_STATE = Path("/var/lib/software-commons-review/audit/trial-169-r2")
-_TRIAL_HEAD = "60306eecfa9bc236825d2a2965642818c3662e84"
-_TRIAL_BASE = "ed766ba4da03536fdc186f3d87eb2f1cea9c6824"
-_TRIAL_TREE = "2c57445a94e9f662aef11ce2650b382962106a5b"
+_TRIAL_STATE = Path("/var/lib/software-commons-review/audit/trial-170")
+_TRIAL_HEAD = "be1ccccd77a163dbb3daec0000793ca2929f3762"
+_TRIAL_BASE = "c0d7e62a206c8e6a90933d01c0b5aa06cfa393af"
+_TRIAL_TREE = "5be1571afa21ae6c25fba9ab6215020f14a3c2d6"
 _PASSING_CHECK_CONCLUSIONS = ("success", "neutral", "skipped")
 _NONPASSING_CHECK_CONCLUSIONS = ("failure", "timed_out", "cancelled", "action_required", "stale", "startup_failure")
 ACTIONS_APP_ID = 15368
@@ -134,6 +134,22 @@ def evidence_proofs(inspection_token, files, *, label="sces-proof"):
         batch = names[start:start + EVIDENCE_PROOF_BATCH]
         entries = "".join(f"{name} {payload_digest(files[name], token)}\n" for name in batch)
         yield f"{label} {start // EVIDENCE_PROOF_BATCH} {sha256(entries.encode('ascii')).hexdigest()}"
+
+
+DIRECT_PROOF_LIMIT = 16384
+
+
+def selected_proofs(token, files):
+    """Keep the full ordered nonce-bound transcript verifiable in bounded output."""
+    batches = evidence_proofs(token, files)
+    if len(files) <= DIRECT_PROOF_LIMIT:
+        yield from batches
+        return
+    digest = sha256()
+    count = 0
+    for count, line in enumerate(batches, 1):
+        digest.update((line + "\n").encode("ascii"))
+    yield f"sces-root-v1 {len(files)} {count} {digest.hexdigest()}"
 
 
 def _qualification_bytes(state, deployment, expected=None):
@@ -274,7 +290,7 @@ def _operation_target(github, binding):
     require(binding["repository"] == REPOSITORY and binding["repository_id"] == 1468281504,
             "unexpected review repository")
     if ISOLATED_QUEUE:
-        require(binding["number"] == 169 and binding["base_ref"] == "trial/queue-stream-427"
+        require(binding["number"] == 170 and binding["base_ref"] == "trial/queue-stream-427"
                 and binding["head"] == _TRIAL_HEAD and binding["base"] == _TRIAL_BASE
                 and binding["tree"] == _TRIAL_TREE, "different isolated commissioning candidate")
     else:
@@ -437,7 +453,7 @@ def review_result(trace, binding, inspection_token, diff, evidence_files=None, *
         observed = {line for item in commands if "review-input.json" in item.get("command", "")
                     for line in item.get("aggregated_output", "").splitlines()}
         if "sces_evidence_sha256" in bound_fields:
-            require(evidence_files and set(evidence_proofs(inspection_token, evidence_files)) <= observed,
+            require(evidence_files and set(selected_proofs(inspection_token, evidence_files)) <= observed,
                     "review trace lacks exact selected SCES evidence inspection")
         if "review_policy_sha256" in bound_fields:
             require(policy_files and set(evidence_proofs(inspection_token, policy_files, label="policy-proof")) <= observed,
@@ -588,6 +604,7 @@ def launch_review(codex, model, input_dir, schema, audit_dir, *, reviewer=None):
             "--strict-config", "--ephemeral",
             *(flag for feature in PROTECTED_DISABLED_TOOLS for flag in ("--disable", feature)),
             "-c", "tools.experimental_request_user_input.enabled=false",
+            "-c", 'model_reasoning_effort="xhigh"',
             "-c", f"model_catalog_json={json.dumps(str(PROTECTED_MODEL_CATALOG))}",
             "-c", 'default_permissions="review-inputs"',
             "-c", permissions,
@@ -637,8 +654,13 @@ def launch_review(codex, model, input_dir, schema, audit_dir, *, reviewer=None):
         "that mention review-input.json, read every mapped local file. Sort their local filenames in ascending "
         f"order and group them in consecutive batches of {EVIDENCE_PROOF_BATCH}. For each file build the ASCII "
         "line FILE_NAME, one space, lowercase SHA-256 of the ASCII inspection_token concatenated with all its "
-        "bytes, then a newline. For every batch print sces-proof, one space, the zero-based batch index, one "
+        "bytes, then a newline. For every batch construct sces-proof, one space, the zero-based batch index, one "
         "space, and the lowercase SHA-256 of the batch's concatenated ASCII lines in that order. "
+        f"For more than {DIRECT_PROOF_LIMIT} SCES files use one successful command mentioning review-input.json. "
+        "Read every file, append LF to each sces-proof line and feed all lines in ascending batch order "
+        "into one SHA-256. Print only sces-root-v1 FILECOUNT BATCHCOUNT HEXDIGEST with single spaces, "
+        "decimal counts and lowercase hex. Do not print individual SCES lines in this case. "
+        "For smaller selections and all other proof types print individual lines. "
         "Long command outputs can be truncated even on success. Print at most 32 proof lines per command. "
         "Use separate successful commands mentioning review-input.json for consecutive ranges. Keep the "
         "original sorted file order and global batch numbers within each proof type. Check for omitted "
@@ -1137,7 +1159,7 @@ def _run(args, github, captures, *, token_input, publisher):
     policy = getattr(args, "commissioning_policy", None)
     production_stream = getattr(policy, "stream_production", False) is True and not revoke_only
     if ISOLATED_QUEUE and args.app_id is not None:
-        require(args.pull == 169 and args.state_dir == _TRIAL_STATE and args.app_id == 5893334,
+        require(args.pull == 170 and args.state_dir == _TRIAL_STATE and args.app_id == 5893334,
                 "isolated trial target required")
         if not revoke_only:
             _require_issued_stream(policy, args.app_id)
@@ -1849,7 +1871,7 @@ def run_serialized(args, github, token_input):
             marker = args.state_dir / _STREAM_RECEIPT
             require(not _marker_present(args.state_dir / "issuance-suspended"), "issuance suspended")
             if ISOLATED_QUEUE:
-                require(args.state_dir == _TRIAL_STATE and args.pull == 169, "different trial state")
+                require(args.state_dir == _TRIAL_STATE and args.pull == 170, "different trial state")
                 _require_issued_stream(args.commissioning_policy, args.app_id)
                 production_identity(args)
             elif _marker_present(marker) or getattr(getattr(args, "commissioning_policy", None), "stream_production", False):

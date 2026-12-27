@@ -629,6 +629,36 @@ class ReviewGateTests(unittest.TestCase):
             with self.subTest(fault=next(iter(bad))), self.assertRaisesRegex(DataError, "lacks exact selected SCES"):
                 review_result(segmented(bad), binding, "abc", PATCH, evidence)
 
+    def test_large_selection_requires_every_ordered_nonce_bound_batch(self):
+        binding = {**BINDING, "sces_evidence_sha256": "e" * 64}
+        evidence = {f"sces-{i:05}.data": str(i).encode() for i in reversed(range(16385))}
+        verdict = {"sces_evidence_sha256": binding["sces_evidence_sha256"]}
+        events = [json.loads(line) for line in make_trace(verdict=verdict, evidence=evidence).splitlines()]
+        command = events[-3]["item"]
+        lines = command["aggregated_output"].splitlines()
+        self.assertEqual(len(lines), 129)
+
+        def root(rows):
+            digest = sha256(("\n".join(rows) + "\n").encode("ascii")).hexdigest()
+            return f"sces-root-v1 16385 129 {digest}"
+
+        def verify(output, token="abc", code=0):
+            command.update(aggregated_output=output, exit_code=code)
+            trace = b"".join(json.dumps(event).encode() + b"\n" for event in events)
+            review_result(trace, binding, token, PATCH, evidence)
+
+        good = root(lines)
+        verify(good)
+        for bad in (good[:-1], good.replace(" 129 ", " 128 "), good.replace(" 16385 ", " 16384 "),
+                    root(lines[:-1]), root(lines[::-1]), root(lines[:-1] + lines[:1]), "\n".join(lines)):
+            with self.subTest(output=bad[:85]), self.assertRaisesRegex(DataError, "lacks exact selected SCES"):
+                verify(bad)
+        with self.assertRaisesRegex(DataError, "lacks exact selected SCES"):
+            verify(good, code=1)
+        evidence["sces-16384.data"] += b"x"
+        with self.assertRaisesRegex(DataError, "lacks exact selected SCES"):
+            verify(good)
+
     def test_protected_history_is_required_for_a_single_coverage_snapshot(self):
         coverage_diff = (
             b"diff --git a/registry/coverage/snapshots/new.json b/registry/coverage/snapshots/new.json\n"
@@ -1531,6 +1561,8 @@ class ReviewGateTests(unittest.TestCase):
                             "multi_agent", "multi_agent_v2", "goals"}:
                 self.assertIn(("--disable", feature), zip(invocation.args[0], invocation.args[0][1:]))
             self.assertIn("tools.experimental_request_user_input.enabled=false", invocation.args[0])
+            self.assertIn('model_reasoning_effort="xhigh"', invocation.args[0])
+            self.assertIn(b"sces-root-v1 FILECOUNT BATCHCOUNT HEXDIGEST", invocation.args[1])
             self.assertIn(f"model_catalog_json={json.dumps(str(catalog))}", invocation.args[0])
             self.assertIn('default_permissions="review-inputs"', invocation.args[0])
             profile, = [arg for arg in invocation.args[0] if arg.startswith("permissions.review-inputs=")]
