@@ -604,6 +604,50 @@ def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_sin
     return rows
 
 
+def _verified_archived_claims(report, raw):
+    """Replay the pinned greedy split without allocating a second copy of each part."""
+    artifacts = report.get("artifacts")
+    require(report.get("policy_sha256") == POLICY_DIGEST and isinstance(artifacts, list),
+            "active report differs from the policy pin")
+    paths = _pinned_claim_paths(report["release"], len(artifacts))
+    rows = decode(raw)
+    refs = report.get("claims")
+    require(isinstance(rows, list) and rows and isinstance(refs, list) and len(rows) == len(refs),
+            "SCES claim identity mismatch")
+
+    def finish(index, checksum):
+        checksum.update(b"]\n")
+        require(index < len(paths) and artifacts[index] == {
+            "path": paths[index], "sha256": checksum.hexdigest()},
+            "SCES claims artifact digest mismatch")
+
+    part, size, checksum = 0, 3, sha256(b"[")  # Include both brackets and final LF.
+    last = ""
+    for row, ref in zip(rows, refs, strict=True):
+        require(isinstance(row, dict) and row.keys() == {"claim", "dependencies"}
+                and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
+                "invalid SCES claim payload")
+        claim = row["claim"]
+        require(claim.get("kind") == "claim" and _matches(_KEY, claim.get("id"))
+                and last < claim["id"] and type(claim.get("revision")) is int and claim["revision"] > 0
+                and _canonical({k: claim[k] for k in ("kind", "id", "revision")}) == _canonical(ref),
+                "SCES claim identity mismatch")
+        last = claim["id"]
+        item = _canonical(row)[:-1]
+        require(len(item) + 3 <= _CLAIM_PART_BYTES, "oversized SCES claim")
+        if size + (size > 3) + len(item) > _CLAIM_PART_BYTES:
+            finish(part, checksum)
+            part, size, checksum = part + 1, 3, sha256(b"[")
+        if size > 3:
+            checksum.update(b",")
+            size += 1
+        checksum.update(item)
+        size += len(item)
+    finish(part, checksum)
+    require(part + 1 == len(paths), "incomplete SCES claim descriptors")
+    return rows
+
+
 def _read_pinned_claims(report, read_blob):
     require(report.get("policy_sha256") == POLICY_DIGEST and isinstance(report.get("artifacts"), list),
             "active report differs from the policy pin")

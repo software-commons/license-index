@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from commons_engine import Engine, digest, encode, package_bytes, parse
-from tools import product
+from tools import product, qualification
 from tools.records import DataError
 from tools.vocabulary import PROFILE, load_policy
 
@@ -27,6 +27,11 @@ def example():
     for position, target in ((3, ref("fixture-explicit")), (2, ref("outside", 7))):
         claims[position]["dependencies"].append(
             {"claim": claims[position]["claim"], "relation": "premise", "basis": target})
+    claims.sort(key=lambda row: row["claim"]["id"])
+    report["claims"] = [row["claim"] for row in claims]
+    report["policy_sha256"] = qualification.POLICY_DIGEST
+    report["artifacts"] = [{"path": "sces/releases/test/claims.json",
+                            "sha256": digest(qualification._canonical(claims))}]
     claims_bytes = encode(claims)
     identity = {"kind": "license", "name": "Test observation", "state": "active", "id": "example"}
     row = {**identity, "aliases": [], "crosswalks": [], "relations": [],
@@ -64,6 +69,38 @@ class ProjectionTests(unittest.TestCase):
         if active:
             report = root / "sces/releases" / active["release"] / "qualification.json"
             self.assertIn("--report-sha256 " + digest(report.read_bytes()), workflow)
+
+    def test_rehashed_claim_text_must_match_fixed_report(self):
+        files = example()
+        doc = product.projection(files)
+        claims = parse(files[product.ARCHIVED_CLAIMS])
+        claims[0]["claim"]["text"] = "substituted"
+        files[product.ARCHIVED_CLAIMS] = encode(claims)
+        manifest = parse(files[product.ARCHIVED_MANIFEST])
+        manifest["selected_claims_sha256"] = digest(files[product.ARCHIVED_CLAIMS])
+        files[product.ARCHIVED_MANIFEST] = encode(manifest)
+        doc["attachments"] = {name: digest(data) for name, data in files.items()}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "changed.zip"
+            path.write_bytes(package_bytes(doc, files))
+            with self.assertRaisesRegex(DataError, "SCES claims artifact digest mismatch"):
+                product.open_product(path)
+
+    def test_pinned_parts_bind_order_names_and_contents(self):
+        files = example()
+        report = parse(files[product.REPORT])
+        claims = parse(files[product.ARCHIVED_CLAIMS])
+        parts = [qualification._canonical(group) for group in (claims[:2], claims[2:])]
+        artifacts = [{"path": f"sces/releases/test/claims-{n:04d}.json", "sha256": digest(data)}
+                     for n, data in enumerate(parts, 1)]
+        with patch.object(qualification, "_CLAIM_PART_BYTES", max(map(len, parts))):
+            files[product.REPORT] = encode(dict(report, artifacts=artifacts))
+            product.projection(files)
+            for changed in (artifacts[::-1], artifacts[:1], [artifacts[0], dict(artifacts[1], path="other")],
+                            [artifacts[0], dict(artifacts[1], sha256="0" * 64)]):
+                files[product.REPORT] = encode(dict(report, artifacts=changed))
+                with self.assertRaises(DataError):
+                    product.projection(files)
 
     def test_evidence_and_three_distinct_states(self):
         members = example()

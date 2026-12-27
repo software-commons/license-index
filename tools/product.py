@@ -14,7 +14,7 @@ from .knowledge import (
     ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, finding_claims, load_knowledge,
 )
 from .licensing_framework import ATTRIBUTE_STATES, _exact_claim_ref
-from .qualification import _exact_file
+from .qualification import _exact_file, _verified_archived_claims
 from .records import Catalog, DataError, SCHEMA_ROOT, decode, require
 from .vocabulary import PROFILE, PROFILE_SHA256
 
@@ -56,11 +56,11 @@ def _selected(ref, ledger):
     return key
 
 
-def _premises(raw, ledger):
+def _premises(rows, ledger):
     """Bind each term to its selected prerequisites and keep external cutoffs visible."""
     graph = {}
     expected = {key for key, item in ledger.items() if item["status"] == "supported"}
-    for row in decode(raw):
+    for row in rows:
         claim = row["claim"]
         owner = {field: claim[field] for field in ("kind", "id", "revision")}
         key = _selected(owner, ledger)
@@ -174,7 +174,7 @@ def _projection(members):
             and snapshot["source_commit"] == manifest["source_commit"] == report["source_commit"]
             and snapshot["qualification"] == "selected-sces",
             "the snapshot, identities and selection do not match")
-    premises = _premises(members[ARCHIVED_CLAIMS], ledger)
+    premises = _premises(_verified_archived_claims(report, members[ARCHIVED_CLAIMS]), ledger)
     require(digest(members[PROFILE_NAME]) == PROFILE_SHA256, "unexpected domain interpretation profile")
     rules = parse(members[RULES_NAME])
     fields = sorted(definition["id"] for definition in snapshot["definitions"])
