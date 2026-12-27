@@ -18,3 +18,20 @@ separately, including the historical coverage archive and selected claims.
 ## Incident wrapper qualification
 
 This isolated change exercises admission and final queue review for the PR 159 incident wrapper. A successful trial grants no production or publication authority.
+
+## Withdrawal and reactivation
+
+Bind both trial reviews to the exact installed reader revision. Preserve
+the trial registry, pinned policy and release chain. Check that movement
+of the pull request or queue target invalidates review before issuance.
+
+Exercise the same reader against separate full-size fixtures for a complete
+withdrawal and a linked successor. Verify the retained multipart report,
+advisories, empty selection and exact predecessor link. Refuse missing or
+changed parts, an incorrect predecessor, expired evidence and stale approval.
+Record the fixture identities, complete delivery proofs and decisions
+separately from the live trial. Neither fixture is a live release.
+
+Require independent assessment of the differences between the trial and
+production before activation. Keep the previous verified revision and
+preserve all earlier decisions.
