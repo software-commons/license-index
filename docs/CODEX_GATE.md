@@ -166,6 +166,41 @@ and run ID for the second observation. A matching observation cannot establish
 live enforcement. Confirm private visibility and the exact selected repositories
 in the administrator interface when GitHub omits visibility.
 
+Both production phases require the complete frozen history archive even
+when the patch changes no coverage snapshots. An absent history digest
+cannot bind admission to the queue. Retain the checked job and check-run
+IDs, conclusions, App, suite, commit and workflow attempt for each job.
+The inspection capture alone has no authority. Compare its candidate,
+parents and tree against GitHub and the authenticated control record.
+
+The independent assessment binds the exact commissioning record through
+`qualification_sha256`. Store those bytes as `qualification-<digest>.json`
+under the protected audit root. Before launching the reviewer, the
+protected parent must supply a `confirm_operation` callable. Only answer
+its new challenge after inspecting the private, active installation and
+both selected repositories in the authenticated administrator interface.
+Use the actual beginning of that observation in UTC seconds. Never
+reuse a response. Require separate observations before review, check
+creation and completion. No token or key belongs in the operator reply.
+The protected provider must validate the returned credential and supply
+its value and verified scope separately. The only allowed repository is
+License Index with metadata read and checks write. Reconcile previous
+production checks in a separate operation before requesting admission.
+Bind the assessment deadline, installation and target in the commissioning
+record. Require both the original test merge and the exact protected
+selection, patch, frozen history and handoff in both phases.
+This profile is restricted to the two signed grants for PR 159.
+New grants require their own independent review.
+
+The isolated reviewer receives `admission-ci.json`, `capture.json`,
+`trial-controls.json`, `qualification.json` and `operation.json` in
+addition to history, policy, patch and evidence. The operation records
+the live signed grant checks and a target-specific operator exchange.
+Require separate nonce-bound proofs for the live files, commissioning
+and operator record. The verdict must bind both additional digests.
+Verify the independent decision and both write receipts after the fact.
+An admission cannot certify a future merge group or a later write.
+
 Keep the issuer audit directory fixed. A private operator-owned
 `production-stream.json` must bind a new activation ID, the current
 independent review digest and the SHA-256 of the canonical encoded

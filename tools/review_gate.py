@@ -127,13 +127,231 @@ def evidence_proofs(inspection_token, files, *, label="sces-proof"):
         yield f"{label} {start // EVIDENCE_PROOF_BATCH} {sha256(entries.encode('ascii')).hexdigest()}"
 
 
+def _qualification_bytes(state, deployment, expected=None):
+    """Open operator evidence against the same independent assessment as the installed build."""
+    marker = state / "production-stream.json"
+    protected_path(marker, directory=False)
+    require(marker.stat().st_size <= 16384, "oversized production receipt")
+    raw = marker.read_bytes()
+    require(sha256(raw).hexdigest() == deployment, "production receipt changed")
+    deployment_record = decode(raw)
+    review_pin = deployment_record.get("independent_review_sha256")
+    require(isinstance(review_pin, str) and re.fullmatch(r"[0-9a-f]{64}", review_pin),
+            "missing deployment assessment pin")
+    review_path = state / f"review-{review_pin}.json"
+    protected_path(review_path, directory=False)
+    require(review_path.stat().st_size <= 1024**2, "oversized deployment assessment")
+    review = review_path.read_bytes()
+    require(sha256(review).hexdigest() == review_pin, "changed deployment assessment")
+    assessment = decode(review)
+    pin = assessment.get("qualification_sha256")
+    require(isinstance(pin, str) and re.fullmatch(r"[0-9a-f]{64}", pin)
+            and (expected is None or pin == expected)
+            and assessment.get("decision") == "approve" and assessment.get("repository") == REPOSITORY
+            and assessment.get("capture") == _PRODUCTION_CAPTURE
+            and assessment.get("build_sha256") == deployment_record["build_sha256"],
+            "unbound commissioning evidence")
+    path = state / f"qualification-{pin}.json"
+    protected_path(path, directory=False)
+    require(0 < path.stat().st_size <= 1024**2, "invalid commissioning evidence size")
+    payload = path.read_bytes()
+    require(sha256(payload).hexdigest() == pin, "commissioning evidence changed")
+    parsed = decode(payload)
+    require(parsed.get("schema") == "license-index-commissioning-evidence-v1"
+            and parsed.get("repository") == REPOSITORY
+            and parsed.get("build_sha256") == deployment_record["build_sha256"]
+            and parsed.get("scientific_approval") is False and parsed.get("publication_authorized") is False,
+            "incorrect commissioning evidence scope")
+    _qualification_window(assessment, parsed)
+    return payload
+
+
+def _qualification_window(assessment, qualification):
+    expires = assessment.get("deadline_exclusive_utc_seconds")
+    observation = decode(qualification["administrator_observation_utf8"].encode("utf-8"))
+    seen = datetime.strptime(observation["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+    require(type(expires) is int and seen <= datetime.now(timezone.utc).timestamp() < expires <= seen + 86400,
+            "expired or invalid administrator assessment")
+    require(observation["visibility"] == "private" and observation["owner"] == "software-commons"
+            and observation["app"] == 5893334 and observation["installation"] == 185134053
+            and observation["selected"] == {REPOSITORY: 1468281504, "software-commons/language-index": 1468265981}
+            and observation["permissions"] == {"checks": "write", "statuses": "write", "metadata": "read"},
+            "different administrator scope")
+    require(assessment["history_sha256"] == qualification["history_sha256"]
+            and assessment["policy_sha256"] == qualification["policy_sha256"],
+            "commissioned history or policy changed")
+
+
+def _qualified_candidate(qualification, binding, receipt):
+    target = qualification["scope"]["target"]
+    test = binding["merge"] if binding["phase"] == "queue-admission" else binding["test_merge"]
+    require(binding["phase"] in {"queue-admission", "queue-merge"} and target["test"] == test
+            and all(target[k] == binding[k] for k in ("head", "base", "tree"))
+            and target["patch"] == binding["diff_sha256"]
+            and target["history"] == qualification["history_sha256"] == binding["review_history_sha256"]
+            and qualification["policy_sha256"] == binding["review_policy_sha256"]
+            and receipt["candidate"] == binding["merge"] and receipt["tree"] == target["tree"]
+            and encode(target["handoff"]) == encode(receipt["handoff"])
+            and encode(target["selection"]) == encode(receipt["selection"]),
+            "commissioning evidence is for another candidate")
+    release = target["selection"]["release"]
+    if release is not None:
+        require(binding["sces_evidence"].get(f"sces/releases/{release}/qualification.json") == target["report"]
+                and re.fullmatch(r"[0-9a-f]{64}", target["report"]), "different qualification report")
+
+
+# Exact commissioning and integration grants for the current protected deployment.
+# A successor needs its own independently reviewed grant profile.
+_PRODUCTION_GRANTS = (
+    ("codex-owner/license-index-v1-integration-159",
+     "c7f10686c341f63c7601031b9e97c341609e86c4", "docs/standing-commissioning-authorization.json",
+     "2b94d36906f6f7867225ffb914298b9696c3742345f408062c1eac70cb970868"),
+    ("codex-owner/license-index-reviewer-commissioning",
+     "8f2728b37fe177e5fe241272df3908d5b507a5c7", "docs/license-index-reviewer-commissioning-authorization.json",
+     "f940b2adf5b4da3583d6a45002b19071ba73199acc5acd5b38e7afd6af37029b"),
+)
+
+
+def _current_grants(github):
+    from base64 import b64decode
+    root = "/repos/software-commons/language-index"
+    read = github._get_json
+    results = []
+    for ref, commit, path, expected in _PRODUCTION_GRANTS:
+        reference = root + "/git/ref/heads/" + ref
+        require(read(reference)["object"]["sha"] == commit, "owner grant no longer current")
+        signed = read(root + "/commits/" + commit)
+        signature = signed["commit"]["verification"]
+        require(signed["sha"] == commit and signed["author"]["id"] == 93614894
+                and signed["committer"]["id"] == 19864447 and signature["verified"] is True
+                and signature["reason"] == "valid" and signature["signature"], "unverified owner grant")
+        content = read(root + "/contents/" + path + "?ref=" + commit)
+        require(content["encoding"] == "base64", "missing grant document")
+        raw = b64decode(content["content"])
+        require(sha256(raw).hexdigest() == expected and read(reference)["object"]["sha"] == commit,
+                "owner grant content or ref changed")
+        results.append({"repository": "software-commons/language-index", "ref": ref, "commit": commit,
+                        "path": path, "sha256": expected, "document_utf8": raw.decode("utf-8"),
+                        "author_id": signed["author"]["id"], "signer_id": signed["committer"]["id"],
+                        "verified": signature["verified"], "reason": signature["reason"]})
+    return results
+
+
+def _operation_target(github, binding):
+    require(binding["number"] == 159 and binding["repository"] == REPOSITORY
+            and binding["repository_id"] == 1468281504 and binding["base_ref"] == "main",
+            "no production grant profile for this target")
+    target = {k: binding[k] for k in ("repository", "repository_id", "number", "phase", "base", "head",
+                                      "merge", "tree", "diff_sha256", "deployment_sha256",
+                                      "admission_ci_sha256", "review_history_sha256", "trial_controls_sha256",
+                                      "production_qualification_sha256", "inspection_capture_sha256")}
+    commit = github._get_json(f"/repos/{REPOSITORY}/git/commits/{binding['merge']}")
+    require(commit["sha"] == binding["merge"] and commit["tree"]["sha"] == binding["tree"]
+            and [p["sha"] for p in commit["parents"]] == [binding["base"], binding["head"]],
+            "production Git target changed")
+    target["parents"] = [p["sha"] for p in commit["parents"]]
+    target["grants"] = _current_grants(github)
+    return target
+
+
+def _production_token(credential):
+    require(getattr(credential, "scope", None) == {
+        "app": 5893334, "installation": 185134053, "repositories": [1468281504],
+        "permissions": {"checks": "write", "metadata": "read"}},
+        "issuer did not verify a target-only installation credential")
+    return credential.value
+
+
+def _operation_record(args, github, binding, step="review", decision=None, check_id=None):
+    """The independent protected operator confirms this target before the reviewer starts."""
+    from time import time
+    confirm = getattr(args, "confirm_operation", None)
+    require(callable(confirm), "protected production operator required")
+    target = _operation_target(github, binding)
+    request = {"target_sha256": sha256(encode(target)).hexdigest(), "challenge": secrets.token_hex(24),
+               "issued": int(time())}
+    request.update(step=step, decision=decision, check_id=check_id)
+    expected = {"request": dict(request), "app": 5893334, "installation": 185134053,
+                "private": True, "active": True, "repositories": [1468265981, 1468281504],
+                "permissions": {"checks": "write", "metadata": "read", "statuses": "write"}}
+    reply = confirm(dict(request))
+    now = time()
+    require(isinstance(reply, dict) and type(reply.get("observed")) is int
+            and request["issued"] <= reply["observed"] <= now < min(reply["observed"] + 90, request["issued"] + 330)
+            and encode(reply) == encode(dict(expected, observed=reply["observed"])),
+            "invalid production operator observation")
+    return encode({"target": target, "operator": reply})
+
+
+def _verify_operation(args, github, binding, raw):
+    from time import time
+    require(sha256(raw).hexdigest() == binding["operation_sha256"], "changed operation receipt")
+    doc = decode(raw)
+    require(encode(doc["target"]) == encode(_operation_target(github, binding))
+            and 0 <= time() - doc["operator"]["observed"] < 86400, "stale production authority")
+
+
+def _dispatch_confirmation(args, github, binding, confirmation):
+    from time import time
+    # Complete all remote reads before the final local deadlines.
+    record = decode(confirmation)
+    require(encode(record["target"]) == encode(_operation_target(github, binding)),
+            "production authority changed before dispatch")
+    require(production_identity(args) == binding["deployment_sha256"], "deployment changed at dispatch")
+    _qualification_bytes(args.state_dir, binding["deployment_sha256"], binding["production_qualification_sha256"])
+    operator = record["operator"]
+    require(operator["request"]["issued"] <= operator["observed"] <= time()
+            < min(operator["observed"] + 90, operator["request"]["issued"] + 330),
+            "operator confirmation expired before dispatch")
+
+
+def _production_review_documents(state, audit, binding, admission_ci, controls, receipt):
+    """Pass exact live observations to the reviewer and compare their archived bytes first."""
+    require(binding.get("production_capture") == _PRODUCTION_CAPTURE and "trial_capture" not in binding
+            and receipt is not None, "production delivery needs a captured target")
+    documents = {"admission-ci.json": (encode(admission_ci), "admission_ci_sha256"),
+                 "trial-controls.json": (encode(controls), "trial_controls_sha256"),
+                 "capture.json": (encode(receipt), "inspection_capture_sha256")}
+    result = {}
+    for key, (raw, field) in documents.items():
+        require(0 < len(raw) < 256 * 1024 and sha256(raw).hexdigest() == binding[field]
+                and (audit / key).read_bytes() == raw, "live observation and production binding differ")
+        result[key] = raw
+    data = _qualification_bytes(state, binding["deployment_sha256"])
+    _qualified_candidate(decode(data), binding, receipt)
+    binding["production_qualification_sha256"] = sha256(data).hexdigest()
+    result["qualification.json"] = data
+    save(audit / "qualification.json", data)
+    return result
+
+
+def _require_reviewed_observations(token, documents, binding, observed):
+    """Demand a disjoint proof for each evidence class without changing the existing proofs."""
+    require(binding.get("production_capture") == _PRODUCTION_CAPTURE and "trial_capture" not in binding
+            and documents and set(documents) == {"admission-ci.json", "trial-controls.json", "capture.json",
+                                                "qualification.json", "operation.json"}, "production observations required")
+    for key, field in (("admission-ci.json", "admission_ci_sha256"), ("trial-controls.json", "trial_controls_sha256"),
+                       ("capture.json", "inspection_capture_sha256"), ("qualification.json", "production_qualification_sha256"),
+                       ("operation.json", "operation_sha256")):
+        require(sha256(documents[key]).hexdigest() == binding[field], "production observation changed")
+    current = {k: documents[k] for k in ("admission-ci.json", "capture.json", "trial-controls.json")}
+    require(set(evidence_proofs(token, {"operation.json": documents["operation.json"]},
+                                label="operation-proof")) <= observed, "review trace lacks live authority inspection")
+    supplemental = {"qualification.json": documents["qualification.json"]}
+    require(set(evidence_proofs(token, current, label="live-proof")) <= observed,
+            "review trace lacks exact live observations")
+    require(set(evidence_proofs(token, supplemental, label="qualification-proof")) <= observed,
+            "review trace lacks exact commissioning evidence")
+
+
 def bound_review_verdict_fields(binding):
-    fields = ("sces_evidence_sha256", "review_policy_sha256", "review_history_sha256")
+    fields = ("sces_evidence_sha256", "review_policy_sha256", "review_history_sha256",
+              "production_qualification_sha256", "operation_sha256")
     return set(fields) & binding.keys()
 
 
 def review_result(trace, binding, inspection_token, diff, evidence_files=None, *,
-                  policy_files=None, history_files=None):
+                  policy_files=None, history_files=None, production_files=None):
     """Accept a verdict only from one complete captured Codex execution."""
     require(len(trace) <= MAX_TRACE_BYTES, "review trace exceeds the configured limit")
     events = [decode(line) for line in trace.splitlines() if line.strip()]
@@ -184,6 +402,11 @@ def review_result(trace, binding, inspection_token, diff, evidence_files=None, *
         if "review_history_sha256" in bound_fields:
             require(history_files and set(evidence_proofs(inspection_token, history_files, label="history-proof")) <= observed,
                     "review trace lacks exact protected history inspection")
+    if "production_capture" in binding or "production_qualification_sha256" in binding:
+        require({"review_history_sha256", "production_qualification_sha256", "operation_sha256"} <= bound_fields, "commissioning evidence digest missing")
+        _require_reviewed_observations(inspection_token, production_files, binding, observed)
+    else:
+        require(not production_files, "production evidence outside production")
     require(verdict["decision"] != "approve" or not verdict["findings"], "approval contains material findings")
     return execution, verdict
 
@@ -379,7 +602,19 @@ def launch_review(codex, model, input_dir, schema, audit_dir, *, reviewer=None):
         "lines and recompute missing ranges from the staged bytes before returning a verdict. "
         "Inspect the contents relevant to material technical findings and take account of the entire selected release. "
         "This is technical review only. You have no authority to verify scientific claims or "
-        "authorize a release."
+        "authorize a release. "
+        "For production_capture require frozen history regardless of changed paths. Verify the full "
+        "release, payload and advisory lineage against its sources, predecessors, policy and deadlines. "
+        "Echo production_qualification_sha256 and operation_sha256 in the verdict. Inspect qualification.json "
+        "and operation.json against those respective hashes. Use the same inspection_token and file proof "
+        "algorithm in a successful command mentioning review-input.json, separately for qualification.json "
+        "(qualification-proof 0) and operation.json (operation-proof 0). Inspect admission-ci.json, "
+        "capture.json and trial-controls.json against admission_ci_sha256, inspection_capture_sha256 and "
+        "trial_controls_sha256. Produce live-proof 0 over these three names in lexical order. "
+        "Inspect each job, check, commit, App, workflow attempt, grant and operator observation. The Git "
+        "capture describes inspection only. Compare its tree and patch with the live signed target. "
+        "Check the current phase independently. A later queue decision and write receipts cannot exist "
+        "at admission. Do not infer scientific approval from technical inspection."
     )
     path = audit_dir / "codex-events.jsonl"
     with path.open("xb") as stdout, (audit_dir / "codex-stderr.txt").open("xb") as stderr:
@@ -580,6 +815,8 @@ def _admission_scope(pull, binding):
         require("trial_capture" not in binding and binding["production_capture"] == _PRODUCTION_CAPTURE
                 and BASE_REF == "main" and binding["commissioning"]["phase"] == "final",
                 "invalid production admission capture")
+        require(re.fullmatch(r"[0-9a-f]{64}", binding.get("review_history_sha256") or ""),
+                "production admission requires frozen history")
         capture = {"production_capture": _PRODUCTION_CAPTURE,
                    "deployment_sha256": binding["deployment_sha256"],
                    "protected_paths_sha256": sha256(encode(binding["protected_paths"])).hexdigest(),
@@ -877,6 +1114,7 @@ def _run(args, github, captures, *, token_input, publisher):
         if protected_writer and not rollback:
             require(all(row.get("status") == "completed" for row in previous),
                     "unresolved pending check requires operator reconciliation")
+        require(not production_stream, "prior production check requires separate reconciliation")
         target_record = {**asdict(identity), "checked_sha": checked_sha, "app_id": args.app_id, **proof}
         if protected_writer:
             _durable_record(audit / "revocation-target.json", target_record)
@@ -1107,7 +1345,7 @@ def _run(args, github, captures, *, token_input, publisher):
         check_history = getattr(args, "review_policy_required", False) or (
             args.mode == "inspect" and stream_pin is not None)
         coverage_changed = bool(check_history and _COVERAGE_PATCH_PATH.search(view))
-    if coverage_changed:
+    if production_stream or coverage_changed:
         history_options = {}
         if issued_stream and policy.stream_history:
             # Both phases must use the separately commissioned capture mode.
@@ -1120,6 +1358,12 @@ def _run(args, github, captures, *, token_input, publisher):
         history_receipt, history, history_files = load_review_history(snapshot.base, snapshot.head, **history_options)
         binding.update(review_history=history, review_history_sha256=history["sha256"])
         save(audit / "review-history-receipt.json", history_receipt)
+    production_files = {}
+    if production_stream:
+        require(set(history_files) == {REVIEW_HISTORY_NAME}
+                and payload_digest(history_files[REVIEW_HISTORY_NAME]) == binding["review_history_sha256"],
+                "production history differs from the verified archive")
+        production_files = _production_review_documents(state, audit, binding, admission_ci, controls, receipt)
     if issued_stream and not admission:
         binding["trial_admission"] = _trial_admission(github, state, pull, args.app_id, binding, admission_ci)
     save(audit / "review.diff", diff)
@@ -1132,6 +1376,11 @@ def _run(args, github, captures, *, token_input, publisher):
             require(paths is not None, "protected main control changes require authenticated owner authorization evidence")
             authorization = validate_control_authorization(github, binding, paths.record, paths.grant_state, protected_path)
             binding["protected_control_authorization"].update(authorization)
+        if production_stream:
+            operation = _operation_record(args, github, binding)
+            binding["operation_sha256"] = sha256(operation).hexdigest()
+            production_files["operation.json"] = operation
+            save(audit / "operation.json", operation)
     finally:
         save(audit / "binding.json", encode(binding))
 
@@ -1146,6 +1395,8 @@ def _run(args, github, captures, *, token_input, publisher):
     def verify_fresh(*, pending=None):
         if production_stream:
             require(production_identity(args) == binding["deployment_sha256"], "production deployment changed")
+            _qualification_bytes(state, binding["deployment_sha256"], binding["production_qualification_sha256"])
+            _verify_operation(args, github, binding, production_files["operation.json"])
         if issued_stream:
             require(trial_controls(github, args.app_id, policy) == controls,
                     "trial installation or branch controls changed during review")
@@ -1206,7 +1457,11 @@ def _run(args, github, captures, *, token_input, publisher):
         if evidence:
             names, evidence_files = reviewer_files(evidence)
             review_input["sces_review_files"] = names
-        supplemental = policy_files | history_files
+        require(production_files.keys().isdisjoint(policy_files.keys() | history_files.keys() | evidence_files.keys()),
+                "colliding production filenames")
+        supplemental = policy_files | history_files | production_files
+        require(len(supplemental) == len(policy_files) + len(history_files) + len(production_files)
+                and supplemental.keys().isdisjoint(evidence_files), "duplicate reviewer input")
         input_bytes, schema_bytes = encode(review_input), encode(verdict_schema)
         if stream_pin is not None:
             check_staging_capacity(input_dir, chain(evidence_files.values(), supplemental.values(),
@@ -1226,7 +1481,8 @@ def _run(args, github, captures, *, token_input, publisher):
         trace = launch_review(args.codex, args.model, input_dir, schema, audit, reviewer=reviewer)
         completed_at = datetime.now(timezone.utc).isoformat()
     execution, verdict = review_result(trace, binding, token, diff, evidence_files,
-                                       policy_files=policy_files, history_files=history_files)
+                                       policy_files=policy_files, history_files=history_files,
+                                       production_files=production_files)
     if issued_stream and not admission:
         require(execution != binding["trial_admission"]["execution"], "trial review reused admission execution")
     # A rehearsal has no subsequent check issuance. Validate its live
@@ -1258,7 +1514,8 @@ def _run(args, github, captures, *, token_input, publisher):
     if args.app_id is not None:
         # A protected caller, not the reviewer, provides a short-lived installation token.
         if installation_token is None:
-            installation_token = token_input().strip()
+            credential = token_input()
+            installation_token = (_production_token(credential) if production_stream else credential).strip()
         options = {}
         if issued_stream and admission:
             if production_stream:
@@ -1271,9 +1528,16 @@ def _run(args, github, captures, *, token_input, publisher):
         def guarded_publish(*values, **keywords):
             if production_stream:
                 require(production_identity(args) == binding["deployment_sha256"], "deployment changed before write")
+                _verify_operation(args, github, binding, production_files["operation.json"])
+                check_id = keywords.get("check_id")
+                step = "create" if check_id is None else "complete"
+                confirmation = _operation_record(args, github, binding, step, result["decision_sha256"], check_id)
+                save(audit / ("operator-" + step + ".json"), confirmation)
             if protected_writer:
                 _publication_history(github, snapshot, target, args.app_id, result["decision_sha256"],
                                      keywords.get("check_id"))
+            if production_stream:
+                _dispatch_confirmation(args, github, binding, confirmation)
             require(not _marker_present(state / "issuance-suspended"), "issuance suspended before write")
             verify_deadline()
             return publisher(*values, **keywords)

@@ -139,7 +139,12 @@ def _jobs(github, path, run, branch, merge, selected_checks, actions_app_id):
                  and isinstance(suite, dict) and _positive_id(suite.get("id")) and suite["id"] == run["check_suite_id"],
                  f"GitHub {path} job has no matching successful GitHub Actions check on the exact merge group")
         selected_checks.add(check_id)
-        evidence[job["name"]] = {"job_id": job["id"], "check_run_id": check_id}
+        evidence[job["name"]] = {
+            "job_id": job["id"], "check_run_id": check_id, "app_id": app["id"],
+            "head_sha": check["head_sha"], "check_suite_id": suite["id"],
+            "job_status": job["status"], "job_conclusion": job["conclusion"],
+            "check_status": check["status"], "check_conclusion": check["conclusion"],
+        }
     return evidence
 
 

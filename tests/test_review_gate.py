@@ -1805,7 +1805,7 @@ class ReviewGateTests(unittest.TestCase):
             history = b"exact synthetic history" if (
                 expanded and trial != "no_history_drift" or
                 trial in ("legacy_limit", "reverse_drift", "inspect_history")) else None
-            diff = PATCH.replace(b"tools/index.py", b"registry/coverage/snapshots/example.json") if history else PATCH
+            diff = PATCH.replace(b"tools/index.py", b"registry/coverage/snapshots/example.json") if history and not production else PATCH
             mode = "bounded-stream-history-v1" if expanded else "bounded-stream-v1"
             key = "production_capture" if production else "trial_capture"
             if production:
@@ -1883,7 +1883,18 @@ class ReviewGateTests(unittest.TestCase):
                     self.assertTrue(opened)
                     self.assertEqual(review_input["sces_review_files"], {"sces-00001.data": path})
                     self.assertEqual((input_dir / "sces-00001.data").read_bytes(), evidence["sces-00001.data"])
-                    self.assertFalse((input_dir / "capture.json").exists())
+                    self.assertEqual((input_dir / "capture.json").exists(), production)
+                    if production:
+                        from tools.review_gate import evidence_proofs
+                        for name, field, label in (("qualification.json", "production_qualification_sha256",
+                                                    "qualification-proof"),
+                                                   ("operation.json", "operation_sha256", "operation-proof")):
+                            payload = (input_dir / name).read_bytes()
+                            verdict[field] = sha256(payload).hexdigest()
+                            proof += "\n" + next(evidence_proofs(token, {name: payload}, label=label))
+                        documents = {key: (input_dir / key).read_bytes()
+                                     for key in ("admission-ci.json", "capture.json", "trial-controls.json")}
+                        proof += "\n" + next(evidence_proofs(token, documents, label="live-proof"))
                     verdict["sces_evidence_sha256"] = evidence_digest
                 if history:
                     self.assertEqual((input_dir / "review-history.zip").read_bytes(), history)
@@ -1941,12 +1952,24 @@ class ReviewGateTests(unittest.TestCase):
                                            expected_merge=None if trial == "missing_pin" else target,
                                            expected_head=None if queue or trial == "missing_pin" else SNAPSHOT.head,
                                            codex=root / "codex", commissioning_policy=policy)
-                    credential = Mock(return_value="fixture")
+                    def scoped(value):
+                        return SimpleNamespace(value=value, scope={
+                            "app": 5893334, "installation": 185134053, "repositories": [1468281504],
+                            "permissions": {"checks": "write", "metadata": "read"}}) if production else value
+                    credential = Mock(return_value=scoped("fixture"))
                     issuer.return_value = {"id": 17}
                     from contextlib import ExitStack
                     with ExitStack() as stack:
                         if production:
                             stack.enter_context(patch("tools.review_gate.production_identity", return_value="a" * 64))
+                            stack.enter_context(patch("tools.review_gate._qualification_bytes", return_value=b"{}"))
+                            stack.enter_context(patch("tools.review_gate._operation_target", return_value={"test": True}))
+                            stack.enter_context(patch("tools.review_gate._qualified_candidate"))
+                            args.confirm_operation = lambda request: {
+                                "request": request, "app": 5893334, "installation": 185134053, "private": True,
+                                "active": True, "repositories": [1468265981, 1468281504],
+                                "permissions": {"checks": "write", "metadata": "read", "statuses": "write"},
+                                "observed": request["issued"]}
                         if production and trial != "unauthorized":
                             args.authorized_control_merge = target
                             args.authorization_paths = SimpleNamespace(record=root / "record", grant_state=root / "grant")
@@ -2136,7 +2159,7 @@ class ReviewGateTests(unittest.TestCase):
                         if fault:
                             from tools import review_gate as gate
                             root.chmod(0o700)
-                            credential.return_value = LEGACY_TOKEN
+                            credential.return_value = scoped(LEGACY_TOKEN)
                             stack.enter_context(patch.object(gate, "create_check", create_check))
                             stack.enter_context(patch.object(gate, "token_is_target_only", return_value=True))
                             original_save = gate.save
@@ -2227,10 +2250,12 @@ class ReviewGateTests(unittest.TestCase):
                                 self.assertFalse(list(root.glob("*/issued-check.json")))
                                 return
                             if fault == "denied_after_retire":
-                                with self.assertRaisesRegex(DataError, "review unavailable after retirement"):
+                                with self.assertRaisesRegex(DataError, "prior production check requires separate reconciliation"):
                                     gate.run_serialized(args, github, credential)
-                                self.assertFalse(remote)
-                                self.assertEqual(len(list(root.glob("*/revocation-result.json"))), 1)
+                                self.assertEqual(len(remote), 1)
+                                launch.assert_not_called()
+                                credential.assert_not_called()
+                                self.assertFalse(list(root.glob("*/revocation-result.json")))
                                 self.assertFalse(list(root.glob("*/issued-check.json")))
                                 return
                             if fault.startswith("current_"):

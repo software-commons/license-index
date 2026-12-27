@@ -47,6 +47,12 @@ def _run(run_id, name, path, attempt, suite):
             "status": "completed", "conclusion": "success"}
 
 
+def _expected_job(job_id, check_id, suite):
+    return {"job_id": job_id, "check_run_id": check_id, "app_id": APP, "head_sha": QUEUE_SHA,
+            "check_suite_id": suite, "job_status": "completed", "job_conclusion": "success",
+            "check_status": "completed", "check_conclusion": "success"}
+
+
 def _job(name, job_id, run):
     return {"name": name, "id": job_id, "run_id": run["id"], "run_attempt": run["run_attempt"],
             "workflow_name": run["name"], "head_sha": QUEUE_SHA, "head_branch": BRANCH,
@@ -259,10 +265,10 @@ class QueueObservationTests(unittest.TestCase):
         self.assertEqual(result["pull_number"], 17)
         domain = result["workflows"][DOMAIN_PATH]
         self.assertEqual((domain["id"], domain["run_attempt"], domain["check_suite_id"]), (11, 2, 1001))
-        self.assertEqual(domain["jobs"]["Tests on windows-2025"], {"job_id": 203, "check_run_id": 203})
-        self.assertEqual(domain["jobs"]["Release staging validation"], {"job_id": 205, "check_run_id": 205})
+        self.assertEqual(domain["jobs"]["Tests on windows-2025"], _expected_job(203, 203, 1001))
+        self.assertEqual(domain["jobs"]["Release staging validation"], _expected_job(205, 205, 1001))
         self.assertEqual(result["workflows"][SCES_PATH]["jobs"], {
-            "Evidence / SCES validation": {"job_id": 301, "check_run_id": 301},
+            "Evidence / SCES validation": _expected_job(301, 301, 1002),
         })
         self.assertEqual(github.calls, [SCES_RUN, REF_API, RUN_LIST, DOMAIN_JOBS,
                                         *(_check_path(number) for number in range(201, 206)),
@@ -280,7 +286,7 @@ class QueueObservationTests(unittest.TestCase):
         github = FixtureGitHub(responses)
         result = capture_queue_observation(github, PULL, 12, actions_app_id=APP)
         self.assertEqual(result["workflows"][DOMAIN_PATH]["jobs"]["Registry validation"],
-                         {"job_id": 201, "check_run_id": linked})
+                         _expected_job(201, linked, 1001))
         self.assertNotIn(CHECKS, github.calls)
         self.assertIn(_check_path(linked), github.calls)
 
