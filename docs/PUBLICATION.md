@@ -116,3 +116,9 @@ Use the [protected review procedure](CODEX_GATE.md) for each transition. Confirm
 ## Licensing
 
 Apache-2.0 governs the index's original tooling and documentation. Record the provenance and applicable terms of upstream material before retaining or redistributing it. State the data license and scope in each versioned release.
+
+## Replaying the two development candidates
+
+The protected predecessor for both RC1 and RC2 is `654fbf12327d39c0380b8696a60a60b5d41539a5` (0.2.71). RC1 was proposed at `cf2cad8cfe21b9ff182a0cdb89753b3092c153df`. RC2 was proposed at `2c799de14a0f19098ea72118cd0a7e56c116f852`. Neither proposal could adopt the other without a protected landing. SCES admits only the inherited reports and the proposed active release.
+
+Historical replay validates RC1 before RC2. For these exact objects it verifies the unchanged protected inventory, the two multipart additions in their own commits and the unchanged RC1 inventory at the RC2 source. Both proposals must pass the pinned validator against 0.2.71 at their respective historical timestamps. Live use still requires current evidence. Any change to a commit identity, source parent, protected baseline or inventory invalidates this reconstruction. Once an edition lands, its successors must preserve it.

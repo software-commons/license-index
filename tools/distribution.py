@@ -763,6 +763,36 @@ def _replay_historical_claims(root, baseline, commit, policy, cache, *, active=T
         return claims
 
 
+# Both proposed editions are children of the protected 0.2.71 selection.
+# SCES forbids adding an unadopted sibling to the protected release inventory.
+# Keep the first candidate in Git and replay both at their own commit times.
+_PROPOSAL_BASE = "654fbf12327d39c0380b8696a60a60b5d41539a5"
+_PROPOSAL_FIRST = "cf2cad8cfe21b9ff182a0cdb89753b3092c153df"
+_PROPOSAL_SOURCE = "39ede20c12c5fc0c1ea915471788493593bf990f"
+_PROPOSAL_SECOND = "2c799de14a0f19098ea72118cd0a7e56c116f852"
+
+
+def _proposal_replay_base(base, fork, revision, parents, qualified, baseline, inventories):
+    """Resolve the recorded sibling proposals only inside their original incoming range."""
+    if revision != _PROPOSAL_SECOND:
+        return baseline
+    require(base == fork == _PROPOSAL_BASE and parents == [_PROPOSAL_SOURCE]
+            and baseline == _PROPOSAL_FIRST and qualified == [fork, _PROPOSAL_FIRST],
+            "unexpected candidate replay lineage")
+    inherited = inventories[fork]
+    require(SCES_PUBLICATION in inherited and inventories[_PROPOSAL_SOURCE] == inventories[baseline],
+            "unexpected candidate source release state")
+    for candidate, suffix in ((baseline, "rc1"), (revision, "rc2")):
+        state = inventories[candidate]
+        prefix = f"sces/releases/adaptive-license-index-0-2-107-{suffix}/"
+        expected = {prefix + name for name in ("claims-0001.json", "claims-0002.json", "qualification.json")}
+        require(state.keys() == inherited.keys() | expected
+                and state[SCES_PUBLICATION] != inherited[SCES_PUBLICATION]
+                and all(state[path] == oid for path, oid in inherited.items() if path != SCES_PUBLICATION),
+                "candidate replay must preserve the complete protected release inventory")
+    return fork
+
+
 def _checked_historical_claims(root, base, commit, policy, cache):
     require(policy is not None, "historical SCES selection requires --policy with the pinned bundle")
     # The protected base may advance after this snapshot was recorded on a side
@@ -1012,6 +1042,7 @@ def _checked_historical_claims(root, base, commit, policy, cache):
                         and selected.get("previous_report", {}).get("path") ==
                         f"sces/releases/{frozen['release']}/qualification.json",
                         f"{revision}: corrected 0.2.70 release lacks its qualified predecessor")
+            baseline = _proposal_replay_base(base, fork, revision, parents, qualified, baseline, release_trees)
             parent_claims = _replay_historical_claims(
                 root, baseline, revision, policy, cache,
                 active=not inactive, recorded=inactive and revision == commit,
