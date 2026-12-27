@@ -319,6 +319,10 @@ review quality, current eligibility or approval to change the policy pin.
 
 ### Multipart consumer rehearsal
 
+See the [published policy comparison](SCES_TRANSITION.md) for the reruns
+of both public fixtures, paired retained-history results and separate
+RC2 verification against the protected predecessor.
+
 Software Commons published [sces-v1.0.1](https://github.com/software-commons/.github/tree/sces-v1.0.1)
 at [71bd4a3e651253ede1e4506e4db6781043ff4837](https://github.com/software-commons/.github/commit/71bd4a3e651253ede1e4506e4db6781043ff4837).
 Its bundle SHA-256 is `94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d`.
