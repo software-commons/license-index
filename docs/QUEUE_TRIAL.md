@@ -35,3 +35,23 @@ separately from the live trial. Neither fixture is a live release.
 Require independent assessment of the differences between the trial and
 production before activation. Keep the previous verified revision and
 preserve all earlier decisions.
+
+## Verification after operator confirmation
+
+Use the same reviewer source files and public policy manifest for this
+trial and the proposed production deployment. Record the installed file
+digests, interpreter, isolated target, evidence policy and required jobs.
+The trial retains its own historical selection, workflow, check context,
+ruleset and private audit directory. Keep production issuance suspended.
+
+Bind the queue parameters and individual workflow attempts to each
+review. Demonstrate rejection of a changed target before credential use.
+Test a CI rerun, base change and replacement group during confirmation.
+Recheck mutable observations before creating or completing either check.
+Verify delivery of the selected evidence, history, adopted standards,
+validator, commissioning assessment and live operator records.
+
+Retain both independent decisions and the actual signed landing with
+its parents and tree. Reassess any change to the reviewer before use.
+The release staging job belongs to the production workflow. Verify it
+there in addition to the jobs shared with this trial.
