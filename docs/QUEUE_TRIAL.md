@@ -55,3 +55,12 @@ Retain both independent decisions and the actual signed landing with
 its parents and tree. Reassess any change to the reviewer before use.
 The release staging job belongs to the production workflow. Verify it
 there in addition to the jobs shared with this trial.
+
+## Large evidence sets
+
+For more than 16,384 evidence files, verify a single SHA-256 digest of
+all ordered batch proof lines, each terminated by LF. Bind both counts
+and inspect every file with the fresh inspection token. Exercise omitted,
+repeated, reordered and truncated batches offline. The small trial
+fixture still requires its individual batch lines. Verify large inputs
+separately before production use.
