@@ -188,6 +188,18 @@ class CaptureTests(unittest.TestCase):
         snapshot = PullSnapshot(REPOSITORY_ID, 1, self.head, head, merge)
         self.assertEqual(capture_control_paths(self.source, snapshot), ["LICENSE"])
 
+    def test_installed_validator_manifest_alone_requires_control_review(self):
+        name = "pyproject.toml"
+        (self.source / name).write_bytes(b'[project.scripts]\nlicense-data = "license_index.index:data_main"\n')
+        self.git("add", "--", name)
+        self.git("commit", "--quiet", "-m", "Change only the packaging manifest")
+        head = self.git("rev-parse", "HEAD")
+        tree = self.git("rev-parse", "HEAD^{tree}")
+        merge = self.git("commit-tree", tree, "-p", self.head, "-p", head, "-m", "Manifest merge")
+        self.assertEqual(self.git("diff", "--name-only", self.head, merge), name)
+        snapshot = PullSnapshot(REPOSITORY_ID, 1, self.head, head, merge)
+        self.assertEqual(capture_control_paths(self.source, snapshot), [name])
+
     def test_sces_attribute_only_changes_are_protected_controls(self):
         for name in ("sces/.gitattributes", "sces/records/verification/.gitattributes"):
             with self.subTest(name=name):
