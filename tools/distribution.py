@@ -481,6 +481,22 @@ def _has_active_selection(catalog):
 _RC2_COVERAGE = "62c675aeb20383b8a7c14edadda1ff4c77a2c1cd933524fbef4d7610a6930b27"
 
 
+# The extracted standalone adapter can share a directory with its inputs.
+# Pin the reviewed edition even when the local and supplied paths coincide.
+_RC2_SCHEMAS = {
+    "schemas/domain/generated-license-provenance-v1.schema.json":
+        "9bf2be642162bd12147c3d4ac1739bb3b6720a4edefe431d039ac597beae873d",
+    "schemas/domain/generated-license-review-v1.schema.json":
+        "7246c1e16c89df0d26121c97fa50848a2c39de1e16ca5adb916d099ee484f0d7",
+    "schemas/domain/generated-license-spec-v1.schema.json":
+        "01410a7d7653b86e787889d4c0233de7b297219f294032d22907740badb47391",
+    "schemas/domain/licensing-snapshot-manifest-v1.schema.json":
+        "6ad0c9be4ff601f50ae81b9d99286c5c8e0750e7678ddfaecc0fc7088a32df4c",
+    "schemas/domain/licensing-snapshot-v1.schema.json":
+        "1cc95c8c44f27186f8c844df077f93334950d852dc887fb6d7b25ee44508a75f",
+    "schemas/domain/registry-v1.schema.json":
+        "8f7d254b3ad8f02fc9932bdff6b557c804b1bcf66a8790dd8fb7fc09303092a7",
+}
 _RC2_CASES = "29713d0614625f126ec09ee019d4bdfbda5fe729ef70966bdede17c9a076f571"
 
 
@@ -494,6 +510,18 @@ def _check_rc2_cases(raw):
     except (ValueError, RecursionError) as exc:
         raise DataError("invalid RC2 conformance cases") from exc
     require(actual == _RC2_CASES, "RC2 conformance cases differ from the reviewed expectations")
+
+
+def _check_rc2_support(members):
+    from .records import SCHEMA_ROOT
+
+    _check_rc2_cases(members.get("knowledge/cases.json"))
+    require({name for name in members if name.startswith("schemas/")} == _RC2_SCHEMAS.keys(),
+            "RC2 schema inventory differs from the reviewed edition")
+    for name, expected in _RC2_SCHEMAS.items():
+        raw = members[name]
+        require(sha256(raw).hexdigest() == expected and raw == _exact_file(SCHEMA_ROOT / name),
+                f"RC2 schema differs from the reviewed edition: {name}")
 
 
 def _check_report_coverage(snapshot, report):
@@ -1716,6 +1744,10 @@ def bundle_members(catalog, *, policy=None, data_only=False):
         members[name] = (projected[name] if name in projected else
                          catalog_bytes[name] if catalog_bytes and name in catalog_bytes else
                          _exact_file(local_path(root, name)))
+    # Verify the exact buffers used by write_bundle, without reopening input files.
+    from .qualification import _RC2_REPORT
+    if ARCHIVED_REPORT in members and sha256(members[ARCHIVED_REPORT]).hexdigest() == _RC2_REPORT:
+        _check_rc2_support(members)
     return members, report
 
 

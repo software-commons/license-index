@@ -9,7 +9,7 @@ from commons_engine import CONTRACT, Engine, digest, encode, package_bytes, pars
 from commons_engine.algorithms import dependency_order
 
 from .atomic_file import write_license
-from .distribution import (ARCHIVED_REPORT as REPORT, _check_rc2_cases, bundle_members, validate_build_destination,
+from .distribution import (ARCHIVED_REPORT as REPORT, _check_rc2_support, bundle_members, validate_build_destination,
                            validate_discovery, write_bundle)
 from .knowledge import (
     ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, _check_archived_vocabulary,
@@ -166,7 +166,7 @@ def projection(members):
 def _projection(members):
     report = parse(members[REPORT])
     if report["release"] == _RC2_RELEASE:
-        _check_rc2_cases(members.get("knowledge/cases.json"))
+        _check_rc2_support(members)
     ledger = _selection(report)
     manifest = parse(members[ARCHIVED_MANIFEST])
     snapshot = decode(members[ARCHIVED_SNAPSHOT])

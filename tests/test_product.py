@@ -189,6 +189,24 @@ class ProjectionTests(unittest.TestCase):
             with self.subTest(changed=changed is None), self.assertRaisesRegex(DataError, "RC2 conformance cases"):
                 product.projection(files)
 
+    def test_rc2_requires_every_schema_in_the_trusted_edition(self):
+        from tools.distribution import BUNDLE_SUPPORT, _check_rc2_support
+        root = Path(__file__).resolve().parents[1]
+        names = {name for name in BUNDLE_SUPPORT if name.startswith("schemas/")}
+        self.assertEqual(len(names), 6)
+        data = {name: (root / name).read_bytes() for name in names | {"knowledge/cases.json"}}
+        _check_rc2_support(data)
+        for name in sorted(names):
+            changed = data.copy()
+            del changed[name]
+            with self.subTest(missing=name), self.assertRaisesRegex(DataError, "schema inventory"):
+                _check_rc2_support(changed)
+            changed[name] = b"{}"
+            with self.subTest(replaced=name), self.assertRaisesRegex(DataError, "schema differs"):
+                _check_rc2_support(changed)
+        with self.assertRaisesRegex(DataError, "schema inventory"):
+            _check_rc2_support({**data, "schemas/domain/extra.json": b"{}"})
+
     def test_same_edition_cannot_redefine_classification(self):
         files = example()
         doc = product.projection(files)
