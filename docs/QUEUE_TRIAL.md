@@ -72,3 +72,8 @@ inventory. Check the complete inventory against the patch before binding
 the authorization. This documentation fixture exercises evidence delivery
 and queue enforcement. Test the manifest independently with synthetic
 patches and check the full production inventory on the production target.
+
+Reproduce the historical comparison from the embedded program and the
+exact staged archive. Verify its size and digest against the archive
+receipt before comparing the reports. Keep prior comparisons with
+their own inputs.
