@@ -59,8 +59,7 @@ def configure(sub, command):
 
 def parser(prog="license-index"):
     cli = argparse.ArgumentParser(prog=prog, description=__doc__)
-    version = "1.0.0.dev6" if prog == "license-data" else VERSION
-    cli.add_argument("--version", action="version", version=f"%(prog)s {version}")
+    cli.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     cli.add_argument("--json", action="store_true", help="return structured JSON")
     cli.add_argument("--root", type=Path, default=ROOT, required=prog == "license-data",
                      help="root of the License Index checkout or development archive")
@@ -127,7 +126,12 @@ def execute(catalog, args):
                                       fetch_spdx_archive=args.fetch_spdx_archive, rights_reader=rights_reader,
                                       parallel_sces=args.parallel_sces)
             if args.schema:
-                from .schema_check import main as schema_check
+                try:
+                    from .schema_check import main as schema_check
+                except ModuleNotFoundError as error:
+                    if error.name != "jsonschema":
+                        raise
+                    raise DataError("Install software-commons-license-index[schema] to use --schema") from error
                 schema_args = []
                 if args.policy is not None:
                     schema_args.extend(["--policy", str(args.policy)])

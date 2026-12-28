@@ -41,7 +41,7 @@ python -I -B tools/run_isolated.py tests
 python -I -B tools/run_isolated.py index show MIT
 ```
 
-For disconnected preparation supply the pinned build and validation wheels with `--no-index --find-links PATH_TO_WHEELS`. Build the independently installable adapter with `python -I -m pip wheel --no-index --no-build-isolation --no-deps . -w ../wheels`. Install its wheel alongside the matching interpreter. The adapter contains code, profiles and schemas. The evidence tree is a separate input.
+For disconnected preparation supply the pinned build and validation wheels with `--no-index --find-links PATH_TO_WHEELS`. Build the independently installable adapter with `python -I -m pip wheel --no-index --no-build-isolation --no-deps . -w ../wheels`. Install its wheel alongside the matching interpreter. To use `license-data --root PATH validate --schema`, install the schema extra with `python -I -m pip install --no-index --find-links PATH_TO_WHEELS "software-commons-license-index[schema]==1.0.0.dev6"`. Include the pinned policy requirements in the wheel directory. The adapter contains code, profiles and schemas. The evidence tree is a separate input.
 
 ## Build and check the dataset
 

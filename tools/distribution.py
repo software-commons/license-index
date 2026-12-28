@@ -551,9 +551,22 @@ def _check_report_coverage(snapshot, report):
             "offline coverage differs from the pinned RC2 selection")
 
 
-def _apply_bundle_evidence(catalog, assessment, snapshot):
-    require(_exact_file(catalog.root / DISCOVERY_EXPORT) == encode(discovery_export(catalog)),
+def _checked_discovery_bytes(catalog):
+    raw = _exact_file(catalog.root / DISCOVERY_EXPORT)
+    expected = discovery_export(catalog)
+    # Preserve the exact catalog emitted by the earlier 0.2.71 and RC2 producers.
+    if sha256(raw).hexdigest() in {
+        "9d90f330a17aff5d03d8e6d8d84b405dce089a56042fa6e404b79cbddcb367f5",
+        "35709cfcf36c3868bb5c96f4c4fb1c515fce1f90a3793601c5357f2b6fe8d63b",
+    }:
+        expected["software_version"] = "0.1.0.dev0"
+    require(raw == encode(expected),
             "offline catalog export differs from the complete discovery data and coverage snapshot digest")
+    return raw
+
+
+def _apply_bundle_evidence(catalog, assessment, snapshot):
+    _checked_discovery_bytes(catalog)
     recorded = snapshot["assessment"]["qualification"]
     counts = {key: recorded.get(key) for key in RECORDED_EVIDENCE_COUNTS}
     require(all(type(value) is int and value >= 0 for value in counts.values())
@@ -1753,7 +1766,10 @@ def bundle_members(catalog, *, policy=None, data_only=False):
         require(projected, "an actionable edition requires the selected licensing catalogs")
         files = {name for name in files if not name.startswith("tools/")
                  and name not in ("license-index", "license-index.cmd")}
-    members = {DISCOVERY_EXPORT: encode(discovery_export(catalog))}
+    # A replay retains the original producer metadata alongside its original code.
+    export = (_checked_discovery_bytes(catalog) if _is_evidence_omitting_bundle(catalog, None, policy)
+              else encode(discovery_export(catalog)))
+    members = {DISCOVERY_EXPORT: export}
     for name in sorted(files):
         members[name] = (projected[name] if name in projected else
                          catalog_bytes[name] if catalog_bytes and name in catalog_bytes else
@@ -1765,12 +1781,16 @@ def bundle_members(catalog, *, policy=None, data_only=False):
     return members, report
 
 
-def write_bundle(output, members):
+def bundle_bytes(members):
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         for name, payload in members.items():
             archive_entry(archive, name, payload)
-    write_license(Path(output), data.getvalue())
+    return data.getvalue()
+
+
+def write_bundle(output, members):
+    write_license(Path(output), bundle_bytes(members))
     return {"output": str(output), "software_version": VERSION, "status": QUALIFICATION_SCOPE}
 
 

@@ -248,10 +248,14 @@ jobs:
             # cannot hide a missing contract in the extracted distribution.
             mkdir "$target/adapter"
             git archive HEAD tools schemas pyproject.toml README.md LICENSE | tar -x -C "$target/adapter"
-            python -I -m venv --system-site-packages "$target/venv"
-            "$target/venv/bin/python" -I -m pip install --no-index --no-build-isolation --no-deps "$target/adapter"
+            python -I -m pip wheel --no-index --no-build-isolation --no-deps -w "$target/wheels" ../interpreter "$target/adapter"
+            python -I -m pip wheel --disable-pip-version-check -w "$target/wheels" -r ../policy/tools/sces/requirements.txt
+            python -I -m venv "$target/venv"
+            "$target/venv/bin/python" -I -m pip install --no-index --find-links "$target/wheels" 'software-commons-license-index[schema]'
+            "$target/venv/bin/python" -I -m pip check
             local cli="$target/venv/bin/license-data"
             "$cli" --root "$target/offline" validate
+            "$cli" --root "$target/offline" validate --schema
             mv "$target/offline/schemas/domain/generated-license-review-v1.schema.json" "$target/held.schema.json"
             for flag in "" "--schema"; do
               if "$cli" --root "$target/offline" validate ${flag:+"$flag"} 2>"$target/error"; then

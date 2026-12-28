@@ -8,9 +8,9 @@ from tempfile import TemporaryDirectory
 from commons_engine import CONTRACT, Engine, digest, encode, package_bytes, parse
 from commons_engine.algorithms import dependency_order
 
-from .atomic_file import write_license
+from .atomic_file import preflight_new, write_license, write_pair
 from .distribution import (ARCHIVED_REPORT as REPORT, _check_rc2_support, bundle_members, validate_build_destination,
-                           validate_discovery, write_bundle)
+                           validate_discovery, bundle_bytes)
 from .knowledge import (
     ARCHIVED_CLAIMS, ARCHIVED_ENTITIES, ARCHIVED_MANIFEST, ARCHIVED_SNAPSHOT, _check_archived_vocabulary,
     finding_claims, load_knowledge,
@@ -304,6 +304,8 @@ def build(catalog, output, *, policy, development=None):
     if development is not None:
         validate_build_destination(catalog.root, development)
         require(Path(output).resolve() != Path(development).resolve(), "output paths must be distinct")
+        preflight_new(development)
+    preflight_new(output)
     members, report = bundle_members(catalog, policy=policy, data_only=development is None)
     require(report is not None and ARCHIVED_SNAPSHOT in members, "no selected observation set to export")
     report_path = catalog.root / "sces/releases" / report["release"] / "qualification.json"
@@ -313,7 +315,8 @@ def build(catalog, output, *, policy, development=None):
     archive, identity = product_bytes(data, report_raw)
     require(report_raw == _exact_file(report_path), "selected report changed during export")
     if development is not None:
-        write_bundle(development, members)
-    write_license(Path(output), archive)
+        write_pair(development, bundle_bytes(members), output, archive)
+    else:
+        write_license(Path(output), archive)
     return {"output": str(output), "status": "development", "identity": identity,
             "sha256": digest(archive), "report_sha256": digest(report_raw)}

@@ -302,7 +302,7 @@ def _pin_posix_target(directory, name, output, handles):
     return _PinnedPosixTarget(descriptor, info, digest)
 
 
-def _write_posix(output, content, force, dry_run, before_publish):
+def _write_posix(output, content, force, dry_run, before_publish, after_publish=None):
     with ExitStack() as handles:
         directory = open_posix_parent(output)
         handles.callback(os.close, directory)
@@ -363,6 +363,17 @@ def _write_posix(output, content, force, dry_run, before_publish):
                         if location is not None:
                             message += f" The linked license is at {location}"
                         raise InstallError(message)
+                    if after_publish is not None:
+                        try:
+                            after_publish()
+                        except BaseException:
+                            # The private link keeps the inode alive through rollback.
+                            try:
+                                if os.path.samestat(stat_target(), staged):
+                                    os.unlink(output.name, dir_fd=directory)
+                            except FileNotFoundError:
+                                pass
+                            raise
             finally:
                 if not exchange_attempted:
                     try:
@@ -547,7 +558,7 @@ def _finish_windows_replacement(native, previous, backup_name, output, published
         raise InstallError(f"Previous output was preserved at {location}: {error.strerror or error}") from error
 
 
-def _write_windows(output, content, force, dry_run, before_publish):
+def _write_windows(output, content, force, dry_run, before_publish, after_publish=None):
     native = _WindowsInstall()
     with ExitStack() as handles:
         # Deny write and delete sharing on each verified component before opening its child.
@@ -579,6 +590,12 @@ def _write_windows(output, content, force, dry_run, before_publish):
                 native.rename(previous, backup_name)
             native.publish(handle, output.name, False)
             published = True
+            if after_publish is not None:
+                try:
+                    after_publish()
+                except BaseException:
+                    native.discard_stage(handle, output.name)
+                    raise
         finally:
             try:
                 if previous is not None and not published:
@@ -587,6 +604,19 @@ def _write_windows(output, content, force, dry_run, before_publish):
             finally:
                 if not published:
                     native.discard_stage(handle, temporary_name)
+
+
+def preflight_new(output):
+    output = validate_output_path(Path(output))
+    write_license(output, b"", dry_run=True)
+    _check_target(output.lstat, output, force=False, dry_run=False)
+
+
+def write_pair(first, content, second, other):
+    """Hold the first publication open until the second has succeeded."""
+    writer = _write_windows if os.name == "nt" else _write_posix
+    writer(validate_output_path(Path(first)), content, False, False, None,
+           after_publish=lambda: write_license(Path(second), other))
 
 
 def write_license(output: Path, content: bytes, *, force: bool = False, dry_run: bool = False,

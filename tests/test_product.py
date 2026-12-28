@@ -426,3 +426,51 @@ class ProjectionTests(unittest.TestCase):
             product.projection({**original, product.ARCHIVED_ENTITIES: b"[]"})
         with self.assertRaisesRegex(DataError, "interpretation profile"):
             product.projection({**original, product.PROFILE_NAME: raw + b" "})
+
+
+class ExportTests(unittest.TestCase):
+    def test_producer_version(self):
+        import tomllib
+        from tools import distribution, records
+        project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8"))
+        version = project["project"]["version"]
+        self.assertEqual(records.VERSION, version)
+        with TemporaryDirectory() as tmp:
+            receipt = distribution.write_bundle(Path(tmp).resolve() / "test.zip", {})
+            self.assertEqual(receipt["software_version"], version)
+
+    def test_pair_preflight_and_retry(self):
+        from types import SimpleNamespace
+        from tools import atomic_file
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            catalog = SimpleNamespace(root=root)
+            first, second = root / "development.zip", root / "knowledge.zip"
+
+            def build():
+                product.build(catalog, second, development=first, policy=None)
+
+            for occupied in (first, second):
+                occupied.write_bytes(b"keep")
+                with patch.object(product, "bundle_members") as prepare, self.assertRaises(atomic_file.InstallError):
+                    build()
+                prepare.assert_not_called()
+                self.assertEqual(occupied.read_bytes(), b"keep")
+                occupied.unlink()
+            members = {product.ARCHIVED_SNAPSHOT: b"snapshot", product.REPORT: b"report"}
+            with (patch.object(product, "bundle_members", return_value=(members, {"release": "test"})),
+                  patch.object(product, "product_bytes", return_value=(b"knowledge", {})),
+                  patch.object(product, "_exact_file", return_value=b"report")):
+                def occupy_destination(*args):
+                    second.write_bytes(b"occupied during build")
+                    return b"knowledge", {}
+
+                with (patch.object(product, "product_bytes", side_effect=occupy_destination),
+                      self.assertRaises(atomic_file.InstallError)):
+                    build()
+                self.assertFalse(first.exists())
+                self.assertEqual(second.read_bytes(), b"occupied during build")
+                second.unlink()
+                build()
+                self.assertTrue(first.is_file())
+                self.assertEqual(second.read_bytes(), b"knowledge")
