@@ -628,11 +628,80 @@ def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_sin
     return rows
 
 
+def _archive_report(report):
+    """Offline SCES-1.0 qualification contract at POLICY_COMMIT, without review authority.
+
+    Check verification identities in linear time. The pinned producer emits
+    research/review pairs for the selection and its active premises. Only
+    source validation can authenticate the records behind these summaries.
+    """
+    required = set("""policy policy_sha256 repository release dataset dataset_version schema_version
+        source_commit scope research_cutoff limitations exclusions evaluated_at review_kind outcome
+        synthetic selection_sha256 inputs_sha256 artifacts claims coverage verifications gates""".split())
+    digest = re.compile(r"[0-9a-f]{64}")
+    require(isinstance(report, dict) and required <= report.keys() <= required | {"previous_report"},
+            "incomplete or unexpected offline qualification report fields")
+    require(report["policy"] == "SCES-1.0" and report["policy_sha256"] == POLICY_DIGEST
+            and report["repository"] == REPOSITORY and report["dataset"] == DATASET
+            and report["schema_version"] == SCHEMA_VERSION and report["synthetic"] is False
+            and report["review_kind"] == "separate-codex-executions"
+            and report["outcome"] == "structure-and-recorded-review-qualified"
+            and report["gates"] == {"A": "structural-pass", "B": "admissibility-pass",
+                                    "C": "recorded-review-pass", "D": "recorded-scientific-controls-pass",
+                                    "E": "artifact-integrity-pass"}
+            and _matches(_KEY, report["release"]) and _matches(DATA_COMMIT, report["source_commit"])
+            and _text(report["dataset_version"]) and _text(report["scope"])
+            and all(_matches(digest, report[key]) for key in ("selection_sha256", "inputs_sha256")),
+            "invalid offline qualification report metadata")
+    for key in ("limitations", "exclusions"):
+        items = report[key]
+        require(isinstance(items, list) and all(map(_text, items)) and len(set(items)) == len(items),
+                f"invalid archived {key}")
+    for key in ("research_cutoff", "evaluated_at"):
+        value = report[key]
+        require(_matches(re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"), value),
+                f"invalid archived {key}")
+        try:
+            datetime.fromisoformat(value)
+        except ValueError as error:
+            raise DataError(f"invalid archived {key}") from error
+    require(report["research_cutoff"] <= report["evaluated_at"], "invalid archived research cutoff")
+    if "previous_report" in report:
+        previous = report["previous_report"]
+        require(_fields(previous, {"path", "sha256"}) and _matches(digest, previous["sha256"])
+                and _matches(re.compile(r"sces/releases/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/qualification\.json"),
+                             previous["path"]), "invalid archived predecessor report")
+    # The caller verifies each artifact path, payload digest and claim reference.
+    coverage = report["coverage"]
+    claims = report["claims"]
+    reviews = report["verifications"]
+    require(_fields(coverage, {"registered", "selected", "dependencies"})
+            and all(type(v) is int and v > 0 for v in coverage.values())
+            and isinstance(claims, list) and len(claims) == coverage["selected"]
+            and isinstance(reviews, list) and len(reviews) % 2 == 0
+            and coverage["selected"] <= len(reviews) // 2 <= coverage["registered"],
+            "invalid archived coverage or verification count")
+    seen = set()
+    for i, summary in enumerate(reviews):
+        require(_fields(summary, {"record", "phase", "execution", "result", "record_sha256"})
+                and summary["phase"] == ("research", "independent-review")[i % 2]
+                and summary["result"] == "supported" and _text(summary["execution"])
+                and (not i % 2 or summary["execution"] != reviews[i - 1]["execution"])
+                and _matches(digest, summary["record_sha256"]), "invalid archived verification summary")
+        ref = summary["record"]
+        require(_fields(ref, {"kind", "id", "revision"}) and ref["kind"] == "verification"
+                and _matches(_KEY, ref["id"]) and type(ref["revision"]) is int
+                and 1 <= ref["revision"] <= 2147483647, "invalid archived verification record")
+        key = ref["id"], ref["revision"]
+        require(key not in seen, "duplicate archived verification record")
+        seen.add(key)
+
+
 def _verified_archived_claims(report, raw):
     """Replay the pinned greedy split without allocating a second copy of each part."""
-    artifacts = report.get("artifacts")
-    require(report.get("policy_sha256") == POLICY_DIGEST and isinstance(artifacts, list),
-            "active report differs from the policy pin")
+    _archive_report(report)
+    artifacts = report["artifacts"]
+    require(isinstance(artifacts, list) and artifacts, "invalid archived claim artifacts")
     paths = _pinned_claim_paths(report["release"], len(artifacts))
     rows = decode(raw)
     refs = report.get("claims")
@@ -652,6 +721,7 @@ def _verified_archived_claims(report, raw):
                 and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
                 "invalid SCES claim payload")
         claim = row["claim"]
+        _claim_key(ref)
         require(claim.get("kind") == "claim" and _matches(_KEY, claim.get("id"))
                 and last < claim["id"] and type(claim.get("revision")) is int and claim["revision"] > 0
                 and _canonical({k: claim[k] for k in ("kind", "id", "revision")}) == _canonical(ref),

@@ -21,7 +21,7 @@ def example():
     report = {"outcome": "structure-and-recorded-review-qualified",
               "repository": "software-commons/license-index", "dataset": "license-index",
               "dataset_version": "0.0.1-test", "synthetic": False, "release": "test",
-              "source_commit": "d" * 40, "coverage": {"selected": 4},
+              "source_commit": "d" * 40,
               "claims": [ref("fixture-identity"), ref("fixture-open"), ref("fixture-explicit"), ref("mapping")]}
     claims = [{"claim": item, "dependencies": []} for item in report["claims"]]
     for position, target in ((3, ref("fixture-explicit")), (2, ref("outside", 7))):
@@ -32,6 +32,22 @@ def example():
     report["policy_sha256"] = qualification.POLICY_DIGEST
     report["artifacts"] = [{"path": "sces/releases/test/claims.json",
                             "sha256": digest(qualification._canonical(claims))}]
+    from hashlib import sha256
+    report.update({
+        "policy": "SCES-1.0", "schema_version": "1.0.0", "scope": "Synthetic fixture",
+        "review_kind": "separate-codex-executions", "limitations": ["Fixture only"], "exclusions": [],
+        "research_cutoff": "2026-01-01T00:00:00Z", "evaluated_at": "2026-01-01T00:00:00Z",
+        "selection_sha256": "a" * 64, "inputs_sha256": "b" * 64,
+        "gates": {"A": "structural-pass", "B": "admissibility-pass", "C": "recorded-review-pass",
+                  "D": "recorded-scientific-controls-pass", "E": "artifact-integrity-pass"},
+        "verifications": [
+            {"record": {"kind": "verification", "id": f"fixture-{i}-{phase}", "revision": 1},
+             "phase": phase, "execution": "fixture-" + phase, "result": "supported",
+             "record_sha256": sha256(f"{i}-{phase}".encode()).hexdigest()}
+            for i in range(len(claims)) for phase in ("research", "independent-review")],
+        "coverage": {"selected": len(claims), "registered": len(claims),
+                     "dependencies": max(1, sum(len(row["dependencies"]) for row in claims))},
+    })
     claims_bytes = encode(claims)
     identity = {"kind": "license", "name": "Test observation", "state": "active", "id": "example"}
     row = {**identity, "aliases": [], "crosswalks": [], "relations": [],
@@ -85,6 +101,37 @@ class ProjectionTests(unittest.TestCase):
             _archive_claims(manifest, report, changed)
         with self.assertRaisesRegex(DataError, "report differs"):
             _archive_claims(dict(manifest, release="another"), report, raw)
+
+    def test_archive_requires_complete_verification_pairs_with_unchanged_claims(self):
+        from tools.knowledge import _archive_claims
+        files = example()
+        manifest = parse(files[product.ARCHIVED_MANIFEST])
+        original = files[product.REPORT]
+        for case in ("absent", "short", "duplicate", "same-run", "digest", "gate", "date", "extra"):
+            report = parse(original)
+            rows = report["verifications"]
+            if case == "absent":
+                del report["verifications"]
+            elif case == "short":
+                del rows[-2:]
+            elif case == "duplicate":
+                rows[-1] = rows[1]
+            elif case == "same-run":
+                rows[1]["execution"] = rows[0]["execution"]
+            elif case == "digest":
+                rows[0]["record_sha256"] = "invalid"
+            elif case == "gate":
+                del report["gates"]["C"]
+            elif case == "date":
+                report["evaluated_at"] = "2026-02-30T00:00:00Z"
+            else:
+                report["approved"] = True
+            files[product.REPORT] = encode(report)
+            with self.subTest(case=case):
+                with self.assertRaises(DataError):
+                    _archive_claims(manifest, files[product.REPORT], files[product.ARCHIVED_CLAIMS])
+                with self.assertRaises(DataError):
+                    product.projection(files)
 
     def test_same_edition_cannot_redefine_classification(self):
         files = example()
