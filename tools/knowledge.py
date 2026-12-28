@@ -464,7 +464,7 @@ def _archive_claims(manifest, report_raw, claims_raw):
             and report.get("release") == manifest["release"]
             and report.get("source_commit") == manifest["source_commit"],
             "offline qualification report differs from snapshot")
-    rows = _verified_archived_claims(report, claims_raw)
+    rows = _verified_archived_claims(report, claims_raw, report_raw=report_raw)
     coverage = report.get("coverage")
     require(isinstance(coverage, dict) and type(coverage.get("selected")) is int
             and coverage["selected"] == len(rows), "offline report selection count differs")

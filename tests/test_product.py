@@ -133,6 +133,23 @@ class ProjectionTests(unittest.TestCase):
                 with self.assertRaises(DataError):
                     product.projection(files)
 
+    def test_rc2_report_cannot_lose_a_complete_review_pair(self):
+        from tools.knowledge import _archive_claims
+        root = Path(__file__).resolve().parents[1]
+        path = root / "sces/releases" / qualification._RC2_RELEASE / "qualification.json"
+        raw = path.read_bytes()
+        report = parse(raw)
+        qualification._archive_report(report, raw)
+        self.assertEqual(len(report["verifications"]), 76394)
+        del report["verifications"][-2:]
+        self.assertGreater(len(report["verifications"]) // 2, report["coverage"]["selected"])
+        manifest = {key: report[key] for key in ("release", "source_commit")}
+        for key in (None, "release", "dataset_version"):
+            changed = report if key is None else {**report, key: "another"}
+            with self.subTest(key=key), self.assertRaisesRegex(DataError, "pinned RC2 report"):
+                _archive_claims(dict(manifest, release=changed["release"]),
+                                qualification._canonical(changed), b"[]")
+
     def test_same_edition_cannot_redefine_classification(self):
         files = example()
         doc = product.projection(files)

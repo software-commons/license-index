@@ -175,7 +175,9 @@ def _projection(members):
             and snapshot["source_commit"] == manifest["source_commit"] == report["source_commit"]
             and snapshot["qualification"] == "selected-sces",
             "the snapshot, identities and selection do not match")
-    premises = _premises(_verified_archived_claims(report, members[ARCHIVED_CLAIMS]), ledger)
+    rows = _verified_archived_claims(report, members[ARCHIVED_CLAIMS], report_raw=members[REPORT])
+    premises = _premises(rows, ledger)
+    del rows
     require(digest(members[PROFILE_NAME]) == PROFILE_SHA256, "unexpected domain interpretation profile")
     # The document and its attachments can be changed together. Bind the
     # reviewed definitions before expanding the schema-dependent comparison.

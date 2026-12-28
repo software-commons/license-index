@@ -628,7 +628,13 @@ def _read_claim_artifacts(report, paths, read_blob, *, canonical=True, limit_sin
     return rows
 
 
-def _archive_report(report):
+# Same independent report pin as the protected knowledge workflow. Only
+# the named edition is frozen here. New editions must keep distinct IDs.
+_RC2_RELEASE = "adaptive-license-index-0-2-107-rc2"
+_RC2_REPORT = "06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c"
+
+
+def _archive_report(report, report_raw):
     """Offline SCES-1.0 qualification contract at POLICY_COMMIT, without review authority.
 
     Check verification identities in linear time. The pinned producer emits
@@ -641,6 +647,11 @@ def _archive_report(report):
     digest = re.compile(r"[0-9a-f]{64}")
     require(isinstance(report, dict) and required <= report.keys() <= required | {"previous_report"},
             "incomplete or unexpected offline qualification report fields")
+    # Summary pairs also cover unselected premises. Even an intact claim
+    # inventory and a plausible count cannot establish which records remain.
+    if report["release"] == _RC2_RELEASE or report["dataset_version"] == "0.2.107-rc2":
+        require(sha256(report_raw).hexdigest() == _RC2_REPORT,
+                "archived qualification report differs from the pinned RC2 report")
     require(report["policy"] == "SCES-1.0" and report["policy_sha256"] == POLICY_DIGEST
             and report["repository"] == REPOSITORY and report["dataset"] == DATASET
             and report["schema_version"] == SCHEMA_VERSION and report["synthetic"] is False
@@ -697,9 +708,9 @@ def _archive_report(report):
         seen.add(key)
 
 
-def _verified_archived_claims(report, raw):
+def _verified_archived_claims(report, raw, *, report_raw):
     """Replay the pinned greedy split without allocating a second copy of each part."""
-    _archive_report(report)
+    _archive_report(report, report_raw)
     artifacts = report["artifacts"]
     require(isinstance(artifacts, list) and artifacts, "invalid archived claim artifacts")
     paths = _pinned_claim_paths(report["release"], len(artifacts))
