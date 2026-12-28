@@ -244,6 +244,23 @@ jobs:
               cd "$target/offline"
               python -I -B tools/run_isolated.py index validate
             )
+            # Use an installed reader outside the archive so its own schemas
+            # cannot hide a missing contract in the extracted distribution.
+            mkdir "$target/adapter"
+            git archive HEAD tools schemas pyproject.toml README.md LICENSE | tar -x -C "$target/adapter"
+            python -I -m venv --system-site-packages "$target/venv"
+            "$target/venv/bin/python" -I -m pip install --no-index --no-build-isolation --no-deps "$target/adapter"
+            local cli="$target/venv/bin/license-data"
+            "$cli" --root "$target/offline" validate
+            mv "$target/offline/schemas/domain/generated-license-review-v1.schema.json" "$target/held.schema.json"
+            for flag in "" "--schema"; do
+              if "$cli" --root "$target/offline" validate ${flag:+"$flag"} 2>"$target/error"; then
+                echo "Installed adapter accepted an incomplete schema set" >&2
+                return 1
+              fi
+              grep -F "RC2 schema inventory differs" "$target/error"
+            done
+            mv "$target/held.schema.json" "$target/offline/schemas/domain/generated-license-review-v1.schema.json"
             echo "CI phase: development reproduction complete $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           validate_candidate() {

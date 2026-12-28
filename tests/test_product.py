@@ -207,6 +207,24 @@ class ProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "schema inventory"):
             _check_rc2_support({**data, "schemas/domain/extra.json": b"{}"})
 
+    def test_extracted_rc2_checks_files_under_the_supplied_root(self):
+        from tools.distribution import _check_rc2_directory, _RC2_SCHEMAS
+        trusted = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            for name in set(_RC2_SCHEMAS) | {"knowledge/cases.json"}:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((trusted / name).read_bytes())
+            _check_rc2_directory(root)
+            path = root / "schemas/domain/generated-license-review-v1.schema.json"
+            path.write_bytes(b"{}")
+            with self.assertRaisesRegex(DataError, "RC2 schema differs"):
+                _check_rc2_directory(root)
+            path.unlink()
+            with self.assertRaisesRegex(DataError, "RC2 schema inventory"):
+                _check_rc2_directory(root)
+
     def test_same_edition_cannot_redefine_classification(self):
         files = example()
         doc = product.projection(files)

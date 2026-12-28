@@ -524,6 +524,17 @@ def _check_rc2_support(members):
                 f"RC2 schema differs from the reviewed edition: {name}")
 
 
+def _check_rc2_directory(root):
+    """Check the extracted files even when the interpreter uses installed schemas."""
+    directory = root / "schemas"
+    require(directory.is_dir() and directory.resolve() == directory, "missing or linked RC2 schema directory")
+    names = {path.relative_to(root).as_posix() for path in directory.rglob("*")
+             if path.is_file() or path.is_symlink()}
+    require(names == _RC2_SCHEMAS.keys(), "RC2 schema inventory differs from the reviewed edition")
+    _check_rc2_support({name: _exact_file(local_path(root, name))
+                        for name in names | {"knowledge/cases.json"}})
+
+
 def _check_report_coverage(snapshot, report):
     from .qualification import _RC2_RELEASE
 
@@ -553,7 +564,7 @@ def _apply_bundle_evidence(catalog, assessment, snapshot):
     path = catalog.root / ARCHIVED_REPORT
     rc2_report = path.exists() and sha256(_exact_file(path)).hexdigest() == _RC2_REPORT
     if rc2_report or snapshot.get("snapshot") == f"{SNAPSHOTS}/2026-12-26-rc2-controlled-revalidation.json":
-        _check_rc2_cases(_exact_file(catalog.root / "knowledge/cases.json"))
+        _check_rc2_directory(catalog.root)
         require(rc2_report and sha256(encode(snapshot)).hexdigest() == _RC2_COVERAGE,
                 "offline coverage differs from the pinned RC2 selection")
     assessment["qualification"].update(counts)
@@ -576,6 +587,9 @@ def check_archive_selection(catalog, claims, entities, *, report=None):
     """Reconcile a distribution's licensing inventory with recorded coverage."""
     require(not (catalog.root / "sces/advisories").exists(),
             "a source checkout with SCES advisories cannot use an offline licensing projection")
+    from .qualification import _RC2_RELEASE
+    if report is not None and report["release"] == _RC2_RELEASE:
+        _check_rc2_directory(catalog.root)
     if not any((catalog.root / name).exists() for name in (DISCOVERY_EXPORT, COVERAGE)):
         return  # Standalone licensing projection without a discovery ledger.
     saved = _current_snapshot(catalog)
