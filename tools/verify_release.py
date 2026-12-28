@@ -146,6 +146,10 @@ def verify_archive(content, request, descriptors):
     return verify_report(request, assets)
 
 
+def _observed_at():
+    return datetime.now(timezone.utc)
+
+
 def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, notes_digest=None,
            authorization=None, authorization_digest=None):
     decision = None
@@ -201,6 +205,12 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         "selected_claims": report["coverage"]["selected"],
     }
     if public:
+        # Notes remain mutable. Only the completed double observation of the
+        # tag, notes and verified archive can establish timely public delivery.
+        observed = _observed_at()
+        require(max(published, updated) <= observed <= deadline,
+                "public observation predates publication or upload, or follows the evidence deadline")
+        result["observed_at"] = observed.isoformat()
         result["public_release"] = public
     if decision is not None:
         result["authorization_record"] = {"sha256": authorization_digest, "principal": decision["principal"],

@@ -1,5 +1,6 @@
 """Synthetic archive fixtures for byte verification, without publication authority."""
 
+from datetime import datetime, timezone
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -211,6 +212,22 @@ class VerifyReleaseTests(unittest.TestCase):
         self.assertEqual(fetch.call_args.args[1:3], (decision["tag"], decision["publication_commit"]))
         self.assertEqual(fetch.call_args.kwargs["notes_sha256"], describe(encode(decision["notes"]))["sha256"])
 
+    def test_public_notes_must_be_observed_within_the_window(self):
+        self.request["evidence_deadline"] = "2026-11-23T08:00:00Z"
+        raw = self.pack()
+        timestamp = self.request["evidence_deadline"]
+        public = dict(published_at=timestamp, asset_created_at=timestamp, asset_updated_at=timestamp)
+        options = dict(tag="v1.0.0", notes_digest="d" * 64)
+        with patch("tools.verify_release.fetch_public_archive", return_value=(self.zip_path.read_bytes(), public)), \
+                patch("tools.verify_release._observed_at") as clock:
+            clock.return_value = datetime(2026, 11, 23, 8, tzinfo=timezone.utc)
+            result = verify(raw, describe(raw)["sha256"], **options)
+            self.assertEqual(result["observed_at"], clock.return_value.isoformat())
+            for hour in (7, 9):
+                clock.return_value = datetime(2026, 11, 23, hour, tzinfo=timezone.utc)
+                with self.assertRaisesRegex(DataError, "public observation"):
+                    verify(raw, describe(raw)["sha256"], **options)
+
     def test_deadline_binds_approval_and_publication(self):
         self.request["evidence_deadline"] = "2026-11-23T08:00:00Z"
         raw = self.pack()
@@ -226,7 +243,10 @@ class VerifyReleaseTests(unittest.TestCase):
         public = {"published_at": decision["approved_at"], "asset_created_at": decision["approved_at"],
                   "asset_updated_at": decision["approved_at"]}
         with patch("tools.verify_release.fetch_public_archive", return_value=(self.zip_path.read_bytes(), public)):
-            verify(raw, **auth)
+            with self.assertRaisesRegex(DataError, "public observation"):
+                with patch("tools.verify_release._observed_at",
+                           return_value=datetime(2026, 11, 23, 8, 0, 1, tzinfo=timezone.utc)):
+                    verify(raw, **auth)
             for key in ("asset_created_at", "asset_updated_at"):
                 for value in (None, late, "2026-11-23T08:00:00"):
                     with self.subTest(key=key, value=value), self.assertRaises(DataError):

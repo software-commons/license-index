@@ -86,6 +86,21 @@ class ProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "report differs"):
             _archive_claims(dict(manifest, release="another"), report, raw)
 
+    def test_same_edition_cannot_redefine_classification(self):
+        files = example()
+        doc = product.projection(files)
+        rules = parse(files[product.RULES_NAME])
+        for definitions in (rules, doc["rules"]):
+            expression = definitions["operations"]["classify"]["expression"]
+            expression["any"] = expression.pop("all")
+        files[product.RULES_NAME] = encode(rules)
+        doc["attachments"] = {name: digest(data) for name, data in files.items()}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "changed.zip"
+            path.write_bytes(package_bytes(doc, files))
+            with self.assertRaisesRegex(DataError, "unexpected operation definitions"):
+                product.open_product(path)
+
     def test_rehashed_claim_text_must_match_fixed_report(self):
         files = example()
         doc = product.projection(files)

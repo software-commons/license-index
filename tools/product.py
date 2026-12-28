@@ -21,6 +21,7 @@ from .vocabulary import PROFILE, PROFILE_SHA256
 
 PROFILE_NAME = "interpretation/" + PROFILE
 OPERATIONS = "operations-v1.json"
+OPERATIONS_SHA256 = "c430702f3b22694bd176dceba5447ed911795509cdad7090578b70f07bdfc6fc"
 RULES_NAME = "interpretation/" + OPERATIONS
 SCHEMA = "software-commons/license-observations"
 METADATA = {"kind": "string", "lifecycle": "string", "edition": "string",
@@ -176,6 +177,9 @@ def _projection(members):
             "the snapshot, identities and selection do not match")
     premises = _premises(_verified_archived_claims(report, members[ARCHIVED_CLAIMS]), ledger)
     require(digest(members[PROFILE_NAME]) == PROFILE_SHA256, "unexpected domain interpretation profile")
+    # The document and its attachments can be changed together. Bind the
+    # reviewed definitions before expanding the schema-dependent comparison.
+    require(digest(members[RULES_NAME]) == OPERATIONS_SHA256, "unexpected operation definitions")
     rules = parse(members[RULES_NAME])
     fields = sorted(definition["id"] for definition in snapshot["definitions"])
     require(fields and len(set(fields)) == len(fields), "ambiguous attribute vocabulary")
