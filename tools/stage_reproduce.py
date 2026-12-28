@@ -32,12 +32,18 @@ def main(argv=None):
             _check_request(args.policy, deadline)
             _recheck_staged_files(states)
 
-        write_license(args.second_request, encode(second), before_publish=verify_inputs)
         payload = encode(first)
-        verify_inputs(None)
+
+        def finish():
+            # Keep the new request under the writer's rollback guard until both
+            # replicas pass the final checks and the other request is delivered.
+            verify_inputs(None)
+            require(sys.stdout.buffer.write(payload) == len(payload), "incomplete first release request")
+            sys.stdout.buffer.flush()
+
+        write_license(args.second_request, encode(second), before_publish=verify_inputs, after_publish=finish)
     except (DataError, InstallError, OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(1, f"stage reproduction: {error}\n")
-    sys.stdout.buffer.write(payload)
 
 
 if __name__ == "__main__":

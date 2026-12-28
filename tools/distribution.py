@@ -527,7 +527,7 @@ def _check_rc2_support(members):
 # Digest the complete launcher and tool set together so files from different
 # producers cannot be mixed. Only the current producer's own fixed-width
 # digest field is zeroed, after comparing it with this reader's trusted pin.
-_RC2_PROGRAMS = "ac8117ed7ea2c825db9d54b560672b40f0fe5e7513d4e801c30c2a1d1816b937"
+_RC2_PROGRAMS = "71946d1bbc4e24508fe0784e7d571e4b437a4f70692843dd38020c362e105b93"
 _PROGRAMS_0_2_71 = "f881db52a70526e53021051375c71309f8efddb2d11d4bb8dd089d69c18f036c"
 _LAUNCHERS = {"license-index", "license-index.cmd"}
 

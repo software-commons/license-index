@@ -356,6 +356,49 @@ class ReleaseStageTests(unittest.TestCase):
         self.assertEqual(first.read_bytes(), second.read_bytes())
         self.validate.assert_called_once()
 
+    def test_reproduction_rolls_back_request_on_final_failure(self):
+        from tools.stage_release import _check_request
+
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        request = second.parent / "REQUEST.json"
+        output = SimpleNamespace(buffer=BytesIO())
+        published = []
+
+        def expire_after_publication(policy, deadline):
+            if request.exists():
+                published.append(True)
+                raise DataError("expired after request publication")
+            _check_request(policy, deadline)
+
+        with patch("sys.stdout", output), redirect_stderr(StringIO()), \
+                patch("tools.stage_reproduce._check_request", side_effect=expire_after_publication):
+            with self.assertRaises(SystemExit):
+                reproduce([str(first), str(second), "--policy", str(self.root),
+                           "--base", self.base, "--root", str(self.root),
+                           "--second-request", str(request)])
+        self.assertEqual(published, [True])
+        self.assertFalse(request.exists())
+        self.assertEqual(output.buffer.getvalue(), b"")
+
+    def test_reproduction_rolls_back_request_on_short_stdout_write(self):
+        first = self.root / "first" / "candidate.zip"
+        second = self.root / "second" / "candidate.zip"
+        first.parent.mkdir()
+        second.parent.mkdir()
+        request = second.parent / "REQUEST.json"
+        output = SimpleNamespace(buffer=BytesIO())
+        with patch("sys.stdout", output), redirect_stderr(StringIO()), \
+                patch.object(output.buffer, "write", return_value=0) as send:
+            with self.assertRaises(SystemExit):
+                reproduce([str(first), str(second), "--policy", str(self.root),
+                           "--base", self.base, "--root", str(self.root),
+                           "--second-request", str(request)])
+        send.assert_called_once()
+        self.assertFalse(request.exists())
+
     def test_reproduction_request_rejects_a_link_to_canonical_input(self):
         first = self.root / "first" / "candidate.zip"
         second = self.root / "second" / "candidate.zip"

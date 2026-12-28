@@ -643,13 +643,17 @@ def write_pair(first, content, second, other):
 
 
 def write_license(output: Path, content: bytes, *, force: bool = False, dry_run: bool = False,
-                  before_publish=None) -> Path | None:
-    """Write the selected target and return the preserved previous POSIX file, if any."""
+                  before_publish=None, after_publish=None) -> Path | None:
+    """Write the target. A new file can be rolled back if the final callback fails."""
+    if after_publish is not None and (force or dry_run):
+        raise InstallError("Final publication checks require a new file")
     output = validate_output_path(output)
     writer = _write_windows if os.name == "nt" else _write_posix
     try:
         if before_publish is not None:
             before_publish(output.lstat)
+        if after_publish is not None:
+            return writer(output, content, force, dry_run, before_publish, after_publish=after_publish)
         return writer(output, content, force, dry_run, before_publish)
     except FileExistsError as failure:
         if force:

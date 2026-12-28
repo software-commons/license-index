@@ -167,9 +167,16 @@ class AdmissionObservationTests(unittest.TestCase):
     def test_reused_branch_only_selects_runs_for_this_pull(self):
         foreign = deepcopy(self.runs[0])
         foreign.update(id=913, run_number=8, check_suite_id=914, conclusion="failure")
-        foreign["pull_requests"][0]["number"] += 1
+        pull = foreign["pull_requests"][0]
+        pull["number"] += 1
         self.api.responses[self.endpoint] = _rows("workflow_runs", [foreign, *self.runs])
         self.assertEqual(self.observe()["workflows"][DOMAIN_PATH]["id"], 11)
+        foreign["head_repository"] = pull["head"]["repo"] = {"id": 91, "full_name": "fork/license-index"}
+        self.assertEqual(self.observe()["workflows"][DOMAIN_PATH]["id"], 11)
+        for pulls in ([], [pull, self.runs[0]["pull_requests"][0]], [{"number": True}], [dict(pull, number=PULL.number)]):
+            with self.subTest(pulls=pulls), self.assertRaises(SnapshotError):
+                foreign["pull_requests"] = pulls
+                self.observe()
 
     def test_rejects_stale_and_mixed_evidence(self):
         for mutation in ("base", "head", "number", "attempt", "app", "event", "changed"):

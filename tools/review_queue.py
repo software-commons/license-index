@@ -64,6 +64,13 @@ def _verify_run(row, path, snapshot, branch, merge, *, admission=False):
         _require(isinstance(pulls, list) and len(pulls) == 1 and isinstance(pulls[0], dict)
                  and _positive_id(pulls[0].get("number")),
                  "GitHub workflow does not identify a single pull request")
+        if pulls[0]["number"] != snapshot.number:
+            # A fork can use the same branch name and SHA. Only the workflow
+            # repository and PR number identify the pull before checking its head.
+            repo = row.get("repository")
+            _require(isinstance(repo, dict) and repo.get("id") == snapshot.repository_id
+                     and repo.get("full_name") == REPOSITORY, "Unexpected workflow repository")
+            return None
         head = pulls[0].get("head")
         _require(isinstance(head, dict) and head.get("ref") == branch and head.get("sha") == snapshot.head
                  and isinstance(head.get("repo"), dict) and head["repo"].get("id") == snapshot.repository_id,
@@ -84,7 +91,7 @@ def _selected_runs(github, listing_path, snapshot, branch, merge, *, admission=F
         path = _required_workflow(row)
         if path in candidates:
             binding = _verify_run(row, path, snapshot, branch, merge, admission=admission)
-            if admission and row["pull_requests"][0]["number"] != snapshot.number:
+            if binding is None:
                 continue
             number = binding["run_number"]
             _require(number not in candidates[path], f"GitHub returned ambiguous {path} runs")
