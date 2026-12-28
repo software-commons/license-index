@@ -96,7 +96,7 @@ Record those approved values in the following UTF-8 JSON format as `AUTHORIZATIO
 
 The verifier checks the supplied decision digest and its bindings to the exact request, integrated commit, release tag and notes. Authenticating the principal and confirming the body communicates the approved scope and license require the retained owner decision. Attach the exact staged ZIP as the dataset attachment, using its filename as its displayed label or leaving the label blank. The machine-readable qualification report is inside that ZIP and at the same SCES path in the tagged source. GitHub also supplies source archives for the tag.
 
-Verify the staged bytes locally before attaching them. After publication, verify the public asset and tag without credentials.
+Verify the staged bytes with the owner decision immediately before attaching them. This step and public verification both require network access. They recheck that the protected default branch still points to the exact staged commit, including its active selection, report and advisories. Stop if the branch moves, becomes unprotected or cannot be verified. Restage the current active revision and obtain a matching decision after a change. Retain the observed commit and verification time. Only the local integrity check with a request digest works offline. After publication, verify the public asset and tag without credentials.
 
 ```text
 python -I -B tools/run_isolated.py verify_release REQUEST.json --authorization AUTHORIZATION.json --authorization-sha256 AUTHORIZATION_DIGEST --zip CANDIDATE.zip

@@ -30,6 +30,9 @@ class VerifyReleaseTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
+        self.live = patch("tools.verify_release.current_publication_commit", return_value="b" * 40)
+        self.main = self.live.start()
+        self.addCleanup(self.live.stop)
         self.zip_path = Path(temporary.name) / "fixture.zip"
         self.request = {
             "repository": REPOSITORY, "dataset": DATASET, "schema_version": SCHEMA_VERSION,
@@ -228,6 +231,24 @@ class VerifyReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, "public observation"):
                     verify(raw, describe(raw)["sha256"], **options)
 
+    def test_withdrawal_blocks_authorized_local_and_public_but_not_integrity_replay(self):
+        raw = self.pack()
+        approval = encode(self.authorization(raw))
+        auth = dict(authorization=approval, authorization_digest=describe(approval)["sha256"])
+        timestamp = "2026-11-23T08:00:00Z"
+        public = dict(published_at=timestamp, asset_created_at=timestamp, asset_updated_at=timestamp)
+        self.main.side_effect = DataError("withdrawn selection")
+        with patch("tools.verify_release.fetch_public_archive", return_value=(self.zip_path.read_bytes(), public)):
+            for kwargs in (dict(archive_path=self.zip_path, **auth), auth,
+                           dict(request_digest=describe(raw)["sha256"], tag="v1", notes_digest="d" * 64)):
+                with self.assertRaisesRegex(DataError, "withdrawn selection"):
+                    verify(raw, **kwargs)
+                self.assertEqual(self.main.call_args.args[1], self.request["publication_candidate_commit"])
+        self.main.reset_mock()
+        result = verify(raw, describe(raw)["sha256"], archive_path=self.zip_path)
+        self.main.assert_not_called()
+        self.assertNotIn("protected_main", result)
+
     def test_deadline_binds_approval_and_publication(self):
         self.request["evidence_deadline"] = "2026-11-23T08:00:00Z"
         raw = self.pack()
@@ -243,7 +264,7 @@ class VerifyReleaseTests(unittest.TestCase):
         public = {"published_at": decision["approved_at"], "asset_created_at": decision["approved_at"],
                   "asset_updated_at": decision["approved_at"]}
         with patch("tools.verify_release.fetch_public_archive", return_value=(self.zip_path.read_bytes(), public)):
-            with self.assertRaisesRegex(DataError, "public observation"):
+            with self.assertRaisesRegex(DataError, "authorization expired"):
                 with patch("tools.verify_release._observed_at",
                            return_value=datetime(2026, 11, 23, 8, 0, 1, tzinfo=timezone.utc)):
                     verify(raw, **auth)

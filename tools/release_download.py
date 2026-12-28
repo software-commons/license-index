@@ -49,6 +49,22 @@ def _get_object(github, path):
     return item
 
 
+def current_publication_commit(github, expected_commit):
+    """Observe the complete registry state validated by stage_release."""
+    repository = _get_object(github, _REPO_PATH)
+    require(repository.get("full_name") == REPOSITORY and repository.get("id") == REPOSITORY_ID
+            and repository.get("private") is False and repository.get("default_branch") == "main",
+            "expected the canonical public repository and main branch")
+    branch = _get_object(github, f"{_REPO_PATH}/branches/main")
+    commit = branch.get("commit")
+    # The staged commit binds the active selection, exact report and every
+    # advisory. Even a same-report successor must first be staged afresh.
+    require(branch.get("name") == "main" and branch.get("protected") is True
+            and isinstance(commit, dict) and commit.get("sha") == expected_commit,
+            "protected main no longer matches the staged selection and advisories")
+    return commit["sha"]
+
+
 def _tag_objects(github, tag, expected_commit):
     reference = _get_object(github, f"{_REPO_PATH}/git/ref/tags/{quote(tag, safe='/')}")
     require(reference.get("ref") == f"refs/tags/{tag}", "GitHub returned a different release tag")

@@ -1645,6 +1645,13 @@ def bundle_members(catalog, *, policy=None, data_only=False):
         files.difference_update(
             name for name in ADAPTIVE_BUNDLE_SUPPORT
             if name in LICENSING_CATALOGS or not (root / name).is_file())
+        # The 0.2.71 producer shipped the installer imported by its own
+        # launcher. Do not substitute the post-split atomic file helper.
+        if report is None and (root / "tools/li_install.py").is_file():
+            require(not (root / "tools/atomic_file.py").exists(),
+                    "ambiguous legacy and current installer modules")
+            files.discard("tools/atomic_file.py")
+            files.add("tools/li_install.py")
     projected = (licensing_projection_artifacts(
         catalog, report, checked_claims, catalog_bytes=catalog_bytes)
         if report is not None and catalog_bytes is not None else {})

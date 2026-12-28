@@ -15,7 +15,7 @@ from .qualification import (
     DATASET, POLICY_COMMIT, POLICY_DIGEST, REPOSITORY, SCHEMA_VERSION, _pinned_claim_paths, _read_pinned_claims,
 )
 from .records import DATA_COMMIT, HEX_256, DataError, decode, encode, require
-from .release_download import _valid_tag, fetch_public_archive
+from .release_download import _valid_tag, current_publication_commit, fetch_public_archive
 from .review_snapshot import GitHub
 from .stage_release import (
     CHECKSUMS, CONTRACTS_ASSET, CONTRACTS_SHA256, FIXED_ASSETS, REPORT_FIELDS, REQUEST_STATUS,
@@ -146,6 +146,11 @@ def verify_archive(content, request, descriptors):
     return verify_report(request, assets)
 
 
+def _require_effective(approved, observed, deadline):
+    require(approved <= observed, "authorization is not yet effective")
+    require(observed <= deadline, "authorization expired at evidence deadline")
+
+
 def _observed_at():
     return datetime.now(timezone.utc)
 
@@ -204,22 +209,26 @@ def verify(raw_request, request_digest=None, *, archive_path=None, tag=None, not
         "assets": request["assets"],
         "selected_claims": report["coverage"]["selected"],
     }
+    if public or decision is not None:
+        # Only an integrity-only local replay is independent of live authority.
+        # Check after all potentially expensive archive validation.
+        if decision is not None and not public:
+            _require_effective(approved, _observed_at(), deadline)
+        result["protected_main"] = current_publication_commit(GitHub(), request["publication_candidate_commit"])
+        observed = _observed_at()
+        if decision is not None:
+            _require_effective(approved, observed, deadline)
+        result["observed_at"] = observed.isoformat()
     if public:
         # Notes remain mutable. Only the completed double observation of the
         # tag, notes and verified archive can establish timely public delivery.
-        observed = _observed_at()
         require(max(published, updated) <= observed <= deadline,
                 "public observation predates publication or upload, or follows the evidence deadline")
-        result["observed_at"] = observed.isoformat()
         result["public_release"] = public
     if decision is not None:
         result["authorization_record"] = {"sha256": authorization_digest, "principal": decision["principal"],
                                           "approved_at": decision["approved_at"], "tag": decision["tag"],
                                           "data_license": decision["data_license"], "scope": decision["scope"]}
-    if archive_path is not None and decision is not None:
-        now = datetime.now(timezone.utc)
-        require(approved <= now, "authorization is not yet effective")
-        require(now <= deadline, "authorization expired at evidence deadline")
     return result
 
 

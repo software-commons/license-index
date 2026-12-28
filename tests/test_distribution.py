@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 from tools.distribution import (
     CC_LEGAL_TEXTS, CC_RIGHTS, CC_RIGHTS_SHA256, COVERAGE, POLYFORM_RIGHTS, RIGHTS_DOCUMENTS, RIGHTS_MAX_BYTES,
-    ADAPTIVE_BUNDLE_SUPPORT, BUNDLE_SUPPORT,
+    BUNDLE_SUPPORT,
     bundle, licensing_catalog_bytes, licensing_projection_artifacts, qualified_export, read_rights_document,
     validate, validate_discovery, validate_incoming_snapshots,
     validate_licensing_inputs, validate_texts,
@@ -258,7 +258,17 @@ class DistributionTests(unittest.TestCase):
     def test_legacy_offline_rebundle_keeps_previous_support_member_set(self):
         with TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            producer_support = BUNDLE_SUPPORT - ADAPTIVE_BUNDLE_SUPPORT
+            # Frozen BUNDLE_SUPPORT from protected 0.2.71 at 654fbf12.
+            producer_support = {
+                "LICENSE", "README.md", "license-index", "license-index.cmd", COVERAGE,
+                "docs/CLI.md", "docs/CODEX_GATE.md", "docs/GOVERNANCE_REVIEW.md", "docs/MAINTENANCE.md",
+                "docs/PROFILE_QUALIFICATION.md", "docs/PUBLICATION.md", "docs/RESEARCH_STATUS.md", "docs/SCOPE.md",
+                "research/sources/predecessor-assessment.md", "schemas/domain/registry-v1.schema.json",
+                "tools/__init__.py", "tools/coverage_context.py", "tools/distribution.py", "tools/index.py", "tools/li_install.py",
+                "tools/qualification.py", "tools/reconcile.py", "tools/records.py", "tools/review_plan.py",
+                "tools/sces_batched_git.py",
+                "tools/run_isolated.py", "tools/schema_check.py", "tools/spdx_replay.py",
+            }
             source_root = Path(__file__).resolve().parents[1]
             for name in (*sorted(producer_support),
                          "research/sources/offline.json",
@@ -279,8 +289,14 @@ class DistributionTests(unittest.TestCase):
                 bundle(catalog, output)
             with ZipFile(output) as archive:
                 members = set(archive.namelist())
-            self.assertTrue(producer_support <= members)
-            self.assertFalse(ADAPTIVE_BUNDLE_SUPPORT & members)
+            self.assertEqual(members, producer_support | {
+                "catalog.json", coverage["source_manifest"], coverage["snapshot"]})
+            (root / "tools/atomic_file.py").write_bytes(b"")
+            with patch("tools.distribution._has_active_selection", return_value=False), \
+                    patch("tools.distribution._validate_discovery", return_value=(coverage, ())), \
+                    patch("tools.distribution.discovery_export", return_value={}):
+                with self.assertRaisesRegex(DataError, "ambiguous legacy"):
+                    bundle(catalog, root / "mixed.zip")
 
     def test_current_launcher_starts_with_pre_engine_qualified_release(self):
         with TemporaryDirectory() as directory:

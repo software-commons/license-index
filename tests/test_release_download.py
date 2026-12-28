@@ -9,11 +9,29 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools.records import DataError, encode
-from tools.release_download import _download_archive, fetch_public_archive
+from tools.release_download import _download_archive, current_publication_commit, fetch_public_archive
 from tools.review_snapshot import REPOSITORY, REPOSITORY_ID
 
 
 class PublicReleaseTests(unittest.TestCase):
+    def test_protected_default_branch_must_still_bind_the_entire_staged_tree(self):
+        repo = dict(full_name=REPOSITORY, id=REPOSITORY_ID, private=False, default_branch="main")
+        branch = dict(name="main", protected=True, commit={"sha": self.commit})
+        github = Mock()
+        records = {self.repo_path: repo, self.repo_path + "/branches/main": branch}
+        github._get_json.side_effect = records.__getitem__
+        self.assertEqual(current_publication_commit(github, self.commit), self.commit)
+        for change in (dict(commit={"sha": "c" * 40}), dict(protected=False), dict(name="other"),
+                       dict(commit=None), dict(commit={})):
+            records[self.repo_path + "/branches/main"] = dict(branch, **change)
+            with self.subTest(change=change), self.assertRaisesRegex(DataError, "protected main"):
+                current_publication_commit(github, self.commit)
+        records[self.repo_path + "/branches/main"] = branch
+        for change in (dict(id=1), dict(private=True), dict(default_branch="other")):
+            records[self.repo_path] = dict(repo, **change)
+            with self.subTest(change=change), self.assertRaisesRegex(DataError, "canonical public"):
+                current_publication_commit(github, self.commit)
+
     def setUp(self):
         self.commit = "a" * 40
         self.tag = "qualified/v1.0+scope"
